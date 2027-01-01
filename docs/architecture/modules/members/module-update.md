@@ -4,17 +4,6 @@
 
 ## 実装した内部接点（第一差分）
 
-```mermaid
-flowchart LR
-  Bootstrap[初回 initialize] --> Effects[既seed/移行/指示生成/cleanup]
-  Ready[交換 ready] --> Restore[BotRegistry/OwnerProfile/UserRules.restore]
-  Restore --> Read[既state読取・検証のみ]
-  Read --> Removal[readRemovalStates: 対象画像gate復元入力]
-  Profile[正規化profile・短期記憶] --> Render[members/instructions: 純粋本文生成]
-  Render --> Existing[既ProjectFiles / global refresher]
-  Existing --> Writer[runtime物理writer]
-```
-
 `BotRegistry.restore()`は既`.initialized`、bot.v8、schedule.v1と削除receiptを検証してrefreshする。seed/migration/cleanup/モデル照会/指示書込/CLI同期は呼ばず、欠損や未知形式を修復しない。通常initializeは既動作を維持する。OwnerProfile/UserRulesのrestoreも存在必須の読取のみで、既getの未初期化互換動作とは分ける。これらはchild ready組立の公開口であり、まだ親bootstrapへ第二writerを追加しない。
 
 `BotRegistry.readRemovalStates()` → `{removals:[{botId,active,hasIntent:true,retired}]}`。毎回既receipt/退役directoryと当該writerのintentを読む。active/pending両directory競合や不正receiptは失敗。不明を空一覧にしない。親conversationの起動前gate復元用であり、cancelのactive/intent無し条件を証明する口ではない。通常運転中のcancelは同per-Bot直列化内のfresh判定が必要。
@@ -25,7 +14,7 @@ flowchart LR
 
 ### Bot予定の保存窓口（第二差分）
 
-`BotRegistry.claimDue({botId,scheduleId,expectedRevision,expectedNextRunAt,ranAt})`と`skipDue(同DTO)`を公開。同per-Bot順序→既mutateSchedulesで現在状態を照合し、保存完了後だけ消化前snapshot、競合/不在/未到来はnull。skipはlastRunAtを保持する。旧revision0も受け入れる。応答不明からこの窓口を再送して発行権を復元しない。
+`BotRegistry.claimDue({botId,scheduleId,expectedRevision,expectedNextRunAt,ranAt})`と`skipDue(同DTO)`を公開。同per-Bot順序→既mutateSchedulesで現在状態を照合し、保存完了後だけ消化前snapshot、競合/不在/未到来はnull。skipはlastRunAtを保持する。旧revision0も受け入れる。消化はrevisionとnextRunAtの照合なので、応答不明の回は一覧が同じ時刻を示す間だけ再要求できる。保存済みの回の発行権は復元しない。
 
 Botのset/remove/markも退役と同per-Bot順序へ接続した。欠損scheduleの読取は空文書を返すだけでファイルを生成しないため、退役と交差した古い読取でdirectoryを再作成しない。bootstrap/createの初回予定作成は従来どおり。交換restoreは別に存在必須で検証する。
 
@@ -92,23 +81,6 @@ profiles.readのresultを全metadata配列から小さい`{revision}`へ変更�
 
 ## 現状と初回の分離
 
-```mermaid
-flowchart TD
-  HTTP[既HTTP / 通常MCP / 専用owner MCP] --> Facade[親のmembers facade / 認証済み入力]
-  Facade <-->|閉じたDTO / 匿名Node IPC| Child[members子: profile・Owner・予定・削除判断]
-  Child --> State[bot.json / Bot schedule.json / deletion receipt / owner正本]
-  Child -->|固定依存操作 / 応答を待つ| Ports[親の限定adapter]
-  Ports --> Exec[execution: 設定反映 / session / stop / 既job]
-  Ports --> Rooms[conversation: RoomRegistry予定・所属整理]
-  Ports --> Files[runtime: 席の固定file操作 / 共有CLI唯一writer]
-  Ports --> Delivery[conversation配送 / runtimeコマンド]
-  Child -->|確定した読取投影と変更通知| View[親: 読取専用名簿投影]
-  View --> Live[既会話保存 / 観測 / 名前解決]
-  Exec -->|updateSessionの保存要求| Facade
-  Lifecycle[runtime: 準備・drain・終了・版選択] --> Child
-  Child -->|安全な固定診断| Diagnostics[親の共通診断writer]
-```
-
 親でBotRegistry/OwnerProfile/UserRulesをもう一つ生成しない。親に残すのは読取投影と公開操作adapter。`get/has/keys/values`互換の投影は内部判定の正本にならず、変更は子が現在状態を読み検証する。既BotSessionStateのnative観測と不明状態はexecutionのまま維持し、それをprofile保存の代用にしない。
 
 ### 固定sourceのcaller一覧
@@ -121,7 +93,7 @@ flowchart TD
 | `http-server.mjs`、`mcp-tools.mjs`、`seat-mcp.mjs`、`http-events.mjs` | refresh、caller資格、Map、watch | モリーの共通facade接続。SSE通知は再読込の契機で正本ではない |
 | `application-services.mjs`、`bot-administration.mjs` | preview/update、prepareStartup、session/fast保存、適用Map | async公開操作。稼働反映/receipt/停止はキロの所有を保つ |
 | `messenger.mjs`、`room-messenger.mjs`、`room-registry.mjs`、`identity.mjs`、`member-identity.mjs`、`mcp-conversation-tools.mjs` | 名簿照合・名前・room member検証 | 確定投影を読取り、変更は公開操作で再検証。対象削除の資材save停止はconversation所有 |
-| `self-turns.mjs`、`seat-turns.mjs`、`idle-sessions.mjs`、`turn-reports.mjs` | 観測対象/名前、定期処理 | 交換で停止/再生成しない。新session変更のadmissionだけ実行担当へ |
+| `self-turns.mjs`、`seat-turns.mjs`、`idle-sessions.mjs` | 観測対象/名前、定期処理 | 交換で停止/再生成しない。新session変更のadmissionだけ実行担当へ |
 | `http-{bot,conversation,goal}-api.mjs`、`call-bridge-server.mjs` | 存在/対象取得 | 公開async refresh又は確定投影。既受付の出力保存は名簿子の応答に依存させない |
 | `onboarding.mjs`、`harness-auth.mjs`、`owner-questions.mjs`、`secret-requests.mjs`、`card-timelines.mjs`、`usage/{http-api,application-features,notifications}.mjs` | create/update、資格、名前、一覧 | onboarding固定ID作成も専用認証済操作。通知/カード既保存のcallbackは投影で継続 |
 | `memory-service.mjs`、`seat-runtime.mjs`、`bot-environment.mjs`、`harness-config.mjs` | project列挙/名前解決/一回初期化 | runtime/記憶の公開操作へ必要fieldだけ渡す。再初期化やCLI writer複製をしない |
@@ -186,21 +158,6 @@ methodは下表の固定列挙。任意objectのメソッド名、関数、Map�
 
 現9e83はdispatch→markScheduleRun。revisionは編集を守るが、dispatch後mark前の子喪失で再発行を防げない。以下は**Root/N102/キロへ固定を求める変更案**で、既実装の保証ではない。
 
-```mermaid
-sequenceDiagram
-  participant S as members予定loop
-  participant O as 唯一writer（Bot又はRoom）
-  participant P as 親の実行admission/配送
-  S->>P: 停止世代を確認し発行操作を受付
-  S->>O: claimDue(owner,id,revision,nextRunAt,ranAt)
-  O->>O: 同じmutation内でenabled/期限/一致を検証
-  O->>O: lastRunAt/nextRunAt/once enabledを原子的保存
-  O-->>S: 消化前の最新schedule snapshot
-  S->>P: 既受付の一回分を発行
-  P-->>S: accepted/result 又は unknown
-  Note over S,P: 失敗・不明も自動再発行しない
-```
-
 - claimは新IDやqueueを作らず、既`ownerKind/ownerId/schedule.id/revision/nextRunAt`で照合。競合編集・skip・削除・先行claim後はnullで発行0。revisionは編集世代のまま、発行で勝手に増やさない。
 - Botはmembers、RoomはRoomRegistryの既mutateSchedules内に実装。有限ranAtと期限到来も検証する。removeBotのtargets整理はrevisionを増やさないため、list時の古いprompt/targetsを使わずclaim時の最新snapshotを発行する。claim後の参加者変更も既RoomMessengerで検証する。返却はno-opの`null`又は消化前の最新schedule snapshot。保存ACK不明時は発行しない。同じ要求の自動再送や、読取りだけで前回の発行権を再構成しない。未終端のclaimが残る間は次の同一回を進めず、交換のdrainにも含める。次tickも消化した同一回を自動再発行しない。
 - 保存後・発行前の死亡では一回分が未配送になる。この案は**一回までの発行**を優先し、必達/ちょうど一回を約束しない。lastRunAtは配送成功時刻ではなく試行時刻という既意味を明記し、判明した未発行/unknownを診断へ残す。電源断耐久性は既writeAtomicの限界を超えた保証にしない。
@@ -211,19 +168,6 @@ sequenceDiagram
 - 東京03時の`maintenanceDate`とisIdle/isRunning/Throughline回数→restartIfIdleは親に保持する。別のIdleSessionsの30分観測/seen/closeIdleも親に残す。子の交換で日付を初期化せず、交換自体はnative restartを呼ばない。
 
 ## 交換のdrainと既AIの生存
-
-```mermaid
-stateDiagram-v2
-  Running --> Prepared: 固定資材/署名/互換を検証
-  Prepared --> Draining: 新規members受付・tick・新session変更を閉じる
-  Draining --> Running: 60秒で未終端 / 同旧子resume確認
-  Draining --> Quiesced: 全root処理・依存・保存・背景削除・発行受付終端
-  Quiesced --> Stopped: 旧OS終了・stdio回収・lock解放
-  Stopped --> Ready: 新子lock取得 / 同stateを読取復元
-  Ready --> Running: 親投影同期 / 採用保存 / resume
-  Ready --> RestoreOld: 初期化又は採用失敗 / 新子を回収
-  RestoreOld --> Running: 同じ現stateと旧版 / 投影同期 / resume
-```
 
 親transport、BotSessionState、Administration.applications、DeliveryJob、watch、会話writer、RoomRegistryは同じ実体を維持。キロが必要性を確認した交換epoch＋入場/終了tokenを親の公開barrierとして追加する案。wakeはprepareStartup前からnative→updateSession/fast保存まで、restartはclose→wake保存までを一tokenで覆う。既sessionChangesはRPC返却で消え保存まで覆わず、waking/whenIdle/close/停止barrierは入場停止の代用にならない。reconfigureの既AI idle待ちはtoken外に置き、idle後/native直前にepochを再検証して、交換中又は古いepochの未発行処理をnot_acceptedにする。既AIが回答中というだけでは待たず、出力・履歴保存・既receipt/session/launch/turn・stopは生存させる。内部の不明sessionを作り直して正常扱いしない。
 

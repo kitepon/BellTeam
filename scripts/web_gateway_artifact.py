@@ -14,8 +14,21 @@ MAX_BUNDLE = 16 * 1024**2
 MAX_FILES = 20000
 ENTRY = 'payload/src/http-gateway-entry.mjs'
 
+SOURCE_ROOT = Path(__file__).resolve().parents[1]
+# docs/architecture/modules/conversation/state-machines.md M1-M17.
+CONVERSATION_MACHINES = ('send-gate', 'conversation-channel', 'conversation-receipt', 'machine-request', 'machine-file-index',
+    'conversation-call', 'conversation-call-entry', 'conversation-background-parent', 'conversation-background-child',
+    'conversation-delivery-release', 'conversation-native-delivery', 'receipt-wait', 'receipt-route', 'room-schedule',
+    'self-turns-follow', 'fork-notice', 'fork-sweep')
+
+
+def machine_files(*names):
+    """Machine files arrive one by one; the packager takes whichever the source carries."""
+    return [path.relative_to(SOURCE_ROOT).as_posix() for name in names for path in (SOURCE_ROOT / 'src').rglob(f'{name}.machine.json')]
+
+
 # Fixed child import closure plus the author's readonly restore fixture.
-CONVERSATION_FILES = frozenset('payload/' + name for name in '''
+CONVERSATION_FILES = frozenset('payload/' + name for name in [*machine_files(*CONVERSATION_MACHINES), *'''
 package-lock.json
 package.json
 src/agent-launch-error.mjs
@@ -45,6 +58,7 @@ src/conversation/results.mjs
 src/conversation/routing.mjs
 src/conversation/send-gate.mjs
 src/conversation/state-compatibility.mjs
+src/conversation/step.mjs
 src/delivery-tracking.mjs
 src/execution-bridge.mjs
 src/execution-error.mjs
@@ -81,9 +95,10 @@ src/server-address.mjs
 src/session-interruption.mjs
 src/throughline-runner.mjs
 src/timeline-index.mjs
-src/turn-reports.mjs
 src/usage/fcm-schema.mjs
-'''.split())
+src/diagrams/definition.mjs
+src/diagrams/runner.mjs
+'''.split()])
 
 
 def require(condition, code='GATEWAY_ARTIFACT_INVALID'):
@@ -195,6 +210,13 @@ BUSINESS_FILES = {
         'src/usage/messages/sv.json',
         'src/usage/home-login.mjs',
         'src/usage/vendor/login-billing-home.mjs',
+        'src/diagrams/definition.mjs',
+        'src/diagrams/runner.mjs',
+        # Machine files of the usage child arrive one by one; the packager takes whichever the source carries.
+        *(path.relative_to(Path(__file__).resolve().parents[1]).as_posix()
+          for name in ('cli-install', 'usage-projection', 'projection-copy', 'auth-login', 'setup', 'secret-request',
+                       'relay-send', 'push-provider', 'notifications-apply-retry', 'olrw-login-run')
+          for path in (Path(__file__).resolve().parents[1] / 'src').rglob(f'{name}.machine.json')),
     )},
     'diagnostics': {'payload/' + name for name in (
         'package-lock.json',
@@ -206,7 +228,10 @@ BUSINESS_FILES = {
         'src/diagnostics-ipc.mjs',
         'src/diagnostics-locks.mjs',
         'src/diagnostics-protocol.mjs',
+        'src/diagnostics-row.machine.json',
         'src/diagnostics.mjs',
+        'src/diagrams/definition.mjs',
+        'src/diagrams/runner.mjs',
         'src/json-file.mjs',
         'src/loop-stall-log.mjs',
         'src/module-ipc.mjs',
@@ -239,7 +264,26 @@ BUSINESS_FILES = {
         'src/lattice/blockers.mjs',
         'src/lattice/cli.mjs',
         'src/lattice/code-chart.mjs',
+        'src/diagrams/definition.mjs',
+        'src/diagrams/runner.mjs',
+        'src/lattice/retract-hold.machine.json',
         'src/conversation/send-gate.mjs',
+        *machine_files('send-gate'),
+        'src/lattice/add-gate-pass.machine.json',
+        'src/lattice/diagram-snapshot.machine.json',
+        'src/lattice/machine-step.mjs',
+        'src/lattice/chart-archive.machine.json',
+        'src/lattice/connection-news.machine.json',
+        'src/lattice/diagram-fetch.machine.json',
+        'src/lattice/late-task.machine.json',
+        'src/lattice/notice-chart.machine.json',
+        'src/lattice/notice-delivery.machine.json',
+        'src/lattice/nudge-backoff.machine.json',
+        'src/lattice/orphan-card.machine.json',
+        'src/lattice/owner-handover.machine.json',
+        'src/lattice/reassign-warning.machine.json',
+        'src/lattice/sweep-warmup.machine.json',
+        'src/lattice/wait-alert.machine.json',
         'src/lattice/add-gate.mjs',
         'src/lattice/diagram-gate.mjs',
         'src/lattice/diagram-snapshot.mjs',
@@ -261,13 +305,16 @@ BUSINESS_FILES = {
         'package-lock.json',
         'package.json',
         'src/approval-box-extension-dispatcher.mjs',
+        'src/diagrams/definition.mjs',
+        'src/diagrams/runner.mjs',
+        # Machine files arrive one by one; the packager takes whichever the source carries.
+        *(f'src/approval-box-extension/{path.name}' for path in (Path(__file__).resolve().parents[1] / 'src/approval-box-extension').glob('*.machine.json')),
         'src/approval-box-extension-entry.mjs',
         'src/approval-box-extension-ipc.mjs',
         'src/approval-box-extension-locks.mjs',
         'src/approval-box-extension-protocol.mjs',
         'src/approval-box-extension/answer-relay.mjs',
         'src/approval-box-extension/client.mjs',
-        'src/approval-box-extension/connect-state.mjs',
         'src/approval-box-extension/core.mjs',
         'src/approval-box-extension/entitlement.mjs',
         'src/approval-box-extension/link-plan.mjs',
@@ -284,6 +331,10 @@ BUSINESS_FILES = {
         'package-lock.json',
         'package.json',
         'src/auth-mediation-dispatcher.mjs',
+        'src/diagrams/definition.mjs',
+        'src/diagrams/runner.mjs',
+        # Machine files arrive one by one; the packager takes whichever the source carries.
+        *(f'src/auth-mediation/{path.name}' for path in (Path(__file__).resolve().parents[1] / 'src/auth-mediation').glob('*.machine.json')),
         'src/auth-mediation-entry.mjs',
         'src/auth-mediation-ipc.mjs',
         'src/auth-mediation-protocol.mjs',
@@ -442,6 +493,11 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/usage/messages/sk.json',
     'src/usage/messages/sl.json',
     'src/usage/messages/sv.json',
+    'src/diagrams/definition.mjs',
+    'src/diagrams/runner.mjs',
+    # Execution's machine files sit directly under src/; the other modules that keep theirs there are left out.
+    *(f'src/{path.name}' for path in (SOURCE_ROOT / 'src').glob('*.machine.json')
+      if path.name.removesuffix('.machine.json') not in ('http-gateway', 'diagnostics-row', *CONVERSATION_MACHINES)),
     'src/running-exclusions.mjs',
     'src/runtime-home.mjs',
     'src/runtime-selection.mjs',

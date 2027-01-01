@@ -2,26 +2,6 @@
 
 Web担当の正本。固定資材のreader/配置は[runtime](../runtime/web-gateway-release.md)、Owner認可・共通排他・ledgerへの登録は[integration](../integration/README.md)が所有する。ここでは`http-gateway-process.mjs`の内蔵版選択/採用状態、`web-gateway-control.mjs`の予約境界、`web-gateway-update-adapter.mjs`の固有adapterだけを扱う。
 
-```mermaid
-flowchart TD
-  Owner[Owner release POST: versionId builtin] --> Control[既control.reserve / completion]
-  Parent[親: 同image distribution確認済builtinSourceCommit] --> Adapter[Web固有update adapter]
-  Ledger[integration: 既共通ledger / 同UUID] --> Adapter
-  Adapter -->|source一致・apply| Replace
-  Control -->|finish後だけ| Replace[process.replace builtin]
-  Fixed[親起動時の固定appRoot] --> Replace
-  Replace --> Share[旧子へasset-version: 親が決めた内蔵版key・固定appRoot → ack]
-  Share -->|ack無し・error| Fallback
-  Share --> Ready[旧子の横で固定appRootからそのkeyで起動・同port reusePort・自分のprobePortでready]
-  Ready --> Assets[readyの実assetVersionを既catalogへ登録]
-  Ready --> Adoption[atomic採用: currentVersionId null / previous SHA又はnull]
-  Adoption --> Stop[その後に旧子へclose: 既5秒drain・OS/IPC/stdio close待ち]
-  Adoption --> Reload[親再起動: 明示current nullは固定appRoot]
-  Reload --> Previous[previous SHAは既readerで再確認・旧asset route登録]
-  Ready -->|起動又は保存失敗| Keep[新子だけ回収・旧子はそのまま配る / 成功にしない]
-  Ready -->|EADDRINUSE: SO_REUSEPORT無しの子| Fallback[従来順: 旧子drain→起動、失敗は旧descriptor再確認・旧受付復旧]
-```
-
 公開制御の入力はSHA64又は文字列`builtin`だけ。任意path/command/sourceを受け取らない。`builtin`は既readerへ渡さず、親生成時の`appRoot`に固定したdescriptor `{versionId:null,appRoot,protocolVersion:1}`を使う。通常SHAは既readerのdescriptorとsourceCommit/platformをそのまま保持する。
 
 `createWebGatewayUpdateAdapter({gateway,builtinSourceCommit,prepare})`は既current/capture/available/canRollback/prepare/applyを提供する。gatewayは同processを返すclosure、prepareは公開prepareGatewayReleaseの注入。同image distribution由来の確認済sourceSHA40を親が一度だけ渡し、controllerや公開bodyから補完しない。確認値がnull/不正なら内蔵currentは不明null、builtin戻し不可。currentは既version tuple、captureはgeneration:null/pid、availableは実process pidの有無。共通ledgerが計画/UUID/guard/成功確認を所有し、固有helperはそれを複製しない。
@@ -38,49 +18,11 @@ asset catalogへnullやbuiltinという仮keyは追加しない。実子readyの
 
 ## 受付子の状態
 
-`http-gateway-process.mjs`の`createHttpGatewayProcess`が持つ、今の動きの状態図。
-
-```mermaid
-stateDiagram-v2
-  [*] --> Stopped
-  Stopped --> Starting: start（採用記録を読む）
-  Starting --> Serving: 子がready・/healthz 200
-  Starting --> Stopped: 起動失敗・記録不正
-  Serving --> Exchanging: replace（新子を横で起動）
-  Exchanging --> Serving: 採用を保存して旧子を停止
-  Exchanging --> Serving: 起動・保存失敗（旧子のまま）
-  Exchanging --> Replacing: 版表かportを共有できない
-  Replacing --> Serving: 旧子停止後に新子ready、又は旧版へ復旧
-  Replacing --> Recovering: ready確認の失敗、又は復旧も失敗
-  Serving --> Recovering: 子が想定外に終了
-  Recovering --> Serving: 子の再起動に成功
-  Stopped --> Closed: close
-  Starting --> Closed: close
-  Serving --> Closed: close
-  Exchanging --> Closed: close
-  Replacing --> Closed: close
-  Recovering --> Closed: close
-  Closed --> [*]
-```
+状態の正本は[http-gateway.machine.json](../../../../src/http-gateway.machine.json)で、`http-gateway-process.mjs`がこのfileを読んで動く。保存はしない（再起動後の事実は採用記録）。版交換・起動は一度に一つで、後片付けと採用記録の書込が終わるまで次を受けない。readyを返した子が想定外に終わると、採用前でも復旧する。版交換で旧版の戻しにも失敗した時は、理由を問わず復旧へ入り、旧版の起動を間隔を空けて繰り返す。closeの後の`replace()`は`GATEWAY_CLOSED`。
 
 ## 公開受付が返すもの（a487、2026-11-22、Owner「ブラウザ版を廃止しよう」「今すぐ廃止しよう」）
 
 公式BellTeamはネイティブアプリだけになる。公開受付（`http-gateway.mjs`）はブラウザ画面を持たず、アプリが使う入口だけを通す。画面コード（`web/`）、資材表、静的配信（受付の枝、本体の`staticFile`）は撤去済み。
-
-```mermaid
-flowchart LR
-  Apple[iPhone / iPad / Mac] -->|/api/*| Gate
-  Win[Windows] -->|/api/*| Gate
-  And[Android] -->|/api/*| Gate
-  Lin[Linux] -->|/api/*| Gate
-  Mon[配布・監視] -->|/healthz| Gate
-  Old[古いブラウザ・ブックマーク] -->|それ以外の全path・全method| Gate
-  Gate{公開受付 http-gateway} -->|/api/* と /healthz: そのまま転送| Biz[業務process 認可・応答]
-  Gate -->|それ以外: 業務processに問い合わせず| Lang{Accept-Languageの最優先がja / ja-*}
-  Lang -->|はい| Ja[410 text/html lang=ja 「BellTeamのブラウザ版は終了しました」<br/>x-bellteam-gateway-version]
-  Lang -->|いいえ・指定なし・*| En[410 text/html lang=en 「The BellTeam browser version has ended」<br/>x-bellteam-gateway-version]
-  Biz -->|API以外のpath| NotFound[404 NOT_FOUND]
-```
 
 | 経路 | 扱い | 使うクライアント |
 | --- | --- | --- |

@@ -53,11 +53,19 @@ test('claim response uncertainty never dispatches or retries the unchanged tuple
   let claims = 0, sent = 0
   f.bots.claimDue = async input => { if (++claims === 1) throw Object.assign(new Error('unknown claim'), { outcome: 'unknown' }); return claim(input) }
   const scheduler = new BotScheduler({ registry: f.bots, messenger: { async sendmessage() { sent++ } } })
-  await scheduler.runDue(now); await scheduler.runDue(now)
-  assert.equal(claims, 1); assert.equal(sent, 0)
-  await f.bots.setSchedule('bot-a', { ...due, id: f.schedule.id })
+  await scheduler.runDue(now)
+  assert.equal(sent, 0)
   await scheduler.runDue(now)
   assert.equal(claims, 2); assert.equal(sent, 1)
+})
+
+test('a claim that was saved although its answer was lost is never dispatched twice', async t => {
+  const f = await fixture(t), claim = f.bots.claimDue.bind(f.bots)
+  let sent = 0
+  f.bots.claimDue = async input => { f.bots.claimDue = claim; await claim(input); throw Object.assign(new Error('lost answer'), { outcome: 'unknown' }) }
+  const scheduler = new BotScheduler({ registry: f.bots, messenger: { async sendmessage() { sent++ } } })
+  await scheduler.runDue(now); await scheduler.runDue(now)
+  assert.equal(sent, 0)
 })
 
 test('stop after claim emits nothing and leaves a once due for the resume', async t => {

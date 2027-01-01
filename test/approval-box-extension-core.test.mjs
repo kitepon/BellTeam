@@ -1,9 +1,10 @@
+import { tellState } from '../src/approval-box-extension/owner-lane.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { classifyOrigin, toViewDecision, summarize } from '../src/approval-box-extension/origin-view.mjs'
 import { entitlementFrom, cacheMillis } from '../src/approval-box-extension/entitlement.mjs'
-import { nextConnect } from '../src/approval-box-extension/connect-state.mjs'
 import { planLink, targetChart, planKeyOf, attachTarget } from '../src/approval-box-extension/link-plan.mjs'
+import { createApprovalBoxExtensionCore } from '../src/approval-box-extension/core.mjs'
 
 const roster = [{ id: 'bot-823b56e9', name: 'ブレッディ' }]
 const decision = (extra = {}) => ({ id: 'K-1', title: '請求を同じにするか', context: '', options: [{ id: 'o1', label: '同じにする' }, { id: 'o2', label: '別にする' }], recommendation: 'o1', urgency: 'high',
@@ -44,19 +45,6 @@ test('entitlement: trial and billing-off are entitled (Owner decision d); expire
   assert.equal(at({ plan: 'active', billing: 'store' }).state, 'paid') // billing-exempt account: no expires_at, no store
   assert.equal(at({ plan: 'active', expires_at: past, billing: 'store' }, { previous: known }).state, 'unknown')
   assert.equal(cacheMillis(known), 300_000); assert.equal(cacheMillis(at({})), 60_000)
-})
-
-test('connect state: long poll loops on waiting; every state leaves', () => {
-  assert.deepEqual(nextConnect('not_connected', { type: 'start' }), { state: 'waiting', again: true })
-  assert.deepEqual(nextConnect('waiting', { type: 'poll', status: 'waiting' }), { state: 'waiting', again: true, startNew: false })
-  assert.equal(nextConnect('waiting', { type: 'poll', status: 'claimed' }).state, 'connected')
-  assert.equal(nextConnect('waiting', { type: 'poll', status: 'rejected' }).state, 'denied')
-  assert.equal(nextConnect('waiting', { type: 'poll', status: 'delivered' }).startNew, true)
-  assert.equal(nextConnect('waiting', { type: 'cancel' }).state, 'not_connected')
-  assert.equal(nextConnect('connected', { type: 'unauthorized' }).state, 'expired')
-  assert.equal(nextConnect('expired', { type: 'start' }).state, 'waiting')
-  assert.equal(nextConnect('denied', { type: 'start' }).state, 'waiting')
-  assert.equal(nextConnect('connected', { type: 'poll', status: 'waiting' }).state, 'connected') // a stray poll never moves a connected state
 })
 
 const view = (extra = {}, source = decision().source) => toViewDecision(decision({ source, ...extra }), { roster })
@@ -183,4 +171,70 @@ test('L3: a dec-* task made by L1 is retired when its request is cancelled; an a
   assert.equal(attached.row.state, 'closed')
   const sibling = { ...row('p1', 't1', true), decisionId: 'K-OTHER' } // another live request still drives that task: the mark stays
   assert.deepEqual(planLink({ d, row: row('p1', 't1', true), rows: [sibling], chart }).actions, [])
+})
+
+// A core with a fake Approval Box whose pairing is always refused; `state.status` is what every signed call answers.
+function connectRig({ session = null } = {}) {
+  const state = { status: 200, poll: 'rejected', putFails: false, puts: 0 }
+  const client = { async startPairing() { return { pairing_id: 'p', poll_secret: 's', qr_url: 'https://approval-box.kitepon.dev/p', expires_at: '2099-01-01T00:00:00Z' } }, async pollPairing() { return { status: state.poll, session: 'kss_new' } },
+    async call() { return { status: state.status, json: { plan: 'active', expires_at: '2099-01-01T00:00:00Z', items: [], next_cursor: null } } } }
+  const effect = async method => method === 'session.put' ? (state.puts++, state.putFails ? Promise.reject(new Error('store')) : {}) : method === 'session.get' ? session && { value: JSON.stringify({ token: session }) } : method === 'members.list' ? [] : {}
+  const core = createApprovalBoxExtensionCore({ client, stateDir: '/x', files: { read: async () => null, write: async () => {} } })
+  const shown = async () => (await core.connection({}, effect)).state
+  const connectAndRefuse = async () => { await core.connect({}, effect); await new Promise(resolve => setImmediate(resolve)) }
+  return { core, effect, state, shown, connectAndRefuse }
+}
+
+test('connect: cancel after a refusal shows not connected', async () => {
+  const h = connectRig()
+  await h.connectAndRefuse()
+  assert.equal(await h.shown(), 'denied')
+  assert.equal((await h.core.cancelConnect({}, h.effect)).state, 'not_connected')
+})
+
+test('connect: a refused second pairing does not replace "expired" when the held session ends', async () => {
+  const h = connectRig({ session: 'kss_x' })
+  await h.connectAndRefuse()
+  assert.equal(await h.shown(), 'connected')
+  h.state.status = 401
+  await assert.rejects(h.core.summary({}, h.effect))
+  assert.equal(await h.shown(), 'expired')
+})
+
+test('connect: a poll end forgets an old expiry, and an unsaved claimed session is put again', async () => {
+  const h = connectRig({ session: 'kss_x' })
+  await h.core.connection({}, h.effect)
+  h.state.status = 401
+  await assert.rejects(h.core.summary({}, h.effect))
+  assert.equal(await h.shown(), 'expired')
+  h.state.poll = 'expired'
+  await h.connectAndRefuse()
+  assert.equal(await h.shown(), 'not_connected')
+  h.state.status = 200; h.state.poll = 'claimed'; h.state.putFails = true
+  await h.connectAndRefuse()
+  assert.equal(await h.shown(), 'connected')
+  h.state.putFails = false
+  await h.core.connection({}, h.effect)
+  await h.core.connection({}, h.effect)
+  assert.equal(h.state.puts, 3) // twice while refusing (adopt and the same root), once more until kept, then never
+})
+
+test('catch-up states: a gap during a pass keeps every page owed; a failed recent pass stays due', async () => {
+  const { createRunner } = await import('../src/diagrams/runner.mjs')
+  const { default: machine } = await import('../src/approval-box-extension/stream.machine.json', { with: { type: 'json' } })
+  const runner = createRunner(machine)
+  const at = (...types) => { types.forEach(type => runner.send({ type })); return runner.value.catchup }
+  assert.equal(at('PASS_STARTED', 'GAP', 'PASS_COMPLETE'), 'fullOwed')
+  assert.equal(at('PASS_STARTED', 'PASS_PARTIAL', 'AGED'), 'fullOwed')
+  assert.equal(at('PASS_STARTED', 'PASS_COMPLETE', 'AGED', 'PASS_STARTED', 'PASS_FAILED'), 'due')
+})
+
+test('telling machine: told for an hour from toldAt, then due; SENT and GONE move it as owner-told.json does', () => {
+  const at = Date.parse('2026-12-17T00:00:00Z'), record = { toldAt: new Date(at).toISOString() }
+  assert.equal(tellState(undefined, at), 'quiet')
+  assert.equal(tellState(undefined, at, 'SENT'), 'told')
+  assert.equal(tellState(record, at + 3_599_999), 'told')
+  assert.equal(tellState(record, at + 3_600_000), 'due')
+  assert.equal(tellState(record, at + 3_600_000, 'SENT'), 'told')
+  for (const now of [at, at + 3_600_000]) assert.equal(tellState(record, now, 'GONE'), 'removed')
 })

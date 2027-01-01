@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createApprovalBoxExtensionCore } from '../src/approval-box-extension/core.mjs'
-import { keysOf, judgeReceipt, describeAction, UNKNOWN_REISSUE_MS } from '../src/approval-box-extension/operations.mjs'
+import { keysOf, judgeReceipt, describeAction, stepNext, stepState, UNKNOWN_REISSUE_MS } from '../src/approval-box-extension/operations.mjs'
 import { l20Fake, receiptReference } from './helpers/l20-fake.mjs'
 import { validateApprovalsEffect, validateApprovalsEffectResult } from '../src/approval-box-extension-protocol.mjs'
 
@@ -71,6 +71,21 @@ test('L20 not dispatched: a parent that proves zero sends lets the same operatio
   assert.equal(h.mem.writes.length, 1); assert.equal(h.mem.writes[0].operationId, ids[0][0]); assert.notEqual(h.mem.writes[0].invocationId, ids[0][1])
 })
 
+test('L20 not dispatched on a reissue: the earlier send keeps its clock, so the step is issued again later instead of staying unproven for ever', async () => {
+  let t = Date.parse('2027-01-01T00:00:00Z'), mode = 'lost'
+  const h = rig({ now: () => t, send: async () => {
+    if (mode === 'lost') throw new Error('never reached the chart')
+    if (mode === 'refused') { mode = 'ok'; throw Object.assign(new Error('x'), { code: 'APPROVALS_NOT_DISPATCHED' }) }
+    return null
+  } })
+  await h.tick()
+  t += UNKNOWN_REISSUE_MS; mode = 'refused'
+  await h.tick() // the reissue is proven not dispatched
+  assert.equal(h.batch().steps[0].invocations.length, 1)
+  await h.tick()
+  assert.equal(h.mem.writes.length, 1, 'issued again'); assert.equal(h.rows()[0].state, 'linked'); assert.equal(h.batch(), undefined)
+})
+
 test('F9 scan: a cold chart cache is read over several ticks, so the decisions in the queue are not held for minutes (2026-12-12, 14 min after a child start)', async () => {
   const charts = Array.from({ length: 12 }, (_, i) => ({ projectId: `c${i}`, name: `C${i}`, createdBy: null, coordinator: i === 0, epoch: 'e', version: 1 }))
   const h = rig({ charts, chartDelay: 30, scanBudgetMs: 50 })
@@ -136,4 +151,13 @@ test('L12 phase close: an answered own approval-k plan has its phase main closed
     t += 10 * 60_000; await h.tick()
     assert.equal(h.calls.filter(isClose).length, 2, 'closed once')
   } finally { Object.assign(decision, { status: 'pending', version: 1 }); delete decision.answer }
+})
+
+test('L20 step machine: sent once planned, sent again only when due with the action present, and NOT_DISPATCHED agrees with the saved fields', () => {
+  const due = { type: 'TICK', action: true, issuedAt: 0, now: UNKNOWN_REISSUE_MS }
+  assert.deepEqual(stepNext('planned', { type: 'ISSUE' }), { state: 'issued', send: true })
+  assert.deepEqual(stepNext('issued', due), { state: 'issued', send: true })
+  for (const held of [{ ...due, now: due.now - 1 }, { ...due, action: false }, { ...due, issuedAt: undefined }]) assert.equal(stepNext('issued', held).send, false)
+  for (const invocations of [['a'], ['a', 'b']]) assert.equal(stepNext('issued', { type: 'NOT_DISPATCHED', sends: invocations.length }).state, stepState({ invocations: invocations.slice(0, -1) }))
+  for (const state of ['done', 'removed']) assert.deepEqual(stepNext(state, due), { state, send: false })
 })

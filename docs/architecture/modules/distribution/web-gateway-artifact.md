@@ -2,20 +2,6 @@
 
 商用配布の正本。runtimeの[配置/reader](../runtime/web-gateway-release.md)とintegrationの[子切替](../integration/README.md)へ接続する。正式供給run41545179742/source9573では両native archive/ABI/OIDC/公式検証が成功。root配置/Host/本番は未成立。online配置はruntimeの専用EXと既全体SHを使い、こちらから全体lockや採用stateを変更しない。
 
-```mermaid
-flowchart LR
-  Git[固定Git source/src/web/lock] --> Pack[package-web-gateway.py: clean npm ci prod]
-  Pack --> Tar[manifest+payload deterministic tar.gz]
-  Tar --> OIDC[publish-web-gateway.yml: 公式attest]
-  Root[image内policy/trust roots+root承認expectation] --> Verify[verify-web-gateway.py: 同FD/json名/公式gh/file集合]
-  Tar --> Verify
-  OIDC --> Verify
-  Verify --> Receipt[exit0 verified manifest/expectation]
-  Receipt --> Writer[runtime: 同FD staging/専用EX/展開/installation最後公開]
-  Writer --> Prepare[runtime prepareGatewayRelease]
-  Prepare --> Switch[integration: 子交換/ready後adoption/旧版戻し]
-```
-
 実装とcaller: scripts/package-web-gateway.py、scripts/web_gateway_artifact.py、scripts/verify-web-gateway.py、config/web-gateway-verification.json、config/web-gateway-trusted-root.jsonl、専用workflow。既scripts/package-server.mjsがverifier共通moduleと2configをimageへ収録する。通知追加後も既Web入口/schemaは固定し、clean package処理はmodule_artifact_package.py、公式検証処理はmodule_artifact_verifier.pyを内部共有する。通知のstateSchemaはWebへ追加しない。既DockerfileのCOPY/chown rootを使用し、新mountや署名秘密鍵を追加しない。
 
 署名検証CLIは /usr/bin/python3 /app/scripts/verify-web-gateway.py ARCHIVE BUNDLE EXPECTATION。image内policyは固定repo/workflow/ref/Node26/protocol1とtrustrootを持つ。EXPECTATIONはrootwriterが承認済archive/source/signer各SHAからroot通常fileへ作り、未検証manifestから自己生成しない。archive/bundleはEpiの同FD snapshot先。成功時だけ schema bellteam.web-gateway.verification.v1 とarchiveSha256/manifestSha256/manifest/verificationを返す。installation.json/採用stateを書かない。
@@ -45,25 +31,6 @@ Epiのonline installerは第三shell案をやめ、既install.sh早期modeへ直
 正式供給run41545179742の実bundleを固定verifierへ渡すと、公式ghはbundleの拡張子を要求し/proc/self/fd/Nを拒否した。root専用0700一時dir内のbundle.jsonを同じ継承FDへのsymlinkにし、公式CLIの形式判定と同FD snapshot契約を両立する。通常入力pathの再openや検証前copyへ戻さず、gh終了・失敗時ともaliasを削除する。CLI3引数/公開schema/runtime writerへの契約は変わらない。
 
 ## 署名済二版と実root配置の有限CI
-
-```mermaid
-flowchart LR
-  Init[fixture data/shared/toolsをUID1001で先に作る] --> Normal[実server-start admission / fixture supervisorのみRO差替]
-  Image[a1fe既auto candidate / exact immutable image] --> Normal
-  A[9573既署名A] --> Installer[image原本install.sh専用入口]
-  B[a1fe一回署名B] --> Installer
-  Normal -->|実CID/image/readonly/mount| Installer
-  Installer --> Helper[image原本plan/roothelper/verifier]
-  Helper --> Private[root private volume / SH+web EX]
-  Private --> Reader[UID1001 image原本reader]
-  Reader --> API[公開Owner API POST202 / GET成功現在版]
-  API --> Sequence[A採用 / 同親中B配置選択 / A戻し]
-  Sequence --> Raw[raw before/afterをassert前に保存]
-  Raw --> Compare[mountsとspecMountsの順序だけ正規化・全field比較]
-  Compare --> Proof[CID/親PID/人工業務PID/旧資材/採用record]
-  Bad[archive改変 / 誤source] --> Helper
-  Helper -->|拒否| Keep[公開集合 / 旧採用不変]
-```
 
 callerは`.github/workflows/verify-web-gateway-image.yml`→`test/helpers/web-gateway-real-boundary.py`→imageの既install.sh。guestは`test/helpers/web-gateway-runtime-guest.mjs`で、supervisorだけを置換し全業務bootstrapを合成する。roothelper/installer/verifier/reader/application-runtime/API/gatewayはimage実bytes。実署名/実rootと空Bot/合成client/人工業務processを区別する。通常起動全体・Owner実認証・実AI保持・Host/本番の保証へ拡張しない。
 

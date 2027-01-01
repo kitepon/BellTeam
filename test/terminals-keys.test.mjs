@@ -1,4 +1,6 @@
 import test from 'node:test'
+import { createUsageServices } from '../src/usage/services.mjs'
+import { createUsageAssembly } from '../src/usage-assembly.mjs'
 import assert from 'node:assert/strict'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { Readable } from 'node:stream'
@@ -37,6 +39,8 @@ function fakeCredentials() {
 }
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 5))
+// For a state that must be reached: a loaded host takes longer than any fixed wait over the registry's file writes.
+const until = async done => { for (const end = Date.now() + 30_000; Date.now() < end && !await done();) await settle() }
 
 test('the app sets a key through the secret card; terminals never sees the value', async t => {
   const stateRoot = await mkdtemp(join(tmpdir(), 'terminals-keys-'))
@@ -59,7 +63,7 @@ test('the app sets a key through the secret card; terminals never sees the value
   await settle()
   assert.equal((await core.registry.get('friend-mac')).sshKeyConfigured, false, 'another request id is not the pending one')
   credentials.emit({ terminalId: 'friend-mac', purpose: 'terminal.ssh', handle, revision: 1, available: true, reason: 'revision', requestId })
-  await settle()
+  await until(async () => (await core.registry.get('friend-mac')).sshKeyConfigured)
   const keyed = await core.registry.get('friend-mac')
   assert.deepEqual([keyed.sshKeyConfigured, keyed.keySource, keyed.sshKeyPending], [true, 'secret', false])
   assert.equal(JSON.stringify(keyed).includes(handle), false, 'the handle stays internal')
@@ -150,6 +154,7 @@ test('DELETE, replacement and a target change win over a late card; close joins 
   const restarted = createTerminalsCore({ stateRoot, credentials, adapter: native })
   let closed = false
   const closing = restarted.close().then(() => { closed = true })
+  await until(() => release)
   await settle()
   assert.equal(closed, false, 'close waits for reconciliation in flight')
   release()
@@ -246,7 +251,8 @@ test('first-use trust (accept-new): no held trust -> scanned fingerprint goes to
   assert.equal(native.calls.some(call => call.op === 'scan'), false, 'no binding yet: nothing to trust')
   await core.keys.request('friend-mac', 'ssh')
   credentials.emit({ terminalId: 'friend-mac', purpose: 'terminal.ssh', handle, revision: 1, available: true, reason: 'revision', requestId })
-  await settle()
+  // The card's key is applied by several file writes after the event; wait for the trust, not for a fixed time.
+  for (let i = 0; i < 400 && !(await core.registry.get('friend-mac')).hostTrust; i++) await settle()
   assert.deepEqual(native.calls.find(call => call.op === 'scan').target, { host: '192.168.1.11', port: 22 })
   assert.equal(native.calls.find(call => call.op === 'confirmHostKey').fingerprint, scanned)
   assert.equal((await core.registry.get('friend-mac')).hostTrust.revision, `sha256:${'b'.repeat(64)}`, 'trusted without the Owner typing a fingerprint')
@@ -271,4 +277,113 @@ test('first-use trust (accept-new): no held trust -> scanned fingerprint goes to
   await core.keys.request('other-pc', 'ssh')
   await core.reachability.check('other-pc')
   assert.equal((await core.registry.get('other-pc')).hostTrust, undefined)
+})
+
+test('one save that moves the target and sets a sudo key; a bound sudo key leaves its open card pending', async t => {
+  const stateRoot = await mkdtemp(join(tmpdir(), 'terminals-keys-machine-'))
+  t.after(() => rm(stateRoot, { recursive: true, force: true }))
+  const core = createTerminalsCore({ stateRoot, credentials: fakeCredentials(), adapter: fakeNative() })
+  t.after(() => core.close())
+  await core.registry.put(terminal)
+  await core.keys.request('friend-mac', 'sudo')
+  const bound = await core.registry.put({ terminalId: 'friend-mac', sudoKeyRef: handle })
+  assert.deepEqual([bound.sudoKeyConfigured, bound.sudoKeyPending], [true, true])
+  const moved = await core.registry.put({ terminalId: 'friend-mac', host: '192.168.1.41' })
+  assert.deepEqual([moved.sudoKeyConfigured, moved.sudoKeyPending], [true, false], 'a sudo key stays; its open card is dropped')
+})
+
+// Through the real usage services and assembly: card cancel -> projection -> terminals credentials port.
+async function usageFixture(t) {
+  const root = await mkdtemp(join(tmpdir(), 'terminals-cancel-'))
+  const bots = new Map()
+  let ports
+  const service = createUsageServices({ root, bots, rooms: new Map(), effect: async () => {},
+    onProjection: async row => { await ports.onProjection(row, { phase: 'update', generation: 'cancel-test' }) } })
+  const assembly = createUsageAssembly({ root, getServices: () => ({ bots }), onEffect() {},
+    createProcess(value) {
+      ports = value
+      return { async initialize() {}, async activate() {},
+        request(method, params, options) {
+          const run = service.request(method, params, value.authorizeActor(method, options.capturedAuthorization))
+          Object.defineProperty(run, 'completion', { value: run }); return run
+        }, async close() { await service.quiesce(); service.close() } }
+    } })
+  await service.initializeSettings(); await service.initialize()
+  ports.onSnapshotStart({ generation: 'cancel-test' })
+  for (const row of service.snapshot()) await ports.onProjection(row, { phase: 'snapshot', generation: 'cancel-test' })
+  ports.onSnapshotEnd({ generation: 'cancel-test' })
+  t.after(async () => { await assembly.close(); await rm(root, { recursive: true, force: true }) })
+  const cancel = id => service.request('secrets.cancel', { id }, { kind: 'owner', botId: null })
+  return { root, assembly, cancel }
+}
+
+test('a cancelled key card does not leave the terminal pending; a configured key stays', async t => {
+  const { root, assembly, cancel } = await usageFixture(t)
+  await assembly.initializeServices()
+  const core = createTerminalsCore({ stateRoot: root, credentials: assembly.credentials, adapter: fakeNative() })
+  t.after(() => core.close())
+  await core.registry.put(terminal)
+  const state = async () => { const item = await core.registry.get('friend-mac'); return [item.sshKeyConfigured, item.sshKeyPending] }
+
+  const first = await core.keys.request('friend-mac', 'ssh')
+  await cancel(first.secretRequest.id)
+  await until(async () => !(await state())[1])
+  assert.deepEqual(await state(), [false, false])
+
+  await core.registry.put({ terminalId: 'friend-mac', sshKeyRef: nativeHandle })
+  const replacing = await core.keys.request('friend-mac', 'ssh')
+  assert.deepEqual(await state(), [true, true])
+  await cancel(replacing.secretRequest.id)
+  await until(async () => !(await state())[1])
+  assert.deepEqual(await state(), [true, false])
+})
+
+test('a card cancelled while terminals was down is cleared at start, after the usage services are up', async t => {
+  const { root, assembly, cancel } = await usageFixture(t)
+  await assembly.initializeServices()
+  const before = createTerminalsCore({ stateRoot: root, credentials: { ...assembly.credentials, watchCancelled: undefined }, adapter: fakeNative() })
+  await before.registry.put(terminal)
+  const { secretRequest } = await before.keys.request('friend-mac', 'sudo')
+  await cancel(secretRequest.id)
+  assert.equal((await before.registry.get('friend-mac')).sudoKeyPending, true)
+  await before.close()
+  const restarted = createTerminalsCore({ stateRoot: root, credentials: assembly.credentials, adapter: fakeNative() })
+  t.after(() => restarted.close())
+  await restarted.ready
+  assert.equal((await restarted.registry.get('friend-mac')).sudoKeyPending, false)
+})
+
+test('close() does not wait for a usage assembly that never initialized', async t => {
+  const stateRoot = await mkdtemp(join(tmpdir(), 'terminals-cancel-close-'))
+  t.after(() => rm(stateRoot, { recursive: true, force: true }))
+  const credentials = fakeCredentials()
+  const first = createTerminalsCore({ stateRoot, credentials, adapter: fakeNative() })
+  await first.registry.put(terminal)
+  await first.keys.request('friend-mac', 'ssh')
+  await first.close()
+  credentials.calls.length = 0
+  const stuck = createTerminalsCore({ stateRoot, credentials: { ...credentials, requestStatus: () => new Promise(() => {}) }, adapter: fakeNative() })
+  await settle()
+  await stuck.close()
+  assert.deepEqual(credentials.calls.filter(call => call.op === 'current'), [], 'current() is not asked before the services are up')
+})
+
+test('a cancelled login card ends the wait for its password', async t => {
+  const stateRoot = await mkdtemp(join(tmpdir(), 'terminals-cancel-login-'))
+  t.after(() => rm(stateRoot, { recursive: true, force: true }))
+  const listeners = new Set()
+  const credentials = { ...fakeCredentials(), watchCancelled: listener => { listeners.add(listener); return () => listeners.delete(listener) } }
+  const core = createTerminalsCore({ stateRoot, credentials, adapter: fakeNative() })
+  t.after(() => core.close())
+  await core.registry.put({ ...terminal, sshKeyRef: nativeHandle })
+  await core.keys.authorize('friend-mac')
+  const pending = async () => (await core.registry.get('friend-mac')).keyAuthorizationPending
+  assert.equal(await pending(), true)
+  const cancelled = id => { for (const listener of listeners) listener({ terminalId: 'friend-mac', purpose: 'terminal.login', requestId: id }) }
+  cancelled(requestB)
+  await settle()
+  assert.equal(await pending(), true, 'another request id is not the open one')
+  cancelled(requestId)
+  await until(async () => !await pending())
+  assert.equal(await pending(), false)
 })

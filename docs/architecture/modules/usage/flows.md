@@ -6,37 +6,12 @@ Shared Settings includes the [rate-limit fallback configuration](rate-limit-fall
 
 ## 秘密入力：値の保存とBotへの知らせは別
 
-```mermaid
-flowchart TD
-  Ask["Botが秘密入力を依頼"] --> Create["依頼Bot・部屋・項目を検証"]
-  Create --> Pending["pendingの依頼を保存"]
-  Pending -.-> Card["カード・SSE・端末通知"]
-  Card --> Owner{"Ownerの操作"}
-  Owner -->|"登録"| Value["値を検証<br/>専用ファイルを新規作成"]
-  Owner -->|"断る"| Cancel["cancelledを作る"]
-  Value --> State["submittedまたはcancelledを保存<br/>notification pending"]
-  Cancel --> State
-  State --> Notify["場所と結果だけを<br/>Owner発言としてBotへ受付"]
-  Notify --> Result["notification sent / failedを保存"]
-  Result --> Reply["公開状態をHTTPへ返す"]
-  Pending -->|"依頼Botの取下げ"| Withdraw["withdraw → finish<br/>所有を確認してcancelled保存<br/>notification not_needed"]
-  State -->|"入力済みBot依頼: 依頼Botのcancel_secret_request<br/>またはOwnerの取消"| Erase["erase<br/>（botId付きのsubmittedだけ。端末鍵の依頼はここへ来ない）"]
-  Erase --> EraseCred["SecretCredentials.eraseRequest<br/>結び付いた鍵を失効（unbound）<br/>保存値ファイル・1Password参照記録を削除<br/>1回用のメモリ値を削除"]
-  EraseCred --> EraseSave["finishRequest(from: submitted)<br/>cancelled保存・pathを外す<br/>Bot取下げはnot_needed、Owner取消は通知"]
-  EraseSave -.->|"以後のuse_secret"| Closed["SECRET_REQUEST_CLOSED"]
-  State -->|"依頼Botのuse_secret"| Seat{"internal HTTPで席を確定<br/>本文botIdは使わない"}
-  Seat -->|"分身・未確定"| Refuse["403で拒否<br/>コマンドを起動しない"]
-  Seat -->|"本人の席"| Use["所有・submittedを確認（pendingはSECRET_REQUEST_PENDING 409）<br/>system限定capabilityで<br/>read/resolveValue"]
-  Use --> SeatRun["依頼Bot自身のprojectで席UIDのコマンドを起動<br/>値は標準入力へ渡してEOF"]
-  SeatRun --> UseReply["終了コードと出力を返す<br/>出力中の値は伏せる"]
-```
-
 | 処理 | caller → 実関数 | 読むもの / 変更するもの | 失敗時・返却 |
 | --- | --- | --- | --- |
 | 依頼 | MCP `request_secret` → `internalApi.requestSecret` → `createControlApi` → `createUsageApi` → `SecretRequests.create` | Bot台帳・任意roomの参加者を読む。`state/secret-requests/<id>.json`へ保存 | 検証失敗は作成前に返す。保存後に`onRequest`を呼ぶ |
 | カード | `create/get/initialize/save` → `CardTimelines.put` → `timelineView` | itemをBot/room別の表示索引へ投影 | 索引は正本ではない。値そのものを含まない |
 | 値の提出 | Web `openSecretInput.finish` / Apple → public HTTP → `submit` → `finish` | `busy`で同じ依頼の同時処理を抑え、`state/secret-values/<toolId>/secrets/<id>`を0600/`wx`で新規作成。`oneTime`の依頼はファイルを作らずchildのメモリだけに置き、`resolveValue`の1回目で取り出して消す | 値・NUL・byte長を検証。既存ファイルを上書きしない。`oneTime`は1Password参照を拒否 |
-| Owner取消 | public HTTP → `cancel` → pendingは`finish`、`botId`付きのsubmittedは`erase` → `SecretCredentials.eraseRequest` → `finishRequest(from: submitted)` | pendingは状態だけを変更。submittedは結び付いた鍵を失効し、保存値ファイル・1Password参照記録・1回用のメモリ値を消してから取消を保存（`path`を外す）。どちらも依頼Botへ通知 | pendingは値ファイルを作らない。端末鍵の依頼（`botId` null）は今までどおり`finish`でpendingだけ |
+| Owner取消 | public HTTP → `cancel` → pendingは`finish`、`botId`付きのsubmittedは`erase` → `SecretCredentials.eraseRequest` → `finishRequest(from: submitted)` | pendingは状態だけを変更。submittedは結び付いた鍵を失効し、保存値ファイル・1Password参照記録・1回用のメモリ値を消してから取消を保存（`path`を外す）。どちらも依頼Botへ通知 | pendingに残る値ファイル（状態の保存に失敗した入力の残り）は取消・取下げで消す。端末鍵の依頼（`botId` null）は今までどおり`finish`でpendingだけ |
 | Bot取下げ | MCP `cancel_secret_request` → internal HTTP → `withdraw` → pendingは`finish`、submittedは`erase` → `SecretCredentials.eraseRequest` → `finishRequest(from: submitted)` | `botId`一致を確認。入力済みなら`SecretCredentials.eraseRequest`で結び付いた鍵を失効し、保存値ファイル・1Password参照記録・1回用のメモリ値を消す。取消と`not_needed`を保存し、`path`を外す | 自分への新しい配送を起こさない。消した後の`use_secret`は`SECRET_REQUEST_CLOSED` |
 | Botが値を使う | MCP `use_secret`（分身は`forkWritesProject`で拒否）→ `internalApi.useSecret`（席header付き）→ internal HTTP `/use`（`resolveInternalSeat`で席を確定。未確定403 `BELLTEAM_SEAT_UNRESOLVED`、分身403 `FORK_PROJECT_WRITE_REFUSED`。本文のbotIdは使わない）→ 組立ての`secretRequests.useValue`（[secret-use.mjs](../../../../src/secret-use.mjs)）→ usage facadeの`secrets.get`/`secrets.resolveRequest`（それぞれ新しいmethod限定system capability）→ 依頼Botのmembersプロフィールに`terminalId`が無ければ`createSeatProcessRunner(依頼Botのproject)`、有れば`terminals :: connection.runOnTerminalStdin({botId, terminalId, cwd: projectRoot, command, args, stdin, timeoutMs})`（リモート席。2026-12-03 Owner案A。端末の確認は端末側が行う）。terminals接続口が無い設置は503 `SECRET_USE_UNAVAILABLE`で、コンテナ内では走らせない | 確定した席のBotと依頼の`botId`一致・submittedを確認（pendingは409 `SECRET_REQUEST_PENDING`＝入力待ち。取消・使用済みは`SECRET_REQUEST_CLOSED`）。値は本体プロセスのメモリから席UID（seat-exec）の子の標準入力へだけ渡す。`oneTime`はこの1回で消える。保存値は何度でも使える | 値をMCP引数・HTTP応答・診断へ出さない。応答の出力中の値（前後の空白を除いた形）を`[secret]`へ置換。出力上限1MiB・10分で停止。席runtimeの無い設置は503 `SECRET_USE_UNAVAILABLE`。リモート席の失敗は固定コードのまま返す（`TERMINAL_NOT_REGISTERED`/`TERMINAL_OS_UNSUPPORTED` 409、`TERMINAL_UNAVAILABLE` 503、`TERMINAL_TIMEOUT` 504、`OUTPUT_TOO_LARGE` 413、`COMMAND_INVALID` 400）。値は引数・環境変数・一時ファイル・ログへ出ない。1回限りの値は、解決の後の失敗でも使い切りになる（ローカルと同じ） |
 | 結果を知らせる | `finish` → 組立ての`notify` → `secretCompletionMessage` → `messenger.enqueueUserTurn` | `path`と結果を通常会話へ保存。秘密値は渡さない | ここでの`sent`は会話の受付まで。通知例外は`failed`として保存して返す |
@@ -44,32 +19,9 @@ flowchart TD
 
 Webの入力値は送信前・画面非表示・dialog終了時に空にする。POSTはredirect拒否/no-store。HTTPはinternalからの値登録を拒否し、publicでは接続・Content-Type・cross-siteを確認する。これらは[secret-input.js](../../../../web/secret-input.js)、[usage/http-api.mjs](../../../../src/usage/http-api.mjs)、[secret-requests.mjs](../../../../src/secret-requests.mjs)がそれぞれ持つ責任である。
 
-値ファイル作成後に状態保存が失敗する場合、HTTPエラーだけから「値は未保存」とは言えない。`finish`は値ファイルと依頼状態を一つのtransactionにしていない。現状の順序を図に残し、今回の図整理で自動再送やrollbackを加えない。
+値ファイル作成後に状態保存が失敗する場合、HTTPエラーだけから「値は未保存」とは言えない。`finish`は値ファイルと依頼状態を一つのtransactionにしていない。依頼はpendingのまま残り、残った値ファイルは次の入力の前か、取消・取下げで消す。pendingの依頼は何も登録していないため、上書きにはあたらない。自動再送はしない。
 
 ## 質問：回答の保存後に会話へ渡す
-
-```mermaid
-sequenceDiagram
-  participant Bot as 依頼Bot
-  participant Question as OwnerQuestions
-  participant Disk as 質問の正本
-  participant UI as Owner画面
-  participant Talk as 会話の受付
-  Bot->>Question: ask_owner（質問・選択肢）
-  Question->>Disk: openを保存
-  Question-->>UI: カード・変更通知・push
-  UI->>Question: answer（choiceまたはtext）
-  Question->>Question: open・同時操作・選択肢を確認
-  Question->>Disk: answeredと回答文を保存
-  Question->>Talk: ownerAnswerMessageをenqueueUserTurn
-  alt 会話の受付成功
-    Talk-->>Question: 受付結果
-    Question-->>UI: answered
-  else 会話の受付失敗
-    Talk-->>Question: 例外
-    Question-->>UI: HTTPエラー（answeredは残る）
-  end
-```
 
 `runBellTeamTool.ask_owner → internalApi.askOwner → createControlApi → OwnerQuestions.create`が作成経路。`web/owner-question.js:renderOwnerQuestion.send → answer`が回答経路。保存は`state/owner-questions/<id>.json`、表示は既存`CardTimelines`、新規依頼の端末通知は`PushNotifications.question`である。
 
@@ -86,22 +38,6 @@ The answer of a question and the submit / cancel of a secret carry the Owner app
 [run・操作intent・Owner専用guide](olrw-auth.md)を参照する。秘密カード作成時の最初の更新通知より後にrunの案内が読取可能になるため、SecretRequests.notifyOwnerGuideはguide同期後に既存changeイベントを一回発行する。payloadは既存のtopic/bot/roomだけで、URLや新しい保存項目を加えない。
 
 ## 認証：公式CLIの状態を保持するのはAiterm
-
-```mermaid
-flowchart TD
-  Setup["初回設定<br/>選択・認証・案内開始"] --> Onboard["Onboarding<br/>案内の段階と認証session"]
-  Settings["設定画面<br/>認証し直し"] --> Auth["HarnessAuth<br/>CLI別の認証session"]
-  Onboard --> Action{"認証の操作"}
-  Auth --> Action
-  Action -->|"入力を送る"| Response["bindingとpromptを確認"]
-  Action -->|"開始・状態確認・取消"| Native
-  Response --> Native["Aiterm agent_auth<br/>公式CLIの認証"]
-  Native --> Receipt["型付き結果と失敗の判定"]
-  Receipt --> Save["呼出元がsessionとreceiptを保持"]
-  Save --> UI["authUiで公開用に整形"]
-  UI --> Render["Web renderAuthFlow<br/>リンク・コード・選択肢"]
-  Onboard -->|"認証済みを確認後"| Guide["案内Botへの会話受付<br/>初期設定完了の保存"]
-```
 
 | 処理 | 実関数 / caller | 所有と境界 |
 | --- | --- | --- |
@@ -186,37 +122,11 @@ stateDiagram-v2
 
 ## 任意機能：設定を保存したことと適用できたことを分ける
 
-```mermaid
-flowchart TD
-  Input["Owner設定 / Bot update_settings"] --> Validate
-  Validate["項目・型・値・入力元を検証"]
-  Secret["提出済みbellteam-settings依頼"] --> Read["依頼Bot・提出状態を確認<br/>秘密入力の解決窓口から値を受け取る"]
-  Read --> Validate
-  Validate --> Save["設定の正本を保存"]
-  Save --> Apply["onChangeで対象機能を適用"]
-  Apply --> Route["routing<br/>epochと会話子の新発行gateを更新"]
-  Apply --> CF["cloudflare<br/>公開認証器を差し替える"]
-  Apply --> Diag["diagnostics<br/>管理HTTPを閉じて開く"]
-  Apply --> Call["callBridge<br/>socket・CLI登録を更新（合言葉は持たない: 2026-11-28）"]
-  Apply --> Push["notifications<br/>進行中送信を待ちprovider変更"]
-  Call --> Pending["稼働席はターン後に閉じる予約"]
-  Apply --> View["設定公開値・適用エラー・SSE"]
-  Pending -.-> View
-```
-
 `FeatureSettings.update`は入力検証、秘密入力による保存値の解決、設定の保存、適用を接続する。公開`list`は秘密値を空文字にし、`configuration`は本体内の適用先にだけ実値を渡す。内部HTTPはsecret直値を許さず、MCPが確定したbotIdと提出済みrequestIdで読む。外部HTTPではOwnerのvaluesを受ける。`onePassword`（1Password連携）は2026-11-27に外した（BellTeamは1Passwordを読まない）。保存済みの `onePassword` は読み込みで捨て、読み手は古い子の一覧も受ける。経緯は[secret credentials](secret-credentials.md)の2026-11-27の節。
 
 ### Settings feature `thinkingDisplay` — AIの考えの表示 (a479, 2026-11-21, Owner 18:0x via N102)
 
 An 8th feature in the same list: plain switch, `fields: []`, no secret, default `enabled:false` (false = thinking hidden, true = shown). Always configured, so its status is only `enabled`/`disabled`, never `unconfigured`; a fresh install and a stored file without it both start disabled (`lateFeatures`, same migration as `webPush`/`onePassword`). `settings.update` accepts `{enabled}` only: any `values` key or `secretRequestId` is refused (`FEATURE_INPUT_INVALID` / `FEATURE_SECRET_REQUEST_INVALID`). The MCP `update_settings` enum is unchanged, so a Bot cannot flip the Owner's display choice.
-
-```mermaid
-flowchart LR
-  Client[Web / Apple / Android / Linux settings list] -->|PATCH /api/settings/thinkingDisplay {enabled}| FS[FeatureSettings thinkingDisplay]
-  FS -->|settings.json 0600, sole writer| File[(bellteam-settings/settings.json)]
-  FS -->|onChange -> settings.changed effect + settings projection| Parent[body: settings.configuration('thinkingDisplay').enabled]
-  Parent -->|onChange id thinkingDisplay (no usage-side apply)| Conv[conversation MachineStream.displayChanged, N102]
-```
 
 Ships apart (module-ipc.md "Records between halves that ship apart"): the body ships before the usage module. The body reads a settings list, projection row and handoff with or without `thinkingDisplay` (7 or 8 features; the 7 older ones stay required), and accepts the usage child's `stateCompatibility.settingsFeatures` in either form, so the shipped 7-feature usage child still starts under the new body. Against such a child `settings.configuration('thinkingDisplay')` is `FEATURE_NOT_FOUND` (404): the reader treats it as hidden. An older child reads a stored file that already has `thinkingDisplay` as invalid, so after the new usage module has run, rolling usage back needs the stored key removed (the file's only writer is the usage child). `BUSINESS_STATE['usage']` lists the 8 features, so a body with it reads only an 8-feature usage row as compatible.
 
@@ -239,19 +149,6 @@ Ships apart (module-ipc.md "Records between halves that ship apart"): the body s
 
 [通知の独立process化](notification-process.md)に通知だけの全caller・状態所有・停止と結果不明の境界、必要な接点の案を示す。下図は現行の同一process内の処理である。
 
-```mermaid
-flowchart LR
-  Saved["保存済みの発言 / 新規入力依頼"] --> Event["direct・room・secret・question<br/>汎用の知らせを作る"]
-  Event --> Publish["登録端末ごとにpublish"]
-  Devices["端末登録<br/>token・環境・server"] --> Publish
-  Publish --> Relay["通知中継<br/>公開payload（証明なし）"]
-  Publish --> APNs["外部relay<br/>（2026-11-27 直送は無い）"]
-  Relay --> Result["受付 / エラー / 登録失効"]
-  APNs --> Result
-  Result --> Diag["通知だけの診断・端末登録更新"]
-  Setup["案内の完了・旧動作確認"] --> Status["購読の応答<br/>契約を確かめず何も止めない（a540：課金を確かめるのはアプリだけ）"]
-```
-
 | 機能 | caller → 関数 | 保存・返却の意味 |
 | --- | --- | --- |
 | 端末登録 | HTTP → `PushNotifications.register/unregister/save` | `state/push-devices.json`。token/環境/serverを検証、previousTokenを置換 |
@@ -268,23 +165,6 @@ BellTeamは運営のログイン・課金サーバーを持たない（2026-11-2
 ## サーバー上のアプリのセッション（a485）
 
 [app-sessions](app-sessions.md)が正本。ライブラリのhome part（vendored）を子が持ち、bodyは配線だけを持つ。
-
-```mermaid
-flowchart TD
-  App["アプリ<br/>POST /api/home/login/prove など"] --> GW["gateway<br/>peerとauthorizationを転送"]
-  GW --> Body["body http-server<br/>/api/home/* は認証前に子へ"]
-  Body -->|"home.handle{method,path,bearer,body,peer}"| Child["usage child<br/>createHomeHandler + createHomePart"]
-  Child -->|"prove/take, ticket/check（匿名）"| Worker["Operator（BELLTEAM_HOME_OPERATOR。BellTeamは運営しない）"]
-  Child -->|"state/login-home.json（原子的置換）"| File[("login-home.json")]
-  Child -->|"publish: homeLogin{bound,enforced,hashes}"| Row["body projection"]
-  Row --> Guard["authorize: Legacyは従来どおり<br/>Enforcedはguard(set, headers)"]
-  Row -->|"first enforced"| Marker[("state/login-enforced")]
-  Timer["body timer 60 s"] -->|"home.sweep{used, streaming}"| Child
-  Timer -->|"unbound: home.setupCode"| Print["body stderr（docker logs）"]
-  Console["bellteam-console（host）"] -->|"unix socket 0600"| Body
-  Body -->|"home.console{op}"| Child
-  Row -->|"集合から消えたsession"| SSE["そのsessionの/api/eventsを閉じる"]
-```
 
 | 順序 | 保証 |
 | --- | --- |
@@ -318,14 +198,6 @@ DFD: parent authoritative member creation → later system-authorized onboarding
 
 席のCLIが使う通話ブリッジのMCPの入口は本体の `relayCallBridge`（`src/seat-mcp.mjs`、持ち主は統合 module。口は `src/auth-http-stream.mjs`）で、合言葉は持たず、`Authorization: Bearer` は認証仲介が足す。
 
-```mermaid
-flowchart LR
-  Seat["席のCLI: 本体のMCP入口（合言葉なし）"] --> Relay["relayCallBridge: 席名の名札 X-Call-Bridge-Caller-Id を付ける"]
-  Relay -->|"{op:http-stream, name:call-bridge-mcp-bellteam, method, path=/mcp, headers, body} 本体専用の呼び出し元ソケット callers/bellteam-body"| Mod["認証仲介: 許可の確認 → Authorization: Bearer を足して https://call.kitepon.dev へ"]
-  Mod -->|"答え1行 granted → 枠 tag5 {status,headers} / tag1 本文 / tag4 心拍 / tag3 終わり"| Relay
-  Relay -->|"状態・許可済みの応答header・本文を流す"| Seat
-```
-
 | 項目 | 契約 |
 | --- | --- |
 | 設定 | `callBridge` は `url`（https、末尾 `/mcp`）だけ。`token` は無い。旧い保存値の `token` は読み込みで捨てて保存し直す。URLが空なら無効 |
@@ -334,3 +206,32 @@ flowchart LR
 | 失敗 | 認証仲介が断る（denied / unknown-caller / not-registered）→ 502 `CALL_BRIDGE_AUTH_FAILED`（席のCLIが自分で認証を始めないよう、401は返さない）。ソケットが無い・認証仲介が止まっている・混んでいる → 502 `CALL_BRIDGE_UNREACHABLE`。流れの途中で切れたら席側も切って再接続させる。自力の出口は、認証仲介が戻れば次の要求がそのまま通ること |
 | 同時 | 認証仲介の流れの枠は全体で8本（`run` と共有）。9本目は `CALL_BRIDGE_UNREACHABLE` で、席は後で再接続する |
 | 識別 | 本体専用の呼び出し元ソケットは0660・グループ1001（本体）。席（uid 1000）は開けない。開けると席が本体の合言葉で橋を呼び、名札を偽れるため |
+
+## Typed errors: functions
+
+```mermaid
+flowchart LR
+  Child["usage child: typed error with code and status"] --> Channel["usage channel: carries the code only"]
+  Channel --> Api["createUsageApi"]
+  Api --> Text["errorText: sentence for the code"]
+  Text --> Respond["respondHttpError"]
+```
+
+## Typed errors: data flow
+
+```mermaid
+flowchart LR
+  Request["settings, sign-in, setup, notification request"] -->|Accept-Language| Edge{usage HTTP edge}
+  Catalog[("usage/messages/&lt;locale&gt;.json")] --> Edge
+  Edge -->|"error: code, message: sentence in the caller's language"| App["app"]
+```
+
+## Typed errors: states
+
+No state is kept: every answer is built from the error code and the request's language.
+
+```mermaid
+stateDiagram-v2
+  [*] --> answered: one request, one answer
+  answered --> [*]
+```

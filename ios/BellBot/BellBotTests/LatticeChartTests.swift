@@ -651,6 +651,25 @@ final class LatticeChartTests: XCTestCase {
         XCTAssertEqual(ReminderDefaultProtocol.seen, ["GET /api/lattice/reminders/default", "PUT /api/lattice/reminders/default"])
     }
 
+    @MainActor
+    func testAReminderRereadAskedDuringASaveRunsAfterIt() async {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [ReminderDefaultProtocol.self]
+        ReminderDefaultProtocol.seen = []
+        let api = BellAPI(baseURL: URL(string: "https://reminders.test.invalid")!, session: URLSession(configuration: configuration),
+                          diagnostics: BellDiagnostics(onReport: { _, _, _, _ in }))
+        let model = LatticeRemindersModel()
+        await model.run(model.request, api: api, requireLogin: { _ in })
+        model.setEnabled(false)
+        let save = model.request
+        model.reread()
+        XCTAssertEqual(model.phase, .saving)
+        XCTAssertEqual(model.request, save)
+        await model.run(save, api: api, requireLogin: { _ in })
+        XCTAssertEqual(model.phase, .ready)
+        XCTAssertEqual(ReminderDefaultProtocol.seen.map { String($0.prefix(3)) }, ["GET", "PUT", "GET"])
+    }
+
     func testFlowLayoutKeepsLongChipsInsideTheProposedWidth() {
         let long = String(repeating: "Detail panel content outside its panel ", count: 6)
         let flow = LatticeFlowLayout(spacing: 6) {

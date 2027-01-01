@@ -199,7 +199,7 @@ struct TerminalDetailPage: View {
 
     private var terminal: Terminal? { store.terminals.terminal(terminalId) }
     private var check: TerminalCheck? { store.terminals.checks[terminalId] }
-    private var checking: Bool { store.terminals.checking.contains(terminalId) }
+    private var checking: Bool { store.terminalChecks[terminalId]?.isIn("checking") == true }
     private var attesting: Bool { store.terminals.attesting.contains(terminalId) }
 
     var body: some View {

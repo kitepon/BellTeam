@@ -97,42 +97,8 @@ On a terminal seat the two sign-in messages mean that terminal's 「AIの認証�
 
 State of the pool (one per fuel): `free` -- quota failure --> `limited` -- one hour, or reset by the Owner --> `free`.
 
-## Functions
-```mermaid
-flowchart LR
-  App[Apps / update_bot] --> Members[members: harness id]
-  App --> Usage["usage: install row, sign-in, openCodeCredit switch and key"]
-  Usage -->|cli.install| Runtime[runtime: installer, AGENTS.md, shared MCP servers]
-  Usage -->|"agent_auth opencode-machine, google-ai-plan; on this server or terminalId"| Aiterm
-  Members --> Exec[execution: catalog, launch, resume, fuel check]
-  Usage -->|"openCode port: creditEnabled(), key() in memory"| Exec
-  Terminals["terminals: pinned target, bot folder"] -->|member with terminalId| Exec
-  Exec -->|"launcher stdin: privateEnv GEMINI_API_KEY"| Launcher[seat launcher / short-lived Aiterm client]
-  Launcher -->|"model + allowed_providers + env_vars, seat MCP"| Aiterm["Aiterm: opencode-machine, local or on the terminal"]
-  Aiterm --> OC[opencode acp]
-  Aiterm -->|"stream, outcome, failure.reason"| Exec
-  Exec -->|"error row: text + code"| Conv[conversation]
-```
-
 ## Data flow
-```mermaid
-flowchart LR
-  Owner["Owner's app"] -->|"PATCH enabled, apiKey"| Usage{usage}
-  Usage --> Settings[("settings.json: enabled, only while on")]
-  Usage --> KeyFile[("opencode-key.json, 0600: apiKey")]
-  Usage -->|"title, configured, guide; never the key"| Owner
-  Profile[("members: harness, model, terminalId")] -->|model id| Check{execution: fuel check}
-  Settings -->|on or off| Check
-  KeyFile -->|in memory, only while on| Check
-  Queue[("BellTeam queued receipt")] -->|message, sent only to an idle seat| Check
-  Check -->|"trial: model, allowed_providers, no key name"| Launch[Aiterm launch or resume]
-  Check -->|"credit: model, allowed_providers, GEMINI_API_KEY on stdin"| Launch
-  Check -->|"credit while off: OPENCODE_API_KEY_OFF"| Rows
-  Launch --> Seat["opencode acp on the member's machine"]
-  Seat --> Data[("OpenCode data directory of that machine: conversation, Google sign-in")]
-  Seat -->|"answer, retry wait, provider + failure.reason"| Rows[("conversation rows: text, code")]
-  Rows --> App[Apps]
-```
+Views: `execution_opencode_fuel`.
 
 ### The key
 | Step | Owner | Contract |

@@ -4,23 +4,6 @@
 
 ## 記憶と知識
 
-```mermaid
-flowchart LR
-  Entry["MCP / HTTP<br/>最終botIdとscope"] --> Proxy["SeatRuntime.memory<br/>短命の席実行へ渡す"]
-  Proxy --> Child["run-seat-runtime<br/>UID・許可操作・結果の境界"]
-  Child --> Service["BellTeamMemory<br/>scopeとBotを検証"]
-  Service --> Personal["personal<br/>対象Botのproject"]
-  Service --> Shared["shared<br/>共有の記憶と知識"]
-  Personal --> DB["記憶DB・改訂履歴"]
-  Shared --> DB
-  Personal --> Knowledge["知識Markdown・索引"]
-  Shared --> Knowledge
-  DB --> Search["同じscope内で検索"]
-  Knowledge --> Search
-  Search --> Child
-  Child --> Entry
-```
-
 席実行を使わない構成では同じBellTeamMemoryを直接組み立てる。DB/知識ファイルを本体の別機能から直接読む経路は増やさない。
 
 基底のSeatRuntimeは全操作で全Botの `{id, project}` を渡していた。通常の操作で必要なのは対象scopeだけなので、現在はmemoryProfilesで次の範囲へ絞る。
@@ -39,21 +22,6 @@ MCPの `{botId: from, ...args}`、HTTP更新系の `{botId, ...body}` という�
 
 ## 認証・秘密入力・質問・通知
 
-```mermaid
-flowchart LR
-  Bot["Botの依頼"] --> Secret["秘密入力要求の状態"]
-  Bot --> Question["質問の状態"]
-  Secret --> Card["会話のカード"]
-  Question --> Card
-  Card --> Owner["Ownerが入力/回答"]
-  Owner -->|"秘密値"| Value["専用ファイルへ保存<br/>0600・新規作成"]
-  Value --> Secret
-  Owner -->|"選択または回答文"| Question
-  Secret -->|"場所と結果だけ"| Notify["Botへの通知"]
-  Question -->|"回答文"| Notify
-  Notify --> Talk["通常の会話配送"]
-```
-
 秘密値はSecretRequests.submitだけが受け、通常の一覧・イベント・診断・本文へ流さない。publicのOwner経路とinternalのBot作成/取下げ経路を分ける。protected操作はHTTP側の認証、接続元、JSONの検証を維持する。
 
 二つのカードを一つの汎用更新関数へまとめると、失敗の意味を失う。
@@ -70,17 +38,7 @@ PushNotificationsは保存後に通知を依頼し、本文/秘密値をpayload�
 
 ## アプリを組み立てる
 
-```mermaid
-flowchart TB
-  Supervisor["supervisor"] --> Bootstrap["bootstrap<br/>設置・設定・席実行の準備<br/>Bot setup.shは背景で開始(待たない)"]
-  Bootstrap --> Services["application-services<br/>同じサービス実体とcallbackを組む<br/>任意の通知子は初回起動に失敗しても待たず、会話・実行・usage・web-gatewayへ進む(a500)"]
-  Services --> Runtime["application-runtime"]
-  Runtime --> HTTP["公開HTTP・内部HTTP・MCP"]
-  Runtime --> Watch["予定・履歴・自主ターン・idleの監視"]
-  Runtime --> Features["application-features<br/>任意機能とCLI登録を反映"]
-  Features --> External["Bridge・診断・公開接続など"]
-  Runtime --> Close["close<br/>各終了処理を集めて結果を返す"]
-```
+流れの図: `integration_startup`（`diagrams show integration_startup`）。
 
 Optional module start (a500, 2026-11-22): `application-services` awaits `notifications.initialize()` only for the first start attempt. When that attempt fails (corrupt adoption record, identity, prepare, launch, ready or resume), the controller is `unavailable`, logs one fixed `NOTIFICATIONS_START_FAILED` line, returns its snapshot and the body continues to conversation, execution, usage and web-gateway. Recovery keeps retrying on the shared 1-30 s schedule with no attempt limit and ends at the first available child or at close; requests that need notifications wait up to `MODULE_HOLD_MS` and then get `PUSH_NOT_ACCEPTING`. Required modules (members, memory, execution) keep the waiting start.
 
@@ -101,18 +59,7 @@ factoryのimport/構築と通信口・監視のstartを分ける。HTTPとMCPへ
 
 ## 通常反映と保全
 
-```mermaid
-flowchart LR
-  Main["確定source / 採用image"] --> Entry["scripts/deploy.sh<br/>既存の事前条件を確認"]
-  Entry --> Save["反映前のqueueを保存"]
-  Entry --> Deploy["scripts/deploy-image.sh<br/>imageと内部差分を指定"]
-  Deploy --> Installer["distribution/server/install.sh<br/>既存の更新手順"]
-  Installer --> Runtime["新しい本体"]
-  Runtime --> Health["healthと実行結果の読戻し"]
-  Old["現在の本体/CID/image"] --> Backup["save-deploy-restore-point.py"]
-  Backup --> Archive["image・稼働volume・復元metadata"]
-  Archive --> Restore["既存の復元手順"]
-```
+流れの図: `integration_deploy`（`diagrams show integration_deploy`）。
 
 deploy.shのfetchは親umask077と分けた022のsubshellで行い、private生成物のmodeを変更しない。指定imageは再buildせず、必要な通常経路に渡す。installerの所有するcompose/保守状態/volume処置を別のdeploy実装へ複製しない。
 

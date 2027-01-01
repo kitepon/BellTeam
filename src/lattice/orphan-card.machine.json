@@ -1,0 +1,48 @@
+{
+  "id": "lattice-orphan-card",
+  "version": "1",
+  "initial": "unseen",
+  "states": {
+    "unseen": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No clock on this Owner task. Ends when no Approval Box card exists for it.",
+      "on": {
+        "NO_CARD": {
+          "target": "counting"
+        }
+      }
+    },
+    "counting": {
+      "description": "No card, for less than 15 minutes in a row. An unknown answer keeps the clock.",
+      "on": {
+        "CARD_OPEN": {
+          "target": "unseen"
+        },
+        "LEFT": {
+          "target": "unseen"
+        }
+      },
+      "after": {
+        "900000": {
+          "target": "orphan"
+        }
+      }
+    },
+    "orphan": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "15 minutes without a card: the chart owner is told (lattice-wait-alert).",
+      "on": {
+        "CARD_OPEN": {
+          "target": "unseen"
+        },
+        "LEFT": {
+          "target": "unseen"
+        }
+      }
+    }
+  }
+}

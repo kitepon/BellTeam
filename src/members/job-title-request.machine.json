@@ -1,0 +1,35 @@
+{
+  "id": "job-title-request",
+  "version": "1",
+  "initial": "pending",
+  "states": {
+    "pending": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Waits for the Owner decision. An approval that fails for another reason (for example BOT_NOT_FOUND after a Bot was deleted) leaves it pending, and the way out is reject.",
+      "on": {
+        "APPROVED": {
+          "target": "approved",
+          "description": "applied; or read back as approved because the history line carries its id. The line is written before the master, so it counts only while it is the last one for its version and the master reached that version."
+        },
+        "REJECTED": {
+          "target": "rejected"
+        },
+        "STALE": {
+          "target": "stale",
+          "description": "the master version moved since filing"
+        }
+      }
+    },
+    "approved": {
+      "type": "final"
+    },
+    "rejected": {
+      "type": "final"
+    },
+    "stale": {
+      "type": "final"
+    }
+  }
+}

@@ -15,16 +15,175 @@ model {
     p_assembly = port 'assembly' { metadata { entry 'src/terminals/core.mjs#createTerminalsCore' } }
     p_paths = port 'path-rules' { metadata { entry 'src/terminals/paths.mjs#isTerminalPath' } }
     p_messages = port 'messages' { metadata { entry ['src/terminals/messages.mjs#localizeText', 'src/terminals/messages.mjs#localizeValue'] } }
+    core = part 'Core' { description 'Assembly, registry writes, host trust, key setting and login authorization' metadata { source ['src/terminals/core.mjs', 'src/terminals/key.machine.json', 'src/terminals/login.machine.json', 'src/terminals/self-check.machine.json'] } }
+    connection = part 'Connection' { description 'Launch target, reachability, folders, docs transfer and CLI upkeep' metadata { source ['src/terminals/connection.mjs', 'src/terminals/observer.machine.json'] } }
+    remote = part 'Remote processes' { description 'UID1000 processes: Aiterm CLIs, ssh, ssh-agent and the known_hosts file' metadata { source ['src/terminals/remote-process.mjs', 'src/terminals/credential-agent.mjs', 'src/terminals/trust-file.mjs'] } }
+    registry = part 'Registry' { metadata { source ['src/terminals/registry.mjs', 'src/terminals/trust-copy.mjs', 'src/terminals/host-trust.mjs', 'src/terminals/host-trust.machine.json'] } }
+    products = part 'Terminal products' { description 'KiteTab, Agent Desktop and KiteRecall on a terminal' metadata { source ['src/terminals/products.mjs', 'src/terminals/products.machine.json', 'src/terminals/products-remote.cjs'] } }
+    docs = part 'Terminal files' { description 'The Node script that reads and writes folders on a terminal' metadata { source ['src/terminals/docs-sync.mjs'] } }
+    common = part 'Path rules and messages' { metadata { source ['src/terminals/paths.mjs', 'src/terminals/messages.mjs', 'src/terminals/messages/'] } }
+    records = store 'terminals.json'
+    product_state = store 'terminal-products.json'
   }
 
-  terminals -[unclassified]-> usage.p_settings
-  terminals -[unclassified]-> members.p_registry
-  terminals -[unclassified]-> aiterm.p_bin_aiterm_remote_terminal
+  terminals.core -[calls]-> terminals.registry
+  terminals.core -[calls]-> diagrams.p_runner
+  terminals.core -[calls]-> terminals.connection
+  terminals.core -[calls]-> terminals.remote
+  terminals.core -[calls]-> terminals.common
+  terminals.connection -[calls]-> terminals.products
+  terminals.connection -[calls]-> terminals.docs
+  terminals.connection -[calls]-> terminals.common
+  terminals.connection -[injected]-> terminals.remote 'the native processes, handed in by Core' { metadata { caller 'src/terminals/connection.mjs#createTerminalConnection' callee 'src/terminals/remote-process.mjs#createRemoteTerminalProcesses' } }
+  terminals.connection -[calls]-> terminals.registry
+  terminals.registry -[calls]-> terminals.common
+  terminals.registry -[calls]-> diagrams.p_runner
+  terminals.products -[calls]-> diagrams.p_runner
+  terminals.products -[calls]-> terminals.common
+  terminals.registry -[writes]-> terminals.records { metadata { caller 'src/terminals/registry.mjs#mutate' } }
+  terminals.products -[writes]-> terminals.product_state { metadata { caller 'src/terminals/products.mjs#createProductUpkeep' } }
+
+  terminals.registry -[calls]-> integration.p_json_file
+  terminals.remote -[calls]-> runtime.p_seat_process
+
+  terminals.remote -[wire]-> aiterm.p_bin_aiterm_remote_terminal 'MCP over stdio: remote_terminal_*' { metadata { caller 'src/terminals/remote-process.mjs#stdioClient' } }
+  terminals.remote -[wire]-> aiterm.p_bin_aiterm_remote_terminal 'aiterm-remote-terminal and aiterm-remote CLIs' { metadata { caller 'src/terminals/remote-process.mjs#cli' } }
+  terminals.remote -[wire]-> system.p_programs 'ssh, ssh-keyscan' { metadata { caller 'src/terminals/remote-process.mjs#createRemoteTerminalProcesses' } }
+  terminals.remote -[wire]-> system.p_programs 'ssh-agent, ssh-add' { metadata { caller 'src/terminals/credential-agent.mjs#createCredentialAgent' } }
+  terminals.remote -[wire]-> system.p_programs 'sh: the known_hosts file' { metadata { caller 'src/terminals/trust-file.mjs#createTrustFile' } }
+  terminals.docs -[wire]-> system.p_programs 'codex app-server, on the terminal' { metadata { caller 'src/terminals/docs-sync.mjs#trustCodexHooks' } }
+  terminals.products -[wire]-> system.p_programs 'node, npm and installers, on the terminal' { metadata { caller 'src/terminals/products-remote.cjs' } }
+  terminals.products -[wire]-> system.p_internet 'downloads, on the terminal' { metadata { caller 'src/terminals/products-remote.cjs' } }
+
+  terminals.core -[injected]-> usage.p_secrets 'key value for one use' { metadata { caller 'src/terminals/core.mjs#createTerminalsCore' callee 'src/usage/secret-credentials.mjs#SecretCredentials.withResolved' } }
+  terminals.core -[injected]-> usage.p_secrets 'secret input card' { metadata { caller 'src/terminals/core.mjs#requestKeyNow' callee 'src/secret-requests.mjs#requestTerminalKey' } }
+  terminals.core -[injected]-> usage.p_secretrequests_lifecycle_watchlifecycle_pending_ 'cancelled terminal card and card status' { metadata { caller 'src/terminals/core.mjs#createTerminalsCore' callee 'src/usage/facade.mjs#createUsageFacade' } }
+  terminals.core -[injected]-> usage.p_secrets 'key removal' { metadata { caller 'src/terminals/core.mjs#removeKeyNow' callee 'src/usage/secret-credentials.mjs#SecretCredentials.unbind' } }
+  terminals.connection -[injected]-> members.p_registry 'which terminal a Bot is on' { metadata { caller 'src/terminals/connection.mjs#createTerminalConnection' callee 'src/bot-registry.mjs#BotRegistry' } }
+  terminals.connection -[calls]-> diagrams.p_runner
+  terminals.connection -[injected]-> integration.p_terminal_key_reader 'key held by the key holder' { metadata { caller 'src/terminals/connection.mjs#createTerminalConnection' callee 'src/terminal-key-holder.mjs#createTerminalKeyHolder' } }
+  terminals.core -[injected]-> diagnostics.p_diagnostics 'problem report' { metadata { caller 'src/terminals/core.mjs#createTerminalsCore' callee 'src/diagnostics.mjs#Diagnostics' } }
 }
 
 views {
   view terminals_function of terminals {
     title '端末接続'
     include *, * -> terminals, terminals -> *
+  }
+
+  dynamic view terminals_register {
+    title 'Register a terminal'
+    integration -> terminals.p_registry 'host, user, port, os'
+    terminals.core -> terminals.registry 'save'
+    terminals.registry -> terminals.records 'saved'
+    terminals.core -> terminals.remote 'first-use host trust'
+    terminals.remote -> aiterm.p_bin_aiterm_remote_terminal 'binding, trust'
+  }
+
+  dynamic view terminals_target {
+    title 'The launch target of a seat'
+    execution -> terminals.p_connection 'terminalId, memberId, projectRoot, harness'
+    terminals.connection -> terminals.registry 'record'
+    terminals.connection -> terminals.remote 'open, CLI upkeep'
+    terminals.remote -> aiterm.p_bin_aiterm_remote_terminal 'ref, trust revision, key'
+    terminals.connection -> terminals.products 'start the product run'
+    terminals.connection -> terminals.docs 'isolated CODEX_HOME'
+    terminals.connection -> integration.p_terminal_key_reader 'is the key held, agent socket'
+  }
+
+  dynamic view terminals_check {
+    title 'Check that a terminal answers'
+    integration -> terminals.p_reachability 'terminalId'
+    terminals.core -> terminals.connection 'check'
+    terminals.connection -> terminals.registry 'record'
+    terminals.connection -> terminals.remote 'open and close'
+    terminals.remote -> aiterm.p_bin_aiterm_remote_terminal 'probe'
+  }
+
+  dynamic view terminals_key {
+    title 'Set an SSH or sudo key'
+    integration -> terminals.p_registry 'key kind'
+    terminals.core -> usage.p_secrets 'secret input card'
+    terminals.core -> terminals.registry 'pending request id'
+    terminals.registry -> terminals.records 'saved'
+  }
+
+  dynamic view terminals_key_cancel {
+    title 'A key or login card is cancelled'
+    terminals.core -> usage.p_secretrequests_lifecycle_watchlifecycle_pending_ 'watch cancelled cards; card status at start'
+    terminals.core <- usage.p_secretrequests_lifecycle_watchlifecycle_pending_ 'cancelled request id'
+    terminals.core -> terminals.registry 'clear the pending request'
+    terminals.registry -> terminals.records 'saved'
+  }
+
+  dynamic view terminals_authorize {
+    title 'Authorize the key with a one-time password'
+    integration -> terminals.p_registry 'authorize'
+    terminals.core -> usage.p_secrets 'login password card'
+    terminals.core -> terminals.connection 'authorize'
+    terminals.connection -> terminals.remote 'password on stdin'
+    terminals.remote -> aiterm.p_bin_aiterm_remote_terminal 'authorize-key'
+  }
+
+  dynamic view terminals_products {
+    title 'Install the terminal products'
+    terminals.connection -> terminals.products 'target'
+    terminals.products -> system.p_programs 'install and report'
+    terminals.products -> system.p_internet 'download'
+    terminals.products -> terminals.product_state 'result'
+  }
+
+  dynamic view terminals_workspace {
+    title 'Make the Bot folders on a terminal'
+    terminals.connection -> terminals.remote 'one command on the pinned ssh'
+    terminals.remote -> system.p_programs 'ssh'
+    terminals.connection <- terminals.remote 'ready, or why not'
+  }
+
+  dynamic view terminals_files {
+    title 'Copy docs, tools and instructions to a terminal'
+    terminals.connection -> terminals.docs 'bundle'
+    terminals.connection -> terminals.remote 'node script'
+    terminals.remote -> system.p_programs 'ssh'
+    terminals.connection <- terminals.remote 'what was written'
+  }
+
+  dynamic view terminals_secret_run {
+    title 'Run a command on the terminal of a Bot, the secret on stdin'
+    usage -> terminals.p_connection 'botId, command, value'
+    terminals.connection -> members.p_registry 'the terminal of the Bot'
+    terminals.connection -> terminals.remote 'value on stdin'
+    terminals.remote -> system.p_programs 'ssh'
+  }
+
+  dynamic view terminals_folders {
+    title 'The folder picker of the member editor'
+    integration -> terminals.p_folder 'terminalId, path'
+    terminals.connection -> terminals.remote 'list_dirs'
+    terminals.remote -> aiterm.p_bin_aiterm_remote_terminal 'command'
+    terminals.connection <- terminals.remote 'entries, or why not'
+  }
+
+  dynamic view terminals_trust_copy {
+    title 'Copy the host trust and hold the key in an agent of the terminal'
+    terminals.connection -> terminals.remote 'export the trust, load the key'
+    terminals.remote -> aiterm.p_bin_aiterm_remote_terminal 'export'
+    terminals.remote -> system.p_programs 'ssh-agent, ssh-add'
+    terminals.connection -> terminals.registry 'trust copy'
+    terminals.registry -> terminals.records 'saved'
+  }
+
+  dynamic view terminals_auth_resolve {
+    title 'The pinned remote for harness sign-in'
+    usage -> terminals.p_connection 'terminalId'
+    terminals.connection -> terminals.remote 'probe'
+    terminals.connection <- terminals.remote 'remote, os, account owner'
+  }
+
+  dynamic view terminals_workspace_files {
+    title 'Work with files of the Bot on its terminal'
+    workspace -> terminals.p_connection 'Node program'
+    terminals.connection -> terminals.remote 'run over ssh'
+    terminals.remote -> system.p_programs 'ssh'
   }
 }

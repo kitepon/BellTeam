@@ -1,0 +1,269 @@
+{
+  "id": "gemini-turn",
+  "version": "1",
+  "initial": "preparing",
+  "on": {
+    "STOP_SEEN": {
+      "target": ".stopped",
+      "description": "the driver saw its stop flag at a check point, or a wait ended with GEMINI_WEB_STOPPED"
+    },
+    "FAILED": {
+      "target": ".failed",
+      "description": "the error is thrown to the caller; after a reply timeout or a consent card the saved chat is dropped (gw-stuck-exit)"
+    }
+  },
+  "states": {
+    "preparing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Load the record, hub, unsent memory and the tab. Ends when the tab is there or a step throws.",
+      "on": {
+        "TAB_READY": {
+          "target": "opening"
+        }
+      }
+    },
+    "opening": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Open the chat, check the login, pick the model, build the first prompt. Ends when the page answers or its own limits throw.",
+      "on": {
+        "SIGNED_OUT": {
+          "target": "awaiting_login"
+        },
+        "PROMPT_READY": [
+          {
+            "target": "rolling_over",
+            "description": "saved chat over the size limit and this is not a continuation round",
+            "guard": {
+              "type": "overSize"
+            }
+          },
+          {
+            "target": "sending_part",
+            "description": "longer than one paste",
+            "guard": {
+              "type": "hasMoreParts"
+            }
+          },
+          {
+            "target": "sending"
+          }
+        ]
+      }
+    },
+    "rolling_over": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Open a blank chat, check the login, pick the model, rebuild the prompt.",
+      "on": {
+        "SIGNED_OUT": {
+          "target": "awaiting_login"
+        },
+        "PROMPT_READY": [
+          {
+            "target": "sending_part",
+            "guard": {
+              "type": "hasMoreParts"
+            }
+          },
+          {
+            "target": "sending"
+          }
+        ]
+      }
+    },
+    "sending_part": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "page.send of a part that only asks for OK (machine gemini-send).",
+      "on": {
+        "SENT": {
+          "target": "awaiting_ack"
+        },
+        "STUCK_CHAT": {
+          "target": "reopening",
+          "description": "first send into a resumed chat ended in a reply timeout or a dead consent card (gw-send-rollover)"
+        }
+      }
+    },
+    "awaiting_ack": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "page.awaitReply of the OK (machine gemini-reply). A signed-out page answers an empty text: the turn ends there.",
+      "on": {
+        "SIGNED_OUT": {
+          "target": "awaiting_login"
+        },
+        "ACKED": [
+          {
+            "target": "sending_part",
+            "guard": {
+              "type": "hasMoreParts"
+            }
+          },
+          {
+            "target": "sending"
+          }
+        ]
+      }
+    },
+    "sending": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "page.send of the message that is answered. A sent steer resolves when this ends.",
+      "on": {
+        "SENT": {
+          "target": "waiting"
+        },
+        "STUCK_CHAT": {
+          "target": "reopening"
+        }
+      }
+    },
+    "reopening": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Press Stop, forget the chat URL, open a blank one, rebuild the whole message.",
+      "on": {
+        "SIGNED_OUT": {
+          "target": "awaiting_login"
+        },
+        "PROMPT_READY": {
+          "target": "opening_again"
+        }
+      }
+    },
+    "opening_again": {
+      "description": "The same size and part checks as after opening; no event is awaited.",
+      "always": [
+        {
+          "target": "rolling_over",
+          "guard": {
+            "type": "overSize"
+          }
+        },
+        {
+          "target": "sending_part",
+          "guard": {
+            "type": "hasMoreParts"
+          }
+        },
+        {
+          "target": "sending"
+        }
+      ]
+    },
+    "waiting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "page.awaitReply (machine gemini-reply). A steer may cut it.",
+      "on": {
+        "SIGNED_OUT": {
+          "target": "awaiting_login"
+        },
+        "REPLIED": [
+          {
+            "target": "running_tools",
+            "description": "pseudoMcp only: the reply holds calls, also when they are all invalid",
+            "guard": {
+              "type": "hasCalls"
+            }
+          },
+          {
+            "target": "next_round",
+            "description": "repair hint, waiting steer, or a round that may have been cut by the tool cap",
+            "guard": {
+              "type": "needsAnotherRound"
+            }
+          },
+          {
+            "target": "recording"
+          }
+        ],
+        "CAP_CUT": {
+          "target": "next_round",
+          "description": "no reply node, but the seat made calls this round (gw-wait-noreply)"
+        }
+      }
+    },
+    "running_tools": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Run the calls of the reply (invalid calls only: nothing runs, the repair hint is built). A stop does not leave this state: running MCP calls finish first.",
+      "on": {
+        "TOOLS_DONE": {
+          "target": "next_round"
+        }
+      }
+    },
+    "next_round": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Build the next prompt. The model is picked again only for a waiting steer or a tool-cap round; new_chat opens a blank chat and picks it there; the repair hint and tool results stay in the chat as it is.",
+      "on": {
+        "PROMPT_READY": [
+          {
+            "target": "rolling_over",
+            "guard": {
+              "type": "overSize"
+            }
+          },
+          {
+            "target": "sending_part",
+            "guard": {
+              "type": "hasMoreParts"
+            }
+          },
+          {
+            "target": "sending"
+          }
+        ],
+        "SIGNED_OUT": {
+          "target": "awaiting_login"
+        },
+        "CONFIGURE_FAILED_WITH_ANSWER": {
+          "target": "recording",
+          "description": "the quota ran out between rounds: deliver what was answered (gw-cap-limited-held)"
+        }
+      }
+    },
+    "recording": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Save the chat and hand the turn to Throughline. A later steer stays queued.",
+      "on": {
+        "RECORDED": {
+          "target": "done"
+        }
+      }
+    },
+    "done": {
+      "type": "final",
+      "description": "the reply, or the refusal notice"
+    },
+    "failed": {
+      "type": "final",
+      "description": "thrown to the caller"
+    },
+    "stopped": {
+      "type": "final",
+      "description": "{ state: stopped }"
+    },
+    "awaiting_login": {
+      "type": "final",
+      "description": "{ state: awaiting_login }; the seat port decides (machine gemini-login)"
+    }
+  }
+}

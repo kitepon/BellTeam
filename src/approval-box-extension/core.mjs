@@ -7,12 +7,14 @@ import { setTimeout as setTimeoutAsync } from 'node:timers/promises'
 import { createApprovalBoxClient } from './client.mjs'
 import { toViewDecision, summarize, attachmentView } from './origin-view.mjs'
 import { entitlementFrom, cacheMillis } from './entitlement.mjs'
-import { nextConnect } from './connect-state.mjs'
+import { createRunner } from '../diagrams/runner.mjs'
+import connectMachine from './connect.machine.json' with { type: 'json' }
+import streamMachine from './stream.machine.json' with { type: 'json' }
 import { createSecretMirror } from './secret-mirror.mjs'
-import { answeredAttachTarget, attachTarget, filedLabel, phaseClose, planLink, targetChart } from './link-plan.mjs'
-import { describeAction, keysOf, judgeReceipt, UNKNOWN_REISSUE_MS } from './operations.mjs'
-import { WITHDRAW_REASON, holds, isOwnerLane, cardsToTell, adderOf, tellMessage, keyOf, TELL_PER_SCAN, cardsToWithdraw, withdrawKey, withdrawMessage } from './owner-lane.mjs'
-import { planRelay, relayAccepted, RELAY_MAX_AGE_MS, RELAY_ROW_KEEP_MS, RELAY_FEATURE_START } from './answer-relay.mjs'
+import { answeredAttachTarget, attachTarget, filedLabel, linkState, phaseClose, planLink, targetChart } from './link-plan.mjs'
+import { describeAction, keysOf, judgeReceipt, stepNext, stepState } from './operations.mjs'
+import { WITHDRAW_REASON, holds, isOwnerLane, cardsToTell, adderOf, tellMessage, keyOf, tellState, TELL_PER_SCAN, cardsToWithdraw, withdrawKey, withdrawMessage } from './owner-lane.mjs'
+import { planRelay, relayAccepted, relayNext, relayRowState, RELAY_MAX_AGE_MS, RELAY_ROW_KEEP_MS, RELAY_FEATURE_START } from './answer-relay.mjs'
 import { approvalsError } from '../approval-box-extension-protocol.mjs'
 
 export const STATE_DIR = '/srv/bellteam/state/approval-box-extension'
@@ -27,9 +29,15 @@ const JST = 9 * 3_600_000
 const sameJstDay = (iso, now) => typeof iso === 'string' && Math.floor((Date.parse(iso) + JST) / 86_400_000) === Math.floor((now + JST) / 86_400_000)
 
 export function createApprovalBoxExtensionCore({ client = createApprovalBoxClient(), now = Date.now, stateDir = STATE_DIR, files = fileOps, streamBackoffMs = 1000, effectTimeoutMs = 60_000, sendTimeoutMs = 20_000, scanBudgetMs = 20_000 } = {}) {
-  let session, unsaved = false, rows = null, pairing = null, connectState = 'not_connected', entitlement = null, entitlementAt = 0, roster = null, rosterAt = 0
+  let session, rows = null, pairing = null, entitlement = null, entitlementAt = 0, roster = null, rosterAt = 0
   let lastOwnerScan = -Infinity
-  let seq = 0, ring = [], dirty = new Set(), caughtUp = false, lastCatchUp = 0, epoch = 1, fullDone = 0, stream = null, sessionInvalid = false, lastEventId = null
+  let seq = 0, ring = [], dirty = new Set(), lastCatchUp = 0, stream = null, lastEventId = null
+  // stream.machine.json says whether the event stream is open and what the catch-up owes; `stream` is only its abort handle.
+  const streamRunner = createRunner(streamMachine)
+  const move = type => streamRunner.send({ type })
+  // connect.machine.json says where the session and the pairing request stand; `session` and `pairing` hold only their data.
+  const connectRunner = createRunner(connectMachine)
+  const send = type => connectRunner.send({ type })
   const released = new AbortController() // the child is leaving: no stream or pairing poll may keep it alive
   const rowsPath = join(stateDir, 'links.json'), bookPath = join(stateDir, 'answers.json'), opsPath = join(stateDir, 'ops.json')
   let book = null
@@ -46,7 +54,8 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     if (rows) return rows
     const text = await files.read(rowsPath)
     const parsed = text ? JSON.parse(text) : null
-    rows = (parsed?.rows ?? []).filter(row => !(row.state === 'answered' || row.state === 'closed') || now() - Date.parse(row.updatedAt) < ROW_KEEP_MS || (row.state === 'answered' && row.attached))
+    // an old attached answer stays until the owner scan has read that its task ended
+    rows = (parsed?.rows ?? []).filter(row => linkState(row.state, 'AGED') !== 'removed' || now() - Date.parse(row.updatedAt) < ROW_KEEP_MS || (row.state === 'answered' && row.attached))
     return rows
   }
   const saveRows = () => files.write(rowsPath, `${JSON.stringify({ version: 1, rows })}\n`)
@@ -57,15 +66,17 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     const parsed = text ? JSON.parse(text) : null
     // Ledgers of version 1 were created at the first entitled tick, which on a closed gate (Owner account read expired, 11/27) was hours after install and hid the answers made meanwhile: one-time move back to the release date.
     const migrate = parsed && parsed.version !== 2
-    book = { since: migrate ? RELAY_FEATURE_START : parsed?.since ?? new Date(now()).toISOString(), rows: (parsed?.rows ?? []).filter(row => now() - Date.parse(row.at) < RELAY_ROW_KEEP_MS) }
+    book = { since: migrate ? RELAY_FEATURE_START : parsed?.since ?? new Date(now()).toISOString(), rows: (parsed?.rows ?? []).filter(row => now() - Date.parse(row.at) < RELAY_ROW_KEEP_MS || relayNext(relayRowState(row), 'AGED') !== 'removed') }
     if (!parsed || migrate) await saveBook()
     return book
   }
   let bookLoading = null
   const saveBook = () => files.write(bookPath, `${JSON.stringify({ ...book, version: 2 })}\n`)
   // F8 (README section 13, A4): claim at Approval Box, one send, report. The server holds who delivers, so one answer wakes a seat once.
-  const bookRow = async (id, fields) => {
-    const current = await loadBook()
+  // The event names the transition; the row is written only when the machine takes it.
+  const bookRow = async (id, type, fields) => {
+    const current = await loadBook(), state = relayRowState(current.rows.find(row => row.decisionId === id))
+    if (relayNext(state, type) === state && !(state === 'claimed' && type === 'CLAIMED')) return
     book = { ...current, rows: [...current.rows.filter(row => row.decisionId !== id), { decisionId: id, ...fields, at: new Date(now()).toISOString() }] }
     await saveBook()
   }
@@ -76,7 +87,8 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     if (!row?.report) return true
     try {
       const { status } = await carry(effect, id, row.report)
-      if (![200, 403, 404, 409].includes(status)) return true
+      const state = relayRowState(row)
+      if (![200, 403, 404, 409].includes(status) || relayNext(state, 'REPORTED') === state) return true
       delete row.report
       await saveBook()
       return true
@@ -90,17 +102,17 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     if (!plan) return
     const claim = await carry(effect, d.id, 'claim'), reason = claim.json?.error?.reason ?? null
     diagOnce(`claim|${d.id}|${claim.status}`, 'claim', { id: d.id, status: claim.status, reason })
-    if (claim.status === 404) return bookRow(d.id, { delivery: 'gone' })
-    if (claim.status === 409 && reason === 'not_available') return bookRow(d.id, { delivery: 'yielded' })
+    if (claim.status === 404) return bookRow(d.id, 'GONE', { delivery: 'gone' })
+    if (claim.status === 409 && reason === 'not_available') return bookRow(d.id, 'YIELDED', { delivery: 'yielded' })
     if (claim.status !== 200 && claim.status !== 403) throw fail('APPROVALS_UNAVAILABLE', 503) // includes 409 "claimed": asked again next tick
     const claimed = claim.status === 200
-    if (claimed) await bookRow(d.id, { delivery: 'claimed', claim: 200 }) // before the send
+    if (claimed) await bookRow(d.id, 'CLAIMED', { delivery: 'claimed', claim: 200 }) // before the send
     const sent = await effect('seat.message', { target: plan.target, message: claimed ? plan.message : plan.legacyMessage }, sendTimeoutMs)
       .catch(error => { if (!claimed) throw error; return null })
     const taken = Boolean(sent) && relayAccepted(sent.delivery)
     if (!claimed && !taken && sent.delivery !== 'refused') throw fail('APPROVALS_EFFECT_FAILED', 503)
     const delivery = taken || !claimed ? sent.delivery : 'failed' // A4b: one send per claim; on 'failed' the connector delivers
-    await bookRow(d.id, { delivery, deliveryId: sent?.deliveryId ?? null, claim: claim.status, ...claimed ? { report: taken ? 'delivered' : 'failed' } : {} })
+    await bookRow(d.id, !claimed ? 'SENT' : taken ? 'TAKEN' : 'NOT_TAKEN', { delivery, deliveryId: sent?.deliveryId ?? null, claim: claim.status, ...claimed ? { report: taken ? 'delivered' : 'failed' } : {} })
     process.stderr.write(`approval-box-extension relay ${d.id} claim ${claim.status} ${delivery}\n`)
     await report(effect, d.id)
   }
@@ -111,28 +123,29 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     const found = await effect('session.get', {})
     try { session = found ? JSON.parse(found.value) : null } catch { session = null }
     if (session && !session.token) session = null
+    if (session) send('LOADED')
   }
   const adoptPairing = async effect => {
-    if (!pairing?.claimed) return
+    if (connectRunner.value.pairing !== 'claimed') return
     const claimed = pairing.claimed
     pairing = null
     session = { token: claimed.session, expiresAt: claimed.expires_at ?? null }
-    connectState = 'connected'; entitlement = null; entitlementAt = 0; sessionInvalid = false; oweFull()
-    unsaved = true; await saveSession(effect) // a failed put never loses the one-time session: it stays in memory and is saved again on every later root
+    entitlement = null; entitlementAt = 0; oweFull()
+    send('ADOPT'); await saveSession(effect) // a failed put never loses the one-time session: it stays in memory and is saved again on every later root
   }
   // shortcut: one extra effect per root while the store refuses, not a backoff; upgrade if the store gets slow (a198)
   const saveSession = async effect => {
-    if (!unsaved || !session) return
-    try { await effect('session.put', { value: JSON.stringify(session) }); unsaved = false } catch { /* keep unsaved, retry next root */ }
+    if (connectRunner.value.session !== 'unsaved') return
+    try { await effect('session.put', { value: JSON.stringify(session) }); send('SAVED') } catch { /* keep unsaved, retry next root */ }
   }
   const dropSession = async effect => {
     stopStream()
-    const had = session
-    session = null; unsaved = false; entitlement = null; sessionInvalid = false; oweFull()
-    connectState = nextConnect(had ? 'connected' : connectState, { type: 'unauthorized' }).state
+    session = null; entitlement = null; oweFull()
+    send('REFUSED') // also drops an old refused pairing, which must not hide how the session ended; a waiting one keeps going
+    if (connectRunner.value.pairing === 'idle') pairing = null
     await effect('session.erase', {}).catch(() => {})
   }
-  const ready = async effect => { await loadSession(effect); await adoptPairing(effect); await saveSession(effect); if (sessionInvalid) await dropSession(effect) }
+  const ready = async effect => { await loadSession(effect); await adoptPairing(effect); await saveSession(effect); if (connectRunner.value.session === 'refused') await dropSession(effect) }
 
   const abx = async (effect, method, path, options) => {
     if (!session) throw fail('APPROVALS_NOT_CONNECTED', 409)
@@ -223,13 +236,14 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   }
 
   // ---- Approval Box events held by the child (SSE), buffered with a sequence number
-  // A full catch-up (every answered page) is owed until one completes for the current epoch (README "Catch-up depth").
-  const oweFull = () => { epoch++; caughtUp = false }
-  const stopStream = () => { stream?.abort(); stream = null }
+  // A full catch-up (every answered page) is owed until one completes without a gap meanwhile (README "Catch-up depth").
+  const oweFull = () => move('GAP')
+  const stopStream = () => { stream?.abort(); stream = null; move('STOP') }
   const ensureStream = () => {
-    if (stream || !session || released.signal.aborted) return
+    if (streamRunner.value.stream !== 'closed' || !session || released.signal.aborted) return
     const controller = new AbortController(), token = session.token
     stream = controller
+    move('OPENED')
     void (async () => {
       let backoff = streamBackoffMs
       while (!controller.signal.aborted) {
@@ -244,10 +258,11 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
             if (ring.length > RING) ring.shift()
           }
           diag('stream_end', {})
-        } catch (error) { diag('stream_error', { code: error?.code ?? null, status: error?.status ?? null }); if (error?.status === 401) { sessionInvalid = true; stream = null; return } }
+        } catch (error) { diag('stream_error', { code: error?.code ?? null, status: error?.status ?? null }); if (error?.status === 401) { send('STREAM_REFUSED'); if (!controller.signal.aborted) { move('REFUSED'); stream = null } return } }
         if (controller.signal.aborted) return
-        oweFull() // a gap: read the whole list once more
+        move('ENDED'); oweFull() // a gap: read the whole list once more
         await sleep(backoff, controller.signal); backoff = Math.min(backoff * 2, 30_000)
+        if (!controller.signal.aborted) move('DELAY_OVER')
       }
     })()
   }
@@ -266,17 +281,20 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   const observe = async (effect, batch, step) => {
     const answer = await effect('lattice.ownerTaskReceipt', { projectId: step.at.projectId, operationId: step.operationId })
     const verdict = judgeReceipt({ at: step.at, projectId: step.at.projectId, operationId: step.operationId, invocations: step.invocations }, answer)
-    if (verdict === 'done') { step.done = true; await saveOps(); return true }
-    if (verdict !== 'unknown') { await dropStep(batch, step); process.stderr.write(`approval-box-extension link step ${verdict}\n`); throw fail('APPROVALS_EFFECT_REFUSED', 409) }
-    return false
+    if (verdict === 'unknown') return false
+    const { state } = stepNext(stepState(step), { type: verdict === 'done' ? 'PROVEN' : 'REFUSED' })
+    if (state === 'done') { step.done = true; await saveOps(); return true }
+    await dropStep(batch, step); process.stderr.write(`approval-box-extension link step ${verdict}\n`); throw fail('APPROVALS_EFFECT_REFUSED', 409)
   }
   const issue = async (effect, batch, step, action) => {
-    const invocationId = randomUUID()
+    const invocationId = randomUUID(), sentAt = step.issuedAt
     step.invocations.push(invocationId); step.issuedAt = now()
     await saveOps() // before the send: a crash after this line observes, never writes blind
     try { await effect('lattice.ownerTask', { projectId: action.projectId, args: action.args, input: action.input ?? null, operationId: step.operationId, invocationId }) } catch (error) {
-      if (error?.code === 'APPROVALS_NOT_DISPATCHED') { step.invocations.pop(); delete step.issuedAt; await saveOps() } // the parent proved zero sends: the same operation may go again
-      else if (error?.code === 'APPROVALS_EFFECT_REFUSED') await dropStep(batch, step)
+      if (error?.code === 'APPROVALS_NOT_DISPATCHED') { // the parent proved zero sends: the same operation may go again
+        const { state } = stepNext(stepState(step), { type: 'NOT_DISPATCHED', sends: step.invocations.length })
+        step.invocations.pop(); step.issuedAt = state === 'issued' ? sentAt : undefined; await saveOps()
+      } else if (error?.code === 'APPROVALS_EFFECT_REFUSED' && stepNext(stepState(step), { type: 'REFUSED' }).state === 'removed') await dropStep(batch, step)
       throw error
     }
     if (!(await observe(effect, batch, step))) throw fail('APPROVALS_EFFECT_FAILED', 503) // sent, no proof yet: later ticks observe
@@ -284,14 +302,14 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   // An issued step is observed, never written again, until the proof comes; after UNKNOWN_REISSUE_MS without any it is issued again under the same operationId (a replay answers with the receipt).
   const settle = async (effect, batch, step, action) => {
     if (await observe(effect, batch, step)) return
-    if (action && now() - step.issuedAt >= UNKNOWN_REISSUE_MS) return issue(effect, batch, step, action)
+    if (stepNext(stepState(step), { type: 'TICK', action: Boolean(action), issuedAt: step.issuedAt, now: now() }).send) return issue(effect, batch, step, action)
     throw fail('APPROVALS_EFFECT_FAILED', 503)
   }
   const execute = async (effect, d, plan) => {
     const all = await loadOps()
     let batch = all[d.id]
     if (batch && batch.version !== d.version) { // an older version's steps are resolved first; the newer version never inherits them
-      for (const step of batch.steps.filter(item => !item.done && item.invocations.length)) await settle(effect, batch, step, null)
+      for (const step of batch.steps.filter(item => stepState(item) === 'issued')) await settle(effect, batch, step, null)
       batch = null
     }
     batch = all[d.id] = batch ?? { version: d.version, steps: [] }
@@ -306,10 +324,10 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
         continue
       }
       let step = batch.steps.find(item => item.key === keys[i])
-      if (step?.done) continue
+      if (step && stepState(step) === 'done') continue
       if (!step) { step = { key: keys[i], operationId: randomUUID(), at: describeAction(action), invocations: [] }; batch.steps.push(step); await saveOps() }
-      if (step.invocations.length) await settle(effect, batch, step, action)
-      else await issue(effect, batch, step, action)
+      if (stepState(step) === 'issued') await settle(effect, batch, step, action)
+      else if (stepNext(stepState(step), { type: 'ISSUE' }).send) await issue(effect, batch, step, action)
     }
   }
   const process_ = async (effect, id, memo) => {
@@ -372,8 +390,12 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     if (closeFailure) throw closeFailure
   }
 
+  // one pass; a pass that throws leaves what was owed
   const catchUp = async effect => {
-    const started = epoch, full = fullDone < started
+    move('PASS_STARTED')
+    try { return await readLists(effect, streamRunner.value.catchup === 'readingFull') } catch (error) { move('PASS_FAILED'); throw error }
+  }
+  const readLists = async (effect, full) => {
     let pages = 0, complete = false
     const list = await loadRows()
     for (const status of ['pending,held']) {
@@ -415,9 +437,8 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     } while (cursor)
     list.filter(row => row.state === 'linked' || row.state === 'diverged' || row.state === 'deferred').forEach(row => dirty.add(row.decisionId))
     ;(await secretMirror.openDecisionIds()).forEach(id => dirty.add(id)) // F11: an answer or cancel the stream missed
-    if (epoch === started) { // a gap or a new session during this pass leaves the next tick to read again
-      if (full && complete) fullDone = started
-      caughtUp = true; lastCatchUp = now()
+    if (streamRunner.value.catchup.startsWith('reading')) { // a gap or a new session during this pass leaves the next tick to read again
+      move(full && !complete ? 'PASS_PARTIAL' : 'PASS_COMPLETE'); lastCatchUp = now()
     }
     return { full, pages }
   }
@@ -428,6 +449,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   const toldPath = join(stateDir, 'owner-told.json')
   const loadTold = async () => (told ??= JSON.parse((await files.read(toldPath)) ?? '{"items":{}}').items ?? {})
   const saveTold = () => files.write(toldPath, `${JSON.stringify({ version: 1, items: told })}\n`)
+  const markTold = (record, key, target, count) => { if (tellState(record[key], now(), 'SENT') === 'told') record[key] = { toldAt: new Date(now()).toISOString(), count: count + 1, to: target } }
   const warn = (what, id, error) => process.stderr.write(`approval-box-extension owner-lane ${what} ${id} ${error?.code ?? 'FAILED'}\n`)
   const cardCache = new Map() // projectId -> { stamp, cards }: a chart whose epoch+version did not move keeps its cards, so a quiet minute spawns no Lattice CLI (audit F1)
   const ownerScan = async (effect, memo) => {
@@ -435,7 +457,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     lastOwnerScan = now()
     for (const row of (await loadRows()).filter(item => item.filed).slice(0, 10)) { // O4
       try { await effect('decisions.cancel', { decisionId: row.decisionId, reason: WITHDRAW_REASON }) } catch (error) { if (error?.code !== 'APPROVALS_EFFECT_REFUSED') { warn('withdraw', row.decisionId, error); continue } } // a failing cancel keeps its row for the next scan and never stops the telling below
-      rows = (await loadRows()).filter(item => item !== row)
+      if (linkState(row.state, 'WITHDRAWN') === 'removed') rows = (await loadRows()).filter(item => item !== row)
       await saveRows()
     }
     const record = await loadTold(), listed = await members(effect), roster = new Set(listed.map(member => member.id)), harnessOf = id => listed.find(member => member.id === id)?.harness, seen = new Set(), seenWithdraw = new Set()
@@ -443,7 +465,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     const charts = await effect('lattice.charts', {})
     const scanStart = now()
     let readCount = 0, deferred = 0
-    const expired = new Set(rows.filter(row => row.state === 'answered' && row.attached && now() - Date.parse(row.updatedAt) >= ROW_KEEP_MS))
+    const expired = new Set(rows.filter(row => row.state === 'answered' && linkState(row.state, 'AGED') === 'removed' && row.attached && now() - Date.parse(row.updatedAt) >= ROW_KEEP_MS))
     const unread = new Set()
     for (const id of cardCache.keys()) if (!charts.some(chart => chart.projectId === id)) cardCache.delete(id)
     const stampOf = chart => (chart.epoch === undefined ? null : `${chart.epoch}:${chart.version}`)
@@ -485,7 +507,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
           if (!open) continue
           const answer = await effect('seat.message', { target, message: withdrawMessage({ projectId: chart.projectId, chartName: chart.name, card, decisionId: row.decisionId, count, harness: harnessOf(target) }) })
           if (!relayAccepted(answer.delivery) && answer.delivery !== 'refused') continue
-          record[key] = { toldAt: new Date(now()).toISOString(), count: count + 1, to: target }
+          markTold(record, key, target, count)
           sent++
           await saveTold()
         } catch (error) { warn('withdraw-tell', key, error) }
@@ -500,7 +522,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
           if (count === 0) await effect('lattice.link', { projectId: chart.projectId, plan: card.plan, taskId: card.taskId }) // L18 then leaves the card to this telling
           const answer = await effect('seat.message', { target, message: tellMessage({ projectId: chart.projectId, chartName: chart.name, card, count, harness: harnessOf(target) }) })
           if (!relayAccepted(answer.delivery) && answer.delivery !== 'refused') continue // not taken: the next scan tries again
-          record[key] = { toldAt: new Date(now()).toISOString(), count: count + 1, to: target }
+          markTold(record, key, target, count)
           sent++
           await saveTold()
         } catch (error) { warn('tell', key, error) }
@@ -521,49 +543,48 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
         ? seenWithdraw.has(key) && rows.some(row => `withdraw:${row.projectId}/${row.plan}/${row.taskId}` === key && row.state === 'linked')
         : seen.has(key) && !rows.some(row => `${row.projectId}/${row.plan}/${row.taskId}` === key && holds(row))
     }
-    const keep = Object.fromEntries(Object.entries(record).filter(stays))
+    const keep = Object.fromEntries(Object.entries(record).filter(entry => stays(entry) || tellState(entry[1], now(), 'GONE') !== 'removed'))
     if (Object.keys(keep).length !== Object.keys(record).length) { told = keep; await saveTold() }
   }
 
   const connection = async effect => {
     await ready(effect)
     const result = entitlement ?? entitlementFrom(null, { now: now(), credential: Boolean(session), reachable: false }) // never a network call: the exchange probe must not wait on Approval Box
-    return { state: session ? 'connected' : pairing ? pairing.status : connectState === 'connected' ? 'not_connected' : connectState, entitled: session ? result.entitled : false, entitlement: result,
+    const at = connectRunner.value
+    return { state: session ? 'connected' : at.pairing === 'waiting' || at.pairing === 'claimed' ? 'waiting' : at.pairing === 'denied' ? 'denied' : at.session === 'expired' ? 'expired' : 'not_connected', entitled: session ? result.entitled : false, entitlement: result,
       ...(session?.expiresAt ? { expiresAt: session.expiresAt } : {}) }
   }
   const pollLoop = async current => {
     let backoff = 1000
-    while (pairing === current && current.status === 'waiting' && !released.signal.aborted) {
+    while (pairing === current && connectRunner.value.pairing === 'waiting' && !released.signal.aborted) {
       try {
         const answer = await client.pollPairing(current.id, current.pollSecret, released.signal)
         backoff = 1000
         if (pairing !== current) return
-        const step = nextConnect('waiting', { type: 'poll', status: answer.status })
-        connectState = step.state
-        if (answer.status === 'claimed') { current.claimed = { session: answer.session, expires_at: answer.expires_at }; return }
-        if (step.state === 'denied') { current.status = 'denied'; return }
-        if (step.state !== 'waiting') { pairing = null; return }
-      } catch { await sleep(backoff, released.signal); backoff = Math.min(backoff * 2, 30_000); if (Date.parse(current.expiresAt) < now()) { if (pairing === current) { pairing = null; connectState = 'not_connected' } return } }
+        if (answer.status === 'claimed') { current.claimed = { session: answer.session, expires_at: answer.expires_at }; send('POLL_CLAIMED'); return }
+        if (answer.status === 'rejected') { send('POLL_REJECTED'); return }
+        if (answer.status === 'delivered' || answer.status === 'expired') { pairing = null; send('POLL_ENDED'); return }
+      } catch { await sleep(backoff, released.signal); backoff = Math.min(backoff * 2, 30_000); if (Date.parse(current.expiresAt) < now()) { if (pairing === current) { pairing = null; send('POLL_ENDED') } return } }
     }
   }
 
   return {
     // For exit and parent disconnect only: a quiesce followed by resume keeps the stream.
-    release() { released.abort(); pairing = null; stopStream() },
+    release() { released.abort(); pairing = null; send('RELEASE'); stopStream() },
     connection: (params, effect) => connection(effect),
     async connect(params, effect) {
       await ready(effect)
-      if (pairing?.status === 'waiting' && Date.parse(pairing.expiresAt) > now()) return { authorizationUrl: pairing.url, expiresAt: pairing.expiresAt }
+      if (['waiting', 'claimed'].includes(connectRunner.value.pairing) && Date.parse(pairing.expiresAt) > now()) return { authorizationUrl: pairing.url, expiresAt: pairing.expiresAt }
       const started = await client.startPairing()
-      pairing = { id: started.pairing_id, pollSecret: started.poll_secret, url: started.qr_url, expiresAt: started.expires_at, status: 'waiting', claimed: null }
-      connectState = nextConnect(connectState, { type: 'start' }).state
+      pairing = { id: started.pairing_id, pollSecret: started.poll_secret, url: started.qr_url, expiresAt: started.expires_at, claimed: null }
+      send('CONNECT')
       void pollLoop(pairing)
       return { authorizationUrl: pairing.url, expiresAt: pairing.expiresAt }
     },
-    async cancelConnect(params, effect) { pairing = null; connectState = nextConnect(connectState, { type: 'cancel' }).state; return connection(effect) },
+    async cancelConnect(params, effect) { pairing = null; send('CANCEL'); return connection(effect) },
     async disconnect(params, effect) {
       await ready(effect)
-      pairing = null; stopStream(); session = null; unsaved = false; entitlement = null; connectState = 'not_connected'; oweFull()
+      pairing = null; stopStream(); session = null; entitlement = null; send('DISCONNECT'); oweFull()
       await effect('session.erase', {})
       return connection(effect)
     },
@@ -676,8 +697,8 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
       ensureStream()
       const fresh = ring.filter(event => event.seq > since), upto = seq // taken together: an event that lands while this tick awaits stays unread for the next one (K-NRHM4F)
       fresh.forEach(event => { recoveryOnly.delete(event.id); dirty.add(event.id) })
-      const catching = !caughtUp || now() - lastCatchUp > CATCH_UP_MS
-      if (catching) { const began = now(); const depth = await catchUp(effect); diag('catch_up', { ...depth, dirty: dirty.size, ms: now() - began }) }
+      if (now() - lastCatchUp > CATCH_UP_MS) move('AGED')
+      if (['fullOwed', 'due'].includes(streamRunner.value.catchup)) { const began = now(); const depth = await catchUp(effect); diag('catch_up', { ...depth, dirty: dirty.size, ms: now() - began }) }
       await flushReports(effect)
       const memo = new Map()
       for (const id of [...dirty].slice(0, PER_TICK)) {

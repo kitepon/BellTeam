@@ -20,7 +20,11 @@
 
 [接続情報](module.c4) / [共通の変更手順](../../module-ownership.md)
 
+本体の driver（キーごと。作成中・使える・解放中）と移り方：[driver.machine.json](../../../../src/browser/driver.machine.json)（id `browser-driver`）。
+
 ## 操作引き継ぎの完了（`POST /api/browser/sessions/:id/handoff-complete`）
+
+状態と移り方：[handover.machine.json](../../../../src/browser/handover.machine.json)（id `browser-handover`）。次の表は完了操作の結果と応答。
 
 Bot への通知が受け付けられてから状態を移す。セッションに `ownerBotId` が無ければ通知せず完了する（200）。
 
@@ -39,17 +43,15 @@ Sessions live only in Body memory. Two ways out exist for the ones the idle reap
 - A handover (`handoffReason` set) has a fixed bound of 24 h without activity instead of `idleTimeoutSec`. Activity is any Bot or Owner call, a repeated handover request, or a live-ws message. A session with any subscriber is never expired, so a login in progress is not cut. Expiry is the ordinary session close, run by the same 30 s reaper and by the capacity check; early eviction for capacity still never takes a handover. A subscriber leaving also counts as activity. A Gemini slot whose login tab is closed this way is stopped by the gemini-tab reconcile. The Bot's next call gets `BROWSER_SESSION_NOT_FOUND` and it may open and hand over again.
 - An external Chrome session is bound to its `chrome-ops-mcp` transport. When the transport closes, the driver is evicted exactly like a closed sidecar CDP socket (`lf-cdp-close`), and the next `browser_open` connects again. The SSH transport sends `ServerAliveInterval=30` / `ServerAliveCountMax=3`, so a dead network closes it within about 90 s.
 
-```mermaid
-flowchart LR
-  T[reaper 30 s / capacity check] -->|no subscriber, idle 24 h| S[engine sessions]
-  C[chrome-ops-mcp transport over ssh] -->|closed| D[external driver] -->|type closed| E[evictDriver] --> S
-```
+The reaper and the capacity check close idle sessions; a closed `chrome-ops-mcp` transport evicts the external driver.
 
 ## Live view flow control (`browser-live-ws`)
 
 Client messages added for hidden or slow viewers. A client that sends none of them behaves as before.
 
 Attaching sends `state` to the newly attached subscriber only; the others are sent nothing.
+
+Whether one viewer gets pictures: [live-subscriber.machine.json](../../../../src/browser/live-subscriber.machine.json) (id `browser-live-subscriber`, one per socket).
 
 - `{type:"visibility", visible:boolean}`, or `?visible=0` on the WS URL: a paused subscriber gets no `frame` / `dom_snapshot` / `dom_patch` / `dom_scroll`, and its WebRTC peer is closed silently. It still gets `state`, `renderMode`, `pong` and errors, and its input, resize and navigate still apply. Screencast and DOM watch run only while at least one subscriber is Active.
 - `{type:"domPatch", baseSeq?}`, or `?domPatch=1`: later mirrors to this subscriber are splices against the last mirror actually written to it. The first message on a socket only opts in; `baseSeq: null`, or a repeat whose `baseSeq` differs from that mirror (or is absent), gets the full `dom_snapshot` again. A mirror equal to the last written one (tab, HTML, viewport) is not sent to anyone; a changed scroll position goes as `dom_scroll`.
@@ -63,26 +65,11 @@ Attaching sends `state` to the newly attached subscriber only; the others are se
 
 新しいセッションは `pinned: video`・`renderMode: video`（理由 `default`。`domSnapshot` を持たないドライバーは `dom_unsupported`）で始まる。DOM の見張りも取り込みも、`setRenderMode` で `dom` か `auto` を受けるまで動かない。映像の実体は JPEG Screencast（WebRTC は下の節のとおり既定オフのまま）。`pinned` はセッションの寿命だけ持ち、保存しない（本体再起動でセッションごと消える）。
 
-```mermaid
-stateDiagram-v2
-  [*] --> Video: session created (pinned video)
-  Video --> Video: navigate / canvas / login page / domFallback (no change)
-  Video --> DOM: setRenderMode dom (pinned dom, user)
-  Video --> AutoDOM: setRenderMode auto (pinned auto)
-  DOM --> Video: setRenderMode video
-  DOM --> AutoDOM: setRenderMode auto
-  DOM --> DOM: snapshot failure / canvas / login page (pinned, no fallback)
-  AutoDOM --> AutoVideo: signal / size / failure / login page / domFallback
-  AutoVideo --> AutoDOM: URL changed (not an auth host) / setRenderMode auto
-  AutoDOM --> Video: setRenderMode video
-  AutoVideo --> Video: setRenderMode video
-  AutoDOM --> DOM: setRenderMode dom
-  AutoVideo --> DOM: setRenderMode dom
-  Video --> [*]: session closed
-  DOM --> [*]: session closed
-  AutoDOM --> [*]: session closed
-  AutoVideo --> [*]: session closed
-```
+方式の状態と移り方：[render-mode.machine.json](../../../../src/browser/render-mode.machine.json)（id `browser-render-mode`。状態 `video` / `dom` は固定、`autoDom` / `autoVideo` は `auto`）。
+
+DOM の絵をいつ取り込むか（まとめ待ち・取り込み中・取り込み中の変更）：[dom-picture.machine.json](../../../../src/browser/dom-picture.machine.json)（id `browser-dom-picture`）。
+
+P-CDP の1接続がどこまで進んだか：[cdp-client.machine.json](../../../../src/browser/cdp-client.machine.json)（id `browser-cdp-client`）。
 
 購読者が0・全員が非表示の時の停止と再開は、どの状態でも同じ（状態は変えず、配信だけ止める）。`domSnapshot` を持たないドライバーは `dom` / `auto` を `BROWSER_DOM_UNSUPPORTED` で断り、`Video` のまま。パネルの切り替えは `DOM` と `映像` だけで、`auto` を送る自社クライアントは無い（公開契約としては残す）。
 
@@ -163,6 +150,10 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | 親が注入する資格情報 | `createBrowserService({ googleAutoLogin })`。`() => Promise<{ ok: true, username, password, totpCode: string \| null } \| { ok: false, outcome }>`。持ち主は auth-mediation（親が配線する。browser は秘密を保存・記録しない）。注入が無い、reject した（子の error code、`AUTH_MEDIATION_UNAVAILABLE`）、または `ok:false` なら `credentials_unavailable`。呼び出し側（gemini-web）はこれを受けて従来のオーナーハンドオフへ進む |
 | `google-login.mjs` | 手順の本体。タブの CDP ハンドルだけに触る（`Target.*` は元々拒否される） |
 
+Gemini 席の状態（タブ・オーナーのログイン中・停止中）と移り方：[gemini-tab.machine.json](../../../../src/browser/gemini-tab.machine.json)（id `browser-gemini-tab`、席ごと。フォークのページは状態を持たず、開いている集合が席の遊休停止を止める）。
+
+状態と移り方：[google-login.machine.json](../../../../src/browser/google-login.machine.json)（id `browser-google-login`。呼び出し1回につき1つ）。
+
 状態 × 事象の遷移表（正本。CI が `scripts/validate-stateful-tables.mjs` で検査する：Row ID は一意、非終端の状態ごとに停止・失敗・時間切れの出口、Test ID は `test/browser-*.test.mjs` の `test(...)` の題に含まれる）。状態は系ごとに名前を分ける。`Autologin.*`（`Start`＝最初の読み取り／`Transient`＝読み込み中・読み取り不能／`Field`＝メール・パスワード・TOTP 欄（送信前）／`Submitting`＝欄を送信した直後（`submittedField`）／`Chooser`／`Another`／`Selection`）、`Sidecar.*`（サイドカーのスロット）、`Driver.*`（本体の driver）、`GeminiTab.*`（Gemini タブ表）、`GeminiFork.*`（同じスロットの使い捨てタブ）、`CookieExport.*`（`browser-cookie-export`）、`Cdp.*`（`browser-cdp` の1接続）、`Slot.Held`（`browser-cdp` が押さえるスロット）。再起動・永続状態からの回復は `sc-ensure-launch`（`Singleton*` の掃除）と `drv-sweep`（`sweepTabs`）の行。終端は `module.json` の `stateful.terminals`（`Done`・`Failed`・`Stopped`・`AwaitingLogin`＝Owner ハンドオフ・`Running`・`Ready`＝この表の外で動く定常状態・`Idle`）。`Next State` が `Done` の行は `reason` を `Exit/Abort` に書く。実際の Google の /challenge/pwd の構造は `test/fixtures/browser/` に取り込み済み（`extract-dom-structure.mjs` で作る）で、本物の `STATE_EXPR` に当てて確かめる（`gl-fixture-pwd-passkey`・`gl-fixture-pwd-invalid`）。
 
 <!-- stateful-table:start -->
@@ -207,6 +198,7 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | drv-sweep | Driver.Connecting | new driver after a Body restart or sidecar reconnect (Chromium kept the old tabs) | Ready | none (sweepTabs closes every page no live session owns, once, before first use) | drv-sweep |
 | drv-sweep-last-window | Driver.Connecting | every listed page is an orphan | Ready | limit: one page is navigated to about:blank and kept, because Chromium exits with its last window | drv-sweep-last-window |
 | drv-create-fail | Driver.Connecting | driver factory rejects (sidecar unreachable) | Failed | error: rejected, driver dropped from the table so the next call retries | drv-create-fail |
+| drv-late-fail | Driver.Connecting | a connect attempt that a release or update already replaced fails | Driver.Connecting | error: only its own callers get it; the newer driver stays in the table | drv-late-fail |
 | drv-slot-reclaim | Driver.Ready | last session of a non-owner builtin slot closes or expires while no open is in flight | Stopped | stop: evicts cached driver and releases sidecar profile process while owner stays resident | drv-slot-reclaim |
 | drv-cdp-closed | Driver.Ready | CDP call on an already-closed WebSocket or socket closes mid-call | Failed | error: BROWSER_CDP_CLOSED at once without waiting cdpTimeoutMs | drv-cdp-closed |
 | gt-acquire | GeminiTab.Absent | acquire for a Bot (developer environment) | GeminiTab.Held | none (idempotent per Bot; a dead tab is recreated) | gt-acquire |
@@ -220,6 +212,7 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | gt-idle-done | GeminiTab.Stopping | slot release finished (a failed release is ignored: the launcher kills Chromium after 5 s) | GeminiTab.Absent | stop: memory returned; the next acquire starts the slot again | gt-idle-release |
 | gt-idle-acquire | GeminiTab.Stopping | acquire while the stop is in flight | GeminiTab.Held | none (acquire waits for the stop, then creates the slot and tab again; never two Chromium on one profile dir) | gt-idle-acquire |
 | gt-owner-login | GeminiTab.Held | requestOwnerLogin (login or CAPTCHA) | GeminiTab.Held | none (one Owner session per tab; every call updates the handoff reason); closing the Owner session ends it as gt-target-destroyed | gt-owner-login |
+| gt-owner-login-fail | GeminiTab.Held | requestOwnerLogin fails before an Owner session exists | GeminiTab.Held | error: the call rejects and the idle stop applies again | gt-owner-login-fail |
 | gt-fork-open | GeminiFork.Absent | acquireFork for a Bot and forkId (developer environment) | GeminiFork.Open | none (own page in the seat slot; the main tab entry is never touched; the same forkId closes its previous page first) | gt-fork-open |
 | gt-fork-wedge | GeminiFork.Absent | acquireFork hits BROWSER_CDP_TIMEOUT or BROWSER_CDP_CLOSED | GeminiFork.Open | timeout: the slot is released once and retried only when the seat has no live main tab, no Owner handoff and no other fork; otherwise rejects BROWSER_CDP_TIMEOUT without releasing | gt-fork-wedge |
 | gt-fork-close | GeminiFork.Open | close(), or the page is destroyed | GeminiFork.Absent | stop: only this page closed, idempotent; the last page of the slot also releases the slot so the next acquire starts clean | gt-fork-open |
@@ -339,6 +332,7 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | pc-keeper-close | Slot.Held | last connection ends while a session or opening exists | Running | stop: blank page closed, Chromium stays | pc-keeper-close |
 | pc-slot-release | Slot.Held | last connection ends and no session or opening exists | Stopped | stop: blank page and Chromium released, profile dir stays | pc-slot-release |
 | rm-default | Idle | a session is created | Render.Video | none (pinned video; no DOM watch or snapshot until setRenderMode dom or auto) | rm-default |
+| rm-dom-error-retry | Render.Video | auto session: the DOM watch or capture fails, then the URL changes to another non-login page | Running | error: dom_render_error falls back to video for that page only | rm-dom-error-retry |
 | rm-close | Render.Video | the session closes, or the CDP socket fails | Stopped | stop: every stream and DOM watch of the session stops | rm-close |
 <!-- stateful-table:end -->
 
@@ -451,12 +445,7 @@ Play Console の「読み込んでいます」が `snapshot.text` の先頭に�
 
 Applies to installs still on the TCP endpoint (and to an operator's own TCP endpoint); the standard compose now listens on loopback only (SEC-359 below). Real membership of the sidecar's network: the Compose project's default network, shared with `bellteam`, `bellteam-browser` (standard), the opt-in `run-host` / `run-host-prepare`, and anything an installer adds. TCP to 7788 is therefore reachable from all of them.
 
-```
-bellteam (Body) --TCP 7788--> launcher --allowed peer--> routes + /v1/cdp relay --> slot Chromium
-run-host / other --TCP 7788--> launcher --403 / upgrade closed (no slot, no relay)
-healthcheck (same container) --127.0.0.1--> launcher (loopback always allowed)
-launcher --DNS 127.0.0.11--> "bellteam" (the Body service name)
-```
+Allowed peers reach the routes and the `/v1/cdp` relay; any other container gets 403 or a closed upgrade. The healthcheck uses loopback, which is always allowed. The launcher resolves the Body service name `bellteam` through Docker DNS.
 
 | Item | Contract |
 |---|---|
@@ -474,11 +463,7 @@ States and events: rows `sc-peer-*` of the stateful table above.
 
 The peer check above cannot stop a seat: seats (uid 1000) run inside the `bellteam` container, so they have the Body's address. The boundary between the Body server (uid 1001) and seats is file permission, so the control port moves from TCP to the launcher's existing unix socket in a directory only the Body server user can traverse.
 
-```
-Body server (uid 1001, gid 1001) --unix /run/bellteam-browser/sidecar.sock--> launcher (uid 1002, group 1001) --> slot Chromium
-seat (uid 1000, gid 1000) --X--> directory 1002:1001 0750 (cannot traverse)
-seat / run-host / other container --X--> TCP 7788 (listens on the sidecar's loopback only, for the healthcheck)
-```
+The Body server (uid 1001, gid 1001) reaches the launcher (uid 1002, group 1001) over the unix socket `/run/bellteam-browser/sidecar.sock`. A seat (uid 1000) cannot traverse the socket directory (1002:1001, 0750), and no seat or other container reaches TCP 7788, which listens on the sidecar's loopback only, for the healthcheck.
 
 | Item | Contract |
 |---|---|
@@ -504,12 +489,7 @@ Every Bot profile slot (`seat-<botId>`, `shared`) gets the cookie `kitepon_analy
 
 Contract: `isabel-commercial-integration.md` 3.1-3.3 (distribution design, audits a1/a2). This section is how the browser module builds it; the allow list and the filter rules are that contract's 3.2, and only what differs is written here.
 
-```
-seat client --WS upgrade, internal port, X-Bellteam-Seat--> integration (resolves botId) --browser.upgradeCdp(request, socket, head, {botId})--> cdp-proxy.mjs
-cdp-proxy --engine: admit, hold the slot--> engine.mjs (drivers, sessions, capacity)
-cdp-proxy --one upstream CDP WebSocket per client connection, via /v1/cdp/<slot>--> slot Chromium
-cdp-proxy --DOM.setFileInputFiles only--> file-transfer.mjs (check) --> sidecar /v1/files/stage
-```
+A seat client upgrades to WebSocket on the internal port with `X-Bellteam-Seat`; integration resolves the Bot and calls `browser.upgradeCdp`. `cdp-proxy.mjs` admits it and holds the slot through the engine, opens one upstream CDP WebSocket per client connection via `/v1/cdp/<slot>`, and passes `DOM.setFileInputFiles` through the file check and `/v1/files/stage`. View: `browser_cdp_client` in [module.c4](module.c4).
 
 | Item | Decision |
 |---|---|
@@ -563,26 +543,9 @@ Phase 1 (this design): **t2s stays the single source of truth.** The target dige
 
 Phase 2 (only if the Owner wants runtime releases independent of Body releases): a catalog row becomes the digest source and t2s's pin read is removed in the same change by Molly, so the dual-pin conflict (`restart`/update vs the next converge) never exists. Not part of this train.
 
-### Boundaries (function diagram)
+### Boundaries
 
-```mermaid
-flowchart LR
-  Owner[Owner: update screen in the 4 native apps] -->|operation restart on browser-runtime| UC[Update Center: /api/updates, six job states]
-  Coord[Coordinator] -->|Owner Approval Box approval first, then the same operation| UC
-  UC -->|parent: holdBrowser, then host step| HU[host updater / container-updater: Docker socket, closed RPC]
-  BodySwap[Body swap job] -->|t2s: pin differs| HU
-  HU -->|recreate exact service bellteam-browser at the running Body's pin| RT[browser-runtime container: launcher, slots, watchdog]
-  subgraph Body[Body: browser module, control plane]
-    Mon[runtime-monitor: probe, state, last wedge]
-    Eng[engine, drivers, gemini-tab, MCP, live-ws]
-  end
-  Eng -->|ensure, release, files, downloads, CDP relay| RT
-  Mon -->|GET /v1/status every 15 s| RT
-  Mon -->|projection: row browser-runtime| UC
-  Mon -->|read-only: GET /api/browser/runtime, MCP browser_runtime_status| Coord
-  Eng -->|slot wedge: release and retry once| RT
-  RT -->|slot watchdog: release wedged slot, record lastWedge| RT
-```
+The Owner (update screen of the four native apps) or the coordinator (after an Approval Box approval) asks the Update Center to restart `browser-runtime`. The parent holds the browser first, then the host updater recreates exactly the `bellteam-browser` service at the running Body's pin; a Body swap does the same when the pin differs. The browser module is the control plane only: the runtime monitor probes and reports, and never restarts the container.
 
 | Owner | Part |
 | --- | --- |
@@ -628,19 +591,9 @@ The restart is a hold-first operation and never waits for long work (Owner 2026-
 
 Self-exit of the hold: release on every job end, lease expiry at 180 s (the job budget is 150 s: swapping 120 s + ready probe 30 s, so a healthy job always releases first), release at Body start for a crashed parent. A job that overruns 180 s releases the hold; a gemini-web turn started after that meets the recovering runtime and fails visibly at the browser (Kiro's row bh-lease: the accepted cost). During a Body swap that also moves the sidecar (t2s) nothing new is needed: the Body-swap hold covers it.
 
-### Data flow
+### Status flow
 
-```mermaid
-flowchart TD
-  L[launcher: slots, watchdog, boot record] -->|GET /v1/status| Mon[runtime-monitor]
-  Eng[drivers: ensure, CDP errors TIMEOUT and CLOSED] -->|wedge hint| Mon
-  UCjobs[Update Center ledger: restart job state] --> Mon
-  Mon --> Proj[projection: state, converged, slots, lastWedge, lastRecovery]
-  Proj --> API[GET /api/browser/runtime and MCP browser_runtime_status]
-  Proj --> SSE[notify stream: topic browser, after knownTopics lists it]
-  Proj --> Inv[Update Center row browser-runtime in the native apps]
-  Proj --> Err[error text of MODEL_CATALOG_UNAVAILABLE and BROWSER_SIDECAR_*: runtime state appended]
-```
+The runtime monitor merges the launcher's `GET /v1/status`, wedge hints from CDP errors and the restart job state into one projection: `GET /api/browser/runtime`, the MCP tool `browser_runtime_status`, the notify stream, the Update Center row, and the error text of `MODEL_CATALOG_UNAVAILABLE` and `BROWSER_SIDECAR_*`. View: `browser_runtime_status` in [module.c4](module.c4).
 
 Single owner of each fact: the launcher owns slot facts and the boot record; the monitor owns the Body's view (state, `lastRecovery`); the Update Center ledger owns job facts; the host owns the pin and `converged`. Nobody re-derives another's fact.
 
@@ -658,48 +611,12 @@ A slot whose SIGKILL has no effect 30 s after the release (kernel D-state) becom
 
 ### State machines
 
-Runtime state, Body's view (the monitor owns it; one value at a time). `Absent` occurs when `BELLTEAM_BROWSER_SIDECAR` is unset: a non-compose development run, tests, or the `external` engine, or an install without the component.
-
-```mermaid
-stateDiagram-v2
-  [*] --> Absent: no sidecar endpoint
-  [*] --> Unknown: Body start
-  Unknown --> Ready: first probe ok
-  Unknown --> Unreachable: 3 probes fail
-  Ready --> Degraded: slot wedged or stuck
-  Degraded --> Ready: all slots ready
-  Degraded --> Unreachable: 3 probes fail
-  Ready --> Unreachable: 3 probes fail
-  Unreachable --> Recovering: boot id changed
-  Unreachable --> Ready: probe ok
-  Recovering --> Ready: probe ok
-  Recovering --> Unreachable: 3 probes fail
-  Ready --> Updating: restart job admitted
-  Degraded --> Updating: restart job admitted
-  Unreachable --> Updating: restart job admitted
-  Updating --> Ready: job ready and digest equals the pin
-  Updating --> Degraded: job failed and slots not all ready
-  Updating --> Unreachable: job failed and probes fail
-```
+Runtime state, Body's view (the monitor owns it; one value at a time): [runtime.machine.json](../../../../src/browser/runtime.machine.json), id `browser-runtime`. `Absent` occurs when `BELLTEAM_BROWSER_SIDECAR` is unset: a non-compose development run, tests, or the `external` engine, or an install without the component.
 
 
 Slot state (the launcher owns it; reported in P1):
 
-```mermaid
-stateDiagram-v2
-  [*] --> Absent
-  Absent --> Starting: ensure
-  Starting --> Ready: debugging port answers
-  Starting --> Absent: start fails or Chromium exits
-  Ready --> Wedged: 3 missed probes
-  Wedged --> Releasing: watchdog release
-  Ready --> Releasing: release, idle 10 min with 0 clients, eviction at max profiles
-  Releasing --> Absent: Chromium exited, SIGKILL after 5 s
-  Releasing --> Stuck: still alive 30 s after SIGKILL
-  Stuck --> Stuck: ensure refused, other slots unaffected
-  Stuck --> Absent: process exits, launcher restarted
-  Ready --> Absent: Chromium exits by itself
-```
+枠の状態と移り方：[slot.machine.json](../../../../distribution/browser-sidecar/slot.machine.json)（id `browser-sidecar-slot`。枠1つに1つ。`ready` の見張りが外れると記録して `releasing`）。
 
 
 The owner slot is never idle-reclaimed; it is probed like any slot and may be wedge-released (`Slot.Ready` → `Slot.Releasing` by L1).

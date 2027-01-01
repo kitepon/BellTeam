@@ -263,6 +263,8 @@ Nici oprirea notificărilor nu s-a finalizat.{0}</value></data>
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Răspunsul conține starea autentificării altui cont.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>S-a primit starea de autentificare a altui dispozitiv.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Reluați autentificarea AI?</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Verificați înainte de a începe</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Accept și încep</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Anulează</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Renunță la sesiunea curentă și începe</value></data>
   <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}.</value></data>

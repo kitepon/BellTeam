@@ -20,7 +20,11 @@ internal sealed class OnePasswordView
     private readonly Border connectionCard = new() { Background = Brushes.White, CornerRadius = new CornerRadius(10), Padding = new Thickness(20, 14, 20, 14) };
     private FeatureSetting current;
     private OnePasswordResult result = OnePasswordResult.None;
-    private bool enabled = true, guideOpen = true, loaded, loading = true, saving;
+    private bool enabled = true, guideOpen = true, loaded;
+    // one-send.machine.json: the read of the item and the one PATCH, each one in flight at a time.
+    private readonly OneSend read = new(), write = new();
+    private bool loading => read.Sending;
+    private bool saving => write.Sending;
     private string? errorText;
 
     private readonly PasswordBox password = new() { Style = null, FontSize = 13, Foreground = Ink, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0), VerticalAlignment = VerticalAlignment.Center };
@@ -81,7 +85,7 @@ internal sealed class OnePasswordView
 
     private async Task LoadAsync()
     {
-        loading = true; Refresh();
+        read.Begin(); Refresh();
         try
         {
             var item = (await workspace.Planning.FeaturesAsync(token)).FirstOrDefault(feature => feature.Id == OnePasswordItem.Id) ?? throw new BellApiException(AppStrings.OnePasswordView_LoadAsync_1);
@@ -91,7 +95,7 @@ internal sealed class OnePasswordView
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
         catch (Exception error) { errorText = UserError.Text(error); }
-        loading = false; Refresh();
+        read.End(); Refresh();
     }
 
     private async Task SaveAsync()
@@ -99,7 +103,7 @@ internal sealed class OnePasswordView
         if (saving || loading) return;
         var pasted = password.Password.Trim();
         if (OnePasswordItem.SaveProblem(enabled, pasted, TokenField?.Configured == true) is { } problem) { errorText = problem; Refresh(); return; }
-        saving = true; setBusy(true); password.Clear(); errorText = null; result = OnePasswordResult.Checking; Refresh();
+        write.Begin(); setBusy(true); password.Clear(); errorText = null; result = OnePasswordResult.Checking; Refresh();
         var values = new Dictionary<string, string>(); if (pasted.Length != 0) values["token"] = pasted;
         try
         {
@@ -107,7 +111,7 @@ internal sealed class OnePasswordView
             var saved = await workspace.Planning.SaveFeatureAsync(OnePasswordItem.Id, enabled, values); // not tied to the page's token: leaving the page must not abort a PATCH that may already be applied
             result = OnePasswordResult.Saved(saved);
         }
-        catch (Exception error) { result = OnePasswordResult.None; errorText = UserError.Text(error); saving = false; setBusy(false); Refresh(); return; }
+        catch (Exception error) { result = OnePasswordResult.None; errorText = UserError.Text(error); write.End(); setBusy(false); Refresh(); return; }
         finally { values.Clear(); }
         try
         {
@@ -117,7 +121,7 @@ internal sealed class OnePasswordView
             current = item; result = result.Refreshed(item); changed?.Invoke(item);
         }
         catch (Exception error) { errorText = AppStrings.OnePasswordView_SaveAsync_2(UserError.Text(error)); }
-        saving = false; setBusy(false); Refresh();
+        write.End(); setBusy(false); Refresh();
     }
 
     private void Refresh()
@@ -160,7 +164,7 @@ internal sealed class OnePasswordView
     // Render seam (checking and success need a PATCH, which the GET-only mock never serves): the line and busy state the PATCH would have produced.
     public void ShowForRender(string scene)
     {
-        if (scene == "checking") { saving = true; result = OnePasswordResult.Checking; }
+        if (scene == "checking") { write.Begin(); result = OnePasswordResult.Checking; }
         else if (scene == "success") result = OnePasswordResult.Saved(current);
         Refresh();
     }

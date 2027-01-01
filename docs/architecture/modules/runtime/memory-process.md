@@ -4,23 +4,7 @@ Recovery follows the [single module lifecycle contract](module-process.md#shared
 
 runtimeエピネル。業務factory/dispatcher/実保存互換は[memory正本](../memory/update.md)のBiscuit、親の安定service/assemblyと共通durable更新はMolly、署名・RO code viewはCenti。root処理/実Host/本番をこのsource変更で実行しない。
 
-```mermaid
-flowchart LR
-  Facade[同SeatRuntime.memory / 呼出時id-project] --> Parent[createMemoryProcess / 現採用世代]
-  Parent --> Seat[既fixed seat-exec / base環境 / UID1000]
-  Seat --> Entry[builtin又は固定SHAのrun-memory-runtime]
-  Entry --> Business[同版dispatcher・memory-service・memory-search]
-  Business --> Data[既DB・notes・索引 / code view外]
-  Business --> Close[元結果・例外 / 全stdioとOS close]
-  Close --> Parent
-  Update[prepare / 固定archive互換] --> Drain[新受付閉鎖・全短命子60秒drain]
-  Prepare[prepare-state / private root 0750維持] --> CodeRoot[memory-code / root:root 0555]
-  CodeRoot --> View[同state volume・memory-code subpath / RO・nocopy]
-  View --> Entry
-  Drain --> Restore[同版entryの無作用probe / 実OS close]
-  Restore --> Adoption[private採用record / 最新データ据置]
-  Adoption --> Parent
-```
+Flows: dynamic view `runtime_memory_runner` in [module.c4](module.c4).
 
 席のentryと業務closureを一緒に選択する。親の旧`run-seat-runtime`へ戻り旧/app版memory-serviceをimportする分岐は削除し、`SeatRuntime.memoryModule`一実体へ既10methodを委譲する。通常HTTP/MCPの引数・認可・scopeの業務判定は変えない。親registryは呼出時にid/projectだけ投影し、別Botの台帳や関数を子へ送らない。
 

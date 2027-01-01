@@ -202,12 +202,12 @@ Contract: Coordinator's `clone-prestarted-task-contract.md` (P1-P8, audit C1-C5)
 
 | Point | Contract |
 | --- | --- |
-| Start | `dispatch` saves the clone as `reserving` and calls `tasks.start({botId, sessionName, taskKey})` with the first demand task. Only `{started:true}` leads to a launch or a send. `{refused}` tries the next task; none left: the new record is discarded, a standby clone stays in standby with its old idle time. `{unknown:true}` (or any other failure) is never asked again: the sweep reads `tasks.state`. |
+| Start | `dispatch` saves the clone as `reserving` and calls `tasks.start({botId, sessionName, taskKey})` with the first demand task. Only `{started:true}` leads to a launch or a send. `{refused}` tries the next task (`LATTICE_UNAVAILABLE`, a busy or absent chart, skips that project's other tasks); none left: the new record is discarded, a standby clone stays in standby with its old idle time. `{unknown:true}` (or any other failure) is never asked again: the sweep reads `tasks.state`. |
 | Unknown | Held by this session -> launch or send. Not held, or gone -> discard / standby. Unreadable, holder unknown, or bound and still `ready` under 10 min -> stay. |
 | Text | `CLONE_TASK.md`, the addendum and the reuse text name the one task as already started, instead of the offered list. |
 | Release | A launch or send certainly not done (`effect:"not_started"`, rate limit, memory, AI stop, unsupported) moves to `releasing`: `tasks.release({botId, sessionName, taskKey, reason})`. `{released:true}` or `{refused:"TASK_NOT_HELD_BY_SESSION"}` ends it and backs that task off (1 / 5 / 15 min); anything else is retried each sweep. A resumed or gone seat is then folded (captured) instead of removed. A lattice without the port folds. The back-off is cleared only when a launch or send succeeded. |
 | Lease readers | `reserving` and `releasing` are held, alive and busy, queue messages and hold back the next clone. `leaseOf` reports them by name; `lattice` holds both, so main's `todo start` is refused (C3). |
-| Bind | `bind` accepts a `reserving` clone and never wakes a standby one; `confirm` does (C2). |
+| Bind | `bind` accepts a `reserving` clone and never wakes a standby one; `confirm` does (C2). A new record being discarded refuses (`CLONE_NOT_RUNNING`), so a late start is not run; a `bind` or `confirm` during the sweep's chart read keeps the reservation for the next sweep. |
 | Old neighbour | `SEAT_CLONES_IPC_INVALID` or `LATTICE_INVALID` on `lattice.taskStart` = no port: the list is offered as before. |
 
 Effects: `lattice.taskStart` -> `lattice.tasksStart(input)`, `lattice.taskRelease` -> `lattice.tasksRelease(input)`.

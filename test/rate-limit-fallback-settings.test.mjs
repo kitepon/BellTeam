@@ -14,6 +14,7 @@ import { createUsageChannelDispatcher } from '../src/usage/channel-dispatcher.mj
 import { createUsageChildChannel, createUsageParentChannel } from '../src/usage/channel.mjs'
 import { createUsageFacade } from '../src/usage/facade.mjs'
 import { createUsageApi } from '../src/usage/http-api.mjs'
+import { message } from '../src/usage/messages.mjs'
 import { usageResultValid } from '../src/usage/process-results.mjs'
 
 const owner = { kind: 'owner', botId: null }
@@ -195,4 +196,45 @@ test('old Antigravity names are read and saved as family and effort; a file with
   const restored = new RateLimitFallbackSettings({ root })
   await restored.initialize()
   assert.deepEqual(restored.configuration().patterns, saved.patterns)
+})
+
+test('settings errors carried over the Usage IPC answer with a sentence in the caller language, never the code', async t => {
+  const root = await temporaryRoot(t)
+  const parentEndpoint = new EventEmitter(), childEndpoint = new EventEmitter()
+  for (const [from, to] of [[parentEndpoint, childEndpoint], [childEndpoint, parentEndpoint]]) {
+    from.connected = true
+    from.send = (value, callback) => { const frame = deserialize(serialize(value)); queueMicrotask(() => { if (to.connected) to.emit('message', frame); callback?.() }) }
+    from.disconnect = () => {}
+  }
+  const generation = 'errors', admission = new MembersAdmission(generation), authority = createUsageAuthority()
+  const parent = createUsageParentChannel(parentEndpoint, { generation, admission, authorizeActor: authority.authorizeActor,
+    onEffect: async method => method === 'members.read' ? [] : { installed: false, version: null, source: null } })
+  let child
+  const dispatcher = createUsageChannelDispatcher({ root, effect: (...args) => child.effect(...args), projection: (...args) => child.projection(...args) })
+  child = createUsageChildChannel({ endpoint: childEndpoint, versionId: null, ...dispatcher })
+  t.after(() => { parent.reaped(); child.close() })
+  await parent.control('initialize', { generation, mode: 'settings', restore: false, bootstrap: { environment: {}, seatRuntime: false, subscription: {} } })
+  await parent.ready
+  await parent.control('initialize', { generation, mode: 'subscriptions' })
+  await parent.control('initialize', { generation, mode: 'services' })
+  const { settings } = createUsageFacade({ request: (method, params, actor) => admission.withLease(async lease => {
+    const token = authority.capture(method, actor)
+    try { return await parent.request(method, params, { usageLease: lease, capturedAuthorization: token }) }
+    finally { authority.release(token) }
+  }) })
+  const api = createUsageApi({ settings, captureUsageContext: () => owner })
+  const patch = async (id, body, language) => {
+    const req = Object.assign(Readable.from([Buffer.from(JSON.stringify(body))]), { method: 'PATCH', headers: { 'content-type': 'application/json', ...(language ? { 'accept-language': language } : {}) } })
+    const res = { writeHead(status) { this.status = status }, end(text) { this.body = JSON.parse(text) } }
+    try { await api(req, res, new URL('/api/settings/' + id, 'http://fixture.local')) } catch (error) { await respondHttpError(req, res, error) }
+    return res.body
+  }
+  for (const [id, body, code, key] of [
+    ['openCodeCredit', { enabled: true }, 'FEATURE_UNCONFIGURED', 'feature.unconfigured'],
+    ['openCodeCredit', { values: { apiKey: 'a b' } }, 'FEATURE_VALUE_INVALID', 'feature.valuesFormat'],
+    ['routing', { bogus: 1 }, 'FEATURE_INPUT_INVALID', 'feature.changeFormat'],
+  ]) for (const language of [undefined, 'ja', 'en', 'fr'])
+    assert.deepEqual(await patch(id, body, language), { error: code, message: message(key, {}, language) }, code + ' ' + language)
+  await parent.control('quiesce')
+  await parent.control('exit')
 })

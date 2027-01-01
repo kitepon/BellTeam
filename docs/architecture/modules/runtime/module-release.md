@@ -2,17 +2,7 @@
 
 所有エピネル。業務と固有channelはMika/Signal、親の一実体facadeと組立はMolly、archive/署名/root配置はCenti。既[共通controller](module-process.md)と[固定C](module-start.md)を使い、各作者の互換値/ready validatorを参照する。
 
-```mermaid
-flowchart LR
-  Catalog[固定component・source・platform・archive・実互換] --> Prepare[prepareModuleRelease / usage又はdiagnosticsだけ]
-  Prepare --> Reader[既root receipt・manifest SHA・完全inventory reader]
-  Reader --> Descriptor[固定appRoot / sourceCommit / P1 / 作者互換]
-  Descriptor --> Wrapper[固定createUsageProcess又はcreateDiagnosticsProcess]
-  Wrapper --> Controller[同createModuleProcess / 唯一childと実終端]
-  Controller --> Adapter[本人ParentChannel・ready validator]
-  Adapter --> Writer[同版entry・閉dispatcher・唯一writer]
-  Writer --> Data[既state・logs・秘密・質問 / 新保存schema無し]
-```
+Flows: dynamic view `runtime_module_catalog` in [module.c4](module.c4).
 
 `src/module-release.mjs`のprepareModuleRelease(component,versionId,{expectedRelease?,signal?})はusage/diagnosticsの閉集合だけ。既web-gateway-release readerのroot0/no-symlink/immutable0555/regular0444/nlink1、root installer receipt/同manifest hash、完全inventory SHA/sizeを再利用する。未配置archiveをreaderで取得/設置しない。release pathは/run/bellteam-maintenance/固定component/releases/SHA/payload。memoryの別RO codeDirectoryとWeb source/platform metadataは維持する。
 
@@ -33,3 +23,7 @@ cold parent restartは既採用recordから選択した同版へsettings restore
 usage/diagnosticsの固定wrapperは親が渡したexchangeMutexを再生成せず同identityで共通createModuleProcessへ転送する。親組立てとledgerの別予約はintegration所有で、この変更で親のlockを重ねない。
 
 usage/conversation/diagnosticsの薄wrapperは親の`onModuleChildExit`を[共通controller](module-process.md#子終了診断のcallback)へそのまま転送する。診断writerや復旧の寿命をwrapperへ増やさない。
+
+## OpenCode: release and rollback order (opencode-seat.md F1)
+
+The Body and the usage module ship and roll back in this order. Forward: the Body first, then the usage module. Back: the usage module first, then the Body. A Body that does not know `apiKey` refuses the whole settings list of a newer usage module (`usageSettingValid` counts the fields), and `stateCompatibility.settingsFeatures` does not catch this.

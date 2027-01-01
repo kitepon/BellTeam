@@ -1,4 +1,6 @@
 import { dirname, join } from 'node:path'
+import engineMachine from './execution-engine.machine.json' with { type: 'json' }
+import { createRunner } from './diagrams/runner.mjs'
 import { diagnosticFailureDetails } from './diagnostic-report-context.mjs'
 import { ModelHandoff } from './model-handoff.mjs'
 import { createManagedTransport } from './aiterm-transport.mjs'
@@ -50,8 +52,7 @@ export const EXECUTION_SEAT_STREAM_FENCED_SEND = true
 export const EXECUTION_LOCAL_SEAT_MCP = true
 export const EXECUTION_RATE_LIMIT_FALLBACK = true
 export const EXECUTION_MEMORY_BUDGET = true
-// opencode-seat.md: this engine accepts ports.openCodeKey (the runtime's key port) and ports.openCode ({ creditEnabled }, usage's switch).
-export const EXECUTION_OPENCODE_KEY = true
+// opencode-seat.md: this engine accepts ports.openCode ({ creditEnabled, key }, usage's switch and key).
 export const EXECUTION_OPENCODE = true
 export const EXECUTION_SEAT_CLONES = true
 const COMPATIBILITY = EXECUTION_STATE_COMPATIBILITY
@@ -59,7 +60,7 @@ const failure = code => Object.assign(new Error(code), { code, effect: 'not_star
 const asyncMethods = {
   transport: ['isRunning', 'runningBots', 'screen', 'ensure', 'wake', 'restart', 'reconfigure',
     'reconcileConfiguration', 'stop', 'interrupt', 'interruptMany', 'reconcileLaunch', 'closeLaunch',
-    'observe', 'seatCapabilities', 'seatControl', 'seatInspect', 'goalTargets', 'closeIdle', 'stopForConfiguration', 'turn', 'setupTest', 'notify', 'notifyReport',
+    'observe', 'seatCapabilities', 'seatControl', 'seatInspect', 'goalTargets', 'closeIdle', 'stopForConfiguration', 'turn', 'setupTest', 'notify',
     'idle', 'restartIfIdle', 'updateWorkSummary', 'seatTurns', 'watchSeatTurns', 'screenKey', 'screenApproval', 'forkInquiry', 'streamSend', 'streamSendBound', 'readSeatImage',
     'judgeLimitWait', 'reviewCutTurns', 'openCodeCreditChanged', 'runClone', 'sendClone', 'stopClone', 'cloneStatus', 'onCloneTurn', 'onCloneWords'],
   administration: ['configureFromMcp', 'update', 'reconcile', 'readConfigurationOperation', 'stop', 'restart', 'remove'],
@@ -76,7 +77,7 @@ export const EXECUTION_METHODS = Object.freeze({
   project: Object.freeze(Object.entries(syncMethods).flatMap(([owner, names]) => names.map(name => `${owner}.${name}`))),
 })
 const portNames = ['native', 'membersAdmission', 'conversationAdmission', 'moduleOperations', 'bots', 'rooms', 'configurationStorage',
-  'access', 'storage', 'seat', 'observer', 'diagnostics', 'continuation', 'terminals', 'ingress', 'harnessCli', 'geminiWebSeat', 'geminiWebImageTray', 'seatStream', 'localSeatMcp', 'memoryBudget', 'seatClones', 'openCode', 'openCodeKey']
+  'access', 'storage', 'seat', 'observer', 'diagnostics', 'continuation', 'terminals', 'ingress', 'harnessCli', 'geminiWebSeat', 'geminiWebImageTray', 'seatStream', 'localSeatMcp', 'memoryBudget', 'seatClones', 'openCode']
 
 export const EXECUTION_NATIVE_METHODS = new Set(['pty_list', 'pty_read', 'pty_observe', 'pty_send', 'pty_close', 'pty_key',
   'agent_launch', 'agent_configure', 'agent_stop', 'agent_goal', 'stream_read', 'stream_send', 'image_read', 'ensure_forward', 'claude_approval', 'agent_approval', 'agent_wait'])
@@ -89,8 +90,6 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   if (Object.hasOwn(ports.continuation ?? {}, 'rateLimitFallback') && typeof ports.continuation.rateLimitFallback !== 'function')
     throw failure('EXECUTION_PORTS_INVALID')
   if (Object.hasOwn(ports, 'memoryBudget') && typeof ports.memoryBudget !== 'function')
-    throw failure('EXECUTION_PORTS_INVALID')
-  if (Object.hasOwn(ports, 'openCodeKey') && typeof ports.openCodeKey !== 'function')
     throw failure('EXECUTION_PORTS_INVALID')
   const localSeatMcp = ports.localSeatMcp ?? null
   if (localSeatMcp && (!Number.isInteger(localSeatMcp.internalPort) || localSeatMcp.internalPort < 1
@@ -106,11 +105,13 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     observer: ['appendInterimWords', 'emitQueue', 'report'], diagnostics: ['record', 'goalError'],
     continuation: ['models', 'harnessAuth', 'messenger', 'rateLimitFallback'],
     terminals: ['connection', 'watch', 'registry'], ingress: ['seatCredential', 'seatMcp', 'userTools'], harnessCli: ['installed', 'watch', 'recheck'], geminiWebSeat: ['ready', 'watch', 'run', 'stop', 'steer'], geminiWebImageTray: ['beginTurn', 'flushTurn', 'discardTurn', 'forget'], seatStream: ['cursor', 'ingest', 'displayFromStream', 'harnessIdentity'],
-    localSeatMcp: ['internalPort', 'callBridgeEnabled'], openCode: ['creditEnabled'], seatClones: ['stopBot', 'abortBotRemoval', 'removeBot'],
+    localSeatMcp: ['internalPort', 'callBridgeEnabled'], openCode: ['creditEnabled', 'key'], seatClones: ['stopBot', 'abortBotRemoval', 'removeBot'],
   }
   for (const [name, allowed] of Object.entries(groups))
     if (ports[name] && Object.keys(ports[name]).some(key => !allowed.includes(key))) throw failure('EXECUTION_PORTS_INVALID')
-  let phase = 'created', initialized = false, initialization = null, draining = null, observerStarted = false, idleStarted = false
+  // execution-engine.machine.json holds the phase of this engine.
+  const life = createRunner(engineMachine), go = type => life.send({ type })
+  let initialized = false, initialization = null, draining = null, observerStarted = false, idleStarted = false
   let handedOver = null
   const pending = new Set()
   // Operations whose results land in cloned metadata; they must finish before a handover export.
@@ -118,14 +119,14 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   // Turns and watches the previous engine still follows in a shared registry belong to that engine's drain.
   const inherited = new Set(handoff?.activity ? [...handoff.activity.jobs, ...handoff.activity.watches.values()] : [])
   const own = items => [...items].filter(item => !inherited.has(item))
-  const retired = () => ['discarding', 'retired'].includes(phase)
+  const retired = () => ['discarding', 'retired'].includes(life.value)
   const alive = () => { if (retired()) throw failure('EXECUTION_GENERATION_RETIRED') }
   // body-shutdown.md A4: a retired generation drops its report; a throw here would surface in an unawaited promise and skip close().
   const reporter = sink => report => retired() ? Promise.resolve() : track(sink(report))
-  const enter = () => { if (phase !== 'running') throw failure('EXECUTION_NOT_ACCEPTING') }
+  const enter = () => { if (life.value !== 'running') throw failure('EXECUTION_NOT_ACCEPTING') }
   // Reads stay available while an exchange drains; the old state is a valid (possibly stale) view.
   const readable = request => request.type === 'project' || ['transport.runningBots', 'transport.seatCapabilities', 'transport.seatInspect', 'accounts.effectiveSlot'].includes(request.method)
-  const enterFor = request => { if (!(readable(request) ? ['running', 'quiescing', 'quiesced'].includes(phase) : phase === 'running')) throw failure('EXECUTION_NOT_ACCEPTING') }
+  const enterFor = request => { if (!(readable(request) ? ['running', 'quiescing', 'quiesced'].includes(life.value) : life.value === 'running')) throw failure('EXECUTION_NOT_ACCEPTING') }
   const track = value => {
     if (!value || typeof value.then !== 'function') return value
     pending.add(value)
@@ -214,7 +215,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   }
   const launchGate = new LaunchGate({ pressure, hold: holdThreshold, record: memoryRecord })
   const transport = createManagedTransport({
-    launchGate, memoryRecord, ...ports.seat, accounts, rateLimitFallback: ports.continuation?.rateLimitFallback, remoteSeats, harnessCli: ports.harnessCli ?? null, geminiWebSeat: ports.geminiWebSeat ?? null, geminiWebImageTray: ports.geminiWebImageTray ?? null, seatStream: ports.seatStream ?? null, localSeatMcp, openCode: ports.openCode ?? null, openCodeKey: ports.openCodeKey ?? null,
+    launchGate, memoryRecord, ...ports.seat, accounts, rateLimitFallback: ports.continuation?.rateLimitFallback, remoteSeats, harnessCli: ports.harnessCli ?? null, geminiWebSeat: ports.geminiWebSeat ?? null, geminiWebImageTray: ports.geminiWebImageTray ?? null, seatStream: ports.seatStream ?? null, localSeatMcp, openCode: ports.openCode ?? null,
     ...(remoteSeats ? { waitProcess: remoteSeats.waitProcess(ports.seat?.waitProcess ?? runWaitProcess) } : {}), ...Object.fromEntries(Object.entries(ports.storage ?? {}).filter(([key]) => key !== 'deliveryAnchor')), backgroundSummary,
     activityPath: join(dirname(root), 'execution-activity.json'), configurationLock,
     runtimeLaunchesPath: join(dirname(root), 'execution-runtime-launches.json'),
@@ -247,21 +248,21 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     alive()
     // After a handover the successor owns capacity recovery for turns that finish here.
     if (handedOver) { handedOver.activity.recoverCapacity?.(context); return }
-    if (phase !== 'running') { deferredRecovery.push(context); return }
+    if (life.value !== 'running') { deferredRecovery.push(context); return }
     recover(context)
   }
   transport.continuation = continuation
   if (ports.continuation?.messenger) transport.failureNotice = ({ from, message }) => ports.continuation.messenger.sendmessage({ from: 'scheduler', target: from, message })
-  transport.accountRecoveryAllowed = () => phase === 'running'
+  transport.accountRecoveryAllowed = () => life.value === 'running'
   const originalWatch = transport.watchSeatTurns.bind(transport)
-  transport.watchSeatTurns = (bots, options) => originalWatch(bots, { ...options, allowNew: () => phase === 'running' })
+  transport.watchSeatTurns = (bots, options) => originalWatch(bots, { ...options, allowNew: () => life.value === 'running' })
   const observer = new SeatTurns({ bots: ports.bots, transport,
     appendInterimWords: (...args) => { alive(); return track(ports.observer?.appendInterimWords?.(...args)) },
     // A retired engine drops it, as reportError does (body-shutdown.md A4): a throw here rejects the unawaited poll and observer.stop().
     report: message => { if (!retired()) ports.observer?.report?.(message) },
   })
   // bd03: the Approval Box capability is in the seat user's home; read it as the seat user (lab Z4: uid 1001 got EACCES).
-  const idle = new IdleSessions({ bots: ports.bots, transport, pressure, soft: softThreshold, idleMs: idleCloseMs, record: memoryRecord, allowClose: () => phase === 'running',
+  const idle = new IdleSessions({ bots: ports.bots, transport, pressure, soft: softThreshold, idleMs: idleCloseMs, record: memoryRecord, allowClose: () => life.value === 'running',
     ...(typeof ports.seat?.waitProcess === 'function'
       ? { pendingDecisions: approvalBoxWakeDecisions({ run: approvalBoxVersionAsSeat(ports.seat.waitProcess, runtimeHome()) }) } : {}),
     report: message => { if (!retired()) ports.observer?.report?.(message) },
@@ -281,7 +282,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     for (const key of ['active', 'jobs', 'watches', 'followedTurns', 'configurationChanges', 'dispatches', 'waking']) transport[key] = activity[key]
   }
   transport.activity.recoverCapacity = continuation ? context => {
-    if (phase === 'running') recover(context)
+    if (life.value === 'running') recover(context)
     else (transport.activity.deferredCapacity ??= []).push(context)
   } : null
   const recoverDeferred = () => {
@@ -301,7 +302,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       resetLimits: (slot, observedLimits, harness) => accounts.resetLimits(slot, observedLimits, harness),
       removeLogin: (harness, slot) => accounts.removeLogin(harness, slot),
       effectiveSlot: (harness, model) => accounts.effectiveSlot(harness, model) } }
-  const deliveryMethods = new Set(['transport.turn', 'transport.notify', 'transport.notifyReport', 'transport.setupTest', 'transport.forkInquiry', 'transport.runClone', 'transport.sendClone'])
+  const deliveryMethods = new Set(['transport.turn', 'transport.notify', 'transport.setupTest', 'transport.forkInquiry', 'transport.runClone', 'transport.sendClone'])
   const invoke = (request, type) => {
     enterFor({ type, method: request?.method }); validateRequest(request, type)
     const [owner, method] = request.method.split('.')
@@ -338,13 +339,13 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     track(transport.resumeMachineStreams().catch(error => process.stderr.write(`BellTeam machine stream resume: ${error?.message}\n`)))
   }
   async function quiesce(timeoutMs = 60_000, { handover = false } = {}) {
-    if (phase === 'quiesced') return { quiesced: true }
+    if (life.value === 'quiesced') return { quiesced: true }
     // Module update (Owner 2026-11-08): never wait for or fail on running work. The old engine keeps finishing what
     // it already started on the shared live state; only the producers stop. Close/dispose keep the full drain.
     const ready = handover ? () => !initialization : idleNow
-    if (phase !== 'running' && phase !== 'quiescing') throw failure('EXECUTION_NOT_ACCEPTING')
+    if (life.value !== 'running' && life.value !== 'quiescing') throw failure('EXECUTION_NOT_ACCEPTING')
     if (!Number.isFinite(timeoutMs) || timeoutMs < 0 || timeoutMs > 60_000) throw failure('EXECUTION_REQUEST_INVALID')
-    phase = 'quiescing'
+    go('QUIESCE')
     if (draining) return draining
     draining = (async () => {
       // Keep completion observation, but stop the producer that can close a seat.
@@ -364,13 +365,13 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       // A shutdown retire took the engine over; this drain must not write 'quiesced' over it.
       if (leaving() || !ready()) throw failure('EXECUTION_BUSY')
       clearTimeout(transport.workState.timer); transport.workState.timer = null
-      phase = 'quiesced'
+      go('QUIESCED')
       return { quiesced: true }
     })().finally(() => { draining = null })
     return draining
   }
   function exportState({ handover = false } = {}) {
-    if (phase !== 'quiesced' || !(handover ? !initialization : idleNow())) throw failure('EXECUTION_BUSY')
+    if (life.value !== 'quiesced' || !(handover ? !initialization : idleNow())) throw failure('EXECUTION_BUSY')
     const state = transport.sessionState
     // Handover passes the live objects, so writes from work the old engine is still finishing reach the successor.
     // Otherwise clone the entire evidence graph once: rejected.original must remain pending's object.
@@ -446,12 +447,12 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   }
   // shutdown: the parent is closing for good; running work is not waited for (recorded interrupted by update-hold, resumed by the next Body).
   async function retire({ shutdown = false } = {}) {
-    if (phase === 'retired') return { closed: true }
+    if (life.value === 'retired') return { closed: true }
     if (shutdown) transport.endTurnWaits() // first: every wait ends before the parent closes the Aiterm client
     const settled = () => shutdown || (handedOver ? !pending.size && !continuation?.pending.size : idleNow())
     // Shutdown also leaves a running or draining engine; only a handover or cold retire needs it quiesced first.
-    if (!['created', 'failed', 'quiesced', ...(shutdown ? ['running', 'quiescing'] : [])].includes(phase) || !settled()) throw failure('EXECUTION_BUSY')
-    phase = 'discarding'
+    if (!['created', 'failed', 'quiesced', ...(shutdown ? ['running', 'quiescing'] : [])].includes(life.value) || !settled()) throw failure('EXECUTION_BUSY')
+    go('DISCARD')
     try {
       transport.machineStreams.stopAll()
       await Promise.all([...(observerStarted ? [observer.stop()] : []), ...(idleStarted ? [idle.stop()] : [])])
@@ -466,22 +467,22 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       clearTimeout(transport.moveRetryTimer); transport.moveRetryTimer = null
       clearTimeout(transport.workState.timer); transport.workState.timer = null
       // Never call Transport.close(): it closes the shared native client and aborts watches.
-      phase = 'retired'
+      go('RETIRED')
       // harness-accounts.md: a retired engine's reset timer must not write its stale registry at a later reset.
       accounts.close()
       await accounts.writing // a queued registry write (an accepted input) lands before this engine reports closed
       if (continuation) { const closing = continuation.close(); if (!shutdown) await closing }
       return { closed: true }
     } catch (error) {
-      if (phase !== 'retired') phase = 'failed'
+      go('FAILED') // a retired engine stays retired: its state takes no FAILED
       throw error
     }
   }
   async function control(action, options = {}) {
     alive()
     if (action === 'initialize') {
-      if (initialized || phase !== 'created') throw failure('EXECUTION_NOT_ACCEPTING')
-      phase = 'initializing'
+      if (initialized || life.value !== 'created') throw failure('EXECUTION_NOT_ACCEPTING')
+      go('INITIALIZE')
       initialization = (async () => {
         // Re-arm the exact-time reset timers from the registry (restart and engine exchange alike).
         await accounts.load()
@@ -523,7 +524,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
             })
           }
         }
-        initialized = true; phase = 'running'; transport.workState.schedule(); startProducers()
+        initialized = true; go('INITIALIZED'); transport.workState.schedule(); startProducers()
         recoverDeferred()
         // Account moves and recovery send messages through the parent, so they start once this engine accepts work.
         void transport.reviewAccounts()
@@ -532,13 +533,13 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
         return { stateCompatibility: COMPATIBILITY }
       })()
       try { return await initialization }
-      catch (error) { phase = 'failed'; throw error }
+      catch (error) { go('FAILED'); throw error }
       finally { initialization = null }
     }
     if (action === 'resume') {
-      if (!draining && initialized && phase === 'running') return { resumed: true }
-      if (draining || !initialized || !['quiescing', 'quiesced'].includes(phase)) throw failure('EXECUTION_BUSY')
-      phase = 'running'; transport.workState.schedule(); startProducers()
+      if (!draining && initialized && life.value === 'running') return { resumed: true }
+      if (draining || !initialized || !['quiescing', 'quiesced'].includes(life.value)) throw failure('EXECUTION_BUSY')
+      go('RESUME'); transport.workState.schedule(); startProducers()
       recoverDeferred()
       return { resumed: true }
     }

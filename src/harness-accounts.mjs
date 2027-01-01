@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { lstat, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { writeAtomic } from './json-file.mjs'
+import accountLimit from './account-limit.machine.json' with { type: 'json' }
+import { createRunner } from './diagrams/runner.mjs'
 import { MODEL_FAMILIES, modelScope, parseLimitText } from './claude-limit-text.mjs'
 
 // harness-accounts.md: 1st/2nd slots per harness, limits per (slot, model scope). No secrets are stored here.
@@ -149,6 +151,13 @@ export async function readClaudeUsage(root, { seat = seatFiles } = {}) {
     scope: row?.kind === 'weekly_scoped' ? modelScope(row?.model) : 'all',
     percent: Number(row?.percent), resetsAt: iso(row?.resets_at) ? new Date(row.resets_at).toISOString() : null,
   })).filter(row => row.scope && Number.isFinite(row.percent))
+}
+
+// One registry row = one run of account-limit.machine.json; the row itself is the saved state.
+function limitAfter(row, type) {
+  const runner = createRunner(accountLimit, { saved: { id: accountLimit.id, version: accountLimit.version, value: row ? 'limited' : 'free', timers: [] } })
+  runner.send({ type })
+  return runner.value
 }
 
 export class HarnessAccounts {
@@ -498,7 +507,7 @@ export class HarnessAccounts {
         resetAt: new Date(known ? Date.parse(given) : now + assumed).toISOString(), resetSource: known ? 'provider' : 'assumed',
         text: String(text ?? '').slice(0, 300) }
       this.log(`BellTeam accounts: ${harness} ${slot} limited for ${scope} until ${entry.resetAt} (source ${entry.resetSource})`)
-      await this.update(state => ({ ...state, limits: [...state.limits.filter(value => this.key(value) !== this.key(entry)), entry] }))
+      await this.store(entry)
       this.arm(entry)
       return structuredClone(entry)
     }
@@ -516,10 +525,17 @@ export class HarnessAccounts {
     scope ??= 'all'
     const entry = { harness, slot, scope, scopeConfirmed, since: new Date(this.now()).toISOString(), limitId: randomUUID(), resetAt, resetSource, text: String(text ?? '').slice(0, 300) }
     this.log(`BellTeam accounts: ${harness} ${slot} limited for ${scope} until ${resetAt ?? 'unknown'} (source ${resetSource ?? 'none'}, zone ${parsed.zone}, parsed ${parsed.parsedAt ?? 'none'}): ${entry.text}`)
-    await this.update(state => ({ ...state, limits: [...state.limits.filter(value => this.key(value) !== this.key(entry)), entry] }))
+    await this.store(entry)
     this.arm(entry)
     this.syncReread()
     return structuredClone(entry)
+  }
+
+  store(entry) {
+    return this.update(state => {
+      const prior = state.limits.find(value => this.key(value) === this.key(entry))
+      return limitAfter(prior, 'RECORD') === 'limited' ? { ...state, limits: [...state.limits.filter(value => value !== prior), entry] } : state
+    })
   }
 
   trusted(value) {
@@ -542,7 +558,7 @@ export class HarnessAccounts {
       this.resetTimers.delete(key)
       if (!this.state.limits.includes(entry)) return
       if (Date.parse(entry.resetAt) > this.now()) return this.arm(entry)
-      void this.clear(entry).catch(error => {
+      void this.clear(entry, 'RESET_TIME_REACHED').catch(error => {
         if (!retryMs) this.log(`BellTeam accounts: reset write failed, retrying every ${CLEAR_RETRY_MS / 1000}s: ${key} ${error?.code ?? 'UNKNOWN'}`)
         this.arm(entry, CLEAR_RETRY_MS)
       })
@@ -551,9 +567,9 @@ export class HarnessAccounts {
     this.resetTimers.set(key, timer)
   }
 
-  async clear(entry) {
+  async clear(entry, exit = 'OWNER_RESET') {
     await this.update(state => {
-      const limits = state.limits.filter(value => this.key(value) !== this.key(entry) || limitId(value) !== limitId(entry))
+      const limits = state.limits.filter(value => this.key(value) !== this.key(entry) || limitId(value) !== limitId(entry) || limitAfter(value, exit) !== 'free')
       return limits.length === state.limits.length ? state : { ...state, limits }
     })
     this.syncReread()
@@ -588,7 +604,7 @@ export class HarnessAccounts {
     let remaining
     await this.update(state => {
       const limits = state.limits.filter(entry => {
-        if (!inSlot(entry) || observed.get(entry.scope) !== limitId(entry)) return true
+        if (!inSlot(entry) || observed.get(entry.scope) !== limitId(entry) || limitAfter(entry, 'OWNER_RESET') !== 'free') return true
         removed.push(entry)
         return false
       })
@@ -618,7 +634,7 @@ export class HarnessAccounts {
       const matching = rows?.filter(value => value.scope === entry.scope)
       if (!matching?.length) continue
       if (matching.every(row => row.percent < 100)) {
-        await this.clear(entry).catch(() => {})
+        await this.clear(entry, 'USAGE_BELOW_FULL').catch(() => {})
         continue
       }
       const row = matching.find(value => value.percent >= 100)
@@ -632,7 +648,7 @@ export class HarnessAccounts {
 
   // A turn in scope that ends done is an exit only for an entry whose reset time is unknown.
   async turnSucceeded(harness, slot, model, botId = null) {
-    for (const entry of this.limitFor(harness, slot, model).filter(value => !value.resetAt)) await this.clear(entry).catch(() => {})
+    for (const entry of this.limitFor(harness, slot, model).filter(value => !value.resetAt)) await this.clear(entry, 'TURN_SUCCEEDED').catch(() => {})
     // harness-accounts.md "Signed-out self-exit by proof": a seat that ran this very token finished a turn after the mark.
     const login = botId === null ? null : this.state.logins[botId] ?? null, at = this.now()
     const proven = this.state.signedOut.filter(entry => entry.harness === harness && entry.slot === slot

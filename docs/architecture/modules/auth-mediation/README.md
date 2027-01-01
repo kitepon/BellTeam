@@ -1,5 +1,7 @@
 # 認証仲介 (auth-mediation)
 
+Functions, connections and data flows: [module.c4](module.c4) (`diagrams show auth_mediation_function`).
+
 Owner: Rai (bot-24c81542). Owner decision 2026-11-26 (JST ~19:2x): Sakura's password mediator becomes an official BellTeam module. Spec source: Sakura, `bot-a5022c62/docs/auth-mediation-module-handoff.md` and `auth-mediation-broker.md` (today's implementation). Boundary rulings: Tronie, same evening.
 
 **Status: design only.** Nothing in this directory is code. Sakura's brokers keep running until the module is live (see [Switch-over](#switch-over)).
@@ -55,7 +57,6 @@ One exec contract with two transports (Tronie ruling on #2652), plus an admin po
 | **vendor** | Caller socket op `vendor`, grant `vendor <name>`; child method `vendor` and the vendor host process. | Seals a home's vendor keys and makes fixed vendor calls with them; no opened value is returned. See [yui-vendor-keys.md](yui-vendor-keys.md). |
 | **browser-login-seat** (built; the parent port is handed to the browser service alone) | Child IPC method `browserLogin.acquireForBot {botId, item, origin}` (F29). The body passes the Bot it authenticated; no seat, socket, MCP or CLI transport exists for it. | Returns the same answer as browser-login, for a login item that the Bot's own grant allows. See [Seat browser login](#seat-browser-login-f29-target-contract). |
 | **repo-read** | Child IPC method `repoRead.acquire {repository}` (F30). Identity fixed to the internal caller `internal:bellteam-diagrams`; no seat, socket, MCP or CLI transport exists for it. | Returns the account's read-only GitHub token for the diagram fetch. See [Repository read](#repository-read-f30). |
-| **gemini-key** | Child IPC method `geminiKey.acquire {}` (F31). Identity fixed to the internal caller `internal:bellteam-opencode`; no seat, socket, MCP or CLI transport exists for it. | Returns the Gemini API key for an OpenCode credit seat. See [Gemini key](#gemini-key-f31). |
 | **browser-login** | Child IPC method `browserLogin.acquire {item, origin}` (F27). Identity fixed to the internal caller `internal:bellteam-browser`; no seat, socket, MCP or CLI transport exists for it. | Returns username, password and a computed TOTP code for the one origin the item allows. See F27. |
 
 **Why the host identity is no weaker than today.** Today the broker reads `/proc/PID/cwd` of the peer, but any process of `kite` can `cd` into any registered folder and ask. The client-sent folder on the 0600 socket admits the same set of processes, so the check is equivalent. (Tronie accepted this on #2652.) Correction found with the relay: container seats are uid 1000 as well, so they can reach that socket too; see "Honest limit" under Socket relay.
@@ -93,16 +94,17 @@ The OS (macOS or simulated iOS) owns focus, field selection and insertion. Troni
 | OS → standalone OSS AutoFill client's credential provider extension → Rai's private F26 claim port | In [prepareCredentialList](https://developer.apple.com/documentation/authenticationservices/ascredentialproviderviewcontroller), use only the current system service identifiers. The extension opens an authenticated encrypted session through Molly's existing ingress to F26. Pin the service and prove possession of the enrolled device key over a fresh challenge and this session. Match a single pending request and origin before showing a nonsecret account label. The operator selects that account. No identity cache, bearer grant in the app or new host daemon. |
 | F26 → extension → OS | Bind an opaque single-use challenge to that request, service, account, provider session and invocation. On explicit selection the extension answers on the same session. F26 rechecks the tuple, current decision, service and session, atomically consumes authorization before custody lookup and returns one credential only inside the end-to-end channel. Molly routes ciphertext only. The client passes ASPasswordCredential once via [completeRequest](https://developer.apple.com/documentation/authenticationservices/ascredentialproviderextensioncontext/completerequest%28withselectedcredential:completionhandler:%29). No secret in host app, seat, parent, files, argv, environment, captures, logs, errors or audit. |
 
-### Receiver state transitions and required Apple port
+### Receiver rules and required Apple port
 
-| State owner | Event → transition |
-| --- | --- |
-| F26 idle | Invalid principal, tuple, revoked, expired, stopped, reused or changed decision → denied. Authorized → pending. No matching supported provider or unsupported surface → unavailable. |
-| Extension listing / F26 pending | Require one unambiguous exact HTTPS origin from an Apple URL service identifier, comparing canonical scheme, host and effective port. No suffix match, caller URL, domain-only inference or redirect substitution. Insufficient evidence → unavailable. Wrong device, service, account or changed invocation → target_mismatch. Cancel the extension request on refusal. No credential read or grant consumption. |
-| F26 pending → claimed | Recheck on selection. One claimant wins, competing or replayed claims → denied. Cancellation, disconnect, expiry or extension teardown invalidates pending state and challenge. Never rebind to another invocation. |
-| F26 consumed → releasing | Known custody or channel failure before transfer → unavailable. Once transfer may have started, disconnect, cancellation, changed context or uncertain delivery → indeterminate. Discard on invalidation before calling Apple. Never restore a spent decision. |
-| OS filling → Rapi | Completion of extension processing alone → indeterminate. Only independent confirmation of full entry permits entered. Only a trusted observation of authenticated state for this account and origin within the request permits verified. Neither a masked field nor a callback alone suffices. |
-| Any active state → released | Challenge, consent, MFA or recovery → human_required. End automation and return the original surface to Rapi for the authorized person. Preserve indeterminate if delivery is uncertain and hand off as well. On every exit discard transient data, close the session, release the pending reservation and audit status only. No retries or replay. A new request needs fresh approval. |
+The states of one F26 reservation and the status each end answers are the state machine `direct-entry-reservation` in `src/auth-mediation/direct-entry-reservation.machine.json`, loaded by `direct-entry.mjs`.
+
+- **Admission.** Invalid principal, tuple, revoked, expired, stopped, reused or changed decision → denied. No matching supported provider or unsupported surface → unavailable.
+- **Origin.** Require one unambiguous exact HTTPS origin from an Apple URL service identifier, comparing canonical scheme, host and effective port. No suffix match, caller URL, domain-only inference or redirect substitution. Insufficient evidence → unavailable. Wrong device, service, account or changed invocation → target_mismatch. Cancel the extension request on refusal. No credential read or grant consumption.
+- **Claim.** Recheck on selection. One claimant wins, competing or replayed claims get no credential. Cancellation, disconnect, expiry or extension teardown invalidates the pending state and challenge. Never rebind to another invocation.
+- **Release.** A known custody or channel failure before transfer → unavailable. Once transfer may have started, disconnect, cancellation, changed context or uncertain delivery → indeterminate. Discard on invalidation before calling Apple. Never restore a spent decision.
+- **Evidence.** Completion of extension processing alone → indeterminate. Only independent confirmation of full entry permits entered. Only a trusted observation of authenticated state for this account and origin within the request permits verified. Neither a masked field nor a callback alone suffices.
+- **Human.** Challenge, consent, MFA or recovery → human_required. End automation and return the original surface to Rapi for the authorized person. Preserve indeterminate if delivery is uncertain and hand off as well.
+- **Every exit** discards transient data, closes the session, releases the pending reservation and audits status only. No retries or replay. A new request needs fresh approval.
 
 **Distribution and implementation dependencies.** The standalone OSS client owns the macOS and iOS containing apps, embedded Credential Provider Extensions, device enrollment and Apple distribution; Rapi extracts it (plan direct-entry-oss-split-20261213 d05) and removes the extension from the public BellTeam Apple app (d02). Enable [AutoFill Credential Provider](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.authentication-services.autofill-credential-provider) on each app and extension with distinct bundle IDs, matching authorized profiles and extension network access. Verify entitlements on the distributed build and enable the provider in each target OS’s AutoFill settings with user consent. Confirm the intended signing channel supports each app and extension before rollout. Rapi draws the client's Apple port and Molly the private ingress before code. Rai owns F26 and its claim protocol, Sakura the custody decision, Centi product acceptance, Epinel main adoption and Tronie integration ruling and production.
 
@@ -114,14 +116,7 @@ The OS (macOS or simulated iOS) owns focus, field selection and insertion. Troni
 
 The ingress is unauthenticated on purpose and holds 8 sessions, refusing the ninth (Molly's `auth-mediation-provider-ingress.mjs`). F26 keeps a peer that has not passed the device proof from occupying that table: when a session opens while **6 or more** (proven and unproven together) are open, the **oldest unproven** one closes first, so ingress slots stay free for a newcomer. An unproven session also closes after 15 s (the proof is one automatic round trip). No port, frame or ingress change.
 
-| Session state | Event → next state |
-| --- | --- |
-| (none) | open while fewer than 6 sessions are open, or none is unproven → unproven (hello sent) |
-| (none) | open while 6 or more are open and one is unproven → the oldest unproven closes, the new one is unproven |
-| unproven | valid device proof for a pending reservation, matching origin → bound (never evicted) |
-| unproven | bad proof, insufficient or wrong origin (the reservation ends as above), socket loss, 15 s, evicted → closed |
-| bound | claim, refusal, socket loss, reservation end, reservation time plus 30 s → closed (rules above) |
-| any | quiesce, child exit → closed; a restarted child starts with none |
+The states of one provider session are the state machine `direct-entry-session` in `src/auth-mediation/direct-entry-session.machine.json`, loaded by `direct-entry.mjs`. Only a session without the device proof (`hello`) is evicted; a restarted child starts with no session.
 
 Eviction reads no custody, spends no approval and touches no reservation (an unproven session has none). Limit: a peer that opens 6 or more new connections within one client's proof round trip can still evict it, or meet a full ingress; unauthenticated peers cannot be told apart. Holding idle connections no longer does. With 7 or more sessions bound at once the eighth slot is shared by unproven peers, each for at most 15 s.
 
@@ -146,17 +141,6 @@ Honest limit: every seat is uid 1000 too, so the 0600 on `host.sock` and the 066
 ## Per-installation owner (F2, target contract)
 
 The image carries no administrator ID. Whoever controls the host's Docker (the person who ran `install.sh`) names the administrators of that installation in one root-owned file. The container mounts its folder **read-only**, so no seat can write it.
-
-```mermaid
-graph LR
-  Owner["Owner on the host"] -->|"install.sh auth-owner --admin bot-ID --vault NAME (Molly)"| File["/run/bellteam-maintenance/auth-mediation-owner.json"]
-  File -->|"read-only mount, read at every policy read"| Policy["policy.mjs (Rai)"]
-  State["policy.json (persisted admins, vault, grants)"] <-->|"admin verbs"| Policy
-  Policy --> Core["core.mjs: admin, authorize, item read"]
-  Admin["named admin Bot: auth-admin token-set, grant"] -->|"container.sock"| Core
-  Core -->|"op item get, service account token"| OP["Owner's 1Password vault"]
-  Body["Body Call Bridge client"] -->|"bellteam-body caller socket: http call-bridge-mcp-bellteam"| Core
-```
 
 **File contract.** Exactly `{"admins": ["bot-xxxxxxxx"], "vault": "name"}`: 1 to 8 distinct Bot IDs (`^[a-z0-9][a-z0-9-]{0,63}$`), vault name 1 to 128 characters (not blank, no control characters, not starting with `-`). A regular file with one link, owned by root, not group/other writable, 2 to 4096 bytes, opened without following a symlink. `auth-owner` writes it `0:1001` mode `0640` by temp file and rename, so the module (uid 1001) can read it; it has a `--clear` mode, and it must not take the exclusive maintenance lock, so it works while BellTeam runs.
 
@@ -242,17 +226,6 @@ Production readback (Sakura, Tronie, Molly, 2026-12-01): an ordinary seat, the a
 
 Host cutover per caller (deployment owns the gids): bind the protected root, create the child directories, give each worker its gid and its own child read-only, restart the Body. `bellteam-push` (the operator push relay: APNs and FCM signing) is one of them; its consumer reads the socket path from `BELLTEAM_AUTH_CALLER_SOCKET`, so the cutover sets that to `/srv/bellteam-auth-callers/bellteam-push/bellteam-push.sock` for the relay container and needs no code change there. Until its child directory exists the legacy `callers/bellteam-push` socket keeps serving Apple notifications unchanged; from activation the legacy unit is refused at every ingress. Readback with no grant and no payload: each real worker connects; an ordinary seat gets EACCES, cannot chmod or replace anything; both hold after a Body restart and a relay restart. Rollback: remove the protected child directory and restart (the caller returns to the legacy route). Limit: a process given the gid is a worker; granting it is the host's decision. Tests: `test/auth-mediation-caller-sockets.test.mjs`.
 
-```mermaid
-flowchart LR
-  Host["Host root: per-caller folder, uid 1001, service gid, 2750"] --> Root["protected root"]
-  Root -->|"lstat, then list, once at body start"| Body["body caller sockets (0660)"]
-  Consumer["product container or unit"] -->|"request line: Caller request-line admission"| Body
-  Body --> Facade["auth-mediation facade: grants by logical unit"]
-  Old["consumer not moved yet"] --> Relay["relay.py legacy CALLERS (shrink only)"]
-  Relay -->|"unit activated or root failed: unknown-caller"| Refused["refused"]
-  Relay -->|"otherwise"| Facade
-```
-
 | State | Event | Next state |
 |---|---|---|
 | Any | body start, protected root absent (`lstat` ENOENT) | Legacy (nothing activated) |
@@ -269,17 +242,6 @@ flowchart LR
 ## Stream admission (open streams are not counted; time is bounded)
 
 Fault (2026-12-30, Liter): a listener cap of 8 (`MAX_STREAMS`) was shared by `run` and `http-stream`. Permanent `auth run` clients kept about half of it for ever, so short polls through `auth serve` got "busy" (502); `auth serve` refused past 16 requests (503) and listened with a backlog of 5. All three are removed. What needs protection is the Body's 64 places for root calls (an `http-stream` holds one only until its headers arrive) and the runs (the child's own rule: one live run per item, at most 4 counted).
-
-```mermaid
-flowchart LR
-  C["client (MCP)"] --> S["auth serve: loopback, listen backlog 128"]
-  S --> A["listener: relay.py or body caller socket (no stream count)"]
-  R["auth run"] --> A
-  A -->|"run"| B["body, module child (run limits)"]
-  A -->|"http-stream"| B
-  B --> Q["Body: 64 root calls per module, more wait in order"]
-  Q -->|"header wait 40 s; 70 s for caller sockets"| U["upstream; once headers are answered the place is free and the body is piped"]
-```
 
 | Stream | Event | Next |
 | --- | --- | --- |
@@ -319,15 +281,6 @@ Rules:
 - A refused connection (busy or too large) is drained for at most `CALLER_LINE_IDLE` in total (dropped bytes are never stored), then closed. At most `CALLER_MAX_DRAINING` per name are drained; past that, or when the line was already complete, the answer is sent and the connection closed at once (a client still writing a large line then sees a broken pipe).
 - A deadline or idle end answers as today (`Bad request.`). Only the line read has the deadline; the answer wait is unchanged.
 
-```mermaid
-flowchart LR
-  C["process behind one caller socket"] -->|"request line"| R["line reader: idle + total deadline, ceiling"]
-  R <-->|"reserve / release"| B["budget ledger: caller name -> held bytes"]
-  R -->|"complete line, admitted"| F["relay path or Body facade -> child"]
-  R -->|"over budget: busy, over ceiling: too large, late: bad request"| C
-  F -->|"one reply line, then release"| C
-```
-
 | State (one connection) | Event | Next state |
 |---|---|---|
 | Accepted | name has room for `CALLER_LINE_COST` | Reading (charged) |
@@ -348,78 +301,6 @@ flowchart LR
 Self-exit: every charged state ends by the call settling (each has its own deadline), a line deadline or a close, and releases; a refused caller can send again once the held requests end. Protection named: an OOM kill of the Body drops every seat's work in flight (data loss).
 
 Limits, stated: the ledger counts request bytes, not the parsed copies made while one is processed (a small constant multiple); behind the ledger all callers share the module IPC credit for queued frames (`module-ipc.mjs`, about 420 MB), so while one name holds two maximal lines another name's large line can be refused as "The authentication module is not running." (follow-up task for the IPC owner); `relay.py` cannot see when the Body's call settles, so it releases on the Body's answer or its own wait (45 s except `http`), and a request still queued behind that is bounded by the same IPC credit; drained and charged connections are bounded per name, not across all names; a name served by both listeners (protected folder and still in `CALLERS`) has one budget in each; unread **reply** bytes are outside this contract (they need a granted item).
-
-## Function map
-
-```mermaid
-flowchart LR
-  subgraph Callers
-    AI["Bot AI: MCP tool auth_exec"]
-    Script["Bot script: auth exec (container)"]
-    Host["main-server unit: auth exec (kite)"]
-    Admin["Rai: auth-admin (stop, resume, show, flush, audit, token, entry-set)"]
-    Entry["Sakura: grant entry program (body-owned, scripts/auth-mediation/grant)"]
-    Product["Owner's container product (MMOBank server), own caller socket"]
-  end
-  subgraph Body["body (stable, Molly)"]
-    MCP["seat MCP + resolveSeatBotId"]
-    SeatSock["container socket"]
-    HostSock["host.sock (bind-mounted shared)"]
-    Facade["auth-mediation facade + effects"]
-    Runner["runtime.seat-process"]
-  end
-  subgraph Child["auth-mediation child (module-only exchange, Rai)"]
-    Ident["identify: Bot ID or unit"]
-    Auth["authorize: grants, expires, stopped"]
-    Items["resolve item: cache (1 h) or op item get"]
-    Env["build env: VAR, credential"]
-    Deliver["deliver: env return or run + redact"]
-    Audit["audit/ day files by retention class (F28)"]
-    Policy["policy.json (grants, admins, entry)"]
-    Gate["gate: grant / revoke / import only from the registered entry program"]
-    KeyUse["key use: wrap / unwrap inside the module; the key is never returned"]
-    Http["http: the module makes the request with the credential added; only the response leaves"]
-    Mail["mail: the module logs in to the mail server and sends; only the result leaves"]
-    RunClient["run client: survive items go to the run host over its control socket; stop / revoke / flush and reconcile reach it at once"]
-  end
-  subgraph RunHostBox["run host (own container, uid 1001, outside Body swaps)"]
-    RunHost["spawn, process group, tmpfs secrets, heartbeat, reattach, cleanup, spool of end records"]
-  end
-  Usage["usage secrets: op read token"]
-  Members["members.registry: Bot roots"]
-  OP["1Password 開発工場・認証仲介 (op CLI, read-only account)"]
-  AI --> MCP --> Facade
-  Script --> SeatSock --> Facade
-  Host --> HostSock --> Facade
-  Admin --> Facade
-  Entry -->|"grant / revoke + decision record, peer program checked"| Facade
-  Product -->|"wrap / unwrap; the socket is its identity"| Admit["line admission: per-caller budget and deadline"]
-  Admit --> Facade
-  Facade <-->|IPC| Ident --> Auth --> Items --> Env --> Deliver
-  Auth --> Policy
-  Facade <-->|IPC| Gate --> Policy
-  Gate --> Audit
-  Facade <-->|IPC| KeyUse --> Auth
-  KeyUse --> Items
-  KeyUse --> Audit
-  Facade <-->|IPC| Http --> Auth
-  Http --> Items
-  Http --> Audit
-  Facade <-->|IPC| Mail --> Auth
-  Mail --> Items
-  Mail --> Audit
-  Mail -->|"SMTPS / STARTTLS, password added, the item's own host"| MailServer["the mail server"]
-  Http -->|"HTTPS, credential added, one allow-listed origin"| Target["the API the key belongs to"]
-  Facade <-->|IPC| RunClient --> Auth
-  RunClient -->|"control socket: hello, run, stop, list, drain"| RunHost
-  RunHost --> Cmd["cloudflared (detached process group)"]
-  Items -->|cache miss only| OP
-  Items -->|token inside callback| Usage
-  Ident -->|roots| Members
-  Deliver -->|"run (MCP path)"| Runner
-  Auth --> Audit
-  Deliver --> Audit
-```
 
 ## Functions
 
@@ -453,7 +334,6 @@ flowchart LR
 | F26 | [Direct entry](#direct-entry-f26-target-contract) | Authenticated seat and registered device, account and field | Status only. See the receiver transitions above. |
 | F27 | Browser login (the built-in browser's Google auto-relogin; internal only) | Child IPC `browserLogin.acquire {item, origin}` from the body's browser code only (Owner approved Option A, Password + optional TOTP, 2026-12-17); item `browser-login <name>` (the parent names it: `install.json` `googleLoginItem`, else `browser-login google`) with lower-case fields `username`, `password`, `allowed_origin`, `account_scope` and an optional TOTP secret: a field labeled `totp_secret` (raw Base32 or an `otpauth://totp/...?secret=` URI) or the item's native 1Password One-Time Password field (type OTP, any label, read as `totp_secret`); the caller is fixed to `internal:bellteam-browser` (policy: Sakura's unit grant for that folder name and the command `browser-login <name>`) | `{ok: true, username, password, totpCode: string \| null}` or `{ok: false, outcome: denied \| stopped \| not-registered \| origin-mismatch \| error}`. Order: item name and origin shape, then grant (before any read), then the item: `account_scope` must be `internal-browser-autologin-only` (else `denied`), `allowed_origin` must equal the requested origin (else `origin-mismatch`), `username` and `password` must exist (else `error`). With `totp_secret`, the module computes the RFC 6238 code from the child's own clock (Base32: HMAC-SHA1, 30 s, 6 digits; an `otpauth` URI: its `secret`, and its `algorithm` SHA1/SHA256/SHA512, `period` 1-300 s and `digits` 6-8 when present, else those defaults) and returns only that code; a malformed secret or URI is `error`, never a password-only answer. Audit: `{caller: 'internal:bellteam-browser', item, origin, outcome, hasTotp}`; no value of the item ever reaches the audit, an error or a log. Not reachable from `auth_exec`, `auth_direct_entry`, `auth http`, a caller socket or the container and host sockets: the relay and the MCP tools have no op that maps to it, and the facade method `browserLogin` is for the body's browser code only. |
 | F30 | Repository read (the diagram gate's private fetch; internal only) | Child IPC `repoRead.acquire {repository}` from the body only; grant `repo-read <owner>` for `internal:bellteam-diagrams`; item `http github-<owner>` | `{ok: true, token}` or `{ok: false, outcome: denied \| stopped \| not-registered \| error}`; see [Repository read](#repository-read-f30). |
-| F31 | Gemini key (OpenCode credit seat; internal only) | Child IPC `geminiKey.acquire {}` from the body only; grant `geminikey opencode` for `internal:bellteam-opencode`; item of the same name | `{ok: true, key}` or `{ok: false, outcome: denied \| stopped \| not-registered \| error}`; see [Gemini key](#gemini-key-f31). |
 | F29 | Seat browser login | Child IPC `browserLogin.acquireForBot {botId, item, origin}` from the body only; the Bot's own grant `browser-login <name>`; item `account_scope` = `seat-browser-login` | Same answer as F27; order, outcomes and audit in [Seat browser login](#seat-browser-login-f29-target-contract). |
 
 ## Data flow
@@ -478,10 +358,9 @@ flowchart LR
 | A16 | body (built-in browser) -> child -> 1Password (browser login only) | `browserLogin.acquire {item, origin}` -> `{ok, username, password, totpCode}`; the child reads `op item get "browser-login <name>"` (same read as F4) | The password and the code leave only in this one reply on the private IPC channel, to the body's browser code, which types them into the page of `allowed_origin` and keeps nothing. `totp_secret` stays in the child. |
 | A17 | body (built-in browser, for a Bot's session) -> child -> 1Password | `browserLogin.acquireForBot {botId, item, origin}` -> `{ok, username, password, totpCode}`; the child reads `op item get "browser-login <name>"` (F4) | Values leave only in this reply on the private IPC channel; the body types them and keeps nothing. The seat gets a status. |
 | A18 | body (diagram gate) -> child -> 1Password | `repoRead.acquire {repository}` -> `{ok, token}`; the child reads `op item get "http github-<owner>"` (F4) | The raw token leaves only in this reply on the private IPC channel. It is the one case where an `http` item's credential leaves the module. |
-| A19 | body (OpenCode credit launch) -> child -> 1Password | `geminiKey.acquire {}` -> `{ok, key}`; the child reads `op item get "geminikey opencode"` (F4) | The key leaves only in this reply on the private IPC channel. |
 | A8 | members -> child | Registered Bot roots (for the container socket's peer-cwd match) | `members.registry` read; nothing written. |
 
-Secret values appear only in: the `op` process (during one `op item get`), the child's memory (cache and one request), the socket reply to a granted caller, the browser login reply on the private IPC channel (F27, F29), the repository read reply on the same channel and from there the body, the lattice child and the git environment of one fetch (F30), the Gemini key reply on the same channel and from there the body and the environment of one OpenCode credit seat (F31), and the run request to the seat runner. Never in files, argv, DTOs, logs, audit lines or diagnostics.
+Secret values appear only in: the `op` process (during one `op item get`), the child's memory (cache and one request), the socket reply to a granted caller, the browser login reply on the private IPC channel (F27, F29), the repository read reply on the same channel and from there the body, the lattice child and the git environment of one fetch (F30), and the run request to the seat runner. Never in files, argv, DTOs, logs, audit lines or diagnostics.
 
 ## Audit retention (F28, target contract; retention decided by Sakura 2026-12-29)
 
@@ -504,21 +383,6 @@ Files, in `state/auth-mediation/audit/` (0700; files 0600):
 - Admin verbs `token.set`, `token.clear` and `flush` write an `admin` line too (no values).
 - The `audit` verb runs outside the admin queue (it writes no policy), so stop and revoke never wait behind a long read.
 
-```mermaid
-flowchart LR
-  Core["core: one line per request / admin verb"] --> Class["audit-log: classify"]
-  Class --> P["permanent.jsonl"]
-  Class --> R["request-DAY.jsonl"]
-  Class --> F["poll-DAY.jsonl"]
-  Tick["child start, and first append of a new UTC day"] --> Prune["prune: gzip request > 7 d; unlink request > 90 d, poll > 7 d"]
-  Prune --> R
-  Prune --> F
-  Verb["admin verb audit (last, since, match, older_than)"] --> Read["audit-log: read newest day first"]
-  Read --> P
-  Read --> R
-  Read --> F
-```
-
 Port (`src/auth-mediation/audit-log.mjs`, the only owner of the files):
 
 | Call | Input | Output and failure |
@@ -528,18 +392,15 @@ Port (`src/auth-mediation/audit-log.mjs`, the only owner of the files):
 | `maintain()` | child start, first append of a new UTC day | One pass at a time: take over `audit.jsonl`, split each pending source (one stamp after another, a kept one again), then prune. Gzip writes `.gz.tmp`, fsyncs it, renames, fsyncs `audit/`, then removes the plain file; with both present the `.gz` is read and the plain one removed. While `import-STAMP.source` exists prune skips every file of that stamp; afterwards import files expire and gzip like day files. A failure leaves the files and is written to the child's stderr; the next day or start retries. |
 | `stop()` | IPC disconnect | Split and prune stop at the next chunk or file, so a module exchange never waits for them. The next start redoes an interrupted split from its source. |
 
-Existing `audit.jsonl` (split in the background; one machine per stamp):
+Existing `audit.jsonl` (split in the background, per stamp; the only saved fact is whether `import-STAMP.source` exists):
 
-```mermaid
-stateDiagram-v2
-  [*] --> Pending: audit.jsonl present, renamed to audit/import-STAMP.source
-  Pending --> Splitting: first delete every output of this stamp (.tmp, plain, .gz)
-  Splitting --> Pending: child stopped or killed
-  Splitting --> Kept: write error, disk full or counts differ; outputs deleted, source kept
-  Kept --> Splitting: next child start or first append of a new day
-  Splitting --> Verified: final files read back, lines per class add up to the source count
-  Verified --> [*]: fsync audit/, remove the source, fsync audit/
-```
+| Step of a pass | Result |
+| --- | --- |
+| `audit.jsonl` present | renamed to `audit/import-STAMP.source` |
+| a source exists | every output of this stamp (`.tmp`, plain, `.gz`) is deleted, then the split runs |
+| child stopped or killed during the split | source kept; the next start begins again |
+| write error, disk full or counts differ | outputs deleted, source kept; tried again at the next child start or first append of a new day |
+| final files read back, lines per class add up to the source count | `audit/` fsynced, source removed, `audit/` fsynced |
 
 - Split is streamed, never whole in memory. Outputs are written as `.tmp`, fsynced, renamed to `<class>-DAY.import-STAMP.jsonl` (`permanent.import-STAMP.jsonl`) and `audit/` is fsynced. DAY comes from a `time` that parses as a date, else the source's modification day. The source count is its non-empty lines; lines already past their period are counted and not written.
 - While a source exists, `read` reads it and ignores that stamp's import files, so history stays complete and is never doubled.
@@ -575,15 +436,6 @@ Rule: one `audit` call has a time budget of 20 s. The whole history stays reacha
 
 A user who chose an archive keeps closed request day files past the 90-day expiry. This module only offers the files and remembers which were copied; runtime's retention run owns the copy and its check. Expiry, classes and the `audit` verb are unchanged, and nothing is removed by this port.
 
-```mermaid
-flowchart LR
-  Run["runtime: retention run, move mode only"] -->|"list / export / remove"| Parent["parent: audit data owner (runtime)"]
-  Parent <-->|"IPC roots retention.list, retention.read, retention.archived"| Log["audit-log: the only owner of audit/"]
-  Log --> R["request-DAY[.import-STAMP].jsonl[.gz]"]
-  Log --> M["ITEM.archived (empty marker)"]
-  Run --> D["NAS or Google Drive"]
-```
-
 Item: one `request` file older than 7 days (the day in its name, UTC) and not older than 90, with no `import-STAMP.source` of its stamp pending. Waiting past day 7 means the gzipped file is what gets copied; the condition is the age, so a file that keeps failing to compress is still offered. `item_id` is the file name without `.jsonl[.gz]` (`^request-YYYY-MM-DD(.import-N)?$`, never a path), so compressing a file does not make it a new item. `poll` and `permanent` files are not items.
 
 | Root method | Input | Output and failure |
@@ -617,32 +469,7 @@ Contract of the parent's data owner (runtime implements it):
 
 The diagram gate fetches private repositories of `kitepon` and `quolu` read-only (contract: chart `bellteam/feat-diagram-gate-private-repos-20261231`; the fetch itself is in the [lattice README](../lattice/README.md), "Private repositories"). This module hands the body the account's read-only token.
 
-### Repository read: function diagram
-
-```mermaid
-flowchart LR
-  Child["lattice child: fetch refused with an auth failure"] -->|effect diagrams.credential| Body["body (integration wiring)"]
-  Body -->|"facade repoRead {repository}"| Port["auth-mediation child: repoRead.acquire"]
-  Port --> Grant["authorize: unit internal:bellteam-diagrams, repo-read &lt;owner&gt;"]
-  Grant --> Item["item http github-&lt;owner&gt; (cached read)"]
-  Item --> Check["bearer item of https://api.github.com/repos/&lt;owner&gt;"]
-  Check -->|"{ok, token}"| Body
-  Port --> Audit["audit: repository, outcome"]
-```
-
 ### Repository read: data flow
-
-```mermaid
-sequenceDiagram
-  participant B as body
-  participant A as auth-mediation child
-  participant V as 1Password
-  B->>A: repoRead.acquire {repository: "owner/name"}
-  A->>A: grant and stop check, before any read
-  A->>V: op item get "http github-&lt;owner&gt;" (cache miss only)
-  V-->>A: item fields
-  A-->>B: {ok:true, token} or {ok:false, outcome}
-```
 
 The token exists in the child (item cache), this private IPC reply, the body and lattice child memory, and the git environment of one fetch.
 
@@ -661,72 +488,9 @@ Every answer ends the request; the module keeps no state for it, so a restart ne
 
 **Entry.** Child IPC only, identity fixed to `internal:bellteam-diagrams`; no seat, socket, MCP or CLI transport. The method and its validators are in `auth-mediation-protocol.mjs` (this module). Parent (Molly, the wiring step): a facade object `createAuthMediationRepoRead({controller})` with the one method `repoRead({repository})`, separate like the F27 port and handed only to the effect `diagrams.credential`. The token must have Contents: read and Metadata: read only; Sakura confirms that on the token's own settings before the grant.
 
-## Gemini key (F31)
-
-An OpenCode seat on the paid credit needs the Gemini API key in its process. This module owns "may the key leave, and which item is it". The credit switch, the fuel check and the launch belong to usage, execution and runtime (`docs/architecture/opencode-seat.md`, "Key port").
-
-### Gemini key: functions
-
-```mermaid
-flowchart LR
-  Exec["execution (credit seat, switch on)"] -->|"openCodeKey()"| Body["body (runtime wiring)"]
-  Body -->|"geminiKey.acquire {}"| Port[auth-mediation child]
-  Port --> Grant["authorize: unit internal:bellteam-opencode, grant geminikey opencode"]
-  Grant --> Item["item geminikey opencode, field gemini_api_key (cached read)"]
-  Item -->|"{ok, key}"| Body
-  Port --> Audit["audit: caller, item, outcome"]
-  Seat["auth_exec, sockets, relay, HTTP API"] -. no path .-x Port
-```
-
-### Gemini key: data flow
-
-```mermaid
-sequenceDiagram
-  participant B as body
-  participant A as auth-mediation child
-  participant V as 1Password
-  B->>A: geminiKey.acquire {}
-  A->>A: grant and stop check, before any read
-  A->>V: op item get "geminikey opencode" (cache miss only)
-  V-->>A: item fields
-  A-->>B: {ok:true, key} or {ok:false, outcome}
-```
-
-### Gemini key: state (one request)
-
-| State | Event | Next State |
-|---|---|---|
-| Requested | no grant | answered `denied` |
-| Requested | the grant and item name is stopped | answered `stopped` (cached item flushed) |
-| Requested | grant holds | Reading |
-| Reading | no such item | answered `not-registered` |
-| Reading | read failed, or `gemini_api_key` is missing or not printable ASCII | answered `error` |
-| Reading | item fits | answered with the key |
-
-Every answer ends the request; the module keeps no state for it, so a restart needs no recovery and the next launch asks again. A grant takes effect on the next call; an edited key after the item's cache time (default 1 hour) or a flush.
-
-**Entry.** Child IPC only. The parent's facade port is separate, like `createAuthMediationRepoRead`, and handed only to the OpenCode launch. A module release without this method makes the call reject with an error code, for that call only.
-
-**What Sakura writes.** An item titled `geminikey opencode` in the module's vault with the lower-case field `gemini_api_key`. Grant through the registered grant entry program: `unit` = `internal:bellteam-opencode`, `command` = `geminikey opencode`, no `cwd`.
-
-**This method only** (protection: secret exposure). `resolve` answers `denied` for the command `geminikey opencode` whatever a grant says, so a wrongly given grant or a wrongly labelled field cannot hand the key to a seat through exec.
-
 ## Seat browser login (F29)
 
 A Bot signs in to an approved site without seeing the password (Owner order 2026-12-30). The Bot calls a browser tool (browser module); the body asks this module for the credential and types it itself. This module owns the decision "may this Bot use this login on this origin" and nothing about pages. F27 (Google auto-login) is unchanged.
-
-```mermaid
-flowchart LR
-  Seat[Bot seat] -->|"browser tool {sessionId, login}: status answer only"| Browser[browser: Ink]
-  Browser -->|"{botId, login, origin of the live page}"| Wire[application-services: Molly]
-  Wire -->|"seatBrowserLogin({botId, item, origin})"| Port[createAuthMediationSeatBrowserLogin]
-  Port -->|browserLogin.acquireForBot| Child[auth-mediation child]
-  Child --> Grant{"bots[botId] grant 'browser-login name'?"}
-  Grant -->|yes| Item[(1Password item 'browser-login name')]
-  Item --> Check[scope = seat-browser-login, origin equal]
-  Check -->|"{username, password, totpCode}"| Browser
-  Exec[auth_exec, sockets, relay, HTTP API] -. no path .-x Port
-```
 
 **Entry.** `browserLogin.acquireForBot {botId, item, origin}`: `botId` = the Bot the body authenticated (never a tool argument); `item` = `browser-login <login>` (`login` matches `[a-z0-9][a-z0-9._-]{0,63}`); `origin` = `https://host[:port]` of the page that will receive the typing, read by the body from the live page, never from the seat. All three are required. A separate method, not an optional `botId` on `acquire`: a missing Bot ID must not turn into the internal Google identity, and a child module without the method answers an error instead of ignoring the field. Fork seats are refused before the call, as for `auth_exec`.
 
@@ -774,12 +538,6 @@ flowchart LR
 
 Owner ruling 2026-12-30 09:35 JST: the child's "8 root calls at once" was an excessive guard that protected nothing. The child runs every root call it accepts. The Body keeps its own admission: 64 root calls per module plus a request byte budget, the rest waiting in order (`module-ipc.mjs`).
 
-```mermaid
-flowchart LR
-  P["Body: 64 root calls, request byte budget, FIFO"] --> C["child: runs every accepted call at once"]
-  C --> R["reply"]
-```
-
 | Root call | Event | Next |
 | --- | --- | --- |
 | Accepted | - | Running |
@@ -802,24 +560,20 @@ Effects (valid only inside a pending root call): `members.roots {}` -> `{roots:{
 
 A failed read is not a missing registration. This applies to every request that reads an item after the grant check.
 
-```mermaid
-flowchart LR
-  Auth["authorize: granted"] --> Cache{"cached?"}
-  Cache -->|hit| Use["use fields"]
-  Cache -->|miss| Token{"read token obtained?"}
-  Token -->|no| NoTok["error, op_class no_token"]
-  Token -->|yes| Op["one op item get (30 s limit)"]
-  Op -->|item JSON| Use
-  Op -->|"stderr says: isn't an item"| Missing["not-registered"]
-  Op -->|killed at the 30 s limit| Slow["error, op_class op_timeout"]
-  Op -->|"any other failure, or output that is not item JSON"| Failed["error, op_class op_failed"]
-```
+| After the grant | Outcome |
+|---|---|
+| cached | the cached fields are used |
+| no read token | `error`, `op_class` `no_token` |
+| one `op item get` (30 s limit) returns item JSON | the fields are used |
+| 1Password says it isn't an item | `not-registered` |
+| killed at the 30 s limit | `error`, `op_class` `op_timeout` |
+| any other failure, or output that is not item JSON | `error`, `op_class` `op_failed` |
 
 | Port inside the module | Contract |
 | --- | --- |
-| `opRunner(args)` (items.mjs) | Resolves to stdout. Rejects with exactly one of four fixed errors: not found, `op_timeout`, `no_token`, `op_failed`. Not found is `op`'s `"<name>" isn't an item`, matched after the unescaped closing quote; `op_timeout` is the kill at the limit (an output over 1 MiB is `op_failed`). The error carries no stderr, argument or value. |
-| `items.get(name, vault, ttl)` | `{fields, hit}`; `null` only when 1Password says the item does not exist; otherwise throws the class. Requests waiting on the same read get the same result. Neither `null` nor a failure is cached; no retry. |
-| Lab item source | A refused item name (`AUTH_LAB_ITEM_REFUSED`) is not found; no token is `no_token`. |
+| `opRunner(args)` (items.mjs) | Resolves to stdout. Rejects with exactly one of five fixed errors: not found, `op_timeout`, `no_token`, `token_unreachable`, `op_failed`. Not found is `op`'s `"<name>" isn't an item`, matched after the unescaped closing quote; `op_timeout` is the kill at the limit (an output over 1 MiB is `op_failed`). The error carries no stderr, argument or value. |
+| `items.get(name, vault, ttl)` | `{fields, hit}`, or `{fields, hit: true, stale}` from a held copy ([Held key](#held-key-while-the-token-cannot-be-read)); `null` only when 1Password says the item does not exist; otherwise throws the class. Requests waiting on the same read get the same result. Neither `null` nor a failure is cached; no retry. |
+| Lab item source | A refused item name (`AUTH_LAB_ITEM_REFUSED`) is not found; no token is `no_token`, a failed token call `token_unreachable`. |
 
 | Request | Item does not exist | Read failed (`C` = the class) |
 | --- | --- | --- |
@@ -831,6 +585,38 @@ flowchart LR
 
 The audit line of a failed read (except direct-entry) is `outcome: 'error'` with `op_class: C`; `class` keeps its meaning (the mail / gmail code). Outcomes, response fields and protocol v1 are unchanged. Callers see the change only through `error` where they used to see `not-registered`: the client exits 2 instead of 1, `auth serve` answers 502 instead of 403, and callers that treat `not-registered` as a refusal (call-bridge stream, APNs signing) now treat a failed read as a failure.
 
+## Held key while the token cannot be read
+
+Cause (2027-01-01): usage was busy, `secret.get` passed its 30 s limit, was reported as `no_token`, and every item past its cache period stopped working. Sakura's rule, audited by Eternity (bellteam/bug-auth-key-lost-usage-busy-20270101/a0-eternity-audit).
+
+**Two failures, told apart.** `secret.get` answered `{unavailable: true}` = `no_token` (custody holds none, or usage could not read its source). The call itself failed = `token_unreachable`, with one stderr line `auth-mediation TOKEN_READ_FAILED code <code>` (no quotes, so the module stderr mask leaves it readable; the same shape for the child's other error lines). Protocol v1 and effect shapes are unchanged. `status` answers `no-token` when the call fails (it is also the ready probe of a module exchange).
+
+**A readable key stays readable for one more period.** An item past its cache period starts (or joins) the one shared re-read and waits at most 2 s, counted from the start of that read. If the read has not succeeded by then, or failed with `no_token`, `token_unreachable`, `op_timeout` or `op_failed`, the held copy answers and the read goes on; after that, requests answer at once and keep one read running until one succeeds. The age (under twice the item's own period) is judged when the answer is given. `cache_seconds` 0 is never held. Memory only. Grant and stop are checked on every request, and a request is answered from the held copy only if no flush happened since its grant check. A one-use direct-entry release never takes a held copy.
+
+The answer to the caller still says `cache: 'hit'`; only the audit line says `cache: 'stale'`, with `op_class` = the failed read's class, or `read_running` when no read has failed yet.
+
+### Held key: states
+
+| State | Event | Next state |
+| --- | --- | --- |
+| none | read succeeds, cache period above 0 | fresh |
+| none | read fails | none (the failure is answered) |
+| fresh | get | fresh (cached fields) |
+| fresh | cache period passes | expired |
+| expired | read succeeds, period above 0 | fresh (new fields) |
+| expired | read succeeds with `cache_seconds` 0 | none |
+| expired | read still running after 2 s | expired (held answer, `stale`) |
+| expired | read fails (`no_token`, `token_unreachable`, `op_timeout`, `op_failed`) | expired (held answer, `stale`) |
+| expired | 1Password says there is no such item | none, also after a flush |
+| expired | age reaches twice the period | expired (never answered; the failure is) |
+| any | flush of this item, or of all (stop, revoke, `flush`, token set or clear) | none; a running read cannot fill it |
+| any | flush of another name (a grant command such as `sshkey x sign`) | unchanged for later requests; a request already waiting gets no held answer |
+| any | child restart | none |
+
+`token.set` and `token.clear` flush before and after the store call, so a failing or slow store cannot keep items usable.
+
+Exposure this adds (accepted by Sakura): a change made in 1Password that the module cannot see (value rotated, item deleted, read token revoked there) lets the old value be used for the length of the running read (up to 60 s) and, while reads keep failing, for at most one more period. `token.clear`, `stop`, `revoke` and `flush` end it at once.
+
 ## Waiting rules (timeouts)
 
 A request that carries a command has a deadline that follows what the caller asked for; everything else stays short. MCP `resolve`: the root call lasts `timeoutSec + 30 s` (default 600 s, at most 3600 s asked); the `seat.run` effect lasts `timeoutMs + 20 s`, and the run itself ends at `timeoutMs` (abort = `timedOut`, `truncated` true). Socket `resolve`, `admin` and `status`: 60 s; `secret.*` and `members.roots`: 30 s. A run that exceeds its own deadline answers `granted` with the run's partial output and `truncated`, never "not running". (Found 2026-11-27 from a 1800 s `auth_exec` that ended after 30 s: the fixed 30 s effect timeout and the 60 s root timeout ended the call, and the parent turned that into "not running". Long runs belong on the socket client, which runs the command itself and has no deadline of its own.) A SIGKILL of the socket client leaves its temp folder and agent behind, since nothing can run then.
@@ -841,43 +627,21 @@ A request that carries a command has a deadline that follows what the caller ask
 | --- | --- | --- | --- |
 | Policy | `state/auth-mediation/policy.json` (0600) | child (admin verbs only) | v2: `{version:2, vault, cache_seconds, admins:[botId], bots:{<botId>:{grants:[{command,cwd?,expires?}]}}, units:{<folder>:{grants:[...]}}, stopped:[command]}` |
 | Audit | `state/auth-mediation/audit/` (0700, files 0600) | child (`audit-log.mjs` only) | Append only, expired by file ([Audit retention](#audit-retention-f28-retention-decided-by-sakura-2026-12-29)). |
-| Item cache | child memory | child | `cache_seconds` (default 3600), judged at lookup; dropped on stop, revoke, flush and child restart. |
+| Item cache | child memory | child | `cache_seconds` (default 3600), judged at lookup; after it, held for one more period while the re-read is slow or failing ([Held key](#held-key-while-the-token-cannot-be-read)); dropped on stop, revoke, flush and child restart. |
 | Read token | usage secrets, module-written value (`secret-module-values/<handle>`, 0600) | usage | Replaces the two token files (container and `/home/kite/.config/bellteam-auth/op-token`). The account is limited to **reading** `開発工場・認証仲介`; the migration account stays with Sakura and is not touched by the module. |
 | Vault | 1Password `開発工場・認証仲介` (`3xxfco2wefpneyykctlkxk5q5q`), 41 items today | Sakura (store) | Read-only for the module. |
 
 ## States
 
-```mermaid
-stateDiagram-v2
-  [*] --> Starting
-  Starting --> NoToken: policy loaded, no read token
-  Starting --> Ready: policy loaded, token present
-  NoToken --> Ready: token.set
-  Ready --> NoToken: token.clear
-  Ready --> OpDegraded: item read fails (op_failed, op_timeout)
-  OpDegraded --> Ready: next miss succeeds
-  Ready --> Unavailable: child exit
-  NoToken --> Unavailable: child exit
-  OpDegraded --> Unavailable: child exit
-  Unavailable --> Starting: shared module-child-restart (1/2/4/8/16/30 s)
-```
+The child stores no status. "No token" is the answer of `secret.get` at the time of a miss, "OpDegraded" is the result of one item read; start, exit and restart belong to the shared module controller (restart after 1/2/4/8/16/30 s).
 
-One run (F22 / F25; the slot is taken before the first await and lives only in the memory of the process):
-
-```mermaid
-stateDiagram-v2
-  [*] --> Starting: slot reserved (item in use, counted runs take 1 of 4)
-  [*] --> [*]: refused (item in use, or 4 counted runs)
-  Starting --> Running: command spawned
-  Starting --> [*]: setup fails or stop before spawn (slot released, folder removed)
-  Running --> [*]: exit, time or input limit, hang-up, stop, process exit (slot released)
-```
+One run (F22 / F25) is the state machine `auth-run` in `src/auth-mediation/run.machine.json`, loaded by `run.mjs`; its slot is taken before the first await and lives only in the memory of the process.
 
 | State | Behavior |
 | --- | --- |
 | Ready | Normal. |
-| NoToken | Cache is empty after a restart, so every miss is `error` (`no_token`); `token.set` is the exit. |
-| OpDegraded | Cached items (<= 1 h old) keep serving; misses answer `error` with `op_failed` or `op_timeout` in the audit. Exit: the next miss that succeeds. |
+| NoToken | Cache is empty after a restart, so every miss is `error` (`no_token`); `token.set` is the exit. A token that goes unreadable while the child runs leaves held items usable for one more period ([Held key](#held-key-while-the-token-cannot-be-read)); `token.set` and `token.clear` drop them. |
+| OpDegraded | Items within their cache period keep serving, and for one more period after it ([Held key](#held-key-while-the-token-cannot-be-read)); other misses answer `error` with `op_failed`, `op_timeout` or `token_unreachable` in the audit. Exit: the next miss that succeeds. |
 | Unavailable | Sockets and MCP answer "the authentication module is not running"; **no client reads 1Password itself**, so a restart loop cannot burn the account limit. Exit: the shared child lifecycle restarts it, no attempt limit. |
 
 Admin request: `Received -> Identified (admin) -> EntryChecked (grant, revoke, import only, when an entry is registered) -> Applied`, with `Refused(denied)` at either check (audited). Entry: `Unregistered -> Registered(path, sha256)` by `entry.set` (an admin; never cleared, only replaced). A changed entry program is `Registered` with a stale sha256 and every grant / revoke is refused until Rai re-registers it (`auth-admin entry-set`).

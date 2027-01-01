@@ -9,17 +9,7 @@ Status: audited (a1); the destination request format and the build order passed 
 
 ## Function and data flow
 
-```mermaid
-flowchart LR
-  S["Settings"] -->|Owner-only HTTP| P["state/retention/policy.json"]
-  T["daily timer"] --> M["retention run"]
-  P --> M
-  M <-->|list / export / remove| O["data owners"]
-  M -->|delete mode| X["removed"]
-  M -->|move mode: copy, check| D["NAS or Google Drive, through rclone"]
-  A["seat: restore_work_folder(name)"] --> R["restore"]
-  D --> R --> W["bots/<id>/work/<name>"]
-```
+Flows: dynamic view `runtime_retention_run`, `runtime_retention_codex`, `runtime_retention_lattice`, `runtime_retention_restore` in [module.c4](module.c4).
 
 ## Policy
 
@@ -86,18 +76,6 @@ Design 2026-12-31 (bug, chart `feat-retention-later-kinds-20261230` d3/i9), audi
 
 Observed with codex-cli 0.177.3 on a scratch `CODEX_HOME`: the delete follows `thread_spawn_edges` of the state database through all levels, a member without a file included, and into `archived_sessions`. It did not follow a parent named only in an unindexed rollout, or `forked_from_id`. It fails on an id that has neither a file nor a thread row, and on a base whose history a fork still reads.
 
-```mermaid
-flowchart LR
-  E["state and thread_history databases (read only)"] --> F["family = connected threads"]
-  M["rollout session_meta: parent_thread_id, history_base"] --> F
-  F --> K{"every member: not held, older than the period, readable, cwd inside the BellTeam root"}
-  K -->|no| Keep["whole family kept"]
-  K -->|yes| C["copy every member file (move mode), check"]
-  C --> R["family and files read again"]
-  R -->|differs| Keep
-  R -->|same| D["thread/delete one member at a time, children and forks first"]
-```
-
 | Contract | Value |
 | --- | --- |
 | Item | id = the topmost thread; `ids` = every member, the ones without a file included; `paths` = every file Codex counts as a member's: `rollout-<time>-<thread>.jsonl`, `rollout-<time>-<thread>_<rollout>.jsonl` (a reverted thread) and either name with `.zst`. A file that cannot be read keeps the family |
@@ -124,14 +102,6 @@ The 62 `SEAT_PROCESS_FAILED` records of the first run (all still present): on a 
 ### lattice (archived plans)
 
 Lattice 0.140.0 or later, its [offload port](https://github.com/kitepon/Lattice/blob/main/docs/architecture/dfd-store-offload.md) (`todo archive list / export / remove`). Built: the module port and the adapter; released by `r1-molly-release-lattice-kind`. The adapter is registered in `application-runtime.mjs`, so every Body release from `main` lists the kind. An item is one archived plan of one chart, `item_id = <project_id>#<plan_key>`. Only Lattice reads or writes the Store.
-
-```mermaid
-flowchart LR
-  M["retention run"] --> A["runtime: src/retention/lattice.mjs (Molly)"]
-  A -->|"charts / list / export / remove"| P["lattice module port lattice-retention (Flora)"]
-  P -->|"todo archive list / export / remove"| L["Lattice CLI, sole writer of the Store"]
-  A -->|"export directory as one tar.zst stream"| D["NAS or Google Drive"]
-```
 
 | Port `lattice-retention` (provider: lattice module) | Answer | Lattice call |
 | --- | --- | --- |

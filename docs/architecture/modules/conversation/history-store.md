@@ -18,18 +18,7 @@ Production 2026-11-26 10:47 JST (heap snapshot of the conversation module, Z202)
 
 A body that no longer matches its Ref (`delivery_id` / `id` or `at` differ, short read) is `MESSAGE_LOG_INVALID` for that request. The next `snapshot()` sees the replaced or shortened file (inode, size, mtime/ctime as before) and rebuilds the index from the new file. The old descriptor is closed a minute after its state is dropped, so a request that still holds the old state can finish.
 
-```mermaid
-flowchart LR
-  Log[("direct-messages.jsonl (the log, unchanged, append only)")] -->|"readAppended: 8 MB of whole lines at a time"| Parse["parse a chunk: records with offset and length"]
-  Parse -->|"direct / words record"| Ref["Ref: small fixed fields + off/len"]
-  Parse -->|"status record"| Status["latest status per delivery"]
-  Ref --> Maps["byDelivery / byBot / interims / entries"]
-  Ref --> Index["per-Bot TimelineIndex (Ref, at, id)"]
-  Maps -->|"byId / durableOf / durableQueued / turnEntries / forkEntries / quote / forward / anchor"| Narrow["load(Ref): readSync + JSON.parse, LRU of bodies"]
-  Index -->|"page, cursor, newest row, timeline()"| Draw["display(load(Ref), status) = row, last 256 kept"]
-  Narrow --> Log
-  Draw --> Log
-```
+Flow: view `conversation_d_history_index` in [module.c4](module.c4).
 
 ## Reads and who uses them
 
@@ -39,7 +28,7 @@ flowchart LR
 | `timeline(botId)` | every row of the Bot in log order, drawn for this call and not kept | the MCP list tool, the user-rules update (a whole-history call; its cost is the Bot's history, not resident memory) |
 | `byId(deliveryId)` | the direct rows of one delivery id with status | fork refusal settle, resume / close of a delivery, `runSaved` |
 | `durableOf(deliveryId)`, `durableQueued()` | the durable rows of one id; every durable row still `queued` (status read from the map, only those bodies loaded). A bad line is reported and does not stop them (see below); they never read the unterminated preview | `runSaved`, `pending` |
-| `turnEntries(botId, from, to)` | the Bot's rows whose `at` is in the range (index scan, bodies of the matches only) | turn reports |
+| `turnEntries(botId, from, to)` | the Bot's rows whose `at` is in the range (index scan, bodies of the matches only) | none (no caller; remove with the next store change) |
 | `forkEntries()` | rows flagged `interest` | the first fork sweep of a process |
 | `records()`, `entries()`, `durableReceipts()` | the whole log with bodies, for this call only | tests and tools; no per-message production path calls them |
 
@@ -67,19 +56,9 @@ Production 2026-12-06: 603,003 records, 385 MB (129,059 direct, 331,855 status, 
 
 `direct-messages.index.json` (next to the log; `conversation-index-checkpoint.mjs`) is a cache of the index (schema `bellteam.direct-index.v2`; any other schema is ignored and the log is read in full): the Ref fields of every record before `offset`, the latest status and first summary per delivery, the bad lines found, `lines`, the log's inode and the sha-256 of the 64 KiB just before `offset`. It carries no message body and is never the truth.
 
-```mermaid
-flowchart LR
-  Start["a process reads the log (first read or after a reset)"] --> Load{"checkpoint: same inode, offset within the file, same 64 KiB before offset, well formed?"}
-  Load -->|"yes"| Restore["Refs, statuses, summaries, bad-line diagnostics from the checkpoint (no parsing of the old records)"]
-  Load -->|"no / unreadable / absent"| Full["read the whole log, as before"]
-  Restore --> Tail["read the lines after offset in 8 MB chunks"]
-  Full --> Tail
-  Tail --> Maybe{"log >= 32 MiB and 64 MiB past the last checkpoint?"}
-  Maybe -->|"yes"| Write["write a new checkpoint in the background: slices, a turn between them, temporary file, fsync, rename"]
-  Maybe -->|"no"| Done["serve reads"]
-  Write --> Done
-```
+Flow: view `conversation_d_history_index` in [module.c4](module.c4).
 
+- A process restores from the checkpoint on its first read or after a reset, only when the inode is the same, the offset is within the file, the 64 KiB before the offset match and the file is well formed; it then reads only the lines after the offset, in 8 MB chunks. A new one is written when the log is at least 32 MiB and 64 MiB past the last checkpoint: in the background, in slices with a turn between them, to a temporary file, fsync, rename.
 - Any doubt means "no checkpoint": the log is read in full. A failed or interrupted write leaves the old file and costs only the next start's time; nothing waits for it and nothing is refused because of it, so the cache is not a guard.
 - Bad lines found before the offset are stored and reported again to `onCorruption`.
 - The conversation module and the body each keep their own index (two processes) and may write the same file; each write is a whole file renamed into place, valid for its own offset.
@@ -104,19 +83,11 @@ Problem: `list_room_messages` and a forward from a room asked the child for ever
 | `kind` | `query` (every value string or null) | Child work | Reply (one stream element) | Parent use |
 | --- | --- | --- | --- | --- |
 | `room-list` | `{limit, before, since, peer}` (`limit` `"1"`..`"500"`; `null` = omitted, default 100) | `newestPage` over the room index (moved unchanged from the MCP tool to `timeline-index.mjs`) | `{items:[{source:0,item}], has_more}` | `list_room_messages` |
-| `room-source` | `{id}` (message id, 1..200, no NUL) | `RoomRegistry.forwardSource(roomId, id)` (one row drawn) | `{items:[{source:0,item: source}] or [], has_more:false}` | forward from a room |
+| `room-source` | `{id}` (message id, 1..200, no NUL) | `RoomRegistry.forwardSource(roomId, id)` (one row drawn) | `{items:[{source:0,item: source}] or [], has_more:false}` | forward from a room (the parent's `forwardSource` in application-services, owned by integration) |
 
-```mermaid
-flowchart LR
-  Tool["MCP list_room_messages (parent): membership check, peer name -> id"] -->|"history.page room-list"| Child["conversation child: authorise room, rooms.refresh"]
-  Fwd["parent forwardSource (application-services, integration owner)"] -->|"history.page room-source"| Child
-  Child --> Index["RoomTimeline index (Ref off/len/at/id/peer)"]
-  Index -->|"read returned rows only"| Log["room timeline log"]
-  Child -->|"at most one page / one row"| Tool
-  Child --> Fwd
-```
+Flow: view `conversation_d_room_read` in [module.c4](module.c4).
 
-- Unchanged: tool arguments and result, default 100 / max 500, membership check in the tool and in the child. `history.listRoomMessages` stays for the full read (export). An assembly without a conversation child (no `store.messagePage`) keeps the in-process view.
+- Unchanged: tool arguments and result, default 100 / max 500, membership check in the tool and in the child (the tool also turns a `peer` name into an id). `history.listRoomMessages` stays for the full read (export). An assembly without a conversation child (no `store.messagePage`) keeps the in-process view.
 - Forward changes in one point: the parent today applies `roomForwardSource` to the raw row, so a row without `sender` (the Owner's own row) is not found; `RoomRegistry.forwardSource` (the port [forward.md](forward.md) names, already used by the child) names it `user`. `RoomTimeline.source` carries the row's images (drawn rows say `imageAsset(s)`), `file_assets` (so a file forward is refused `FILE_NOT_SUPPORTED`) and `origin` (a forward of a forward keeps the original author and drops the earlier comment), names the peer as the sender of a received peer row, and refuses cards, status rows and folded tool lines. The parent's no-child fallback uses the same `rooms.forwardSource`.
 - Both kinds require a room id and `cards: []`, their `query` keys are closed, and `rooms.refresh` runs before the room authorisation.
 - Failure: an unknown room or a non-member is refused as for `kind:'rooms'`; a bad `since` is refused by the tool before the call; a forward lookup failure stays `FORWARD_SOURCE_NOT_FOUND`. No state is added or persisted (`Ref.peer` is rebuilt with the index), so there is no new state transition. An old child refuses the new `kind` (`CONVERSATION_REQUEST_INVALID`): the conversation module goes live with, or before, the body that calls it.
@@ -128,12 +99,7 @@ A room log is appended by both the Body and the child, so a row older than the n
 
 The child and the Body each write one `BellTeam loop stall:` line when their event loop stands still for 500 ms or more (start, ms, thread CPU and run-queue wait, GC, the calls started last; the Body's side is in [integration](../integration/README.md#body-loop-stall-line-bug-332bfe76b23b-r2-2026-12-30)). The line is written one timer tick after the stall, because GC entries arrive after the pause; a failed `/proc` read leaves the CPU fields empty. Module: `src/loop-stall-log.mjs` (`watchLoopStalls`, `noteOperation`).
 
-```mermaid
-flowchart LR
-  Entry["conversation-entry"] --> Watch["watchLoopStalls (100 ms timer)"]
-  Dispatch["dispatcher.execute"] --> Note["noteOperation"] --> Watch
-  Watch -->|"stall >= 500 ms"| Log["stderr line"]
-```
+Flow: view `conversation_d_loop_stall` in [module.c4](module.c4).
 
 Line format (both processes): the module stderr record masks quoted text, redacts runs of 40 or more `[A-Za-z0-9+=_-]` and cuts at 300 characters ([module-process.md](../runtime/module-process.md) ML02, unchanged), so the line has no quotes and no JSON:
 
@@ -148,15 +114,7 @@ BellTeam loop stall: process=conversation start=2026-12-30T09:54:38.123Z ms=663 
 
 A stall with little CPU and no run-queue wait (`ms=7977 cpuMs=70 runqueueMs=0`, 2026-12-31 10:24 JST) does not say whether the thread waited for memory or sat in a synchronous call. Two answers are added to the same line: what the thread waited on (kernel counters) and which noted call ran (names). Log only: no behaviour, limit, guard or stored state changes.
 
-```mermaid
-flowchart LR
-  Sync["synchronous call in any module"] -->|"timeOperation(name, fn)"| Rec["loop-stall-log: per-process memory"]
-  Async["awaited operation"] -->|"beginOperation(name) / end()"| Rec
-  Dispatch["conversation dispatcher.execute"] -->|"noteOperation (unchanged)"| Rec
-  Watch["watchLoopStalls (100 ms timer)"] -->|"delta per tick"| Kernel["/proc/thread-self/schedstat, stat, io; /sys/fs/cgroup/memory.pressure"]
-  Watch --> Rec
-  Watch -->|"stall >= 500 ms"| Log["stderr line"]
-```
+Flow: view `conversation_d_loop_stall` in [module.c4](module.c4).
 
 | Port `loop-stall-log` (provider: conversation) | Users | Input -> output | State owner | Failure |
 |---|---|---|---|---|

@@ -8,7 +8,7 @@ This module brings [Lattice](https://github.com/kitepon/Lattice) (Snow White's p
 - **the seat tool** `lattice`: every seat on every harness and OS (container and Owner-terminal seats) reads and writes charts through the bellteam MCP, with no install, PATH or env on the seat;
 - **the app surface**: chart list, chart snapshot, SSE and the Owner’s per-chart reminder setting. Apple, Windows and Linux draw the chart natively from the [screen spec](screen-spec.md).
 
-Connections are in [module.json](module.json). The overall [function map](../diagrams/README.md), [data flow](../../data-flow.md) and [ownership](../../module-ownership.md) trace callers and providers.
+The function map, the connections and the data flows are in [module.c4](module.c4) (`diagrams show lattice_function`, `diagrams show lattice_sweep` and the other `lattice_*` views). The overall [function map](../diagrams/README.md), [data flow](../../data-flow.md) and [ownership](../../module-ownership.md) trace callers and providers.
 
 Startable notices (a18, Lattice 0.90.0; waiting marks 0.92.0): the module wakes the Bots waiting on them (L10-L12). Prompt sweep (task lattice-idle-bot-20261112/module-prompt; Owner 2026-11-12: all prompting is this module's, Lattice gives facts only): the arming body starts the one-minute timer (see [rollout order](#reminder-rollout-order)). Each sweep reads the cards and verified `audit_pending` phases (`gate_ready` / `reviewing` / `rejected` from `member.phases`, sweep-internal only, not on the wire) of existing charts with reminders enabled (the same display read the screens use), sends ONE prompt per lane/owner Bot that is not running and has an in-progress/startable task or an `audit_pending` phase waiting to be closed (`phase close-unaudited` / `phase review` / `phase accept|reject` / `phase reopen`, omitting `close-unaudited` on `enforced` + `heavy` per Lattice ADR 0200), and hands each Owner-lane task once to the chart's creator Bot, which files the one Approval Box request in the user's language for that decision (L13-L15, L18-L19; Owner 2026-11-14: script-made cards were unreadable). Done -> "can start" notices go only to Bots that set a waiting mark (L10; plain notices to the lane were abolished on 2026-11-13 once the sweep was proven in production: an idle lane Bot learns its startable task from the sweep). Skipped on purpose (v1): Lattice's Sensor, independence and runtime (Tove) inside BellTeam; task notes (a separate Lattice chain, not in the display read); edits from the apps (seats edit through Lattice); migrating the coordinator's Markdown process table (needs a ruling).
 
@@ -26,21 +26,6 @@ Same shape as [work-graph](../work-graph/README.md): the module runs as its **ow
 ## BellTeam <-> Lattice connection (task a102)
 
 Owner 2026-11-14: 「プロダクト間の繋ぎはしっかりと図で定義」「直接参照は…サイレントに破壊されるから危険。契約されてる口でやり取り」. Lattice (the `@quolu/lattice` product, Snow White's team) and this module (Flora) meet only at Lattice's contracted interface, agreed in chart task a101. Since a102 (Lattice >= 0.101.1) the module uses only these rows; the Function map and Data flow below follow them.
-
-```mermaid
-flowchart LR
-  subgraph BellTeam["BellTeam lattice module (Flora)"]
-    Core["core.mjs: memo per chart,<br/>projection, nudge, notices,<br/>Owner-lane filing;<br/>history page on demand (L24)"]
-    Runner["cli.mjs: spawns the bundled<br/>lattice bin; nothing else;<br/>one child per call, no count cap (probes of one turn merged, K1/K2/display reads also join a running one, L4a/L4b);<br/>code chart maintenance one at a time (L3/L6a)"]
-    Rec["BellTeam state: /srv/bellteam/state/lattice-module/<br/>owner-decisions.json (BellTeam's own record)"]
-  end
-  subgraph Lattice["Lattice product (Snow White team)"]
-    CLI["lattice CLI = the contract<br/>(commands + JSON schemas, versioned)"]
-    Store["charts under LATTICE_CHARTS_ROOT<br/>(layout, files, git: Lattice's own)"]
-  end
-  Core --> Runner -->|"K1-K8 (table)"| CLI --> Store
-  Core -->|"read / write"| Rec
-```
 
 Agreed with Snow White 2026-11-14 (a101; contract text: Lattice PR #174, `docs/architecture/dfd-charts-read.md`, function map "Host connection (a101)"). Versions: K3 `trees` in Lattice 0.100.0; K1, K2, K4, K5, K7, K8 in 0.101.0; K4 with `--created-by` alone in 0.101.1 (the module asks >= 0.101.1).
 
@@ -61,92 +46,6 @@ Agreed with Snow White 2026-11-14 (a101; contract text: Lattice PR #174, `docs/a
 Rules: BellTeam never imports Lattice source files, never reads or writes inside `LATTICE_CHARTS_ROOT`, and keeps its own data (the Owner-lane filing record) in its own state directory `/srv/bellteam/state/lattice-module/` (server uid, beside the charts root, not inside it). Speed (a95) is measured and fixed on K1/K2 (one process per call, not per chart). The hide/count rule (a96) rides on K3's `trees` (a100). This table changes only with the a101 contract.
 
 Removed by a102: the charts-root scan and `.lattice` checks, the per-chart `display source` call, `.bellteam-chart.json` (name and creator now Lattice's, K4), BellTeam's `mkdir` / `git init` / prune of chart dirs (K5), the code-chart git commands and `.git/info/exclude` writes (K7), and `.bellteam-owner-decisions.json` inside the charts root (now `/srv/bellteam/state/lattice-module/owner-decisions.json`). One-time move (`cli.migrateLegacy`, at the first `deliver` of a child generation; shortcut, removed after the release that ran it): each sidecar's name and creator go to Lattice through one `chart set [--name] [--created-by]` each only when it adds something (name when it differs, creator only while Lattice's is null; an unnamed chart gets its creator with no made-up name), the sidecar is deleted, and the old filing record is renamed into BellTeam's state dir when the new one does not exist yet.
-
-## Function map
-
-```mermaid
-flowchart LR
-  Seats["every seat (container + Owner terminals, all harnesses)"]
-  Apps["Apple (Rapi) / Windows (Anis) / Linux"]
-  Ext["Approval Box extension module (Delta; R3)<br/>decision-linked tasks; calls the facade in the body"]
-  subgraph Body[body process, stable]
-    MCP["bellteam MCP: tool lattice + two-step owner gates<br/>src/lattice/{mcp,add-gate}.mjs (Flora)<br/>registered by Molly"]
-    API["src/lattice/http-api.mjs (Flora)<br/>GET /api/lattice/charts<br/>GET /api/lattice/charts/:id<br/>GET /api/lattice/charts/:id/events<br/>GET, PUT /api/lattice/charts/:id/reminders (Owner)<br/>GET /api/lattice/blockers<br/>POST /api/lattice/charts/:id/unblock (Owner, unblock only)"]
-    Facade["lattice facade (Molly)<br/>SSE subscribers per chart,<br/>refresh timer,<br/>write lanes: one per project + shared"]
-    ReminderStore["BellTeam chart reminder settings<br/>state/lattice-reminders.json"]
-    Effects["effect handlers (Molly):<br/>members.list, messages.send, turns.read, claude.load,<br/>reminders.read, schedules.read (+ pw-* rows, L30), aiControl.read (AI stop),<br/>processWaits.taskEnded (L30), schedules.selfRemoved (L26), approvals.openCards (L28b), decisions.file, decisions.read"]
-    ABox["Approval Box connector /connector/v1<br/>(Nayuta; body connection)"]
-    Msg["messenger.sendmessage<br/>(public send path; wakes the seat)"]
-    PChan["createLatticeParentChannel (Flora)"]
-  end
-  subgraph Child[lattice child, module-only exchange]
-    CChan["createLatticeChildChannel (Flora)"]
-    Disp["lattice-dispatcher (Flora)<br/>charts / chart / refresh / run"]
-    Core["core.mjs: per-chart memo, epoch, version,<br/>token (own + external predecessors' charts),<br/>view key (roster + their memo versions)"]
-    Cli["cli.mjs: spawn node on bundled lattice bin with LATTICE_PROJECT_ID (K8)<br/>seat runs (allowlist), host calls: charts list/source,<br/>chart set, chart repo bind/sync, todo status (fallback only), todo display history (K1, K2, K4, K7, K9, K10); bounded output;<br/>no spawn gate or count cap;<br/>code chart maintenance runs one at a time"]
-    ListRefresh["one background list refresh per child<br/>charts read through the shared pool (16 at once); cancelled on quiesce"]
-    Proj["projection.mjs: cards of open trees, edges, waits, producers, connection waiters (L27);<br/>history cards (projectHistory);<br/>a card is `ready` only when Lattice's next_ready lists it (K9, from the open read)"]
-    Notices["notices.mjs: startable notices<br/>-> waiting Bots only, ack, re-list"]
-    Nudge["nudge.mjs: enabled charts’ cards (memo)<br/>-> ONE prompt per lane Bot not running,<br/>repeats back off 1, 5, 15 min while its cards are unchanged,<br/>Claude seats only while fewer than the cap work (claude.load);<br/>a lane that is no Bot -> the chart creator Bot (reassign);<br/>connection state changes (K11) -> lines of the same ONE message (L26)"]
-    Owner["owner-decisions.mjs: Owner-lane task -> chart creator Bot once (record);<br/>legacy Lattice-filed requests: answer -> creator, else cancel + hand over"]
-    Rec["/srv/bellteam/state/lattice-module/owner-decisions.json<br/>(BellTeam's own state, outside Lattice's root)"]
-    OwnerTask["owner-task.mjs: the Owner actor, confined to<br/>decision tasks (approval-box/dec-*) and linked cards (L20)"]
-    Stops["blockers.mjs: every chart todo blockers -> stop list;<br/>Owner unblock (stopId -> todo unblock as owner)"]
-    Code["code-chart.mjs: code charts (bellteam):<br/>before a seat run (every 120 s) chart repo bind (once) + chart set --no-code-lane (once, K4) + chart repo sync (K7)"]
-  end
-  subgraph SeatGraph["seat side, runs as the member (no child, no server uid); Lattice's code graph on the member's own clone (a230)"]
-    E1["config/lattice-harness-entries.json (E1) + E2 item lattice (Flora)<br/>CLI registration writes it into each seat's claude/codex/grok/cursor/gemini config,&lt;br/&gt;wrapped by mcp-lazy (E2 wrap + idleStop 10m): the seat holds a relay until its first lattice_sensor_* call"]
-    GMcp["/usr/local/bin/lattice-mcp -> bundled bin/lattice-mcp.mjs (Lattice)<br/>stdio; lattice_sensor_explore/search/callers/callees/impact/node/files/status; projectPath = the clone"]
-    GInit["/usr/local/bin/lattice-sensor-init [path] (scripts/lattice-sensor-init, Flora)<br/>then lattice sensor init (which excludes .lattice/sensor/, g2)"]
-    Clone["member's own clone: <clone>/.lattice/ (index, git-excluded)"]
-  end
-  Store["charts under LATTICE_CHARTS_ROOT=/srv/bellteam/state/lattice<br/>(layout, files, git, repo checkout: Lattice's own)"]
-  Repo["GitHub kitepon/BellTeam main<br/>(public, https, no credentials)"]
-  Reg["members.registry"]
-  Seats -->|tools/call lattice| MCP --> Facade
-  Facade -->|"L2 plan list (read only)"| Inventory["core.runOnce → syncAll (K3/K9 open view) → group cards + auditPending by plan → seat"]
-  E1 -->|"registers (L22)"| GMcp
-  Seats -->|"tools/call lattice_sensor_* (L22)"| GMcp -->|"read + watch"| Clone
-  Seats -->|"shell, once per clone (L23)"| GInit -->|"sensor init"| Clone
-  Apps -->|JSON / SSE| API --> Facade
-  Facade <-->|"read chart setting, atomic save, read enabled IDs (L25)"| ReminderStore
-  Facade -->|root calls| PChan <-->|IPC| CChan --> Disp --> Core
-  Core --> Cli -->|lattice CLI only (K1-K8)| Store
-  Core --> Proj
-  Core -->|"return catalogue and memo summaries immediately; refresh separately"| ListRefresh --> Cli
-  ListRefresh --> Proj
-  Core -->|before a seat run on a code chart| Code -->|chart repo bind / sync (K7)| Cli
-  Store -.->|Lattice fetches the repo itself| Repo
-  CChan -->|effect inside a root call| PChan --> Effects --> Reg
-  Effects -->|messages.send| Msg
-  Facade -->|"deliver once per child generation (onGeneration)"| PChan
-  Core -->|after a release write / on deliver| Notices -->|"todo notice list|ack"| Cli
-  Facade -->|"arming body: nudge {} every 60 s (L13)"| PChan
-  Core -->|"enabled and existing charts, after 3 min warm-up (L13-L14)"| Nudge
-  Core -->|"connection entries and waiters of the K3 read (K11, L26-L27)"| Nudge
-  Nudge -->|"read / write what was told (L26)"| NewsRec["state/lattice-module/connection-news.json"]
-  Core -->|"on nudge, same gate"| Owner -->|"read / write (L18)"| Rec
-  Ext -->|"facade.ownerTask / facade.link (L20)"| Facade
-  Retention["Body data retention adapter (Molly)"] -->|"facade.retention charts / list / export / remove (L31)"| Facade
-  Core -->|"root retention.*: todo archive list / export / remove, LATTICE_SEAT_ID=scheduler (L31)"| Cli
-  Sched["Body scheduler + registry (BotScheduler, BotRegistry removal hook)"] -->|"runLattice(from, projectId, args) → facade.run as owner Bot, waitForCompletion only on condition add (L21)"| Facade
-  Ext -->|"facade.chart / facade.charts (read)"| Facade
-  Ext -->|"facade.unlink: clears a stale linked record when its request is cancelled (L20, L28b)"| Facade
-  Core -->|"every nudge tick, at most every 5 min for the checks (L28, L28b); every tick for L32"| Alerts["wait-alerts.mjs: deadlock, broken wait, dead schedule,<br/>missing Approval Box card per startable Owner-lane task (L28b),<br/>late-task notice for every chart whatever its switch (L32); notify only"]
-  Alerts -->|"messages.send; approvals.openCards (L15, L28b)"| CChan
-  Effects -->|"L30: read active waits (schedules.read rows); taskEnded -> cancel"| PWStore["members process-waits port (Belorta, spec process-wait-design-draft v2):<br/>store of pw-* waits, lease, needs_decision, settle"]
-  Nudge -->|"L30: needs_decision row -> ONE section in ownerId Bot message (turns.read, cap, again pw:id/leaseCount, fresh)"| CChan
-  Effects -->|"approvals.openCards -> extension read root openCards (L28b): open / deferred / none / unknown"| Ext
-  Core -->|"root ownerTask: confined args, LATTICE_SEAT_ID=owner, LATTICE_OPERATION_ID + LATTICE_INVOCATION_ID in env (L20)"| OwnerTask -->|"lattice CLI"| Cli
-  Core -->|"root ownerTaskReceipt: todo operation show --json, operation id only (L20)"| Cli
-  Core -->|"root ownerLinkState: read the record (L20)"| Rec
-  Core -->|"root link: card is decision-driven"| Rec
-  Core -->|"on blockers / unblock (L16-L17)"| Stops -->|"todo blockers --json; todo unblock (LATTICE_SEAT_ID=owner)"| Cli
-  Nudge -->|"turns.read, turns.lastEndedAt, claude.load, messages.send, schedules.selfRemoved (L15, L26)"| CChan
-  Owner -->|"turns.read, messages.send (L18); decisions.read, decisions.cancel (L19, legacy requests)"| CChan
-  Effects -->|"decisions.file / decisions.read / decisions.cancel"| ABox
-  Effects -.->|"2026-11-28: the effects go through P1 approvals.decisions (decision-port.md); the host's own Approval Box client is its backend"| ABox
-```
 
 ## Data flow
 
@@ -207,15 +106,6 @@ Live 2026-12-29: acks run one CLI process per lane (~6.5 s each) inside the root
 ### L26 entries never told
 
 Owner-approved fix (2026-12-29): the process-wait host resolves the 接続, then sends the result to the seat that started the wait and retries until it is accepted (members `process-waits.md`; no notice when that task is already `done` / `retired`). A news line for the same result is a second wake-up.
-
-```mermaid
-flowchart LR
-  Host["process-wait host<br/>(members)"] -->|"1 connect condition resolve"| Store["Lattice store"]
-  Host -->|"2 result notice (the one wake)"| Seat["seat that started the wait"]
-  Store -->|"display read: connection entries"| News["nudge.mjs news pass"]
-  News <-->|"state per (card, ref)"| Rec["connection-news.json"]
-  News -->|"one line, only for entries below that are told"| Bot["lane Bot"]
-```
 
 | Card | Entry that differs from the record | News line | Record |
 | --- | --- | --- | --- |
@@ -301,40 +191,6 @@ Cause (read at BellTeam 744f7a373). `AiControl.paused` (`src/ai-control.mjs`) is
 
 The late answer of a seat's own write (`onLate`) is a result, not a chart prompt: it keeps today's path. `clones.dispatch` starts nothing while paused (`{spawnedCloneId: null}`). S3 serializes each row through the receipts' `claims` and re-reads it as `queued` before closing it, so an attempt still in flight cannot write `queued` over `stopped`.
 
-```mermaid
-flowchart LR
-  Ctl["AiControl (Body)"]
-  Sweep["nudge / notices (child)"]
-  Eff["lattice effects (Body)"]
-  Rec["durable receipts (conversation)"]
-  Sweep -->|S1 read| Ctl
-  Sweep -->|S2 send| Eff
-  Eff -->|paused?| Ctl
-  Eff -->|not paused| Rec
-  Ctl -->|S3 on resume| Rec
-```
-
-### Data flow
-
-```mermaid
-sequenceDiagram
-  participant S as sweep (child)
-  participant B as Body (AiControl, effects)
-  participant R as receipts
-  S->>B: aiControl.read
-  alt paused
-    Note over S: tick ends: no chart read, no send, no record write
-  else running
-    S->>B: messages.send (repeatable)
-    alt stop began meanwhile
-      B-->>S: stopped
-    else
-      B->>R: save queued
-    end
-  end
-  Note over B,R: resume: S3 closes queued repeatable rows, then drain
-```
-
 ### State x event
 
 | State | Event | Next | What happens |
@@ -359,28 +215,6 @@ Way out of every state: the Owner's resume. No timer and no stored state is adde
 SC1c (`tasks.note`) is part of this section.
 
 The contract of record is [seat-clones](../seat-clones/README.md) §3; this section is the Lattice side only. `taskKey` = `<project>/<plan>/<task>`. A *clone session* is a `sessionName` ending `-clone-<12 hex>`. Lattice stays the only judge of readiness and conflicts; seat-clones owns clones and leases.
-
-```mermaid
-flowchart LR
-  subgraph Child["lattice child"]
-    Sweep["nudge.mjs sweep (60 s)"]
-    Start["core.mjs run: todo start gate<br/>(inside the chart lock)"]
-    State["core.mjs tasks.state"]
-    Note["core.mjs tasks.note<br/>(inside the chart lock)"]
-  end
-  Parent["parent effects (lattice-facade.mjs)"]
-  SC["seat-clones"]
-  CLI["lattice CLI"]
-  Sweep -->|"clones.held, clones.dispatch"| Parent
-  Start -->|"clones.leaseOf / bind / confirm / unbind"| Parent
-  Parent --> SC
-  SC -->|"tasks.state (facade, read lane)"| State
-  SC -->|"tasks.note (facade, project write lane)"| Note
-  Note -->|"todo note, LATTICE_SEAT_ID = Bot"| CLI
-  Start -->|"todo start, LATTICE_TODO_ACTOR_SESSION = clone session"| CLI
-  State -->|"todo display read --open / todo show"| CLI
-  Sweep -->|"todo independence --plan P --json"| CLI
-```
 
 ### Ports
 
@@ -430,16 +264,7 @@ A task a seat handed back (`todo retract`) is kept from **other** clones for 30 
 - **Self-exit**: 30 minutes pass, or any accepted start (main seat or the retracting clone, at once). A clock stepped back (`retractedAt` > now) holds nothing. No path blocks the main seat.
 - **Not covered**: a retract run by the standalone Lattice CLI (not a seat of this module) makes no row; a retract whose CLI ended without an exit code makes none (fail open).
 
-```mermaid
-stateDiagram-v2
-  [*] --> Free
-  Free --> Held: accepted todo retract (row: retractedAt, session)
-  Held --> Held: other clone's todo start refused / dispatch skips the task
-  Held --> Held: accepted todo retract again (new time, new session)
-  Held --> Free: accepted todo start (main seat or retracting clone), row deleted
-  Held --> Free: 30 min passed
-  Held --> Held: plan revision, body or child restart (row persisted)
-```
+The states are [retract-hold.machine.json](../../../../src/lattice/retract-hold.machine.json), which the code runs (`diagrams show lattice-retract-hold`).
 
 | Caller of `todo start` on a held task | Retracted by the main seat | Retracted by clone A |
 | --- | --- | --- |
@@ -486,26 +311,6 @@ State of one (clone, task) binding as Lattice drives it:
 
 A clone that leaves writes one note on each task it held. The note that can never be written must end as a refusal, or the clone stays in `integrating` and asks every tick. Lattice archives a plan when its last task closes, so the clone that closed it finds `PLAN_ARCHIVED`.
 
-#### Fold note function diagram
-
-```mermaid
-flowchart LR
-  SC["seat-clones writeNotes"] --> Port["facade taskNote"]
-  Port --> Note["core.mjs tasks.note"]
-  Note --> CLI["lattice todo note"]
-  CLI --> Map["answer: ok / refusal value / retryable error"]
-```
-
-#### Fold note data flow
-
-```mermaid
-flowchart LR
-  SC["seat-clones"] -->|"{botId, taskKey, text}"| Note["core.mjs tasks.note"]
-  Note -->|"todo note, LATTICE_SEAT_ID = Bot"| Store["chart Store"]
-  Store -->|"exit code, error code"| Note
-  Note -->|"{ok} / {refused} / error"| SC
-```
-
 #### Fold note state
 
 | State | Event | Next |
@@ -520,22 +325,6 @@ flowchart LR
 
 Without `BELLTEAM_ROOT` the core reads `/srv/bellteam`, so on a container seat a test would follow the live diagram-gate config and write live ledgers. Every lattice test that builds the core imports `test/helpers/no-live-root.mjs`.
 
-#### Test root function diagram
-
-```mermaid
-flowchart LR
-  Test["lattice test file"] --> Helper["no-live-root.mjs"]
-  Helper --> Core["createDiagramGate / recordBugLock default root"]
-```
-
-#### Test root data flow
-
-```mermaid
-flowchart LR
-  Helper["no-live-root.mjs"] -->|"BELLTEAM_ROOT = temp folder per test process"| Env["process env / forked child env"]
-  Env --> Core["lattice code under test"]
-```
-
 #### Test root state
 
 | State | Event | Next |
@@ -547,38 +336,16 @@ flowchart LR
 
 The one set for the goal across lattice, seat-clones, execution and body (Owner 2026-12-31 22:07 JST; contract `bot-7b140b27:docs/clone-all-started-contract.md` with audit conditions C1-C6). A new clone is created only when every existing seat of the Bot, the main seat included, has started a task. No time value decides it.
 
-#### All-started function diagram
-
-```mermaid
-flowchart LR
-  Sweep["lattice: nudge sweep step 2<br/>has the main seat started?"] --> Dispatch["clones.dispatch"]
-  Dispatch --> Judge["seat-clones: has every clone started?"]
-  Judge --> Reuse["reuse a standby clone"]
-  Judge --> Spawn["create one clone"]
-  Port["execution and body: `turns.workingSince` removed (no reader)"]
-```
-
-#### All-started data flow
-
-```mermaid
-flowchart LR
-  Chart[(charts)] -->|"in-progress tasks, started.agent and session, every chart"| Sweep["lattice"]
-  Sweep -->|"main started, ready tasks"| SC["seat-clones"]
-  Chart -->|"tasks.state (spawn only; `held` reads memory)"| SC
-  SC -->|"launch or reuse"| Exec["execution"]
-```
-
 #### All-started state
 
-```mermaid
-stateDiagram-v2
-  [*] --> Waiting: ready task
-  Waiting --> Waiting: main not started, a clone not started, or chart unreadable
-  Waiting --> Reuse: every seat started, standby usable
-  Waiting --> Spawn: every seat started, no standby
-  Reuse --> Waiting: the clone has no task yet
-  Spawn --> Waiting: the clone has no task yet
-```
+The seat-clones module runs this decision ([its diagrams](../seat-clones/module.c4)).
+
+| State | Event | Next state |
+|---|---|---|
+| Waiting | main not started, a clone not started, or chart unreadable | Waiting |
+| Waiting | every seat started, standby usable | Reuse |
+| Waiting | every seat started, no standby | Spawn |
+| Reuse or Spawn | the clone has no task yet | Waiting |
 
 | Main seat | Clones | Next |
 | --- | --- | --- |
@@ -596,34 +363,6 @@ A clone has started when one of its keys is `in-progress`, or is confirmed and n
 ### The task is started before the clone exists (goal diagrams, clone-prestarted-task)
 
 The one set for the goal across lattice, seat-clones and body (Owner 2027-01-01 06:42 JST; contract `bot-7b140b27:docs/clone-prestarted-task-contract.md` with audit conditions C1-C5). seat-clones starts one ready task under the clone's session before it launches the clone or sends to a standby one.
-
-#### Prestart function diagram
-
-```mermaid
-flowchart TD
-  Sweep["lattice: nudge sweep, ordered ready tasks"] -->|clones.dispatch| SC["seat-clones: reserve a clone record"]
-  SC -->|"lattice.taskStart (effect)"| Facade["body: lattice-facade tasksStart / tasksRelease"]
-  SC -->|"lattice.taskRelease (effect)"| Facade
-  Facade --> Start["core.mjs tasks.start: runOnce todo start (startGate, bind, confirm)"]
-  Facade --> Release["core.mjs tasks.release: read, holder check, todo retract"]
-  Declare["clone: todo independence witness declare"] --> Judge["core.mjs judgeDeclared"]
-  Judge -->|"clones.confirm verified"| SC
-  SC --> Launch["execution: launch or send, the text names the one task"]
-```
-
-#### Prestart data flow
-
-```mermaid
-flowchart LR
-  SC["seat-clones"] -->|"{botId, sessionName, taskKey}"| Start["tasks.start (project write lane)"]
-  Start -->|"{started} / {refused: code} / {unknown}"| SC
-  SC -->|"{botId, sessionName, taskKey, reason}"| Release["tasks.release (project write lane)"]
-  Release -->|"{released} / {refused: code} / {unknown}"| SC
-  Start -->|"todo start, LATTICE_TODO_ACTOR_SESSION = clone session"| Store[("Lattice Store")]
-  Release -->|"todo show, todo retract --reason"| Store
-  Start -.->|no retract hold read for the clone's own session| Holds[("retract hold record")]
-  Store -->|"todo show, todo independence"| Judge["judgeDeclared"]
-```
 
 #### Prestart state
 
@@ -698,6 +437,7 @@ Owner 2026-12-04 19:34 JST (`plan backchain` draft lanes), Owner 2026-12-10 21:4
 - Where: `latticeToolHandlers.lattice` (L1), before `lattice.run`. `mcp-tools.mjs` passes the Bot registry; `context.addGate` is for tests (default: the process-wide gate). The Owner-lane path L20 (`facade.ownerTask`) and scheduler L21 do not pass here.
 - **Task-kind gate (`missingTaskKinds`, `TASK_KIND_REQUIRED`; Owner decision 2026-12-13, Lattice plan `lattice-require-task-kind-20261213`, `@quolu/lattice` 0.127.0)**: first check of a plan write, before the owner gate and before `lattice.run`. Trigger: `args` start `plan create`, `plan revise` or `plan backchain` (a publish or `--dry-run`: not `--template`, not `--help`/`-h`). Every task in `input.tasks[]`, `input.final.task` and `input.steps[].task` must carry `kind` equal to `"task"` or `"bug"`; a missing, empty or other value refuses the whole call with `TASK_KIND_REQUIRED` naming each offending `tasks[i]` / `final.task` / `steps[i].task` (its `task_id` when set) and nothing runs, no owner pass is spent. There is no default `"task"`. Stateless, no self-exit needed (the next call with `kind` set runs). Named protection: a bug fix filed without `kind: "bug"` would escape the root-cause done gate. Lattice 0.127.0 enforces the same rule in core; this gate only gives the seat the error before the child runs. Existing stored plans stay readable. Internal writers set `kind: "task"` themselves (L20 decision plan draft, `link-plan.mjs`).
 - **Plan-write gate (`addGate.admit`, `TODO_ADD_OWNER_CHECK_REQUIRED`)**:
+  - The pass of one pair is [add-gate-pass.machine.json](../../../../src/lattice/add-gate-pass.machine.json), which the code runs (`diagrams show lattice-add-gate-pass`).
   - Trigger: `args` start `plan create`, `plan revise`, or `plan backchain` (a publish: not `--template`, not `--dry-run`, not `--help`/`-h`) and any lane in `input.tasks[].lane`, `input.final.task.lane`, or `input.steps[].task.lane` names a Bot in the registry. Non-Bot lanes (`approval-box`, none) are ignored; a write with several Bot lanes produces one refusal naming every unarmed Bot.
   - First call of a `(caller Bot from, lane Bot)` pair (key `plan|from|laneBot`): nothing runs; the tool errors `TODO_ADD_OWNER_CHECK_REQUIRED` naming each unarmed lane Bot (`name`, `jobTitle / assignment / role`, `id`) and asking the caller to verify ownership with skill `assign-owner` (`who-owns.mjs`). Next call for the pair runs; the pass is spent when Lattice accepts the write (`exitCode === 0` or `LATTICE_WRITE_PENDING`). A refused write keeps the pass.
 - **Task-start reminder (Owner 2026-12-30 01:34 JST; replaces the former two-call start gate)**: `todo start` runs on the first call; the wrapper keeps no key and refuses nothing for it.
@@ -748,29 +488,6 @@ stateDiagram-v2
   Open --> Open: target or follow-up read failed, no write. Recheck on next call
   Open --> Open: kind='bug' todo done lacking concrete 原因: or (止血: + open kind='bug' 根治工程:)<br/>not run, TODO_DONE_ROOT_CAUSE_REQUIRED returns (stateless)
   Open --> Open: kind='bug' todo done with valid 原因: / verified 止血:+根治工程:, or non-bug command -> runs
-```
-
-```mermaid
-flowchart LR
-  Seat["seat: lattice {project, args, input?}<br/>from = resolved seat"] --> H["latticeToolHandlers.lattice"]
-  Reg[("Bot registry: lane Bots, sender = registry.get(from)")] --> H
-  H --> G1{"draftLaneBots: plan create/revise/backchain<br/>publish + lane Bot?"}
-  G1 -- yes --> Gate1{"addGate.admit(from, bots, sender)"}
-  Armed[("armed set: plan|from|laneBot<br/>memory, add-gate.mjs only")] <--> Gate1
-  Reads["seat get_bot / list_bots (integration)<br/>armRead"] --> Armed
-  Gate1 -- first call --> Err1["error TODO_ADD_OWNER_CHECK_REQUIRED<br/>skill path = ownerSkillPath(sender) (send-gate.mjs)<br/>nothing runs"]
-  Gate1 -- armed --> Run["facade.run (L2)"]
-  G1 -- no --> G2{"todoStartTarget: todo start<br/>with --plan & --task?"}
-  G2 -- yes --> Run
-  Run -- "accepted todo start" --> Remind["{ ...response, advisory } = start reminder (top-level;<br/>response.result.advisory preserved)"]
-  G2 -- no --> G3{"todoDoneTarget: todo done<br/>with --plan & --task?"}
-  G3 -- no --> Run
-  G3 -- yes --> Chart["facade.chart(target project) and any distinct follow-up project"]
-  Chart -- "failed, stale or missing target" --> Unread["read error, no write. Next call reads again"]
-  Chart --> Gate3{"addGate.admitDone(done, readCards)<br/>card.kind === 'bug'?"}
-  Gate3 -- "missing/unknown cause or unverified mitigation" --> Err3["error TODO_DONE_ROOT_CAUSE_REQUIRED<br/>nothing runs"]
-  Gate3 -- "non-bug card, concrete 原因:, or verified 止血:+根治工程:" --> Run
-  Run -- "accepted (exit 0 / LATTICE_WRITE_PENDING)" --> Settle["delete spent key(s)"]
 ```
 
 ## Public contract (apps)
@@ -1114,48 +831,6 @@ Consumers of `coordinator`: the apps (badge, order) and the Approval Box extensi
 
 Contract: BellTeam "no code without the diagrams of its goal" (audited 2026-12-31), chart `bellteam/feat-diagram-gate-20261231`; this module's share is P1, P2, P4, P6 and the two files of its section 9. Lattice side: `docs/architecture/dfd-task-diagrams.md` in the Lattice repository (0.141.0, the new minimum). Ratchet judges; this module only writes what it reads.
 
-### Function diagram
-
-```mermaid
-flowchart LR
-  Host["host: state/diagram-gate/config.json"]
-  Seat["seat tool lattice (body, mcp.mjs)"]
-  subgraph Child["lattice child"]
-    Core["core.mjs: run, nudge"]
-    Gate["diagram-gate.mjs: list, fetch, entries"]
-    Cli["cli.mjs: env LATTICE_DIAGRAM_STORES / _REPOS"]
-  end
-  Lattice["lattice CLI"]
-  Body["body effect members.list {sessions}"]
-  Files["state/diagram-gate/sessions/&lt;session&gt;.json"]
-  Ratchet["Ratchet (reads only)"]
-  Host --> Gate
-  Seat -->|"run: diagrams fetch, then todo diagrams set / need / start"| Core
-  Core --> Gate --> Cli --> Lattice
-  Gate -->|"main session name per Bot"| Body
-  Gate --> Files --> Ratchet
-```
-
-### Data flow
-
-```mermaid
-sequenceDiagram
-  participant S as Seat
-  participant M as mcp.mjs
-  participant C as child
-  participant L as Lattice
-  participant F as entry files
-  S->>M: todo diagrams set (or todo start with references)
-  M->>C: run ["diagrams","fetch", refs] (a read: no write lane)
-  C->>L: diagrams fetch --repo (listed only, 25 s)
-  M->>C: run the seat's command (write lane)
-  C->>L: the command
-  C->>L: display read of that chart
-  C->>F: rewrite the entries of that chart's tasks
-  C-->>S: Lattice's answer
-  Note over C,F: the nudge sweep rewrites every entry from all charts (restart, a move to another session, another seat's set)
-```
-
 ### State
 
 | State | Event | Next State | Notes |
@@ -1185,51 +860,6 @@ sequenceDiagram
 ### Private repositories (read-only fetch)
 
 Contract: chart `bellteam/feat-diagram-gate-private-repos-20261231`. Built in three parts: the child (this module), the body handler (integration: `createLatticeEffects` with the parent-only port `createAuthMediationRepoRead`) and `repoRead.acquire` (auth-mediation). Owner 2026-12-31: the gate covers every product, so one read-only access serves every private repository of both accounts (`kitepon`, `quolu`), nothing per repository. It holds for any private repository on the host list.
-
-#### Private fetch function diagram
-
-```mermaid
-flowchart LR
-  subgraph Child["lattice child (server uid)"]
-    Fetch["core.mjs fetchDiagrams"]
-    Auth["diagram-gate.mjs: git env for one repo"]
-    Cli["cli.mjs: spawn lattice diagrams fetch"]
-  end
-  Body["body effect diagrams.credential (integration)"]
-  Med["auth-mediation: repoRead.acquire"]
-  Vault["item http github-&lt;owner&gt;"]
-  GH["github.com/&lt;owner&gt;/&lt;repo&gt;.git"]
-  Store["bare store (no credential in it)"]
-  Fetch --> Cli --> GH
-  Cli --> Store
-  Fetch -->|"only after DIAGRAM_REPO_AUTH_FAILED"| Body --> Med --> Vault
-  Fetch --> Auth --> Cli
-```
-
-#### Private fetch data flow
-
-```mermaid
-sequenceDiagram
-  participant M as mcp.mjs
-  participant C as child
-  participant L as lattice diagrams fetch
-  participant B as body
-  participant A as auth-mediation
-  M->>C: run ["diagrams","fetch", refs]
-  C->>L: fetch --repo, no credential
-  alt public repository
-    L-->>C: fetched
-  else DIAGRAM_REPO_AUTH_FAILED
-    C->>B: effect diagrams.credential {repository}
-    B->>A: repoRead.acquire {repository}
-    A-->>B: {ok, token} or {ok:false, outcome}
-    B-->>C: the same answer
-    C->>L: fetch --repo again, token in this process's git env only (time left of the same limit)
-  end
-  C-->>M: {repositories:[{repo, exitCode, code, credential}]}
-  M->>C: the seat's command
-  C-->>M: Lattice's answer (+ diagram_fetch when refused and a fetch failed)
-```
 
 #### Which repositories a seat's call fetches
 
@@ -1293,52 +923,11 @@ Contract: [diagrams README](../diagrams/README.md) "Daily work" and "Mismatches 
 
 ### Function diagram
 
-```mermaid
-flowchart LR
-  Sweep["core: nudge (every minute)"]
-  Maintain["core: seat write on the code chart"]
-  Snap["diagram-snapshot: refresh / deliver / env"]
-  subgraph Seat["seat user, via bellteam-seat-exec (runtime)"]
-    Script["clone or fetch main, diagrams snapshot"]
-    Tool["shared/tools/diagrams (Red)"]
-    Work["shared/tools/diagrams-snapshot: repo, snapshot.json"]
-  end
-  Store["cli: diagrams fetch (bare store)"]
-  Placed["state/lattice-module/diagram-snapshot.json"]
-  Cli["cli: env of every Lattice run"]
-  Body["body effect messages.send"]
-  Sweep --> Snap
-  Maintain --> Snap
-  Snap -->|"background, at most once per 120 s"| Script
-  Script --> Tool
-  Script --> Work
-  Work -->|"read: no link, 16 MiB, shape"| Snap
-  Snap -->|"before placing"| Store
-  Snap --> Placed --> Cli
-  Snap -->|"inside a sweep: new findings, one message per owner"| Body
-```
-
 The server uid never executes anything under `shared/tools`. No seat command waits for a snapshot. An install without `shared/tools/diagrams` runs nothing and sets no variable.
 
-### Data flow
-
-```mermaid
-sequenceDiagram
-  participant C as child
-  participant S as seat user
-  participant L as Lattice
-  participant O as owners
-  C->>S: build (background)
-  S->>S: fetch main, then diagrams snapshot --out unless snapshot.json already has that commit
-  C->>C: read and validate snapshot.json
-  C->>L: diagrams fetch --repo (diagram gate on and repository listed)
-  C->>C: rename into the placed file
-  C->>O: next sweep: messages.send per owner of a new finding
-  C->>C: record the delivered commit
-  C->>L: later runs carry LATTICE_DIAGRAM_SNAPSHOT
-```
-
 ### State transitions
+
+The states are [diagram-snapshot.machine.json](../../../../src/lattice/diagram-snapshot.machine.json), which the code runs (`diagrams show lattice-diagram-snapshot`).
 
 State owned: the placed snapshot, and `diagram-snapshot-delivered.json` (`{commit}`, or `{sending, sent}` part way through). Both survive a restart.
 
@@ -1354,14 +943,6 @@ State owned: the placed snapshot, and `diagram-snapshot-delivered.json` (`{commi
 ### Modules shown by todo start (audit D2)
 
 An accepted `todo start` whose answer has `diagram_context.modules[]` (shown in full) adds `shownModules: ["<module id>"]` to that task's row in the session entry. Ratchet accepts a moved module listed there as read. It survives a rewrite of the entry and a restart (read back from the file), and goes when the task leaves its holder or another start shows none.
-
-```mermaid
-flowchart LR
-  Start["todo start answer"] -->|"diagram_context.modules[]"| Core["core: runOnce"]
-  Core -->|"noteShown"| Gate["diagram-gate: apply"]
-  Gate -->|"tasks[].shownModules"| Entry["state/diagram-gate/sessions/&lt;session&gt;.json"]
-  Entry -->|"read only"| Ratchet["Ratchet"]
-```
 
 Entries are written while the gate's repository list is not empty, and also while any held task has shown modules.
 

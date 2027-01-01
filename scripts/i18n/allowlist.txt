@@ -2,16 +2,16 @@
 # Written by scripts/i18n for skipped literals (it keeps these lines); the guard is linux/BellTeam.Linux.Tests/NoHardCodedTextTests.cs.
 file:linux/BellTeam.Linux/Launcher*.cs|command-line usage and unattended-run error text
 file:windows/BellTeam.App/*Fixture.cs|fake-server sample data for tests
-linux/BellTeam.Linux/ApprovalsDetail.cs|https?://[^\s)）」』]+
-linux/BellTeam.Linux/ApprovalsHub.cs|今日
-linux/BellTeam.Linux/AvatarEditor.cs|写真を変更
-linux/BellTeam.Linux/MessageCard.cs|配達失敗
-linux/BellTeam.Linux/UpdateContent.cs|[a-f0-9]{40,64}|sha256:|\b(?:commit|schema|API|CLI)\b|開発者
+linux/BellTeam.Linux/Shared/ApprovalsDetail.cs|https?://[^\s)）」』]+
+linux/BellTeam.Linux/Shared/ApprovalsHub.cs|今日
+linux/BellTeam.Linux/Shared/AvatarEditor.cs|写真を変更
+linux/BellTeam.Linux/Shared/MessageCard.cs|配達失敗
+linux/BellTeam.Linux/Shared/UpdateContent.cs|[a-f0-9]{40,64}|sha256:|\b(?:commit|schema|API|CLI)\b|開発者
 windows/BellTeam.App/MessageCard.cs|配達失敗
 windows/BellTeam.App/UpdateContent.cs|[a-f0-9]{40,64}|sha256:|\b(?:commit|schema|API|CLI)\b|開発者
 windows/BellTeam.Core/Approvals.cs|今日
 windows/BellTeam.Core/Workspace.cs|未設定
-linux/BellTeam.Linux/SettingsRatchetRules.cs|、
+linux/BellTeam.Linux/Shared/SettingsRatchetRules.cs|、
 windows/BellTeam.App/SettingsRatchetRules.cs|、
 # Work-graph node label "…、×N": behavior-spec.md "Active clones" fixes this separator.
 windows/BellTeam.App/WorkGraphView.cs|、
@@ -20,11 +20,11 @@ file:windows/BellTeam.Core/AppLanguage.cs|the language picker's own-language nam
 # Windows twin of the language picker: the same own-language names.
 file:windows/BellTeam.App/AppLanguage.cs|the language picker own-language names
 # The master's job-title name 一般 is data matched against the server list (the id "general" is tried first); it is never shown.
-linux/BellTeam.Linux/MemberEditors.cs|一般
+linux/BellTeam.Linux/Shared/MemberEditors.cs|一般
 # a CJK probe character for the Android font match, never shown
 android/BellTeam.Android/AndroidCjkFonts.cs|中
 # Room sender header "<name>（<assignment>）": one format in every language (feat-room-sender-assignment-20261228).
 windows/BellTeam.Core/Models.cs|（
 windows/BellTeam.Core/Models.cs|）
 # work-graph behavior-spec "Active clones": the spoken node label appends 、×<total> on all four OS.
-linux/BellTeam.Linux/WorkGraphView.cs|、
+linux/BellTeam.Linux/Shared/WorkGraphView.cs|、

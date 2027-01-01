@@ -12,27 +12,7 @@ On a normal install, the resolved `BELLTEAM_AITERM_STATE_VOLUME` value is normal
 
 ## 停止・保存・採用の順序
 
-```mermaid
-flowchart TD
-  Model[normal/旧normal・image・対象集合] --> Select[既保存世代から新volume名を生成<br/>新normalだけへ固定]
-  Select --> New[新volumeの本人性を確認]
-  New --> Stop[exact旧CIDをstop・restart no<br/>PID0 / false false / imageを再確認]
-  Stop --> Proof[停止CID/image/sourceを保存<br/>rm後も証跡を保持]
-  Proof --> Writers[旧新state/HOMEのwriter検査<br/>再起動可能writer・aliasも対象]
-  Writers --> Initialize[新volumeが空であることを確認<br/>1000:1000/0700を準備]
-  Initialize --> Prepare[既maintenance prepare]
-  Prepare --> Lock[1001受取processが既control flockを保持<br/>READY後だけsource読取を開始]
-  Lock --> Product[1000 helper: 旧state/HOME readonly<br/>公開checkpoint CLI]
-  Product --> Pipe[raw bundleは1001 privateへ<br/>safe receiptは別512B制限]
-  Pipe --> Complete[両exit/対象/LF込みSHAを検証<br/>fsync・完成generation公開]
-  Complete --> Migration[既状態移行 / Cursor更新]
-  Migration --> Boot[新本体の既FD3/4 lock検証]
-  Boot --> Restore[bootstrap import前<br/>1001が完成入力を開き1000へstdin restore]
-  Restore --> Adopt[同generation/destination/digestを採用]
-  Adopt --> Normal[通常bootstrap・設定・native開始]
-  Product --> Fail[失敗/不明は原本保持<br/>完成採用・通常起動をしない]
-  Restore --> Fail
-```
+Flows: dynamic view `runtime_resume` in [module.c4](module.c4).
 
 installerへの保存対象入力`BELLTEAM_RESUME_TARGETS_FILE`は、固定した製品session/launchのJSON配列（各`session_id,launch_id`のみ、64KiB以内、一意）。Bot名から現在launchを推測しない。入力無しは保持更新を要求しない。元sourceのCLI能力/normalがなければ保持要求を拒否する。新しい配送IDやqueueは作らない。
 

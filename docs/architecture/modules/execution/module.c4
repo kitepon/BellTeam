@@ -94,33 +94,1279 @@ model {
       'src/usage/messages.mjs',
       'src/usage/messages/'
     ] } }
+
+    engine = part 'Assembly and engine exchange' { metadata { source ['src/execution-assembly.mjs', 'src/execution-facade.mjs', 'src/execution-generation.mjs', 'src/execution-dispatcher.mjs', 'src/execution-engine.machine.json', 'src/execution-bridge.mjs', 'src/members-admission.mjs', 'src/update-hold.mjs'] } }
+    turns = part 'Turn delivery and watch' { metadata { source ['src/fork-launch.machine.json', 'src/aiterm-transport.mjs', 'src/lost-wait.machine.json', 'src/execution-transport.mjs', 'src/delivery-job.mjs', 'src/seat-activity.mjs', 'src/seat-turns.mjs', 'src/bot-session-state.mjs'] } }
+    client = part 'Aiterm client and typed failures' { metadata { source ['src/aiterm-client.mjs', 'src/aiterm-wait-process.mjs', 'src/mcp-request-context.mjs', 'src/agent-launch-error.mjs', 'src/returned-mcp-error.mjs', 'src/execution-error.mjs', 'src/execution-failure-report.mjs', 'src/stop-failure-report.mjs', 'src/bot-execution-errors.mjs'] } }
+    configuration = part 'Model and configuration application' { metadata { source ['src/configuration-request.mjs', 'src/configuration-intents.mjs', 'src/configuration-lock.mjs', 'src/configuration-requests.mjs', 'src/configuration-apply.machine.json', 'src/model-handoff.mjs', 'src/automatic-configuration-application.mjs', 'src/bot-administration.mjs', 'src/capacity-continuation.mjs', 'src/model-catalog.mjs', 'src/antigravity-model-id.mjs', 'src/cursor-models.mjs', 'scripts/update-models.mjs'] } }
+    accounts = part 'Harness accounts, limits and fuel' { metadata { source ['src/harness-accounts.mjs', 'src/account-limit.machine.json', 'src/claude-limit-text.mjs', 'src/opencode-fuel.mjs'] } }
+    remote = part 'Remote seats' { metadata { source ['src/remote-seats.mjs', 'src/remote-route.mjs'] } }
+    clones = part 'Clone seats' { metadata { source ['src/clone-seats.mjs'] } }
+    observation = part 'Current work, screen and machine stream' { metadata { source ['src/current-work.mjs', 'src/machine-stream-reader.mjs', 'src/machine-stream-reader.machine.json', 'src/seat-view-shadow.mjs', 'src/execution-seat-capabilities.mjs', 'src/running-exclusions.mjs', 'src/running-exclusions-mcp.mjs', 'src/http-running-exclusions-api.mjs', 'src/http-screen-input-api.mjs', 'src/bot-goals.mjs', 'src/throughline-context.mjs'] } }
+    digest = part 'Background summary' { metadata { source ['src/team-background-summary.mjs', 'src/background-summary-runner.mjs', 'src/background-summary-worker.mjs', 'src/run-summary-claude.mjs'] } }
+    stop = part 'Stop' { metadata { source ['src/ai-control.mjs', 'src/ai-control-state-transfer.mjs', 'src/session-interruption.mjs'] } }
+    resources = part 'Idle close, memory and waits' { metadata { source ['src/idle-sessions.mjs', 'src/memory-pressure.mjs', 'src/memory-budget-record.mjs', 'src/launch-gate.mjs', 'src/seat-oom-bias.mjs', 'src/harness-cli-wait.mjs'] } }
+    approvals = part 'Seat approvals' { metadata { source ['src/seat-approvals.mjs', 'src/approval-box-client.mjs'] } }
+    lifetimes = part 'Conversation lifetimes and effects' { metadata { source ['src/conversation-lifetimes.mjs', 'src/conversation-execution-effects.mjs'] } }
+    gemini = part 'Gemini Web seat' { metadata { source ['src/gemini-web-seat.mjs'] } }
+    runtime_launches = store 'execution-runtime-launches.json'
+    accounts_json = store 'accounts.json'
+    running_exclusions = store 'execution-running-exclusions.json'
+    activity_file = store 'execution-activity.json'
+    update_hold_file = store 'execution-update-hold.json'
+    browser_hold_file = store 'execution-browser-hold.json'
+    memory_budget_file = store 'memory-budget.json'
+    ai_control_file = store 'ai-control.json'
+    configuration_intents = store 'configuration intents and receipts'
+    configuration_lock_key = store 'execution-configuration-lock.key'
+    clone_registry = store 'clone seat registry'
+    seat_approvals = store 'seat-approvals.json'
+    adoption = part 'Live delivery adoption tool' { metadata { source ['runtime-live-delivery-adoption/'] } }
   }
 
-  execution -[unclassified]-> runtime.p_throughline_runner
-  execution -[unclassified]-> usage.p_harnesscli_installed_watch
-  execution -[unclassified]-> integration.p_diagnostics
-  execution -[unclassified]-> members.p_registry
-  execution -[unclassified]-> runtime.p_seat_process
-  execution -[unclassified]-> runtime.p_update
-  execution -[unclassified]-> conversation.p_history
-  execution -[unclassified]-> conversation.p_seatstream_cursor_ingest
-  execution -[unclassified]-> ratchet.p_bellteam_ratchet_remote_v1_ratchet
-  execution -[unclassified]-> usage.p_settings
-  execution -[unclassified]-> terminals.p_connection
-  execution -[unclassified]-> terminals.p_registry
-  execution -[unclassified]-> terminals.p_reachability
-  execution -[unclassified]-> integration.p_http_mcp
-  execution -[unclassified]-> aiterm.p_mcp_tools_stdio
-  execution -[unclassified]-> aiterm.p_bin_aiterm_wait_aiterm_transcript_read
-  execution -[unclassified]-> approval-box.p_version_json_capabilities
-  execution -[unclassified]-> approval-box.p_connector_v1_http
-  execution -[unclassified]-> throughline.p_context_cli
-  execution -[unclassified]-> gemini-web.p_gemini_web_seat_developeraccessallowed_only
+  execution -[calls]-> runtime.p_throughline_runner
+  execution.engine -[calls]-> diagrams.p_runner
+  execution.turns -[calls]-> diagrams.p_runner
+  execution -[calls]-> runtime.p_seat_process
+  execution -[calls]-> runtime.p_cli_registration
+  execution -[calls]-> runtime.p_project_files
+  execution -[calls]-> runtime.p_module_runner
+  execution -[calls]-> runtime.p_lifecycle
+  execution -[calls]-> runtime.p_runtime_home
+  execution -[calls]-> members.p_registry
+  execution -[calls]-> ratchet.p_bellteam_ratchet_remote_v1_ratchet
+  execution -[calls]-> integration.p_json_file
+  execution -[calls]-> integration.p_http_response
+  execution -[calls]-> integration.p_http_mcp
+  execution -[calls]-> integration.p_members_facade
+  execution -[calls]-> diagnostics.p_failure_details
+  execution -[injected]-> members.p_registry {
+    metadata { caller 'src/bot-administration.mjs#BotAdministration' callee 'src/bot-registry.mjs#BotRegistry' }
+  }
+  execution -[injected]-> usage.p_harnesscli_installed_watch {
+    metadata { caller 'src/aiterm-transport.mjs#AitermTransport.constructor' callee 'src/harness-cli.mjs#HarnessCli.watch' }
+  }
+  execution -[injected]-> usage.p_settings {
+    metadata { caller 'src/opencode-fuel.mjs#openCodePort' callee 'src/usage/application-features.mjs#createApplicationFeatures' }
+  }
+  execution -[injected]-> diagnostics.p_diagnostics {
+    metadata { caller 'src/execution-dispatcher.mjs#createExecutionDispatcher' callee 'src/diagnostics.mjs#Diagnostics' }
+  }
+  execution -[injected]-> conversation.p_history {
+    metadata { caller 'src/seat-turns.mjs#SeatTurns' callee 'src/conversation-writer.mjs#ConversationWriter.appendInterimWords' }
+  }
+  execution -[injected]-> conversation.p_seatstream_cursor_ingest {
+    metadata { caller 'src/aiterm-transport.mjs#AitermTransport' callee 'src/machine-stream.mjs#MachineStream.ingest' }
+  }
+  execution -[injected]-> integration.p_http_mcp {
+    metadata { caller 'src/remote-seats.mjs#RemoteSeats' callee 'src/seat-mcp.mjs#createRemoteSeatIngress' }
+  }
+  execution -[injected]-> terminals.p_connection {
+    metadata { caller 'src/remote-seats.mjs#RemoteSeats' callee 'src/terminals/connection.mjs#createTerminalConnection' }
+  }
+  execution -[injected]-> terminals.p_registry {
+    metadata { caller 'src/remote-seats.mjs#RemoteSeats' callee 'src/terminals/registry.mjs#createTerminalRegistry' }
+  }
+  execution -[injected]-> terminals.p_reachability {
+    metadata { caller 'src/remote-seats.mjs#RemoteSeats' callee 'src/terminals/core.mjs#check' }
+  }
+  execution -[injected]-> gemini-web.p_gemini_web_seat_developeraccessallowed_only {
+    metadata { caller 'src/aiterm-transport.mjs#AitermTransport' callee 'src/gemini-web/seat-port.mjs#createGeminiWebSeatPort' }
+  }
+  execution -[wire]-> aiterm.p_mcp_tools_stdio 'MCP over stdio' {
+    metadata { caller 'src/aiterm-client.mjs#AitermClient.connect' }
+  }
+  execution -[wire]-> aiterm.p_bin_aiterm_wait_aiterm_transcript_read 'aiterm-wait process' {
+    metadata { caller 'src/aiterm-wait-process.mjs#runWaitProcess' }
+  }
+  execution -[wire]-> approval-box.p_version_json_capabilities 'approval-box version --json' {
+    metadata { caller 'src/idle-sessions.mjs#readApprovalBoxVersion' }
+  }
+  execution -[wire]-> approval-box.p_connector_v1_http 'approval-box mcp (stdio)' {
+    metadata { caller 'src/approval-box-client.mjs#createApprovalBoxClientPort' }
+  }
+  execution -[wire]-> throughline.p_context_cli 'throughline handoff-context' {
+    metadata { caller 'src/throughline-context.mjs#latestThroughlineHandoffContext' }
+  }
+  execution -[wire]-> system.p_internet 'Claude account API (HTTPS)' {
+    metadata { caller 'src/harness-accounts.mjs#seatFiles' }
+  }
+  execution -[wire]-> system.p_programs 'AI CLI for one summary' {
+    metadata { caller 'src/background-summary-runner.mjs#createBackgroundSummaryRunner' }
+  }
+  execution -[wire]-> system.p_programs 'long-lived claude worker' {
+    metadata { caller 'src/background-summary-worker.mjs#createClaudeWorker' }
+  }
+  execution -[wire]-> system.p_programs 'claude with the account login' {
+    metadata { caller 'src/run-summary-claude.mjs' }
+  }
+  execution -[wire]-> system.p_programs 'Node inspector of the running server' {
+    metadata { caller 'runtime-live-delivery-adoption/src/client.mjs#inspectorTargets' }
+  }
+  execution -[wire]-> system.p_programs 'git' {
+    metadata { caller 'runtime-live-delivery-adoption/package.py#build' }
+  }
+  execution -[wire]-> system.p_programs 'git and python3 (test)' {
+    metadata { caller 'runtime-live-delivery-adoption/test/adopter.test.mjs' }
+  }
+  execution -[wire]-> system.p_programs 'node (test)' {
+    metadata { caller 'runtime-live-delivery-adoption/test/bootstrap-selfcheck.mjs' }
+  }
+  execution -[wire]-> system.p_programs 'git (test)' {
+    metadata { caller 'runtime-live-delivery-adoption/test/package_test.py' }
+  }
+  execution.client -[calls]-> execution.accounts
+  execution.turns -[calls]-> diagrams.p_runner { metadata { caller 'src/aiterm-transport.mjs#AitermTransport' callee 'src/diagrams/runner.mjs#createRunner' } }
+  execution.client -[calls]-> execution.configuration
+  execution.clones -[calls]-> execution.resources
+  execution.clones -[calls]-> execution.turns
+  execution.accounts -[calls]-> diagrams.p_runner
+    execution.configuration -[calls]-> execution.accounts
+  execution.configuration -[calls]-> execution.client
+  execution.configuration -[calls]-> execution.remote
+  execution.configuration -[calls]-> execution.resources
+  execution.digest -[calls]-> execution.client
+  execution.digest -[calls]-> execution.resources
+  execution.engine -[calls]-> execution.accounts
+  execution.engine -[calls]-> execution.client
+  execution.engine -[calls]-> execution.configuration
+  execution.engine -[calls]-> execution.observation
+  execution.engine -[calls]-> execution.remote
+  execution.engine -[calls]-> execution.resources
+  execution.engine -[calls]-> execution.turns
+  execution.gemini -[calls]-> execution.client
+  execution.gemini -[calls]-> execution.turns
+  execution.lifetimes -[calls]-> execution.engine
+  execution.lifetimes -[calls]-> execution.stop
+  execution.observation -[calls]-> execution.client
+  execution.observation -[calls]-> execution.remote
+  execution.observation -[calls]-> diagrams.p_runner
+  execution.remote -[calls]-> execution.client
+  execution.turns -[calls]-> execution.accounts
+  execution.turns -[calls]-> execution.client
+  execution.turns -[calls]-> execution.clones
+  execution.turns -[calls]-> execution.configuration
+  execution.turns -[calls]-> execution.engine
+  execution.turns -[calls]-> execution.gemini
+  execution.turns -[calls]-> execution.observation
+  execution.turns -[calls]-> execution.remote
+  execution.turns -[calls]-> execution.resources
+  execution.turns -[calls]-> execution.stop
+  execution.turns -[writes]-> execution.runtime_launches {
+    metadata { caller 'src/aiterm-transport.mjs#AitermTransport.recordRuntimeLaunch' }
+  }
+  execution.turns -[reads]-> execution.runtime_launches {
+    metadata { caller 'src/aiterm-transport.mjs#AitermTransport.readRuntimeLaunches' }
+  }
+  execution.remote -[reads]-> execution.runtime_launches { metadata { caller ['src/remote-seats.mjs#RemoteSeats.seatOf', 'src/remote-route.mjs#RemoteRoutes.of'] } }
+  execution.remote -[injected]-> execution.turns {
+    metadata { caller 'src/remote-seats.mjs#RemoteSeats.available' callee 'src/aiterm-transport.mjs#AitermTransport.emitQueue' }
+  }
+  execution.remote -[injected]-> terminals.p_workspace {
+    metadata { caller 'src/remote-seats.mjs#RemoteSeats.startupTarget' callee 'src/terminals/connection.mjs#workspace' }
+  }
+  execution.remote -[injected]-> terminals.p_project_instructions {
+    metadata { caller ['src/remote-seats.mjs#RemoteSeats.writeRuleHooks', 'src/remote-seats.mjs#RemoteSeats.removeStaleRules'] callee ['src/terminals/connection.mjs#writeClaudeHooks', 'src/terminals/connection.mjs#removeInstructions'] }
+  }
+  execution.accounts -[writes]-> execution.accounts_json { metadata { caller 'src/harness-accounts.mjs#HarnessAccounts.update' } }
+  execution.accounts -[reads]-> execution.accounts_json { metadata { caller 'src/harness-accounts.mjs#HarnessAccounts.load' } }
+  execution.configuration -[injected]-> execution.turns { metadata { caller 'src/capacity-continuation.mjs#CapacityContinuation.continue' callee 'src/aiterm-transport.mjs#AitermTransport.recoverAccount' } }
+  execution.configuration -[injected]-> conversation.p_messages { metadata { caller 'src/capacity-continuation.mjs#CapacityContinuation.resume' callee 'src/messenger.mjs#BellTeamMessenger.sendmessage' } }
+  execution.configuration -[injected]-> usage.p_auth { metadata { caller 'src/capacity-continuation.mjs#CapacityContinuation.continue' callee 'src/harness-auth.mjs#HarnessAuth.status' } }
+  execution.resources -[injected]-> execution.turns { metadata { caller 'src/idle-sessions.mjs#IdleSessions.check' callee 'src/aiterm-transport.mjs#AitermTransport.closeOldSeats' } }
+  execution.turns -[injected]-> execution.digest {
+    metadata { caller 'src/aiterm-transport.mjs#AitermTransport.startWorkSummary' callee 'src/team-background-summary.mjs#TeamBackgroundSummary.accept' }
+  }
+  execution.digest -[injected]-> execution.turns {
+    metadata { caller 'src/team-background-summary.mjs#TeamBackgroundSummary.drainRequest' callee 'src/aiterm-transport.mjs#AitermTransport.startRequestSummary' }
+  }
+  execution.digest -[injected]-> usage.p_settings {
+    metadata { caller 'src/team-background-summary.mjs#TeamBackgroundSummary.drainQueue' callee 'src/usage/application-features.mjs#createApplicationFeatures' }
+  }
+  execution.digest -[injected]-> conversation.p_history {
+    metadata { caller 'src/team-background-summary.mjs#TeamBackgroundSummary.drainQueue' callee 'src/conversation-store.mjs#ConversationStore.workInput' }
+  }
+  execution.digest -[injected]-> execution.accounts {
+    metadata { caller 'src/background-summary-runner.mjs#createBackgroundSummaryRunner' callee 'src/harness-accounts.mjs#HarnessAccounts.effectiveSlot' }
+  }
+  execution.digest -[wire]-> system.p_programs 'AI CLI for one summary' {
+    metadata { caller 'src/background-summary-runner.mjs#createBackgroundSummaryRunner' }
+  }
+  execution.observation -[writes]-> execution.running_exclusions {
+    metadata { caller 'src/running-exclusions.mjs#save' }
+  }
+  execution.observation -[reads]-> execution.running_exclusions {
+    metadata { caller 'src/running-exclusions.mjs#readRunningExclusions' }
+  }
+  execution.observation -[injected]-> execution.approvals {
+    metadata { caller 'src/running-exclusions.mjs#fileStored' callee 'src/approval-box-client.mjs#createApprovalBoxClientPort' }
+  }
+  execution.approvals -[wire]-> approval-box.p_connector_v1_http 'approval-box mcp (stdio)' {
+    metadata { caller 'src/approval-box-client.mjs#createApprovalBoxClientPort' }
+  }
+  execution.observation -[injected]-> execution.turns {
+    metadata { caller 'src/current-work.mjs#CurrentWork.endRead' callee 'src/seat-activity.mjs#SeatActivity.emit' }
+  }
+  execution.client -[wire]-> aiterm.p_mcp_tools_stdio 'MCP over stdio' {
+    metadata { caller 'src/aiterm-client.mjs#AitermClient.connect' }
+  }
+  execution.lifetimes -[injected]-> execution.turns {
+    metadata { caller 'src/conversation-execution-effects.mjs#createConversationExecutionEffects' callee 'src/aiterm-transport.mjs#AitermTransport.turn' }
+  }
+  execution.turns -[injected]-> execution.lifetimes {
+    metadata { caller 'src/aiterm-transport.mjs#AitermTransport.submit' callee 'src/conversation-lifetimes.mjs#ConversationLifetimes.claimNative' }
+  }
+  execution.lifetimes -[injected]-> runtime.p_module_runner {
+    metadata { caller 'src/conversation-lifetimes.mjs#ConversationLifetimes.invoke' callee 'src/conversation-ipc.mjs#callback' }
+  }
+  execution.observation -[injected]-> conversation.p_seatstream_cursor_ingest {
+    metadata { caller 'src/machine-stream-reader.mjs#MachineStreamReaders.start' callee 'src/machine-stream.mjs#MachineStream.ingest' }
+  }
+  execution.observation -[writes]-> execution.activity_file {
+    metadata { caller 'src/current-work.mjs#CurrentWork.saveActivity' }
+  }
+  execution.observation -[reads]-> execution.activity_file {
+    metadata { caller 'src/current-work.mjs#CurrentWork.takeRestartActivity' }
+  }
+  execution.engine -[writes]-> execution.update_hold_file {
+    metadata { caller 'src/update-hold.mjs#UpdateHold.save' }
+  }
+  execution.engine -[reads]-> execution.update_hold_file {
+    metadata { caller 'src/update-hold.mjs#UpdateHold.initialize' }
+  }
+  execution.engine -[writes]-> execution.browser_hold_file {
+    metadata { caller 'src/update-hold.mjs#UpdateHold.saveBrowser' }
+  }
+  execution.engine -[reads]-> execution.browser_hold_file {
+    metadata { caller 'src/update-hold.mjs#UpdateHold.initialize' }
+  }
+  execution.resources -[writes]-> execution.memory_budget_file {
+    metadata { caller 'src/memory-budget-record.mjs#MemoryBudgetRecord.save' }
+  }
+  execution.stop -[writes]-> execution.ai_control_file {
+    metadata { caller 'src/ai-control.mjs#writeState' }
+  }
+  execution.stop -[reads]-> execution.ai_control_file {
+    metadata { caller 'src/ai-control.mjs#AiControl.initialize' }
+  }
+  execution.engine -[injected]-> runtime.p_assembly {
+    metadata { caller 'src/execution-generation.mjs#createExecutionGeneration' callee 'src/execution-loader.mjs#createExecutionFactoryLoader' }
+  }
+  execution.engine -[injected]-> runtime.p_assembly {
+    metadata { caller 'src/execution-generation.mjs#createExecutionGeneration' callee 'src/execution-adoption.mjs#createExecutionAdoptionStore' }
+  }
+  execution.engine -[injected]-> conversation.p_messages {
+    metadata { caller 'src/execution-dispatcher.mjs#createExecutionDispatcher' callee 'src/messenger.mjs#BellTeamMessenger.sendmessage' }
+  }
+  execution.turns -[injected]-> integration.p_members_facade {
+    metadata { caller 'src/aiterm-transport.mjs#AitermTransport.seatRulesChanged' callee 'src/members-facade.mjs#createMembersFacade' }
+  }
+  execution.observation -[injected]-> execution.turns {
+    metadata { caller 'src/bot-goals.mjs#BotGoals.list' callee 'src/aiterm-transport.mjs#AitermTransport.goalTargets' }
+  }
+  execution.observation -[injected]-> execution.approvals {
+    metadata { caller 'src/running-exclusions.mjs#createRunningExclusions' callee 'src/approval-box-client.mjs#createApprovalBoxClientPort' }
+  }
+  execution.stop -[injected]-> execution.turns {
+    metadata { caller 'src/ai-control.mjs#stopRegisteredWork' callee 'src/aiterm-transport.mjs#AitermTransport.interruptMany' }
+  }
+  execution.stop -[injected]-> members.p_schedules {
+    metadata { caller 'src/ai-control.mjs#stopRegisteredWork' callee 'src/scheduler.mjs#BotScheduler.interruptCommands' }
+  }
+  execution.stop -[injected]-> execution.client {
+    metadata { caller 'src/session-interruption.mjs#sendSessionStop' callee 'src/aiterm-client.mjs#AitermClient.call' }
+  }
+  execution.resources -[injected]-> execution.turns {
+    metadata { caller 'src/idle-sessions.mjs#IdleSessions.checkBot' callee 'src/aiterm-transport.mjs#AitermTransport.closeIdle' }
+  }
+  execution.configuration -[injected]-> execution.turns {
+    metadata { caller 'src/bot-administration.mjs#BotAdministration.stop' callee 'src/aiterm-transport.mjs#AitermTransport.interrupt' }
+  }
+  execution.configuration -[writes]-> execution.configuration_intents {
+    metadata { caller 'src/configuration-intents.mjs#ConfigurationIntents.publish' }
+  }
+  execution.configuration -[writes]-> execution.configuration_lock_key {
+    metadata { caller 'src/configuration-lock.mjs#ConfigurationLock.secretValue' }
+  }
+  execution.configuration -[reads]-> execution.configuration_lock_key {
+    metadata { caller 'src/configuration-lock.mjs#ConfigurationLock.secretValue' }
+  }
+  execution.clones -[writes]-> execution.clone_registry {
+    metadata { caller 'src/clone-seats.mjs#CloneSeats.save' }
+  }
+  execution.clones -[reads]-> execution.clone_registry {
+    metadata { caller 'src/clone-seats.mjs#CloneSeats.load' }
+  }
+  execution.configuration -[injected]-> execution.turns {
+    metadata { caller 'src/bot-administration.mjs#BotAdministration.apply' callee 'src/aiterm-transport.mjs#AitermTransport.reconfigure' }
+  }
+  execution.clones -[injected]-> execution.accounts {
+    metadata { caller 'src/clone-seats.mjs#CloneSeats.choose' callee 'src/harness-accounts.mjs#HarnessAccounts.selection' }
+  }
+  execution.remote -[wire]-> throughline.p_context_cli 'throughline remote-ingest' {
+    metadata { caller 'src/remote-seats.mjs#RemoteSeats.throughline' }
+  }
+  execution.approvals -[reads]-> execution.seat_approvals {
+    metadata { caller 'src/seat-approvals.mjs#load' }
+  }
+  execution.approvals -[writes]-> execution.seat_approvals {
+    metadata { caller 'src/seat-approvals.mjs#save' }
+  }
+  execution.approvals -[injected]-> execution.turns {
+    metadata { caller 'src/seat-approvals.mjs#watchBot' callee 'src/aiterm-transport.mjs#AitermTransport.screenApproval' }
+  }
+  execution.observation -[injected]-> execution.turns {
+    metadata { caller 'src/http-screen-input-api.mjs#createScreenInputApi' callee 'src/aiterm-transport.mjs#AitermTransport.screenKey' }
+  }
+  execution.turns -[injected]-> conversation.p_messages {
+    metadata { caller 'src/aiterm-transport.mjs#AitermTransport.noticeSenderOfFailure' callee 'src/messenger.mjs#BellTeamMessenger.sendmessage' }
+  }
+  execution.approvals -[injected]-> usage.p_notify {
+    metadata { caller 'src/seat-approvals.mjs#open' callee 'src/usage/notifications.mjs#createNotifications' }
+  }
 }
 
 views {
   view execution_function of execution {
     title 'AI実行制御'
     include *, * -> execution, execution -> *
+  }
+
+  dynamic view execution_turn_wait {
+    title '待ち: 受付のreceiptでターンの終わりを待つ'
+    conversation.parent -> execution.p_turn 'native turn'
+    execution.turns -> execution.client 'waitStep: receiptのwait_process (席ごとに1本)'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent_wait (pinしたMCP接続があるlocalの席)'
+    execution.client <- aiterm.p_mcp_tools_stdio 'outcome: done / error / timeout'
+    execution.client -> runtime.p_seat_process 'agent_waitが使えない時: 席のuserでwait_process'
+    execution.client -> aiterm.p_bin_aiterm_wait_aiterm_transcript_read 'aiterm-wait process'
+    execution.client <- aiterm.p_bin_aiterm_wait_aiterm_transcript_read 'stdoutのJSON 1行'
+    execution.turns <- execution.client 'outcome (timeout / runningは待ち直し)'
+    execution.turns -> execution.observation 'timeout / running: streamがidle 120秒以上か (AITERM_TURN_UNSETTLED)'
+    conversation.parent <- execution.p_turn '完了または失敗'
+  }
+
+  dynamic view execution_tracking_failure {
+    title '受付後の追跡失敗を会話へ渡す'
+    conversation.parent -> execution.p_turn 'native turnと onStatus'
+    execution.turns -> execution.client 'waitUntilDone'
+    execution.turns <- execution.client '追跡の例外: job.waitFailureに保持'
+    execution.turns -> execution.client 'returnedExecutionFailureとfailureの報告を作る'
+    conversation.parent <- execution.p_turn 'onStatus failed + delivery_tracking {accepted, completion unknown}'
+    execution.turns -> execution.observation '次の有効な観測がidle / 不在ならjobを退役'
+  }
+
+  dynamic view execution_failure_diagnostic {
+    title '設定適用の失敗と待機の故障を固定fieldで診断へ送る'
+    integration.http -> execution.p_configuration '設定の適用'
+    execution.configuration -> execution.client 'executionFailureReport (configuration)'
+    execution.configuration -> diagnostics.p_diagnostics 'SERVER_MODEL_CONFIGURATION_FAILED'
+    execution.turns -> execution.client 'executionFailureReport (delivery_wait / seat_watch / delivery_completion)'
+    execution.turns -> diagnostics.p_diagnostics 'SERVER_TURN_TRACKING_FAILED (保存失敗でも元の操作と例外は変えない)'
+  }
+
+  dynamic view execution_answer_read {
+    title '回答を、届けた入力に結び付けて読む'
+    execution.turns -> execution.client 'pty_send'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_send'
+    execution.client <- aiterm.p_mcp_tools_stdio 'receipt: input_id / input_ref'
+    execution.turns -> execution.client 'ターン完了の後: readTurnAnswer'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_read agent_transcript + input_id / input_ref'
+    execution.client <- aiterm.p_mcp_tools_stdio 'その入力のターンの回答、またはTRANSCRIPT_*の符号'
+    execution.turns <- execution.client '回答、またはdelivery_completionのerrorCode'
+  }
+
+  dynamic view execution_mcp_request {
+    title 'MCP要求の応答欠測と再送抑止'
+    execution.turns -> execution.client 'AitermClient.call'
+    execution.client -> aiterm.p_mcp_tools_stdio '接続して callTool を1回'
+    execution.client <- aiterm.p_mcp_tools_stdio '結果、isError、または応答なし'
+    execution.turns <- execution.client '元の例外 + mcp_request {phase, tool, outcome}'
+    execution.turns -> diagnostics.p_diagnostics '安全な射影を診断へ (再送しない)'
+  }
+
+  dynamic view execution_auth_connection {
+    title '認証の接続を固定してagent_authを1回だけ出す'
+    execution.client -> aiterm.p_mcp_tools_stdio 'initializeと同じ接続のtools/list'
+    execution.client <- aiterm.p_mcp_tools_stdio 'agent_authの宣言 (接続ごとに覚える)'
+    execution.client -> aiterm.p_mcp_tools_stdio '同じSDK・transport・PIDを確かめてagent_authを1回'
+    execution.client <- aiterm.p_mcp_tools_stdio '型付きの結果 (isErrorも元のまま返す)'
+  }
+
+  dynamic view execution_restart_close {
+    title '自分の再起動で閉じた席の待ちは停止として終える'
+    execution.turns -> execution.client 'retireSeatWork: job.seatClosing の後に pty_close'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_close'
+    execution.turns <- execution.client '閉じる返却より先に待ちがclosed / 結果なしで終わる'
+    conversation.parent <- execution.p_turn 'BOT_STOPPED: stopped (再送も追跡失敗の報告もなし)'
+  }
+
+  dynamic view execution_lost_wait {
+    title '待ちが外から殺された時と、SSHが切れた時の読み直し'
+    execution.turns -> execution.client 'waitStep'
+    execution.client -> runtime.p_seat_process 'ssh ... aiterm-wait (receiptのcursor)'
+    execution.client <- runtime.p_seat_process 'signal、またはexit 255 (JSONなし)'
+    execution.turns <- execution.client '間隔を置いて同じreceiptで待ち直し'
+    execution.turns -> execution.client 'lostの間のtimeout / running: 席を確かめる'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_observe'
+    execution.client <- aiterm.p_mcp_tools_stdio 'exists, state, launch_id'
+    conversation.parent <- execution.p_turn '結果、AITERM_TURN_CLOSED、またはBOT_STOPPED'
+  }
+
+  dynamic view execution_cli_exit {
+    title 'ターン中にCLIが終了した席を終える'
+    execution.turns -> execution.client 'waitStepと並行して、応答の30秒後に席を読む'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_observe'
+    execution.client <- aiterm.p_mcp_tools_stdio 'state, reason, launch_id'
+    execution.turns <- execution.client '同じlaunchのdeadが2回: 待ちを中断'
+    conversation.parent <- execution.p_turn '停止の言葉とfailed + delivery_tracking (AITERM_TURN_CLI_EXITED)'
+  }
+
+  dynamic view execution_shutdown_waits {
+    title 'Bodyの終了で待ちを終える (何も確定しない)'
+    runtime.boot -> execution.p_assembly 'lifecycle quiesce / close'
+    execution.engine -> execution.turns 'retire: endTurnWaitsを最初に呼ぶ'
+    execution.turns -> execution.client '走っている待ちを中断 (agent_waitの取消、待ちのprocessへSIGTERM)'
+    execution.engine -> execution.observation 'machine streamを止める (再開の記録は残す)'
+  }
+
+  dynamic view execution_remote_launch {
+    title 'Launch a seat on another terminal'
+    conversation.messaging -> execution.p_turn 'saved message, same ID'
+    execution.turns -> execution.remote 'member has terminalId: prepare the launch'
+    execution.remote -> terminals.p_workspace 'provision the Bot folder'
+    execution.remote -> terminals.p_connection 'target: terminal, cwd, account owner, codex home, product MCP servers'
+    execution.remote -> integration.p_members_facade 'launchContext with server-side Throughline memory'
+    execution.remote -> integration.p_http_mcp 'issue the seat credential'
+    execution.turns -> execution.client 'checkpoint again, then agent_launch with terminal or remote, cwd, mcp_config, private env names'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent_launch through the seat launcher, credential revealed only here'
+    execution.turns -> execution.remote 'launched: cache the seat, activate the credential, clear the notice'
+    execution.turns -> execution.runtime_launches 'record target, botId, launchId'
+  }
+
+  dynamic view execution_remote_seat_reuse {
+    title 'A delivery wake finds the remote seat already there'
+    execution.turns -> execution.client 'agent_launch answers SESSION_EXISTS'
+    execution.turns -> execution.runtime_launches 'read the recorded launch of this session'
+    execution.turns -> execution.client 'pty_observe on the prepared route'
+    execution.client -> aiterm.p_mcp_tools_stdio 'live managed seat of the same harness'
+    execution.turns -> execution.remote 'revoke only the unused credential, publish the route'
+    execution.turns -> execution.client 'send on the existing seat'
+  }
+
+  dynamic view execution_remote_rule_hooks {
+    title 'Rule hooks on a remote seat'
+    execution.remote -> terminals.p_connection 'target prepares the folder and codex home'
+    execution.remote -> ratchet.p_bellteam_ratchet_remote_v1_ratchet 'native hooks of the harness family'
+    execution.remote -> terminals.p_project_instructions 'writeClaudeHooks (shared hook first) or writeHarnessHooks; a failure only logs'
+    execution.remote -> execution.client 'ensure_forward: terminal-side port P (from the remote route when switched)'
+    execution.client -> aiterm.p_mcp_tools_stdio 'BELLTEAM_RATCHET_URL names P; no port: no variable'
+  }
+
+  dynamic view execution_remote_stale_rules {
+    title 'Remove the rules file a Codex launch left behind'
+    execution.remote -> integration.p_members_facade 'launchContext returns staticMark'
+    execution.remote -> terminals.p_project_instructions 'non-Codex launch: removeInstructions when the file holds the mark; a failure only logs'
+  }
+
+  dynamic view execution_remote_mcp_resume {
+    title 'MCP server names across a resume'
+    execution.remote -> terminals.p_connection 'target: product MCP servers'
+    execution.remote -> integration.p_http_mcp 'userTools.list: names only'
+    execution.turns -> execution.runtime_launches 'read saved terminalMcp and userMcp'
+    execution.turns -> execution.client 'agent_launch with current: bellteam and call-bridge over product servers over user tools'
+    execution.client -> aiterm.p_mcp_tools_stdio 'AGENT_RESUME_CONFLICT and saved names differ'
+    execution.turns -> execution.client 'one more agent_launch with the saved names; still refused: close and launch fresh'
+    execution.turns -> execution.runtime_launches 'record the sets of the accepted launch'
+  }
+
+  dynamic view execution_remote_user_tools {
+    title 'User-global MCP tools on a terminal seat'
+    execution.turns -> execution.remote 'prepare the launch'
+    execution.remote -> integration.p_http_mcp 'userTools.list(botId); a failure launches without them'
+    execution.turns -> execution.client 'mcp_config: one http server <seat url>/user/<name> per tool, same seat headers'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent_launch; calls then reach the server relay (integration_remote_seat)'
+  }
+
+  dynamic view execution_remote_key_load {
+    title 'Load an app-set terminal key, also after a body restart'
+    execution.engine -> execution.turns 'initialize: read the launch record'
+    execution.engine -> execution.remote 'warm the recorded remote launches'
+    execution.remote -> execution.runtime_launches 'one target per terminalId'
+    execution.remote -> terminals.p_connection 'target without a harness'
+    execution.remote -> integration.p_http_mcp 'seatCredential.loadTerminalKey(handle, revision)'
+    execution.remote <- integration.p_http_mcp 'not accepted: CREDENTIAL_UNAVAILABLE, not started'
+    execution.remote -> terminals.p_connection 'arm the observer after a failed load'
+  }
+
+  dynamic view execution_remote_lost_route_resume {
+    title 'Resume a seat after its forward came back'
+    execution.turns -> execution.remote 'seat-turns poll, also when the local pty_list failed: rows of remote-route terminals with route_since'
+    execution.turns -> integration.p_http_mcp 'seatMcp.seen since route_since'
+    execution.turns -> execution.runtime_launches 'capturedAt of the launch'
+    execution.turns -> execution.client 'idle claude or codex seat: pty_close hibernate'
+    execution.client -> aiterm.p_mcp_tools_stdio 'close, or on timeout one pty_observe'
+    execution.turns -> execution.remote 'wake: prepare again with a fresh credential'
+    execution.turns -> execution.client 'agent_launch resumes the same conversation'
+    execution.turns -> execution.runtime_launches 'capturedAt now later than route_since'
+  }
+
+  dynamic view execution_remote_image_read {
+    title 'Read an image the remote seat saved'
+    conversation.parent -> execution.p_turn 'readSeatImage(bot, path, maxBytes)'
+    execution.turns -> execution.client 'image_read in 6 MiB chunks until total_bytes'
+    execution.client -> aiterm.p_mcp_tools_stdio 'chunk, offset, total_bytes, sha256'
+    conversation.parent <- execution.p_turn 'whole Buffer checked against sha256, or an IMAGE_ error code'
+  }
+
+  dynamic view execution_remote_not_started {
+    title 'A remote delivery that did not start waits for the terminal'
+    conversation.messaging -> execution.p_turn 'saved message, same ID'
+    execution.turns -> execution.remote 'prepare, agent_launch or pty_send'
+    execution.turns -> execution.remote 'not_started: launchFailed keeps a wait and a launch notice'
+    execution.remote -> terminals.p_connection 'observe the terminal'
+    conversation.messaging <- execution.p_turn 'rejected with the not-started proof: the receipt queues the same ID'
+    execution.remote -> execution.turns 'terminal reachable again: emitQueue for the waiting Bots'
+  }
+
+  dynamic view execution_remote_presence {
+    title 'Is a remote seat running'
+    members.body -> execution.p_observation 'running members'
+    execution.turns -> execution.observation 'last seat-turns observation of each remote seat (listed, live)'
+    execution.turns -> execution.remote 'poll or unobserved operational read: rows of remote-route terminals'
+    execution.remote -> execution.client 'pty_list per terminal'
+    execution.turns -> execution.observation 'endRead stores listed and live'
+  }
+
+  dynamic view execution_remote_capture {
+    title 'Hand a remote transcript to Throughline'
+    execution.turns -> execution.remote 'wait ends done, error or rate_limited'
+    execution.remote -> execution.client 'no launch id: pty_observe'
+    execution.remote -> aiterm.p_bin_aiterm_wait_aiterm_transcript_read 'aiterm-transcript-read from the cursor'
+    execution.remote -> runtime.p_throughline_runner 'server Throughline binary'
+    execution.remote -> throughline.p_context_cli 'remote-ingest; keep the acked cursor'
+  }
+
+  dynamic view execution_remote_route_launch {
+    title 'Address a seat by the remote route'
+    execution.remote -> terminals.p_connection 'target: remote and forward when the terminal is switched'
+    execution.remote -> execution.client 'ensure_forward, seat URLs name port P; a failure launches on terminal'
+    execution.turns -> execution.runtime_launches 'record route remote or terminal'
+    execution.turns -> execution.remote 'every later call naming the session goes through the routed client'
+    execution.remote -> execution.runtime_launches 'after a body restart: find the route of the session'
+    execution.remote -> terminals.p_connection 'remoteFor(terminalId)'
+    execution.remote -> execution.client 'same call with remote added'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_*, agent_stop, stream_*, image_read with remote'
+  }
+
+  dynamic view execution_remote_route_keeper {
+    title 'Keep the forward of a remote route'
+    execution.engine -> execution.remote 'start the keeper, 5 s tick'
+    execution.remote -> terminals.p_connection 'remoteFor (5 s limit; a held entry is used without an answer)'
+    execution.remote -> execution.client 'ensure_forward 60 s after the last successful one'
+    execution.client -> aiterm.p_mcp_tools_stdio 'renews the 120 s forward'
+    execution.remote <- execution.client 'ready_at answered: becomes route_since'
+  }
+
+  dynamic view execution_capacity_harness_switch {
+    title 'A capacity failure continues on another AI'
+    execution.turns -> execution.configuration 'terminal capacity failure of a delivery'
+    execution.configuration -> usage.p_auth 'which AIs are signed in'
+    execution.configuration -> conversation.p_messages 'after saving and applying the new AI: one continuation naming the saved delivery'
+  }
+  dynamic view execution_quota_fallback {
+    title 'A provider limit moves the work to the next AI and continues it once'
+    execution.turns -> execution.accounts 'record the limit of the shared account'
+    execution.accounts -> execution.accounts_json 'limit row and cut turn'
+    execution.turns -> execution.configuration 'failed delivery with its original text'
+    execution.configuration -> execution.turns 'startHomeFallback or advanceFallback'
+    execution.turns -> usage.p_settings 'configured fallback order'
+    execution.turns -> execution.runtime_launches 'fallback plan of the new seat name'
+    execution.configuration -> conversation.p_messages 'one continuation with the original text'
+  }
+  dynamic view execution_delivery_route {
+    title 'A delivery chooses the home seat, a fallback seat or a wait'
+    conversation.messaging -> execution.p_turn 'message for the member'
+    execution.turns -> execution.accounts 'live limits and usable slots'
+    execution.turns -> usage.p_settings 'configured fallback order'
+    execution.turns -> execution.runtime_launches 'running fallback plan'
+    execution.turns -> execution.client 'move at an idle boundary, then launch or send'
+    execution.client -> aiterm.p_mcp_tools_stdio 'launch, resume or dispatch'
+    conversation.messaging <- execution.p_turn 'accepted, or BOT_RATE_LIMIT_WAIT with resetAt'
+  }
+  dynamic view execution_claude_limit_recovery {
+    title 'A Claude account limit continues on a free slot once'
+    execution.turns -> execution.accounts 'record slot and model-scope limit'
+    execution.accounts -> execution.accounts_json 'limit with reset time'
+    execution.turns -> execution.configuration 'account limit of this delivery'
+    execution.configuration -> execution.turns 'recoverAccount'
+    execution.turns -> execution.client 'limit ends per seat (one pty_list), cancel armed holds'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_list, pty_key'
+    execution.turns -> execution.accounts 'intent for this limit end, switch to the free slot'
+    execution.turns -> execution.configuration 'resume'
+    execution.configuration -> conversation.p_messages 'one keyed continuation'
+    conversation.messaging -> execution.p_turn 'deliver it'
+    execution.turns -> execution.accounts 'claim the limit end before input'
+  }
+  dynamic view execution_cut_turn_review {
+    title 'A turn cut by a limit continues after the limit ends'
+    execution.turns -> execution.accounts 'subscribe to limit changes'
+    execution.turns <- execution.accounts 'reset time reached or limit cleared'
+    integration.assembly -> execution.p_turn 'reviewCutTurns after member or fallback settings were saved'
+    execution.turns -> execution.accounts 'recorded cuts still due, home free or a usable step'
+    execution.turns -> execution.configuration 'switch, then resume'
+    execution.configuration -> conversation.p_messages 'the one keyed message'
+  }
+  dynamic view execution_slot_login {
+    title 'A Claude slot is logged in and seats use its token'
+    usage.body -> execution.p_accounts 'prepare the slot: root and token file'
+    usage.body <- execution.p_accounts 'configurationRoot and tokenFile (Aiterm writes the token)'
+    execution.turns -> execution.accounts 'select the slot for the model'
+    execution.turns -> execution.client 'launch or resume with claudeLogin'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent_launch'
+  }
+  dynamic view execution_signed_out {
+    title 'A rejected login signs the slot out until it works again'
+    execution.turns -> execution.accounts 'turn failed with authentication'
+    execution.accounts -> system.p_internet 'probe the slot token'
+    execution.accounts <- system.p_internet 'accepted or rejected'
+    execution.accounts -> execution.accounts_json 'signed-out mark at the token stamp'
+    execution.turns <- execution.accounts 'change: move seats and continue on a usable slot'
+  }
+  dynamic view execution_limit_reset {
+    title 'Limits are listed and reset by the Owner'
+    execution.turns -> execution.accounts 'record a Gemini Web rate limit'
+    integration.assembly -> execution.p_accounts 'list, then resetLimits with the observed ids'
+    execution.accounts -> execution.accounts_json 'remove only matching observations'
+    integration.assembly <- execution.p_accounts 'cleared scopes and remaining limits'
+    execution.turns <- execution.accounts 'change: review seats at the next idle boundary'
+  }
+  dynamic view execution_old_seat_exit {
+    title 'A seat left by an account move closes once quiet'
+    execution.resources -> execution.turns 'closeOldSeats every five minutes'
+    execution.turns -> execution.runtime_launches 'seats of each member'
+    execution.turns -> execution.client 'pty_list, pty_observe, pty_close when quiet'
+    execution.client -> aiterm.p_mcp_tools_stdio 'the calls'
+  }
+  dynamic view execution_antigravity_model_names {
+    title 'Old Antigravity model names are read as family and effort'
+    members.child -> execution.p_model_catalog 'canonical name of a saved member model'
+    usage -> execution.p_model_catalog 'canonical name of the saved fallback list'
+    execution.turns -> execution.runtime_launches 'read the saved seat settings'
+    execution.turns -> execution.configuration 'same rule before the exact comparisons'
+  }
+  dynamic view execution_limit_wait_notice {
+    title 'A member shows that it waits for a limit, and until when'
+    conversation.messaging -> execution.p_turn 'judgeLimitWait after saving the message'
+    conversation.messaging <- execution.p_turn 'resetAt or nothing'
+    conversation.messaging -> execution.p_turn 'first dispatch'
+    conversation.messaging <- execution.p_turn 'BOT_RATE_LIMIT_WAIT: remembered as limitWait, held queued'
+    members.body -> execution.p_observation 'limitWait for the member row'
+    integration.assembly -> execution.p_turn 'a save that frees a wait: review'
+  }
+  dynamic view execution_cli_not_installed_launch {
+    title 'A seat whose AI CLI is not installed waits and then continues'
+    conversation.messaging -> execution.p_turn 'delivery to a local member'
+    execution.turns -> usage.p_harnesscli_installed_watch 'installed (cached)'
+    conversation.messaging <- execution.p_turn 'not ready: BOT_AWAITING_USER, stays queued, notice on the member'
+    execution.turns <- usage.p_harnesscli_installed_watch 'watch: ready, the queue edge sends the same id'
+    execution.turns -> execution.client 'launch'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent_launch'
+  }
+  dynamic view execution_cli_not_installed_reads {
+    title 'Model list and summaries skip a CLI that is not ready'
+    members.child -> execution.p_model_catalog 'models.read'
+    execution.configuration -> usage.p_harnesscli_installed_watch 'installed, recheck when unknown'
+    execution.configuration -> execution.client 'agent_models only when ready'
+    execution.digest -> usage.p_harnesscli_installed_watch 'installed before one summary run'
+  }
+  dynamic view execution_opencode_fuel {
+    title 'An OpenCode turn checks its fuel before launch or send'
+    conversation.messaging -> execution.p_turn 'queued message, only to an idle seat'
+    execution.turns -> execution.accounts 'fuel check for the model'
+    execution.accounts -> usage.p_settings 'openCodeCredit on?'
+    execution.turns -> execution.client 'launch or resume with the fuel set'
+    execution.accounts <- usage.p_settings 'credit only: the key, in memory'
+    execution.client -> aiterm.p_mcp_tools_stdio 'model, allowed_providers, key name on stdin'
+    conversation.messaging <- execution.p_turn 'answer, or an error row with code'
+  }
+
+  dynamic view execution_background_summary {
+    title 'カードの作業要約: 受理から表示、30秒ごとの更新まで'
+    execution.turns -> execution.digest 'accept: 受理した配送の入力 (session, launch, 元job ID, actorとrootMethod)'
+    execution.digest -> usage.p_settings '全体の設定 {revision, selection}'
+    execution.digest -> conversation.p_history 'workInput: 本文4000字と固定status1000字まで'
+    execution.digest -> execution.accounts 'Claudeの時だけ使うslot'
+    execution.digest -> system.p_programs '変化があればtools無しCLIを一回 (同じ本文ならTTL更新だけ)'
+    execution.digest <- system.p_programs '短い句一つ'
+    integration.http -> execution.p_observation 'currentWork'
+    execution.turns -> execution.digest 'snapshot: 記録をnative状態へ合成 (TTL 10分)'
+  }
+
+  dynamic view execution_summary_cli_run {
+    title '要約CLIの起動: workerの再利用と一回ごとの実行'
+    execution.digest -> execution.accounts 'claudeSlot: 実効slot (pool keyの一部)'
+    execution.digest -> system.p_programs 'Claude: 常駐worker (最大2 process、空き3分で閉じる)'
+    execution.digest -> system.p_programs 'Codex / Grok / Cursor: 実行ごとに一process、toolは使わせない'
+    execution.digest <- system.p_programs '結果一つ (読めない出力やtool呼出は失敗)'
+  }
+
+  dynamic view execution_request_summary {
+    title '相関図の依頼ラベル'
+    execution.turns -> execution.digest 'request: Bot間配送の最初のjobだけ、groupIdと本文'
+    execution.digest -> system.p_programs '依頼用の指示で一回'
+    execution.digest <- system.p_programs '短い句'
+    execution.digest -> execution.turns 'ready: groupの表示を更新'
+    execution.turns -> execution.lifetimes 'onSummary: delivery.summary'
+    execution.lifetimes -> runtime.p_module_runner '会話childへ保存を依頼'
+    work-graph.channel -> execution.p_observation 'queue.read: rows.requestSummary'
+    execution.turns -> execution.digest 'forgetRequest: groupの最後のjobが終端'
+  }
+
+  dynamic view execution_seat_view {
+    title '席の一覧読取から今のターンと自分の作業まで (after_turnを含む)'
+    execution.turns -> execution.observation 'SeatTurns tick: beginRead、readRunningExclusions'
+    execution.observation -> execution.running_exclusions '承認済み除外一覧を読む'
+    execution.turns -> execution.client 'pty_list include turn, own_work (除外一覧を_metaに添える)'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_list'
+    execution.client <- aiterm.p_mcp_tools_stdio 'sessions[] と _meta aiterm/seat_turns'
+    execution.turns -> execution.observation 'genericSeatData: sessions[] を席の行にする'
+    execution.turns -> execution.remote 'routes.views: remote席の行を足す'
+    execution.turns -> execution.observation 'endRead: working / idle / unknown と own_work、次にshadowの比較'
+    execution.observation -> execution.turns '状態が変わった: activity.emit'
+    members.body -> execution.p_turn 'watchCurrentTurn: after_turn用の {botId, state, turnId, startedAt}'
+  }
+
+  dynamic view execution_running_judgment {
+    title 'この席は働いているか: 判定は一つ'
+    lattice.child -> execution.p_observation 'turns.read'
+    execution.turns -> execution.observation 'native状態とown_work'
+    lattice.child <- execution.p_observation 'runningState: working / idle / unknown (実行中のjobやwatchも数える)'
+    integration.http -> execution.p_observation 'currentWork: 同じ判定をstateにする'
+    integration.http <- execution.p_observation '6 keyと任意のreason'
+  }
+
+  dynamic view execution_last_turn_end {
+    title '最後にターンが終わった時刻'
+    execution.turns -> execution.observation 'endRead: workingまたは自分の作業からidle / unknownへ'
+    execution.observation -> execution.turns 'ended: runningStateがworkingでなければ時刻を記録'
+    lattice.child -> execution.p_observation 'turns.lastEndedAt'
+    lattice.child <- execution.p_observation 'epoch msまたはnull'
+  }
+
+  dynamic view execution_running_exclusion_change {
+    title '稼働判定の除外一覧の申請と反映'
+    integration.seat -> execution.p_observation 'propose_running_exclusion / _removal'
+    execution.observation -> execution.running_exclusions '申請をpendingに保存してから出す'
+    execution.observation -> execution.approvals 'decisions.file (origin running-exclusions)'
+    execution.approvals -> approval-box.p_connector_v1_http 'request_decision'
+    execution.observation -> execution.approvals '60秒ごとにdecisions.read'
+    execution.observation <- execution.approvals 'approveの時だけ反映'
+    execution.observation -> execution.running_exclusions 'entriesを更新'
+    integration.http -> execution.p_observation 'Ownerの一覧読取と削除'
+  }
+
+  dynamic view execution_conversation_delivery {
+    title '会話からのnative配送とcallback'
+    conversation.parent -> execution.p_turn '固定adapter: execution.notify / turn (登録済みのdelivery付き)'
+    execution.lifetimes -> execution.turns 'transport.notify / turn'
+    execution.turns -> execution.lifetimes 'claimNative: 配送一件につき一回'
+    execution.turns -> execution.client 'native入力'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent dispatch / steer'
+    execution.client <- aiterm.p_mcp_tools_stdio 'receipt'
+    conversation.parent <- execution.p_turn '受付 (turnは最終replyも)'
+    execution.turns -> execution.lifetimes 'onStatus / onInterim / onAnswer / user.complete'
+    execution.lifetimes -> runtime.p_module_runner 'callbackを会話childへ送り、保存ACK {applied:true} まで保持'
+    execution.lifetimes <- runtime.p_module_runner '保存ACK'
+  }
+
+  dynamic view execution_native_continuation {
+    title '受付後のnative待ちを会話の寿命に結ぶ'
+    execution.turns -> execution.client 'receiptを得てnative waiterを一回開始'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent wait'
+    execution.turns -> execution.lifetimes 'trackNativeContinuation: callbackを待つ前に実Promiseを登録'
+    execution.client <- aiterm.p_mcp_tools_stdio 'native終端'
+    execution.turns -> execution.lifetimes '失敗が未確認なら保持し、後の席観測でconfirmNativeSettled'
+  }
+
+  dynamic view execution_admission_diagnostic {
+    title '会話の入場状態の診断read'
+    integration.http -> execution.p_turn 'inspectAdmissionとvalidateConversationAdmissionDiagnostic'
+    integration.http <- execution.p_turn '固定15 keyの診断値'
+  }
+
+  dynamic view execution_machine_stream_relay {
+    title 'machine席のstreamを会話へ中継し、答えを返す'
+    execution.turns -> execution.observation 'launch / wake: MachineStreamReaders.start'
+    execution.observation -> conversation.p_seatstream_cursor_ingest 'cursor(botId)'
+    execution.observation -> execution.client 'stream_read (long poll)'
+    execution.client -> aiterm.p_mcp_tools_stdio 'stream_read'
+    execution.client <- aiterm.p_mcp_tools_stdio 'lines, cursor, state'
+    execution.observation -> conversation.p_seatstream_cursor_ingest 'ingest(envelope)'
+    execution.observation <- conversation.p_seatstream_cursor_ingest 'stored: cursor_after / resync: cursor'
+    conversation.machine -> execution.p_turn 'Ownerの答え: streamSend / streamSendBound'
+    execution.turns -> execution.client '行を変えずに送る'
+    execution.client -> aiterm.p_mcp_tools_stdio 'stream_send'
+    conversation.machine <- execution.p_turn '受理・拒否・結果不明'
+  }
+
+  dynamic view execution_machine_stream_resume {
+    title 'body再起動の後にstream readerを戻す'
+    execution.engine -> execution.turns 'resumeMachineStreams (起動 / resume)'
+    execution.turns -> execution.client 'pty_list'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_list'
+    execution.turns -> execution.remote 'SeatTurns tickごと: 応答した端末の行'
+    execution.turns -> execution.observation 'resume: machine起動記録があるBotの今のmain sessionだけ'
+    execution.observation -> conversation.p_seatstream_cursor_ingest 'cursor(botId) から続きを読む'
+  }
+
+  dynamic view execution_machine_stream_display {
+    title 'machine席の表示元はstreamだけ'
+    execution.turns -> execution.observation 'displays(session): readerが動いているか'
+    execution.turns -> execution.lifetimes 'followInterim: 動いていればerrorの言葉だけ、無ければ全部'
+    execution.lifetimes -> runtime.p_module_runner 'delivery.words'
+    execution.turns -> execution.lifetimes 'user.complete {stream: true}: 回答の控えは描かない'
+    execution.lifetimes -> runtime.p_module_runner 'user.complete'
+  }
+
+  dynamic view execution_engine_exchange {
+    title 'Execution engine exchange: swap at once, old engine finishes its own work'
+    integration.assembly -> execution.p_assembly 'replace the module version'
+    execution.engine -> runtime.p_assembly 'load the verified factory'
+    execution.engine -> execution.turns 'quiesce with handover, no wait for running turns'
+    execution.engine <- execution.turns 'export the live sessions, jobs and seat activity'
+    execution.engine -> execution.turns 'initialize the new engine on the same live state'
+    execution.engine -> runtime.p_assembly 'save the adopted selection; new input opens after the ACK'
+    execution.engine -> execution.turns 'running; old engine retires after its own work settles'
+  }
+
+  dynamic view execution_deferred_capacity {
+    title 'A capacity failure during a draining engine is kept until resume'
+    execution.turns -> execution.engine 'a job ends with a capacity failure while quiescing'
+    execution.engine -> execution.configuration 'after resume: continue the kept failure through the usual capacity guard'
+  }
+
+  dynamic view execution_members_lease {
+    title 'Parent lease across a members exchange'
+    execution.turns -> execution.engine 'enter a members lease for wake, restart or close'
+    execution.turns -> execution.engine 'finish; the lease ends when its tracked completions end'
+    runtime.children -> execution.p_members_admission 'close new roots; the old child quiesces without waiting for leases'
+    runtime.children -> execution.p_members_admission 'adopt the new generation, live leases and pins carry over'
+    runtime.children -> execution.p_members_admission 'resume'
+  }
+
+  dynamic view execution_members_exchange_hold {
+    title 'A new root waits through a members exchange'
+    integration.facades -> execution.p_members_admission 'new root while exchanging: wait for resume, then enter'
+    integration.facades <- execution.p_members_admission 'no resume within 60 s: 503'
+  }
+
+  dynamic view execution_members_read_pin {
+    title 'A members read pinned to one generation'
+    integration.facades -> execution.p_members_admission 'enterReadPin for one fixed read method'
+    integration.facades -> execution.p_members_admission 'track the real completion, then finishReadPin'
+  }
+
+  dynamic view execution_memory_pressure {
+    title 'Memory budget: early sleep, sweep refusal and the record'
+    execution.engine -> usage.p_settings 'memoryBudget thresholds, read on each check'
+    execution.resources -> execution.turns 'anon memory at SOFT or above: closeIdle quiet seats at the next check'
+    members.body -> execution.p_turn 'Lattice sweep prompt to a cold seat'
+    execution.turns -> execution.resources 'is memory at HOLD or above'
+    execution.turns <- execution.resources 'yes: refused as BOT_MEMORY_PRESSURE, nothing launched'
+    execution.resources -> execution.memory_budget_file 'peak, early sleep and refusal counts'
+  }
+
+  dynamic view execution_body_update_hold {
+    title 'Body update hold'
+    runtime.boot -> execution.p_assembly 'quiesce for a body update'
+    execution.engine -> execution.update_hold_file 'save the hold before anything waits on it'
+    execution.engine -> execution.turns 'stop running gemini-web turns; other running deliveries are recorded as interrupted'
+    execution.turns -> execution.gemini 'stop the Gemini Web seat'
+    execution.engine -> execution.update_hold_file 'save the answer'
+    runtime.boot <- execution.p_assembly 'drained or deadline; new input is refused as BOT_UPDATE_HOLD'
+    execution.engine -> execution.update_hold_file 'remove on release (new box start, or 120 s after the answer)'
+    execution.engine -> execution.turns 'queued input drains'
+  }
+
+  dynamic view execution_browser_hold {
+    title 'Browser runtime restart hold for gemini-web seats'
+    integration.assembly -> execution.p_assembly 'holdBrowser before the host step'
+    execution.engine -> execution.browser_hold_file 'save the hold'
+    execution.engine -> execution.turns 'interrupt running gemini-web turns'
+    execution.turns -> execution.gemini 'stop; the turn ends as BOT_STOPPED'
+    integration.assembly -> execution.p_assembly 'releaseBrowser when the job ends'
+    execution.engine -> execution.browser_hold_file 'remove (also on lease expiry or body start)'
+    execution.engine -> execution.turns 'queued gemini-web rows drain'
+  }
+
+  dynamic view execution_restart_resume {
+    title 'Resume previously working conversations after a box restart'
+    execution.observation -> execution.activity_file 'while running: save the active conversation references'
+    execution.engine -> execution.observation 'takeRestartActivity on a cold initialize'
+    execution.observation -> execution.activity_file 'read and consume'
+    execution.engine -> execution.turns 'resume each saved reference'
+    execution.turns -> execution.client 'agent_launch with require_existing_resume, no prompt'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent_launch; poll pty_observe while the resume is pending'
+    execution.client <- aiterm.p_mcp_tools_stdio 'ready, resume unavailable or failed'
+    execution.engine -> conversation.p_messages 'ready: ask for the output missed; unavailable: start fresh and continue'
+    execution.engine -> diagnostics.p_diagnostics 'failed or unconfirmed resume'
+  }
+
+  dynamic view execution_rules_relaunch {
+    title 'Relaunch an idle seat whose rules are old, at the next delivery'
+    conversation.messaging -> execution.p_turn 'delivery to a live seat'
+    execution.turns -> execution.runtime_launches 'rules revision recorded at launch'
+    execution.turns -> integration.p_members_facade 'current rulesRevision of the Bot'
+    execution.turns -> execution.client 'differs: observe that the seat is idle and not in use'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_observe, pty_close, agent_launch'
+    execution.turns -> execution.runtime_launches 'record the new rules revision'
+    execution.turns -> execution.client 'deliver on the new seat'
+  }
+
+  dynamic view execution_generation_pin {
+    title 'One operation stays on one Aiterm generation'
+    execution.turns -> execution.client 'pin the generation at the start of the operation'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_send, wait, pty_observe and pty_read of the chain on that generation'
+    execution.client <- aiterm.p_mcp_tools_stdio 'receipt, cursor and answer of the same generation'
+    execution.turns -> execution.client 'release when the job or watch really ends'
+  }
+
+  dynamic view execution_machine_harness {
+    title 'Choose the machine or TUI harness for a launch'
+    execution.turns -> execution.runtime_launches 'recorded mode of the session'
+    execution.turns -> execution.client 'observe the seat when there is no record'
+    execution.turns -> execution.client 'launch in the chosen harness, with local seat MCP entries for ACP seats'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent_launch'
+    execution.client <- aiterm.p_mcp_tools_stdio 'ready or typed refusal (a proved no-effect refusal may fall back to the TUI once)'
+    execution.turns -> execution.runtime_launches 'record session, launch and actual mode'
+    execution.turns -> conversation.p_seatstream_cursor_ingest 'stream lines, with the harness when the launch identity matches'
+  }
+
+  dynamic view execution_global_stop {
+    title 'Stop all AI work'
+    integration.assembly -> execution.p_stop 'pause requested'
+    execution.stop -> execution.turns 'close admission, then interrupt every Bot and every Bot with a delivery job'
+    execution.turns -> execution.stop 'stop the sessions and pause goals'
+    execution.stop -> execution.client 'agent_stop'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent_stop'
+    execution.stop -> members.p_schedules 'interrupt running command jobs'
+    execution.stop -> execution.ai_control_file 'save the pause intent; resume prepares schedules, saves, then reopens admission'
+  }
+
+  dynamic view execution_member_stop {
+    title 'Stop one Bot'
+    integration.http -> execution.p_configuration 'stop the Bot'
+    execution.configuration -> execution.turns 'interrupt'
+    execution.turns -> execution.stop 'stop its sessions'
+    execution.stop -> execution.client 'agent_stop'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent_stop'
+    integration.http <- execution.p_configuration 'stop_sent, session kept'
+  }
+
+  dynamic view execution_goal_read {
+    title 'Read goals without waking a seat'
+    integration.http -> execution.p_observation 'list or read goals'
+    execution.observation -> execution.turns 'saved session, launch and seat place'
+    execution.observation -> execution.client 'agent_goal inspect for a running seat'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent_goal'
+    execution.client <- aiterm.p_mcp_tools_stdio 'goal state, unsupported or unavailable'
+    integration.http <- execution.p_observation 'snapshot (seat_idle when the seat sleeps)'
+  }
+
+  dynamic view execution_goal_change {
+    title 'The Owner changes a goal'
+    integration.http -> execution.p_observation 'create, edit, pause, resume or clear with the shown binding'
+    execution.observation -> execution.turns 'current session and launch'
+    execution.observation -> execution.client 'agent_goal with the expected session, launch and thread'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent_goal with origin user'
+    execution.client <- aiterm.p_mcp_tools_stdio 'applied, acknowledged and read back'
+    execution.observation -> diagnostics.p_diagnostics 'unconfirmed result'
+  }
+
+  dynamic view execution_running_exclusion_cards {
+    title 'Running-exclusion proposals reach Approval Box'
+    execution.observation -> execution.approvals 'file, read or cancel a decision'
+    execution.approvals -> approval-box.p_connector_v1_http 'request_decision, get_decision, cancel_decision'
+  }
+
+  dynamic view execution_configuration_delivery_admission {
+    title 'Saved input is sent without waiting for a deferred settings change'
+    conversation.parent -> execution.p_turn 'saved message ID'
+    execution.turns -> execution.engine 'member lease and admission checks'
+    execution.turns -> execution.client 'send in per-target order, require_agent'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_send'
+    execution.client <- aiterm.p_mcp_tools_stdio 'native receipt or refusal'
+    conversation.parent <- execution.p_turn 'saved acceptance; completion runs behind'
+  }
+
+  dynamic view execution_configuration_apply {
+    title 'A saved model, effort or fast change reaches a running seat'
+    members.body -> execution.p_configuration 'update (update_self takes the same path)'
+    execution.configuration -> members.p_registry 'save the desired settings first'
+    execution.configuration -> execution.turns 'reconfigure'
+    execution.turns -> execution.accounts 'account of a fallback seat'
+    execution.turns -> execution.configuration 'after captured turns end (Claude model or effort: at once): local tracked apply'
+    execution.configuration -> execution.configuration_intents 'intent'
+    execution.configuration -> execution.client 'agent_configure apply'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent_configure'
+    execution.client <- aiterm.p_mcp_tools_stdio 'receipt, or refusal then same-ID reconcile'
+    execution.configuration -> execution.configuration_intents 'terminal receipt'
+    execution.turns -> execution.client 'remote seat: untracked agent_configure with the lock key'
+  }
+
+  dynamic view execution_configuration_restart {
+    title 'A settings change that needs a restart'
+    members.body -> execution.p_configuration 'save harness or other restart setting'
+    execution.configuration -> members.p_registry 'save'
+    execution.configuration -> execution.turns 'reconfigure'
+    execution.turns -> execution.accounts 'fallback seat: is the next home limited? then deferred'
+    execution.turns -> execution.client 'pty_close, then wake'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent_launch with saved settings'
+    execution.client <- aiterm.p_mcp_tools_stdio 'ready or refusal'
+    execution.turns -> execution.remote 'remote refusal: record the launch notice'
+    execution.configuration <- execution.turns 'applied, deferred, designed wait (dropped) or failed'
+    execution.configuration -> diagnostics.p_diagnostics 'report only a real failure'
+  }
+
+  dynamic view execution_configuration_fast_restore {
+    title 'Fast mode is restored after a resume that found a turn running'
+    execution.turns -> execution.client 'resume'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent_launch'
+    execution.client <- aiterm.p_mcp_tools_stdio 'turn_running, fast false, FAST_MODE_UNCONFIRMED'
+    execution.turns -> execution.configuration 'keep saved fastMode; apply fast true, every 30 s while the turn runs'
+    execution.configuration -> execution.client 'agent_configure fast'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent_configure'
+    execution.client <- aiterm.p_mcp_tools_stdio 'applied, not_applied or failure (logged)'
+  }
+
+  dynamic view execution_configuration_lock {
+    title 'The AI settings lock is put on a seat'
+    members.body -> execution.p_configuration 'Owner flips the switch'
+    execution.configuration -> execution.turns 'setConfigurationLock (also after launch, resume and engine start)'
+    execution.turns -> execution.configuration 'key of this Bot'
+    execution.configuration -> execution.configuration_lock_key 'create once, then read the install secret'
+    execution.turns -> execution.client 'agent_configure lock or unlock'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent_configure'
+    execution.client <- aiterm.p_mcp_tools_stdio 'ok, or failure logged as not locked'
+  }
+
+  dynamic view execution_configuration_operation_read {
+    title 'Reading a configuration operation (records come only from the dormant handoff)'
+    integration.http -> execution.p_configuration 'GET configuration-operations/requestId'
+    integration.http <- execution.p_configuration 'closed 10-key snapshot, or NOT_RECORDED'
+  }
+
+  dynamic view execution_fork {
+    title 'A fork inquiry on an Aiterm seat'
+    conversation.parent -> execution.p_fork 'envelope, forkId, delivery ID'
+    execution.turns -> execution.remote 'remote main: cwd, fork credential, MCP config'
+    execution.turns -> execution.client 'agent_launch with fork_from'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent_launch'
+    execution.client <- aiterm.p_mcp_tools_stdio 'receipt with write_ban and wait_process'
+    conversation.parent <- execution.p_fork 'running'
+    execution.turns -> execution.client 'follow words, wait, read the answer'
+    execution.client -> aiterm.p_mcp_tools_stdio 'wait and read'
+    conversation.parent <- execution.p_fork 'answer and delivered, or FORK_FAILED with a reason'
+    execution.turns -> execution.remote 'remote: forward the fork transcript once'
+    execution.remote -> throughline.p_context_cli 'remote-ingest --fork'
+    execution.turns -> execution.client 'pty_close'
+  }
+
+  dynamic view execution_fork_refused {
+    title 'A fork launch that is refused'
+    conversation.parent -> execution.p_fork 'fork inquiry'
+    execution.turns -> execution.client 'agent_launch'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent_launch'
+    execution.client <- aiterm.p_mcp_tools_stdio 'launch error with closed tokens'
+    execution.turns -> diagnostics.p_diagnostics 'FORK_LAUNCH_REFUSED, unless a designed refusal'
+    execution.turns -> execution.client 'pty_close, unless no seat is proven'
+    conversation.parent <- execution.p_fork 'not_started when no seat is proven, else outcome unknown'
+  }
+
+  dynamic view execution_fork_gemini {
+    title 'A fork inquiry on a gemini-web Bot'
+    conversation.parent -> execution.p_fork 'fork inquiry'
+    execution.turns -> execution.gemini 'gate, then register the fork'
+    execution.gemini -> gemini-web.p_gemini_web_seat_developeraccessallowed_only 'run in fork mode'
+    execution.gemini <- gemini-web.p_gemini_web_seat_developeraccessallowed_only 'sent, then answer or failure'
+    conversation.parent <- execution.p_fork 'running, then answer'
+  }
+
+  dynamic view execution_clone_launch {
+    title 'seat-clones launches a clone seat'
+    seat-clones.body -> execution.p_clone_seats 'runClone'
+    execution.clones -> execution.resources 'memory gate for a sweep'
+    execution.clones -> execution.accounts 'account or fallback step'
+    execution.clones -> execution.clone_registry 'row before launch'
+    execution.clones -> aiterm.p_mcp_tools_stdio 'agent_launch in the clone folder, then the first input'
+    execution.clones <- aiterm.p_mcp_tools_stdio 'receipt or refusal'
+    seat-clones.body <- execution.p_clone_seats 'accepted, held or refused'
+    execution.clones -> aiterm.p_mcp_tools_stdio 'follow the turn'
+    seat-clones.body <- execution.p_clone_seats 'onCloneWords and onCloneTurn'
+  }
+
+  dynamic view execution_clone_input {
+    title 'A conversation input to a clone seat'
+    conversation.parent -> execution.p_turn 'notify with clone'
+    execution.turns -> execution.clones 'route before any main-seat logic'
+    execution.clones -> execution.clone_registry 'read the row'
+    execution.clones -> aiterm.p_mcp_tools_stdio 'resume if hibernated, then pty_send'
+    execution.clones <- aiterm.p_mcp_tools_stdio 'receipt'
+    execution.clones -> gemini-web.p_gemini_web_seat_developeraccessallowed_only 'gemini-web Bot: run in clone mode'
+    conversation.parent <- execution.p_turn 'status, or not_started so it stays queued'
+  }
+
+  dynamic view execution_clone_stop {
+    title 'Member removal or Bot stop closes clone seats'
+    members.body -> execution.p_stop 'stop every session of the member'
+    execution.turns -> execution.clones 'close this Bot rows'
+    execution.clones -> aiterm.p_mcp_tools_stdio 'pty_close'
+    execution.clones -> gemini-web.p_gemini_web_seat_developeraccessallowed_only 'gemini-web clone: stop'
+    execution.clones -> execution.clone_registry 'remove confirmed rows'
+  }
+
+  dynamic view execution_clone_load {
+    title 'lattice reads the load of clone seats'
+    lattice.child -> execution.p_observation 'claude.load'
+    execution.turns -> execution.clones 'cloneLoad from the registry'
+    lattice.child <- execution.p_observation 'sessions, harness and turn'
+  }
+
+  dynamic view execution_delivery_failure_report {
+    title 'A failed delivery files one diagnostics report'
+    conversation.parent -> execution.p_turn 'delivery without a durable receipt holder'
+    execution.turns -> execution.client 'launch and send'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent_launch, pty_send'
+    execution.client <- aiterm.p_mcp_tools_stdio 'failure, or accepted then lost'
+    execution.turns -> diagnostics.p_diagnostics 'one SERVER_DELIVERY_* or SERVER_TURN_TRACKING_FAILED per delivery and stage'
+  }
+
+
+  dynamic view execution_dispatch {
+    title '配送: 受付から送信、完了の追跡まで'
+    conversation.messaging -> execution.p_turn '本文・画像・ファイルとcallback'
+    execution.turns -> execution.client 'jobを登録、停止と設定待ち、Aiterm世代を一つpin、Bot別の順で送信'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_send (require_agent)。画像は一時fileのpath'
+    execution.client <- aiterm.p_mcp_tools_stdio 'receipt、型付きの断り、または結果不明 (不明は再送しない)'
+    execution.turns -> execution.client '新規ターンか次ターンを持つ時だけ完了を追う'
+    execution.client -> aiterm.p_bin_aiterm_wait_aiterm_transcript_read 'aiterm-wait と該当ターンのtranscript'
+    execution.client <- aiterm.p_bin_aiterm_wait_aiterm_transcript_read '途中の言葉と回答'
+    conversation.messaging <- execution.p_turn '状態、回答、終了callback (元ターン内の差し込みは状態だけ)'
+  }
+
+  dynamic view execution_send_refusal {
+    title '送信が断られた席を、起こしてから届ける'
+    execution.turns -> execution.client 'sendToSession'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_send'
+    execution.client <- aiterm.p_mcp_tools_stdio 'isError: error_code と send_effect'
+    execution.turns <- execution.client '型付きのerror.code。effect=possible は再送も観測もしない'
+    execution.turns -> execution.client '断りの後の観測。質問の画面と画像の断りは観測せず返す'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_observe'
+    execution.turns -> execution.client '生きて遅いだけの席へは同じ文を送り直す。ターン実行中の席は閉じない'
+    execution.turns -> execution.client 'それ以外は閉じる (生きたCLIは休止) と起こす'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_close (hibernate)、agent_launch、同じ入力を送る'
+    conversation.messaging <- execution.p_turn '受付、同じIDの待ち、または元のerror'
+  }
+
+  dynamic view execution_failure_notice {
+    title '受け付けた配送が後で失敗したら、送り手のBotへ一度知らせる'
+    conversation.messaging <- execution.p_turn "onStatus('failed') を保存"
+    execution.turns -> conversation.p_messages '送り手が登録済みBotで宛先と別の時、scheduler名義のsendmessageを一通'
+  }
+
+  dynamic view execution_idle_close {
+    title '静かな席を休止する'
+    execution.resources -> execution.turns '2分ごとに、一覧1回 (runningBots) で動いているローカル席とリモート席だけを観測 (observeChain)。無ければ計測を捨てる'
+    execution.turns -> execution.client 'pty_observe'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_observe'
+    execution.resources <- execution.turns '入力待ち・子配送0・画面変化なし。10分 (メモリ逼迫時は即) で閉じる候補。答え待ちの申請がある席は閉じない'
+    execution.resources -> approval-box.p_version_json_capabilities 'tickごとに1回。bellteam-requester-wake が無い・不明なら閉じない'
+    execution.resources -> execution.turns 'closeIdle と closeOldSeats (アカウント移動が残した席)'
+    execution.turns -> execution.client '処理と設定待ちを再確認'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_close hibernate (不可なら従来のpty_close)'
+  }
+
+  dynamic view execution_screen_read {
+    title '対象の席の画面を読む'
+    integration.http -> execution.p_observation 'GET /api/bots/:id/screen (history=1)'
+    execution.turns -> execution.client 'screen: 対象sessionだけを読む。500ms内は共有'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_read (screen, raw, timeout 0)'
+    execution.client <- aiterm.p_mcp_tools_stdio '画面、または失敗 (online:false)'
+    integration.http <- execution.p_observation '{online, screen, machine}'
+  }
+
+  dynamic view execution_screen_input {
+    title 'Bot画面からのキー操作と承認の回答'
+    integration.http -> execution.p_observation 'Ownerのみ: screen/key、screen/approval'
+    execution.observation -> execution.turns 'screenKey (閉じたキー集合) / screenApproval inspect, respond'
+    execution.turns -> execution.client '現在のsessionへ'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_key、claude_approval、agent_approval'
+    execution.client <- aiterm.p_mcp_tools_stdio 'accepted、承認待ちの内容、digest不一致'
+    integration.http <- execution.p_observation '結果'
+  }
+
+  dynamic view execution_seat_approval_open {
+    title '席の道具の承認待ちがOwnerに届く'
+    execution.approvals -> conversation.p_seatstream_cursor_ingest '機械の席: pendingApprovals'
+    execution.approvals -> execution.turns 'TUIのClaude / Codex: tickに1回のrunningBotsでいる席を調べ、いる席だけscreenApproval inspect'
+    execution.turns -> execution.client '画面の承認を調べる'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_list (tickに1回)、claude_approval / agent_approval (席ごと)'
+    execution.approvals -> execution.seat_approvals '1回の問いにつき1件 (秘密は伏せる)'
+    execution.approvals -> approval-box.p_connector_v1_http 'approval-box mcp: list_my_decisions、request_decision (session_labelで一度)'
+    execution.approvals -> usage.p_notify 'カードが出せない時だけpush'
+  }
+
+  dynamic view execution_seat_approval_answer {
+    title '席の承認への回答を同じ問いへ返す'
+    execution.approvals -> approval-box.p_connector_v1_http 'get_decision (カードの回答。画面の回答はintegrationのAPIから入る)'
+    execution.approvals <- approval-box.p_connector_v1_http '回答、取消、未回答'
+    execution.approvals -> conversation.p_seatstream_cursor_ingest '機械の席: answer(request id)。時間切れは自動で拒否'
+    execution.approvals -> execution.turns 'TUIの席: screenApproval respond (保存したdigest)'
+    execution.turns -> execution.client 'respond'
+    execution.client -> aiterm.p_mcp_tools_stdio 'Aitermが画面の問いを照合して入力'
+    execution.approvals -> execution.seat_approvals 'answered / gone'
+    execution.approvals -> approval-box.p_connector_v1_http '他で答えた時・消えた時はcancel_decision'
+  }
+
+  dynamic view execution_seat_capabilities {
+    title '席の機能を観測して返す'
+    integration.http -> execution.p_observation 'transport.seatCapabilities(bot)'
+    execution.turns -> execution.client 'native世代をpin'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_observe、pty_list、resident の tools/list'
+    execution.client <- aiterm.p_mcp_tools_stdio '席の証拠とinputSchema'
+    execution.turns -> execution.observation 'normalizeSeatCapabilities'
+    integration.http <- execution.p_observation 'bellteam.seat-capabilities.v1'
+  }
+
+  dynamic view execution_runtime_capture {
+    title '起動に使う実行版を固定して記録する'
+    execution.turns -> execution.runtime_launches '再開は記録した世代を読む'
+    execution.turns -> runtime.p_lifecycle 'captureRuntime (起動ごとに1回)'
+    execution.turns -> execution.client '起動env: CODEX_BIN、CLAUDE_BIN、PATH、BELLTEAM_RUNTIME_GENERATION'
+    execution.client -> aiterm.p_mcp_tools_stdio 'agent_launch'
+    execution.turns -> execution.runtime_launches '受理した起動の {generation, capturedAt, harness}'
+    execution.digest -> runtime.p_lifecycle '背景要約は実行ごとにcapture'
+    execution.digest -> system.p_programs '捕捉したclaude / codexで要約'
+  }
+
+  dynamic view execution_gemini_turn {
+    title 'Gemini Web席の1ターン'
+    conversation.messaging -> execution.p_turn 'turn / notify'
+    execution.turns -> execution.gemini 'bot.harness が gemini-web なら submit'
+    execution.gemini -> gemini-web.p_gemini_web_seat_developeraccessallowed_only 'ready、run (実行中のターンがあればsteer)'
+    execution.gemini <- gemini-web.p_gemini_web_seat_developeraccessallowed_only 'sent、text、tool_use、tool_result、回答か型付きの失敗'
+    execution.gemini -> conversation.p_seatstream_cursor_ingest 'seatStreamへ投影'
+    conversation.messaging <- execution.p_turn 'running、accepted、回答、delivered / queued / failed'
+    execution.turns -> execution.gemini '停止'
+    execution.gemini -> gemini-web.p_gemini_web_seat_developeraccessallowed_only 'stop'
+  }
+
+  dynamic view execution_gemini_models {
+    title 'Gemini Webの機種一覧を画面の選択肢から読む'
+    usage -> execution.p_model_catalog 'forHarness(gemini-web)'
+    execution.configuration -> gemini-web.p_gemini_web_seat_developeraccessallowed_only 'listModels'
+    execution.configuration <- gemini-web.p_gemini_web_seat_developeraccessallowed_only '機種一覧、または要ログイン'
+    usage <- execution.p_model_catalog '{models, defaultModel}'
   }
 }

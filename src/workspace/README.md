@@ -1,36 +1,10 @@
 # workspace panel: state transitions
 
-Canonical contract and ports: [docs/architecture/modules/workspace/README.md](../../docs/architecture/modules/workspace/README.md). This file owns the panel's client state machine.
+Canonical contract and ports: [docs/architecture/modules/workspace/README.md](../../docs/architecture/modules/workspace/README.md). This file owns the panel's client states.
 
 State: `tabs[]` (files), `special[]` (`browser`, `diff`), `activeSpecial`, `activeTabPath`, `sidebar` (shown/hidden), `rail` (`''` = horizontal top bar, `right` = vertical rail; set once from `?rail=right`, also kept through the ticket exchange redirect).
 
-```mermaid
-stateDiagram-v2
-  [*] --> Empty: panel opens, no tab
-  Empty --> FileTab: pick a file in the tree
-  Empty --> Browser: + / 内蔵ブラウザを開く
-  Empty --> Diff: + / 変更差分を見る
-  FileTab --> FileTab: pick/open another file, click a tab
-  FileTab --> Browser: + / 内蔵ブラウザを開く
-  FileTab --> Diff: + / 変更差分を見る
-  Browser --> FileTab: click a file tab or pick a file
-  Diff --> FileTab: click a file tab or pick a file
-  FileTab --> Empty: x on the last tab
-  Browser --> Empty: x on the last tab
-  Diff --> Empty: x on the last tab
-  FileTab --> FileTab: x on one of several tabs (activates the last remaining tab)
-  Empty --> Empty: card ファイルを見る / + ファイルを選ぶ / ≡ (opens the tree)
-  note right of Empty: Welcome screen with the tree CLOSED; an opened tree fills the width; in a room it starts at the member list
-  Empty --> Browser: card 内蔵ブラウザ
-  Empty --> Diff: card Diff
-  FileTab --> Home: Home button (tabs stay open)
-  Browser --> Home: Home button
-  Diff --> Home: Home button
-  Home --> FileTab: tap a file chip / open a file
-  Home --> Browser: tap the browser chip / card / +
-  Home --> Diff: tap the Diff chip / card / dock row
-  note right of Home: Welcome + changed-files dock, no chip highlighted. The dock exists only on the Welcome (Home or no tab)
-```
+The view states (`empty`, `file`, `browser`, `diff`, `home`) are [view.machine.json](view.machine.json). A pick or an open (tree, chip, card, `+`, dock row) shows what was picked; a close shows the last special tab, else the active file, else `empty`, and a close while in `home` stays there. The tree starts closed on the Welcome.
 
 Invariants (checked by `test/workspace-files.test.mjs` and the jsdom smoke run in the PR):
 
@@ -51,13 +25,7 @@ Invariants (checked by `test/workspace-files.test.mjs` and the jsdom smoke run i
 
 `POST /api/workspace/panel-ticket` takes `path` as written in chat: `file:///abs/x.md#L10-L20`, an absolute path, or a relative one (`docs/plan.md`). `src/workspace/path-input.mjs` strips the `#L10` / `#L10-L20` (also `C5`) fragment into `line`, decodes `file://` URLs, resolves a relative path against the Bot's project root and rejects anything that leaves it (`400 WORKSPACE_PATH_ESCAPES_ROOT`). Absolute paths keep today's behaviour (the Owner may open any absolute path the worker can read, e.g. `/home/bell/.gemini/...`). `GET /content` and `GET /tree` accept the same input. `path` and `line` ride the `/panel/open` redirect into the panel boot; at load the panel opens the file (code view, cursor on `line`; without a line, `.html`/`.htm`/`.md` open in the rendered preview) and shows its folder in the tree, or treats a folder path as the tree root.
 
-```mermaid
-flowchart LR
-  chat["chat link"] --> ticket["panel-ticket {botId, path}"]
-  ticket --> parse["path-input: file:// / #L / relative -> {path, line}"]
-  parse -->|relative| root["Bot projectRoot (escape = 400)"]
-  parse --> open["/panel/open?path&line"] --> panel["panel init: openFile(path, line) + tree of its folder"]
-```
+Flow: `diagrams show workspace_open_link`.
 
 ## Bot folders by name
 
@@ -71,15 +39,13 @@ The explorer stops at `/srv/bellteam/bots` (the Bot list). `GET /api/workspace/t
 
 `isPreviewable(tab)` = `.html .htm .md .svg .csv .tsv` (text, not binary) or `.pdf`. A new tab opens in `preview`; `openFile(path, line)` with a line opens `code` at that line. The `プレビュー | コード` pill stays on every previewable text type and the choice sticks per tab; a PDF has no pill (no text to edit). `refreshPreview()` picks the viewer:
 
-```mermaid
-flowchart LR
-  tab["file tab (view = preview)"] --> k{"extension"}
-  k -->|html, htm| sb["sandboxed iframe via preview-token (unchanged)"]
-  k -->|md| md["rendered markdown / mermaid cards"]
-  k -->|svg| img["<img src=data:image/svg+xml;base64> in a checker backdrop (never inline DOM: scripts cannot run)"]
-  k -->|csv, tsv| tbl["parseDelimited (RFC 4180) -> sticky-header table, escaped, max 2000 rows x 100 cols + note"]
-  k -->|pdf| pdf["iframe -> GET /api/workspace/raw (inline, nosniff)"]
-```
+| Extension | Viewer (`view = preview`) |
+| --- | --- |
+| `.html` `.htm` | sandboxed iframe via preview-token |
+| `.md` | rendered markdown / mermaid cards |
+| `.svg` | `<img src=data:image/svg+xml;base64>` on a checker backdrop (never inline DOM: scripts cannot run) |
+| `.csv` `.tsv` | `parseDelimited` (RFC 4180) -> sticky-header table, escaped, max 2000 rows x 100 cols + note |
+| `.pdf` | iframe -> `GET /api/workspace/raw` (inline, nosniff) |
 
 `GET /api/workspace/raw?botId&path` (owner / panel cookie) serves ONLY `.pdf` files whose bytes start with `%PDF-` (`415 WORKSPACE_RAW_TYPE_UNSUPPORTED` otherwise), `Content-Type: application/pdf`, `Content-Disposition: inline`, `X-Content-Type-Options: nosniff`, within the 8 MiB read limit and the same path resolution as `/content`. Remote SSH seats answer `501 WORKSPACE_RAW_REMOTE_UNSUPPORTED` (their helper has no binary read yet). SVG/CSV/TSV/MD are rendered from the text already in the tab, so unsaved edits show in the preview.
 
@@ -87,19 +53,7 @@ flowchart LR
 
 `GET /api/workspace/diff?botId&path` returns counts only: per file `{path, relPath, status, xy, added, deleted}` (first 100 changed files; `null` counts for binary or unread files; an untracked text file counts all its lines as added). No patch text, no hunks. `&file=<relPath>` returns the same shape for that one file plus `hunks` (with `rawPatch`). Tracked counts come from one `git diff HEAD --numstat --no-renames -z` (staged and unstaged; before the first commit, `--cached` plus work tree), names from `git status -z`, untracked counts from the file text; patch text is read only for the requested file.
 
-```mermaid
-flowchart LR
-  ev["init / loadTree (dir or Bot switch) / save / git-discard (via loadDiff)"] --> rc["refreshChanges(): GET /diff (counts)"]
-  rc --> dd["state.diffData (list)"]
-  dd --> dock["bottom dock: rows = status letter, path, +N -M"]
-  dd --> dtab["Diff tab list: same badges"]
-  dock -->|row click| sel["selectedDiffFile = relPath; open + focus Diff tab"]
-  sel --> ld["loadDiff(): list, then GET /diff?file=selected"]
-  dtab -->|row click| one["GET /diff?file=relPath"]
-  ld --> fd["state.diffFile (one file's hunks)"]
-  one --> fd
-  fd --> view["renderDiff()"]
-```
+`refreshChanges()` reads the counts on init, on a folder or Bot switch, after a save and after a discard; the bottom dock and the Diff tab list show them, and only the selected file's hunks are read (`loadDiff()` -> `renderDiff()`). Flow: `diagrams show workspace_changes`.
 
 Diff tab selection (`state.diffFile` holds only the hunks of `selectedDiffFile`):
 
@@ -125,14 +79,7 @@ Diff tab selection (`state.diffFile` holds only the hunks of `selectedDiffFile`)
 
 One modal, one request in flight. Quick open reads the file list once per open (`GET /api/workspace/files?all=1`, up to 20,000 names, `truncated: true` when there are more) and filters it in the panel with the same `fuzzyScore` as the server, showing the best 150. When the list is truncated, a non-empty query is instead answered by the server over every file (`GET /api/workspace/files?query=`, best 150, same ranking), under the same one-request-in-flight and abort rules as search; the abort also stops `git ls-files` or the directory walk (a non-git tree is walked 6 folders deep, skipping dot and dependency folders, as for the list). An empty query keeps showing the cached list. Full-text search asks the server per keystroke; the previous request is aborted, the response closing early aborts the seat process (its process group, so `rg` too) and is not logged as a server error, and `rg` is read as a stream and stopped at 150 hits. A remote seat answers `501` for both.
 
-```mermaid
-flowchart LR
-  key["keystroke"] -->|"quick open, list complete or query empty"| filt["filter cached list, render top 150"]
-  key -->|"quick open, list truncated, query non-empty"| abq["abort previous fetch"] --> qreq["GET /files?query="] --> sig
-  qreq --> res
-  key -->|search| abort["abort previous fetch"] --> req["GET /search"] --> sig["response closed early -> AbortSignal"] --> seat["seat process (SIGTERM group) -> worker + rg"]
-  req --> res["render matches"]
-```
+Flow: `diagrams show workspace_search`.
 
 | State | Event | Next |
 | --- | --- | --- |
@@ -165,22 +112,13 @@ The apps (Apple, Windows, Android, Linux) have no changed-files UI of their own;
 
 ## Home button
 
-`#homeBtn` (inline house SVG) sits right under `≡` in the top bar and in the right rail. `state.home = true` makes `showActive()` render the Welcome (`pane-empty`, `is-empty`) while `tabs`, `special`, `activeTabPath` and `activeSpecial` are untouched, so nothing is closed and the live-browser socket and session list stay as they were. `curSpecial()` / `curTab()` are what is on screen (empty while Home), so the dock, pills and chip highlight follow the Home state: the changed-files dock shows whatever tab is remembered, and no chip is active. Any activation clears `home`: a chip tap (straight to that tab), `openFile`, `addSpecial` (cards, `+`, dock rows), or a browser 0 -> 1 focus. The button is highlighted whenever the Welcome is showing (Home or no tab at all).
+`#homeBtn` (inline house SVG) sits right under `≡` in the top bar and in the right rail. The `home` view makes `showActive()` render the Welcome (`pane-empty`, `is-empty`) while `tabs`, `special`, `activeTabPath` and `activeSpecial` are untouched, so nothing is closed and the live-browser socket and session list stay as they were. `curSpecial()` / `curTab()` are what is on screen (empty while Home), so the dock, pills and chip highlight follow the Home state: the changed-files dock shows whatever tab is remembered, and no chip is active. Any activation leaves `home`: a chip tap (straight to that tab), `openFile`, `addSpecial` (cards, `+`, dock rows), or a browser 0 -> 1 focus. The button is highlighted whenever the Welcome is showing (Home or no tab at all).
 
 ## Compact chrome (panel + app frames)
 
 One layout for every width (Owner 2026-12-29, phone screenshot: the app header plus oversized buttons left the URL input about 12px wide and clipped `…`). Panel side is this module; each app changes only its own frame around the web view.
 
-```mermaid
-flowchart TB
-  top["top bar 44px: ≡ · ⌂ · tab chips (scroll) · + · × (only with close=1)"]
-  bar["browser bar 44px: ← · → · address field [ URL input · ↻ · ↵ ] · …"]
-  hand["hand-back row (only while the session has handoffReason)"]
-  strips["session strip (room or 2+ sessions) · page strip (2+ pages)"]
-  stage["browser stage (all remaining height)"]
-  text["text-send row (only after … > 文字送信)"]
-  top --> bar --> hand --> strips --> stage --> text
-```
+Top to bottom: top bar (`≡` `⌂` tab chips, `+`, `×` only with `close=1`), browser bar (`←` `→`, address field with `↻` `↵`, `…`), hand-back row (only while the session has `handoffReason`), session and page strips, stage (all remaining height), text-send row.
 
 | Part | Rule |
 | --- | --- |
@@ -258,18 +196,11 @@ A second tap during Opening behaves like a second tap on 「ブラウザを開�
 
 A Bot's `browser_open` makes one new browser session; the panel's "pages" are those sessions (Ink's `src/browser/`). Data flow, panel side only:
 
-```mermaid
-flowchart LR
-  poll["every 5 s while Browser view is on screen"] --> list["GET /api/browser/sessions (scoped: bot + owner, room: members + owner)"]
-  list --> sel["select + session strip (2+ sessions, or a room)"]
-  sel -->|"chip / select"| conn["connectBrowserSession (the one live WS)"]
-  closeS["session chip x / ... menu 'close this session'"] -->|"DELETE /api/browser/sessions/:id"| list
-  closeT["tab chip x (only with 2+ tabs)"] -->|"WS {type:'closeTab', targetId}"| conn
-```
+The list is re-read every 5 s while the Browser view is on screen; a session chip `×` or the `…` menu closes a session (`DELETE /api/browser/sessions/:id`), a tab chip `×` closes one tab (`closeTab` on the live socket).
 
 | Piece | Behaviour |
 | --- | --- |
-| Heartbeat + reconnect | The live WS is held by `connectBrowserSession`. While OPEN it sends `{type:'ping'}` every 20 s; Ink's `attachLiveSubscriber` answers `{type:'pong'}` (no ids/payload). No inbound frame for 50 s, or `onclose`, makes the *current* ws `lost`: `stopRtc`, show `#browserConnStatus` ("reconnecting", `role=status`) and reconnect the **same** session after 1 s, 2 s, 4 s … capped at 10 s (a socket that never opened keeps backing off; one that had opened restarts at 1 s). Reconnect re-sends the viewport (`view.sent = ''`) and the server re-sends state / renderMode / frame. A stale ws (replaced, or closed by the panel) is no longer `state.browserWs` and never reconnects; switching or closing a session, or the 5 s list dropping it, calls `connectBrowserSession`, which clears the ping and retry timers. |
+| Heartbeat + reconnect | The live WS is held by `connectBrowserSession`. While OPEN it sends `{type:'ping'}` every 20 s; Ink's `attachLiveSubscriber` answers `{type:'pong'}` (no ids/payload). No inbound frame for 50 s, or `onclose`, makes the *current* ws `lost`: the WebRTC peer is dropped (`DROP`), show `#browserConnStatus` ("reconnecting", `role=status`) and reconnect the **same** session after 1 s, 2 s, 4 s … capped at 10 s (a socket that never opened keeps backing off; one that had opened restarts at 1 s). Reconnect re-sends the viewport (`view.sent = ''`) and the server re-sends state / renderMode / frame. A stale ws (replaced, or closed by the panel) is no longer `state.browserWs` and never reconnects; switching or closing a session, or the 5 s list dropping it, calls `connectBrowserSession`, which clears the ping and retry timers. |
 | Close a session | `closeBrowserSession(id)` calls `DELETE /api/browser/sessions/:id` (owner route; the panel cookie reaches it), then `refreshBrowserSessions()`. If the closed one was connected, the first remaining session is connected, else the empty hint returns over a blank stage (picture and DOM mirror are cleared whenever no session is connected). A failure is a toast; the list is untouched. The Browser tab's own x still only hides the view (dismiss), it does not end sessions. |
 | Close a tab | Tab chips (popups inside one session) get an x only when the session has 2+ tabs and send `{ type: 'closeTab', targetId }` over the live WS (Ink's engine closes the target; its existing `destroyed` handling picks the fallback and re-broadcasts `state`). The last tab is the session: it closes through the session chip / `…` menu. |
 | Layout | The × buttons are small siblings inside the existing horizontally scrolling strips, and "close this session" is one more row of the `…` popover, so the toolbar stays single-row on the ~500px rail. |
@@ -290,11 +221,7 @@ Server contract (per subscriber, Ink):
 | any | same `visibility` value again | unchanged | no-op |
 | any | WS close | gone | as today; a reconnect is Active until it says otherwise |
 
-```mermaid
-flowchart LR
-  ev["visibilitychange / showActive()"] --> v["visible?"] --> ws["WS {type:'visibility'}"] --> eng["engine: per-subscriber paused"] --> drv["start/stop screencast + DOM watch"]
-  v --> rtc["WebRTC: rtcWanted() also requires visible"]
-```
+`visibilitychange` and `showActive()` send `{type:'visibility'}`; the engine pauses that subscriber, and WebRTC is wanted only while visible.
 
 A server without this message ignores it (the stream goes on as today).
 
@@ -314,16 +241,7 @@ Contract: Ink's browser README (`dom_patch`). The panel keeps `base = {seq, html
 
 Contract: [browser-dom-webrtc-hybrid-design.md](/srv/bellteam/bots/bot-7b140b27/docs/browser-dom-webrtc-hybrid-design.md); server side is Ink's `src/browser/` (additive WS messages only). The panel never runs page script: the server sanitises (scripts, `on*`, `javascript:` removed, `<meta CSP script-src 'none'>`, `data-bt-id` tags) and the panel shows the snapshot in an `<iframe sandbox="allow-same-origin">` with no `allow-scripts`. `allow-same-origin` is only there so the panel can attach listeners and scroll the document.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Unknown: connectBrowserSession (resetDom)
-  Unknown --> DOM: renderMode dom
-  Unknown --> Video: renderMode video
-  DOM --> Video: renderMode video (server signal / pill)
-  DOM --> Video: client signal -> send domFallback, switch at once (pinned auto only)
-  Video --> DOM: renderMode dom (pill DOM, or new page under auto)
-  note right of Video: reason in the fallback list and pinned auto -> the pill says 映像 (自動); dom_unsupported -> DOM button disabled
-```
+The render mode states are [render-mode.machine.json](render-mode.machine.json). A fallback reason under `auto` makes the pill say `映像 (自動)`; `dom_unsupported` disables the DOM button.
 
 | Piece | Behaviour |
 | --- | --- |
@@ -336,26 +254,13 @@ stateDiagram-v2
 
 Server side is Ink's `src/browser/webrtc.mjs` (default off; `webrtcAvailable` and `iceServers` ride `renderMode` / `state`). The panel is the offerer: only while the mode is `video`, `webrtcAvailable` is true, `RTCPeerConnection` exists and the Browser tab is on screen, it creates `RTCPeerConnection({ iceServers })` with a recvonly video transceiver, sends `webrtc_offer` with a fresh `peerId`, applies `webrtc_answer`, and exchanges `webrtc_ice` (candidates that arrive before the answer wait in a queue). The track goes into `<video id="rtcVideo" autoplay playsinline muted>`, which replaces the JPEG canvas on the first frame; pointer and wheel use the same handler on the canvas and the video (`bindLive`; keys: "Live Browser: keyboard on the picture", positions scaled to the server viewport).
 
-```mermaid
-stateDiagram-v2
-  [*] --> Jpeg: video mode, WebRTC not offered
-  Jpeg --> Negotiating: webrtcAvailable and RTCPeerConnection and Browser tab shown
-  Negotiating --> Live: first frame (playing / loadeddata) within 3 s
-  Negotiating --> Jpeg: 3 s without a frame -> webrtc_fallback ice_timeout
-  Negotiating --> Jpeg: ICE failed / answer rejected -> webrtc_fallback ice_failed
-  Live --> Jpeg: connection failed -> webrtc_fallback ice_failed
-  Live --> Negotiating: server webrtc_close navigated (up to 3 times)
-  Live --> Jpeg: server webrtc_close other / stream_stopped
-  Live --> Jpeg: DOM mode, another tab, session switch -> webrtc_close
-  Jpeg --> [*]: WS close (peer closed locally)
-  note right of Jpeg: after a failure there is no retry until the render mode changes or the session is reopened
-```
+The states of the peer are [rtc.machine.json](rtc.machine.json); the page runs it with the runner of `diagrams` (served as `/api/workspace/panel/runner.mjs`, `definition.mjs`, `xstate/*`, `machines/rtc.mjs`).
 
 | Invariant | How it holds |
 | --- | --- |
-| Self-exit | The 3 s timer starts at the offer; any failure, a refusal (`webrtc_close`) or a missing `RTCPeerConnection` ends on the JPEG canvas, which the server keeps feeding (and replays the last frame on `webrtc_fallback`). |
+| Self-exit | The 3 s timer starts at the offer (`after` of `negotiating`); any failure, a refusal (`webrtc_close`) or a missing `RTCPeerConnection` ends on the JPEG canvas, which the server keeps feeding (and replays the last frame on `webrtc_fallback`). |
 | No idle encoding | `webrtc_close` is sent when the mode leaves `video`, when the Browser tab is no longer shown, before switching to another session and on page teardown; a WS close drops the peer locally (the server already ends it). |
-| No retry loop | `rtc.failed` stays set until `renderMode` changes mode or the session reconnects; `state` messages never restart it. |
+| No retry loop | `failed` lasts until `renderMode` changes mode or the session reconnects; `state` messages never restart it. |
 | Toolbar | The video pill label is `映像 (WebRTC)` while live, `映像 (自動)` after an automatic DOM -> video fallback on JPEG, otherwise `映像`. |
 | Shortcut | Pointer scaling assumes the captured video has the viewport's aspect ratio (the canvas and the video share the same CSS box); if the capture size ever differs, scale by `videoWidth/videoHeight`. |
 
@@ -400,14 +305,7 @@ A non-editable canvas / video gets no composition and no paste, so for a mouse u
 
 The picture gets one **key sink**: a `<textarea id="browserKeys">` in `.browser-stage`, transparent, `pointer-events: none` (pointer and wheel stay on the canvas / video), autocorrect / autocapitalize / spellcheck / writingsuggestions off, labelled with `browser.insertLabel`. While composing it becomes visible (bottom left of the stage) so the Owner sees the unconfirmed text and the candidate window sits next to it.
 
-```mermaid
-flowchart LR
-  kb["keys / IME / Cmd+V"] --> sink["#browserKeys"]
-  ptr["pointer / wheel"] --> pic["canvas / video"]
-  pic -->|"mouse press: focus"| sink
-  sink -->|"insertText / key"| ws["browser-live-ws (unchanged)"]
-  pic -->|"mouse / wheel"| ws
-```
+Keys, IME and paste go from `#browserKeys` to the live socket as `insertText` / `key`; a mouse press on the picture focuses it, and pointer and wheel go from the canvas / video. Flow: `diagrams show workspace_live_browser`.
 
 No new message and no server change. The sink owns no state besides its focus and the session id captured when a composition starts.
 

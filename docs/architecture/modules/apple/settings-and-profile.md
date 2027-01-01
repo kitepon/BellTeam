@@ -4,34 +4,7 @@
 
 ## 設定画面の責任
 
-```mermaid
-flowchart TD
-  Settings["SettingsView"] -->|"compact（iPhone）"| Phone["SettingsPhoneView<br/>NavigationStack + 項目一覧（insetGrouped）"]
-  Settings -->|"regular（iPad・Mac）"| Split["SettingsSplitView<br/>左に項目（sidebar）、右に選んだページ"]
-  Phone --> Page["SettingsPageView(page)"]
-  Split --> Pane["SettingsDetailPane<br/>右ページと、ページ内の行を積む自前のNavigator"] --> Page
-  Home["SettingsHomeState<br/>全項目の一行・札・要対応を読む"] -.-> Phone
-  Home -.-> Split
-  Page --> Profile["プロフィール: ProfileEditor<br/>Ownerだけのdraft"]
-  Page --> AI["AIの認証: HarnessAuthenticationList"]
-  Page --> Fallback["Fallback: RateLimitFallbackView"]
-  Page --> Memory["メモリ制御: MemoryBudgetView"]
-  Page --> Summary["仕事の要約を書くAI: BackgroundAgentEditor"]
-  Page --> Terminals["端末: TerminalListPage<br/>terminals.md"]
-  Page --> OnePw["外部連携の1Passwordの行（返す旧本体だけ）: OnePasswordSettingEditor"]
-  Page --> Rules["チームの決まり: UserRulesPage<br/>読む表示 + 全文編集のsheet"]
-  Page --> Ratchet["禁止ルール: RatchetRulesPage<br/>組み込み（読むだけ）と追加（全文編集のsheet）"]
-  Page --> Mcp["MCP: McpInventoryPage<br/>商用標準（読むだけ）と個人用（追加・削除）"]
-  Page --> Features["追加機能: FeatureSettingsList / Editor（1Passwordを除く）"]
-  Page --> Push["通知: NotificationSettingsPage<br/>4状態と状態ごとの主ボタン1つ"]
-  Page --> Session["接続: host・ログイン方法<br/>AppStore.changeServer / signOut"]
-  Page --> Opening["表示: 会話の開き方Picker<br/>AppStorage conversationOpening<br/>言語Picker（端末の言語に合わせる＋43言語の自称）AppLanguage"]
-  Page --> Billing["利用と課金: SubscriptionCard / BillingStore"]
-  Page --> Retention["古いデータ: DataRetentionPage<br/>下の Old data"]
-  Page --> Update["アップデート: UpdateContent(store.updates)"]
-  Page --> About["このアプリについて: Bundleの版・接続先"]
-  Page --> Control["全体停止: AppStoreのAI停止状態<br/>赤い別グループ"]
-```
+流れの図：[module.c4](module.c4) の`apple_settings`。
 
 札は`BellBadge`（`Design/BellTheme.swift`）、サブページの先頭は`SettingsSubHeader`、主ボタンは`SettingsMainButton`、枠は`settingsSubPage()`（[型](settings-user-flow.md#49b-サブページの型すべての設定のサブページ)）。追加機能の編集は、保存した値を「登録済み」＋「変更」で出し、通常の保存値は閉じた「詳細」にだけ出す。端末の詳細は先頭に札3つ（つながるか・SSH鍵・sudo鍵）。
 
@@ -41,14 +14,7 @@ flowchart TD
 
 `Views/DataRetentionView.swift` and `Core/DataRetention.swift`. The contract is [data-retention.md "Settings screen and HTTP"](../runtime/data-retention.md); Apple keeps no copy of the policy. Place: server management, `SettingsPage.retention` (`settings-row-retention`), same page on iPhone, iPad and Mac.
 
-```mermaid
-flowchart LR
-  Home[SettingsHomeState] -->|GET /api/retention| API[Body]
-  Home -->|404 / 503: no entry| List[settings list]
-  Page[DataRetentionPage] -->|reads the same answer| Home
-  Page -->|PUT /api/retention/policy| API
-  Page -->|POST /api/retention/destination, 90 s| API
-```
+流れの図：[module.c4](module.c4) の`apple_retention`。
 
 | State \ event | GET ok | GET 404/503 | save / connect | refused (400/422) | Drive code waiting |
 | --- | --- | --- | --- | --- | --- |
@@ -66,21 +32,7 @@ A failed GET other than 404/503 shows the entry and the page says it could not b
 
 `RateLimitFallbackView` owns an in-memory draft scoped to this settings page and the current server. Usage owns the saved record. The existing model catalog supplies picker labels and effort options. Saved IDs remain visible if the catalog changes.
 
-```mermaid
-flowchart LR
-  Settings[SettingsPageView] --> Page[RateLimitFallbackView]
-  Page -->|GET /api/models| Catalog[Model catalog]
-  Page -->|GET /api/settings/rateLimitFallback| Usage[Usage settings]
-  Usage -->|revision and ordered patterns| Draft[Saved snapshot and local draft]
-  Auth[HarnessAuthenticationList] -->|Exact account snapshot| Page
-  Page -->|Ordered steps, Claude knownLimited and other provider scopes| Active[First usable fallback after a limited home]
-  Active -->|Tint and emphasize the active row| Page
-  Draft -->|edit and validate home overlap| Page
-  Page -->|PATCH full draft and expectedRevision| Usage
-  Usage -->|success: replace saved snapshot| Draft
-  Usage -->|409 or unclear write: keep draft and read latest| Review[Review latest saved list]
-  Review -->|Use saved list or explicitly save draft using latest revision| Page
-```
+流れの図：[module.c4](module.c4) の`apple_fallback`。
 
 A missing route or older Usage component gets an unavailable message. Read failures show the reason and retry. The page does not retry writes automatically. An empty list is a valid draft and clears the shared setting when saved. The [Usage HTTP contract](../usage/rate-limit-fallback.md) defines revision and matching behavior. For Claude steps, Apple reads the [Execution-owned `knownLimited` projection](../integration/README.md#account-limit-reset). An exact model-family row takes precedence over `all`. Execution projects live confirmed rows and a null recovery time is still limited. An empty array means clear. When the older server omits the projection, Apple leaves the pattern unhighlighted if deciding its active row would require that missing Claude result.
 
@@ -88,14 +40,7 @@ A missing route or older Usage component gets an unavailable message. Read failu
 
 `Views/MemoryBudgetView.swift`（`Core/MemoryBudget.swift`）。AIページ（`SettingsPage.ai`）のカード。契約は[execution/memory-budget.md](../execution/memory-budget.md)。オーナーだけが使え、403・404・503は「この版では設定できない」と表示する。
 
-```mermaid
-flowchart LR
-  V[MemoryBudgetView] -->|GET/PATCH expectedRevision| S["/api/settings/memoryBudget"]
-  V -->|GET| C["/api/settings/memoryBudget/container"]
-  V -->|"POST limitGb + confirmContainerRestart (自動再送しない)"| A["/apply-container"]
-  A -->|operation.requestId| P["GET /apply-container/:id (2秒、失敗時は倍々で30秒まで、無期限)"]
-  P -->|phase completed or failed| V
-```
+流れの図：[module.c4](module.c4) の`apple_memory_limit`。
 
 - 設定値（limitGb・早期休止・催促保留・休止までの分）は画面内draftで、保存は`expectedRevision`付き。409と500は保存済みの値を読み直して見せる。早期休止＜催促保留を画面側でも確かめる。
 - コンテナ上限の反映は確認ダイアログ（BellTeamの再起動）の後だけ。POSTの結果が分からない時は再送せず、サーバーが持つ操作を読み直す。再起動中の接続断は照会を続け、`completed`か`failed`で止まる。`failed`はサーバーが元の上限へ戻したか（rollback）を添えて表示する。
@@ -104,15 +49,7 @@ flowchart LR
 
 契約は[owner-language.md](../../owner-language.md)。表示ページのアプリの言語のすぐ下に置く。アプリの表示言語とは別の、サーバーに1つの値。
 
-```mermaid
-flowchart LR
-  Get["GET /api/owner の language"] --> Store["AppStore.owner.language"]
-  Store -->|"無い / null（旧本体）"| Hidden["項目も見出しも出さない"]
-  Store -->|"\"\" か言語id"| Picker["表示ページの選択"]
-  Picker --> Patch["PATCH /api/owner {language}（それだけ）"]
-  Patch -->|"成功"| Store
-  Patch -->|"失敗"| Reread["GET /api/owner で保存値へ戻し、エラー文を出す"] --> Store
-```
+流れの図：[module.c4](module.c4) の`apple_profile`。
 
 | 状態 | 事象 | 次 |
 | --- | --- | --- |
@@ -135,14 +72,7 @@ flowchart LR
 | 取消・未保存 | 明示キャンセルはdismiss。Owner/規範へ書き込まない。未保存変更を確認する状態・dialog、AppStoreへのdraft退避は定義されていない |
 | エラー | 認証失敗はrequireLogin。Owner PATCHの失敗は「プロフィールを保存できませんでした。入力は残っています」＋operationFailureMessageでdraftを保持。PATCH成功後の一覧refreshの失敗は「プロフィールは保存しました。画面の表示を更新できませんでした」 |
 
-```mermaid
-flowchart TD
-  Draft["ProfileEditor.save<br/>名前を検査・draftから要求を作る"] --> OwnerPatch["PATCH /api/owner<br/>name・profile・画像・URL・links"]
-  OwnerPatch --> Refresh["AppStore.refresh<br/>共通一覧とOwnerを再取得"]
-  Refresh -->|"成功"| Done["AppStore.ownerが画面へ反映<br/>「プロフィールを保存しました」"]
-  OwnerPatch -->|"失敗"| Error["「保存できませんでした」・draftを保持<br/>認証失敗はrequireLogin"]
-  Refresh -->|"失敗"| Saved["「プロフィールは保存しました。表示の更新だけ失敗」<br/>Ownerは戻さない"]
-```
+流れの図：[module.c4](module.c4) の`apple_profile`。
 
 OwnerResponseを受けても、その戻り値を直接store.ownerへ適用しない。通常の画面反映は後続refreshから。refreshの失敗時にOwner PATCHを取り消す呼出しは無い。
 
@@ -154,17 +84,7 @@ OwnerResponseを受けても、その戻り値を直接store.ownerへ適用し�
 
 `Views/RatchetRulesView.swift`・`Core/RatchetRules.swift`。ページが自分の状態（`RatchetRulesSnapshot`）を持ち、`GET /api/ratchet-rules`で組み込み（読み取り専用のカード）と追加（`custom.text`・`custom.hash`・カード）を読む。契約の正本は[web/ratchet-rules-api.md](../web/ratchet-rules-api.md)（アドミ）。ファイルは触らず、ほかの製品の内部を読まない。
 
-```mermaid
-flowchart LR
-  Page["RatchetRulesPage<br/>GET /api/ratchet-rules"] --> Edit["RatchetRulesEditor（sheet）<br/>追加ルールの全文"]
-  Edit -->|検査する: POST .../validate| Result["errors[{line,message}] か「問題ありません」"]
-  Edit -->|保存: PUT {text, expect=読んだhash}| Out{"RatchetSaveOutcome"}
-  Out -->|200 saved| Page
-  Out -->|409 conflict| Latest["GETし直して最新を持つ。入力は残す"]
-  Latest -->|最新の内容に置き換える| Edit
-  Latest -->|入力した内容で上書きする: expectを最新hashへ| Edit
-  Out -->|422 invalid| Errors["行ごとの errors を表示。保存されない"]
-```
+流れの図：[module.c4](module.c4) の`apple_rules`。
 
 保存の答えは`BellAPI.saveRatchetRules`が`loginResponse`で状態と本文を取り、`RatchetSaveOutcome.read`が200/409/422だけを契約の答えとして読む（既存の`put`は409/422の本文を捨てるため使わない）。401は認証切れ、ほかの状態は設定の保存と同じ文のエラー（結果が確かでない時は「操作の結果を確認できませんでした」）。保存成功は`PUT`の`hash`・`rules`と送った全文でページを更新して閉じ、ページに「保存しました。次のツール呼び出しから効きます。」を出す。要求の間は入力欄と閉じるボタンを止める。読み込みの失敗は理由と「読み直す」。ホームの一覧の行は固定の一行（ライブ状態なし）。iPhone・iPad・Macは同じ画面（`SettingsPage.ratchet`、`settings-row-ratchet`）。
 
@@ -172,19 +92,7 @@ flowchart LR
 
 `Views/McpInventoryView.swift`・`Core/McpInventory.swift`。契約の正本はアドミの`docs/mcp-inventory-contract.md` Rev 2（`bellteam.mcp-inventory.v1`）。ページが自分の状態（`McpInventory`）を持ち、`GET /api/mcp-servers`で`items`と`sync`を読む。環境変数・ヘッダーの値は来ない（キー名だけ）。Ownerだけが使える（Botの口は`403 MCP_INVENTORY_OWNER_REQUIRED`）。置き場は設定の「接続と外部連携」の「MCP」（`SettingsPage.mcp`、`settings-row-mcp`）。iPhone・iPad・Macは同じ画面。
 
-```mermaid
-flowchart LR
-  Page["McpInventoryPage<br/>GET /api/mcp-servers"] --> Com["商用標準（変更不可）<br/>origin=commercial。追加・削除なし"]
-  Page --> Per["個人用<br/>origin=personal"]
-  Per -->|"managedBy=host_file / cli_config"| RO["札「ホスト配置」「CLI直接登録」。読むだけ"]
-  Per -->|"editable=true"| Del["削除（確認）: DELETE /api/mcp-servers/:id"]
-  Page -->|"個人用MCPを追加"| Add["McpAddSheet<br/>id・名前・stdio(command+args+env) / http(url+headers)"]
-  Add -->|"POST /api/mcp-servers"| Out{"McpWriteOutcome"}
-  Del --> Out
-  Page -->|"sync.state=apply_failed: 再同期"| Sync["POST /api/mcp-servers/sync"] --> Out
-  Out -->|"200/201"| Reload["GETし直す（sync.stateを読む）"]
-  Out -->|"400/403/404/409/413/422"| Why["理由を日本語で表示。入力は残る。何も変わらない"]
-```
+流れの図：[module.c4](module.c4) の`apple_mcp`。
 
 状態は持たずサーバーが持つ（`McpInventorySync`: Synced / Applying / ApplyFailed）。書き込みの後は必ず`GET`し直して`sync`を表示し、`apply_failed`ならエラー文と「再同期」を出す（次の追加・削除やBot再起動でも自動で抜ける）。書き込みは`BellAPI.loginResponse`で状態と本文を取り、`McpWriteOutcome.read`が200系と契約の拒否（`MCP_ID_RESERVED`・`MCP_ID_CONFLICT`・`MCP_NOT_EDITABLE`・`MCP_NOT_FOUND`・`MCP_INPUT_INVALID`）を読み分ける。401は認証切れ、ほかの状態は設定の保存と同じ文のエラー。追加フォームは引数を1行1つ、環境変数を`KEY=値`、ヘッダーを`名前: 値`で1行ずつ書き、形が違う行は送らずに行番号を示す。IDの形・予約語・ループバックのポートなどの検査はサーバーが持ち、クライアントは複製しない。要求の間は入力欄とボタンを止める。注記: 変更は待機中・新しく起動する席へ自動で反映される／gemini-webの席は個人用MCPでなくクラウドの`@Bellteam Mcp`を使う／MCPの本体の置き場はこの画面では扱わない。
 
@@ -192,15 +100,7 @@ flowchart LR
 
 `Views/JobTitlesView.swift`・`Core/JobTitles.swift`。契約の正本は[members/job-titles.md](../members/job-titles.md)（HTTP表）。`diff`と`affectedBots`はサーバーが計算し、クライアントは差分を作らない。`job-titles`変更通知topic（SSE `messages`の`topics`）を受けると`AppStore.jobTitleChanges`が流れ、ページ・設定ホームの承認待ち件数（行のバッジ）・Botエディタの役職ピッカーが読み直す。再接続（`ready`）と全更新でも流れる。
 
-```mermaid
-flowchart LR
-  Page["JobTitlesPage<br/>GET /api/job-titles + GET /api/job-title-requests?state=pending"] --> Req["申請カード: reason・diff・affectedBots"]
-  Req -->|承認/却下| One["POST /api/job-title-requests/:id/approve|reject"]
-  Req -->|まとめて| Bulk["POST /api/job-title-requests/decision {ids,decision}"]
-  Page -->|追加/編集/削除（sheet, baseVersion付き）| Edit["POST/PUT/DELETE /api/job-titles"]
-  Edit -->|409 JOB_TITLES_CHANGED| Page
-  Bot["BotEditor 役職Picker"] -->|PUT /api/bots/:id/job-title| Page
-```
+流れの図：[module.c4](module.c4) の`apple_job_titles`。
 
 承認・却下が拒否された時（単発の失敗、または一括の`results[].error`。`JobTitleDecisionResult.failureText`が`id: code`を行にする）は、ページの`decisionError`に入れ、赤いバナー（`job-title-decision-error`、文言は「操作を完了できませんでした。…」、詳細に拒否理由）を次の操作まで残す。読み込みの`error`とは別の状態で、`load()`は消さない（消すと拒否が無言になる）。成功時は「反映しました。」。
 
@@ -214,23 +114,7 @@ Bot DTOは`position`と`assignment`（同値、`assignment`優先）・`jobTitle
 
 ## 追加機能のdraft・秘密値・保存
 
-```mermaid
-flowchart TD
-  List["FeatureSettingsList<br/>AppStore.featureSettingsを列挙"] --> Editor["FeatureSettingEditor"]
-  Editor --> Read["loadSettings<br/>GET /api/settings"]
-  Read --> Draft["enabled / fields / values<br/>非secretはvalue、secretは空"]
-  Draft --> Write["save<br/>空secretを要求から除外"]
-  Write --> Clear["画面のsecret値を消去"]
-  Clear --> Patch["BellAPI.updateSetting<br/>保護sessionでPATCH /api/settings/:id"]
-  Patch --> Session["GET /api/session<br/>AppStore.authModeを更新"]
-  Session --> Reload["GET /api/settings<br/>AppStore.featureSettingsを更新"]
-  Reload -->|"currentSetting.errorなし"| Close["dismiss"]
-  Reload -->|"反映errorあり"| Stay["画面に反映エラーを表示"]
-  Read -->|"失敗"| Error["errorText・再読込ボタン<br/>初回成功前は編集と保存を出さない"]
-  Patch -->|"失敗・結果不明"| Error
-  Session -->|"失敗"| Error
-  Reload -->|"失敗"| Error
-```
+流れの図：[module.c4](module.c4) の`apple_settings`。
 
 | 状態・操作 | 返却先と保持 |
 | --- | --- |
@@ -249,19 +133,7 @@ flowchart TD
 
 契約は[secret credentials「Settings 1Password連携 token field」](../usage/secret-credentials.md#settings-1password連携-token-field-2026-11-09-owner-ask-trony-un-hold)。Webの設定画面（`web/onboarding.js`）と同じ文・同じ状態にする。`FeatureSetting`は`guide`と`connection`を省略可・読めなければnilで読み、旧本体や崩れた本体でも一覧の読込を失敗させない。現行の本体は`onePassword`項目を返さないので、この節は返す旧本体だけに当たる。
 
-```mermaid
-flowchart TD
-  List["設定の「外部連携」: 1Passwordの行（札 = 連携中・未連携・失敗）<br/>項目を返さない本体には行が無い"] --> Editor["OnePasswordSettingEditor<br/>Form（ヘッダ・案内・token・主ボタン）"]
-  Editor --> Load["load: GET /api/settings<br/>enabled初期値 = enabled または 未設定"]
-  Load --> View["ヘッダ: バッジ（連携中/未連携/失敗）<br/>連携中: 読める保管庫と鍵の数の一行<br/>案内: 未連携は開く、連携中は「作り方を見る」の中<br/>開いた時に失敗済みなら、結果の一行に1回だけ出す"]
-  Editor --> Save["保存して連携を確かめる"]
-  Save --> Check["OnePasswordState.tokenProblem<br/>ops_で始まらなければ送らない"]
-  Check --> Patch["updateSetting<br/>PATCH /api/settings/onePassword {enabled, values:{token}}<br/>待つ間: ボタン「連携を確かめています…」（無効）＋結果の一行「1Passwordにつないで確かめています…」"]
-  Patch -->|"応答 {setting}"| Line["OnePasswordResult.saved<br/>結果の一行（主ボタンの上）: 連携できました。+保管庫の一行（緑）/ 連携できませんでした。+error.message（赤）/ 連携を解除しました。"]
-  Patch --> Reload["GET /api/settings<br/>store.featureSettings更新 → バッジ再計算"]
-  Reload -->|"OnePasswordResult.refreshed"| Line
-  Patch -->|"失敗（拒否を含む）"| Err["結果の一行は空。平易な文とsecretWrite診断（tokenは消去済み）"]
-```
+流れの図：[module.c4](module.c4) の`apple_one_password`。
 
 | 状態・部品 | 内容 |
 | --- | --- |
@@ -291,21 +163,7 @@ flowchart TD
 
 ## メンバー画像の共通部品
 
-```mermaid
-flowchart TD
-  Detail["ConversationDetailView / DesktopInspector<br/>StateObject BotProfileImageState"] --> Hero["BotProfileHero<br/>小画像・大画像・結果表示"]
-  Detail --> Modifier["botProfileImageActions<br/>sheetを画面の根へ付ける"]
-  Hero --> Actions["openImageActions<br/>small / large"]
-  Modifier --> Sheet["BotProfileAvatarActions<br/>画像情報と切り抜き途中状態"]
-  Actions --> Sheet
-  Sheet --> Read["GET /api/bots/:id<br/>render / source / crop・schema確認"]
-  Read --> Pick["AvatarImagePicker / adjust<br/>選択または元画像から再調整"]
-  Pick --> Crop["AvatarCropEditor<br/>render・source・cropを返す"]
-  Crop --> Save["BotProfileImageState.saveImage<br/>選択をAppStore.profileImageDraftsへ保持"]
-  Save --> API["BellAPI.saveBotAvatarSelection<br/>Core/BellAPI+BotSettings.swift:4<br/>選んだvariantの3項目だけPATCH"]
-  API --> Result["saved / confirmed / different / unconfirmed"]
-  Result --> Refresh["成功時は選択を消してrefresh<br/>不一致・不明は選択とエラーを保持"]
-```
+流れの図：[module.c4](module.c4) の`apple_member_image`。
 
 | 部品・関数 | 責任と戻り先 |
 | --- | --- |
@@ -330,16 +188,7 @@ flowchart TD
 
 ## 再起動の共有操作
 
-```mermaid
-flowchart TD
-  Desktop["DesktopInspector.profile<br/>onRestartのTask"] --> Restart["AppStore.restartConversation(target:)<br/>Core/AppStore.swift:401"]
-  Detail["ConversationDetailView.body<br/>onRestart"] --> Restart
-  Section["BotProfileAISection<br/>押す → 「再起動しています…」（無効）→ 結果"] --> Desktop
-  Section --> Detail
-  Restart --> Access["authorizeAIUse(target:)<br/>購読・初期guideの確認"]
-  Access --> Post["BellAPI.post(timeout: 180)<br/>POST target.path + /restart・EmptyBody<br/>サーバーは席が立ってから200"]
-  Post --> Ack["APIAcknowledgement受領（200・旧本体の202とも成功）<br/>onRestartはtrueを返し「会話を再起動しました。」"]
-```
+流れの図：[module.c4](module.c4) の`apple_stop`。
 
 利用権限確認またはPOSTのErrorはそのまま画面へ返す。Desktopは成功時に`errorText=nil`、失敗時に`operationFailureMessage`と`target.path + "/restart"`・POST・`.write`の診断を一回送る。詳細は失敗時に`localizedDescription`だけを表示する（成功でdismissしない。待つ間にsheetが閉じると結果が見えないため）。両画面とも`onRestart`は成功でtrueを返し、`BotProfileAISection`が待つ間のボタン（「再起動しています…」・無効）と成功の一行を持つ。共通操作はUI状態・画面遷移・診断・refresh・再送を持たない。サーバーの200は席が立った後なので、待ちの長さは要求のtimeoutだけが決める。
 

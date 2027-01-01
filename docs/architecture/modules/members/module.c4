@@ -8,31 +8,205 @@ model {
     p_process_waits = port 'process-waits' { metadata { entry ['src/members/process-waits.mjs', 'src/members/process-waits-mcp.mjs'] } }
     p_assembly = port 'assembly' { metadata { entry ['src/members/errors.mjs'] } }
     p_child = port 'child' { metadata { entry ['src/members/dispatcher.mjs', 'src/members/protocol.mjs', 'src/members/state-compatibility.mjs'] } }
+
+    child = part 'Members child' {
+      description 'Members child process: registry, owner rules, job titles, instruction generation; asks the Body through fixed effects'
+      metadata { source ['src/bots.mjs', 'src/bot-registry.mjs', 'src/project-files.mjs', 'src/project-instructions.mjs', 'src/owner-profile.mjs', 'src/user-rules.mjs', 'src/schedule-definition.mjs', 'src/schedule-mutations.mjs', 'src/schedule-templates.mjs', 'src/members/instructions.mjs', 'src/members/state-compatibility.mjs', 'src/members/protocol.mjs', 'src/members/harnesses.mjs', 'src/members/dispatcher.mjs', 'src/members/errors.mjs', 'src/members/job-titles.mjs', 'src/members/job-title-presets.mjs', 'src/members/job-titles-port.mjs', 'src/member-identity.mjs', 'src/avatar-value.mjs', 'src/members/project-port.mjs', 'src/identity.mjs'] }
+    }
+    body = part 'Body side' {
+      description 'Loaded by the Body: MCP and HTTP entries, scheduler, process waits, read-only doc and work readers'
+      metadata { source ['src/members/deletion.mjs', 'src/members/profiles-mcp.mjs', 'src/members/profiles-http.mjs', 'src/members/owner-http.mjs', 'src/mcp-owner-tools.mjs', 'src/members/schedules-mcp.mjs', 'src/members/schedules-http.mjs', 'src/http-schedule-api.mjs', 'src/scheduler.mjs', 'src/character-sheets.mjs', 'src/run-command.mjs', 'src/mcp-owner-server.mjs', 'src/members/process-waits.mjs', 'src/members/process-waits-mcp.mjs', 'src/member-docs.mjs', 'src/member-work.mjs', 'src/member-secrets.mjs', 'src/member-read.mjs', 'src/member-shared-tools.mjs', 'integrations/cursor/'] }
+    }
+    checks = part 'Tests' { metadata { source ['test/avatar-clear.test.mjs', 'test/members-harnesses.test.mjs', 'test/avatar-variants.test.mjs', 'test/body-stop-order.test.mjs', 'test/bot-profile-overlap.test.mjs', 'test/bot-registry.test.mjs', 'test/bot-state-root.test.mjs', 'test/character-sheets.test.mjs', 'test/helpers/members-real-boundary.py', 'test/helpers/members-runtime-guest.mjs', 'test/identity.test.mjs', 'test/mcp-owner-tools.test.mjs', 'test/member-instructions.test.mjs', 'test/member-profiles.test.mjs', 'test/members-owner-default-name.test.mjs', 'test/member-schedule-claim.test.mjs', 'test/member-schedules.test.mjs', 'test/members-artifact.test.py', 'test/members-conversation-context.test.mjs', 'test/members-conversation-operation.test.mjs', 'test/members-dispatcher.test.mjs', 'test/members-execution-leases.test.mjs', 'test/members-facade-ipc.test.mjs', 'test/members-folder.test.mjs', 'test/members-install.test.py', 'test/members-job-titles.test.mjs', 'test/members-job-title-shown-names.test.mjs', 'test/members-list-encoding.test.mjs', 'test/members-module-operation-integration.test.mjs', 'test/members-normal-access.test.mjs', 'test/members-pin-list.test.mjs', 'test/members-product-assembly.test.mjs', 'test/members-read-pin-ipc.test.mjs', 'test/members-real-boundary.test.py', 'test/members-remote-seat.test.mjs', 'test/members-restore.test.mjs', 'test/members-snapshot-listing.test.mjs', 'test/members-start.test.mjs', 'test/model-identifiers.test.mjs', 'test/notifications-assembly.test.mjs', 'test/olrw-management-runtime.test.mjs', 'test/owner-profile.test.mjs', 'test/project-files-title.test.mjs', 'test/project-local-instructions.test.mjs', 'test/schedule-after-turn.test.mjs', 'test/schedule-connect-members.test.mjs', 'test/schedule-generation.test.mjs', 'test/schedule-intervals.test.mjs', 'test/scheduler-command-notification.test.mjs', 'test/scheduler-connect.test.mjs', 'test/scheduler-facade-integration.test.mjs', 'test/scheduler-failure.test.mjs', 'test/scheduler-members-lease.test.mjs', 'test/scheduler-p2-perf.test.mjs', 'test/scheduler.test.mjs', 'test/seat-auto-memory.test.mjs', 'test/common-agents-gemini-web.test.mjs', 'test/user-rules.test.mjs', 'test/process-waits.test.mjs', 'test/process-waits-clone.test.mjs', 'test/body-shutdown-commands.test.mjs', 'test/gemini-web-natural-notices.test.mjs', 'test/member-docs-batch.test.mjs', 'test/member-evidence.test.mjs', 'test/member-work.test.mjs', 'test/process-wait-settle-refusal.test.mjs', 'test/member-shared-tools.test.mjs', 'test/scheduler-seat-stop.test.mjs'] } }
+    profiles = store 'bot profiles and schedules (state/bots)'
+    ownerFiles = store 'owner profile, user rules, job titles'
+    waits = store 'process-waits.json'
   }
 
-  members -[unclassified]-> seat-clones.p_seat_clones
-  members -[unclassified]-> execution.p_stop
-  members -[unclassified]-> execution.p_model_catalog
-  members -[unclassified]-> runtime.p_project_files
-  members -[unclassified]-> runtime.p_cli_registration
-  members -[unclassified]-> conversation.p_membership_cleanup
-  members -[unclassified]-> conversation.p_messages
-  members -[unclassified]-> memory.p_memory
-  members -[unclassified]-> execution.p_configuration
-  members -[unclassified]-> execution.p_observation
-  members -[unclassified]-> conversation.p_history
-  members -[unclassified]-> conversation.p_room_access
-  members -[unclassified]-> execution.p_turn
-  members -[unclassified]-> terminals.p_registry
-  members -[unclassified]-> terminals.p_folder
-  members -[unclassified]-> distribution.p_distribution_profile
-  members -[unclassified]-> lattice.p_lattice_schedule_connect_facade_run_fixed_verbs_
-  members -[unclassified]-> runtime.p_seat_process
+  members.child -[wire]-> execution.p_model_catalog 'IPC effect models.read' {
+    metadata { caller 'src/members/dispatcher.mjs#createMembersDispatcher' callee 'src/model-catalog.mjs#LiveModelCatalog.forHarness' }
+  }
+  members.child -[wire]-> execution.p_turn 'IPC effect schedules.currentTurn' {
+    metadata { caller 'src/members/dispatcher.mjs#createMembersDispatcher' callee 'src/aiterm-transport.mjs#createManagedTransport' }
+  }
+  members.child -[wire]-> runtime.p_project_files 'IPC effects project.*, global.writeInstructions' {
+    metadata { caller 'src/members/dispatcher.mjs#createMembersDispatcher' callee 'src/seat-runtime.mjs#SeatRuntime.membersProject' }
+  }
+  members.child -[wire]-> runtime.p_cli_registration 'IPC effect cli.configure' {
+    metadata { caller 'src/members/dispatcher.mjs#createMembersDispatcher' callee 'src/seat-runtime.mjs#SeatRuntime.configureMembersHarnesses' }
+  }
+  members.child -[wire]-> conversation.p_room_access 'IPC effects room.schedules.*' {
+    metadata { caller 'src/members/dispatcher.mjs#createMembersDispatcher' callee 'src/room-registry.mjs#RoomRegistry.listSchedules' }
+  }
+  members.child -[wire]-> conversation.p_images 'IPC effects assets.*BotAssetRemoval' {
+    metadata { caller 'src/members/dispatcher.mjs#createMembersDispatcher' callee 'src/message-assets.mjs#MessageAssets.prepareBotAssetRemoval' }
+  }
+  members.child -[wire]-> terminals.p_registry 'IPC effects terminals.read, terminals.workspaceRoot, terminals.workspace' {
+    metadata { caller 'src/members/dispatcher.mjs#createMembersDispatcher' callee 'src/terminals/core.mjs#createTerminalsCore' }
+  }
+  members.child -[wire]-> terminals.p_folder 'IPC effect terminals.folder' {
+    metadata { caller 'src/members/dispatcher.mjs#createMembersDispatcher' callee 'src/terminals/core.mjs#createTerminalsCore' }
+  }
+  members.child -[wire]-> terminals.p_project_instructions 'IPC effect terminals.project.writeInstructions' {
+    metadata { caller 'src/members/dispatcher.mjs#createMembersDispatcher' callee 'src/terminals/core.mjs#createTerminalsCore' }
+  }
+  members.child -[wire]-> terminals.p_docs_transfer 'IPC effect terminals.docs.sync' {
+    metadata { caller 'src/members/dispatcher.mjs#createMembersDispatcher' callee 'src/terminals/core.mjs#createTerminalsCore' }
+  }
+  members.body -[injected]-> execution.p_turn {
+    metadata { caller 'src/scheduler.mjs#BotScheduler' callee 'src/aiterm-transport.mjs#createManagedTransport' }
+  }
+  members.body -[injected]-> execution.p_stop {
+    metadata { caller 'src/members/deletion.mjs#startMemberRemoval' callee 'src/aiterm-transport.mjs#createManagedTransport' }
+  }
+  members.body -[injected]-> execution.p_observation {
+    metadata { caller 'src/members/profiles-http.mjs#createMemberProfileApi' callee 'src/aiterm-transport.mjs#createManagedTransport' }
+  }
+  members.body -[injected]-> execution.p_configuration {
+    metadata { caller 'src/members/profiles-http.mjs#createMemberProfileApi' callee 'src/bot-administration.mjs#BotAdministration.update' }
+  }
+  members.body -[injected]-> conversation.p_messages {
+    metadata { caller 'src/scheduler.mjs#BotScheduler.dispatchBotSchedule' callee 'src/messenger.mjs#BellTeamMessenger.sendmessage' }
+  }
+  members.body -[injected]-> conversation.p_membership_cleanup {
+    metadata { caller 'src/members/deletion.mjs#startMemberRemoval' callee 'src/room-registry.mjs#RoomRegistry.removeBot' }
+  }
+  members.body -[injected]-> conversation.p_history {
+    metadata { caller 'src/members/profiles-http.mjs#createMemberProfileApi' callee 'src/conversation-store.mjs#ConversationStore.timelineViews' }
+  }
+  members.body -[injected]-> seat-clones.p_seat_clones {
+    metadata { caller 'src/members/deletion.mjs#startMemberRemoval' callee 'src/seat-clones-parent.mjs#createSeatClonesFacade' }
+  }
+  members.body -[injected]-> memory.p_memory {
+    metadata { caller 'src/members/profiles-mcp.mjs#callMemberTool' callee 'src/memory/factory.mjs#createMemoryService' }
+  }
+  members.body -[wire]-> lattice.p_lattice_schedule_connect_facade_run_fixed_verbs_ 'todo connect condition, todo show' {
+    metadata { caller 'src/scheduler.mjs#BotScheduler.runLattice' callee 'src/lattice/core.mjs#createLatticeCore' }
+  }
+  members.body -[calls]-> conversation.p_images
+  members.body -[calls]-> conversation.p_history
+  members.body -[calls]-> execution.p_observation
+  members.child -[calls]-> execution.p_model_catalog
+  members.child -[calls]-> distribution.p_distribution_profile
+  members.body -[calls]-> integration.p_current_work
+  members.body -[calls]-> integration.p_http_mcp
+  members.body -[calls]-> integration.p_http_response
+  members.child -[calls]-> integration.p_json_file
+  members.body -[calls]-> integration.p_members_facade
+  members.child -[calls]-> runtime.p_project_files
+  members.body -[calls]-> runtime.p_runtime_home
+  members.body -[calls]-> runtime.p_seat_process
+  members.body -[wire]-> system.p_programs 'sh' {
+    metadata { caller 'src/scheduler.mjs#runShellCommand' }
+  }
+  members.body -[wire]-> system.p_programs 'sh in the process group' {
+    metadata { caller 'src/run-command.mjs' }
+  }
+  members.body -[wire]-> system.p_programs 'git, rg' {
+    metadata { caller 'src/member-work.mjs' }
+  }
+  members.child -[wire]-> system.p_programs 'git' {
+    metadata { caller 'src/project-files.mjs' }
+  }
+  members.body -[wire]-> system.p_programs 'MCP over stdio to the Owner client' {
+    metadata { caller 'src/mcp-owner-server.mjs' }
+  }
+  members.body -[calls]-> members.child
+  members.body -[calls]-> diagrams.p_runner
+  members.child -[calls]-> diagrams.p_runner
+  members.child -[calls]-> members.body
+  members.child -[calls]-> diagrams.p_runner
+  members.body -[calls]-> runtime.p_project_files
+  members.child -[writes]-> members.profiles { metadata { caller 'src/bot-registry.mjs#BotRegistry' } }
+  members.child -[writes]-> members.ownerFiles { metadata { caller 'src/user-rules.mjs#UserRules' } }
+  members.body -[writes]-> members.waits { metadata { caller 'src/members/process-waits.mjs#ProcessWaitHost' } }
 }
+
 
 views {
   view members_function of members {
     title 'メンバー・予定'
     include *, * -> members, members -> *
+  }
+
+  dynamic view members_delete {
+    title 'メンバーを削除する'
+    members.body -> execution.p_stop 'stop every session of the member'
+    members.body -> seat-clones.p_seat_clones 'stop the clones'
+    members.body -> conversation.p_membership_cleanup 'leave rooms and schedule targets'
+    members.body -> members.child 'profile.remove'
+    members.child -> conversation.p_images 'stop new image saves'
+    members.child -> members.profiles 'receipt, retire, rename state'
+    members.child -> runtime.p_project_files 'remove the project folder'
+    members.child -> runtime.p_cli_registration 'register the remaining members once'
+  }
+
+  dynamic view members_list {
+    title 'メンバー一覧を返す'
+    members.body -> members.child 'profiles.read'
+    members.child -> terminals.p_registry 'workspace roots'
+    members.body -> execution.p_observation 'running members'
+    members.body -> conversation.p_history 'latest timeline lines'
+  }
+
+  dynamic view members_update {
+    title 'メンバーを作る・直す'
+    members.body -> execution.p_configuration 'update through administration'
+    members.body -> members.child 'profile.create or profile.update'
+    members.child -> execution.p_model_catalog 'check the model'
+    members.child -> terminals.p_folder 'check the folder'
+    members.child -> members.profiles 'saved'
+    members.child -> runtime.p_project_files 'project files and AGENTS'
+    members.body -> memory.p_memory 'personal memory scope'
+  }
+
+  dynamic view members_launch {
+    title '起動指示を作る'
+    members.body -> members.child 'profile.launchContext'
+    members.child -> members.ownerFiles 'owner profile, user rules and job title are read'
+    members.child -> runtime.p_project_files 'compose the project instructions'
+    members.child -> terminals.p_project_instructions 'write the static layers on a remote terminal when too long'
+  }
+
+  dynamic view members_owner_rules {
+    title 'オーナー情報と規範を保存する'
+    members.body -> members.child 'owner.update or rules.update'
+    members.child -> members.ownerFiles 'saved with history'
+    members.child -> runtime.p_project_files 'write the global instructions again'
+  }
+
+  dynamic view members_job_title {
+    title '役職の変更を申請して決める'
+    members.body -> members.child 'jobTitles.request, jobTitles.decide'
+    members.child -> members.ownerFiles 'request and title master'
+    members.child -> members.profiles 'assign titles to members'
+    members.child -> runtime.p_project_files 'write each instruction file again'
+  }
+
+  dynamic view members_schedule_fire {
+    title '予定を発行する'
+    members.body -> members.child 'claim the due occurrence'
+    members.body -> members.child 'after_turn: claim once the captured turn has ended'
+    members.child -> members.profiles 'claimed'
+    members.body -> conversation.p_messages 'prompt schedule: send the prompt'
+    members.body -> system.p_programs 'command schedule: run the command'
+    members.body -> lattice.p_lattice_schedule_connect_facade_run_fixed_verbs_ 'connected schedule: resolve the connection'
+  }
+
+  dynamic view members_schedule_remove {
+    title 'つないだ予定を消す'
+    members.body -> members.child 'schedules.remove'
+    members.child -> members.profiles 'removed'
+    members.child -> members.body 'effect schedules.connectionRemoved'
+    members.body -> lattice.p_lattice_schedule_connect_facade_run_fixed_verbs_ 'remove the connection'
+  }
+
+  dynamic view members_process_wait {
+    title '長いコマンドを待つ'
+    members.body -> members.waits 'the wait is saved'
+    members.body -> lattice.p_lattice_schedule_connect_facade_run_fixed_verbs_ 'add the connection'
+    members.body -> system.p_programs 'run the command'
+    members.body -> members.waits 'exit or lease result'
+    members.body -> conversation.p_messages 'notice to the owner of the wait'
   }
 }

@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -21,6 +23,8 @@ internal sealed class LatticeStopsPage : Grid
     private readonly ContentControl body = new();
     private BellApi? api;
     private CancellationTokenSource? run, wait;
+    // lattice-stops.machine.json: which screen the last answer left, and the one wait before an unreadable list is read again.
+    private readonly StateMachineRunner machine;
     private int generation, attempt;
     private LatticeStop?[] stops = [];
     private bool unread;
@@ -29,7 +33,7 @@ internal sealed class LatticeStopsPage : Grid
     private readonly Dictionary<string, string> notes = [];
     private readonly Dictionary<string, FrameworkElement> rowElements = [];
     private readonly Dictionary<string, Control> focusable = [];
-    internal Phase State { get; private set; } = Phase.Loading;
+    internal Phase State => Enum.Parse<Phase>(machine.Value is JsonValue name ? name.GetValue<string>() : machine.Value.AsObject().First().Key, true);
     internal IReadOnlyList<LatticeStopRow> Rows { get; private set; } = [];
     internal string? Confirming => confirmId;
     internal Task Reading { get; private set; } = Task.CompletedTask;
@@ -38,6 +42,14 @@ internal sealed class LatticeStopsPage : Grid
     public LatticeStopsPage(LatticeWindow window)
     {
         this.window = window;
+        machine = new(StateMachines.Load("lattice-stops", typeof(LatticeStopsPage).Assembly), new()
+        {
+            Actions = new Dictionary<string, Action<JsonObject, JsonElement?>>
+            {
+                ["wait"] = (_, _) => { if (run is { } source) _ = WaitAsync(wait = CancellationTokenSource.CreateLinkedTokenSource(source.Token)); },
+                ["cancel"] = (_, _) => { wait?.Cancel(); wait?.Dispose(); wait = null; },
+            },
+        });
         Children.Add(body);
         // Tapping anywhere but a button closes the confirm step (buttons handle their own clicks).
         AddHandler(MouseLeftButtonDownEvent, new MouseButtonEventHandler((_, e) => { if (confirmId is not null && !InButton(e.OriginalSource as DependencyObject)) Cancel(false); }), true);
@@ -50,7 +62,7 @@ internal sealed class LatticeStopsPage : Grid
     }
 
     public void Run(BellApi api, CancellationToken connection) { this.api = api; run = CancellationTokenSource.CreateLinkedTokenSource(connection); Read(); }
-    public void Stop() { wait?.Cancel(); wait = null; run?.Cancel(); run?.Dispose(); run = null; generation++; }
+    public void Stop() { machine.Send("CANCEL"); run?.Cancel(); run?.Dispose(); run = null; generation++; }
     /// <summary>Back to the foreground: read again unless this server has no ブロック一覧.</summary>
     public void Foreground() { if (Running && State != Phase.Old) Read(); }
 
@@ -58,7 +70,7 @@ internal sealed class LatticeStopsPage : Grid
     internal void Read()
     {
         if (run is not { } source || api is null) return;
-        wait?.Cancel(); wait = null;
+        machine.Send("CANCEL");
         Reading = ReadAsync(api, source.Token, ++generation);
     }
     private async Task ReadAsync(BellApi api, CancellationToken token, int mine)
@@ -66,26 +78,27 @@ internal sealed class LatticeStopsPage : Grid
         LatticeBlockers data;
         try { data = await api.BlockersAsync(token); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-        catch (BellApiException error) when (error.Status == System.Net.HttpStatusCode.NotFound) { if (mine == generation) { State = Phase.Old; Render(); } return; }
+        catch (BellApiException error) when (error.Status == System.Net.HttpStatusCode.NotFound) { if (mine == generation) Show("OLD"); return; }
         // A lost sign-in stops reading; the next 読み直す, foreground or connection change reads again.
-        catch (BellApiException error) when (error.RequiresLogin) { if (mine == generation) { State = Phase.Login; Render(); } return; }
-        catch (Exception) { if (mine == generation) Retry(token); return; }
+        catch (BellApiException error) when (error.RequiresLogin) { if (mine == generation) Show("LOGIN"); return; }
+        catch (Exception) { if (mine == generation) Show("UNREADABLE"); return; }
         if (mine != generation) return;
-        if (data.Schema != LatticeStops.Schema || data.Blockers is null) { Retry(token); return; }
-        attempt = 0; State = Phase.Ready; stops = data.Blockers; unread = data.UnreadCharts is { Length: > 0 };
+        if (data.Schema != LatticeStops.Schema || data.Blockers is null) { Show("UNREADABLE"); return; }
+        attempt = 0; machine.Send("READY"); stops = data.Blockers; unread = data.UnreadCharts is { Length: > 0 };
         var ids = stops.Select(stop => stop?.StopId).ToHashSet();
         if (confirmId is not null && !ids.Contains(confirmId)) confirmId = null;
         foreach (var id in notes.Keys.Where(id => !ids.Contains(id)).ToList()) notes.Remove(id);
         Render();
     }
-    private async void Retry(CancellationToken token)
+    private void Show(string answer) { machine.Send(answer); Render(); }
+    private async Task WaitAsync(CancellationTokenSource source)
     {
-        State = Phase.Retry; Render();
-        var mine = wait = CancellationTokenSource.CreateLinkedTokenSource(token);
-        try { await Task.Delay(LatticeChart.BackoffMs(attempt++), mine.Token); }
+        var token = source.Token;
+        try { await Task.Delay(LatticeChart.BackoffMs(attempt++), token); }
         catch (OperationCanceledException) { return; }
-        finally { mine.Dispose(); }
-        if (ReferenceEquals(wait, mine)) { wait = null; Read(); }
+        if (token.IsCancellationRequested) return;
+        machine.Send("DUE");
+        Read();
     }
 
     internal void Ask(string stopId) { confirmId = stopId; Render($"confirm:{stopId}"); }

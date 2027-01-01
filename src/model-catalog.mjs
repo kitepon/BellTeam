@@ -9,6 +9,9 @@ const HARNESSES = { claude: 'claude-code', codex: 'codex-cli', grok: 'grok-cli',
 
 export const CATALOG_HARNESSES = Object.freeze(Object.keys(HARNESSES))
 
+// opencode-seat.md "Ports for the apps": nothing to list without a sign-in on this server or a key.
+const SIGN_IN_OR_KEY = '「AIの認証」でログインするか、Gemini APIキーを登録してください。お試しのモデルは、端末で使う時も、このサーバーでのログインが必要です。'
+
 export class ModelCatalogError extends Error {
   constructor(code, harness, detail) {
     super(code === HARNESS_NOT_INSTALLED ? detail : `${harness}のモデル一覧を取得できません（${detail}）`)
@@ -84,12 +87,6 @@ export class LiveModelCatalog {
     return Array.isArray(list) && list.includes('gemini-web')
   }
 
-  // opencode-seat.md: behind the same developer gate as gemini-web. Not in CATALOG_HARNESSES: never an automatic continuation target.
-  servesOpenCode() {
-    const list = typeof this.harnesses === 'function' ? this.harnesses() : this.harnesses
-    return Array.isArray(list) && list.includes('opencode')
-  }
-
   // a451: a missing CLI has no model list. Not a failure: the install notice comes back (nothing filed in BugHub).
   async requireCli(harness) {
     const port = typeof this.harnessCli === 'function' ? this.harnessCli() : this.harnessCli
@@ -123,19 +120,18 @@ export class LiveModelCatalog {
       let value
       // A key that cannot be had leaves the trial models listed.
       try { value = await read(credit) } catch (error) {
-        if (!credit || error?.code !== 'OPENCODE_KEY_PROBLEM') throw error
+        if (!credit || error?.code !== 'OPENCODE_API_KEY_PROBLEM') throw error
         value = await read(false)
       }
       const models = value.models.filter(model => fuelOf(model.id) === 'trial' || credit && fuelOf(model.id) === 'credit')
         .map(model => ({ ...model, fuel: fuelOf(model.id), display_name: openCodeModelName(model) }))
-      if (!models.length) throw new ModelCatalogError('MODEL_CATALOG_UNAVAILABLE', 'opencode', 'OpenCodeにログインしてください')
+      if (!models.length) throw new ModelCatalogError('MODEL_CATALOG_UNAVAILABLE', 'opencode', SIGN_IN_OR_KEY)
       return { efforts: value.efforts, models, source: value.source, harnessVersion: value.harness_version,
         defaultModel: models.find(model => model.fuel === 'trial')?.id ?? models[0].id, fastUnavailable: null }
     } catch (error) {
       if (error instanceof ModelCatalogError) throw error
-      // A session that did not open names its reason; the list asks in the trial fuel's sign-in words.
-      const signIn = openCodeLaunchRow('google-ai-plan/', error)?.text
-      throw new ModelCatalogError('MODEL_CATALOG_UNAVAILABLE', 'opencode', signIn ?? error.publicMessage ?? error.message)
+      // A session that did not open for want of a sign-in or a key names both ways out.
+      throw new ModelCatalogError('MODEL_CATALOG_UNAVAILABLE', 'opencode', openCodeLaunchRow('google-ai-plan/', error) ? SIGN_IN_OR_KEY : error.publicMessage ?? error.message)
     } finally {
       await client.close()
     }
@@ -173,7 +169,8 @@ export class LiveModelCatalog {
 
   async readHarness(harness) {
     if (harness === 'gemini-web' && this.servesGeminiWeb()) return this.forGeminiWeb()
-    if (harness === 'opencode' && this.servesOpenCode()) return this.forOpenCode()
+    // opencode-seat.md: in every distribution. Not in HARNESSES: never an automatic continuation target.
+    if (harness === 'opencode') return this.forOpenCode()
     const kind = HARNESSES[harness]
     if (!Object.hasOwn(HARNESSES, harness)) throw new ModelCatalogError('MODEL_HARNESS_INVALID', harness, '未対応のCLIです')
     await this.requireCli(harness)
@@ -234,8 +231,8 @@ export class LiveModelCatalog {
   }
 
   async list(harness) {
-    const names = harness ? [harness] : [...Object.keys(HARNESSES), ...(this.servesGeminiWeb() ? ['gemini-web'] : []), ...(this.servesOpenCode() ? ['opencode'] : [])]
-    if (harness && !Object.hasOwn(HARNESSES, harness) && !(harness === 'gemini-web' && this.servesGeminiWeb()) && !(harness === 'opencode' && this.servesOpenCode())) throw new ModelCatalogError('MODEL_HARNESS_INVALID', harness, '未対応のCLIです')
+    const names = harness ? [harness] : [...Object.keys(HARNESSES), ...(this.servesGeminiWeb() ? ['gemini-web'] : []), 'opencode']
+    if (harness && !Object.hasOwn(HARNESSES, harness) && !(harness === 'gemini-web' && this.servesGeminiWeb()) && harness !== 'opencode') throw new ModelCatalogError('MODEL_HARNESS_INVALID', harness, '未対応のCLIです')
     const results = await Promise.allSettled(names.map(name => this.forHarness(name)))
     return Object.fromEntries(results.map((result, i) => [names[i], result.status === 'fulfilled' ? result.value
       : { efforts: [], models: [], error: { code: result.reason.code, message: result.reason.message } }]))

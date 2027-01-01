@@ -4,7 +4,7 @@
 
 作成・プロフィール・削除完了、規範/起動指示、Bot/部屋の予定定義と発行。部屋台帳本体はN102。
 
-接続の正本は[module.c4](module.c4)。全体の[機能図](../diagrams/README.md)と[担当・変更手順](../../module-ownership.md)から、呼出元と依存先を辿る。
+接続とデータの流れの正本は[module.c4](module.c4)（`diagrams show members_function`、`members_*`）。全体の[機能図](../diagrams/README.md)と[担当・変更手順](../../module-ownership.md)から、呼出元と依存先を辿る。
 
 [独立更新の契約入力](module-update.md)は固定9e83に対する図と公開操作案。実装・単独交換の完了とは区別する。
 
@@ -23,7 +23,7 @@
 
 | 公開窓口 | 入出力と所有者間の境界 |
 | --- | --- |
-| registry | BotRegistryのprofile/create/update/hasPendingRemoval/remove/listForClient。`gemini-web`席は`runtimeMode: 'turbo'`のみ（承認待ちがsemaphore=2を占めて他席を止めるため）：create/updateの明示`supervised`は`BOT_RUNTIME_MODE_INVALID`(400)で拒否し、他CLIからの切替で`runtimeMode`未指定なら`turbo`へ直す（保存済みの読込は拒否しない）。`opencode`席はgemini-webと同じ開発者ゲート（`members/harnesses.mjs`）で受け付け、Turbo・Supervised・Planを選べる（契約：`docs/architecture/opencode-seat.md`）。profiles-mcp/profiles-httpとdeletionのschema/handlerをmembersが所有。実行対象はactive Map、HTTP一覧はpending receiptを含む。一覧の`?profile=omit`は長いプロフィール4項目を省き、詳細は単体GETで読む（[profiles.md](profiles.md)） |
+| registry | BotRegistryのprofile/create/update/hasPendingRemoval/remove/listForClient。`gemini-web`席は`runtimeMode: 'turbo'`のみ（承認待ちがsemaphore=2を占めて他席を止めるため）：create/updateの明示`supervised`は`BOT_RUNTIME_MODE_INVALID`(400)で拒否し、他CLIからの切替で`runtimeMode`未指定なら`turbo`へ直す（保存済みの読込は拒否しない）。`opencode`席はどの配布版でも受け付け（開発者ゲートはgemini-webだけ、`members/harnesses.mjs`）、Turbo・Supervised・Planを選べる（契約：`docs/architecture/opencode-seat.md`）。profiles-mcp/profiles-httpとdeletionのschema/handlerをmembersが所有。実行対象はactive Map、HTTP一覧はpending receiptを含む。一覧の`?profile=omit`は長いプロフィール4項目を省き、詳細は単体GETで読む（[profiles.md](profiles.md)） |
 | schedules | `members/schedules-mcp.mjs`のBot/部屋6道具と`members/schedules-http.mjs`の公開handler。Bot/RoomRegistryのlist/set/remove/mark、共通schedule-definition/schedule-mutations、scheduler発行は維持。部屋正本・targets/資格helper・command拒否はconversation |
 | process-waits | `start/list/extend/cancel_process_wait`（`botId`引数なし、ownerId=from）と親effect（pause中断・boot整合・Bot削除・`schedules.read`用の読取）。詳細は[process-waits.md](process-waits.md) |
 | docs | members/profiles-mcp `list_member_docs`/`read_member_doc`/`write_member_doc` on the caller's own BellTeam project (read-only `botId` on list/read for a peer's docs; write is own-only) via runtime `project.docs.*` ([remote-seat.md](remote-seat.md)) |
@@ -38,13 +38,6 @@
 ## Read-to-arm (`get_bot` / `list_bots`)
 
 Reading a Bot's role is the owner check those gates ask for, so the read arms the pair. Members only reports which Bots were read; it imports neither gate.
-
-```mermaid
-flowchart LR
-  Tool["profiles-mcp get_bot / list_bots"] -->|"onRolesRead(from, botIds), after a successful result"| C["composition: src/mcp-tools.mjs (integration)"]
-  C -->|"armRead(from, botIds)"| S["conversation send-gate"]
-  C -->|"armRead(from, botIds)"| A["lattice add-gate (plan lane pairs)"]
-```
 
 - Members port: `callMemberTool({..., onRolesRead})`, optional `(from: string, botIds: string[]) => void`. `get_bot` passes that id; `list_bots` passes exactly the returned ids (after `query`). Not called on a refused or failed read, nor by `get_self`.
 - Composition: passes the hook only for a Bot caller that is not a fork (a fork's read must not arm its parent's pairs); the Owner seat arms nothing.
@@ -65,19 +58,6 @@ members内部/schema/説明/HTTPの次の変更は、他機能の内部や保存
 ## gemini-web natural-language branch (Owner 2026-12-17 14:20 JST)
 
 A `harness === 'gemini-web'` seat receives only natural language: no CLI command, no `[BellTeam ...]` tag, no raw shell string, no exit-code syntax. The branch is decided by the recipient Bot's `harness`; every other seat keeps today's text.
-
-```mermaid
-flowchart LR
-  Launch["profile.launchContext {botId}"] --> H{"profile.harness"}
-  H -- gemini-web --> GW["config/common-agents-gemini-web.md (Behemoth); absent -> built-in clean fallback, never the CLI file"]
-  H -- other --> CLI["config/common-agents.md"]
-  GW --> Static["globalBody + job-title + bot layers (same 4-layer order)"]
-  CLI --> Static
-  Sched["scheduler.dispatchBotSchedule / performCommandSchedule / settleConnection / releaseConnection (notifyLane)"] --> R{"recipient.harness"}
-  PW["process-waits.notifyDecision / finalNotice"] --> R
-  R -- gemini-web --> Plain["plain sentence: no tag, no command string, no exit code or reason code"]
-  R -- other --> Tag["[BellTeam schedule id] / [BellTeam process wait id] text, unchanged"]
-```
 
 | Surface | Owner | gemini-web text |
 | --- | --- | --- |

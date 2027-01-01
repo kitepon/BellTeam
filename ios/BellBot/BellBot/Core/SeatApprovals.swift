@@ -46,11 +46,26 @@ final class SeatApprovalsModel: ObservableObject {
     }
 
     @Published private(set) var items: [SeatApproval] = []
-    @Published private(set) var sending: Set<String> = []
+    /// Each card's life. A card without an entry waits.
+    @Published private var cards: [String: StateMachineRunner] = [:]
+    var sending: Set<String> { cards(in: "sending", "settled", "refused") }
     /// 409の後、項目が一覧から消えても席の画面に1行残す文。席の画面を離れる時に消す。
     @Published private(set) var notices: [String: String] = [:]
     /// 送信の失敗は項目を残して、その項目の下に出す。
-    @Published private(set) var failures: Set<String> = []
+    var failures: Set<String> { cards(in: "refused", "failed") }
+
+    private func cards(in states: String...) -> Set<String> {
+        Set(cards.filter { card in states.contains(where: card.value.isIn) }.keys)
+    }
+
+    /// False: the card's state has nothing for this event.
+    @discardableResult
+    private func step(_ id: String, _ event: String) -> Bool {
+        let card = cards[id] ?? StateMachineRunner("seat-approval.machine.json")
+        let taken = card.take(event)
+        cards[id] = card.isIn("ended") ? nil : card
+        return taken
+    }
 
     func approvals(for botId: String) -> [SeatApproval] { items.filter { $0.botId == botId } }
 
@@ -64,7 +79,7 @@ final class SeatApprovalsModel: ObservableObject {
     }
     #endif
 
-    func reset() { items = []; sending = []; notices = [:]; failures = [] }
+    func reset() { items = []; cards = [:]; notices = [:] }
     func clearNotice(_ botId: String) { notices[botId] = nil }
 
     /// 本体がまだこの路を持たない（404）間は空として扱う。それ以外の失敗は一覧を保ったまま投げ直す。
@@ -73,22 +88,22 @@ final class SeatApprovalsModel: ObservableObject {
             let list: SeatApprovalList = try await api.get("/api/seat-approvals")
             items = list.approvals
         } catch BellAPIError.httpStatus(404, _, _) { items = [] }
-        failures.formIntersection(Set(items.map(\.id)))
+        for id in Set(cards.keys).subtracting(items.map(\.id)) { step(id, "GONE") }
     }
 
     func answer(_ approval: SeatApproval, decision: String, api: BellAPI) async {
-        guard !sending.contains(approval.id) else { return }
-        sending.insert(approval.id)
-        failures.remove(approval.id)
-        defer { sending.remove(approval.id) }
+        guard step(approval.id, "PRESSED") else { return }
+        defer { step(approval.id, "REREAD") }
         do {
             let _: SeatApprovalAnswered = try await api.post("/api/seat-approvals/\(approval.id)/answer", body: SeatApprovalDecision(decision: decision))
+            step(approval.id, "ANSWERED")
             items.removeAll { $0.id == approval.id }
         } catch BellAPIError.httpStatus(409, _, _) {
+            step(approval.id, "CLOSED")
             notices[approval.botId] = Words.closed
             items.removeAll { $0.id == approval.id }
         } catch {
-            failures.insert(approval.id)
+            step(approval.id, "FAILED")
             api.diagnostics.report(error, path: "/api/seat-approvals/answer", method: "POST", observation: .write)
         }
         // 読み直しの失敗は次のSSE・次の前面復帰で取り直す（答えの結果とは別）。

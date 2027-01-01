@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import SwiftUI
 
@@ -139,7 +140,8 @@ struct WorkGraphPress: Equatable {
 /// 描画中の図とシミュレーション。位置はbotId鍵で持ち、SwiftUIの再描画では消えない。
 @MainActor
 final class WorkGraphModel: ObservableObject {
-    enum Connection: Equatable { case connecting, live, reconnecting, unreadable, unsupported, failed(String) }
+    /// The states of work-graph-connection.machine.json.
+    enum Connection: String, CaseIterable { case connecting, live, reconnecting, unreadable, unsupported, failed }
 
     struct Body {
         var node: WorkGraphNode
@@ -307,7 +309,12 @@ final class WorkGraphModel: ObservableObject {
     private(set) var peekScroll: [String: CGFloat] = [:]
     private var paths: [EdgePath] = []
 
-    @Published private(set) var connection = Connection.connecting
+    private let machine = StateMachineRunner("work-graph-connection.machine.json")
+    private var watch: AnyCancellable?
+    init() {
+        watch = machine.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }
+    }
+    var connection: Connection { Connection.allCases.first { machine.isIn($0.rawValue) }! }
     @Published private(set) var degraded = false
     @Published private(set) var isEmpty = true
     /// 動きが無く、誰も作業していない（切断・動きの軽減も含む）。描画の時計を止める。
@@ -385,16 +392,16 @@ final class WorkGraphModel: ObservableObject {
             } catch is CancellationError {
                 return
             } catch BellAPIError.httpStatus(404, _, _) {
-                connection = .unsupported
+                machine.take("NO_ROUTE")
                 attempt = 0
                 try? await Task.sleep(for: unsupportedRetry)
                 continue
             } catch let error where BellAPIError.isAuthenticationError(error) {
-                connection = .failed(String(localized: "ログインが必要です。"))
+                machine.take("SIGN_IN")
                 return
             } catch is DecodingError {
                 // 読めない応答でも止めない。表示したまま再接続し、読めるsnapshotが来たら消える（新しい本体で直れば開き直さずに戻る）。
-                connection = .unreadable
+                machine.take("UNREADABLE")
             } catch StreamError.resync {
                 attempt = 0
                 continue
@@ -402,7 +409,7 @@ final class WorkGraphModel: ObservableObject {
                 if connection == .live { attempt = 0 }
             }
             if Task.isCancelled { return }
-            if connection != .unreadable { connection = .reconnecting }
+            machine.take("LOST")
             let waits: [Double] = [0, 1, 2, 4, 8, 15]
             let wait = waits[min(attempt, waits.count - 1)] * Double.random(in: 0.8...1.2)
             attempt += 1
@@ -511,7 +518,7 @@ final class WorkGraphModel: ObservableObject {
 
     private func finish(degraded list: [String]?, at now: Double) {
         wake()
-        if connection != .live { connection = .live }
+        machine.take("DATA")
         let isDegraded = !(list ?? []).isEmpty
         if degraded != isDegraded { degraded = isDegraded }
         let empty = !bodies.values.contains { $0.leavingAt == nil }

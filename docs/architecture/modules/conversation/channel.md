@@ -1,21 +1,10 @@
 # 会話子のchannel: 機能・データ流・状態遷移
 
-2026-12-10。呼出し期限と元native待ちの図は [process.md](process.md)、`fork.ask` の条件は [fork-inquiry.md](fork-inquiry.md#fork-wait-continuation-bughub-ef83d4ee-r10)。所有: N102（会話・履歴）。対象ファイルは module.json の source に載せた `src/conversation-channel.mjs`（peer）、`src/conversation-entry.mjs`（子の入口）、`src/conversation-streams.mjs`、`src/conversation-input.mjs`、`src/conversation/{callbacks,effects,native,requests}.mjs`。転送の枠（`src/module-streams.mjs`, `src/module-ipc.mjs`）と親組立（`src/conversation-ipc.mjs`, module-process）はruntime（モリー）の所有で、ここでは契約（port）としてだけ描く。
+2026-12-10。呼出し期限と元native待ちの流れは [module.c4](module.c4) の`conversation_b_user_turn`、条件は [process.md](process.md)、`fork.ask` の条件は [fork-inquiry.md](fork-inquiry.md#fork-wait-continuation-bughub-ef83d4ee-r10)。所有: N102（会話・履歴）。対象ファイルは module.json の source に載せた `src/conversation-channel.mjs`（peer）、`src/conversation-entry.mjs`（子の入口）、`src/conversation-streams.mjs`、`src/conversation-input.mjs`、`src/conversation/{callbacks,effects,native,requests}.mjs`。転送の枠（`src/module-streams.mjs`, `src/module-ipc.mjs`）と親組立（`src/conversation-ipc.mjs`, module-process）はruntime（モリー）の所有で、ここでは契約（port）としてだけ描く。
 
 ## 機能とデータ流
 
-```mermaid
-flowchart LR
-  Parent[親 conversation-ipc: runtime所有] -- port: IPC endpoint --> PeerP[peer side=parent]
-  Child[子 conversation-entry] -- port: IPC endpoint --> PeerC[peer side=child]
-  PeerP --> Streams[module-streams: open/data/end/closed frame / runtime所有]
-  PeerC --> Streams
-  PeerC --> Req[conversation/requests: 要求の閉DTO検査]
-  PeerC --> Cb[conversation/callbacks: callback closure]
-  PeerC --> Eff[conversation/effects: 親effectの呼出]
-  PeerC --> Nat[conversation/native: native実行の依頼]
-  Child --> Input[conversation-input: 入力正規化]
-```
+親と子はそれぞれ`createConversationPeer`のpeer（side=parent/child）で、runtime所有のIPC endpointでつながる。両側のpeerはruntime所有のmodule-streams（open/data/end/closed frame）を使う。子側のpeerは`conversation/requests`で要求の閉DTOを検査し、`callbacks`のclosure、`effects`の親effect呼出し、`native`の実行依頼を使う。子の入口`conversation-entry`は`conversation-input`で入力を正規化する。流れは[module.c4](module.c4)の`conversation_b_channel_reply`と`conversation_b_user_turn`。
 
 ## 公開 port（契約）
 
@@ -28,16 +17,7 @@ flowchart LR
 
 ## channelの状態遷移
 
-```mermaid
-stateDiagram-v2
-  [*] --> open: peer生成 (endpoint connected)
-  open --> open: call / accepted / result / stream open-data-end-closed
-  open --> dead: fail(cause) [stream不正・idle・peer不正・effect不正]
-  open --> dead: endpoint disconnect (相手が閉じた)
-  open --> closing: close(exit / exitWriter)
-  closing --> dead: endpoint.disconnect()
-  dead --> [*]: pending全拒否 / running解放 / onDisconnect(error)
-```
+The states and transitions are [conversation-channel.machine.json](../../../../src/conversation-channel.machine.json), which `createConversationPeer` runs on both sides. FAIL covers an invalid stream, idle, an invalid peer or effect and a disconnect; its actions reject every pending call, release the running ones and call `onDisconnect(error)`. A call is refused outside `open`.
 
 - 子が dead になる原因は origin で区別する: parent_disconnect（親が閉じた）/ peer_failure（子自身が不正を検出）/ exit_control。parent_disconnect の根は親側の fail() で、親は CONVERSATION_PARENT_PEER_FAILED に原因を残す。
 - 親が受信した不正frameで fail() した場合の連鎖: 受信検査 → streams.failure → peer.fail → endpoint.disconnect() → 子 parent_disconnect。
@@ -58,9 +38,9 @@ module.json の source に追加した10ファイル。いずれも会話子と�
 | `src/conversation/restore.mjs` | 保存済み状態からの子の復元（既readerを使う） | 保存済み direct/room/self-turns → ready。書込みなし |
 | `src/conversation/results.mjs` | 子の結果DTOの閉検証 | 結果 → 検証済み値。不正は CONVERSATION_RESULT_INVALID |
 | `src/conversation/routing.mjs` | 部屋の自動宛先の判定（Jev）の呼出し | 部屋発言 → 宛先 member。失敗時は宛先なし（room-routing.mjs の契約） |
-| `src/conversation/state-compatibility.mjs` | 状態互換の公開export（7key固定） | process.md「先着供給」の図が正本 |
+| `src/conversation/state-compatibility.mjs` | 状態互換の公開export（7key固定） | process.md「先着供給」が正本 |
 
-状態遷移は channel の遷移（上）と process.md の世代分離の図に従う。この10ファイルに固有の新しい状態はない。
+状態遷移は channel の遷移（上）と process.md の世代分離の節に従う。この10ファイルに固有の新しい状態はない。
 
 ## 設定データのJSON（2026-12-10追加）
 

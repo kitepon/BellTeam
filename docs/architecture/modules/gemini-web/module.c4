@@ -6,24 +6,138 @@ model {
       description 'Builds the seat harness; only integration calls it, at the start'
       metadata { entry 'src/gemini-web/assemble.mjs' }
     }
+
+    assembly = part 'Assembly' {
+      description 'Joins the real backends to the driver'
+      metadata { source ['src/gemini-web/assemble.mjs', 'src/gemini-web/index.mjs'] }
+    }
+    turns = part 'Turns' {
+      description 'The seat port and the driver of one turn: waiting, stop, steer, new chat, clone turns'
+      metadata { source ['src/gemini-web/seat-port.mjs', 'src/gemini-web/driver.mjs'] }
+    }
+    page = part 'Gemini page' {
+      description 'Reads and operates gemini.google.com in the seat tab'
+      metadata { source 'src/gemini-web/gemini-page.mjs' }
+    }
+    tools = part 'Tool hub' {
+      description 'MCP backends, seat files and the call format (runs only with pseudoMcp, which is off)'
+      metadata { source ['src/gemini-web/tool-hub.mjs', 'src/gemini-web/mcp-call.mjs', 'src/gemini-web/mcp-backend.mjs', 'src/gemini-web/user-tools.mjs', 'src/gemini-web/seat-fs.mjs'] }
+    }
+    records = part 'Records' {
+      description 'The saved chat of a seat or clone, and the Throughline hand-over'
+      metadata { source ['src/gemini-web/session-store.mjs', 'src/gemini-web/memory.mjs'] }
+    }
+    tests = part 'Tests' {
+      metadata { source ['test/gemini-web.test.mjs', 'test/gemini-web-dom-fixtures.test.mjs'] }
+    }
+    session = store 'session.json of a seat'
+    clone_record = store 'session.json of a clone'
   }
 
-  gemini-web -[unclassified]-> runtime.p_throughline_runner
-  gemini-web -[unclassified]-> browser.p_browser_gemini_tab
-  gemini-web -[unclassified]-> integration.p_http_mcp
-  gemini-web -[unclassified]-> lattice.p_lattice_seat
-  gemini-web -[unclassified]-> members.p_registry
-  gemini-web -[unclassified]-> members.p_instructions
-  gemini-web -[unclassified]-> runtime.p_seat_process
-  gemini-web -[unclassified]-> ratchet.p_bellteam_ratchet_rules_v1_ratchet
-  gemini-web -[unclassified]-> bridge.p_mcp_mcp
-  gemini-web -[unclassified]-> throughline.p_context_cli
-  gemini-web -[unclassified]-> approval-box.p_connector_v1_http
+  gemini-web.assembly -[calls]-> gemini-web.turns
+  gemini-web.assembly -[calls]-> gemini-web.page
+  gemini-web.assembly -[calls]-> gemini-web.tools
+  gemini-web.assembly -[calls]-> gemini-web.records
+  gemini-web.turns -[calls]-> gemini-web.page
+  gemini-web.turns -[calls]-> gemini-web.tools
+  gemini-web.turns -[calls]-> diagrams.p_runner
+  gemini-web.page -[calls]-> diagrams.p_runner
+  gemini-web.turns -[injected]-> gemini-web.records {
+    metadata { caller 'src/gemini-web/driver.mjs#createDriver' callee 'src/gemini-web/session-store.mjs#createSessionStore' }
+  }
+
+  gemini-web.records -[writes]-> gemini-web.session {
+    metadata { caller 'src/gemini-web/session-store.mjs#createSessionStore' }
+  }
+  gemini-web.records -[writes]-> gemini-web.clone_record {
+    metadata { caller 'src/gemini-web/session-store.mjs#createCloneStore' }
+  }
+
+  gemini-web.assembly -[calls]-> runtime.p_seat_process
+  gemini-web.assembly -[calls]-> runtime.p_throughline_runner
+  gemini-web.tools -[calls]-> runtime.p_seat_process
+  gemini-web.assembly -[injected]-> browser.p_browser_gemini_tab {
+    metadata { caller 'src/gemini-web/assemble.mjs#createGeminiWebSeat' callee 'src/browser/gemini-tab.mjs#createGeminiTab' }
+  }
+  gemini-web.assembly -[injected]-> ratchet.p_seat_checks {
+    metadata { caller 'src/gemini-web/assemble.mjs#bindRatchet' callee 'integrations/ratchet/bin/bellteam-ratchet.mjs#diagramIssue' }
+  }
+  gemini-web.turns -[injected]-> members.p_instructions {
+    metadata { caller 'src/gemini-web/seat-port.mjs#createGeminiWebSeatPort' callee 'src/members/dispatcher.mjs#launchContext' }
+  }
+  gemini-web.turns -[injected]-> conversation.p_history {
+    metadata { caller 'src/gemini-web/driver.mjs#createDriver' callee 'src/conversation-store.mjs#ConversationStore.timelineView' }
+  }
+  gemini-web.turns -[injected]-> integration.p_http_mcp {
+    metadata { caller 'src/gemini-web/driver.mjs#createDriver' callee 'src/seat-mcp.mjs#createSeatMcp' }
+  }
+  gemini-web.page -[wire]-> system.p_internet 'gemini.google.com in the seat tab' {
+    metadata { caller 'src/gemini-web/gemini-page.mjs#createGeminiPage' }
+  }
+  gemini-web.tools -[wire]-> integration.p_http_mcp 'MCP /mcp as the seat' {
+    metadata { caller 'src/gemini-web/mcp-backend.mjs#createMcpBackend' callee 'src/seat-mcp.mjs#createSeatMcp' }
+  }
+  gemini-web.tools -[wire]-> lattice.p_lattice_seat 'MCP tool lattice, through /mcp' {
+    metadata { caller 'src/gemini-web/mcp-backend.mjs#createMcpBackend' callee 'src/lattice/mcp.mjs' }
+  }
+  gemini-web.tools -[wire]-> bridge.p_mcp_mcp 'MCP /mcp/call-bridge, passed on by the body' {
+    metadata { caller 'src/gemini-web/mcp-backend.mjs#createMcpBackend' }
+  }
+  gemini-web.tools -[wire]-> runtime.p_seat_process 'stdio MCP: user tools run as the seat user' {
+    metadata { caller 'src/gemini-web/user-tools.mjs#createUserToolBackends' callee 'src/run-user-tool.mjs' }
+  }
+  gemini-web.tools -[wire]-> system.p_programs 'bash, rg as the seat user' {
+    metadata { caller 'src/gemini-web/seat-fs.mjs#createSeatFs' }
+  }
+  gemini-web.records -[wire]-> throughline.p_context_cli 'turn-ingest, handoff-context' {
+    metadata { caller 'src/gemini-web/memory.mjs#createMemory' }
+  }
 }
 
 views {
   view gemini_web_function of gemini-web {
     title 'Gemini Web席ハーネス'
     include *, * -> gemini-web, gemini-web -> *
+  }
+
+  dynamic view gemini_web_turn {
+    title '1 ターンの配送（起動文脈、チャットの再開、返信）'
+    execution -> gemini-web.p_gemini_web_seat_developeraccessallowed_only 'run: 本文、画像、モデル'
+    gemini-web.turns -> members.p_instructions '起動文脈と決まりの版'
+    gemini-web.turns <- members.p_instructions 'text, rulesRevision'
+    gemini-web.turns -> gemini-web.records '保存したチャット URL を読む'
+    gemini-web.turns -> gemini-web.page '開く（版が違えば空のチャット）、モデル選択、送信'
+    gemini-web.page -> system.p_internet '貼り付けと送信'
+    gemini-web.page <- system.p_internet '返信（停止ボタンが消えて本文が落ち着くまで）'
+    gemini-web.turns <- gemini-web.page '返信の本文'
+    gemini-web.turns -> gemini-web.records 'chat URL と使用量を保存'
+    gemini-web.records -> gemini-web.session '保存'
+  }
+
+  dynamic view gemini_web_memory {
+    title 'Throughline との引き継ぎ'
+    gemini-web.turns -> gemini-web.records '返信した往復を outbox に積む'
+    gemini-web.records -> throughline.p_context_cli 'turn-ingest'
+    gemini-web.records <- throughline.p_context_cli 'ready か失敗コード'
+    gemini-web.records -> throughline.p_context_cli 'handoff-context（新しいチャットと復帰）'
+    gemini-web.records <- throughline.p_context_cli '直近の文脈'
+    gemini-web.turns -> conversation.p_history '空か失敗の時だけ、会話の要約'
+  }
+
+  dynamic view gemini_web_tool_loop {
+    title '道具の自動ループ（pseudoMcp: true の時だけ。今は止めている）'
+    gemini-web.turns <- gemini-web.page '返信の mcp_call'
+    gemini-web.turns -> gemini-web.tools '席名義で実行'
+    gemini-web.tools -> integration.p_http_mcp 'BellTeam の道具'
+    gemini-web.tools -> system.p_programs 'bash, rg'
+    gemini-web.turns -> gemini-web.page '結果と画像を返す'
+  }
+
+  dynamic view gemini_web_clone {
+    title '分身の 1 ターン'
+    execution -> gemini-web.p_gemini_web_seat_developeraccessallowed_only 'run (mode clone) / stop'
+    gemini-web.turns -> gemini-web.records '分身の記録を読む'
+    gemini-web.turns -> gemini-web.page '分身のタブで 1 ターン'
+    gemini-web.records -> gemini-web.clone_record '保存、stop で削除'
   }
 }

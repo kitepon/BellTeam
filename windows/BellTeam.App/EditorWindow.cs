@@ -14,7 +14,9 @@ public class EditorWindow : Window
     protected readonly Button CloseButton = new() { Content = AppStrings.EditorForm_CloseLabel_1 };
     protected readonly StackPanel Actions = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
     protected Func<Task<bool>>? SaveAction;
-    protected bool Busy { get; set; }
+    // one-send.machine.json
+    private readonly OneSend running = new();
+    protected bool Busy { get => running.Sending; set => running.Sending = value; }
     protected bool Saved { get; set; }
     protected CancellationToken Token { get; }
     protected readonly List<Task> InitialLoads = [];

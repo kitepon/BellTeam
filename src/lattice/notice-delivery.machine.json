@@ -1,0 +1,33 @@
+{
+  "id": "lattice-notice-delivery",
+  "version": "1",
+  "initial": "open",
+  "states": {
+    "open": {
+      "tags": [
+        "open-ended",
+        "queues"
+      ],
+      "description": "A notice whose recipients are not all covered, or whose ack is not queued. A failed send keeps it here.",
+      "on": {
+        "ALL_COVERED": {
+          "target": "acking"
+        }
+      }
+    },
+    "acking": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Its ack is queued or running. A list read before the ack landed queues nothing. Ends with the ack; a failed ack re-lists the chart.",
+      "on": {
+        "ACK_OK": {
+          "target": "open"
+        },
+        "ACK_FAILED": {
+          "target": "open"
+        }
+      }
+    }
+  }
+}

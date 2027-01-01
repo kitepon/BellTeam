@@ -1,8 +1,17 @@
 import { isMachineHarness } from './agent-launch-error.mjs'
+import readerMachine from './machine-stream-reader.machine.json' with { type: 'json' }
+import { createRunner } from './diagrams/runner.mjs'
 // a471 (execution machine-stream.md): ONE reader per machine seat relays Aiterm's stream_read lines to conversation, unchanged.
 // Execution routes and interprets nothing; conversation stores the events and owns the cursor.
 const WAIT_MS = 30_000, MAX_LINES = 1000, BACKOFF_FIRST_MS = 2000, BACKOFF_MAX_MS = 30_000
 const codeOf = error => error?.code ?? error?.aitermErrorCode ?? /^(?:aiterm: )?([A-Z][A-Z0-9_]+):/u.exec(String(error?.message ?? ''))?.[1]
+
+// The state is what the maps and flags already say; the machine only gives the next one.
+function next(state, type) {
+  const runner = createRunner(readerMachine, { saved: { id: readerMachine.id, version: readerMachine.version, value: state, timers: [] } })
+  runner.send({ type })
+  return runner.value
+}
 
 export class MachineStreamReaders {
   // client.call('stream_read', ...); port = { cursor(botId), ingest(envelope) } from conversation (null = no relay, the seat just keeps its stream).
@@ -21,25 +30,35 @@ export class MachineStreamReaders {
 
   // Offered by a listed live machine row, so it may repeat on every seat-view read.
   resume(bot, session, identity, readAt) {
-    if (this.closed || this.readers.get(session)?.stopped === false || readAt < (this.stoppedAt.get(session) ?? 0)) return
-    if (this.ended.has(session) && this.ended.get(session) === (identity?.launchId ?? null)) return
-    this.start(bot, session, identity)
+    if (readAt < (this.stoppedAt.get(session) ?? 0)) return
+    const state = this.#stateOf(session)
+    if (state === 'ended' && this.ended.get(session) === (identity?.launchId ?? null)) return
+    if (next(state, 'ROW') !== state) this.start(bot, session, identity)
   }
 
   open() { this.closed = false; this.ended.clear(); this.stoppedAt.clear() }
 
+  // One session's state in machine-stream-reader.machine.json. A running reader comes first: it may have been launched while closed.
+  #stateOf(session) {
+    if (this.readers.get(session)?.stopped === false) return 'reading'
+    if (this.closed) return 'closed'
+    if (this.ended.has(session)) return 'ended'
+    return this.stoppedAt.has(session) ? 'stopped' : 'idle'
+  }
+
+  // A reader that was stopped or replaced marks nothing.
   #selfEnded(session, reader, launchId) {
-    if (!reader.stopped && this.readers.get(session) === reader) this.ended.set(session, launchId ?? null)
+    if (this.readers.get(session) === reader && next(reader.stopped ? 'stopped' : 'reading', 'SELF_ENDED') === 'ended') this.ended.set(session, launchId ?? null)
   }
 
   start(bot, session, identity = null) {
     // The legacy conversation reader consumes Claude only; other machine seats keep the normal words path until opt-in.
     if (!this.port || isMachineHarness(identity?.harness) && identity.harness !== 'claude-machine' && this.port.harnessIdentity !== true) return
+    const state = this.#stateOf(session)
     this.ended.delete(session)
-    const existing = this.readers.get(session)
     const binding = isMachineHarness(identity?.harness) && /^[a-f0-9]{32}$/u.test(identity.launchId ?? '') ? identity : null
-    if (existing?.stopped === false) {
-      if (binding) existing.binding = binding
+    if (next(state, 'LAUNCH') === state) { // already reading: only rebind
+      if (binding) this.readers.get(session).binding = binding
       return
     }
     const reader = { stopped: false, binding }
@@ -59,22 +78,24 @@ export class MachineStreamReaders {
   }
 
   stop(session) {
+    const state = this.#stateOf(session)
     this.stoppedAt.set(session, ++this.reads)
     const reader = this.readers.get(session)
-    if (reader) reader.stopped = true
+    if (reader && next(state, 'STOP') === 'stopped') reader.stopped = true
   }
 
   // An engine that quiesces or retires gives up every reader: its native calls are refused from then on, and the successor (or its own resume) starts them again.
   stopAll() { this.closed = true; for (const reader of this.readers.values()) reader.stopped = true }
 
   async #run(botId, session, reader) {
-    let cursor = null, sentState = null, delay = 0
+    // live: the last answer was of the current launch. Until then a read must not wait: the saved cursor may name a finished launch, and waiting on it holds the current one back.
+    let cursor = null, sentState = null, delay = 0, live = false
     try { const saved = await this.port.cursor(botId); if (saved?.session === session && typeof saved.cursor === 'string') cursor = saved.cursor } catch {}
     while (!reader.stopped && await this.current(session)) {
       let read
       const bound = reader.binding?.launchId
       try {
-        read = (await this.client.call('stream_read', { session_id: session, ...(cursor ? { cursor } : {}), max_lines: MAX_LINES, wait_ms: WAIT_MS })).structuredContent
+        read = (await this.client.call('stream_read', { session_id: session, ...(cursor ? { cursor } : {}), max_lines: MAX_LINES, wait_ms: live ? WAIT_MS : 0 })).structuredContent
         if (!Array.isArray(read?.lines) || typeof read.cursor !== 'string' || (read.session_id && read.session_id !== session))
           throw new Error('STREAM_READ_INVALID')
         if (reader.stopped) return // stopped while the long poll ran: the lines stay in Aiterm's stream and the next reader reads them from the stored cursor
@@ -90,13 +111,14 @@ export class MachineStreamReaders {
         if (read.lines.length || state !== sentState || currentPending) {
           const answer = await this.port.ingest({ botId, session, launch_id: read.launch_id, cursor_from: cursor,
             cursor_after: read.cursor, lines: read.lines, state: read.state, ...identity })
-          if (answer?.status === 'resync') { cursor = answer.cursor ?? null; await this.sleep(BACKOFF_FIRST_MS); continue }
+          if (answer?.status === 'resync') { cursor = answer.cursor ?? null; live = false; await this.sleep(BACKOFF_FIRST_MS); continue }
           if (answer?.status !== 'stored') throw new Error('SEAT_STREAM_INGEST_INVALID')
           sentState = state
         }
         // A previous launch stays readable after a wake or restart (its launch_id differs from current_launch_id): once it is drained, read the current launch from its start.
         const old = currentLaunchId && currentLaunchId !== read.launch_id
         cursor = old && read.at_end ? null : read.cursor
+        live = !old
         if (!old) {
           const now = Date.now()
           reader.idleSince = read.state?.state === 'idle' && !read.state.pending?.length ? reader.idleSince ?? now : null
@@ -106,7 +128,7 @@ export class MachineStreamReaders {
         if (read.state?.state === 'exited' && !old) return this.#selfEnded(session, reader, read.launch_id)
       } catch (error) {
         // The launch's files are gone (seat closed): the cursor is stale, start over at the current launch.
-        if (codeOf(error) === 'STREAM_CURSOR_STALE') { cursor = null; continue }
+        if (codeOf(error) === 'STREAM_CURSOR_STALE') { cursor = null; live = false; continue }
         // A seat that was launched before the stream tools (screen-based machine host) has no stream: nothing to read until its next launch starts a reader.
         if (codeOf(error) === 'STREAM_UNSUPPORTED') return this.#selfEnded(session, reader, bound)
         if (!delay) process.stderr.write(`BellTeam machine stream: ${session}: ${codeOf(error) ?? error?.message}\n`)

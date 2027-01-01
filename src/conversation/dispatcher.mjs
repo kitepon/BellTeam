@@ -9,7 +9,6 @@ import { RoomRegistry } from '../room-registry.mjs'
 import { RoomMessenger } from '../room-messenger.mjs'
 import { requireRoomMember } from '../room-access.mjs'
 import { SelfTurns, resyncLogAppender } from '../self-turns.mjs'
-import { TurnReports, judgeOwnerReport } from '../turn-reports.mjs'
 import { chooseRoomMember } from '../room-routing.mjs'
 import { RoomFanIn } from '../room-fan-in.mjs'
 import { ConversationNative } from './native.mjs'
@@ -108,36 +107,15 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
   const access = () => invoke('execution.assertAccess', {})
   // room-v2: a member's chat row is also written, once, into the unified log of every room the member is in.
   const fanIn = new RoomFanIn({ rooms, bots, rowsOf: record => store.rowsOf(record) })
-  const afterTurn = turn => {
-    const state = current()
-    if (state.inlineReport) return reports.check(turn)
-    const child = { ...state }
-    const task = write(state.context, () => background.start(async () => {
-      child.source = state.source ?? await invoke('execution.observation.source', { target: turn.botId })
-      return child.source
-    }, state.context, () => contexts.run(child, () => reports.check(turn))))
-    task.catch(reportFailure).catch(() => {})
-    return task
-  }
   const forwardSource = ({ kind, id, messageId }) => kind === 'bot' ? store.forwardSource(id, messageId) : rooms.forwardSource(id, messageId)
   const messenger = new BellTeamMessenger({ bots, transport: native, logPath, store, assets, forwardSource,
     failureFields: conversationCallbackFailureFields,
-    admitWork: () => () => {}, requireAccess: access, onMessage: record => emit(record), onTurnEnd: afterTurn })
+    admitWork: () => () => {}, requireAccess: access, onMessage: record => emit(record) })
   forwardConversationWriter(messenger, record => invoke('direct.log.append', { record }))
   for (const method of ['prepareUserTurn', 'finishUserTurn']) {
     const operation = messenger[method].bind(messenger)
     messenger[method] = (...args) => write(current().context, () => operation(...args))
   }
-  const reports = new TurnReports({ bots, store, transport: native,
-    appendInterimWords: (...args) => messenger.appendInterimWords(...args),
-    notifyReport: (...args) => native.report(...args),
-    enabled: async () => {
-      try { await access() }
-      catch (error) { if (current().context.actor?.kind === 'observer' && error.code === 'AI_GLOBAL_PAUSED') return false; throw error }
-      return routing.withRouting(current().context, value => value.enabled)
-    },
-    judge: value => routing.withRouting(current().context, config => judgeOwnerReport({ ...value, apiKey: config.apiKey, fetcher: config.fetcher })),
-  })
   // An Owner post is a direct turn to each recipient; a scheduler post is a direct message (see userPost below).
   const roomMessenger = new RoomMessenger({ rooms, bots, requireAccess: access,
     send: ({ from, ...input }) => from === 'scheduler' ? messenger.sendmessage({ from, ...input }) : userPost('user.post', input, 'saved'),
@@ -152,7 +130,7 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
     shown: botId => invoke('execution.shown.read', { botId }),
     consumeShown: (botId, shown) => invoke('execution.shown.consume', { botId, shownId: shown.shownId }),
     appendAnswer: (botId, groupId, text) => messenger.appendInterimWords(botId, groupId, [{ text, kind: 'answer' }]),
-    afterTurn, report: (_message, { reason, target } = {}) => { void Promise.resolve(diagnostic({ code: 'CONVERSATION_OBSERVATION_FAILED', reason: reason ?? 'OBSERVATION_FAILED', ...(target ? { target } : {}) })).catch(() => {}) } })
+    report: (_message, { reason, target } = {}) => { void Promise.resolve(diagnostic({ code: 'CONVERSATION_OBSERVATION_FAILED', reason: reason ?? 'OBSERVATION_FAILED', ...(target ? { target } : {}) })).catch(() => {}) } })
 
   function assertContext(context) {
     if (!initialized || exiting || context.generation !== generation) throw failure('CONVERSATION_UNAVAILABLE')

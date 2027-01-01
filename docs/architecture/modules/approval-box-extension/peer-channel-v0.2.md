@@ -30,54 +30,11 @@ Extends [README.md](README.md) (v0.1). Where this document and v0.1 disagree abo
 
 ## 3. Function diagram
 
-```mermaid
-flowchart LR
-  subgraph PEER["peer-channel (Approval Box product, Nayuta): relay and signaling only, no content"]
-    REL["introduce / push wake / relay (opaque frames)"]
-  end
-  subgraph DEV["Person's devices (BellTeam native apps)"]
-    DC["pc/1 device core<br/>Swift package (Apple) / one C# core on libdatachannel v0.24.6 (Windows, Linux, Android)"]
-    V["決裁箱 view: list, one, answer, hold, attachments<br/>(signs answers, 10.2)"]
-    K["device keys: Keychain/Secure Enclave, DPAPI, Keystore"]
-    DC --- K
-    DC --> V
-  end
-  subgraph SRV["BellTeam server"]
-    DM["Approval Box connector daemon<br/>(npm `approval-box`, peer-channel mode, paired once via 5.4)<br/>local socket API = same decision routes as /connector/v1"]
-    RD["readers: lattice-approval.mjs, running-exclusions check,<br/>olrw-management-caller.mjs (base changes only)"]
-    LE["F3 link engine + F4 link record (v0.1 section 5-6)"]
-    LK["id-level link lookup /api/approvals/by-task and by-decision<br/>(ids and state only)"]
-    LP["Lattice module port (Flora)"]
-  end
-  AI["AI seats (request_decision)"]
-  AI -->|"files / reads own decisions"| DM
-  RD -->|"local socket"| DM
-  DM <-->|"pc/1 over peer-channel"| REL
-  DC <-->|"pc/1 over peer-channel"| REL
-  V -->|"link state for a decision (ids)"| LK
-  LE <--> LK
-  LE -->|"task actions"| LP
-  DM -->|"events for what the Lattice connector filed (L8)"| LE
-  V -->|"device report: decision seen / answered / cancelled (ids, status, label)"| LE
-```
+No diagram here: a module draws only its own code, in its `module.c4`.
 
 ## 4. Data-flow diagram
 
-```mermaid
-flowchart TD
-  AI["AI requester"] -- "D1 request body (sealed, HPKE 6.4)" --> DM["connector daemon (BellTeam server)"]
-  DM -- "D2 sealed frames via relay (no content readable by the server)" --> DEVICE["device core on the Owner's app"]
-  DEVICE -- "D3 decision in memory for the view only; not persisted by BellTeam" --> VIEW["決裁箱 view"]
-  VIEW -- "D4 answer {option_id|text, version}, signed on the device (10.2)" --> DEVICE
-  DEVICE -- "D5 signed answer via relay" --> DM
-  DM -- "D6 answer to the AI (existing connector semantics)" --> AI
-  DM -- "D7a event for decisions the Lattice connector filed (ids, status, answer label)" --> LE["F3 link engine"]
-  VIEW -- "D7b device report for every other decision (ids, status, session_label, answer label), authenticated BellTeam route" --> LE
-  LE <-- "D8 link rows (ids, state, handled version): /srv/bellteam/state/approval-box-extension/" --> LR[("F4 link record")]
-  LE -- "D9 task add/start/done/retire/note" --> LP["Lattice module port"]
-  VIEW -- "D10 link lookup by decision id (ids only)" --> LK["id-level link lookup"]
-  LK -- "D11 task state (read)" --> LP
-```
+No diagram here: a module draws only its own code, in its `module.c4`.
 
 ### 4a. Link engine feed (Nayuta, Q1: the daemon is per-connection)
 

@@ -4,28 +4,7 @@ Owner of this page: Molly (parent side). Child entry, protocol, channel factorie
 
 ## Function map
 
-```mermaid
-flowchart LR
-  subgraph Parent["Body parent"]
-    Route["src/work-graph/http-api.mjs (Black, body-resident thin handler)<br/>auth / internal 403 / 405 / SSE framing + heartbeat"]
-    Facade["src/work-graph-facade.mjs (Molly)<br/>snapshot() / subscribe(send); one serialized call chain"]
-    Signals["invalidation fan-in (Molly)<br/>watchCurrentTurn / watchQueue / bots.watch / rooms.watch<br/>only while >=1 subscriber, coalesced 100 ms"]
-    Proc["src/work-graph-process.mjs (Molly)<br/>common createModuleProcess"]
-    Ports["onEffect handlers (Molly)<br/>closed effect set over public ports"]
-    Update["catalog / installer / updater / adapters (Molly)<br/>componentId work-graph"]
-  end
-  subgraph Child["work-graph child (Black)"]
-    Entry["src/work-graph-entry.mjs<br/>fixed C bellteam-work-graph-start, UID 1001"]
-    Disp["dispatcher + projection<br/>refresh / snapshot, epoch / version / degraded"]
-  end
-  Route --> Facade
-  Signals --> Facade
-  Facade -->|"root refresh / snapshot"| Proc
-  Proc --> Entry --> Disp
-  Disp -->|"effect inside the root call"| Ports
-  Facade -->|"batch → subscribers"| Route
-  Update -->|"prepareRelease / exchange"| Proc
-```
+Flows: dynamic view `runtime_work_graph_parent` in [module.c4](module.c4).
 
 ## Data flow
 

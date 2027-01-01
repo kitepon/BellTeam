@@ -11,7 +11,13 @@
     "src/approval-box-extension-protocol.mjs",
     "src/approval-box-extension/answer-relay.mjs",
     "src/approval-box-extension/client.mjs",
-    "src/approval-box-extension/connect-state.mjs",
+    "src/approval-box-extension/connect.machine.json",
+    "src/approval-box-extension/stream.machine.json",
+    "src/approval-box-extension/link.machine.json",
+    "src/approval-box-extension/step.machine.json",
+    "src/approval-box-extension/relay.machine.json",
+    "src/approval-box-extension/secret.machine.json",
+    "src/approval-box-extension/telling.machine.json",
     "src/approval-box-extension/core.mjs",
     "src/approval-box-extension/entitlement.mjs",
     "src/approval-box-extension/http-api.mjs",
@@ -33,6 +39,7 @@
     "test/helpers/l20-fake.mjs"
   ],
   "parentSource": [
-    "src/approval-box-entries.mjs"
+    "src/approval-box-entries.mjs",
+    "src/approval-box-entries.machine.json"
   ]
 }

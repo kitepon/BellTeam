@@ -12,34 +12,16 @@ Why: after the 20:55 JST common-rules render, live seats kept the old rules unti
 | Port (members, new) | request `profile.rulesRevision {botId}` -> `{rulesRevision}`; facade `bots.rulesRevision(botId, context)`. Reads only; writes nothing. `profile.startup` and `profile.launchContext` return the same value for the text they composed. |
 | Record (execution) | the runtime launch record of the session (`runtime-launches.json`, `recordRuntimeLaunch` seat fields) gains `rules`: the `rulesRevision` of the launch. No record or no `rules` (launched before this change) = unchanged, never relaunched on this ground. |
 | Check (execution) | in the delivery path next to `seatTargetChanged(bot)`: `seatRulesChanged(bot)` = recorded `rules` present and different from `bots.rulesRevision(bot.id)`. A failed read of the revision = unchanged (a delivery is never refused for it). |
-| Action | the seat is idle at the delivery boundary (same condition as the target move: not `busy`, no pending child deliveries) and not in use by BellTeam (below): close it and wake fresh with the new rules, then deliver. A running turn keeps its delivery; the next delivery after it ends moves the seat. No wake without a delivery, no wake message (Owner 11/28). |
+| Action | the seat is idle at the delivery boundary (same condition as the target move: not `busy`, no pending child deliveries) and not in use by BellTeam (below): close it and wake fresh with the new rules (recorded as the new `rules`), then deliver. A failed close is `RESTART_CLOSE_FAILED` and nothing is launched (restart-resume.md). A running turn keeps its delivery; the next delivery after it ends moves the seat. No wake without a delivery, no wake message (Owner 11/28). |
+| Seat not readable (bug-f381c18646ec) | The observation at the boundary fails or times out: with only the rules changed, nothing is closed or launched and the delivery goes to this seat; the next delivery looks again. A seat that is really gone refuses the send, and the ordinary wake recovery starts it. A changed target still takes the move. |
 | Seat in use (95f155b7) | Aiterm's `idle` says the CLI turn ended, not that BellTeam read it: steered deliveries drain their waits one at a time (`#seatWaits`) and read the answer after that, and `pty_close` deletes the launch record they read (`EXECUTION_STALE_GENERATION`). In use = `SeatActivity` holds another activity of this Bot whose `nativeSession` is that session and which is not `nativeUnconfirmed`: an unfinished delivery job, or a turn watch. A delivery still waiting for its dispatch slot has no `nativeSession` and does not count; a `nativeUnconfirmed` job no longer waits on the seat and does not count. |
 | Other closes under the same rule | the gemini-web return from a fallback seat (`routeGeminiWeb`: the delivery stays on the fallback seat; also while a dispatch or wake of the Bot is in flight, because that delivery has no `nativeSession` yet) and the old-seat close (`closeOldSeats`, per old session: next tick). Account moves (`switchAccount` from `dispatch`) keep their wider gate (any other activity of the Bot). |
 
-## State transition of a live seat
+## Data flow
 
-```mermaid
-stateDiagram-v2
-  [*] --> Live: wake / agent_launch (record: target, rules = R1)
-  Live --> Live: delivery, seat busy (turn keeps running, old rules until it ends)
-  Live --> Live: delivery, rules R1 = now (deliver)
-  Live --> Live: delivery, seat idle, rules R1 != R2, seat in use (deliver on this seat)
-  Live --> Closing: delivery, seat idle and not in use, rules R1 != R2 (seatRulesChanged)
-  Closing --> Live: pty_close ok -> wake fresh (record rules = R2) -> deliver
-  Closing --> Closing: close failed -> RESTART_CLOSE_FAILED, nothing launched (restart-resume.md contract)
-```
+No state is kept for this: the next delivery compares the recorded revision again, so a failed close is retried then.
 
-```mermaid
-flowchart LR
-  Render["common / job-title / user rules render (members)"] --> Rev["profile.rulesRevision {botId} -> R2"]
-  Delivery["delivery to a live seat (execution submit)"] --> Check["seatRulesChanged: record.rules vs R2"]
-  Rev --> Check
-  Check -->|"same / no record / read failed"| Send["deliver as today"]
-  Check -->|"differs, but busy or in use"| Send
-  Check -->|"differs, seat idle and not in use"| Move["changeSession pty_close + wake (container and remote)"]
-  Move --> Record["recordRuntimeLaunch rules = R2"]
-  Record --> Send
-```
+Data flow: `diagrams show execution_rules_relaunch`.
 
 Self-exit of the in-use condition: each counted activity ends by itself (job release after its turn wait and answer read; watch end; stop), and the next delivery or old-seat tick looks again; no delivery is refused or delayed by it. Protection named: overwriting existing state (the launch record that accepted deliveries are still reading).
 

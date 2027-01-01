@@ -74,6 +74,8 @@ export function createConversationExecutionEffects({ getServices, getController,
         check()
         admission.assertDelivery(context.conversationDelivery, { deliveryId: params.deliveryId, target: params.target })
         admission.assertCurrentLease(context.conversationDelivery, { generation: context.generation, correlation: context.operationId })
+        // The turn-report check is gone. A conversation child from before the removal may still ask: nothing is sent. Delete one stable release later.
+        if (method === 'execution.report') return { report: 'unavailable', reason: 'not_issued' }
         const deliver = async membersContext => {
           const bot = await member(params.target, membersContext)
           let recoveredExecution
@@ -93,7 +95,7 @@ export function createConversationExecutionEffects({ getServices, getController,
             ...(context.executionSource ? { executionSource: context.executionSource } : {}),
             ...(recoveredExecution ? { recoveredExecution } : {}) }
           const result = method === 'execution.turn' ? transport.turn(bot, params.message, options)
-            : method === 'execution.report' ? transport.notifyReport(bot, params.message, options) : transport.notify(bot, params.message, options)
+            : transport.notify(bot, params.message, options)
           if (method !== 'execution.turn') return result
           result.catch(() => {})
           return result.accepted
@@ -103,7 +105,7 @@ export function createConversationExecutionEffects({ getServices, getController,
         // a149: a room root returns once every delivery is issued (not accepted), and its members lease ends with that result,
         // so the fan-out deliveries re-enter members fresh too (N102 check 11/15).
         // A room post answers once saved (messenger userTurn().saved), so its execution.turn also comes after the root result.
-        return method === 'execution.report' || (['execution.notify', 'execution.turn'].includes(method) && context.rootMethod === 'room.post')
+        return (['execution.notify', 'execution.turn'].includes(method) && context.rootMethod === 'room.post')
           || (method === 'execution.notify' && context.rootMethod === 'fork.ask')
           ? transport.membersAdmission.withLease(membersLease => deliver({ membersLease }))
           : deliver(context.operationContext)

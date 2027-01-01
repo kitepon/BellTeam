@@ -4,19 +4,6 @@ Owner: Mika (usage). Consumer: 決裁箱拡張 (Delta), parent side only. Parent
 
 Why: a Bot must not open a secret input box that the Owner never sees. Every request BellTeam creates (`secrets.create` from a Bot, `secrets.requestTerminalKey` for a terminal) is mirrored to Approval Box by the consumer, and the Owner may enter or cancel the secret there. Usage only exposes what happened and accepts the Owner's answer; it files nothing in Approval Box (Approval Box stays standalone).
 
-## Function diagram
-
-```mermaid
-flowchart LR
-  BOT["Bot request_secret / terminal key"] --> SR["usage child: SecretRequests (state owner)"]
-  SR -->|"projection row {type:'secret'} (no value, existing)"| PR["parent: usage projection + facade.accept"]
-  PR -->|"lifecycle event, status change only"| SM["facade.secretRequests.watchLifecycle / pending"]
-  SM --> ABX["approval-box-extension (Delta)"]
-  ABX -->|"submit(id, value) / cancel(id): Owner context"| SM2["facade.secretRequests.submit / cancel"]
-  SM2 -->|"existing secrets.submit / secrets.cancel (owner kind)"| SR
-  CHAT["chat / app card submit or cancel"] --> SR
-```
-
 ## Contract (parent side, body-internal; no HTTP, no MCP)
 
 Reached as `usageAssembly.facade.secretRequests` (the object `usageAssembly` already returns). `submit` and `cancel` take the existing last argument `context`: the caller passes `usageAssembly.capture('secrets.submit' | 'secrets.cancel', { kind: 'owner' })`, the same capture the HTTP route uses for the Owner. No change to the assembly.

@@ -1,0 +1,49 @@
+{
+  "id": "lattice-connection-news",
+  "version": "1",
+  "initial": "unseen",
+  "states": {
+    "unseen": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The connection is not in the record. The first sight is recorded silently.",
+      "on": {
+        "UNCHANGED": {
+          "target": "recorded"
+        }
+      }
+    },
+    "recorded": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The record holds the state and content last told. Ends when either differs, or the connection leaves a verified chart.",
+      "on": {
+        "CHANGED": {
+          "target": "pending"
+        },
+        "UNCHANGED": {
+          "target": "recorded"
+        },
+        "LEFT": {
+          "target": "unseen"
+        }
+      }
+    },
+    "pending": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A line is to be told; the record does not advance until it is accepted, or there is nobody to tell.",
+      "on": {
+        "ACCEPTED": {
+          "target": "recorded"
+        },
+        "SILENT": {
+          "target": "recorded"
+        }
+      }
+    }
+  }
+}

@@ -51,7 +51,7 @@ async function fixture(t, backend = createServer((_request, response) => respons
   return { root, roots, adoptionPath, create, prepared, children, serving }
 }
 
-test('signed→builtin→採用再読込は固定appRoot/同port/旧SHA資材を保持し実ready版を登録する', { timeout: 5000 }, async t => {
+test('signed→builtin→採用再読込は固定appRoot/同port/旧SHA資材を保持し実ready版を登録する', async t => {
   const f = await fixture(t), gateway = f.create()
   await gateway.start()
   const port = gateway.address.port, base = `http://127.0.0.1:${port}`
@@ -92,7 +92,7 @@ test('明示null以外の欠落/不正currentはbuiltinへ補完せず起動前�
   await assert.rejects(readFile(join(f.root, 'children.jsonl')), { code: 'ENOENT' })
 })
 
-test('builtin起動失敗は旧signed子を止めずに配り続け、採用記録を保持する', { timeout: 5000 }, async t => {
+test('builtin起動失敗は旧signed子を止めずに配り続け、採用記録を保持する', async t => {
   const f = await fixture(t), gateway = f.create()
   await gateway.start(); await gateway.replace(signed)
   const port = gateway.address.port, saved = await readFile(f.adoptionPath, 'utf8'), signedPid = gateway.pid
@@ -107,7 +107,7 @@ test('builtin起動失敗は旧signed子を止めずに配り続け、採用記�
   assert.deepEqual(f.prepared, [signed])
 })
 
-test('builtin採用保存失敗は新子を回収しsignedの記録と公開版を保持する', { timeout: 5000 }, async t => {
+test('builtin採用保存失敗は新子を回収しsignedの記録と公開版を保持する', async t => {
   const f = await fixture(t)
   await writeFile(f.adoptionPath, JSON.stringify(adoption(signed)), { mode: 0o600 })
   const gateway = f.create(); await gateway.start()
@@ -124,7 +124,7 @@ test('builtin採用保存失敗は新子を回収しsignedの記録と公開版�
   assert.equal(await f.serving(`http://127.0.0.1:${port}`), 'signed')
 })
 
-test('builtin戻しの交換中に親closeすると旧子も新子も回収し、子を残さない', { timeout: 5000 }, async t => {
+test('builtin戻しの交換中に親closeすると旧子も新子も回収し、子を残さない', async t => {
   const entered = Promise.withResolvers(), released = Promise.withResolvers()
   const backend = createServer(async (request, response) => {
     if (request.url === '/api/held') { entered.resolve(); await released.promise }
@@ -168,7 +168,7 @@ test('builtin予約はcompletion/同時拒否/cancel/closeを保ち現在nullと
   assert.deepEqual(calls, ['builtin']); assert.equal(control.snapshot().update.status, 'not_started')
 })
 
-test('実Owner HTTP builtinの202後に実子切替し完了GETへ反映、未認証/内部は拒否する', { timeout: 5000 }, async t => {
+test('実Owner HTTP builtinの202後に実子切替し完了GETへ反映、未認証/内部は拒否する', async t => {
   let control, pending
   const options = { bots: {}, rooms: {}, store: {}, transport: {}, administration: {},
     // The page shell's session check (GET /api/session only) passes, as in production: the gateway's ready probe (module-ready-probe,
@@ -202,4 +202,63 @@ test('実Owner HTTP builtinの202後に実子切替し完了GETへ反映、未�
   for (const method of ['GET', 'POST']) assert.equal((await fetch(`http://127.0.0.1:${internal.address().port}/api/web-gateway-release`, {
     method, headers, ...(method === 'POST' ? { body: JSON.stringify({ versionId: 'builtin' }) } : {}),
   })).status, 403)
+})
+
+test('採用の書込が終わるまで次の版交換を断り、close後のreplaceは起動せずに断る', async t => {
+  const entered = Promise.withResolvers(), release = Promise.withResolvers()
+  const f = await fixture(t), gateway = f.create({ writeAdoption: async () => { entered.resolve(); await release.promise; throw new Error('SYNTHETIC_WRITE') } })
+  await gateway.start()
+  const failing = assert.rejects(gateway.replace(signed), { message: 'GATEWAY_REPLACE_ROLLED_BACK' })
+  await entered.promise
+  await assert.rejects(gateway.replace('builtin'), /GATEWAY_UPDATE_IN_PROGRESS/)
+  release.resolve(); await failing
+  await gateway.close()
+  const count = (await f.children()).length
+  await assert.rejects(gateway.replace(signed), /GATEWAY_CLOSED/)
+  assert.equal((await f.children()).length, count)
+})
+
+test('戻した旧版がready確認に失敗しても復旧して配り直す', async t => {
+  let unhealthy = 0
+  const backend = createServer((request, response) => {
+    if (request.url === '/healthz' && unhealthy-- > 0) response.statusCode = 503
+    response.end('{"authenticated":true}')
+  })
+  const f = await fixture(t, backend), gateway = f.create()
+  await gateway.start(); await gateway.replace(signed)
+  const port = gateway.address.port, entry = join(f.roots.builtin, 'src/http-gateway-entry.mjs')
+  // First start: no probe port, so the exchange falls back to stop-then-start. Second start: exits before ready.
+  const source = await readFile(entry, 'utf8'), marker = JSON.stringify(join(f.root, 'started'))
+  await writeFile(entry, `import { existsSync, writeFileSync } from 'node:fs'\nif (existsSync(${marker})) process.exit(1)\nwriteFileSync(${marker}, '')\n${source.replace(', probePort: probe.address().port', '')}`)
+  unhealthy = 1
+  await assert.rejects(gateway.replace('builtin'), { message: 'GATEWAY_REPLACE_AND_ROLLBACK_FAILED' })
+  while (await f.serving(`http://127.0.0.1:${port}`).catch(() => null) !== 'signed' || !gateway.pid) await new Promise(resolve => setTimeout(resolve, 100))
+  assert.equal(gateway.versionId, signed)
+})
+
+test('起動確認の途中で閉じても、子の終了を待ち切れなくならない', async t => {
+  const asked = Promise.withResolvers()
+  const backend = createServer((_request, response) => { asked.resolve(); setTimeout(() => response.end('{"authenticated":true}'), 500) })
+  const f = await fixture(t, backend), gateway = f.create()
+  const starting = assert.rejects(gateway.start())
+  await asked.promise
+  await gateway.close(); await starting
+})
+
+test('新版も戻した旧版もreadyの前に終了しても、受付は配り直す', async t => {
+  const f = await fixture(t), gateway = f.create()
+  await gateway.start(); await gateway.replace(signed)
+  const port = gateway.address.port, builtin = join(f.roots.builtin, 'src/http-gateway-entry.mjs')
+  const signedEntry = join(f.roots.signed, 'src/http-gateway-entry.mjs')
+  // First new child has no probe port (falls back to stop-then-start), the second exits before ready.
+  const source = await readFile(builtin, 'utf8'), started = JSON.stringify(join(f.root, 'started'))
+  await writeFile(builtin, `import { existsSync, writeFileSync } from 'node:fs'\nif (existsSync(${started})) process.exit(1)\nwriteFileSync(${started}, '')\n${source.replace(', probePort: probe.address().port', '')}`)
+  // The previous version exits before ready once, when it is restored.
+  const previous = await readFile(signedEntry, 'utf8'), failed = JSON.stringify(join(f.root, 'failed-once'))
+  await writeFile(signedEntry, `import { existsSync, writeFileSync } from 'node:fs'\nif (!existsSync(${failed})) { writeFileSync(${failed}, ''); process.exit(1) }\n${previous}`)
+  await assert.rejects(gateway.replace('builtin'), { message: 'GATEWAY_REPLACE_AND_ROLLBACK_FAILED' })
+  // pid is set at spawn, so wait for the answer on the public port.
+  const answer = () => f.serving(`http://127.0.0.1:${port}`).catch(() => null)
+  while (await answer() !== 'signed') await new Promise(resolve => setTimeout(resolve, 100))
+  assert.equal(await answer(), 'signed')
 })

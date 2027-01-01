@@ -6,69 +6,7 @@ This document owns three parent pieces: the remote seat MCP endpoint (container 
 
 ## Function diagram
 
-```mermaid
-flowchart LR
-  Exec[execution remote path / Kiro]
-  Cred[ingress.seatCredential: issue / reveal / revoke]
-  Store[(state/seat-credentials.json: sha256 only)]
-  Core[terminals core / Crust: registry, reachability, connection]
-  Private[existing seat-user launcher / runtime / Elegg]
-  Native[Aiterm remote adapter / Elegg]
-  Mac[Remote Claude seat, cwd = projectRoot]
-  Forward[Aiterm SSH reverse forward / Elegg: terminal 127.0.0.1:P stable per terminal -> container 127.0.0.1:port taken from the launch's seat MCP url, RS14]
-  Ingress[remote seat listener 127.0.0.1:port, remote-seat-port.mjs: /api/seat-mcp only, retried by issue while down]
-  SeatMcp[seat-mcp: existing tools, bot authority]
-  List[Integration: ingress.userTools.list]
-  Discover[Runtime U1: seat-user discovery]
-  Config[(Seat-user MCP configuration)]
-  Relay[Integration U3: authenticated user-tool relay]
-  Host[Runtime U2: seat-user tool host]
-  Upstream[User-configured MCP server]
-  Owner[Owner HTTP /api/terminals]
-  Tools[MCP tools: list/register/remove/check_terminal, bind_terminal_key]
-  Usage[usage credentials / Mika]
-  Status[aiterm-remote-terminal status --ref / Elegg, UID 1000]
-  HolderConfig[Ordinary startup: optional single-terminal holder configuration]
-  Holder[Existing terminal key holder started in the registered caller project]
-  Signer[Auth Mediation: granted key and one-terminal agent]
-  HolderConfig --> Holder
-  Holder -->|auth ssh from the caller project| Signer
-  Signer -->|separate stable agent socket through keyReader| Core
-  Exec -->|issue botId, sessionName, terminalId| Cred
-  Cred -->|registry.get: terminal exists| Core
-  Cred <--> Store
-  Cred -->|url, credentialRef| Exec
-  Exec -->|connection.target: terminalId, memberId, projectRoot, harness| Core
-  Core -->|connection.target: terminal, cwd, accountOwner| Exec
-  Exec -->|reveal credentialRef| Cred
-  Cred -->|token only as privateEnv in launcher stdin JSON| Private
-  Exec -->|agent_launch: terminal, cwd, privateEnvNames| Private
-  Private -->|environment names / Aiterm launch| Native
-  Native <--> Mac
-  Core -->|handles| Usage
-  Usage -->|native provider status ref| Status
-  Tools -->|bind_terminal_key: registerNative| Usage
-  Exec -->|seatCredential.loadTerminalKey: handle, revision| KeyLoad[parent: resolve + credential-load stdin]
-  KeyLoad -->|withResolved| Usage
-  KeyLoad -->|aiterm-remote-terminal credential-load| Status
-  Mac -->|Authorization: Bearer inside the SSH channel| Forward
-  Forward --> Ingress
-  Ingress -->|verify| Cred
-  Ingress -->|seat headers from binding| SeatMcp
-  Ingress -->|verified seat and tool name| Relay
-  Exec -->|botId| List
-  List -->|seat process: list harness| Discover
-  Config --> Discover
-  Discover -->|name and kind| List
-  List -->|name and kind| Exec
-  Relay <-->|JSON-RPC over stdio| Host
-  Config -->|full tool spec| Host
-  Host <--> Upstream
-  SeatMcp -->|seatMcp.seen sessionName: last resolved request ms, SM10| Exec
-  Owner --> Core
-  Tools --> Core
-  Core -->|availability events| Exec
-```
+流れの図: `integration_remote_seat`（`diagrams show integration_remote_seat`）。
 
 ## Data flow
 
@@ -104,32 +42,13 @@ Credentials survive a body restart (hashes on disk). A running remote seat keeps
 | Integration -> Execution holder -> Auth Mediation | The holder requests only the selected key alias. Broker grants and signer identity remain authoritative. The holder publishes `/tmp/bellteam-terminals/agent/isolated.sock` in the installation and closes on normal server shutdown. |
 | Integration -> Terminals and Execution | Both receivers share the same [key reader port](../terminals/README.md#key-reader). Only the configured terminal uses this holder. Other terminal IDs follow their existing registry and credential paths. |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Default: setting absent
-  [*] --> Waiting: one isolated terminal selected
-  [*] --> Unavailable: malformed startup configuration
-  Waiting --> Available: registered caller and grant ready
-  Available --> Waiting: unexpected exit, report once per retry streak
-  Unavailable --> [*]: install an updated Compose configuration
-  Available --> [*]: own stop signal, no exit warning
-  Waiting --> [*]: own stop signal
-```
+The supervisor's states are [terminal-key-holder.machine.json](../../../../src/terminal-key-holder.machine.json) (`diagrams show integration-terminal-key-holder`). Without the setting the standard holder is used; a malformed setting leaves the configured reader unavailable until an updated Compose configuration is installed.
 
 Both holder configurations use the same supervisor. Body shutdown aborts the existing seat-user command through the holder's own signal. If the runner rejects after that signal, the supervisor finishes without recording `TERMINAL_KEY_HOLDER_EXITED`. A runner rejection before the signal still produces the existing diagnostic and backs off before restarting.
 
 ## Seat credential state
 
-```mermaid
-stateDiagram-v2
-  [*] --> Issued: issue before launch
-  Issued --> Issued: relaunch of same session (new token current, running seat's token kept as prev until activate or first use)
-  Issued --> Issued: activate(sessionName, ref) after launch succeeds (new token active, prev retired)
-  Issued --> Issued: revoke(sessionName, ref) of a launch that never started (prev current again)
-  Issued --> [*]: revoke(sessionName)
-  Issued --> Rejected: bearer unknown / session no longer resolves to memberId
-  Rejected --> Issued: next launch of that seat issues a fresh token
-```
+状態は[seat-credential.machine.json](../../../../src/seat-credential.machine.json)（`diagrams show integration-seat-credential`）。知らないbearer、またはsessionがmemberIdへ解決しなくなった要求は拒否し、その席の次の起動が新しいtokenを発行する。
 
 Protection: a caller cannot speak as a seat it was not launched as (privilege escalation / wrong identity), and the token is not exposed (stored hashed, private env only). A rejected request returns `400 BELLTEAM_SEAT_UNRESOLVED` (not 401/403, so Claude Code does not start an OAuth flow or cache needs-auth). Exit: execution's existing relaunch of a failed seat issues a new credential; no manual unlock.
 
@@ -141,26 +60,7 @@ For N102's fork inquiry ([fork-inquiry](../conversation/fork-inquiry.md), BellTe
 
 Owner contract 2026-11-10 (Root rulings to Molly): 「プロジェクトフォルダ内の一切の書き込みを禁止。ファイルの書き込みのほか、プロジェクトフォルダ内にSQLなどがあればそれも更新も含めて禁止。それ以外は全て許可する。」 It covers every Bot's project folder (`/srv/bellteam/bots/*/`). A fork lists and calls every tool and reaches call-bridge like a main seat; only the BellTeam MCP calls whose server-side effect writes inside a project folder are refused.
 
-```mermaid
-flowchart TD
-  Issue["RS01 remote fork credential request"] -->|"64-character fork name"| Bind["SK01 lookup: exact registered name must match requested Bot"]
-  Bind -->|"authorized"| Credential["Fork credential stores full Bot ID"]
-  Req["seat MCP request /mcp or /mcp/call-bridge"] --> Bound{"remote ingress binding?"}
-  Credential --> Bound
-  Bound -->|"kind fork (credential)"| ForkBot["from = binding.botId, must be a member"]
-  Bound -->|"kind main"| Main
-  Bound -->|"local (no binding)"| Reg["transport.forkSeat(X-Bellteam-Seat)"]
-  Reg -->|"{botId, forkId}"| ForkBot
-  Reg -->|"null / engine without forkSeat"| Main["existing seatCandidates / resolveSeatBotId (names with -fork- never resolve)"]
-  Reg -->|throws| Unavail["503 EXECUTION_UNAVAILABLE (never main)"]
-  ForkBot --> Path{"path"}
-  Path -->|call-bridge| Bridge["relayed as for main (SK05)"]
-  Path -->|/mcp| Fork["tools/list: every tool<br/>tools/call forkWritesProject: error FORK_PROJECT_WRITE_REFUSED: name<br/>recall_memory / search_knowledge: readOnly snapshot"]
-  Fork -->|"internalApi, X-Bellteam-Seat = fork name"| Internal{"internal HTTP SK07: forkSeat hit?"}
-  Internal -->|any method| AsBot["actor bot botId, fork executionSource"]
-  AsBot -->|"POST /api/deliveries/direct|fork"| Asker["SK08 body.askerSeat = {kind:'fork', forkId}"]
-  Main --> All["all tools, unchanged"]
-```
+流れの図: `integration_remote_seat`（`diagrams show integration_remote_seat`）。
 
 | ID | From -> to | Contract |
 | --- | --- | --- |
@@ -194,22 +94,7 @@ Protection (guards.named-protection): a fork must not overwrite existing state i
 
 Production 2026-11-10 09:33 JST: the selected execution release f0534f8b (source afa3abb5) does not declare remote seats, got no `terminals`/`ingress` ports, did not know `terminalId`, and launched the Owner's terminal member in the server folder inside the container. The new engine's own `TERMINALS_UNAVAILABLE` covers only new engine + parent without terminals.
 
-```mermaid
-flowchart TD
-  Load["loadFactory(versionId)"] --> Declares{"factory.supportsRemoteSeats === true?"}
-  Declares -->|yes| Ports["ports.terminals + ports.ingress (unchanged)"]
-  Declares -->|no| Wrap["ports.native = Object.create(native)<br/>call() checks agent_launch only"]
-  Wrap --> Launch["engine: native.call('agent_launch', {cwd: bot.project})"]
-  Wrap --> Pin["pin(): Object.create(native.pin())<br/>same check on the pinned call;<br/>generation, live getters, release inherited"]
-  Pin --> PinLaunch["engine operation lease: pinned.call('agent_launch', ...)"]
-  PinLaunch --> Member
-  Launch --> Member{"cwd is <root>/bots/<id> and<br/>bots.get(id).terminalId non-empty?"}
-  Member -->|no| Native["native.call as before"]
-  Member -->|yes| Refuse["throw REMOTE_SEAT_ENGINE_UNSUPPORTED<br/>effect not_started, status 503<br/>+ diagnostics.record once per refusal"]
-  Refuse --> Failed["engine records that delivery failed (its own stage code)<br/>visible on that member; no container seat"]
-  Failed -. exit .-> Install["a remote-capable engine is selected<br/>(next loadFactory takes the yes branch)"]
-  Install --> Next["next delivery launches on the terminal"]
-```
+流れの図: `integration_remote_seat`（`diagrams show integration_remote_seat`）。
 
 | Item | Contract |
 | --- | --- |

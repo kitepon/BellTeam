@@ -2,19 +2,6 @@
 
 Owner: Belota. Why: audits and reviews read a peer Bot's working tree through MCP without shell access to another UID's files (members runs as UID 1001, work/ files belong to UID 1000). Design audits: d1-eternity-design-audit-members-mcp (CONDITIONAL_PASS, MW-01..03); batch/range/grep/metadata extension: audit-mcp-efficiency-20261222/t2.
 
-## Function and data flow
-
-```mermaid
-flowchart LR
-  Seat[seat-mcp, from = resolved botId] -->|list_member_work / read_member_work / grep_member_work / diff_member_work, botId?| Tool[profiles-mcp callMemberTool]
-  Tool -->|requireBot registry botId, never user/owner/path| Reader[src/member-work.mjs]
-  Reader -->|lstat each component, O_NOFOLLOW open, realpath inside work/| FS[(bot.project/work/**, read-only)]
-  Reader -->|async execFile git, 15 s, fixed env and flags, literal pathspecs| Git[git diff / symbolic-ref / rev-parse]
-  Reader -->|execFile rg --json, 15 s, linear-time regex| Rg[rg search]
-  Reader -->|names and private-key blocks| Rule[src/member-secrets.mjs]
-  Reader -->|listing / text / matches / filtered diff / coded refusal| Tool
-```
-
 ## Ports (provided by members, used by seat-mcp; all `annotations.readOnlyHint = true`, `additionalProperties: false`)
 
 | Tool | Input | Output | Failure |

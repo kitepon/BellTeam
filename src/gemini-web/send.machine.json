@@ -1,0 +1,205 @@
+{
+  "id": "gemini-send",
+  "version": "1",
+  "initial": "looking",
+  "on": {
+    "STOP_SEEN": {
+      "target": ".stopped"
+    },
+    "FAILED": {
+      "target": ".failed",
+      "description": "a page or CDP call threw (BROWSER_CDP_CLOSED, a script error)"
+    }
+  },
+  "states": {
+    "looking": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Dry look at the page, nothing pasted. Ends with what the look saw.",
+      "on": {
+        "CARD": {
+          "target": "allowing"
+        },
+        "BUSY": {
+          "target": "waiting_free"
+        },
+        "IDLE": [
+          {
+            "target": "attaching",
+            "guard": {
+              "type": "filesNotAttached"
+            }
+          },
+          {
+            "target": "pasting"
+          }
+        ],
+        "TIMEOUT": {
+          "target": "failed",
+          "description": "replyTimeoutMs from the start of send, read only while it waits (GEMINI_WEB_REPLY_TIMEOUT, nothing sent)"
+        }
+      }
+    },
+    "waiting_free": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A generation runs. Presses a ghost Stop at most twice. Looks again every pollMs; TIMEOUT ends it.",
+      "on": {
+        "CARD": {
+          "target": "allowing"
+        },
+        "BUSY": {
+          "target": "waiting_free"
+        },
+        "IDLE": [
+          {
+            "target": "settling",
+            "description": "a card was pressed in this send: idle must last settleMs for the rest of it",
+            "guard": {
+              "type": "cardPressed"
+            }
+          },
+          {
+            "target": "attaching",
+            "guard": {
+              "type": "filesNotAttached"
+            }
+          },
+          {
+            "target": "pasting"
+          }
+        ],
+        "TIMEOUT": {
+          "target": "failed",
+          "description": "replyTimeoutMs from the start of send, read only while it waits (GEMINI_WEB_REPLY_TIMEOUT, nothing sent)"
+        }
+      }
+    },
+    "allowing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Press the allow button of a consent card.",
+      "on": {
+        "ALLOWED": {
+          "target": "settling"
+        },
+        "NOT_ALLOWED": {
+          "target": "waiting_free"
+        },
+        "CARD_STUCK": {
+          "target": "failed",
+          "description": "GEMINI_WEB_CONNECTOR_CONSENT"
+        },
+        "TIMEOUT": {
+          "target": "failed",
+          "description": "replyTimeoutMs from the start of send, read only while it waits (GEMINI_WEB_REPLY_TIMEOUT, nothing sent)"
+        }
+      }
+    },
+    "settling": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "After a press Stop is not drawn yet: idle counts only once it lasted settleMs.",
+      "on": {
+        "CARD": {
+          "target": "allowing"
+        },
+        "BUSY": {
+          "target": "waiting_free"
+        },
+        "SETTLED": [
+          {
+            "target": "attaching",
+            "guard": {
+              "type": "filesNotAttached"
+            }
+          },
+          {
+            "target": "pasting"
+          }
+        ],
+        "TIMEOUT": {
+          "target": "failed",
+          "description": "replyTimeoutMs from the start of send, read only while it waits (GEMINI_WEB_REPLY_TIMEOUT, nothing sent)"
+        }
+      }
+    },
+    "attaching": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Upload the files, once per send. A file that cannot be attached is noted in the text and the send goes on.",
+      "on": {
+        "ATTACHED": {
+          "target": "pasting"
+        }
+      }
+    },
+    "pasting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "One page call looks again, marks old replies and pastes.",
+      "on": {
+        "CARD": {
+          "target": "allowing"
+        },
+        "BUSY": {
+          "target": "waiting_free"
+        },
+        "BROKEN": {
+          "target": "failed",
+          "description": "GEMINI_WEB_SELECTOR_BROKEN: no input or no send button"
+        },
+        "PASTED": {
+          "target": "entering"
+        }
+      }
+    },
+    "entering": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "onReady, then a real click on the composer and Enter. Point of no return.",
+      "on": {
+        "EMPTIED": {
+          "target": "sent"
+        },
+        "NOT_EMPTIED": {
+          "target": "clicking"
+        }
+      }
+    },
+    "clicking": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Second try: press the send button.",
+      "on": {
+        "EMPTIED": {
+          "target": "sent"
+        },
+        "NOT_EMPTIED": {
+          "target": "failed",
+          "description": "GEMINI_WEB_SELECTOR_BROKEN: send not submitted"
+        }
+      }
+    },
+    "sent": {
+      "type": "final",
+      "description": "composer emptied"
+    },
+    "failed": {
+      "type": "final",
+      "description": "thrown"
+    },
+    "stopped": {
+      "type": "final",
+      "description": "GEMINI_WEB_STOPPED"
+    }
+  }
+}

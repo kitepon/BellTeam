@@ -274,6 +274,26 @@ public sealed class HarnessAuthenticationTests
             Assert.Equal(shown, Find<Button>(window).Any(button => System.Windows.Automation.AutomationProperties.GetAutomationId(button) == "harness-auth-remove")); window.Close();
         });
     }
+    // opencode-seat.md "Google's data terms come first": shown before every start, even when nobody is signed in; agreeing sends terms_shown.
+    [Theory]
+    [InlineData(true)] [InlineData(false)]
+    public void DataTermsAreShownBeforeAStartAndOnlyAnAgreedStartSaysSo(bool agreed)
+    {
+        Sta(() =>
+        {
+            var shown = new List<string>(); var bodies = new List<string>();
+            using var workspace = CreateWorkspace(async (request, token) =>
+            {
+                if (request.Method == HttpMethod.Post) bodies.Add(await request.Content!.ReadAsStringAsync(token));
+                return StubHandler.Json("""{"harness":"opencode","startTerms":"約束の文","auth":{"status":"blocked","input_required":false}}""");
+            });
+            var window = new HarnessAuthenticationWindow(workspace, new("opencode", "OpenCode", 0, null), text => { shown.Add(text); return agreed; });
+            Await(window.InitializeAsync()); Await(window.StartAsync());
+            Assert.Equal(["約束の文"], shown);
+            Assert.Equal(agreed ? ["{\"terms_shown\":true}"] : [], bodies);
+            window.Close();
+        });
+    }
     private static Workspace CreateWorkspace(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> authentication)
     {
         var workspace = new Workspace(origin => new BellApi(origin, new StubHandler((request, token) => request.RequestUri!.AbsolutePath.StartsWith("/api/harness-auth") ? authentication(request, token) : Task.FromResult(StubHandler.Json(request.RequestUri.AbsolutePath switch { "/api/session" => """{"authenticated":true,"authMode":"local"}""", "/api/bots" => ApiTests.Bots, "/api/rooms" => ApiTests.Rooms, "/api/queue" => """{"items":[]}""", "/api/owner" => """{"owner":{"name":"利用者"}}""", _ => ApiTests.Page })))));

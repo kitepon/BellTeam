@@ -1,0 +1,22 @@
+{
+  "id": "lattice-sweep-warmup",
+  "version": "1",
+  "initial": "warming",
+  "states": {
+    "warming": {
+      "description": "A new child generation does not sweep for 3 minutes, so auto-resume of cut turns comes first.",
+      "after": {
+        "180000": {
+          "target": "sweeping"
+        }
+      }
+    },
+    "sweeping": {
+      "tags": [
+        "sweeps"
+      ],
+      "description": "Every nudge sweeps, until the child ends.",
+      "type": "final"
+    }
+  }
+}

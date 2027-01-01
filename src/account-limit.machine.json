@@ -1,0 +1,43 @@
+{
+  "id": "execution-account-limit",
+  "version": "1",
+  "initial": "free",
+  "states": {
+    "free": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No row for this harness, slot and scope; ends when a bound limit result is recorded.",
+      "on": {
+        "RECORD": {
+          "target": "limited"
+        }
+      }
+    },
+    "limited": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The row is in accounts.json. Ends at resetAt (the registry arms the time, also after a restart), by the Owner, by a usage reading below full, or, with no reset time, by a successful turn.",
+      "on": {
+        "RECORD": {
+          "target": "limited",
+          "description": "replaced: new limitId, later reset"
+        },
+        "RESET_TIME_REACHED": {
+          "target": "free"
+        },
+        "OWNER_RESET": {
+          "target": "free",
+          "description": "only when the observed limitId matches"
+        },
+        "USAGE_BELOW_FULL": {
+          "target": "free"
+        },
+        "TURN_SUCCEEDED": {
+          "target": "free"
+        }
+      }
+    }
+  }
+}

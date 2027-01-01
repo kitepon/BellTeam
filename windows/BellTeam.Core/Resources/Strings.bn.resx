@@ -1176,14 +1176,14 @@ AI-এর ধরন: {7}
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>পুরোনো ডেটা</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>পুরোনো ডেটা মুছুন ও সরান</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>স্বয়ংক্রিয় কাজ</value></data>
-  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>ট্রায়ালের মেয়াদ শেষ হয়েছে। অন্য AI বা মডেলে বদলান।</value></data>
-  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>এই মাসের ট্রায়াল বরাদ্দ শেষ হয়েছে। অন্য AI বা মডেলে বদলান।</value></data>
-  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>আপনার Google সাইন-ইনের মেয়াদ শেষ হয়েছে। “{0}” থেকে আবার সাইন ইন করুন।</value></data>
-  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>আপনি এখনও OpenCode-এ সাইন ইন করেননি। “{0}” থেকে সাইন ইন করুন।</value></data>
-  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>$100 ক্রেডিট শেষ হয়েছে। অন্য মডেলে বদলান।</value></data>
-  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>$100 ক্রেডিটের কী ব্যবহার করা যায়নি। কী-এর সেটিং দেখে নিন।</value></data>
-  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google ব্যস্ত থাকায় এখন উত্তর দেওয়া যায়নি। একটু পরে আবার পাঠান।</value></data>
-  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>“OpenCode-এ $100 ক্রেডিট ব্যবহার করুন” বন্ধ থাকায় পাঠানো হয়নি। এটি চালু করুন, অথবা ট্রায়াল মডেলে বদলান।</value></data>
+  <data name="OpenCodeFailure_PlanNotEligible" xml:space="preserve"><value>এই Google অ্যাকাউন্টে Ultra ট্রায়ালের মডেল ব্যবহার করা যাবে না। Google AI Ultra সাবস্ক্রিপশন নেই বা ট্রায়ালের মেয়াদ শেষ হয়েছে। API কী দিয়ে চলে এমন মডেল বা অন্য AI বেছে নিন।</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Ultra ট্রায়ালের এ মাসের কোটা শেষ। API কী দিয়ে চলে এমন মডেল বা অন্য AI বেছে নিন।</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Google লগইনের মেয়াদ শেষ হয়েছে। Google-এর নিয়ম অনুযায়ী প্রতি ৭ দিনে লগইন করতে হয়। “{0}” থেকে আবার লগইন করুন।</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>এখনও OpenCode-এ লগইন করেননি। “{0}” থেকে লগইন করুন।</value></data>
+  <data name="OpenCodeFailure_ApiLimitUsed" xml:space="preserve"><value>Gemini API-এর ব্যালেন্স বা ব্যবহারের কোটা শেষ। Google AI Studio-তে দেখুন বা অন্য মডেল বেছে নিন।</value></data>
+  <data name="OpenCodeFailure_ApiKeyProblem" xml:space="preserve"><value>Gemini API কী ব্যবহার করা যায়নি। সেটিংসের “OpenCode-এ Gemini API কী ব্যবহার করুন” বিকল্পে কীটি যাচাই করুন।</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google ব্যস্ত থাকায় এখন উত্তর দেওয়া যায়নি। একটু অপেক্ষা করে আবার পাঠান।</value></data>
+  <data name="OpenCodeFailure_ApiKeyOff" xml:space="preserve"><value>“OpenCode-এ Gemini API কী ব্যবহার করুন” বন্ধ থাকায় পাঠানো হয়নি। এটি চালু করুন বা অন্য মডেল বেছে নিন।</value></data>
   <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
   <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
   <data name="RoomSend_NotDelivered" xml:space="preserve"><value>যাদের কাছে পৌঁছায়নি: {0}</value></data>

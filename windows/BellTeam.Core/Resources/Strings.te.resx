@@ -1176,14 +1176,14 @@ AI రకం: {7}
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>పాత డేటా</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>పాత డేటా తొలగింపు, తరలింపు</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>ఆటోమేషన్</value></data>
-  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>ట్రయల్ కాలం ముగిసింది. వేరే AI లేదా మోడల్‌కు మారండి.</value></data>
-  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>ఈ నెల ట్రయల్ కోటా అయిపోయింది. వేరే AI లేదా మోడల్‌కు మారండి.</value></data>
-  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>మీ Google సైన్-ఇన్ గడువు ముగిసింది. “{0}” నుండి మళ్లీ సైన్ ఇన్ చేయండి.</value></data>
-  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>మీరు ఇంకా OpenCode‌లో సైన్ ఇన్ చేయలేదు. “{0}” నుండి సైన్ ఇన్ చేయండి.</value></data>
-  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>$100 క్రెడిట్ అయిపోయింది. వేరే మోడల్‌కు మారండి.</value></data>
-  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>$100 క్రెడిట్ కీని ఉపయోగించలేకపోయాం. కీ సెట్టింగ్‌ను తనిఖీ చేయండి.</value></data>
-  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google రద్దీగా ఉండటంతో ఇప్పుడు సమాధానం ఇవ్వలేకపోయింది. కొద్దిసేపు ఆగి మళ్లీ పంపండి.</value></data>
-  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>“OpenCodeలో $100 క్రెడిట్‌ను వాడు” ఆఫ్‌లో ఉన్నందున పంపలేదు. దాన్ని ఆన్ చేయండి, లేదా ట్రయల్ మోడల్‌కు మారండి.</value></data>
+  <data name="OpenCodeFailure_PlanNotEligible" xml:space="preserve"><value>ఈ Google ఖాతాతో Ultra ట్రయల్ మోడల్‌లను ఉపయోగించలేరు. మీకు Google AI Ultra సభ్యత్వం లేదు లేదా ట్రయల్ గడువు ముగిసింది. API కీతో పనిచేసే మోడల్‌కు లేదా మరో AIకి మారండి.</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>ఈ నెల Ultra ట్రయల్ కోటా పూర్తయింది. API కీతో పనిచేసే మోడల్‌కు లేదా మరో AIకి మారండి.</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Google లాగిన్ గడువు ముగిసింది. Google నిబంధనల ప్రకారం ప్రతి 7 రోజులకు లాగిన్ కావాలి. “{0}” ద్వారా మళ్లీ లాగిన్ అవ్వండి.</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>మీరు ఇంకా OpenCodeలో లాగిన్ కాలేదు. “{0}” ద్వారా లాగిన్ అవ్వండి.</value></data>
+  <data name="OpenCodeFailure_ApiLimitUsed" xml:space="preserve"><value>Gemini API బ్యాలెన్స్ అయిపోయింది లేదా వినియోగ పరిమితి చేరుకున్నారు. Google AI Studioలో తనిఖీ చేయండి లేదా మరో మోడల్‌కు మారండి.</value></data>
+  <data name="OpenCodeFailure_ApiKeyProblem" xml:space="preserve"><value>Gemini API కీని ఉపయోగించలేకపోయాం. సెట్టింగ్‌లలో “OpenCodeలో Gemini API కీని ఉపయోగించు” కింద కీని తనిఖీ చేయండి.</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Googleలో రద్దీ వల్ల ఇప్పుడు సమాధానం ఇవ్వలేకపోయాం. కాసేపు ఆగి మళ్లీ పంపండి.</value></data>
+  <data name="OpenCodeFailure_ApiKeyOff" xml:space="preserve"><value>“OpenCodeలో Gemini API కీని ఉపయోగించు” ఆఫ్‌లో ఉన్నందున పంపలేదు. దాన్ని ఆన్ చేయండి లేదా మరో మోడల్‌కు మారండి.</value></data>
   <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
   <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
   <data name="RoomSend_NotDelivered" xml:space="preserve"><value>వీరికి చేరలేదు: {0}</value></data>

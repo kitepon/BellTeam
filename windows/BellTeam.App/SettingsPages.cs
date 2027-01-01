@@ -437,11 +437,13 @@ public sealed partial class SettingsWindow
         var page = NewPage(SettingsPage.Summary); var form = new StackPanel(); page.Children.Add(form);
         var record = backgroundAgent ?? new BackgroundAgentRecord(null, null); var catalog = new Dictionary<string, HarnessModels>();
         string harness = record.Selection?.Harness ?? "codex", model = record.Selection?.Model ?? "", effort = record.Selection?.ReasoningEffort ?? "";
-        string? savedText = null, errorText = null; var loading = true; var saving = false;
+        // one-send.machine.json and stale-read.machine.json
+        var loading = new OneSend { Sending = true }; var saving = new OneSend();
+        string? savedText = null, errorText = null;
         void Render()
         {
             form.Children.Clear();
-            if (loading) { form.Children.Add(Loading(AppStrings.SettingsPages_SummaryPageAsync_1)); return; }
+            if (loading.Sending) { form.Children.Add(Loading(AppStrings.SettingsPages_SummaryPageAsync_1)); return; }
             var draft = new BackgroundAgentSelection(harness, model, effort); var problem = BackgroundAgentChoices.Problem(catalog, draft);
             var efforts = BackgroundAgentChoices.Efforts(catalog, harness, model);
             if (record.Notice is { } retired) form.Children.Add(Text(retired, 13, Orange, null, new Thickness(20, 0, 20, 4)));
@@ -456,19 +458,19 @@ public sealed partial class SettingsWindow
             form.Children.Add(FormSection(null, new GroupCard(cli, modelPicker, effortPicker), AppStrings.SettingsPages_SummaryPageAsync_10));
             if (problem is not null) form.Children.Add(Text(problem, 13, Red, null, new Thickness(20, 10, 20, 0)));
             if (record.Selection is { } stored && stored != draft) form.Children.Add(Text(AppStrings.SettingsPages_SummaryPageAsync_11(BackgroundAgentRecord.Describe(stored)), 13, Muted, null, new Thickness(20, 10, 20, 0)));
-            var save = MainButton(saving ? AppStrings.SettingsPages_ProfilePageAsync_13 : AppStrings.EditorForm_SaveLabel_1); save.IsEnabled = !saving && problem is null;
+            var save = MainButton(saving.Sending ? AppStrings.SettingsPages_ProfilePageAsync_13 : AppStrings.EditorForm_SaveLabel_1); save.IsEnabled = !saving.Sending && problem is null;
             save.Click += async (_, _) => await SaveAsync(draft); form.Children.Add(save);
             if (savedText is not null) form.Children.Add(Text(savedText, 13, Muted, null, new Thickness(20, 10, 20, 0)));
             if (errorText is not null)
             {
                 form.Children.Add(Text(errorText, 13, Red, null, new Thickness(20, 12, 20, 0)));
-                var reload = Capsule(AppStrings.OnePasswordView_OnePasswordView_6, Fill, Ink, 8, 13, new Thickness(12, 6, 12, 6)); reload.HorizontalAlignment = HorizontalAlignment.Left; reload.Margin = new Thickness(20, 8, 0, 0); reload.FontWeight = FontWeights.Normal; reload.IsEnabled = !loading;
+                var reload = Capsule(AppStrings.OnePasswordView_OnePasswordView_6, Fill, Ink, 8, 13, new Thickness(12, 6, 12, 6)); reload.HorizontalAlignment = HorizontalAlignment.Left; reload.Margin = new Thickness(20, 8, 0, 0); reload.FontWeight = FontWeights.Normal; reload.IsEnabled = !loading.Sending;
                 reload.Click += async (_, _) => await LoadAsync(); form.Children.Add(reload);
             }
         }
         async Task LoadAsync()
         {
-            loading = true; Render();
+            loading.Sending = true; Render();
             try
             {
                 var current = await workspace.Planning.BackgroundAgentAsync(token) ?? throw new BellApiException(AppStrings.SettingsPages_SummaryPageAsync_15);
@@ -481,12 +483,12 @@ public sealed partial class SettingsWindow
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
             catch (Exception error) { errorText = UserError.Text(error); }
-            loading = false; Render();
+            loading.Sending = false; Render();
         }
         async Task SaveAsync(BackgroundAgentSelection draft)
         {
-            if (saving || Busy) return;
-            saving = true; Busy = true; errorText = null; savedText = null; Render();
+            if (saving.Sending || Busy) return;
+            saving.Sending = true; Busy = true; errorText = null; savedText = null; Render();
             try { record = await workspace.Planning.SaveBackgroundAgentAsync(record, draft, Token); savedText = AppStrings.SettingsPages_SummaryPageAsync_16; backgroundAgent = record; RefreshRows(); }
             catch (OperationCanceledException) when (Token.IsCancellationRequested) { return; }
             catch (Exception error)
@@ -496,7 +498,7 @@ public sealed partial class SettingsWindow
                 if (error is BellApiException { Status: { } status } && ((int)status == 409 || (int)status >= 500))
                     try { record = await workspace.Planning.BackgroundAgentAsync(Token) ?? record; } catch (Exception) { /* the save error above stays; the stored value could not be re-read */ }
             }
-            finally { saving = false; Busy = false; }
+            finally { saving.Sending = false; Busy = false; }
             Render();
         }
         await LoadAsync();
@@ -815,13 +817,15 @@ public sealed partial class SettingsWindow
     private async Task StopPageAsync(CancellationToken token)
     {
         var page = NewPage(SettingsPage.Stop); var area = new StackPanel(); page.Children.Add(area);
-        var api = workspace.Planning; var current = control; var loading = true; var updating = false; string? readError = null, actionNote = null;
+        // one-send.machine.json and stale-read.machine.json
+        var loading = new OneSend { Sending = true }; var updating = new OneSend();
+        var api = workspace.Planning; var current = control;   string? readError = null, actionNote = null;
         void Render()
         {
             area.Children.Clear(); var group = new GroupCard();
             if (current is { } now)
             {
-                var toggle = Switch("#FF3B30"); toggle.IsChecked = now.Paused; toggle.IsEnabled = !updating; System.Windows.Automation.AutomationProperties.SetName(toggle, AppStrings.SettingsPages_StopPageAsync_1);
+                var toggle = Switch("#FF3B30"); toggle.IsChecked = now.Paused; toggle.IsEnabled = !updating.Sending; System.Windows.Automation.AutomationProperties.SetName(toggle, AppStrings.SettingsPages_StopPageAsync_1);
                 var title = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
                 var mark = new Grid { Width = 16, Height = 16 }; mark.Children.Add(new System.Windows.Shapes.Ellipse { Fill = Red }); mark.Children.Add(new Border { Width = 6, Height = 6, CornerRadius = new CornerRadius(1), Background = Brushes.White });
                 title.Children.Add(mark); title.Children.Add(Text(AppStrings.SettingsPages_StopPageAsync_1, 13, Red, FontWeights.SemiBold, new Thickness(8, 0, 0, 0)));
@@ -829,32 +833,32 @@ public sealed partial class SettingsWindow
                 toggle.Click += async (_, _) => await SetAsync(toggle.IsChecked == true);
                 group.Add(Row(line)); group.Add(Row(Text(now.StatusText, 14, now.Alert ? Red : Secondary)));
                 if (now.UnconfirmedText is { } members) group.Add(Row(Text(members, 14, Red)));
-                if (now.CanRefresh) { var refresh = Capsule(AppStrings.GoalViews_Render_10, Brushes.Transparent, Violet, 8, 13, new Thickness(0, 4, 0, 4)); refresh.HorizontalAlignment = HorizontalAlignment.Left; refresh.IsEnabled = !loading && !updating; refresh.Click += async (_, _) => await ReadAsync(); group.Add(Row(refresh)); }
+                if (now.CanRefresh) { var refresh = Capsule(AppStrings.GoalViews_Render_10, Brushes.Transparent, Violet, 8, 13, new Thickness(0, 4, 0, 4)); refresh.HorizontalAlignment = HorizontalAlignment.Left; refresh.IsEnabled = !loading.Sending && !updating.Sending; refresh.Click += async (_, _) => await ReadAsync(); group.Add(Row(refresh)); }
             }
-            else if (!loading)
+            else if (!loading.Sending)
             {
                 var failure = new StackPanel(); failure.Children.Add(Banner(AppStrings.SettingsPages_StopPageAsync_4));
                 if (readError is not null) failure.Children.Add(Text(readError, 12, Secondary, null, new Thickness(0, 4, 0, 0)));
                 group.Add(Row(failure));
                 var again = Capsule(AppStrings.SettingsPages_StopPageAsync_5, Brushes.Transparent, Violet, 8, 13, new Thickness(0, 4, 0, 4)); again.HorizontalAlignment = HorizontalAlignment.Left; again.Click += async (_, _) => await ReadAsync(); group.Add(Row(again));
             }
-            if (loading || updating) group.Add(Row(Text(AppStrings.FeatureEditor_InitializeAsync_1, 13, Secondary)));
+            if (loading.Sending || updating.Sending) group.Add(Row(Text(AppStrings.FeatureEditor_InitializeAsync_1, 13, Secondary)));
             if (actionNote is not null) { var failure = new StackPanel(); failure.Children.Add(Banner(AppStrings.SettingsPages_StopPageAsync_7)); failure.Children.Add(Text(actionNote, 12, Secondary, null, new Thickness(0, 4, 0, 0))); group.Add(Row(failure)); }
             if (current is not null && readError is not null) group.Add(Row(Banner(AppStrings.SettingsPages_StopPageAsync_8(readError))));
             area.Children.Add(FormSection(null, group, AppStrings.SettingsPages_StopPageAsync_9));
         }
         async Task ReadAsync()
         {
-            loading = true; readError = null; Render();
+            loading.Sending = true; readError = null; Render();
             try { current = (await api.AiControlAsync(token)).Control; token.ThrowIfCancellationRequested(); ShowControl(current); }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
             catch (Exception error) { readError = UserError.Text(error); }
-            loading = false; Render();
+            loading.Sending = false; Render();
         }
         async Task SetAsync(bool paused)
         {
-            if (updating || current is null || current.Paused == paused) { Render(); return; }
-            updating = true; actionNote = null; Render();
+            if (updating.Sending || current is null || current.Paused == paused) { Render(); return; }
+            updating.Sending = true; actionNote = null; Render();
             try { current = (await api.SetAiControlAsync(paused, token)).Control; ShowControl(current); }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
             catch (Exception error)
@@ -864,9 +868,9 @@ public sealed partial class SettingsWindow
                 catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
                 catch (Exception) { actionNote = UserError.Text(error); }
             }
-            updating = false; Render();
+            updating.Sending = false; Render();
         }
-        if (current is not null) { loading = false; Render(); }
+        if (current is not null) { loading.Sending = false; Render(); }
         await ReadAsync();
     }
 }

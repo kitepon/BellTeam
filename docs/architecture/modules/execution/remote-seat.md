@@ -4,70 +4,15 @@ Owner: Kiro (execution). Request: Trony, 2026-11-09 (F-SEAT-HOST, `remote-seat-p
 
 A remote seat is the same BellTeam seat (same Bot, same session name, same delivery, same accounts logic) whose harness runs on the terminal named by `terminalId`. Its launch directory is the terminal-native `<workspaceRoot>/bots/<botId>` provisioned by Terminals (Owner ruling 2026-12-09 19:14 JST). Members derives and projects the same directory as `projectRoot` from the current terminal record. Execution launches it through **the same `agent_launch` call** as a local seat, adding the terminal target and folder. After the launch every call (`pty_send`, `pty_observe`, `pty_read`, `pty_key`, `claude_turn`, `agent_stop`, `pty_close`, the receipt's `wait_process`) is the same session call as a local seat. No routing, no bound port, no relay seat, no new queue, no second history writer.
 
-## Function diagram
+## Flow
 
-```mermaid
-flowchart LR
-  Conv[conversation durable receipt: queued original ID] -->|dispatch| Wake[execution wakeNow]
-  Wake -->|member.terminalId empty| Launch[same agent_launch through the seat launcher]
-  Wake -->|member.terminalId set| Prep[RemoteSeats.prepare]
-  Prep -->|workspace terminalId, botId| Workspace[Terminals connection: provision Bot directory]
-  Workspace -->|ready botDir.path and terminal revision / refusal| Prep
-  D5[Recorded remote launch target] -->|same member and terminal: parent cwd for a fork| Prep
-  Prep -->|target terminalId, memberId, resolved cwd, harness, workspace revision when provisioned| Term[terminals.connection.target]
-  Term -->|terminal, cwd, accountOwner, codexHome for Codex (absent + codexHomeFallback when preparing failed: host CODEX_HOME) / not_started| Prep
-  Prep -->|launchContext with held parent cwd for a fork| Members[members.launchContext]
-  Members --> Context[Remote launch instructions]
-  Context -->|Codex context over 64 KiB with a handoff| Budget[Measure a fresh composition without handoff; recompose with a UTF-8 bounded handoff]
-  Context -->|"Codex remote seat, every launch (job-titles.md)"| Static["launchContext writeStatic:true: members writes the static layers to the terminal project AGENTS.md; only the dynamic part is sent"]
-  Context -->|Context fits or launch has no Codex limit| Prep
-  Budget --> Prep
-  Prep -->|not a fork, after target: custom-rule hooks of the harness family, plus the shared hook for Claude| Hooks[connection.writeClaudeHooks / writeHarnessHooks: a failure is logged, the launch goes on]
-  Prep -->|issue botId, sessionName, terminalId| Ingress[ingress.seatCredential]
-  Prep -->|args + terminal, cwd, append_system_prompt, mcp_config; privateEnv names incl. CODEX_HOME when returned; claudeLogin if Owner terminal| Check[existing checkpoint again: lease, stop version, admission]
-  Check --> Launch
-  Launch -->|reveal credentialRef inside the launch call| Ingress
-  Launch -->|stdin: launch, privateEnvNames, privateEnv| Seat[run-seat-aiterm-launch: env_vars = exactly the names]
-  Seat --> Aiterm[Aiterm agent_launch with terminal]
-  Aiterm -->|Exact Codex caller context input refusal before launch| Retry[Recompose without optional handoff; retry once with the same binding and credential]
-  Retry --> Check
-  Aiterm --> Mac[Terminal harness in resolved Bot directory, MCP over Aiterm reverse forward]
-  Mac -->|Bearer seat credential| Ingress
-  Term -->|watch reachable terminalId| Edge[RemoteSeats.available]
-  Init["execution initialize (fresh body and engine handover; routes mapped before the first seat-turn read)"] -->|D5 remote launches: one target per terminalId, no harness = no C8| Warm[RemoteSeats.warm -> connection.target binding -> loadKey RS13]
-  Warm -->|credential-load| Aiterm
-  Edge -->|emitQueue botId| Conv
-  Prep -->|not_started code, action| Notice[RemoteSeats.notices: botId -> launch notice]
-  Launch -->|success clears| Notice
-  Notice -->|transport.seatLaunch botId| DTO[Bot DTO seatLaunch -> Web/Apple member row]
-  Aiterm -->|same receipts: wait_process, turn result, limit| Capture[existing completion path: history, current-work, accounts]
-  Aiterm -->|SESSION_EXISTS on a prompt-free delivery wake| Reconnect["Observe the existing seat on the prepared remote route"]
-  D5 -->|same Bot and target, saved launch ID when present| Reconnect
-  Reconnect -->|live managed seat with matching harness| Reuse["Discard only the unused launch credential, keep the original launch time, retry delivery on the existing seat"]
-  Reuse --> Capture
-  Capture -->|remote session completed| C7[RemoteSeats.forward]
-  C7 -->|aiterm-transcript-read as seat user| Aiterm
-  C7 -->|throughline remote-ingest| TL[Throughline server store]
-  TL -->|remote-handoff-context| Wake
-```
+Data flow: views `execution_remote_launch`, `execution_remote_seat_reuse`, `execution_remote_key_load`, `execution_remote_capture` (module.c4).
 
 ## Ratchet hooks on a remote seat (rs03; F24, 2026-12-26)
 
 Two hooks reach a terminal seat. The Owner's custom Prohibition Rules are judged on the server ([ratchet](../ratchet/README.md), F24): `remoteHooks(family)` of `integrations/ratchet/bin/bellteam-ratchet-remote.mjs` gives the native hooks of all five harness families (claude, codex, cursor, grok, antigravity). The internal host's shared-tools hook (diagram-first) stays Claude only.
 
-```mermaid
-flowchart LR
-  P[RemoteSeats.prepare, not a fork] --> T[terminals.connection.target: prepares the folder and codex home]
-  T --> W{family of args.harness}
-  W -->|claude| C[writeClaudeHooks: shared ratchet-hook entry if E1 and shared exist, then remoteHooks claude]
-  W -->|codex, cursor, grok, antigravity| H[writeHarnessHooks: harness + remoteHooks]
-  P2[every prepare, forks too] --> F{terminal-side forward port P}
-  F -->|remote route| R[route.url]
-  F -->|terminal route, or remote ensure failed| E[Aiterm ensure_forward id = terminal.ref, to 127.0.0.1:seat port, no remote]
-  R --> U[privateEnv BELLTEAM_RATCHET_URL = http://127.0.0.1:P/api/seat-mcp/ratchet]
-  E --> U
-  E -->|error, or no port| N[no variable: the hook warns that rules were not checked]
-```
+Data flow: view `execution_remote_rule_hooks` (module.c4).
 
 Claude: the hooks key of `<botDir>/.claude/settings.json` holds, in `PreToolUse`, the shared-tools entry (read from `/srv/bellteam/shared/tools/ratchet/current/harness-entries.json`, its container path replaced with `"<botDir.shared>/tools/ratchet-hook/bin/bellteam-ratchet.mjs"`, backslashes written as `/`) followed by the custom-rule entry. A public install (no E1 file or no shared folder) registers the custom-rule entry alone. The other families pass `remoteHooks(family)` unchanged to `writeHarnessHooks` ([terminals](../terminals/README.md) "Remote harness hooks"). The terminal user's global CLI settings are never touched.
 
@@ -85,25 +30,9 @@ Nothing is blocked by this step. Not verified on a real terminal: hook firing of
 
 A Codex launch leaves the static layers in `<botDir>/AGENTS.md`. A later launch with another harness gets the rules in its launch context, so that file is a second, old copy that Cursor, Grok, Antigravity or Claude (through a `CLAUDE.md`) can read. The non-Codex launch removes it before `agent_launch`.
 
-### Stale rules file: function
+### Stale rules file: flow
 
-```mermaid
-flowchart LR
-  F1[members: name the line that marks a BellTeam-written file] --> F2[execution: decide a non-Codex launch of the own project removes the old file] --> F3[terminals: delete only a file holding the mark]
-```
-
-### Stale rules file: data flow
-
-```mermaid
-flowchart LR
-  M[members.launchContext] -->|staticText, staticMark = the Bot ID line members renders into every composition of this Bot| P{RemoteSeats.prepare: not Codex, no forkCwd, staticMark present?}
-  P -->|yes| R["try/catch: terminals.connection.removeInstructions terminalId, botId, containing = staticMark (new port, Terminals)"]
-  R -->|regular file containing the mark| D[deleted]
-  R -->|absent, or without the mark: a file the user wrote| K[left as it is]
-  R -->|reason or thrown error| L[one stderr line, the launch goes on]
-  D & K & L --> A[agent_launch]
-  P -->|no| A
-```
+Data flow: view `execution_remote_stale_rules` (module.c4).
 
 ### Stale rules file: state
 
@@ -171,14 +100,7 @@ Wrong-target guard (kept): a remote member with no terminals/ingress ports (olde
 
 `target()` may return `mcpServers` (stdio definitions of KiteTab / agent-desktop / KiteRecall for claude-code, and for Codex / Grok / Cursor / Antigravity from Aiterm 0.70.193 on both the container and the terminal; [terminals README](../terminals/README.md) decides which). Execution does not look at the harness and adds no `replace` to them. On a name clash in `mcp_config` the order is (i5 Finding A): `bellteam` / `call-bridge` > the terminal's product server > the user tool served through the Body. A user tool is the server host's own definition, so sending it under a product's name would make the terminal seat drive the server's browser.
 
-```mermaid
-flowchart LR
-  U[userTools.list names] -->|name not offered by the terminal| H[http seat url/user/name: runs on the server host]
-  T[target mcpServers] -->|offered name, wins over a user tool| S[stdio: runs on the terminal]
-  H --> C[mcp_config]
-  S --> C
-  B[bellteam, call-bridge: always win] --> C
-```
+Data flow: views `execution_remote_launch`, `execution_remote_mcp_resume` (module.c4).
 
 A name the terminal does not offer (product not ready there) still comes from the user tool, as before. The set of names sent is unchanged by this order, so the resume rules below are unchanged; on the saved attempt the same order applies to the saved names.
 
@@ -195,16 +117,7 @@ State (execution's runtime launch record, per session name), both written from t
 
 Below, `current` / `saved` mean both sets together.
 
-```mermaid
-flowchart LR
-  T[target mcpServers = current] --> L[agent_launch with current]
-  L -->|accepted| R[record terminalMcp, userMcp = current]
-  L -->|AGENT_RESUME_CONFLICT and saved differs from current| S[agent_launch again with saved]
-  S -->|accepted| K[record terminalMcp, userMcp = saved]
-  S -->|resume refusal| F[existing path: pty_close, fresh launch with current]
-  L -->|resume refusal and saved equals current| F
-  F -->|accepted| R
-```
+Data flow: view `execution_remote_mcp_resume` (module.c4).
 
 | State | Event | Effect | Next |
 | --- | --- | --- | --- |
@@ -233,17 +146,7 @@ ports.ingress.seatCredential.loadTerminalKey({terminalId, memberId: botId, ref: 
 
 - Terminal keys through the 認証仲介 module's ssh agent (Owner ruling 2026-11-28;): for the three terminals `fox-windows`, `macbook`, `rabbit-linux` no key is loaded anywhere. `createTerminalKeyHolder` (`src/terminal-key-holder.mjs`) runs ONE long-lived `auth ssh fox,macbook,rabbit -- /bin/sh -c <holder script> terminal-key-holder /tmp/bellteam-terminals/agent/module.sock` as the seat user from the operator Bot's folder (grants "sshkey fox|macbook|rabbit sign", Sakura; standing, no TTL). The module serves an agent on `/dev/shm/auth-XXXX/agent.sock` while the command runs; the script repoints the one stable symlink at it and removes it on exit while it is still its own. The port the terminals core reads is `{owns(terminalId), available(terminalId), agentSocket(terminalId)}`: `owns` is true for those three only (anything else stays on usage), `available` = the agent lists that terminal's key (`ssh-add -l` on the stable path, shared by concurrent callers, cached 15 s, 3 s while empty; never throws), `agentSocket` = the stable path (the `identity_agent` of every pinned remote call and of the forward keeper, which never re-reads a path). `loadTerminalKey` for an owned terminal loads nothing: it answers an accepted receipt (`source: 'module-agent'`) when the agent lists the key, else `CREDENTIAL_UNAVAILABLE`.
 
-```mermaid
-flowchart LR
-  Body["body start: createApplicationServices"] -->|"start(), supervise"| Holder["auth ssh fox,macbook,rabbit -- holder script&lt;br/&gt;(seat uid, operator Bot folder)"]
-  Holder --> Mod["認証仲介 module (grant, audit)"]
-  Mod -->|"agent.sock on /dev/shm"| Holder
-  Holder -->|"ln -sf, atomic"| Link["/tmp/bellteam-terminals/agent/module.sock"]
-  Terminals["terminals core"] -->|"available / agentSocket (per call)"| Port["terminal key holder port"]
-  Port -.->|"ssh-add -l on the link"| Link
-  Terminals -->|"remote.ssh.identity_agent = the link"| Aiterm["Aiterm pinned calls + keeper (forward id module-&lt;terminalId&gt;)"]
-  Aiterm -->|"ssh"| Link
-```
+Flow: view `integration_terminal_keys` of [integration](../integration/module.c4).
 
 Protects the keys: they exist only inside the module and the agent it serves; the parent, Aiterm and every file never hold one. The holder starts with the body (`createApplicationServices`), and its script first makes the link's folder (a fresh container has no `/tmp/bellteam-terminals`; found on Z238, the first start failed on `ln`). Self-exit: a holder that exits (module restart does not end it; a container restart does) is started again with a 2 s to 30 s backoff and nothing waits for a person; while it is down `available` is false and the launch is `CREDENTIAL_UNAVAILABLE` until it is back.
 - Molly #813: the parent resolves the handle through Mika (`purpose: terminal.ssh`, expected revision) and pipes the raw key to `aiterm-remote-terminal credential-load --ref R --terminal-id ID --handle UUID --revision N --purpose ssh-key` on stdin as UID1000. Execution never holds the value; it never lands on disk, argv, env, logs, MCP arguments or the PTY.
@@ -256,15 +159,7 @@ Protects the keys: they exist only inside the module and the agent it serves; th
 
 A remote seat outlives the body. Its CLI reaches BellTeam through four parts, and each of them is lost or changed by a body restart. The seat keeps its tools only when all four come back without a new launch:
 
-```mermaid
-flowchart LR
-  CLI["seat CLI on the terminal<br/>(MCP client, holds no stream: SM09)"] -->|"POST, Bearer seat credential"| Port["terminal 127.0.0.1:P<br/>(Aiterm ssh -R, R12 keeper)"]
-  Port -->|reverse forward| Listener["body 127.0.0.1:4183<br/>(remote seat listener, RS05)"]
-  Listener -->|verify| Cred[("seat-credentials.json<br/>hash per session name")]
-  Listener --> SeatMcp["seat MCP sessions<br/>(memory, SM01-SM03)"]
-  Init["execution initialize (fresh body and engine handover)"] -->|"warm: credential-load per recorded terminal"| Key["Aiterm key agent<br/>(container /tmp)"]
-  Key --> Port
-```
+Data flow: view `execution_remote_key_load` (module.c4).
 
 | Part | Lost at a body restart | Comes back by | Owner |
 | --- | --- | --- | --- |
@@ -287,26 +182,22 @@ A remote seat whose CLI gave up on the BellTeam MCP while the entrance was away 
 above). It is brought back by resuming the same conversation, which connects MCP at startup. One rule covers a body swap and a
 route lost outside a swap, because both rebuild the terminal's forward.
 
+Data flow: view `execution_remote_lost_route_resume` (module.c4). A failed local `pty_list` does not stop this rule: the rows of `remote` seats are read per machine and judged as usual.
+
+State, per session and route (memory of the transport):
+
 ```mermaid
-flowchart LR
-  Poll["SeatTurns poll: seat_turns row of a terminal-bound seat"] -->|"route_since (E9: forward keeper ready_at, null while not ready)"| Rule{"route_since later than the seat's launch (D5 capturedAt)<br/>AND seat MCP not seen since route_since (SM10)<br/>AND harness claude-code / codex-cli"}
-  Rule -->|no| Keep[leave the seat]
-  Rule -->|"yes, AI turn running or BellTeam work in flight"| Wait[next poll after the turn ends]
-  Rule -->|"yes, idle"| Resume["transport.resumeRemoteSeat: memberOperation + configurationChanges.track<br/>pty_close {hibernate:true} -> wake (same session name)"]
-  Resume -->|"prepare issues a fresh seat credential; agent_launch + terminal + cwd + env_vars (E8: the launch's values)"| Seat[same conversation, MCP connects at startup]
-  Seat -->|"recordRuntimeLaunch: capturedAt = now > route_since"| Keep
-  Resume -->|"AGENT_BUSY / AGENT_HIBERNATE_UNAVAILABLE (Aiterm answered, seat untouched)"| Turn["hold until the seat's next turn: a poll that sees the Bot not idle re-arms it; not reported (designed hold, 829de1dc)"]
-  Turn -->|"Bot was seen working, now idle"| Rule
-  Resume -->|"close hit the 60 s MCP timeout (-32001, no Aiterm answer)"| Read["read the seat once: pty_observe {session_id}"]
-  Read -->|"state hibernated (Aiterm's lifecycle: the close finished)"| Woken
-  Read -->|"exists:true, pane alive, no hibernated state (the seat stayed open)"| Later
-  Read -->|"read failed or invalid, or still stopping (state unknown, reason agent_stopping)"| Quiet["retry after 60 s, no diagnostic yet (state unknown)"]
-  Quiet --> Rule
-  Resume -->|"close failed (any other code, transient, unclassified)"| Later["retry the resume after 60 s; one REMOTE_SEAT_RESUME_REFUSED diagnostic per route"]
-  Later --> Rule
-  Resume -->|"close ok, wake failed"| Woken["record per session {closedAt, retryAt}: drives the retry without the seat_turns row"]
-  Woken -->|"60 s later, Bot idle: wake only (no second close)"| Seat
-  Woken -->|"any launch after closedAt (ordinary wake, restart)"| Keep
+stateDiagram-v2
+    [*] --> Due: a read row has route_since later than capturedAt, seat MCP not seen since
+    Due --> Resuming: seat idle (pty_close hibernate, then wake)
+    Resuming --> [*]: resumed
+    Resuming --> HeldUntilTurn: close refused for the seat itself
+    HeldUntilTurn --> Due: seat seen working
+    Resuming --> Due: close failed otherwise (AGENT_BUSY next idle poll, else 60 s)
+    Resuming --> WakeOnly: closed, wake failed
+    WakeOnly --> WakeOnly: wake failed (60 s)
+    WakeOnly --> [*]: woken, or a later launch
+    Due --> [*]: a launch or the seat MCP moves past route_since
 ```
 
 | Contact | Contract |
@@ -369,14 +260,7 @@ Not in BellTeam: the minimum Aiterm version (the harness `claude-machine` needs 
 
 Outbound half of seat images: a remote seat's `sendmessage` names an image file on its own terminal; conversation asks execution for the bytes (`runtime.image.read`, N102), execution reads them through Aiterm. Execution only reads: no wake, no relaunch, no delivery, nothing is stored; a missing or closed seat fails at once.
 
-```mermaid
-flowchart LR
-  Conv["conversation: runtime.image.read(bot, path)"] -->|"dispatch transport.readSeatImage(bot, path, maxBytes)"| RS["AitermTransport.readSeatImage"]
-  RS -->|"image_read({session_id, path, offset, length 6 MiB}) until total_bytes"| Aiterm["Aiterm: the seat's terminal"]
-  Aiterm -->|"structuredContent {chunk_base64, offset, total_bytes, sha256}"| RS
-  RS -->|"Buffer (whole sha256 checked, size <= maxBytes)"| Conv
-  RS -->|"Error(code), mapped below"| Conv
-```
+Data flow: view `execution_remote_image_read` (module.c4).
 
 | Aiterm answer | `readSeatImage` throws |
 | --- | --- |
@@ -461,15 +345,7 @@ error.remoteSeatNotStarted = {
 
 ### In-flight remote delivery across a Body restart (2026-12-10, BugHub 3beb1932)
 
-```mermaid
-flowchart LR
-  Saved["delivery saved + dispatching (old Body)"] --> Swap["Body swap: old attempt ends BOT_SEND_FAILED, receipt queued"]
-  Swap --> Retry["new Body drains the receipt: agent_launch / send"]
-  Retry -->|"terminal key not yet loaded: CREDENTIAL_UNAVAILABLE, effect not_started + remoteSeatNotStarted proof"| Requeue["status failed (history) + receipt queued; NO BugHub report"]
-  Requeue -->|"key loaded / terminals observer reachable: true / next drain"| Retry
-  Retry -->|"accepted"| Running["running -> delivered at turn end"]
-  Retry -->|"refusal without the proof"| Report["report SERVER_DELIVERY_LAUNCH_FAILED"]
-```
+Data flow: view `execution_remote_not_started` (module.c4).
 
 Cause (delivery 2925f4d9 to Rapi, 2026-12-10 22:35 JST swap): the new Body's first attempt at 13:37:02Z got `CREDENTIAL_UNAVAILABLE` (the terminal key loads after the Body starts), the receipt requeued the same ID and it ran 10 s later (13:37:12Z), but `reportOnce` (`direct-receipt-assembly.mjs`) filed the first attempt as `SERVER_DELIVERY_LAUNCH_FAILED`. A refusal that carries `remoteSeatNotStarted` is a designed wait with an exit (table above), so it files no report; the Owner-visible reason stays the launch notice. A history row that stays `running` is the steered follow of a seat whose turn has not ended; it ends with that turn. Test: `test/direct-receipt-assembly.test.mjs`.
 
@@ -477,15 +353,7 @@ Cause (delivery 2925f4d9 to Rapi, 2026-12-10 22:35 JST swap): the new Body's fir
 
 A terminal that is off can refuse SSH. When `pty_send` to a remote seat answers `CONNECTION_REFUSED` or `UNREACHABLE` with `aiterm/send_effect: not_started`, nothing was typed and there is no seat to observe, close or relaunch. A `possible` or missing send effect stays `BOT_SEND_OUTCOME_UNKNOWN` and is never requeued.
 
-```mermaid
-flowchart LR
-  S["pty_send to the remote seat"] --> C{"send_effect not_started and CONNECTION_REFUSED / UNREACHABLE"}
-  C -->|yes| H["RemoteSeats.launchFailed: not_started, wait(), notice, observer"]
-  H --> P["remote-seat not-started proof: receipt queued, same ID"]
-  P --> W["terminals reachable -> drain -> same seat"]
-  C -->|"no: possible / unknown"| U["outcome unknown, never replayed"]
-  C -->|"no: other refusal"| R["existing send recovery"]
-```
+Data flow: view `execution_remote_not_started` (module.c4).
 
 ## Launch notice for the Owner (2026-11-10, Crust / Trony)
 
@@ -521,17 +389,7 @@ transport.seatLaunch(botId)   (sync project method, like seatAccount)
 
 A remote seat has no row in this Aiterm's `pty_list` (its rows live on the terminal), so before this rule `runningBots` returned every remote member as not running: `/api/bots` showed `online:false` for all 6 terminal seats while Anis worked (02:3x JST), and every `isRunning` consumer (screen key/approval `SCREEN_SEAT_ABSENT`, administration `wasRunning`, nightly restart, account switch, call-settings restart) skipped them. Required meaning: the same as a container seat, wherever it runs.
 
-```mermaid
-flowchart LR
-  RB["runningBots: roster reads remote snapshot; isRunning and liveOnly may refresh"] -->|local members| List["one plain pty_list: session row present"]
-  RB -->|"remote members (isRemoteBot)"| Listed["CurrentWork.listed(botId, session)"]
-  Poll["SeatTurns poll (every Bot, 5 s + read): pty_list + seat_turns _meta,<br/>terminal rows relayed by Aiterm"] --> EndRead[CurrentWork.endRead]
-  EndRead -->|"valid read: row for the session, or session in data.unread"| T[listed = true]
-  EndRead -->|"valid read: neither"| F[listed = false]
-  Listed -->|"null on roster: no observation for the current session"| Snapshot["Leave online false until a poll observes it"] --> RB
-  Listed -->|"null on operational read"| Fresh["Read seatTurns for the unobserved targets"] --> EndRead
-  T & F --> RB
-```
+Data flow: view `execution_remote_presence` (module.c4).
 
 | Contact | Contract |
 | --- | --- |

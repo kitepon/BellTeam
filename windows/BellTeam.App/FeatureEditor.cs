@@ -25,6 +25,16 @@ public sealed class FeatureEditor : EditorWindow
             // A feature with no fields (thinkingDisplay) is only this switch: nothing to register, no empty 設定 heading.
             if (original.Fields.Length != 0) Body.Children.Add(new TextBlock { Text = AppStrings.FeatureEditor_InitializeAsync_3, TextWrapping = TextWrapping.Wrap });
             if (original.ApplyFailed) Body.Children.Add(new TextBlock { Text = AppStrings.FeatureEditor_InitializeAsync_4, TextWrapping = TextWrapping.Wrap, Foreground = System.Windows.Media.Brushes.Firebrick });
+            if (original.Guide is { } guide)
+            {
+                foreach (var step in guide.Steps) Body.Children.Add(new TextBlock { Text = step, TextWrapping = TextWrapping.Wrap, FontSize = 14, Margin = new Thickness(0, 4, 0, 4) });
+                if (guide.OpenableLink is { } link)
+                {
+                    var open = new Button { Content = link.Label, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 6) };
+                    open.Click += (_, _) => MacUi.OpenUrl(link.Url, message => Status.Text = message);
+                    Body.Children.Add(open);
+                }
+            }
             if (original.Fields.Length != 0) Heading(AppStrings.FeatureEditor_InitializeAsync_5);
             foreach (var field in original.Fields)
             {
@@ -40,6 +50,8 @@ public sealed class FeatureEditor : EditorWindow
             {
                 var values = CollectChanges(); ClearSecrets();
                 bool? changedEnabled = enabled.IsChecked == original.Enabled ? null : enabled.IsChecked == true;
+                // A feature cannot stay on without a required value, so removing its saved key turns it off in the same save.
+                if (original.Fields.Any(field => field.Required && values.TryGetValue(field.Key, out var value) && value.Length == 0)) changedEnabled = false;
                 if (values.Count == 0 && changedEnabled is null) return true;
                 try
                 {

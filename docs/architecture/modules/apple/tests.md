@@ -1111,17 +1111,7 @@ Xcode targetのTests登録はproject.ymlにはない。`@main`からprecondition
 
 ## fixtureと起動引数
 
-```mermaid
-flowchart TD
-  Args["Xcode Debug / UI test launchArguments"] --> Root["BellBotApp.mainContent<br/>preview引数の有無"]
-  Root --> Preview["AppStore.preparePreview<br/>名簿・Owner・readyを人工値へ"]
-  Root --> Bootstrap["preview無し<br/>保存URLから通常bootstrap"]
-  Preview --> Local["preview-server無し<br/>会話はPreviewMessages"]
-  Preview --> HTTP["preview-server URLあり<br/>会話・各機能はfixture HTTPへ"]
-  Preview --> Events["preview-events<br/>明示SSE開始"]
-  Preview --> Billing["preview-reporting<br/>明示billing.connect"]
-  HTTP --> Proof["UI assertionとtest/proof<br/>画面反映と要求数を別々に照合"]
-```
+流れの図：[module.c4](module.c4) の`apple_ui_fixture`。
 
 ### アプリ内preview
 

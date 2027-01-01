@@ -5,6 +5,9 @@ import { join } from 'node:path'
 import { TimelineIndex, cardWindow, pageLimit } from './timeline-index.mjs'
 import { appendLines, backward, forward, head, parseRecord, withMachineStreamWriteLock } from './machine-stream-file.mjs'
 import displayRules from './machine-display-rules.json' with { type: 'json' }
+import { createRunner } from './diagrams/runner.mjs'
+import fileIndexMachine from './machine-file-index.machine.json' with { type: 'json' }
+import requestMachine from './machine-request.machine.json' with { type: 'json' }
 
 // A machine seat's stream-json as the chat log (conversation/machine-stream.md, a471).
 // Every line is stored unchanged; the view and the show/fold display are derived at read time.
@@ -322,6 +325,16 @@ export const WINDOW_RECORDS = 2000
 const CHECKPOINT_EVERY = 512 // one (seq, offset, at) per this many records of the file index
 const LOOKBACK_MAX = 20000 // shortcut: a run of tool lines with no shown line or result this long is read as starting at its first record, when a window needs the run state before it
 const seqOfId = id => Number(id.split('-')[1])
+// A card's status as machine-request.machine.json says. The card is the store, so no runner outlives the call.
+const openedStatus = auto => createRunner(requestMachine, { guards: { auto: () => auto, permission: () => false } }).value
+function statusAfter(status, type, permission) {
+  const runner = createRunner(requestMachine, { saved: { id: requestMachine.id, version: requestMachine.version, value: status, timers: [] }, guards: { auto: () => false, permission: () => permission } })
+  runner.send({ type })
+  return runner.value
+}
+const REQUEST_EVENTS = { answered: 'ANSWERED', auto: 'AUTO', listed: 'LISTED', rejected: 'REJECTED' }
+// A stored line that can open or close a card (the index pass and a read from the end parse only these).
+const closesCards = (top, line) => top.type === 'local' || line.includes('control_') || line.includes('"codex_pending"') || line.includes('"bound_pending"')
 const newBot = () => ({ seq: 0, cursor: null, acp: null, requests: new Map(), sources: new Map(), floor: 0, initFloor: 0, history: null, rows: new TimelineIndex(), shown: new TimelineIndex(), quiet: new TimelineIndex(), shownQuiet: new TimelineIndex(), toolRun: false, folds: new Map(), chain: Promise.resolve() })
 
 export class MachineStream {
@@ -358,11 +371,12 @@ export class MachineStream {
   // The newest records of a file that end before byte `end`: the fewest that weigh at least `want` (weigh(record) = records, or rows) and are
   // started by a reset record (one that ends a tool run), so the tool run state after it is all a later row's fold needs. `floor` = the seq of
   // that record (the records of the result are the ones after it; 0 = the file start was reached, nothing is older).
-  async back(path, end, weigh, want) {
+  // `tail` (a page read from the end of the file, without the index): records newer than its cut give no row and are not counted.
+  async back(path, end, weigh, want, tail = null) {
     const batches = []
     let total = 0
     for await (const lines of backward(path, end)) {
-      batches.unshift(lines.map(parseRecord).filter(Boolean)); total += batches[0].length
+      batches.unshift(tail ? tail.older(lines) : lines.map(parseRecord).filter(Boolean)); total += batches[0].length
       const found = batches.flat()
       let after = 0
       for (let at = found.length - 1; at >= 0; at--) {
@@ -413,7 +427,7 @@ export class MachineStream {
     if (isCard(part) && !bot.requests.has(part.request_id)) {
       bot.requests.set(part.request_id, { id: part.request_id, botId, seq: record.seq, part: n, tool: part.tool.name, input: part.input, reason: part.decision_reason ?? null, questions: part.questions,
         ...(part.nativeId ? { binding: { session: record.session, launch: record.launch_id, nativeId: part.nativeId, questionIds: part.questionIds, permission: part.permission } } : {}),
-        status: record.auto?.includes(part.request_id) ? 'auto' : 'pending', answers: null, decision: null, at: record.at, answeredAt: null, expiredAt: null })
+        status: openedStatus(Boolean(record.auto?.includes(part.request_id))), answers: null, decision: null, at: record.at, answeredAt: null, expiredAt: null })
       bot.sources.set(part.request_id, record) // the line of an open request: its row is drawn again when the status changes
     }
   }
@@ -435,11 +449,12 @@ export class MachineStream {
       if (request?.status === 'pending') request.submission = { answers: record.answers, decision: record.decision }
       return
     }
-    if (status === 'rejected' && request?.binding?.permission && request.status === 'answered') {
-      Object.assign(request, { status: 'expired', decision: null, answeredAt: null, expiredAt: at })
-    } else if (status === 'listed') { if (!request || request.status !== 'auto') return; request.status = 'pending' }
-    else if (!request || request.status !== 'pending') return
-    else Object.assign(request, status === 'answered' ? { status, answers: record?.answers ?? null, decision: record?.decision ?? null, answeredAt: at } : status === 'auto' ? { status } : { status: 'expired', expiredAt: at })
+    if (!request) return
+    // Every pair the machine does not list leaves the card as it is.
+    const next = statusAfter(request.status, REQUEST_EVENTS[status] ?? 'EXPIRE', Boolean(request.binding?.permission))
+    if (next === request.status) return
+    if (next === 'expired' && request.status === 'answered') Object.assign(request, { status: next, decision: null, answeredAt: null, expiredAt: at })
+    else Object.assign(request, next === 'answered' ? { status: next, answers: record?.answers ?? null, decision: record?.decision ?? null, answeredAt: at } : next === 'expired' ? { status: next, expiredAt: at } : { status: next })
     const source = bot.sources.get(id)
     if (source && request.seq > bot.floor) changed.push(this.setRow(bot, request.botId, source, request.part, partsOf(source)[request.part]))
     if (request.status === 'answered' || request.status === 'expired') {
@@ -675,7 +690,8 @@ export class MachineStream {
     if (!bot) return null
     let item = bot.rows.indexOfId(rowId) >= 0 ? bot.rows.at(bot.rows.indexOfId(rowId)) : null
     if (!item && /^me-\d+-\d+$/u.test(rowId) && seqOfId(rowId) <= bot.floor) { // below the window: read it from the file
-      const { scratch } = await this.older(bot, botId, seqOfId(rowId), 1)
+      this.build(bot, botId)
+      const { scratch } = await this.older(bot, botId, { seq: seqOfId(rowId) }, 1)
       item = scratch.rows.indexOfId(rowId) >= 0 ? scratch.rows.at(scratch.rows.indexOfId(rowId)) : null
     }
     return item ? { sender: { id: botId, ...(this.bots.get(botId)?.name ? { name: this.bots.get(botId).name } : {}) }, at: item.at, text: item.machine_event.text } : null
@@ -691,14 +707,30 @@ export class MachineStream {
   // The stored raw line of one seq, read from the file.
   async line(botId, seq) {
     const bot = this.state.get(botId), wanted = Number(seq)
-    if (!bot) throw fail('MACHINE_EVENT_NOT_FOUND')
-    const index = await this.history(bot, botId), offset = await this.offsetOf(botId, index, wanted)
-    for await (const { line } of forward(this.path(botId), offset, index.offset)) {
-      const record = parseRecord(line)
-      if (record?.seq === wanted && record.type === 'line') return { seq: record.seq, line: record.line }
-      break
-    }
+    if (!bot || !Number.isSafeInteger(wanted)) throw fail('MACHINE_EVENT_NOT_FOUND')
+    const record = await this.indexed(bot, botId, { seq: wanted }) ? await this.recordByIndex(bot, botId, wanted) : await this.recordFromEnd(bot, botId, wanted)
+    if (record?.seq === wanted && record.type === 'line') return { seq: record.seq, line: record.line }
     throw fail('MACHINE_EVENT_NOT_FOUND')
+  }
+
+  async recordByIndex(bot, botId, wanted) {
+    const offset = await this.offsetOf(botId, bot.history, wanted)
+    for await (const { line } of forward(this.path(botId), offset, bot.history.offset)) return parseRecord(line)
+    return null
+  }
+
+  async recordFromEnd(bot, botId, wanted) {
+    this.build(bot, botId)
+    const path = this.path(botId)
+    for await (const lines of backward(path, (await stat(path)).size)) {
+      for (let at = lines.length - 1; at >= 0; at--) {
+        const seq = head(lines[at])?.seq
+        if (seq === undefined || seq > wanted) continue
+        const record = parseRecord(lines[at])
+        if (record) return record // the newest copy: the wanted one, or the file has none
+      }
+    }
+    return null
   }
 
   // The machine rows of one page and how many stored records lie older than them ({rows, skipped} as cardWindow gives for a list held whole).
@@ -707,17 +739,19 @@ export class MachineStream {
     const bot = this.state.get(botId)
     if (!bot) return { rows: [], skipped: 0 }
     const kind = this.thinkingShown() ? 'rows' : 'quiet', size = Math.ceil(pageLimit(limit)), memory = bot[kind].snapshot()
-    const slice = cardWindow(memory, { limit, before, after, hint })
-    if (!bot.floor || after) return { rows: slice.rows, skipped: slice.skipped + bot.floor }
+    const slice = cardWindow(memory, { limit, before, after, hint }), floor = bot.floor // taken together: a trim during a read loses nothing
+    if (!floor || after) return { rows: slice.rows, skipped: slice.skipped + floor }
     const machine = /^me-\d+-\d+$/u.test(before ?? '')
     // The cursor is older than the window: the page is read from the file, up to the cursor's own record.
     let cut = null
-    if (machine && seqOfId(before) <= bot.floor) cut = seqOfId(before)
-    else if (before && typeof hint === 'string' && hint && (!memory.length || hint < memory[0].at)) cut = Math.min(bot.floor, await this.lastSeqAtOrBefore(botId, await this.history(bot, botId), hint))
-    if (cut !== null) return this.fromFile(bot, botId, cut, size, kind)
-    if (slice.skipped > 0) return { rows: slice.rows, skipped: slice.skipped + bot.floor }
+    if (machine && seqOfId(before) <= floor) cut = { seq: seqOfId(before) }
+    else if (before && typeof hint === 'string' && hint && (!memory.length || hint < memory[0].at)) cut = { hint, floor }
+    // A cursor means the Owner is scrolling back: the index is worth building (or extending) behind.
+    if (before && (cut || !slice.skipped)) this.build(bot, botId)
+    if (cut) return this.fromFile(bot, botId, cut, size, kind)
+    if (slice.skipped > 0) return { rows: slice.rows, skipped: slice.skipped + floor }
     // The slice starts at the window's first row: more rows older than it are filled in.
-    const older = await this.fromFile(bot, botId, bot.floor, size, kind)
+    const older = await this.fromFile(bot, botId, { seq: floor }, size, kind)
     return { rows: [...older.rows, ...slice.rows], skipped: older.skipped }
   }
 
@@ -726,45 +760,119 @@ export class MachineStream {
     return { rows: scratch[kind].snapshot(), skipped: floor }
   }
 
-  // Rows of the records with seq <= cut, read from the file backwards until `want` rows are in hand.
+  // Rows of the records up to the cut ({seq}, or {hint, floor} for a time cursor), read from the file backwards until `want` rows are in hand.
+  // No page waits for the file index: it is used only when it already covers the cut, else the read starts at the end of the file.
   async older(bot, botId, cut, want, quiet = false) {
-    const index = await this.history(bot, botId), end = await this.offsetOf(botId, index, cut + 1)
+    const path = this.path(botId)
+    let end, seq = cut.seq, tail = null
+    if (await this.indexed(bot, botId, cut)) {
+      seq ??= Math.min(cut.floor, await this.lastSeqAtOrBefore(botId, bot.history, cut.hint))
+      end = await this.offsetOf(botId, bot.history, seq + 1)
+    } else {
+      end = (await stat(path)).size
+      tail = this.tail(cut)
+    }
     // `want` rows must lie before the cut record: the cursor's own record does not count, or a page could hold the cursor and nothing older.
-    const { records, toolRun, floor } = await this.back(this.path(botId), end, record => record.seq < cut ? this.rowsOf(record, quiet) : 0, want)
+    const { records, toolRun, floor } = await this.back(path, end, record => record.seq < (seq ?? tail.first) ? this.rowsOf(record, quiet) : 0, want, tail)
+    if (tail) this.cards(bot, botId, records, tail.closings)
     const scratch = { ...newBot(), requests: bot.requests, toolRun }
     for (const record of records) if (record.type === 'line') partsOf(record).forEach((part, n) => this.render(scratch, botId, record, n, part, []))
     return { scratch, floor }
   }
 
-  // The file index, built once per Bot and process on the first read below the window and extended to the end of the file at each later one:
-  // a checkpoint every CHECKPOINT_EVERY records (seq, offset, at), and the requests (cards) of the records older than the window at load.
+  // A read from the end of the file: `older` gives the records of one block up to the cut, `closings` what the newer ones do to cards
+  // (the parsed fact only: a kept line would hold its whole 1 MB block). Read backwards, a record whose seq does not fall is the torn copy
+  // of a batch that was sent again (as in exportRows) and is dropped.
+  tail(cut) {
+    let lowest = Infinity
+    const tail = { closings: [], first: undefined, older: lines => {
+      const found = []
+      for (let at = lines.length - 1; at >= 0; at--) {
+        const top = head(lines[at])
+        if (!top || top.seq >= lowest) continue
+        const newer = tail.first === undefined && (cut.seq === undefined ? top.at > cut.hint || top.seq > cut.floor : top.seq > cut.seq)
+        if (newer && !closesCards(top, lines[at])) { lowest = top.seq; continue }
+        const record = parseRecord(lines[at])
+        if (!record) continue
+        lowest = record.seq
+        if (!newer) { tail.first ??= record.seq; found.push(record) }
+        else if (record.type === 'local') tail.closings.push({ request_id: record.request_id, local: record.local, at: record.at, answers: record.answers, decision: record.decision })
+        else for (const part of partsOf(record)) if (part.request_id && part.view === 'control' && part.type === 'control_cancel_request') tail.closings.push({ request_id: part.request_id, local: 'expired', at: record.at })
+      }
+      return found.reverse()
+    } }
+    return tail
+  }
+
+  // The cards of the records a read from the end gave, by the rules of the index: openings and closings in file order, what is left
+  // pending below the window of the load is expired, and only a card memory does not hold is added.
+  cards(bot, botId, records, closings) {
+    const requests = new Map()
+    for (const record of records) this.trackOlder(bot, botId, requests, record)
+    const own = { requests, sources: new Map(), floor: 0 }
+    for (const fact of closings.toReversed()) this.setRequest(own, fact.request_id, fact.local, fact.at, fact, [])
+    this.adopt(bot, requests)
+  }
+
+  adopt(bot, requests) {
+    // A card still pending below the window was closed by the seat leaving it: the live one is re-listed by state, the rest expire at once.
+    for (const [id, request] of requests) {
+      if (request.status === 'pending') Object.assign(request, { status: 'expired', expiredAt: null })
+      delete request.input
+      if (!bot.requests.has(id)) bot.requests.set(id, request)
+    }
+  }
+
+  // Whether the index as it stands answers for this cut: built, of this file, and reaching past it. Growth behind it does not matter.
+  async indexed(bot, botId, cut) {
+    const index = bot.history
+    if (index?.machine.value !== 'built') return false
+    const { size, ino } = await stat(this.path(botId))
+    return ino === index.ino && size >= index.offset && (cut.seq === undefined ? cut.hint < index.at : cut.seq <= index.seq)
+  }
+
+  // Build or extend the index behind a page. A failure is reported here (nobody waits for it); the next use resumes.
+  build(bot, botId) {
+    this.history(bot, botId).catch(error => process.stderr.write(`BellTeam machine stream: ${botId} file index failed (${error.code ?? error.message})\n`))
+  }
+
+  // The file index, built once per Bot and process and extended to the end of the file at each later use: a checkpoint every
+  // CHECKPOINT_EVERY records (seq, offset, at), and the requests (cards) of the records older than the window at load.
   history(bot, botId) {
-    const index = bot.history ??= { offset: 0, count: 0, checkpoints: [], prefix: bot.initFloor > 0 ? new Map() : null, work: Promise.resolve() }
+    const index = bot.history ??= { offset: 0, count: 0, checkpoints: [], prefix: bot.initFloor > 0 ? new Map() : null, work: Promise.resolve(), machine: createRunner(fileIndexMachine), seq: 0, at: '' }
     const run = index.work.then(() => this.extend(bot, botId, index))
     index.work = run.catch(() => {})
     return run.then(() => index)
   }
 
   async extend(bot, botId, index) {
-    const path = this.path(botId), { size: end, ino } = await stat(path)
-    // The file was replaced or cut under us (history put back, mstream-archive-20261124): the offsets are those of another file, start again.
-    if ((index.ino !== undefined && index.ino !== ino) || end < index.offset) Object.assign(index, { offset: 0, count: 0, checkpoints: [], prefix: bot.initFloor > 0 ? new Map() : null })
+    const path = this.path(botId), { size: end, ino } = await stat(path), started = Date.now()
+    // The file was replaced or cut under us (history put back, retention): the offsets are those of another file, start again.
+    if ((index.ino !== undefined && index.ino !== ino) || end < index.offset) {
+      Object.assign(index, { offset: 0, count: 0, checkpoints: [], prefix: bot.initFloor > 0 ? new Map() : null, seq: 0, at: '' })
+      index.machine.send({ type: 'REPLACED' })
+    }
     index.ino = ino
     if (end <= index.offset) return
+    index.machine.send({ type: 'BUILD' })
+    try { await this.scan(bot, botId, index, path, end) }
+    catch (error) { index.machine.send({ type: 'FAILED' }); throw error }
+    index.machine.send({ type: 'DONE' })
+    const took = Date.now() - started
+    if (took > 1000) process.stderr.write(`BellTeam machine stream: ${botId} file index built in ${took} ms (${Math.round(end / 1e6)} MB)\n`)
+  }
+
+  // One pass from the offset reached to `end`.
+  async scan(bot, botId, index, path, end) {
     for await (const { offset, line } of forward(path, index.offset, end)) {
       index.offset = offset + line.length + 1
       const found = head(line)
       if (!found) continue
+      index.seq = found.seq; index.at = found.at
       if (index.count++ % CHECKPOINT_EVERY === 0) index.checkpoints.push({ seq: found.seq, offset, at: found.at })
-      if (index.prefix && (found.type === 'local' || line.includes('control_') || line.includes('"codex_pending"') || line.includes('"bound_pending"'))) this.trackOlder(bot, botId, index.prefix, parseRecord(line))
+      if (index.prefix && closesCards(found, line)) this.trackOlder(bot, botId, index.prefix, parseRecord(line))
     }
-    if (!index.prefix) return
-    // A card still pending below the window was closed by the seat leaving it: the live one is re-listed by state, the rest expire at once.
-    for (const [id, request] of index.prefix) {
-      if (request.status === 'pending') Object.assign(request, { status: 'expired', expiredAt: null })
-      delete request.input
-      if (!bot.requests.has(id)) bot.requests.set(id, request)
-    }
+    if (index.prefix) this.adopt(bot, index.prefix)
     index.prefix = null
   }
 

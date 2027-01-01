@@ -48,14 +48,6 @@ test('user.complete save ACK is awaited before the turn resolves and is separate
   ack.resolve({ applied: true }); assert.equal(await completion, 'reply'); await tick()
   assert.deepEqual(await f.gate.drain(ticket), { status: 'drained' }); assert.equal(f.native, 1)
 })
-test('nonawait turn.end runs after native job idle without delaying accepted; close does not wait for it', async t => {
-  const background = deferred(), began = deferred()
-  const f = fixture(t, { kinds: ['turn.end'], dispatch: async (kind) => { assert.equal(kind, 'turn.end'); began.resolve(); return background.promise } })
-  await f.transport.notify(bot, 'one', { queue: { groupId: 'delivery-a' }, conversationDelivery: f.delivery })
-  f.gate.finish(f.root); const ticket = f.gate.close(); f.wait.resolve(done()); await began.promise; await f.transport.idle(bot.id)
-  assert.deepEqual(await f.gate.drain(ticket, { timeoutMs: 0 }), { status: 'drained' })
-  background.resolve({ applied: true }); await tick(); assert.deepEqual(await f.gate.drain(ticket), { status: 'drained' })
-})
 test('one registered delivery cannot issue native twice or switch its target', async t => {
   const f = fixture(t)
   await f.transport.notify(bot, 'one', { queue: { groupId: 'delivery-a' }, conversationDelivery: f.delivery })
@@ -72,18 +64,6 @@ test('closing conversation admission no longer gates watches; currentWork and en
   assert.deepEqual(await f.gate.drain(waiting), { status: 'drained' })
   assert.equal(f.calls.filter(name => name === 'pty_list').length, 2); assert.equal(f.native, 0)
 })
-test('derived report uses the same old operation but still obeys global stop and never recursively reports', async t => {
-  const f = fixture(t, { kinds: [], assertWorkAllowed: () => { throw Object.assign(Error('paused'), { code: 'AI_GLOBAL_PAUSED' }) } })
-  let report, status
-  await f.gate.runBackground(f.delivery, async () => {
-    report = f.gate.deriveReport(f.delivery, { deliveryId: 'report-a', reason: 'missing', dispatch: async (kind, params) => { status = params; return { applied: true } } })
-    assert.deepEqual(await f.transport.notifyReport(bot, 'fixed report request', { queue: { groupId: 'report-a', context: 'report' }, conversationDelivery: report }), { report: 'unavailable', reason: 'not_issued' })
-    assert.equal(status.delivery, 'stopped'); assert.equal(status.error.code, 'BOT_DELIVERY_FAILED') // status carries the safe stage code; the stop is the 'stopped' delivery
-  })
-  f.gate.finish(f.delivery); f.gate.finish(f.root); await tick()
-  assert.equal(f.native, 0); assert.deepEqual(await f.gate.drain(f.gate.close()), { status: 'drained' })
-})
-
 test('followInterim final read and slow words ACK still finish before the job idles; close does not wait for them', async t => {
   const ack = deferred(), began = deferred()
   const f = fixture(t, { kinds: ['delivery.words'], interim: [{ seq: 1, text: 'last words', kind: 'interim' }], dispatch: async (kind, params) => {

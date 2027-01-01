@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace BellTeam.Core;
 
-public sealed record HarnessAuthenticationOption(string Id, string Name, int Members, string? StartWarning, bool? ReloginSupported = null, HarnessCliInstall? Install = null, HarnessLogin? Login = null, bool? Removable = null)
+public sealed record HarnessAuthenticationOption(string Id, string Name, int Members, string? StartWarning, bool? ReloginSupported = null, HarnessCliInstall? Install = null, HarnessLogin? Login = null, bool? Removable = null, string? StartTerms = null)
 {
     /// <summary>The Gemini Web row (harness-accounts gw06b/c/e) carries its state inline: no CLI, no per-id route, no login screen.</summary>
     public bool Inline => Login is not null;
@@ -15,14 +15,16 @@ public sealed record HarnessAuthenticationsResponse { public required HarnessAut
 // terminalId/reloginSupported answer a request made with ?terminalId= (the remote terminal's own CLI login); absent otherwise.
 public sealed record HarnessAuthenticationResponse { public required string Harness { get; init; } public string? Slot { get; init; } public string? TerminalId { get; init; } public bool? ReloginSupported { get; init; } [JsonPropertyName("account_label")] public string? AccountLabel { get; init; } public AuthenticationState? Auth { get; init; }
     // A server with the unified auth (usage u6/u7) sends removable on every snapshot and its own startWarning (null when relogin is non-destructive); an older one sends neither.
-    public bool? Removable { get; init; } public string? StartWarning { get; init; } }
+    public bool? Removable { get; init; } public string? StartWarning { get; init; }
+    // opencode-seat.md "Google's data terms come first": shown before every start, which then says terms_shown.
+    public string? StartTerms { get; init; } }
 public sealed class HarnessAuthenticationApi(BellApi api)
 {
     public Task<HarnessAuthenticationsResponse> ListAsync(CancellationToken token = default) => api.GetAsync<HarnessAuthenticationsResponse>("/api/harness-auth", token);
     // slot: "2nd" selects the second Claude login through ?slot=; null or "1st" sends the request exactly as before (no slot means 1st). The body never carries the slot.
     // terminalId: the registered remote terminal whose own CLI login the request is about (Owner only; never together with slot).
     public Task<HarnessAuthenticationResponse> StatusAsync(string harness, CancellationToken token = default, string? slot = null, string? terminalId = null) => api.GetAsync<HarnessAuthenticationResponse>(Path(harness, slot, "", terminalId), token);
-    public Task<HarnessAuthenticationResponse> StartAsync(string harness, CancellationToken token = default, string? slot = null, string? terminalId = null) => WriteAsync(harness, "start", new { }, token, slot, terminalId);
+    public Task<HarnessAuthenticationResponse> StartAsync(string harness, CancellationToken token = default, string? slot = null, string? terminalId = null, bool termsShown = false) => WriteAsync(harness, "start", termsShown ? new { terms_shown = true } : new { }, token, slot, terminalId);
     public Task<HarnessAuthenticationResponse> CancelAsync(string harness, CancellationToken token = default, string? slot = null, string? terminalId = null) => WriteAsync(harness, "cancel", new { }, token, slot, terminalId);
     // sessionId + submit: the live-terminal form; without them the older raw form.
     public Task<HarnessAuthenticationResponse> InputAsync(string harness, string? text, string? key, CancellationToken token = default, string? slot = null, string? terminalId = null, string? sessionId = null, bool submit = false)

@@ -4,23 +4,7 @@ Owner: Molly (integration). Aligned with Belorta `0b5e0347` and Flora `200da172`
 
 ## Wiring (assembly order)
 
-```mermaid
-flowchart LR
-  Rt[application-runtime: start / close order] --> Svc[application-services]
-  Svc --> Sched[BotScheduler - existing]
-  Svc --> PW[members process-waits service - new, lazy like scheduler]
-  Sched -->|interruptCommands also calls interrupt| PW
-  Svc --> Ma[members-assembly: dependencies lazily include processWaits]
-  Ma -->|members MCP tools, ownerId from caller| PW
-  Svc --> LF[createLatticeEffects]
-  PW -->|readModel| LF
-  LF -->|schedules.read: regular rows + pw-* rows| Child[lattice child]
-  Child -->|processWaits.taskEnded ids| LF
-  LF -->|taskEnded ids| PW
-  Svc --> Reg[bots.onRemoved -> cancelForOwner]
-  Rt -->|start: reconcileBoot| PW
-  Seat[seat MCP entry registration, SEC-173a] --> Ma
-```
+流れの図: `integration_process_wait`（`diagrams show integration_process_wait`）。
 
 | Wire | From -> to | Contract |
 | --- | --- | --- |

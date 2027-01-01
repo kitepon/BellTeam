@@ -191,7 +191,10 @@ internal sealed class TerminalDetailView : Grid, IDisposable
     private readonly StackPanel body = new() { Margin = new Thickness(20, 28, 20, 24), MaxWidth = 720 };
     private readonly Grid alertLayer = new() { Background = new SolidColorBrush(Color.FromArgb(0x59, 0, 0, 0)), Visibility = Visibility.Collapsed };
     private string? errorText;
-    private bool working, keysRouteMissing, otherWaysOpen, addressOpen, disposed, ownsPc;
+    private bool keysRouteMissing, otherWaysOpen, addressOpen, disposed, ownsPc, openCodeListed;
+    // one-send.machine.json
+    private readonly OneSend workingFlight = new();
+    private bool working { get => workingFlight.Sending; set => workingFlight.Sending = value; }
     private CancellationTokenSource? awaiting;
     public Button EditButton { get; }
     // Render seams.
@@ -207,6 +210,15 @@ internal sealed class TerminalDetailView : Grid, IDisposable
         var scroller = new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         Children.Add(scroller); Children.Add(alertLayer); Panel.SetZIndex(alertLayer, 5);
         model.Changed += Render; token.Register(Dispose); Render();
+        if (openLogin is not null) _ = ReadHarnessesAsync();
+    }
+    // OpenCode gets its login row only where the server's AI list has it (a server without it has no such login).
+    private async Task ReadHarnessesAsync()
+    {
+        try { openCodeListed = (await new HarnessAuthenticationApi(workspace.Management.Api).ListAsync(token)).Harnesses.Any(harness => harness.Id == SeatControlApi.OpenCodeId); }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+        catch (Exception error) { errorText = UserError.Text(error); }
+        Render();
     }
     public ScrollViewer Scroller => (ScrollViewer)Children[0];
 
@@ -265,7 +277,8 @@ internal sealed class TerminalDetailView : Grid, IDisposable
     private GroupCard LoginGroup()
     {
         var group = new GroupCard();
-        foreach (var harness in new[] { "claude", "codex", "grok", "cursor", "antigravity" })
+        string[] harnesses = ["claude", "codex", "grok", "cursor", "antigravity"];
+        foreach (var harness in openCodeListed ? [.. harnesses, SeatControlApi.OpenCodeId] : harnesses)
             group.Add(Row(TerminalParts.IconRow("", BotProfileText.HarnessName(harness), Ink, () => openLogin!(harness))));
         return group;
     }

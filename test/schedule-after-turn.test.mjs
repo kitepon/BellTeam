@@ -13,6 +13,25 @@ import { createScheduleApi } from '../src/members/schedules-http.mjs'
 import { botScheduleTools } from '../src/members/schedules-mcp.mjs'
 
 // One end-to-end schedules contract: real writer + child DTO/effect + event-driven scheduler.
+test('after_turn states follow the saved machine through off, on and consumption', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'after-turn-states-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  await writeFile(join(root, 'seed.json'), JSON.stringify({ schema: 'bellteam.bots.v1', bots: [
+    { id: 'bot-a', displayName: 'A', harness: 'codex', session: 'bot-a', project: '/unused' },
+  ] }))
+  const bots = new BotRegistry({ seedPath: join(root, 'seed.json'), botsRoot: join(root, 'bots'), stateRoot: join(root, 'state'),
+    currentTurn: () => ({ state: 'idle', turnId: null }) })
+  await bots.initialize()
+  const save = input => bots.setSchedule('bot-a', { kind: 'after_turn', prompt: 'p', ...input })
+  const created = await save({ enabled: false })
+  assert.equal(created.state, 'disabled')
+  const on = await save({ id: created.id })
+  assert.equal(on.state, 'waiting-for-turn-end')
+  await bots.claimAfterTurn({ botId: 'bot-a', scheduleId: on.id, expectedRevision: on.revision, expectedAfterTurn: on.afterTurn, observedTurn: { state: 'idle', turnId: null }, ranAt: new Date().toISOString() })
+  assert.equal((await bots.listSchedules('bot-a'))[0].state, 'completed')
+  assert.equal((await save({ id: created.id, enabled: false })).state, 'disabled')
+})
+
 test('after_turn binds its owner, reconciles races and consumes once through ordinary delivery', async t => {
   const root = await mkdtemp(join(tmpdir(), 'schedule-after-turn-'))
   t.after(() => rm(root, { recursive: true, force: true }))
@@ -109,4 +128,30 @@ test('after_turn binds its owner, reconciles races and consumes once through ord
   await create({ id: protectedSchedule.id, prompt: 'still after turn' })
   const tool = botScheduleTools.find(tool => tool.name === 'set_schedule')
   assert.ok(tool.inputSchema.properties.kind.enum.includes('after_turn'))
+})
+
+test('an AI stop between claim and send keeps the after_turn prompt for the resume', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'after-turn-stop-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  await writeFile(join(root, 'seed.json'), JSON.stringify({ schema: 'bellteam.bots.v1', bots: [
+    { id: 'bot-a', displayName: 'A', harness: 'codex', session: 'bot-a', project: '/unused' },
+  ] }))
+  const currentTurn = () => ({ state: 'idle', turnId: null })
+  const bots = new BotRegistry({ seedPath: join(root, 'seed.json'), botsRoot: join(root, 'bots'), stateRoot: join(root, 'state'), currentTurn })
+  await bots.initialize()
+  await bots.setSchedule('bot-a', { kind: 'after_turn', prompt: 'p' })
+  let paused = false, stopAtClaim = true
+  const claim = bots.claimAfterTurn.bind(bots)
+  bots.claimAfterTurn = async input => { const claimed = await claim(input); paused = stopAtClaim; return claimed }
+  const sent = []
+  const scheduler = new BotScheduler({ registry: bots, transport: { currentTurn }, completedTurns: async () => 0,
+    admitWork: () => () => { if (paused) throw Object.assign(new Error('AI_GLOBAL_PAUSED'), { code: 'AI_GLOBAL_PAUSED' }) },
+    messenger: { sendmessage: async message => { sent.push(message) } } })
+  await scheduler.runAfterTurn()
+  assert.equal(sent.length, 0)
+  assert.equal((await bots.listSchedules('bot-a'))[0].state, 'waiting-for-turn-end')
+  paused = stopAtClaim = false
+  await scheduler.runAfterTurn()
+  assert.equal(sent.length, 1)
+  assert.equal((await bots.listSchedules('bot-a'))[0].state, 'completed')
 })

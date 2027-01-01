@@ -162,7 +162,7 @@ public sealed class MachineRequestCard(Workspace workspace) : StackPanel
     private string sender = "";
     // The Bot that asked (not the open conversation: in a room it is one member).
     internal string? BotId { get; set; }
-    private bool sending;
+    private readonly OneSend post = new();
     private TextBlock? title;
     private List<HashSet<int>> picked = [];
     private List<TextBox> others = [];
@@ -277,14 +277,14 @@ public sealed class MachineRequestCard(Workspace workspace) : StackPanel
     private void Changed(MachineRequest request)
     {
         if (send is null) return;
-        send.IsEnabled = !sending && Collect(request).All(a => a.Indexes.Length + (a.Other is null ? 0 : 1) > 0);
+        send.IsEnabled = !post.Sending && Collect(request).All(a => a.Indexes.Length + (a.Other is null ? 0 : 1) > 0);
     }
 
     // An answer is not idempotent, so it is sent once per press; a failure leaves the card pending for the Owner to try again.
     private async Task SendAsync(MachineRequest request, MachineAnswer[]? answers, string? decision)
     {
-        if (sending || request.RequestId is not { } id) return;
-        sending = true; foreach (var control in inputs) control.IsEnabled = false; error.Visibility = Visibility.Collapsed;
+        if (post.Sending || request.RequestId is not { } id) return;
+        post.Begin(); foreach (var control in inputs) control.IsEnabled = false; error.Visibility = Visibility.Collapsed;
         try
         {
             var result = await workspace.AnswerSeatRequestAsync(id, answers, decision, BotId);
@@ -304,6 +304,6 @@ public sealed class MachineRequestCard(Workspace workspace) : StackPanel
             error.Text = AppStrings.MachineCards_SendAsync_1(UserError.Text(failure)); error.Visibility = Visibility.Visible;
             foreach (var control in inputs) control.IsEnabled = true;
         }
-        finally { sending = false; if (current?.Request is { Status: "pending" } pending) Changed(pending); }
+        finally { post.End(); if (current?.Request is { Status: "pending" } pending) Changed(pending); }
     }
 }

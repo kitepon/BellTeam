@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import test from 'node:test'
+import { PANEL_CSP, panelModule } from '../src/workspace/http-api.mjs'
 import { WORKSPACE_PANEL_JS } from '../src/workspace/panel-client.mjs'
 import { renderWorkspacePanelHtml, WORKSPACE_PANEL_CSS } from '../src/workspace/panel-html.mjs'
 import { connectClient, findChromium, startChromium } from './fixtures/browser/cdp-harness.mjs'
@@ -11,19 +12,22 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 const FAKE_WS = `window.sent = []; window.WebSocket = class {
   static OPEN = 1
   constructor(url) { this.url = url; this.readyState = 1; window.socket = this; setTimeout(() => { this.onopen?.(); this.onmessage?.({ data: '{"type":"renderMode","mode":"video"}' }) }) }
-  send(text) { const m = JSON.parse(text); if (['insertText', 'key', 'mouse'].includes(m.type)) window.sent.push(m.type === 'mouse' ? m.action : m.text ?? 'key:' + m.key) }
+  send(text) { const m = JSON.parse(text); if (m.type.startsWith('webrtc_') || m.type === 'domFallback') (window.rtc ||= []).push(m.type + (m.reason ? ' ' + m.reason : '')); if (['insertText', 'key', 'mouse'].includes(m.type)) window.sent.push(m.type === 'mouse' ? m.action : m.text ?? 'key:' + m.key) }
   close() {}
 }`
 
-async function openPanel(t) {
+async function openPanel(t, extraScript = '') {
   let sessions = [{ sessionId: 's1', ownerBotId: 'bot-1' }]
   const server = createServer((req, res) => {
     const path = req.url.split('?')[0]
-    const reply = (type, body) => { res.writeHead(200, { 'content-type': type + '; charset=utf-8' }); res.end(body) }
-    if (path === '/panel') return reply('text/html', renderWorkspacePanelHtml({ initialBotId: 'bot-1', tab: 'browser' }))
+    const reply = (type, body, headers = {}) => { res.writeHead(200, { 'content-type': type + '; charset=utf-8', ...headers }); res.end(body) }
+    const csp = { 'content-security-policy': PANEL_CSP }
+    if (path === '/panel') return reply('text/html', renderWorkspacePanelHtml({ initialBotId: 'bot-1', tab: 'browser' }), csp)
     if (path === '/parent') return reply('text/html', '<input id="p" autofocus><script>setTimeout(() => { const f = document.createElement("iframe"); f.src = "/panel"; f.width = 800; f.height = 600; document.body.append(f) }, 100)</script>')
-    if (path === '/api/workspace/panel/app.js') return reply('text/javascript', WORKSPACE_PANEL_JS)
-    if (path === '/api/workspace/panel/styles.css') return reply('text/css', WORKSPACE_PANEL_CSS)
+    if (path === '/api/workspace/panel/app.js') return reply('text/javascript', WORKSPACE_PANEL_JS, csp)
+    const script = path.startsWith('/api/workspace/panel/') ? panelModule(path.slice('/api/workspace/panel/'.length)) : null
+    if (script !== null) return reply('text/javascript', script, csp)
+    if (path === '/api/workspace/panel/styles.css') return reply('text/css', WORKSPACE_PANEL_CSS, csp)
     if (path === '/api/workspace/bots') return reply('application/json', '{"bots":[{"id":"bot-1","name":"a"}]}')
     if (path === '/api/browser/sessions') return reply('application/json', JSON.stringify({ sessions }))
     res.writeHead(404, { 'content-type': 'application/json' }); res.end('{}')
@@ -35,7 +39,7 @@ async function openPanel(t) {
   const { sessionId } = await ui.send('Target.attachToTarget', { targetId, flatten: true })
   const send = (method, params) => ui.send(method, params, sessionId)
   await send('Page.enable')
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: FAKE_WS })
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: FAKE_WS + extraScript })
   const run = async expression => (await send('Runtime.evaluate', { expression, returnByValue: true })).result.value
   const goto = async path => {
     await send('Page.navigate', { url: 'http://127.0.0.1:' + server.address().port + path })
@@ -124,4 +128,112 @@ test('keys, IME and paste reach the live socket from the panel', { skip: binary 
     await sleep(500)
     assert.equal(await p.run('document.activeElement.id'), 'p')
   })
+})
+
+// A peer whose offer is still pending when the view goes away: closing it rejects createOffer.
+const FAKE_PEER = `;window.peers = 0; window.RTCPeerConnection = class {
+  constructor() { window.peers++ }
+  addTransceiver() {}
+  createOffer() { return new Promise((_, reject) => { this.reject = reject }) }
+  close() { this.reject?.(new Error('closed')) }
+}`
+
+test('a peer dropped while its offer is pending does not turn WebRTC off', { skip: binary ? false : 'no chromium' }, async t => {
+  const p = await openPanel(t, FAKE_PEER)
+  await p.goto('/panel')
+  await p.run('socket.onmessage({ data: JSON.stringify({ type: "renderMode", mode: "video", webrtcAvailable: true }) })')
+  assert.equal(await p.run('window.peers'), 1)
+  await p.run('Object.defineProperty(document, "hidden", { configurable: true, value: true }); document.dispatchEvent(new Event("visibilitychange"))')
+  await sleep(100)
+  await p.run('delete document.hidden; document.dispatchEvent(new Event("visibilitychange"))')
+  assert.equal(await p.run('window.peers'), 2)
+})
+
+// A peer that sends its offer; the test plays the first frame.
+const LIVE_PEER = `;window.peers = []; HTMLMediaElement.prototype.play = async () => {}; window.MediaStream = class {}; Object.defineProperty(HTMLMediaElement.prototype, 'srcObject', { configurable: true, set() {} }); window.RTCPeerConnection = class {
+  constructor() { window.peers.push(this) }
+  addTransceiver() {}
+  async createOffer() { return { type: 'offer', sdp: 'o' } }
+  async setLocalDescription(d) { this.localDescription = d }
+  close() {}
+  frame() { this.ontrack({ streams: [{}] }); rtcVideo.onplaying() }
+}`
+
+test('the WebRTC peer follows rtc.machine.json', { skip: binary ? false : 'no chromium' }, async t => {
+  const p = await openPanel(t, LIVE_PEER)
+  await p.goto('/panel')
+  const server = msg => p.run(`socket.onmessage({ data: JSON.stringify(${JSON.stringify(msg)}) })`)
+  const mode = mode => server({ type: 'renderMode', mode, webrtcAvailable: true })
+  await p.run('socket.send = (send => function (text) { window.lastPeer = JSON.parse(text).peerId || window.lastPeer; send.call(this, text) })(socket.send); 0')
+  const sent = async () => { await sleep(100); return p.run('(window.rtc || []).splice(0)') }
+  const picture = () => p.run('document.querySelector(".browser-stage").classList.contains("rtc-on")')
+  const count = () => p.run('window.peers.length')
+  const close = async reason => server({ type: 'webrtc_close', peerId: await p.run('window.lastPeer'), reason })
+
+  await mode('video')
+  assert.deepEqual(await sent(), ['webrtc_offer'])
+  await p.run('peers.at(-1).frame()')
+  assert.equal(await picture(), true)
+  for (let i = 0; i < 3; i++) { await close('navigated'); await sent() }
+  assert.equal(await count(), 4)
+  await close('navigated')
+  await sent()
+  assert.equal(await count(), 4, 'the fourth restart without a frame stays on JPEG')
+  assert.equal(await picture(), false)
+
+  await mode('dom'); await mode('video')
+  assert.equal(await count(), 5)
+  await sent()
+  await sleep(3100)
+  assert.deepEqual(await sent(), ['webrtc_fallback ice_timeout'])
+  await mode('video')
+  assert.equal(await count(), 5, 'failed stays until the mode changes')
+
+  await mode('dom'); await mode('video'); await sent()
+  await mode('dom')
+  assert.deepEqual(await sent(), ['webrtc_close'])
+})
+
+test('the render mode follows render-mode.machine.json: client fallback only under auto', { skip: binary ? false : 'no chromium' }, async t => {
+  const p = await openPanel(t)
+  await p.goto('/panel')
+  const server = async msg => { await p.run(`socket.onmessage({ data: JSON.stringify(${JSON.stringify(msg)}) })`); await sleep(700) } // the height check runs 400 ms after a snapshot
+  const snapshot = n => server({ type: 'dom_snapshot', targetId: 't' + n, baseUrl: 'https://x/', html: '<p>a</p>', docHeight: 5000 })
+  const look = () => p.run('({ sent: (window.rtc || []).splice(0), dom: document.querySelector(".browser-stage").classList.contains("dom-on"), active: document.querySelector("[data-rm].active")?.dataset.rm ?? null })')
+
+  await server({ type: 'renderMode', mode: 'dom', pinned: 'dom' })
+  await snapshot(1)
+  assert.deepEqual(await look(), { sent: [], dom: true, active: 'dom' })
+
+  await server({ type: 'renderMode', mode: 'dom', pinned: 'auto' })
+  await server({ type: 'renderMode', mode: 'nonsense' })
+  assert.deepEqual(await look(), { sent: [], dom: true, active: 'dom' })
+  await snapshot(2)
+  assert.deepEqual(await look(), { sent: ['domFallback height_mismatch'], dom: false, active: 'video' })
+
+  await server({ type: 'renderMode', mode: null })
+  assert.deepEqual(await look(), { sent: [], dom: false, active: null })
+})
+
+test('the panel view follows view.machine.json: Home stays through a close, a pick leaves it', { skip: binary ? false : 'no chromium' }, async t => {
+  const p = await openPanel(t)
+  await p.goto('/panel')
+  const act = async expression => { await p.run(expression); await sleep(100) }
+  const look = () => p.run('({ empty: document.querySelector(".app").classList.contains("is-empty"), chips: [...document.querySelectorAll(".tab-chip")].map(c => c.classList.contains("active")) })')
+  const add = kind => act(`document.querySelector('[data-add="${kind}"]').click()`)
+
+  assert.deepEqual(await look(), { empty: false, chips: [true] })
+  await add('diff')
+  assert.deepEqual(await look(), { empty: false, chips: [false, true] })
+  await act('homeBtn.click()')
+  assert.deepEqual(await look(), { empty: true, chips: [false, false] })
+  await act('document.querySelectorAll(".tab-chip .x")[1].click()')
+  assert.deepEqual(await look(), { empty: true, chips: [false] })
+  await act('document.querySelector(".tab-chip").click()')
+  assert.deepEqual(await look(), { empty: false, chips: [true] })
+  await add('diff')
+  await act('document.querySelectorAll(".tab-chip .x")[1].click()')
+  assert.deepEqual(await look(), { empty: false, chips: [true] })
+  await act('document.querySelector(".tab-chip .x").click()')
+  assert.deepEqual(await look(), { empty: true, chips: [] })
 })

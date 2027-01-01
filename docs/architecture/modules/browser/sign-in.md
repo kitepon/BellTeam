@@ -40,38 +40,15 @@ The values are typed in a **new tab that belongs to no session**. No seat tool c
 
 Adoption order, so the session never falls back to another tab:
 
-```mermaid
-flowchart LR
-  A[restore service worker and cache settings, close popups] --> B[add the new tab to the session's targets] --> C[make it active, move the stream] --> D[remove the old tab from the targets, close it]
-```
+Restore the service worker and cache settings and close popups; add the new tab to the session's targets; make it active and move the stream; then remove the old tab from the targets and close it.
 
 ## Flow
 
-```mermaid
-sequenceDiagram
-  participant S as Bot seat
-  participant B as browser (body)
-  participant A as auth-mediation child
-  participant P as new tab (no session)
-  S->>B: browser_sign_in {sessionId, login}
-  B->>B: own per_bot builtin session, not handed off, not busy
-  B->>P: blank tab, bypass service worker, navigate(URL of session tab)
-  loop each field the page shows, once per field
-    B->>P: read origin and fields (top document)
-    B->>A: seatBrowserLogin {botId (authenticated), item, origin}
-    A-->>B: {username, password, totpCode} or outcome
-    B->>P: callFunctionOn(element): origin check + set value, Enter
-  end
-  alt form passed
-    B->>P: reset history, becomes the session's active tab, old tab closed
-    B-->>S: {status: form_passed}
-  else anything else
-    B->>P: close tab
-    B-->>S: {status}, Owner handoff where the table says so
-  end
-```
+The call answers `{status}` only. View: `browser_sign_in` in [module.c4](module.c4); the steps are in "How the values are kept from the seat".
 
 ## Page states
+
+Where a call is: [sign-in.machine.json](../../../../src/browser/sign-in.machine.json) (id `browser-sign-in`, one per call). The table below says what happens in each.
 
 Fields are visible elements of the top document:
 
@@ -96,13 +73,18 @@ A page with user name and password together must hold them in one form and gets 
 | Reading | page origin not `https:` | Handoff | `unknown_page` |
 | Reading | sign-up or change-password form, or name and password in different forms | Handoff | `unknown_page` |
 | Reading | field to fill | Asking | |
+| Reading | not the top document, or 4 submits already made | Handoff | `unknown_page` |
+| Reading | the only fields left were already typed | Handoff | `rejected` |
 | Asking | module absent or rejects the method | Handoff | `unavailable` |
 | Asking | `denied` / `stopped` / `not-registered` / `origin-mismatch` / `error` | End | that status, tab closed |
 | Asking | code field and `totpCode` is null | Handoff | `totp_required` |
 | Asking | values | Typing | |
+| Asking | user name or password empty | Handoff | `failed` |
+| Typing | value set, another field on the page still to fill | Asking | |
 | Typing | origin or top check false, element or context gone | Handoff | `unknown_page` (nothing written) |
 | Typing | value set, `Enter` sent | Submitted | |
 | Submitted | next field kind appears | Reading | |
+| Submitted | CAPTCHA | Handoff | `captcha_or_human_required` |
 | Submitted | same field stays or comes back, or is marked invalid | Handoff | `rejected` |
 | Submitted | password was submitted; no known field, no CAPTCHA | Done | `form_passed` |
 | Submitted | password not yet submitted; no known field | Handoff | `unknown_page` |
@@ -110,6 +92,7 @@ A page with user name and password together must hold them in one form and gets 
 | Done | URL holds a typed secret | Handoff | `failed` |
 | Done | a document that received a value is still loaded | Reloading | |
 | Reloading | page loads without a login field | Done | |
+| Reloading | CAPTCHA, or a typed secret in the URL | Handoff | `failed`, not adopted |
 | Reloading | a login field comes back, or no settle | Handoff | `failed` / `timeout`, not adopted |
 | Done | handoff was opened on the session meanwhile | End | `waiting_for_owner`, tab closed |
 | Done | session still there | End | `form_passed`, new tab adopted |

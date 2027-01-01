@@ -81,7 +81,8 @@ public sealed class SecretInputWindow : Window
     private readonly RadioButton onePasswordChoice = ChoiceButton(), inputChoice = ChoiceButton();
     private readonly StackPanel keysHost = new();
     private readonly Button submit = RowButton("", SettingsUi.Violet), decline = RowButton(AppStrings.RequestCards_decline_1, SettingsUi.Red), close = new() { Content = AppStrings.ApprovalsWindow_NotUsable_1 };
-    private bool sending, syncing;
+    private bool syncing;
+    private readonly OneSend post = new();
     public SecretInputWindow(SecretRequest request, Func<SecretSubmission?, Task<SecretRequest>> finish, Func<Task<OnePasswordKey[]?>> loadKeys, Action<SecretRequest> completed)
     {
         this.finish = finish; this.loadKeys = loadKeys; this.completed = completed; model = new SecretInputModel(request);
@@ -125,7 +126,7 @@ public sealed class SecretInputWindow : Window
         Content = new DockPanel { Children = { header, new ScrollViewer { Content = form, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } } };
 
         Closed += (_, _) => ClearFields();
-        Closing += (_, args) => { if (sending) args.Cancel = true; };
+        Closing += (_, args) => { if (post.Sending) args.Cancel = true; };
         Refresh();
         if (model.Picker) KeysReady = LoadKeysAsync();
     }
@@ -200,7 +201,7 @@ public sealed class SecretInputWindow : Window
     private void UpdateButtons()
     {
         submit.Content = model.SubmitLabel; System.Windows.Automation.AutomationProperties.SetName(submit, model.SubmitLabel);
-        submit.IsEnabled = !sending && model.Ready(Value); decline.IsEnabled = !sending;
+        submit.IsEnabled = !post.Sending && model.Ready(Value); decline.IsEnabled = !post.Sending;
         // The Mac Form button: a greyed label when it cannot be used.
         submit.Foreground = submit.IsEnabled ? SettingsUi.Violet : DisabledGrey; decline.Foreground = decline.IsEnabled ? SettingsUi.Red : DisabledGrey;
         buttons.SetVisible(errorRow, ErrorText.Text.Length != 0);
@@ -208,7 +209,7 @@ public sealed class SecretInputWindow : Window
 
     internal async Task SubmitAsync(bool register)
     {
-        if (sending) return;
+        if (post.Sending) return;
         SecretSubmission? submission = null;
         if (register)
         {
@@ -217,7 +218,7 @@ public sealed class SecretInputWindow : Window
             if (model.UseOnePassword && SecretSubmission.ReferenceProblem(model.Reference) is { } problem) { ErrorText.Text = problem; UpdateButtons(); return; }
             submission = model.UseOnePassword ? SecretSubmission.OnePassword(model.Reference) : SecretSubmission.Value(value);
         }
-        sending = true; close.IsEnabled = false; ErrorText.Text = "";
+        post.Begin(); close.IsEnabled = false; ErrorText.Text = "";
         foreach (var field in new UIElement[] { Input, Paste, Reference, Search, inputChoice, onePasswordChoice, keysHost }) field.IsEnabled = false;
         ClearFields();
         SecretRequest result;
@@ -231,7 +232,7 @@ public sealed class SecretInputWindow : Window
         }
         finally
         {
-            sending = false; close.IsEnabled = true;
+            post.End(); close.IsEnabled = true;
             foreach (var field in new UIElement[] { Input, Paste, Reference, Search, inputChoice, onePasswordChoice, keysHost }) field.IsEnabled = true;
             UpdateButtons();
         }
@@ -266,7 +267,7 @@ public sealed class QuestionCard(Workspace workspace, string author) : StackPane
 {
     private OwnerQuestion? current;
     private string currentAuthor = author;
-    private bool sending;
+    private readonly OneSend post = new();
     private readonly List<Control> inputs = [];
     private readonly TextBlock error = new() { TextWrapping = TextWrapping.Wrap, FontSize = 14, Foreground = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)), VerticalAlignment = VerticalAlignment.Center };
     private readonly Grid errorLine = new() { Margin = new Thickness(0, 12, 0, 0) };
@@ -291,7 +292,7 @@ public sealed class QuestionCard(Workspace workspace, string author) : StackPane
         for (var index = 0; index < question.Options.Length; index++)
         {
             var option = question.Options[index];
-            var button = new Button { Content = ChoiceContent(index, option), Template = template, HorizontalContentAlignment = HorizontalAlignment.Stretch, IsEnabled = !sending, Margin = new Thickness(0, 0, 0, 8), Cursor = System.Windows.Input.Cursors.Hand };
+            var button = new Button { Content = ChoiceContent(index, option), Template = template, HorizontalContentAlignment = HorizontalAlignment.Stretch, IsEnabled = !post.Sending, Margin = new Thickness(0, 0, 0, 8), Cursor = System.Windows.Input.Cursors.Hand };
             System.Windows.Automation.AutomationProperties.SetName(button, option);
             button.Click += async (_, _) => await AnswerAsync(question, option, null);
             choices.Children.Add(button); inputs.Add(button);
@@ -299,10 +300,10 @@ public sealed class QuestionCard(Workspace workspace, string author) : StackPane
         Children.Add(choices);
         if (question.AllowOther)
         {
-            var other = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 110, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, IsEnabled = !sending, FontSize = 14, Padding = new Thickness(8, 6, 8, 6) };
+            var other = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 110, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, IsEnabled = !post.Sending, FontSize = 14, Padding = new Thickness(8, 6, 8, 6) };
             var placeholder = new TextBlock { Text = AppStrings.MachineCards_DrawChoices_1, FontSize = 14, Foreground = new SolidColorBrush(Color.FromRgb(95, 100, 121)), Margin = new Thickness(9, 7, 0, 0), IsHitTestVisible = false, VerticalAlignment = VerticalAlignment.Top };
             var send = new Button { Content = AppStrings.MachineCards_DrawQuestions_3, FontWeight = FontWeights.SemiBold, Padding = new Thickness(16, 6, 16, 6), VerticalAlignment = VerticalAlignment.Bottom, IsEnabled = false, Margin = new Thickness(8, 0, 0, 0) }; send.SetResourceReference(StyleProperty, "PrimaryButton");
-            other.TextChanged += (_, _) => { placeholder.Visibility = other.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed; send.IsEnabled = !sending && !string.IsNullOrWhiteSpace(other.Text); };
+            other.TextChanged += (_, _) => { placeholder.Visibility = other.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed; send.IsEnabled = !post.Sending && !string.IsNullOrWhiteSpace(other.Text); };
             send.Click += async (_, _) => { if (!string.IsNullOrWhiteSpace(other.Text)) await AnswerAsync(question, null, other.Text); };
             DockPanel.SetDock(send, Dock.Right);
             var row = new DockPanel { Margin = new Thickness(0, 4, 0, 0) }; var field = new Grid(); field.Children.Add(other); field.Children.Add(placeholder);
@@ -339,11 +340,11 @@ public sealed class QuestionCard(Workspace workspace, string author) : StackPane
     private Button? SendOther; private TextBox? OtherInput;
     private async Task AnswerAsync(OwnerQuestion question, string? choice, string? text)
     {
-        if (sending) return;
-        sending = true; foreach (var control in inputs) control.IsEnabled = false; if (SendOther is not null) SendOther.IsEnabled = false; error.Text = ""; errorLine.Visibility = Visibility.Collapsed;
+        if (post.Sending) return;
+        post.Begin(); foreach (var control in inputs) control.IsEnabled = false; if (SendOther is not null) SendOther.IsEnabled = false; error.Text = ""; errorLine.Visibility = Visibility.Collapsed;
         try { Update(await workspace.AnswerAsync(question.Id, choice, text, question.BotId)); }
         catch (AiNotAllowedException refusal) { error.Text = refusal.Message; errorLine.Visibility = Visibility.Visible; }
         catch (Exception exception) { error.Text = AppStrings.MachineCards_SendAsync_1(exception.Message); errorLine.Visibility = Visibility.Visible; }
-        finally { sending = false; foreach (var control in inputs) control.IsEnabled = true; if (SendOther is not null) SendOther.IsEnabled = !string.IsNullOrWhiteSpace(OtherInput?.Text); }
+        finally { post.End(); foreach (var control in inputs) control.IsEnabled = true; if (SendOther is not null) SendOther.IsEnabled = !string.IsNullOrWhiteSpace(OtherInput?.Text); }
     }
 }

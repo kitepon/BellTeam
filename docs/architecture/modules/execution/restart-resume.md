@@ -12,24 +12,9 @@ Root R-resume author appointment2026-11-06: Molly bounded execution author, Kiro
 | Native unavailable | Existing _meta aiterm/resume_unavailable typed refusal (AGENT_RESUME_UNAVAILABLE / RESUME_CAPABILITY_UNAVAILABLE) is retained through AitermClient/seat-launch wrapper; only this requested resume did not start. Owner 2026-11-08 (seats come back after a body swap): execution then calls `requestRestartSummary({botId,from,to,resumed:false})`, and the parent sends one ordinary scheduler delivery. Wake-on-delivery starts the seat fresh (Throughline memory), and the delivery tells it to continue the interrupted work from its docs/ and memory. That is a recovery, not a failure: no diagnostic. Only when that delivery request itself fails is `RESTART_RESUME_UNAVAILABLE` reported, with `continuation:"failed"`. Real uncertain resume failures still get no fresh launch (named protection: a resume that may have happened would get a second session). Their self-exit is the next ordinary delivery, whose wake takes the existing seat |
 | Resume failed (2026-12-10, BugHub d23c7c27) | A saved reference whose resume Aiterm answered `AGENT_RESUME_FAILED` (not `unavailable`): the diagnostic `RESTART_RESUME_FAILED` keeps `error_code` from `aitermErrorCode`, `code`, or the leading `CODE:` of the message text (`restartErrorCode`), and, from Aiterm 0.70.161 `_meta["aiterm/resume_error"]` (`aiterm.agent-resume-error.v1`), `resume_failure {phase, readiness, subtype, turns, terminal, startup_errors, exited}` read by `AitermClient.call` as closed tokens/counts only (no vendor text). Diagnostic only: no new retry or state, the seat still takes the fresh route on the next delivery |
 | Resume pending (2026-12-11, BugHub d23c7c27 r3) | Aiterm 0.70.168 answers a promptless resume whose claude-machine host is still restarting on Claude's org-policy refusal with a non-error `startup.status: "pending"` (not `AGENT_RESUME_FAILED`). `AitermClient.call` then issues no close, no fresh launch, no send; it reads `pty_observe` every 5 s until the seat is settled (state not `unknown`) and returns the launch result as an ordinary ready resume, so every caller (cold initialize, wakeNow) continues unchanged. `agent_failed` or a vanished seat ends it as `AGENT_RESUME_FAILED` (the existing typed route); no answer for 30 min ends it as `AGENT_RESUME_UNCONFIRMED` (effect possible: nothing is closed). Input to a pending seat is refused `AGENT_RESUME_PENDING` (not_started), never closed or relaunched |
-| Gap summary | After confirmed reconnect, known last-observed-work→actual reconnect JST interval, one conditional question about any missed output via parent-authorized existing messenger/history. Times describe observation gap, not invented exact box downtime. Consumed references prevent restart of the same summary action |
+| Continue the cut work | After confirmed reconnect with a known last-observed-work→actual reconnect interval, one delivery via parent-authorized existing messenger/history tells the seat to continue the work the restart cut, with no report on the interruption (Owner 2027-01-01). Consumed references prevent sending it twice |
 
-```mermaid
-flowchart LR
-  Ref[saved active reference] --> Resume[agent_launch require_existing_resume]
-  Resume -->|ready| Gap[requestRestartSummary resumed:true: gap question]
-  Resume -->|typed resume_unavailable| Fresh[requestRestartSummary resumed:false]
-  Fresh --> Deliver[parent: one ordinary scheduler delivery]
-  Deliver --> Wake[wake-on-delivery: fresh seat + Throughline]
-  Wake --> Continue[continue from docs/ and memory]
-  Fresh -->|delivery request failed| Diag[RESTART_RESUME_FAILED/execution: RESTART_RESUME_UNAVAILABLE continuation:failed]
-  Resume -->|AGENT_RESUME_FAILED + resume_error _meta| Failed[RESTART_RESUME_FAILED diagnostic: error_code + resume_failure tokens / next delivery wakes]
-  Resume -->|startup pending policy_refusal_retrying| Pending[AitermClient: pty_observe every 5 s, no close / fresh / send]
-  Pending -->|settled| Gap
-  Pending -->|agent_failed or vanished| Failed
-  Resume -->|uncertain| Uncertain[RESTART_RESUME_FAILED/execution diagnostic only / next delivery wakes]
-  Ref -->|harness without resume / session changed| Fresh
-```
+Data flow: `diagrams show execution_restart_resume`.
 
 Known limit (production 2026-11-09 22:24 JST, body fb923ca4): when a body swap changes the bundled Aiterm closure, the installer resets the Aiterm state volume (`aiterm=reset reason=RESUME_STATE_READER_UNCONFIRMED`, [runtime/resume.md](../runtime/resume.md)). The new Aiterm has no saved record for any session, so every working seat gets `AGENT_RESUME_UNAVAILABLE` and comes back on the fresh route; the vendor transcript in HOME stays but is not reattached. Carrying working conversations across such a reset needs Aiterm H1 checkpoint of a working seat whose native is gone (today hibernated only) and installer H1 targets read from the stopped old body's `state/execution-activity.json` (`targets[].{sessionId,launchId}` → `[{session_id,launch_id}]`). Neither exists yet; execution needs no change for it.
 

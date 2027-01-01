@@ -218,8 +218,8 @@ test('observer uses parent read/source and stores cursor before acknowledging, w
   await initialize(h)
   assert.deepEqual(await h.dispatch('observation.poll', {}, observer), { applied: true })
   assert.equal(JSON.parse(await readFile(join(h.root, 'logs/self-turns.json'), 'utf8')).bots[h.fixture.bots[0].id].cursor, 'cursor-new')
-  assert.equal(h.calls.filter(x => x.method === 'execution.observation.source').length, 1)
-  assert.equal(h.calls.filter(x => x.method === 'execution.background.begin').length, 1)
+  assert.equal(h.calls.filter(x => x.method === 'execution.observation.source').length, 0)
+  assert.equal(h.calls.filter(x => x.method === 'execution.background.begin').length, 0)
   await h.d.control('quiesce', {}, controlContext)
 })
 

@@ -30,28 +30,17 @@ Owner decision: a consumer tool takes its Google login automatically from the si
 
 All reads, deletes and writes run as the user place (uid 1000) through `seatRun` as one `bash` script each: inbox or marker that is a symlink is refused; a write is `mktemp` (O_EXCL, 0600) in the inbox, then `mv -fT` over the name (a symlink at the name is replaced, never written through); the temp is removed on any failure. **No compose bind mount, group or mode change is needed** (resolves design item CE-1): the Body process never touches the directory.
 
-## 3. Function diagram (caller → callee : port)
+## 3. Wiring and data
 
-| From | To | Port / data |
-|---|---|---|
-| parent wiring (`application-services`, Molly) | `createCookieExport` | only when `developerAccessAllowed`; passes the shared `geminiTab`, `MODELS_TAB`, `createUserPlaceRunner()`, optional inbox env; `start()` after the browser service exists, `stop()` before `browser.close()` |
-| poll timer | `poll` → `exportGoogleSession` | in-process |
-| `poll`, `exportGoogleSession` | `seatRun('bash', …)` | user-place runner, stdin only |
-| `exportGoogleSession` | `geminiTab.acquireFork` → fork `cdp.send('Network.getCookies')` | `browser-gemini-tab`, single-tab handle |
-| consumer script | `export-request` (create), `last-export.json`, `google-session.json` (read, delete) | files in `inboxDir` |
-| Owner (Quo) | Gemini login handoff of the reserved profile | existing `requestOwnerLogin` (gemini-web owns it); this module never raises a handoff |
+Diagrams: [module.c4](module.c4) (`browser_function`, `browser_cookie_export`).
 
-## 4. Data-flow diagram
-
-| Data | From | Path | Rests at | Visible to |
-|---|---|---|---|---|
-| Google session cookies | Chromium of the reserved Gemini slot | CDP `Network.getCookies` → allowlist in Node memory | Body memory for one export | Body process |
-| Same cookies | Body memory | child stdin → `mktemp` file → rename (uid 1000) | `inboxDir/google-session.json` 0600 until the consumer deletes it | user-place uid |
-| requestId, ok, reason, count, expiresAt, at | marker / export | stdin → temp → rename | `inboxDir/last-export.json` 0600 | user-place uid (no secret) |
+- The parent builds `createCookieExport` only when `developerAccessAllowed`, with the shared `geminiTab`, `MODELS_TAB`, `createUserPlaceRunner()` and the optional inbox env; `start()` after the browser service exists, `stop()` before `browser.close()`.
+- Sign-in of the reserved profile is the existing gemini-web `requestOwnerLogin`; this module never raises a handoff.
+- Cookie values stay in Body memory for one export, then go by child stdin to `google-session.json` (0600, user-place uid) until the consumer deletes it. `last-export.json` carries no secret.
 
 ## 5. State-transition diagram (state × event → next state)
 
-States: `Disabled`, `Idle` (timer armed), `Exporting` (one flight), `Stopped`. Rows with Test IDs are in README (`CookieExport.*`).
+States and transitions: [cookie-export.machine.json](../../../../src/browser/cookie-export.machine.json) (id `browser-cookie-export`). The table adds effects and exits; `status().state` reads `Exporting` while the machine is `stopping`. Rows with Test IDs are in README (`CookieExport.*`).
 
 | State | Event | Next state | Effect / exit |
 |---|---|---|---|

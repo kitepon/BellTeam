@@ -1,0 +1,286 @@
+{
+  "id": "terminal-observer",
+  "version": "1",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when WANT arrives",
+      "on": {
+        "WANT": {
+          "target": "watching"
+        },
+        "REGISTRY_CHANGED": {
+          "target": "idle",
+          "actions": [
+            {
+              "type": "emitAvailable"
+            }
+          ]
+        }
+      }
+    },
+    "watching": {
+      "initial": "wait30",
+      "on": {
+        "REGISTRY_CHANGED": {
+          "target": "idle",
+          "actions": [
+            {
+              "type": "emitAvailable"
+            }
+          ]
+        },
+        "KEY_AVAILABLE": {
+          "target": "idle",
+          "actions": [
+            {
+              "type": "emitAvailable"
+            },
+            {
+              "type": "checkNow"
+            }
+          ]
+        },
+        "REMOVED": {
+          "target": "idle"
+        }
+      },
+      "states": {
+        "wait30": {
+          "description": "probe after 30 s",
+          "after": {
+            "30000": {
+              "target": "probe30"
+            }
+          }
+        },
+        "probe30": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the check answers (the native calls are bounded)",
+          "entry": [
+            {
+              "type": "probe"
+            }
+          ],
+          "on": {
+            "RESULT": [
+              {
+                "target": "#terminal-observer.idle",
+                "guard": {
+                  "type": "reachable"
+                },
+                "actions": [
+                  {
+                    "type": "emitAvailable"
+                  }
+                ]
+              },
+              {
+                "target": "#terminal-observer.idle",
+                "guard": {
+                  "type": "gone"
+                }
+              },
+              {
+                "target": "wait60",
+                "guard": {
+                  "type": "current"
+                }
+              }
+            ]
+          }
+        },
+        "wait60": {
+          "description": "probe after 60 s",
+          "after": {
+            "60000": {
+              "target": "probe60"
+            }
+          }
+        },
+        "probe60": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the check answers (the native calls are bounded)",
+          "entry": [
+            {
+              "type": "probe"
+            }
+          ],
+          "on": {
+            "RESULT": [
+              {
+                "target": "#terminal-observer.idle",
+                "guard": {
+                  "type": "reachable"
+                },
+                "actions": [
+                  {
+                    "type": "emitAvailable"
+                  }
+                ]
+              },
+              {
+                "target": "#terminal-observer.idle",
+                "guard": {
+                  "type": "gone"
+                }
+              },
+              {
+                "target": "wait120",
+                "guard": {
+                  "type": "current"
+                }
+              }
+            ]
+          }
+        },
+        "wait120": {
+          "description": "probe after 120 s",
+          "after": {
+            "120000": {
+              "target": "probe120"
+            }
+          }
+        },
+        "probe120": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the check answers (the native calls are bounded)",
+          "entry": [
+            {
+              "type": "probe"
+            }
+          ],
+          "on": {
+            "RESULT": [
+              {
+                "target": "#terminal-observer.idle",
+                "guard": {
+                  "type": "reachable"
+                },
+                "actions": [
+                  {
+                    "type": "emitAvailable"
+                  }
+                ]
+              },
+              {
+                "target": "#terminal-observer.idle",
+                "guard": {
+                  "type": "gone"
+                }
+              },
+              {
+                "target": "wait240",
+                "guard": {
+                  "type": "current"
+                }
+              }
+            ]
+          }
+        },
+        "wait240": {
+          "description": "probe after 240 s",
+          "after": {
+            "240000": {
+              "target": "probe240"
+            }
+          }
+        },
+        "probe240": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the check answers (the native calls are bounded)",
+          "entry": [
+            {
+              "type": "probe"
+            }
+          ],
+          "on": {
+            "RESULT": [
+              {
+                "target": "#terminal-observer.idle",
+                "guard": {
+                  "type": "reachable"
+                },
+                "actions": [
+                  {
+                    "type": "emitAvailable"
+                  }
+                ]
+              },
+              {
+                "target": "#terminal-observer.idle",
+                "guard": {
+                  "type": "gone"
+                }
+              },
+              {
+                "target": "wait300",
+                "guard": {
+                  "type": "current"
+                }
+              }
+            ]
+          }
+        },
+        "wait300": {
+          "description": "probe after 300 s",
+          "after": {
+            "300000": {
+              "target": "probe300"
+            }
+          }
+        },
+        "probe300": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the check answers (the native calls are bounded)",
+          "entry": [
+            {
+              "type": "probe"
+            }
+          ],
+          "on": {
+            "RESULT": [
+              {
+                "target": "#terminal-observer.idle",
+                "guard": {
+                  "type": "reachable"
+                },
+                "actions": [
+                  {
+                    "type": "emitAvailable"
+                  }
+                ]
+              },
+              {
+                "target": "#terminal-observer.idle",
+                "guard": {
+                  "type": "gone"
+                }
+              },
+              {
+                "target": "wait300",
+                "guard": {
+                  "type": "current"
+                },
+                "reenter": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

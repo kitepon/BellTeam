@@ -30,7 +30,10 @@ public sealed class ModelPicker : Border
     private readonly Border installRow;
     private Dictionary<string, HarnessCliInstall> installs = [];
     private readonly List<FormOption> baseHarnesses;
-    private bool updating, loading = true;
+    private bool updating;
+    // one-send.machine.json
+    private readonly OneSend loadingFlight = new() { Sending = true };
+    private bool loading { get => loadingFlight.Sending; set => loadingFlight.Sending = value; }
     private string? loadError;
     public event Action? Edited;
     internal System.Windows.Controls.Primitives.ToggleButton FastToggle => fast;
@@ -177,7 +180,9 @@ public sealed class MemberEditorView : EditorFormView
     private BotSettings? submittedSettings;
     private Exception? outcomeError;
     private string? errorText;
-    private bool deletionUnconfirmed;
+    // stale-read.machine.json
+    private readonly StaleRead deletionUnconfirmedRead = new();
+    private bool deletionUnconfirmed { get => deletionUnconfirmedRead.Stale; set => deletionUnconfirmedRead.Stale = value; }
     private TextBox name = null!, position = null!, profile = null!, personality = null!, speech = null!, role = null!;
     private ComboBox color = null!;
     private ComboBox? jobTitle;

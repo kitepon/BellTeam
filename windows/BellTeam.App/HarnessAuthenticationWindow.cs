@@ -14,22 +14,31 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
     private readonly string? slot, terminalId;
     private readonly string title;
     private readonly Func<string, bool> confirm;
+    private readonly Func<string, bool> agree;
     private readonly PasswordBox input = new();
     private readonly AuthenticationGuide guide;
     // removable of the last snapshot (usage u6): null until a server that sends it has answered.
     private bool? canRemove;
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(3) };
     private CancellationTokenSource? reading;
-    private bool pollingFailed;
-    private bool readFailed;
-    private bool loaded, sending, signedOut;
+    // stale-read.machine.json: the last action did not complete (no polling), and the last poll's read failed.
+    private readonly StaleRead lastAction = new(), poll = new();
+    // one-send.machine.json: the pasted code on its way.
+    private readonly OneSend codeSend = new();
+    // harness-login.machine.json: a login this window started and that is still open.
+    private readonly StateMachineRunner login = new(StateMachines.Load("harness-login", typeof(HarnessAuthenticationWindow).Assembly));
+    private bool loaded, signedOut;
+    private bool sending => codeSend.Sending;
+    private bool pollingFailed => lastAction.Stale;
+    private bool readFailed => poll.Stale;
+    private void Own(bool started) => login.Send(started ? "STARTED" : "ENDED");
     private readonly string? accountLabel, limitLine;
     // 「最新版を入れる」(harness-cli.md): the server's install fact of this AI; the login is shown only while it is installed.
     private readonly HarnessInstallRunner installer;
     // The main window when this login is shown as a settings page (AsPage); polling and clearing the code follow that window.
     private Window? host;
     public AuthenticationState? Authentication { get; private set; }
-    public bool Started { get; private set; }
+    public bool Started => login.Value.GetValue<string>() == "started";
     // slot: the Claude account slot this window logs in ("2nd"; "1st" or null read the first); null is the single login of every other harness.
     // name/accountLabel/limitLine/signedOut: what the AIの認証 row knew (Mac HarnessAuthenticationScreen): the page title, its e-mail line, its limit line, and a signed-out slot.
     public HarnessAuthenticationWindow(Workspace workspace, HarnessAuthenticationOption harness, Func<string, bool>? confirm = null, string? slot = null, string? name = null, string? accountLabel = null, string? limitLine = null, bool signedOut = false, string? terminalId = null)
@@ -42,6 +51,7 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         guide = new(SendLiveAsync, SubmitCodeAsync, (ui, response) => PerformAsync(() => api.RespondAsync(this.harness.Id, ui, response, Token, slot: this.slot, terminalId: this.terminalId)), message => Status.Text = message);
         installer = new(api, harness.Id, harness.Install, Token); installer.Changed += InstallChanged;
         this.confirm = confirm ?? (warning => new AuthenticationConfirmationWindow(warning) { Owner = host ?? this }.ShowDialog() == true);
+        agree = confirm ?? (terms => new AuthenticationConfirmationWindow(terms, terms: true) { Owner = host ?? this }.ShowDialog() == true);
         SaveButton.Visibility = Visibility.Collapsed; CloseButton.Content = AppStrings.ApprovalsWindow_NotUsable_1; Body.MaxWidth = 650;
         Deactivated += (_, _) => { ClearInput(); StopReading(); }; Closed += (_, _) => { ClearInput(); StopReading(); CancelRemoteSession(); };
         Activated += (_, _) => UpdatePolling(); timer.Tick += async (_, _) => await PollAsync(); Render();
@@ -155,7 +165,7 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
             if (!SessionOpen) return;
             var cancel = SettingsUi.Capsule(AppStrings.ApprovalsWindow_DeviceStrip_1, SettingsUi.Fill, SettingsUi.Ink, 8, 13, new Thickness(12, 6, 12, 6)); cancel.HorizontalAlignment = HorizontalAlignment.Left; cancel.Margin = new Thickness(0, 10, 0, 0); cancel.FontWeight = FontWeights.Normal; cancel.IsEnabled = !Busy;
             System.Windows.Automation.AutomationProperties.SetAutomationId(cancel, "harness-auth-cancel");
-            cancel.Click += async (_, _) => await PerformAsync(async () => { await api.CancelAsync(harness.Id, Token, slot: slot, terminalId: terminalId); Started = false; return await api.StatusAsync(harness.Id, Token, slot: slot, terminalId: terminalId); });
+            cancel.Click += async (_, _) => await PerformAsync(async () => { await api.CancelAsync(harness.Id, Token, slot: slot, terminalId: terminalId); Own(false); return await api.StatusAsync(harness.Id, Token, slot: slot, terminalId: terminalId); });
             card.Children.Add(cancel);
         }
         // Mac AuthenticationInstructions with showsServerText: false — only the stage Aiterm observed decides the controls.
@@ -199,35 +209,35 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
     private void CancelRemoteSession()
     {
         if (terminalId is null || exitCancelled || !SessionOpen) return;
-        exitCancelled = true; Started = false;
+        exitCancelled = true; Own(false);
         _ = api.CancelAsync(harness.Id, CancellationToken.None, terminalId: terminalId).ContinueWith(task => _ = task.Exception, TaskScheduler.Default);
     }
     // The terminal's own refusals (409 relogin unsupported / target changed, 503 unavailable) carry the server's localized sentence: shown as given. A changed target forgot the session there.
     private string? Refusal(Exception error)
     {
         if (terminalId is null || error is not BellApiException { Code: "HARNESS_AUTH_RELOGIN_UNSUPPORTED" or "HARNESS_AUTH_REMOTE_TARGET_CHANGED" or "HARNESS_AUTH_TERMINAL_UNAVAILABLE" } refusal) return null;
-        if (refusal.Code == "HARNESS_AUTH_REMOTE_TARGET_CHANGED") Started = false;
+        if (refusal.Code == "HARNESS_AUTH_REMOTE_TARGET_CHANGED") Own(false);
         return refusal.Message;
     }
     private async Task RemoveAsync()
     {
         if (Busy || canRemove != true) return;
         if (new ConfirmationWindow(AppStrings.ClaudeLogin_Remove, title, AppStrings.ClaudeLogin_Remove) { Owner = host ?? this }.ShowDialog() != true) return;
-        await PerformAsync(async () => { await api.RemoveAsync(harness.Id, Token, slot: slot, terminalId: terminalId); Started = false; return await api.StatusAsync(harness.Id, Token, slot: slot, terminalId: terminalId); });
+        await PerformAsync(async () => { await api.RemoveAsync(harness.Id, Token, slot: slot, terminalId: terminalId); Own(false); return await api.StatusAsync(harness.Id, Token, slot: slot, terminalId: terminalId); });
     }
     private void ClearInput() { input.Clear(); guide.ClearInput(); }
     // The pasted code goes to the live terminal as one line when it takes input, else as the typed reply. A failure holds the screen until the status is read again.
     private async Task SubmitCodeAsync(AuthenticationUi ui, string value)
     {
         if (Busy || sending || Authentication is not { } auth || auth.AuthUi != ui) return;
-        sending = true; Render();
+        codeSend.Begin(); Render();
         try
         {
             await PerformAsync(() => auth is { CanType: true, SessionId: { } session }
                 ? api.InputAsync(harness.Id, value, null, Token, slot: slot, terminalId: terminalId, sessionId: session, submit: true)
                 : api.RespondAsync(harness.Id, ui, new { kind = "authorization_code", value }, Token, slot: slot, terminalId: terminalId));
         }
-        finally { sending = false; if (!Token.IsCancellationRequested) Render(); }
+        finally { codeSend.End(); if (!Token.IsCancellationRequested) Render(); }
     }
     // One press or line of the mini terminal. No busy render and no focus loss: the answer carries the fresh screen and Apply redraws it in place.
     private async Task SendLiveAsync(string? text, string? key, bool submit)
@@ -242,7 +252,9 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         if (Busy || harness.ReloginSupported == false && Authentication is not { Status: not "authenticated" }) return;
         ClearInput();
         if (harness.NeedsStartConfirmation(Authentication) && !confirm(harness.StartWarning!)) return;
-        await PerformAsync(async () => { var next = await api.StartAsync(harness.Id, Token, slot: slot, terminalId: terminalId); Started = next.Auth?.Status != "authenticated"; return next; });
+        var terms = harness.StartTerms;
+        if (!string.IsNullOrEmpty(terms) && !agree(terms)) return;
+        await PerformAsync(async () => { var next = await api.StartAsync(harness.Id, Token, slot: slot, terminalId: terminalId, termsShown: !string.IsNullOrEmpty(terms)); Own(next.Auth?.Status != "authenticated"); return next; });
     }
     private async Task PerformAsync(Func<Task<HarnessAuthenticationResponse>> action, bool clearInput = true)
     {
@@ -254,7 +266,7 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
             catch (Exception error) when (Refusal(error) is { } text) { Status.Text = text; }
             return false;
         });
-        pollingFailed = !completed; if (!Token.IsCancellationRequested) Render(); UpdatePolling();
+        lastAction.Set(!completed); if (!Token.IsCancellationRequested) Render(); UpdatePolling();
     }
     private void Apply(HarnessAuthenticationResponse next)
     {
@@ -264,6 +276,8 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         if (next.TerminalId != terminalId) throw new BellApiException(AppStrings.HarnessAuthenticationWindow_Apply_3);
         if (terminalId is not null && next.ReloginSupported is { } relogin) harness = harness with { ReloginSupported = relogin };
         if (next.Removable is { } removable) { canRemove = removable; if (terminalId is null) harness = harness with { StartWarning = next.StartWarning }; }
+        // A terminal's login page is opened without the list row, so the terms come with its snapshot.
+        if (next.StartTerms is { } startTerms) harness = harness with { StartTerms = startTerms };
         if (Authentication is { Terminal: { } was } && next.Auth is { Terminal: { } now } && Authentication.SessionId == next.Auth.SessionId)
         {
             // A read that began before the last input must not bring the older screen back.
@@ -273,7 +287,7 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         var changed = Authentication != next.Auth; Authentication = next.Auth; loaded = true;
         timer.Interval = TimeSpan.FromSeconds(Authentication?.Terminal is null ? 3 : 1);
         // A login finished here replaces the signed-out credentials the row reported.
-        if (Authentication?.Status == "authenticated") { if (Started) signedOut = false; Started = false; }
+        if (Authentication?.Status == "authenticated") { if (Started) signedOut = false; Own(false); }
         if (Authentication?.InProgress != true) timer.Stop();
         if (changed) ClearInput(); Render();
     }
@@ -286,22 +300,22 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         try
         {
             var next = await api.StatusAsync(harness.Id, current.Token, slot: slot, terminalId: terminalId); current.Token.ThrowIfCancellationRequested();
-            if (readFailed) { readFailed = false; Status.Text = ""; }
+            if (readFailed) { poll.Set(false); Status.Text = ""; }
             if (!Busy && Authentication != next.Auth) Apply(next);
         }
         catch (OperationCanceledException) when (current.IsCancellationRequested) { }
         // Trony 11-08: a transient read failure is shown and the next tick reads again; the next success clears it.
-        catch (Exception error) { readFailed = true; Status.Text = Refusal(error) ?? UserError.Text(error); }
+        catch (Exception error) { poll.Set(true); Status.Text = Refusal(error) ?? UserError.Text(error); }
         finally { reading = null; }
     }
 }
 public sealed class AuthenticationConfirmationWindow : EditorWindow
 {
-    public AuthenticationConfirmationWindow(string warning) : base(AppStrings.HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1)
+    public AuthenticationConfirmationWindow(string warning, bool terms = false) : base(terms ? AppStrings.HarnessAuthentication_TermsTitle : AppStrings.HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1)
     {
         Width = 700; Height = 330; MinHeight = 280;
-        Heading(AppStrings.HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1); Body.Children.Add(SecretCard.CardBody(warning));
+        Heading(Title); Body.Children.Add(SecretCard.CardBody(warning));
         CloseButton.Content = AppStrings.HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3; CloseButton.IsCancel = true;
-        SaveButton.Content = AppStrings.HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4; SaveButton.Click += (_, _) => DialogResult = true;
+        SaveButton.Content = terms ? AppStrings.HarnessAuthentication_TermsAgree : AppStrings.HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4; SaveButton.Click += (_, _) => DialogResult = true;
     }
 }

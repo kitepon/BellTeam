@@ -7,26 +7,19 @@ Owner: Kiro. Design record: Kiro docs/z-c-seat-survival-design-20261107.md (sect
 | ID | Function: input → output | Code |
 | --- | --- | --- |
 | H1 | quiesce `{requestId, deadline}` → durable hold → durable answer at once, never waiting for running work (Owner 2026-11-08: our work is long, waiting only blocks the update). Running deliveries are saved as interrupted markers and resumed after the swap → `{result:'drained'\|'deadline'}` (`deadline` = some deliveries were running; the protocol enum is unchanged). The same requestId returns the saved answer | `UpdateHold.quiesce` (execution assembly, parent-resident) |
-| H2 | New input while held → `BOT_UPDATE_HOLD` (503, effect `not_started`), no native input. The gate is the deliver `check()`, which runs only before input is typed (`ports.access.assertInput`). That port is passed only to engines exporting `EXECUTION_UPDATE_HOLD_GATE` (loader `supportsUpdateHold`), because older engines reject unknown port keys. A facade guard on turn/notify/notifyReport also covers older engines; jobs already inside an older engine are not gated. Requeue (2026-11-15, BugHub 95f155b7: a direct message refused by the facade guard during the Z24 swap ended `unknown` and was never delivered): the engine gate's refusal carries the swap marker `executionError {EXECUTION_STALE_GENERATION, not_started}` (`SWAP_CODES`), which durable receipts already requeue; the facade guard's refusal keeps `effect: not_started` through the direct receipt dispatch (N102, direct-receipt-assembly) so the existing `not_started` rule saves `queued` | `UpdateHold.assertInput`; `AitermTransport` `check()`; `createExecutionFacade` The 503 is a designed hold whose self-exit is the release (H3/H4), so `http-errors` does not file it as `SERVER_HTTP_503` (a444m; every other typed 503 is still filed). A job the swap refuses before any input (marker above) is not filed as a delivery failure either (a465, BugHub 7681ba25: a launch refused 13 s before the Z122 stop; `AitermTransport` submit skips `recordDeliveryFailure`, like `reportOnce` since a447n); any other launch failure is still filed. |
+| H2 | New input while held → `BOT_UPDATE_HOLD` (503, effect `not_started`), no native input. The gate is the deliver `check()`, which runs only before input is typed (`ports.access.assertInput`). That port is passed only to engines exporting `EXECUTION_UPDATE_HOLD_GATE` (loader `supportsUpdateHold`), because older engines reject unknown port keys. A facade guard on turn/notify also covers older engines; jobs already inside an older engine are not gated. Requeue (2026-11-15, BugHub 95f155b7: a direct message refused by the facade guard during the Z24 swap ended `unknown` and was never delivered): the engine gate's refusal carries the swap marker `executionError {EXECUTION_STALE_GENERATION, not_started}` (`SWAP_CODES`), which durable receipts already requeue; the facade guard's refusal keeps `effect: not_started` through the direct receipt dispatch (N102, direct-receipt-assembly) so the existing `not_started` rule saves `queued` | `UpdateHold.assertInput`; `AitermTransport` `check()`; `createExecutionFacade` The 503 is a designed hold whose self-exit is the release (H3/H4), so `http-errors` does not file it as `SERVER_HTTP_503` (a444m; every other typed 503 is still filed). A job the swap refuses before any input (marker above) is not filed as a delivery failure either (a465, BugHub 7681ba25: a launch refused 13 s before the Z122 stop; `AitermTransport` submit skips `recordDeliveryFailure`, like `reportOnce` since a447n); any other launch failure is still filed. |
 | H3 | Lease exit: after the answer, the hold expires at answeredAt + 120 s (installer answer→SIGTERM ≤ 30 s). A body still alive then = aborted update → release | `UpdateHold` timer |
 | H4 | Body start: a hold saved by the previous box is active from `initialize()` until `afterListenReady`; that releases it after the controller is running (R-resume reconnect already ran in `controller.start`) | `UpdateHold.initialize` / `lifecycle.afterListenReady` |
 | H5 | Release → in-process hold cleared first (unconditional exit), then hold file removed (a removal failure is reported and only re-holds until the next startup release) → listeners get `{released:true}` once, only after input is admitted again. `hold.watch` → direct receipts `requestDrain`; N102 drains held room rows. `afterListenReady` starts direct receipts first; while held `executionReady` is false, so nothing drains before the release, and the drain never depends on the release settling | `UpdateHold.release` / `hold.watch` |
 | H6 | SIGTERM/SIGINT first step: if a hold exists and has no answer yet, persist the interrupted markers for still-active deliveries | `lifecycle.onShutdownSignal` |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Serving
-  Serving --> Holding: quiesce(requestId, deadline), hold saved
-  Holding --> Answered: at once; running deliveries saved as interrupted, answer saved
-  Answered --> [*]: SIGTERM within 120 s, box replaced
-  Answered --> Serving: answeredAt + 120 s, body still alive (aborted update) → release
-  [*] --> StaleHold: new box start finds a saved hold
-  StaleHold --> Serving: afterListenReady → release
-```
+State machine of the body hold: [`src/update-hold.machine.json`](../../../../src/update-hold.machine.json) (loaded by `UpdateHold`).
 
 ## Data
 
 `<state>/execution-update-hold.json` (next to `configuration-intents`, written with `writeAtomic`, one write at a time in call order so an older snapshot never lands last): `{schema:"bellteam.update-hold.v1", requestId, deadline, startedAt, answeredAt|null, result|null, interrupted:[{botId, deliveryId, startedAt}]}`. The file exists only while holding. Removing it is the release.
+
+Data flow: `diagrams show execution_body_update_hold`.
 
 DFD: installer → body-quiesce socket → `lifecycle.quiesce` → hold file → admission refusal → durable receipts back to `queued` (direct/user/call/scheduler; existing `not_started` rule) and room held rows (N102) → release → `onState`/`hold.watch` → existing drains redeliver in saved order.
 
@@ -44,7 +37,7 @@ Source: [browser README "Managed browser runtime"](../browser/README.md) (Ink, b
 
 | ID | Function: input → output | Code (to build) |
 | --- | --- | --- |
-| H7 | `holdBrowser {jobId, leaseMs}` (parent, only from the Update Center `restart` job, before the host step) → saves `<state>/execution-browser-hold.json` `{schema:"bellteam.browser-hold.v1", jobId, startedAt, leaseUntil}` and answers at once; same `jobId` returns the saved answer. The parent passes `leaseMs` = the job budget, 180 s | `UpdateHold.holdBrowser` |
+| H7 | `holdBrowser {jobId, leaseMs}` (parent, only from the Update Center `restart` job, before the host step) → saves `<state>/execution-browser-hold.json` `{schema:"bellteam.browser-hold.v1", jobId, startedAt, leaseUntil}` and answers at once; same `jobId` returns the saved answer. The lease is the job budget, 180 s (`browser-hold.machine.json`) | `UpdateHold.holdBrowser` |
 | H8 | While the browser hold exists, a delivery to a seat whose harness is `gemini-web` is refused with `BOT_UPDATE_HOLD`, by its own port key `ports.access.assertBrowserInput` (`assertInput` takes no seat, so it cannot be scoped). The parent passes the key only to an engine that exports `EXECUTION_BROWSER_HOLD_GATE` (loader flag `supportsBrowserHold`, Molly's `execution-loader.mjs`; an older engine rejects an unknown key and is simply not gated). `GeminiWebSeats.turn` calls it first, before the busy refusal, so a delivery arriving while a stopped turn unwinds gets `BOT_UPDATE_HOLD`, never `SEAT_TURN_RUNNING` (BR-N2) (503, `effect: not_started`). The refusal takes the existing `not_started` path (`GeminiWebSeats.turn` refuses before it touches `inputMayHaveStarted`), so the durable row stays `queued`: no failed row, no filing. Every other harness is not gated by this hold | `UpdateHold.assertInput`; `GeminiWebSeats.turn` |
 | H9 | A `gemini-web` turn already running at H7 is not waited for (Owner rule, H1): the hold is saved first, then `transport.interruptMany` stops the seat (`port.stop`) and waits, bounded to 5 s, until `GeminiWebSeats.unwound(botId)` says the turn's `finally` has cleared `tails` and `running` (BR-N2). The stopped delivery ends with the existing stop outcome `BOT_STOPPED` (status `stopped`: not retried, not `BOT_DELIVERY_FAILED`, not filed); the hold file records it as interrupted. The Bot's next delivery after release starts a fresh turn | `UpdateHold.holdBrowser`; `AitermTransport.interruptMany`; `GeminiWebSeats.stop/unwound` |
 | H10 | Release: the in-process hold is cleared first, the hold file removed, and `hold.watch` fires `{released:true, scope:'browser'}` last, once (so queued rows drain only after input is admitted again), which makes `emitQueue` drain the queued rows in saved order | `UpdateHold.releaseBrowser` |
@@ -54,17 +47,9 @@ Scope. Only `gemini-web` seats are held: they are the only seats whose turn need
 
 Who sets and clears. The parent (Body, Update Center job runner) is the one setter and the one clearer: `holdBrowser(jobId)` before the host step, `releaseBrowser(jobId)` when the job reaches `ready` or `failed` (browser README rows rt-update-ok, rt-update-fail-degraded, rt-update-fail-unreach all release). Execution never starts or ends a job and never reads the runtime state. Two holds can exist together (Body swap during a browser job); each is released only by its own id.
 
-```mermaid
-flowchart LR
-  UC[Update Center restart job, parent] -->|holdBrowser jobId, 180 s| BH[UpdateHold: browser hold file]
-  BH -->|assertInput: gemini-web seat| Ref[BOT_UPDATE_HOLD, not_started]
-  Ref --> Q[durable row stays queued]
-  BH -->|running gemini-web turn| Stop[interruptMany, wait unwound, BOT_STOPPED, interrupted marker]
-  UC -->|job ready or failed| Rel[releaseBrowser jobId]
-  Lease[leaseUntil reached] --> Rel
-  Boot[Body start finds the file] --> Rel
-  Rel -->|hold.watch released| Drain[emitQueue drains queued rows]
-```
+Data flow: `diagrams show execution_browser_hold`.
+
+State machine of the browser hold: [`src/browser-hold.machine.json`](../../../../src/browser-hold.machine.json) (loaded by `UpdateHold`).
 
 | Row | From | Trigger | To | Effect / exit |
 | --- | --- | --- | --- | --- |

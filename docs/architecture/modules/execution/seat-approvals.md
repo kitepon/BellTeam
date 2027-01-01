@@ -4,20 +4,7 @@ Owner: Kiro (execution). Card contract: Delta, [seat-approval-card.md](../approv
 
 ## Function diagram
 
-```mermaid
-flowchart LR
-  Seat["seat blocked on a tool approval<br/>any machine seat (claude/codex/cursor/grok/antigravity-machine, also a fallback session): pending approval row<br/>TUI Claude / Codex: dialog on screen"] -->|"TUI only: Aiterm claude_approval / agent_approval"| Insp["transport.screenApproval inspect<br/>digest, choices, prompt facts"]
-  Tick["SeatApprovals.tick (Bots with a pending stream row, or a working TUI Claude/Codex Bot)"] --> Insp
-  Insp --> Rec["one record per prompt occurrence<br/>state/seat-approvals.json"]
-  Stream["machineStream.pendingApprovals(bot)<br/>id, tool, command, harness of the line"] -->|every machine seat, bound or not: detection, facts, answer| Rec
-  Rec -->|"GET /api/seat-approvals + SSE topic seat_approvals + push (no card)"| Apps["every client: same entry, same two buttons"]
-  Rec -->|"P1 file() / read(id) / cancel(id, reason)"| Card["Approval Box card (Delta)"]
-  Apps -->|"POST /api/seat-approvals/:id/answer"| Ans["SeatApprovals.answer"]
-  Card -->|"answered: read()"| Ans
-  Ans -->|"machine seat: machineStream.answer(row id)"| Seat
-  Ans -->|"TUI seat: screenApproval respond {decision, stored digest}"| Insp2["Aiterm re-checks the dialog (digest-bound)"] --> Seat
-  Ans -->|"cancel() the card when answered elsewhere"| Card
-```
+Data flow: views `execution_seat_approval_open` and `execution_seat_approval_answer` in [module.c4](module.c4).
 
 ## Data flow and state (one record = one prompt occurrence)
 
@@ -50,7 +37,7 @@ The Bot screen keeps `GET/POST /api/bots/:id/screen/approval` ([screen-input.md]
 
 ## Rules
 
-- Detection: every tick, for each Bot across all 5 harnesses (`claude`, `codex`, `cursor`, `grok`, `antigravity`) whose current work is `working` or whose machine stream lists a pending approval (a machine seat stopped at a tool approval reads `unknown` within seconds, Centi's lab 11/24; `unknown` itself is not watched: every Bot without a running seat reads it and each inspect starts tmux):
+- Detection: every tick, for each Bot across all 5 harnesses (`claude`, `codex`, `cursor`, `grok`, `antigravity`) whose current work is `working` or whose machine stream lists a pending approval (a machine seat stopped at a tool approval reads `unknown` within seconds, Centi's lab 11/24; `unknown` itself is not watched: every Bot without a running seat reads it and each inspect starts tmux). One `runningBots` read per tick answers whether the screen seats (`claude`, `codex`) are listed: a seat that is not listed has no prompt and is not inspected, a listed one is inspected with `running: true` so `screenApproval` issues no list of its own (asked per Bot it was one `pty_list` each per tick), and a tick whose list Aiterm did not answer inspects nobody:
   - **One contract for every machine seat** (`claude-machine`, `codex-machine`, `cursor-machine`, `grok-machine`, `antigravity-machine`, including a fallback session such as a `1st-fallback` `claude-machine` of a Bot whose profile says `antigravity`): detection, facts and answering go through `machineStream.pendingApprovals(bot.id)` and `machineStream.answer(requestId, { decision })`, bound (launch-fenced) or not (legacy `claude-machine` line). The digest is `stream:<request id>`. Nothing here reads `bot.harness` to choose the path: the running seat shows itself by having a pending row, and the entry's `harness` is the harness of the line that opened the request (the Bot's profile harness only when the row names none). Why: a Bot whose active session is not its profile's harness (Epinel, `antigravity` profile on a `claude-machine` fallback, 2026-12-14 02:14Z-02:48Z) stalled 34.5 min on Claude Code's `safetyCheck` `can_use_tool` because the Claude path was gated on the profile.
   - Only a TUI seat has no stream row: `claude` and `codex` Bots with no pending row use `screenApproval inspect` / `respond` (digest-bound, `claude_approval` / `agent_approval`). Machine seats cost no tmux read.
 - Facts: machine seat = the Bot's first pending `approval` row of the machine stream (tool name, command); Codex = `agent_approval`'s `prompt` and `kind` (cut at 2000); the harness's reason is a fixed sentence per harness plus, for a Claude machine seat, Claude Code's own `decision_reason` of the `can_use_tool` request (measured on Bready's seat 11/24: `Dangerous rm operation on working directory or its ancestor: <path>`, `classifier_approvable: false`; the request line also carries `decision_reason_type` and `description`). Secrets in the command (tokens, keys, `*=…` of secret-looking names, private key blocks) are masked before the record or the card holds the text.
@@ -62,13 +49,7 @@ The Bot screen keeps `GET/POST /api/bots/:id/screen/approval` ([screen-input.md]
 
 The interface stays as Delta kept it (file / read / cancel, typed errors `UNAVAILABLE` / `REFUSED` / `GONE`, idempotent per `session_label`, origins `seat-approval` / `running-exclusions` / `lattice`). Its backend is no longer the body's hosted connector: it is `approval-box mcp` (stdio MCP, the same client every AI uses), already set up for the seat user on the host. Approval Box and the host's settings stay untouched. Implementation: `src/approval-box-client.mjs` (`createApprovalBoxClientPort({ seatRun })`), wired in `application-services` as the one `decisions` object (running exclusions, seat approvals, approvals facade, Lattice adapter). Delta removes the daemon, pairing, QR tool and door in a separate change.
 
-```mermaid
-flowchart LR
-  Callers["SeatApprovals / RunningExclusions / Lattice decisions adapter"] --> Port["approvals.decisions: file / read / cancel"]
-  Port --> Run["seatRun (seat user, 15 s)&lt;br/&gt;~/.approval-box/bin/approval-box mcp&lt;br/&gt;stdin: initialize, initialized, tools/call"]
-  Run --> MCP["Approval Box MCP: list_my_decisions / request_decision / get_decision / cancel_decision"]
-  MCP --> Box["Approval Box (the Owner's one connection of this host)"]
-```
+Data flow: the same two views (Approval Box steps).
 
 | Port call | Client calls | Result and errors |
 | --- | --- | --- |

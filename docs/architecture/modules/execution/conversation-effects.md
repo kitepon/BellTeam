@@ -1,22 +1,12 @@
 # 会話childからexecutionへの親固定adapter
 
-```mermaid
-flowchart LR
-  IPC["会話channel: 原authority/operationを保持"] --> Effect["固定onExecution adapter"]
-  IPC --> Gate["登録済conversationDelivery・callback/背景実ACK"]
-  Effect --> Native["同transport notify/turn/notifyReport"]
-  Native --> Gate
-  Gate --> Callback["元controller.callback・同delivery"]
-  Effect --> Recovery["原delivery/launch/operationへ束縛したrecoveryId/closureId"]
-  Gate --> Done["operationCompletion: 元record.done"]
-  Done --> Clean["親authority/ALS掃除・未消費handle破棄"]
-```
+図: `execution_conversation_delivery`。
 
 `createConversationExecutionEffects({getServices,getController,admission})`は親だけの固定onExecution関数を返す。親channelが型/actor/元authority/許可対象を検査し、登録した同conversationDeliveryとenriched contextを渡す。adapterは新規登録・native claim・通常finish・callback/背景予約を再実装せず、同opaqueを既Transportへ渡す。元admissionCheckとoperationContext/conversationLease/capturedAuthority（供給時）/actualCompletionは同identity。fresh member await後にも元check/current stop/同leaseを再確認し、native直前のguardは既Transport/Clientが同関数で行う。
 
 notify/turn/reportは固定公開口のみ。turnはnative受付Promiseだけをeffectへ返し、reply/user.complete保存/実ACKは既gateとTransportが保持する。callbackは登録時の元controller channelが発行し、adapterで上書きしない。execution.background.begin/endは既conversation-ipcが消費するため、このadapterへの直接到達は拒否する。observation.source/shownは親channelの許可済observer operationに限定する。
 
-不足報告は元conversationLease/operationContext/delivery/actualCompletionを保持し、元members leaseが既に終了していても新しい通常members入場を一回だけ行う。同親`transport.membersAdmission.withLease`で短命leaseを取得し、fresh `bots.readMember(id,{membersLease})`と`notifyReport`のoptions.membersLeaseへ渡す。元operationContextのmembersLeaseを書き換えず、会話の新root・予約・authorityを生成しない。withLeaseはnotifyReportのaccepted返却まで、Transportは既admissionCompletionを同leaseへnative前に登録するため、準備/受付失敗cleanupは保持しAI/callback完走まで不要にmembers準備64枠を占有しない。members閉鎖・本人削除・元stop checkの拒否はそのまま返し、resume後に自動再発行しない。fork応答の中継（`rootMethod` `fork.ask`の`execution.notify`、forkの`delivery.answer` callbackから出る。fork-inquiry.md「Live relay members lease」、2026-11-12）も同じく新しい通常members入場を一回だけ行う。fork.ask rootのmembers leaseはroot結果で返却済みのため。それ以外の通常notify/turnは既元contextのmembers leaseを維持する。
+旧会話子への互換（撤去の次の安定版で削除）: 撤去前の会話子が `turn.end` 登録・`derive_report`・`execution.report` を使っても配送は失敗しない。親は `execution.report` に送信なしで `{report:'unavailable',reason:'not_issued'}` を返す。
 
 reconcileは既deliveryExecutionRefとtransport.reconcileLaunchを使い、実execution objectを親に保持して同operation/target/deliveryのrecoveryIdを一回notifyへ消費する。closeLaunchも元公開検証を使い、子にはclosureIdだけ返す。親最終HTTPは固定`effect.consumeClosure(closureId,operationContext)`で同operationの元生receiptを一回取り出す。未知/別operation/再利用を拒否し、元要求やreceiptを形から再作成しない。shown handleも元object/取得prefixに束縛し、古いhandleで新watchを消費しない。
 
@@ -26,18 +16,7 @@ reconcileは既deliveryExecutionRefとtransport.reconcileLaunchを使い、実ex
 
 `getNativeContinuation(delivery,{generation,operationId,deliveryId,target})` は同live opaque・現generation・完全4field自己所有binding・native陽性receipt・元native実追跡未終端の時だけ、元native waiter/実finishの同Promiseを返す。caller resultやuser.complete保存ACKとは別。未登録/claimだけ/偽opaque/別RPC・target/型・key不一致/失敗/退役/終端後はnull。active件数は証明に使わない。
 
-```mermaid
-flowchart LR
-  Receipt["元receipt / follow根拠"] --> Native["元native waiter開始・元leaseへ一回登録"]
-  Native --> Running["その後running callback await / accepted"]
-  Running --> Effect["callback失敗: 元accepted・effect拒否"]
-  Native --> Real["実native終端 / 元finish / 資源cleanup"]
-  Real --> Getter["native proof終了: getterはnull"]
-  Effect --> Life["job.completionは両方の実寿命"]
-  Real --> Life
-  ACK["user.complete保存ACK / 背景参照"] --> Lease["同delivery・operationで別途追跡"]
-  Life --> Lease
-```
+図: `execution_native_continuation`。
 
 Transportだけが既claim後・陽性receipt/follow確認後・callback await前に `trackNativeContinuation(delivery,receipt,completion)` を一回呼ぶ。native awaitは一つで、第二native待受け/架空pending Promise/別operationDoneによる代用0。callback失敗は元accepted/effectへ直ちに返す一方、元job.completion・activity占有・leaseは実nativeとcleanup終端まで保持する。running callbackの保存待ち中にも実native参照は存在する。
 
@@ -52,20 +31,6 @@ application-services/ALS/authority/ledgerはMolly所有。新wire/保存schema/�
 ## 同imageの実AppRuntimeで使う寿命検査helper
 
 `test/helpers/conversation-execution-lifetime.mjs:createConversationExecutionLifetimeFixture({botId})`は同期で`client/createExecutionAssembly/attach/hold/snapshot/close`を返す。外側Centiが実createApplicationRuntimeにtop-level `client:f.client`、bootstrapに`createExecutionAssembly:f.createExecutionAssembly`を渡す。bootstrap.clientだけではruntimeの明示client引数に上書きされる。wrapperは実createExecutionAssemblyへ委譲し、既ports.seat.waitProcess/handoffContextだけを人工化する。同親members/conversation/moduleOperationsと全その他optionsを保持する。実会話Assembly/default createProcess、loader、署名、controller.replaceは差し替えない。
-
-```mermaid
-flowchart LR
-  Outer["Centi: 実AppRuntime / C / 署名 / replace / cleanup"] --> Attach["helper.attach(runtime) / 同port・同gateを検査"]
-  Attach --> RPC["assembly.run(owner) → 実user.turn RPC"]
-  RPC --> AI["ai: native受付後waitProcess実Promiseを保留"]
-  RPC --> ACK["callback: 実watch eventの保存後ACKを保留"]
-  RPC --> Report["report: 空回答 → 非awaitbackground → 同元operationの派生nativeを保留"]
-  AI --> Busy["外側: 実60秒busy / 旧resume / 新子0"]
-  ACK --> Busy
-  Report --> Busy
-  Busy --> Done["handle.release: root結果・Transport idle・同operationCompletionまで待つ"]
-  Done --> Exchange["外側: 全3hold終端後の実交換・builtin復元 / 最新state保持"]
-```
 
 AppRuntime構築後の`attach(runtime)`は実execution返却実体、native client、conversationAdmission/moduleOperationsの同identityを確認する。`await hold('ai'|'callback'|'report')`は対象rootの受付と各保留点到達まで待ち、snapshot/assertResumed/releaseのhandleを返す。native発行時は実元currentOperationを捕捉し、reportでは同object/会話leaseを確認する（元operationContextの古いmembers leaseは再利用しない）。callbackは受理済みrootのdelivery-status変更通知を同assembly.watchで待ち、native完了後も実callback/event ACKを保留する。reportは空transcriptから実missing判定を通し、元RPC結果/実completionが返った後も同元operationが派生deliveryを保持していることを要求する。
 

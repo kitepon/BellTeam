@@ -263,6 +263,8 @@
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>வேறொரு கணக்கின் அங்கீகார நிலை வந்தது.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>வேறொரு சாதனத்தின் அங்கீகார நிலை கிடைத்தது.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>AI அங்கீகாரத்தை மீண்டும் செய்யவா?</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>தொடங்கும் முன் சரிபார்க்கவும்</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>ஒப்புக்கொண்டு தொடங்கு</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>தொடங்க வேண்டாம்</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>தற்போதைய அங்கீகாரத்தை நீக்கித் தொடங்கு</value></data>
   <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}.</value></data>

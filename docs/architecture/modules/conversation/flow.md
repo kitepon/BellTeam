@@ -6,32 +6,13 @@ Mの元delivery照合は[一件readの正本](process.md#m-元deliveryの保存�
 
 ## 人がBotへ送る
 
-```mermaid
-sequenceDiagram
-  actor Person as 利用者
-  participant API as HTTP受付
-  participant Message as BellTeamMessenger
-  participant Run as AitermTransport
-  participant Native as Aiterm
-  participant Log as 会話記録
-  Person->>API: 本文・宛先・画像
-  API->>Message: enqueueUserTurn
-  Message->>Message: 入力と受付条件を確認・画像を準備
-  Message->>Log: 利用者の発言を保存
-  Message->>Run: turnとcallback
-  Run->>Native: 送信または起動後の送信
-  Native-->>Run: 受付と待機方法
-  Run-->>Message: completion.accepted
-  Message-->>API: 発言IDと受付状態
-  API-->>Person: HTTP200
-  Note over Message,Native: 背景の完了追跡はHTTP応答後も続く
-  Run-->>Message: 途中経過・配送状態
-  Message->>Log: 途中経過・状態を追記
-  Run->>Native: 返却された方法で待機
-  Native-->>Run: 完了または失敗
-  Run-->>Message: ターンの結果
-  Message->>Log: 所有するターンの回答・結果を記録
-```
+流れは [module.c4](module.c4) の `conversation_a_user_send`。
+
+1. 利用者が本文・宛先・画像を送り、HTTP受付が`BellTeamMessenger`の`enqueueUserTurn`を呼ぶ。
+2. 入力と受付条件を確認して画像を準備し、利用者の発言を会話記録へ保存する。
+3. `AitermTransport`へturnとcallbackを渡し、Aitermへ送信する（起動が要れば起動後に送る）。Aitermは受付と待機方法を返す。
+4. `completion.accepted`で発言IDと受付状態を返し、HTTP200で答える。背景の完了追跡はHTTP応答後も続く。
+5. 途中経過・配送状態を追記し、返却された方法で完了か失敗を待つ。所有するターンの回答・結果を記録する。
 
 `enqueueUserTurn` は受付を待ち、背景の `finishUserTurn` が結果を処理する。`userTurn` は完了を待つ入口なので、HTTPの受付だけを待つ経路と置き換えない。入力拒否、画像の失敗、実行受付前後の失敗で保存済みのものが異なる。
 
@@ -44,23 +25,18 @@ sequenceDiagram
 | resumeDelivery | 保存済みfailed/unknown配送と宛先を確認し、画像bytes・通話metadataを復元 | 同じ配送IDのnotify、recoveredExecution。明示操作はunknownも再送し得る。詳細は[復旧契約](delivery.md#saved-image-and-call-delivery-recovery) |
 | closeDeliveryLaunch | 同じ適用対象の検証後、未解決の起動を閉じる | 本文の再送とは別の明示操作 |
 
-直接通知の `onStatus/onInterim/onAnswer/onTurnEnd` の接続は同じ意味の重複である。notificationCallbacksで共通化した。保存の正本と型付き失敗の変換は[保存責任図](README.md#保存と実行結果の変換)へ接続する。一方、利用者の回答保存には差し込み時の回答所有と重複抑止がある。部屋には参加者別の保存形式と返信者の検証がある。見た目が似ているだけで全経路を同じ処理へまとめない。
+直接通知の `onStatus/onInterim/onAnswer` の接続は同じ意味の重複である。notificationCallbacksで共通化した。保存の正本と型付き失敗の変換は[保存と実行結果の変換](README.md#保存と実行結果の変換)へ接続する。一方、利用者の回答保存には差し込み時の回答所有と重複抑止がある。部屋には参加者別の保存形式と返信者の検証がある。見た目が似ているだけで全経路を同じ処理へまとめない。
 
 ## 部屋の会話（ルームv2）
 
 部屋は「メンバーの会話を一本にまとめた表示」と「宛先を選ぶ送信欄」だけである。部屋専用の返信ラウンド（旧room.reply / respond_to_room / silent / Throughline文脈）は廃止した。詳細は[rooms.md](rooms.md)。
 
-```mermaid
-flowchart LR
-  Owner["Ownerの部屋投稿 / 予定"] --> Post["room.post: mode default / member / all / auto"]
-  Post --> Pick["宛先を決める<br/>defaultBotId / 指定メンバー / 全員 / Jev(room-routing)"]
-  Pick --> Each["宛先ごとに通常の直接送信<br/>Owner: userTurn、予定: sendmessage"]
-  Each --> DirectLog["直接会話ログ(各メンバーの通常の会話)"]
-  DirectLog --> FanIn["RoomFanIn: 書込み時に所属する全部屋へ一行ずつ"]
-  FanIn --> Unified["rooms/ID/timeline.jsonl<br/>部屋ごとに一本の統合ログ"]
-  Unified --> Read["GET 部屋の履歴 / recent: この一本だけ読む"]
-  FanIn --> SSE["部屋のSSE(timeline, roomIds)"]
-```
+流れは [module.c4](module.c4) の `conversation_a_room_post`（予定は [module.c4](module.c4) の `conversation_a_room_schedule`）。
+
+- Ownerの部屋投稿か予定が`room.post`（mode default / member / all / auto）を呼び、宛先（`defaultBotId` / 指定メンバー / 全員 / Jev(room-routing)）を決める。
+- 宛先ごとに通常の直接送信をする（Ownerは`userTurn`、予定は`sendmessage`）。記録は各メンバーの通常の直接会話ログ。
+- `RoomFanIn`が書込み時に、所属する全部屋の統合ログ`rooms/ID/timeline.jsonl`（部屋ごとに一本）へ一行ずつ写し、部屋のSSE（timeline, roomIds）を出す。
+- 部屋の履歴GET / recentはこの一本だけを読む。
 
 `room.post`の返却は `{ok:true, room, mode, recipients, routedBy, deliveries:[{target,delivery,delivery_id}], failed?:[{target,code}]}`。`routedBy`は `default` / `member` / `all` / `jev` / `jev-fallback`。一人以上へ受け付けられれば成功で、全員が拒否された時だけ最初の拒否を投げる。各宛先の結果は、その宛先の通常の会話の配送状態がそのまま統合ログへ流れる。送った本文の再送はしない。
 
@@ -69,28 +45,15 @@ flowchart LR
 
 返信（`reply_to`）の引用は保存行のsnapshotをそのまま項目へ載せる。表示時に原本を引き直さない。直接は`messageItem`が運ぶ。部屋の行は各メンバーの通常の行で、`reply_to`の送り先は通常の直接送信（[rooms.md](rooms.md)）。契約は[reply.md](reply.md#history-read)。
 
-```mermaid
-flowchart LR
-  Direct["直接会話JSONL / 読取専用"] --> Validate["LF確定行ごとにJSON/schema検証<br/>物理行数とbyte位置を進める"]
-  Validate -->|有効行| Store["ConversationStore<br/>snapshotと索引"]
-  Validate -->|不正な確定行| Corruption["固定診断callback<br/>code / line / offset / length / reason"]
-  Corruption --> Fallback["同期throw / Promise拒否は<br/>同固定診断をstderrへ"]
-  Room["部屋の記録"] --> Views["子: 履歴の既索引"]
-  Parent["親: 同snapshotカード本文を保持"] --> Cards
-  Store --> Views
-  Cards["秘密入力・質問のid/at列"] --> Views
-  Views --> Selected["子history.page: timelinePage<br/>履歴行とカード位置だけ返信"]
-  Selected --> Page["親: 同カード本文へ復元 → webMessage<br/>既ID・順序・ページmetadataを保持"]
-  Page --> Guide["messagePageのみ任意ownerSecretGuide照会<br/>対象row / secret_requestを複製"]
-  Usage["usage: 認証run正本<br/>許可・停止・期限と公式URLを検証"] --> Guide
-  Root["Root: publicへ同じgetter参照を注入<br/>internalはnull"] --> Guide
-  Guide --> HTTP["GET Bot/room messages<br/>任意ownerGuide.url / 取得失敗は既カード"]
-  Views --> Other["sources / timeline / recent / export<br/>案内URLなし"]
-  HTTP --> Web["Webの選択中timeline"]
-  Changes["会話/queue/カード等の変更"] --> SSE["SSE<br/>topicとBot/roomのID"]
-  SSE --> Refresh["クライアントが必要な情報を再取得"]
-  Refresh --> HTTP
-```
+流れは [module.c4](module.c4) の `conversation_a_history_page`、変更通知は [module.c4](module.c4) の `conversation_a_change_notice`。
+
+| 段 | 内容 |
+| --- | --- |
+| 直接会話JSONL（読取専用） | LF確定行ごとにJSON/schema検証し、物理行数とbyte位置を進める。有効行は`ConversationStore`のsnapshotと索引へ。不正な確定行は[破損した直接履歴の読取](#破損した直接履歴の読取) |
+| 子`history.page` | 直接・部屋の索引と、親のカード（秘密入力・質問）のid/at列から`timelinePage`で選び、履歴行とカード位置だけを返す。カード本文は親が同snapshotのまま保持する |
+| 親 | 同カード本文へ復元して`webMessage`にする。既ID・順序・ページmetadataを保つ |
+| `messagePage` | ここだけが任意の`ownerSecretGuide`を照会し、GET Bot/room messagesへ返す（取得失敗は既カード）。`sources` / `timeline` / `recent` / `export`には案内URLを付けない |
+| 画面 | Webの選択中timeline。会話/queue/カード等の変更はSSE（topicとBot/roomのID）で知らせ、クライアントが必要な情報を再取得する |
 
 `createMessageViews`の任意`ownerSecretGuide({requestId,botId,roomId})`は`Promise<null|{url:string}>`。Rootは認証済みOwner向けHTTPだけにusageの同じ読取関数を注入し、内部HTTPにはnullを渡す。会話はページ選択後のsecret_request行だけを複製し、`secret_request.ownerGuide = {url}`を付ける。未注入/null/取得失敗は既カードを維持する。URLのrun束縛・pending・許可/停止/期限と公式originの検証はusage、リンクの固定文言と再検証はWebが持つ。本文/保存item/索引/共通webMessage/receipt/通知/SSE payloadには追加しない。全体図は既historyとusage:auth接続を参照する。
 
@@ -120,15 +83,7 @@ SSEは本文全体ではなく変更通知。サーバーはtopicと対象IDを�
 
 呼出元：`mcp-conversation-tools.mjs`（sendmessage の`image`）、`members/profiles-mcp.mjs`（set_avatar の`path`、membersは関数を呼ぶだけ）。ほかのBellTeamのコードは`~/.grok/sessions/`を読まない。
 
-```mermaid
-flowchart LR
-  Bot["Grok Bot: image='images/1.jpg'"] --> Resolve["resolveBotImagePath"]
-  Resolve -->|"絶対パス"| Out["画像の絶対パス"]
-  Resolve -->|"projectに実体あり"| Out
-  Resolve -.->|"第三者・非公式: Grok Botでprojectに無い時だけ"| Grok[("Grok CLI ~/.grok/sessions/(project)/*/")]
-  Grok -.->|"最新mtimeのfile、無ければprojectのパス"| Out
-  Out --> Read["MessageAssets / avatar の画像読取り"]
-```
+解決した絶対パスは`MessageAssets` / avatarの画像読取りが読む（席の画像の流れは [module.c4](module.c4) の `conversation_a_seat_image`）。
 
 ## Aitermの公開入口 child-result（bd05c）
 
@@ -142,17 +97,7 @@ flowchart LR
 
 1巡（poll）で`prompt`のターンに初めて当たった時に1回だけ読む。読めない巡は子の結果で始まったターンを見分けず（配送したターンと同じく既読にして出さない）、理由を1回だけ報告する。次の巡でまた読むので、入口のある版のAiterm（0.70.58以上）が選ばれれば自分で戻る。selfのターンの表示は止めない。
 
-```mermaid
-flowchart LR
-  TL["Throughline observer: turn_start=prompt, user"] --> Accept["SelfTurns.accept"]
-  Accept -->|"その巡で初めて"| Pref["readChildResultPreface"]
-  Pref --> Sel["captureRuntime(): runtime-aiterm-mcp の package根"]
-  Sel --> Exp[("Aiterm package.json exports['./child-result']")]
-  Exp -->|"約束した入口だけ"| Mod[("Aiterm child-result: CHILD_RESULT_PREFACE")]
-  Mod -->|"頭"| Accept
-  Pref -.->|"入口なし/読めない: 報告1回、その巡は見分けない"| Accept
-  Accept -->|"頭で始まる"| Show["appendAnswer: 会話画面へ回答"]
-```
+流れは [module.c4](module.c4) の `conversation_a_self_turn`。
 
 ## 関数と確認先
 
@@ -163,7 +108,7 @@ flowchart LR
 | native配送と結果 | aiterm-transport.mjs: submit, dispatch / delivery-job.mjs | aiterm-transport, aiterm-send-rejection, delivery-job |
 | 部屋の投稿（宛先の選択） | room-messenger.mjs（room.post） | room-messenger, room-routing |
 | 部屋の統合ログ | room-fan-in.mjs / room-timeline.mjs / room-registry.mjs | conversation-store.rowsOf, room-registry |
-| 自主ターンの観測 | seat-turns.mjs / self-turns.mjs / turn-reports.mjs | seat-turns, self-turns, turn-reports |
+| 自主ターンの観測 | seat-turns.mjs / self-turns.mjs | seat-turns, self-turns |
 | 保存記録の読取り | conversation-store.mjs / timeline-index.mjs / http-messages.mjs | conversation-store, server-history-performance |
 | 変更通知/画面更新 | http-events.mjs / application-runtime.mjs / web/app.js・conversation-timeline.js・conversation-composer.js | http-events, application-runtime, timeline-open-queue, chat-input |
 
@@ -174,13 +119,4 @@ flowchart LR
 
 This replaces the conversation admission close/drain/adopt/recover ceremony described in the older sections below. Usage and diagnostics keep their own contracts. Conversation operation references retain actual target/actor/callback identity and completion facts; they do not gate new operations on a ticket, failed generation, active count, or unconfirmed outcome. The current live child receives new operations. Child loss fails only that child's pending callers with unknown outcome and records the fact; recovery never replays their business requests. Observed writer death permits the next child without waiting for native references or acceptance proofs. A planned exchange still quiesces the actual live writer before replacing it to prevent concurrent file writers.
 
-```mermaid
-flowchart LR
-  Read[Authenticated Bot/profile display] --> Reader[Existing parent direct ConversationStore reader]
-  Reader --> Log[Same direct JSONL / read only]
-  Write[New conversation operation / validated target and actor] --> Live[Currently live child]
-  Live -->|dies| Unknown[Only its pending callers: outcome unknown / recorded fact]
-  Live -->|observed OS death| Recovery[Shared lifecycle / selected source restart]
-  Recovery --> Live
-  Native[Old actual native completion references] --> Facts[Recorded outcomes / no admission or recovery lock]
-```
+The authenticated Bot/profile display reads the same direct JSONL read-only through the existing parent direct ConversationStore reader. Flows are in [module.c4](module.c4) の `conversation_a_history_page`.

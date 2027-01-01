@@ -586,8 +586,8 @@ struct LatticeStopsView: View {
             switch model.phase {
             case .old:
                 LatticeEmptyState(symbol: "camera.macro", title: LatticeText.stopsOld, detail: LatticeText.oldServerNext)
-            case .failed(let text):
-                LatticeEmptyState(symbol: "person.crop.circle.badge.exclamationmark", title: text, detail: "")
+            case .failed:
+                LatticeEmptyState(symbol: "person.crop.circle.badge.exclamationmark", title: LatticeText.login, detail: "")
             case .loading where model.blockers.isEmpty:
                 VStack(spacing: 12) {
                     ProgressView().controlSize(.large)

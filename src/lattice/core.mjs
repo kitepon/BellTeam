@@ -7,9 +7,13 @@ import { laneResolver, projectChart, projectHistory } from './projection.mjs'
 import { createCodeCharts } from './code-chart.mjs'
 import { changesPermission, chartRows, createDiagramGate, reposOfRefs } from './diagram-gate.mjs'
 import { createNoticeDelivery } from './notices.mjs'
-import { liveHold, nudgeSweep, processWaitEntry, RETRACT_HOLD_MS } from './nudge.mjs'
+import { holdAfter, liveHold, nudgeSweep, processWaitEntry, RETRACT_HOLD_MS } from './nudge.mjs'
 import { deadScheduleWaits, lateNoticeSweep, orphanCandidates, orphanCards, waitAlertSweep } from './wait-alerts.mjs'
 import { ownerDecisions } from './owner-decisions.mjs'
+import { delayOf, step, tagged } from './machine-step.mjs'
+import warmupMachine from './sweep-warmup.machine.json' with { type: 'json' }
+import archiveMachine from './chart-archive.machine.json' with { type: 'json' }
+import fetchMachine from './diagram-fetch.machine.json' with { type: 'json' }
 import { webSeats } from './web-seats.mjs'
 import { decisionTask, ownerTaskCheck } from './owner-task.mjs'
 import { stopsOf, unblockOutcome } from './blockers.mjs'
@@ -40,7 +44,7 @@ const parse = text => { try { return JSON.parse(text) } catch { return undefined
 
 // Chart state of one child generation: a memo per chart, re-read only when its token moves or it is dirty (README State it owns, task a95).
 // README L13 (a509, Owner 2026-11-22): the first sweep of a child generation waits 3 minutes, so the body's auto-resume of cut turns comes first.
-export const FIRST_NUDGE_MS = 180_000
+export const FIRST_NUDGE_MS = delayOf(warmupMachine, 'warming')
 export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 2000, firstNudgeMs = FIRST_NUDGE_MS, firstListWaitMs = FIRST_LIST_WAIT_MS, chartDeadlineMs = CHART_DEADLINE_MS,
   log = line => process.stderr.write(line + '\n'), codeCharts = createCodeCharts({ cli, now, log }), diagramGate = createDiagramGate({ log }), snapshots = null }) {
   let quiet = 0 // consecutive refresh rounds that returned no change (F22: 2 s -> 10 s -> 30 s while nothing moves)
@@ -70,7 +74,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       const value = flag => args[args.indexOf(flag) + 1], plan = value('--plan')
       const tasks = ['--task', '--also'].filter(flag => args.includes(flag)).flatMap(flag => value(flag).split(','))
       const holds = await retractHolds()
-      if (!tasks.filter(task => delete holds[`${projectId}/${plan}/${task}`]).length) return
+      for (const id of tasks.map(task => `${projectId}/${plan}/${task}`)) if (holdAfter(holds[id], 'DRAWING_NEEDED', now()) === 'free') delete holds[id]
+      if (!tasks.length) return
       holdWrite = holdWrite.then(() => cli.writeRetractHoldRecord({ ...holds })).catch(holdFailed)
       return holdWrite
     }
@@ -78,7 +83,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     if (!target) return
     const holds = await retractHolds(), key = `${target.projectId}/${target.plan}/${target.task}`
     if (taken && !holds[key]) return
-    if (back) holds[key] = { retractedAt: now(), session: session ?? null }
+    if (holdAfter(holds[key], back ? 'RETRACT' : 'START', now()) === 'held') holds[key] = { retractedAt: now(), session: session ?? null }
     else delete holds[key]
     for (const [id, row] of Object.entries(holds)) if (!liveHold(row, now())) delete holds[id]
     holdWrite = holdWrite.then(() => cli.writeRetractHoldRecord({ ...holds })).catch(holdFailed)
@@ -196,11 +201,13 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
   let archiveRecord, recordWrite = Promise.resolve()
   async function archiveOnce(id) {
     const record = await (archiveRecord ??= cli.readArchiveRecord())
-    if (record[id]) return false
+    const from = record[id] ? 'archived' : 'untried'
+    if (!tagged(archiveMachine, from, 'tries')) return false
+    const moving = step(archiveMachine, from, 'FIRST_READ')
     const result = await cli.run({ id, args: ['todo', 'archive', '--json'], env: { LATTICE_SEAT_ID: 'scheduler' }, input: null })
     const answer = parse(result.stdout) ?? parse(result.stderr)
     // A chart with no Store has nothing to move, now or later (a new one is written by 0.138.0 from the start).
-    if (result.exitCode !== 0 && answer?.code !== 'STORE_UNINITIALIZED') {
+    if (step(archiveMachine, moving, result.exitCode !== 0 && answer?.code !== 'STORE_UNINITIALIZED' ? 'FAILED' : 'MOVED') === 'failed') {
       log(`lattice-archive ${id} ${answer?.code ?? latticeCliCode(result.exitCode, result.stderr)}`)
       return true // a killed or failed move may have moved something
     }
@@ -305,42 +312,46 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       return value.ok ? { token: value.token } : { outcome: value.outcome }
     } catch { return { outcome: 'unavailable' } } finally { clearTimeout(timer) }
   }
+  const fetched = result => result.code === AUTH_FAILED ? 'AUTH_FAILED' : result.exitCode === 0 ? 'FETCHED' : 'FAILED'
   // One limit covers the anonymous fetch, the token and the authenticated fetch.
   async function fetchForCall(repo, effect, seconds) {
     const deadline = now() + seconds * 1000
     const first = await fetchOne(repo, seconds)
-    if (first.code !== AUTH_FAILED) return first
+    const asking = step(fetchMachine, 'anonymous', fetched(first))
+    if (asking !== 'asking') return first
     const { token, outcome } = await credentialOf(repo, effect, Math.max(0, deadline - now()))
     const left = Math.floor((deadline - now()) / 1000)
-    if (token === undefined || left < 1) return { ...first, credential: outcome ?? 'unavailable' }
+    if (step(fetchMachine, asking, token === undefined || left < 1 ? 'NO_TOKEN' : 'TOKEN') !== 'authenticated') return { ...first, credential: outcome ?? 'unavailable' }
     const second = await fetchOne(repo, left, token)
-    return second.code === AUTH_FAILED ? { ...second, credential: 'refused' } : second
+    return fetched(second) === 'AUTH_FAILED' ? { ...second, credential: 'refused' } : second
   }
   // The first fetch of a listed repository takes its whole history: once per child generation, never inside a seat call.
   const stored = new Set(), needsCredential = new Set()
   let background = Promise.resolve()
   function fetchInBackground(repos, token) {
     background = background.then(() => pool(repos, async repo => {
-      const { exitCode, code } = await fetchOne(repo, 600, token)
-      if (exitCode === 0) return
+      const result = await fetchOne(repo, 600, token), { exitCode, code } = result
+      const next = step(fetchMachine, token === undefined ? 'anonymous' : 'authenticated', fetched(result))
+      if (next === 'done') return
       log(`lattice-diagram-fetch ${repo} ${exitCode}${token !== undefined && code === AUTH_FAILED ? ' refused' : ''}`)
-      if (code !== AUTH_FAILED) stored.delete(repo)
-      else if (token === undefined) needsCredential.add(repo)
+      if (next === 'asking') needsCredential.add(repo)
+      else if (code !== AUTH_FAILED && step(fetchMachine, next, 'RETRY') === 'anonymous') stored.delete(repo)
     }))
   }
   // Asked once per account, within the sweep's own call: a background fetch has no root to ask in.
   async function fetchPrivate(repos, effect) {
     const accounts = new Map()
     for (const repo of needsCredential) {
-      if (!repos.includes(repo) || existsSync(diagramGate.store(repo))) { needsCredential.delete(repo); continue }
+      if (!repos.includes(repo) || (existsSync(diagramGate.store(repo)) && step(fetchMachine, 'asking', 'STORED') === 'done')) { needsCredential.delete(repo); continue }
       const owner = repo.split('/')[0].toLowerCase()
       accounts.set(owner, [...accounts.get(owner) ?? [], repo])
     }
     await Promise.all([...accounts.values()].map(async owned => {
       const { token, outcome } = await credentialOf(owned[0], effect, 25_000)
-      if (outcome === 'unavailable' || outcome === 'error') return
+      const next = step(fetchMachine, 'asking', token !== undefined ? 'TOKEN' : outcome === 'unavailable' || outcome === 'error' ? 'UNAVAILABLE' : 'NO_TOKEN')
+      if (next === 'asking') return
       for (const repo of owned) needsCredential.delete(repo)
-      if (token !== undefined) fetchInBackground(owned, token)
+      if (next === 'authenticated') fetchInBackground(owned, token)
       else log(`lattice-diagram-fetch ${owned[0].split('/')[0]} ${outcome}`)
     }))
   }
@@ -606,7 +617,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       const empty = { charts: 0, prompted: 0, skipped: 0, failed: 0, filed: 0, routed: 0 }
       if (diagramGate.active() && !(await aiControl(effect))?.paused) await syncEntries(effect)
       void snapshots?.refresh()
-      if (now() - startedAt < firstNudgeMs) return empty
+      if (!tagged(warmupMachine, now() - startedAt < firstNudgeMs ? 'warming' : 'sweeping', 'sweeps')) return empty
       const control = await aiControl(effect)
       if (control?.paused) return empty
       try { await snapshots?.deliver(effect) } catch (error) { log(`lattice-diagram-snapshot deliver ${error?.code ?? 'FAILED'}`) }

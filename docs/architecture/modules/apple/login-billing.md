@@ -19,39 +19,11 @@
 
 ## データの流れ
 
-```mermaid
-flowchart TD
-  Updates["Transaction.updates（Storeが後から届ける更新・復元）"] --> Open
-  Open["起動（ready到達時）・前面復帰: LocalAccount.start"] --> Own["この端末のStore: ownPurchases → verifyAppleTransaction<br/>（商品・bundle・期限・Sandbox許可）"]
-  Own -->|有効| Paid["paid（期限つき）→ アプリを開く・共有拡張へ期限を書く"]
-  Own -->|無い| Acc["受け取った返事: paidUntil（再確認）"]
-  Acc -->|有効| Paid
-  Acc -->|無い・終了| Wall["最初の画面 Layer 1（FirstApprovalView）: Appleでサインイン（親）／別の端末から参加する（子）／購読する"]
-  Wall --> Buy["購読する: purchaseLocal（この端末のStore）"] --> Own
-  Wall --> Req["QRを出す: makeRequest(apple|google)<br/>Appleサインイン（シート）→ 同じLANでQR"]
-  Req -->|"購読しているiPhoneが直接返す"| Acc2["awaitPaid → accept（署名・同一アカウントを自分で確かめる）→ 保存"]
-  Acc2 --> Own
-  Paid --> Ap["承認する側: QRを読む → answer(qr, confirm) → 自分のStoreの購入の証明を封印して返す"]
-  Ap -->|"signin_required（このスマホがサインインしていない）"| SI["signInLocal(apple)（Appleのシート）→ 同じQRでもう一度answer（1回だけ。承認の問いは1回で、答えは2回目へ持ち越す。終わりは根のアラート: 返事を送った（題「別の端末を承認しました」）／理由とコード（題「承認できませんでした」。購読のない端末も、この題で「この端末には購読がありません」）。全OS同じ仕様: 承認のあとは必ず結果の1行）"]
-  SI --> Ap
-```
+流れの図：[module.c4](module.c4) の`apple_access`・`apple_purchase`・`apple_device_roles`。
 
 ## 最初の画面の置き方（契約1.74 11.2・11.12・11.13：親は一層、子は二層、サインインは設定で）
 
-```mermaid
-flowchart TD
-  L1["Layer 1（根の最初の画面）: 親の「この端末で始める・再開」と子の「他の端末から参加する」だけ。Apple／Googleのサインイン・設定・復旧の操作は置かない"] -->|親| Read["LocalAccount.startHere: Storeのcurrent entitlements（start）を読む"]
-  Read -->|有効| Own["0円で再開: ensureUnboundKey → entry（サーバーがあれば me、無ければ start）"]
-  Read -->|なし| Buy["中間シートなし・同じ1タップで purchaseLocal（ストアのネイティブ購入シート）→ 返った .purchased(own) をその場で verifyAppleTransaction → ensureUnboundKey → entry"]
-  Own --> Pend["サーバーが未設定、または openEntry が失敗したら entryPending を残す（成功するまで消さない）。自分のStore購入がある端末だけが後で resumePendingEntry で openEntry を実行する"]
-  L1 -->|子| L2["Layer 2: Apple／Googleを選ぶ（Googleは本体にGoogleクライアントIDがある時だけ）"]
-  L2 -->|1回押す| Req["LocalAccount.showRequest(provider) = makeRequest 1回（サインインはその中の1回、鍵つき）→ QR。参加コードは求めた時だけ boundCode()（ChildBoundCodeView）"]
-  Req --> Wait["承認待ち: 「親となる端末…のカメラでQRコードを読んでください」。awaitOutcome の add を pendingAdd（UserDefaults）へ保存"]
-  Wait --> Flush["resumePendingEntry: pendingAdd があり、本体のセッションが onboarding／ready になったら sendAdd（順不同・再起動後も）。子として台帳に載る（§11.13 recoverParent の前提）。失敗は add を残し「この端末の役割」に再試行・出し直しと理由を出す。次の変化か起動でもう一度"]
-  Set2["設定の「QRを出す」で受けた add も同じ pendingAdd"] --> Flush
-  Flush -->|signOut／removeLocal| Drop["pendingAdd と entryPending を消す"]
-  Set["設定「利用と課金」: 別の端末を承認する（StoreAccountCard の1か所だけ。QR読み取り・貼り付け）・子の recoverParent・購読の管理"] -->|最初の承認でsignin_required| Bind["LocalAccount.pickProvider（Googleがある時だけ Apple／Google を聞く）→ registeredRecovery.form.signInLocal → DeviceKeys.use が unbound の鍵をaccountHashへその場で結ぶ → 同じQRでもう一度answer"]
-```
+流れの図：[module.c4](module.c4) の`apple_purchase`。
 
 状態の置き場：親の鍵は`LocalAccount.keys`（Keychain `dev.kitepon.loginbilling.keyholes.bellteam`）が持ち、Layer 1（`ensureUnboundKey()`、サインインなし）と役割のフォーム（最初のサインインで結ぶ）が同じものを使う。entryの開始は`RegisteredDeviceRecovery.openEntry`（Layer 1）と`startParent`（設定。どちらもサインインなし）。Layer 1の押した結果は、スピナー・文・エラーを押したボタンのすぐ下のカードの中に出す（`first-screen-busy`・`first-screen-message`・`first-screen-error`）。
 
@@ -86,32 +58,11 @@ Layer 2・引き継ぎ・端末の役割の登録は、どれも鍵つきの要�
 
 ### 開いたリンク
 
-```mermaid
-flowchart TD
-  In["このアプリで開いたリンク（onOpenURL・ユニバーサルリンク）"] --> Lib{"isLibraryQR"}
-  Lib -->|いいえ| Drop["何もしない"]
-  Lib -->|はい| Own["自分の QR を待っていれば LocalForm.take"]
-  Own -->|"qr_invalid・request_gone（この要求の戻りではない）"| Child["決裁箱の参加を待っていれば ApprovalBoxLink.take"]
-  Own -->|受けた・ほかの失敗| End1["待っている画面が結果を出す"]
-  Child -->|受けた| End2["参加が進む"]
-  Child -->|"qr_invalid・request_gone"| Left{"どれかが request_gone"}
-  Child -->|ほかの失敗| Fail["根のアラートに理由"]
-  Left -->|はい| Gone["根のアラート: QRの待ち時間が過ぎました"]
-  Left -->|いいえ| Approve["approve（親として答える）"]
-```
+流れの図：[module.c4](module.c4) の`apple_link`。
 
 ## 入口（本体に入る）
 
-```mermaid
-flowchart TD
-  Boot["Same body URL → bootstrap: GET /api/home/session probe → GET /api/session"] -->|"Authenticated, including trusted local"| Ready["Read settings and setup, then existing conversations"]
-  Boot -->|"Cloudflare Access authentication required"| Web["Sign in through Access at the same origin"]
-  Web -->|"Matching Access cookie"| Boot
-  Boot -->|"Advertised Home or legacy console login requires a code"| Code["ServerLoginView"]
-  Code --> Post["POST /api/home/login/console or advertised legacy /api/login/console"]
-  Post -->|"One-time token and session ID"| Keep["BellAPI Bearer token + shared Keychain"]
-  Keep --> Boot
-```
+流れの図：[module.c4](module.c4) の`apple_start`・`apple_sign_in`。
 
 - 設定の「接続」：ホームの本体は端末の一覧（`GET /api/home/sessions`）と「ログアウトさせる」（DELETE）。パスを止める「締め出す」は無い。
 - 失敗と回復：503 `SESSION_STORE_UNAVAILABLE`はトークンを残して1・2・4…30秒で再試行。トークンを消すのは確定した401だけ。コードの送信は非冪等なので自動では再送しない。
@@ -138,19 +89,7 @@ flowchart TD
 
 The Store and the local approval are independent. Only the local form checks a purchase. The body owns registration and never grants payment. A reply can itself carry an Apple purchase, so LocalAccount records its source when reading it.
 
-```mermaid
-flowchart TD
-  Op["AI use or schedule run/save → BillingStore.requirePaidAccess"] --> Source{"Access source"}
-  Source -->|Initial guide or own Store proof| Allow["Continue under the existing local policy"]
-  Source -->|Reply from a registered device| Check["LocalAccount → signed KeyholeClient.me on this body"]
-  Card["Read role or attempt child recovery in Settings"] --> Check
-  Check -->|Registered| Continue["Use current role and existing local entitlement"]
-  Check -->|Network or protocol failure| Error["Report operation failure, keep role and proof"]
-  Check -->|Confirmed not_signed_in| Drop["Discard the previous child role and its accepted reply"]
-  Drop -->|Own Store purchase| Stay["Keep access and server connection, show enrollment controls"]
-  Drop -->|Reply alone| Wall["Publish loss of access → ReadyGate → FirstApprovalView"]
-  Wall -->|New request and actual parent reply| Add["Verify reply, send signed add → registered child"]
-```
+流れの図：[module.c4](module.c4) の`apple_access`。
 
 A missing local key or an add still awaiting acceptance is not evidence of removal. The access check does not start an entry, retry a purchase, sign out of the body, or poll. Publish the new expiry to the share extension on the same transition. Rejoining requires fresh parent approval.
 
@@ -158,33 +97,7 @@ A missing local key or an add still awaiting acceptance is not evidence of remov
 
 The account screen receives a role-enabled Swift `LocalForm` and `KeyholeClient` from the BellTeam device-role integration. Both use the same registered device key on the original BellTeam body. The keyhole base is that body’s origin plus `/api/device-roles`. Its protected session reuses the existing Access cookie store without forwarding redirects or attaching a BellTeam sign-in token. The account card checks `keys/me` before offering recovery. Ordinary BellTeam purchase checks and body sign-in stay in their existing paths.
 
-```mermaid
-flowchart TD
-  Screen["Account card with registered BellTeam role context"] --> Role["KeyholeClient.me"]
-  Role -->|Registered child| Confirm["Confirm that the previous parent devices will be signed out"]
-  Confirm -->|Confirm| Recheck["Re-read current role. Apply B5 if removed."]
-  Recheck -->|Still child| Recover["LocalForm.recoverParent with the selected provider"]
-  Recover -->|Same entry becomes parent| Parent["Approve another device by pasting its bound code"]
-  Role -->|Registered parent| Parent
-  Parent --> Check["Settings 別の端末を承認する (StoreAccountCard, the one approval box) → LocalAccount.approve → LocalForm.answer verifies the same account and asks for approval"]
-  Check -->|Approved| Return["Show the sealed return link to the requesting device"]
-  Role -->|no_key or not_signed_in| Enroll["Choose initial parent or join as a child"]
-  Enroll -->|"Initial parent (own Store purchase only)"| Start["ensureUnboundKey → signed keys/start (no sign-in)"]
-  Enroll -->|Child| Request["Role form makeRequest → boundCode"]
-  Request -->|Parent approves child code| Paste["Paste sealed return link into the role card"]
-  Paste --> Take["Role form take → keep signed add until accepted"]
-  Take --> Accept["KeyholeClient.sendAdd → signed keys/accept"]
-  Start --> Parent
-  Accept -->|Registered child| Confirm
-  Accept -->|Failed| Pending["Keep the exact signed add"]
-  Pending -->|Retry| Accept
-  Pending -->|Discard and start over| Reconcile["Read keys/me with the same device key"]
-  Reconcile -->|Already a child| Confirm
-  Reconcile -->|Already a parent| Parent
-  Reconcile -->|not_signed_in, then provider selected| Request
-  Reconcile -->|Lookup failed| Pending
-  Recover -->|Refused| Error["Show the refusal and leave account and purchase intact"]
-```
+流れの図：[module.c4](module.c4) の`apple_device_roles`。
 
 The library checks fresh sign-in against the registered key’s provider and account binding. Recovery changes the role of the registered key. BellTeam keeps the existing body, account, purchase and data. The return link carries a signed device add. The receiving device uses the keyhole acceptance contract. Enrollment is explicit. Starting a parent creates a new entry. Starting a parent from this card is offered only with this device's own Store purchase (`hasOwnStoreContract`); an unsubscribed or parent-reply-only device keeps child enrollment and the working-parent hand-over, and buying or restoring shows the button. The card re-reads the role when the account's work ends, so an entry started by 「購読する」 appears at once. Joining a child uses an existing parent’s signed add, with a retry for the exact add already taken from its link. A fresh request signature does not renew the signed add. Discarding it first reads the device’s current role so a lost acceptance response does not start a second enrollment. The card clears the add when that read confirms registration, or returns `not_signed_in`. Without the local signing key, the device cannot retry an add bound to that key. The role form does not update the legacy purchase form. A keyless BellTeam device has no registered entry to recover.
 

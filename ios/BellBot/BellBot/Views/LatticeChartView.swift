@@ -129,8 +129,8 @@ struct LatticeChartScreen: View {
         case .unsupported:
             LatticeEmptyState(symbol: "camera.macro", title: LatticeText.oldServer, detail: LatticeText.oldServerNext,
                               action: (String(localized: "閉じる"), { leave() }))
-        case .failed(let text):
-            LatticeEmptyState(symbol: "person.crop.circle.badge.exclamationmark", title: text, detail: "")
+        case .failed:
+            LatticeEmptyState(symbol: "person.crop.circle.badge.exclamationmark", title: LatticeText.login, detail: "")
         default:
             if let snapshot = model.snapshot, let layout = model.layout {
                 TimelineView(.periodic(from: .now, by: 30)) { timeline in
@@ -258,7 +258,7 @@ struct LatticeChartScreen: View {
     }
 
     private var centerPicker: some View {
-        Picker("表示", selection: $center) {
+        Picker(String(localized: "settings.display.title", defaultValue: "表示"), selection: $center) {
             ForEach(LatticeCenter.allCases, id: \.self) { Text($0 == .history ? "\($0.title) \(LatticeHistory.count(model.snapshot))" : $0.title).tag($0) }
         }
         .pickerStyle(.segmented)

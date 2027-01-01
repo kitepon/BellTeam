@@ -8,6 +8,10 @@ on:
         description: "Replace the rolling release linux-app (false = build and test only, keep the packages as a run artifact)"
         type: boolean
         default: true
+      commit:
+        description: "Full 40-character sha on main to build (empty = head of main)"
+        type: string
+        default: ""
 permissions:
   contents: write
 concurrency:
@@ -18,8 +22,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the ancestor check below needs main's history
       - name: Require the default branch
         run: test "$GITHUB_REF" = "refs/heads/${{ github.event.repository.default_branch }}"
+      # Runs before any step that reads a secret. BUILT_SHA is what is really checked out; the artifact, notes and tag name it.
+      - name: Choose the commit to build
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          if [ -n "$COMMIT" ]; then
+            [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "commit must be a full 40-character sha" >&2; exit 1; }
+            git merge-base --is-ancestor "$COMMIT" "$GITHUB_SHA" || { echo "commit is not an ancestor of main" >&2; exit 1; }
+            git checkout --detach "$COMMIT"
+          fi
+          echo "BUILT_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       - name: Install the .NET 10 SDK
         run: |
           curl -fsSL https://dot.net/v1/dotnet-install.sh -o "$RUNNER_TEMP/dotnet-install.sh"
@@ -45,7 +62,7 @@ jobs:
         if: ${{ !inputs.publish }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: linux-app-${{ github.sha }}
+          name: linux-app-${{ env.BUILT_SHA }}
           path: dist/*
       - name: Publish the rolling release
         if: ${{ inputs.publish }}
@@ -53,11 +70,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' linux/BellTeam.Linux/BellTeam.Linux.csproj | head -1)"
-          notes="BellTeam Linux app $version from $GITHUB_SHA. Install or update: curl -fsSL https://github.com/$GITHUB_REPOSITORY/releases/download/linux-app/install-linux.sh | sh"
+          notes="BellTeam Linux app $version from $BUILT_SHA. Install or update: curl -fsSL https://github.com/$GITHUB_REPOSITORY/releases/download/linux-app/install-linux.sh | sh"
           if gh release view linux-app >/dev/null 2>&1; then
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/linux-app" -f sha="$GITHUB_SHA" -F force=true >/dev/null
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/linux-app" -f sha="$BUILT_SHA" -F force=true >/dev/null
             gh release upload linux-app dist/* --clobber
             gh release edit linux-app --title "BellTeam Linux app $version" --notes "$notes" --latest=false --prerelease=false
           else
-            gh release create linux-app dist/* --target "$GITHUB_SHA" --title "BellTeam Linux app $version" --notes "$notes" --latest=false
+            gh release create linux-app dist/* --target "$BUILT_SHA" --title "BellTeam Linux app $version" --notes "$notes" --latest=false
           fi

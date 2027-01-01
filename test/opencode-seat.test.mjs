@@ -1,32 +1,35 @@
 // opencode-seat.md: the credit never runs while the switch is off, and a busy seat takes nothing.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { openCodeFuel, openCodeFailureRow, openCodeLaunchRow, openCodeModelName } from '../src/opencode-fuel.mjs'
+import { openCodeFuel, openCodeFailureRow, openCodeLaunchRow, openCodeModelName, openCodePort, joinPrivateEnv } from '../src/opencode-fuel.mjs'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
 import { LiveModelCatalog } from '../src/model-catalog.mjs'
+import { AitermClient } from '../src/aiterm-client.mjs'
 
 const off = { creditEnabled: async () => false, key: async () => assert.fail('the key is asked only while on') }
-const on = { creditEnabled: async () => true, key: async () => ({ ok: true, key: 'k' }) }
+const keyed = revision => ({ creditEnabled: async () => true, key: async () => ({ ok: true, key: 'k', revision }) })
+const on = keyed('r1')
 
 test('fuel: trial takes no key; credit needs the switch and gets the key only at resolve', async () => {
   assert.equal((await openCodeFuel('google-ai-plan/m', off)).privateEnv, null)
   for (const port of [off, null, { creditEnabled: async () => { throw new Error('x') } }])
-    await assert.rejects(openCodeFuel('google/m', port), { code: 'OPENCODE_CREDIT_OFF', effect: 'not_started' })
+    await assert.rejects(openCodeFuel('google/m', port), { code: 'OPENCODE_API_KEY_OFF', effect: 'not_started' })
   await assert.rejects(openCodeFuel('opencode/big-pickle', on), { code: 'OPENCODE_PROVIDER_REFUSED' })
   const credit = await openCodeFuel('google/m', on)
   assert.deepEqual(await credit.privateEnv.resolve(), { GEMINI_API_KEY: 'k' })
   const missing = await openCodeFuel('google/m', { ...on, key: async () => ({ ok: false }) })
-  await assert.rejects(missing.privateEnv.resolve(), { code: 'OPENCODE_KEY_PROBLEM' })
+  await assert.rejects(missing.privateEnv.resolve(), { code: 'OPENCODE_API_KEY_PROBLEM' })
 })
 
 test('rows carry their code; other errors have none', () => {
   assert.equal(openCodeFailureRow('google-ai-plan/m', 'allowance_used').code, 'OPENCODE_ALLOWANCE_USED')
-  assert.equal(openCodeFailureRow('google/m', 'quota_used').code, 'OPENCODE_CREDIT_USED')
+  assert.equal(openCodeFailureRow('google/m', 'quota_used').code, 'OPENCODE_API_LIMIT_USED')
   assert.equal(openCodeFailureRow('google/m', null), null)
   assert.equal(openCodeLaunchRow('google-ai-plan/m', new Error('AGENT_MACHINE_UNAVAILABLE: reason=provider_unavailable session/new failed')).code, 'OPENCODE_NOT_SIGNED_IN')
-  assert.equal(openCodeLaunchRow('google/m', new Error('AGENT_RESUME_FAILED: reason=sign_in_required x')).code, 'OPENCODE_KEY_PROBLEM')
+  assert.equal(openCodeLaunchRow('google/m', new Error('AGENT_RESUME_FAILED: reason=sign_in_required x')).code, 'OPENCODE_API_KEY_PROBLEM')
   assert.equal(openCodeLaunchRow('google-ai-plan/m', new Error('AGENT_MACHINE_UNAVAILABLE: cwd missing; reason=sign_in_required')), null)
-  assert.equal(openCodeModelName({ id: 'google/g', display_name: 'G' }), 'G（100ドル枠）')
+  assert.equal(openCodeModelName({ id: 'google/g', display_name: 'G' }), 'G（APIキー）')
+  assert.equal(openCodeFailureRow('google-ai-plan/m', 'plan_not_eligible').code, 'OPENCODE_PLAN_NOT_ELIGIBLE')
 })
 
 test('a busy OpenCode seat keeps the words queued instead of being closed or relaunched', async () => {
@@ -44,7 +47,7 @@ test('switch off: a credit seat is refused before the send and its idle process 
   transport.memberOperation = (_bot, run) => run()
   transport.observeForDispatch = async () => ({ exists: true, state: 'idle' })
   transport.changeSession = async (_bot, name, args) => { calls.push([name, args.hibernate]) }
-  await assert.rejects(transport.openCodeBeforeSend(bot, 'bot-1', { check: () => {} }), { code: 'OPENCODE_CREDIT_OFF' })
+  await assert.rejects(transport.openCodeBeforeSend(bot, 'bot-1', { check: () => {} }), { code: 'OPENCODE_API_KEY_OFF' })
   assert.deepEqual(calls, [['pty_close', true]])
 })
 
@@ -55,18 +58,18 @@ test('model list: credit models and the key only while the switch is on', async 
     return { structuredContent: { schema: 'aiterm.agent-models.v1', harness: 'opencode-machine', efforts: [],
       models: args.allowed_providers.map(provider => ({ id: `${provider}/g`, efforts: [] })) } }
   } })
-  const list = openCode => new LiveModelCatalog({ client, openCode, harnesses: ['opencode'], cwd: '/srv/x', log: () => {} }).forHarness('opencode')
+  const list = openCode => new LiveModelCatalog({ client, openCode, cwd: '/srv/x', log: () => {} }).forHarness('opencode')
   assert.deepEqual((await list(off)).models.map(model => model.fuel), ['trial'])
   assert.deepEqual((await list(on)).models.map(model => model.fuel), ['trial', 'credit'])
   assert.deepEqual(seen, [[['google-ai-plan'], false], [['google-ai-plan', 'google'], true]])
 })
 
 test('model list: a session that cannot open names the sign-in step; other errors stay', async () => {
-  const fail = text => new LiveModelCatalog({ openCode: off, harnesses: ['opencode'], cwd: '/srv/x', log: () => {},
+  const fail = text => new LiveModelCatalog({ openCode: off, cwd: '/srv/x', log: () => {},
     client: () => ({ seatProject: '/srv/x', close: async () => {}, call: async () => { throw new Error(text) } }) }).forHarness('opencode')
   const refused = 'MODEL_CATALOG_UNAVAILABLE: Cannot get the model list of OpenCode: '
-  await assert.rejects(fail(`${refused}reason=provider_unavailable Internal error`), { code: 'MODEL_CATALOG_UNAVAILABLE', message: /にまだログインしていません/u })
-  await assert.rejects(fail(`${refused}reason=sign_in_required Authentication required`), { message: /Googleのログインが切れました/u })
+  await assert.rejects(fail(`${refused}reason=provider_unavailable Internal error`), { code: 'MODEL_CATALOG_UNAVAILABLE', message: /Gemini APIキーを登録してください/u })
+  await assert.rejects(fail(`${refused}reason=sign_in_required Authentication required`), { message: /Gemini APIキーを登録してください/u })
   await assert.rejects(fail(`${refused}opencode acp stopped answering; reason=sign_in_required`), { message: /stopped answering/u })
 })
 
@@ -85,4 +88,67 @@ test('a restart resume that cannot open its session carries the plain reason', a
   transport.changeSession = async () => { throw Object.assign(new Error('AGENT_RESUME_FAILED: reason=sign_in_required'), { code: 'AGENT_RESUME_FAILED' }) }
   await assert.rejects(transport.resumePreviouslyActive(bot, { harness: 'opencode-machine', sessionId: 'bot-1' }),
     error => error.code === 'AGENT_RESUME_FAILED' && error.openCodeRow.code === 'OPENCODE_SIGN_IN_EXPIRED' && Boolean(error.publicMessage))
+})
+
+// A credit seat of Bot "bot-1" launched with key revision r1, observed as `seen`.
+function creditSeat(openCode, seen = { exists: true, state: 'idle' }) {
+  const closes = [], record = { harness: 'opencode-machine', botId: 'bot-1', keyRevision: 'r1', settings: { model: 'google/m' } }
+  const transport = new AitermTransport({ openCode, client: { call: async () => ({}) } })
+  const bot = { id: 'bot-1', harness: 'opencode', model: 'google/m' }
+  transport.resolveBot = () => bot
+  transport.readRuntimeLaunches = async () => ({ 'bot-1': record })
+  transport.session = () => 'bot-1'
+  transport.memberOperation = (_bot, run) => run()
+  transport.observeForDispatch = async () => seen
+  transport.changeSession = async (_bot, name) => { closes.push(name) }
+  return { transport, bot, record, closes }
+}
+
+test('key revision: the same key keeps the seat; another one closes it, also after a restart, once it is idle', async () => {
+  const same = creditSeat(keyed('r1'))
+  assert.equal(await same.transport.openCodeCreditStale(same.bot), false)
+  await same.transport.openCodeBeforeSend(same.bot, 'bot-1', { check: () => {} })
+  assert.deepEqual(same.closes, [])
+
+  const busy = creditSeat(keyed('r2'), { exists: true, state: 'busy' })
+  busy.transport.openCodeCreditChanged()
+  await busy.transport.openCodeClosing
+  assert.deepEqual(busy.closes, [])
+  await assert.rejects(busy.transport.openCodeBeforeSend(busy.bot, 'bot-1', { check: () => {} }), { code: 'BOT_AWAITING_USER' })
+
+  // A new process has only the launch record to go by.
+  const restarted = creditSeat(keyed('r2'))
+  assert.equal(await restarted.transport.openCodeCreditStale(restarted.bot), true)
+  restarted.transport.openCodeCreditChanged()
+  await restarted.transport.openCodeClosing
+  assert.deepEqual(restarted.closes, ['pty_close'])
+})
+
+test('an unobserved seat is not counted as closed and takes nothing', async () => {
+  const { transport, bot, closes } = creditSeat(keyed('r2'), null)
+  assert.equal(await transport.openCodeClose(bot), false)
+  await assert.rejects(transport.openCodeBeforeSend(bot, 'bot-1', { check: () => {} }), { code: 'BOT_AWAITING_USER' })
+  assert.deepEqual(closes, [])
+})
+
+test('the parent port reads key and revision from the usage projection only while on', async () => {
+  const port = configuration => openCodePort({ settings: () => ({ configuration: () => configuration }) })
+  assert.deepEqual(await port({ enabled: true, apiKey: 'k', revision: 'r' }).key(), { ok: true, key: 'k', revision: 'r' })
+  assert.deepEqual(await port({ enabled: false, apiKey: 'k', revision: 'r' }).key(), { ok: false })
+  assert.deepEqual(await port({ enabled: true, apiKey: '', revision: '' }).key(), { ok: false })
+  assert.equal((await openCodeFuel('google/m', on)).used.revision, undefined)
+})
+
+test('terminal launch: the key travels with the seat values and no server environment goes along', async t => {
+  const credit = await openCodeFuel('google/m', on)
+  const privateEnv = joinPrivateEnv({ names: ['BELLTEAM_MCP_TOKEN'], resolve: async () => ({ BELLTEAM_MCP_TOKEN: 't' }) }, credit.privateEnv)
+  const original = AitermClient.prototype.call, launches = []
+  t.after(() => { AitermClient.prototype.call = original })
+  AitermClient.prototype.call = async function (name, args) { launches.push([name, args.env_vars, this.env ?? null]); return {} }
+  const launch = (extra, env) => original.call(new AitermClient({ command: 'true' }), 'agent_launch',
+    { harness: 'opencode-machine', terminal: {}, cwd: '/t', ...extra }, { env: { GEMINI_API_KEY: 'server', HOME: '/server' }, privateEnv: env })
+  await launch({ model: 'google/m' }, privateEnv)
+  await launch({ model: 'google-ai-plan/m' }, { names: ['BELLTEAM_MCP_TOKEN'], resolve: async () => ({ BELLTEAM_MCP_TOKEN: 't' }) })
+  assert.deepEqual(launches.map(([, names]) => names), [['BELLTEAM_MCP_TOKEN', 'GEMINI_API_KEY'], ['BELLTEAM_MCP_TOKEN']])
+  assert.equal(credit.used.revision, 'r1')
 })

@@ -17,38 +17,9 @@ Login is unchanged: each CLI's own official flow through Aiterm; BellTeam stores
 | One at a time | Presses are queued FIFO in usage and Molly's runner refuses a second concurrent install: only one installer runs. |
 | Owner only | Installing software is an Owner action: owner HTTP only, never Bot or internal callers. |
 
-## Function diagram
-
-```mermaid
-flowchart LR
-  Apps[Web / Apple / Windows / Linux / Android] -->|GET list, GET+POST install| Http[usage http-api]
-  Onb[Onboarding: choose + install] --> Cli
-  Http --> Cli[HarnessCli: state per harness, queue, watch]
-  Cli -->|effect cli.probe / cli.install: harness only| Parent[parent effects: Molly]
-  Parent -->|frozen installer table, uid 1000, user place| Runner[runner: seat-exec sudo rule]
-  Runner --> Place[(/home/bell/.local: user CLIs, survive updates)]
-  Cli -->|projection row harnessCli| Mirror[parent window usageAssembly.harnessCli]
-  Mirror -->|get / list / watch / recheck / notice| Exec[execution engine: Kiro]
-  Mirror -->|get / notice| Members[members: Bot DTO seatLaunch]
-  HA[HarnessAuth start/status/input] -->|state not installed: refuse| Notice[HARNESS_NOT_INSTALLED 409 + notice]
-  Cli --> HA
-  Auth[Aiterm agent_auth: login flow, unchanged] --- HA
-```
-
 ## Data flow and states
 
-```mermaid
-stateDiagram-v2
-  [*] --> checking: usage start
-  checking --> installed: probe finds a CLI
-  checking --> not_installed: probe finds none
-  not_installed --> installing: press
-  installing --> installed: install ok, re-probe finds it
-  installing --> failed: install failed, still none
-  failed --> installing: press again
-  installed --> installed: press (busy=true, then new version) or press fails (lastError set)
-  installed --> not_installed: recheck finds it removed
-```
+States: [`cli-install`](../../../../src/cli-install.machine.json) (`diagrams show cli-install`), one per AI; `HarnessCli` loads it.
 
 `state` is readiness. `installed` whenever a usable CLI exists, whatever an update does. `installing` and `failed` exist only while the CLI is absent. `busy` (an installer is running) and `lastError` (`{code,message}` of the last failed press) overlay any state. Execution treats only `installed` as ready; `checking`, `not_installed`, `installing`, `failed` all mean "wait". Self-exit of every non-ready state: press the button, or install it by hand, then `recheck`/the next probe; nothing is a lock.
 
@@ -57,20 +28,6 @@ Probe triggers (all inside a live usage operation, because effects only run ther
 ## Public contract: apps (HTTP, all additive)
 
 ### Antigravity machine seats
-
-```mermaid
-flowchart LR
-  Owner[Owner AI authentication settings] --> API[Public harness-auth HTTP]
-  API -->|Ready parent offers antigravity| Probe[Existing harnessCli.recheck root]
-  Probe -->|cli.probe / agy --version| Runner[Runtime user-place runner]
-  Probe -->|Compatible Usage reports install state| Row[Antigravity auth and install row]
-  Usage -->|Existing startWarning| Row
-  Row -->|Owner presses install| Runner
-  API -->|Check connected MCP server version| Native[Aiterm agent_auth: antigravity-cli]
-  API -->|Optional relogin capability on auth.list and auth.start| Usage[Usage auth service]
-  Row -->|Owner official auth operations| Usage
-  Usage -->|Settings relogin uses the same prepared connection whose version was checked| Native
-```
 
 Antigravity uses the existing Settings endpoints with harness ID `antigravity`. The auth request kind is the released `antigravity-cli`. On Linux and macOS, the body enables account switching only when the connected Aiterm MCP server identifies itself as Aiterm 0.70.128 or newer. The body passes the optional capability to Usage on `auth.list` and the Owner Settings `auth.start` operation. A Usage generation that refuses the optional input before accepting it falls back to its projected list or the original start request. Older bodies send the original requests. The Usage service reports `reloginSupported: true` with the capability and sends `relogin: true` only when the official status is authenticated. The parent effect prepares an auth connection, checks its handshake version, and binds the relogin request to that exact connection. If it is replaced before dispatch, the request ends before the native write. The next press checks the current connection again. Aiterm starts a fresh session and exposes a confirmation before signing out a shared Google account. Cancellation before confirmation leaves the current account signed in. After confirmation, cancellation closes the session and may leave the CLI signed out. Execution owns the separate machine launch kind.
 

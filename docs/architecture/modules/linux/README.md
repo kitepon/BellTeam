@@ -2,14 +2,14 @@
 
 担当：ネオン（`bot-208dcbab`）。Linuxクライアント。
 
-製品図の正本は[Linuxアーキテクチャ](../../../linux-architecture.md)。Avalonia画面/共通部品`windows/BellTeam.Core`（所有はアニス）/端末設定・認証/freedesktop通知と共通入口へ辿る。内部図は製品担当が維持し、ここへ複製しない。
+機能図とデータの流れは[module.c4](module.c4)（`diagrams show`）。画面と操作の決まりは[Linuxアーキテクチャ](../../../linux-architecture.md)。共通部品`windows/BellTeam.Core`の所有はアニス。Androidが取り込む画面部品はポート`linux.p_shared`で、Androidは`linux/BellTeam.Linux/Shared/*.cs`を全部コンパイルする。Androidと共通の`.cs`だけをそこへ置く。
 
 本体接続はHTTP APIとSSE。連絡はBellTeamの直接会話を使う。見た目はMac版、コードはWindows版の共通部品を使う（2026-11-12 オーナー裁定）。
 
 
 ## アカウントの関門・子端末の取り消し・鍵穴（2026-12-13 UX修理 u08）
 
-契約の入口と出口（詳細な図は[Linuxアーキテクチャ](../../../linux-architecture.md)）。
+契約の入口と出口（詳細は[Linuxアーキテクチャ](../../../linux-architecture.md)）。
 - **起動順とAI利用の門（login-billing 1.76 D1.5、Windowsと同じ。LinuxとAndroid共通）：** アカウントの画面は下の表の時だけ出る。AIを使う操作は、そのたびに`Workspace.EnsureAiAsync`が判定する（表は[Windowsアーキテクチャ](../../../windows-architecture.md)の「AI利用の門」。`Workspace.Paid`はLinuxが`!NeedsAccount()`、Androidが`AccountStore.Paid()`＝記録した期間またはこの端末のPlayの購入）。
 
   | 状態 × 出来事 | 次 |

@@ -15,7 +15,7 @@ Why: senders hand work to the wrong party without reading the owner map. The che
 ## What the guard protects, and how it is left
 
 - Protects: work (a request) sent to the wrong party — "connection to the wrong target" (common rule guards.named-protection). Nothing else.
-- A refusal is a guard (common rule guards.give-up-is-a-guard). Self-exit: **the next call for the same sender and target is delivered** (state diagram below). No timer, no Owner action, no other tool is needed. A body restart empties the state: the guard is armed again by the first call, never stuck.
+- A refusal is a guard (common rule guards.give-up-is-a-guard). Self-exit: **the next call for the same sender and target is delivered** (state below). No timer, no Owner action, no other tool is needed. A body restart empties the state: the guard is armed again by the first call, never stuck.
 - A refused call stores nothing: no direct JSONL row, no delivery id, no queue item, no push. The sender's tool call returns an error that says "not sent". The message is never silently dropped.
 
 ## Read-to-Arm (design, chart audit-mcp-efficiency-20261222 t1b; Owner-approved via Eternity/Trony 2026-12-22; design audit passed. The gate side is in `send-gate.mjs`; the callers are members and integration)
@@ -45,103 +45,31 @@ A read that already shows the caller the target's role arms the pair, so the fir
 | Armed | `sendmessage` accepted / refused | Open / Armed |
 | any | body restart | Open |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Open
-  Open --> ReadArmed: read returns the target
-  ReadArmed --> ReadArmed: read again, or delivery refused
-  ReadArmed --> Open: accepted delivery, or 30 min passed
-  Open --> Armed: first sendmessage, refused
-  Armed --> Open: accepted delivery, or body restart
-```
-
 Multi-target (B3): read-armed pairs pass; only the unarmed ones are named in the single refusal (nothing is sent), and they become Armed.
-
-```mermaid
-flowchart LR
-  Read["seat get_bot / list_bots (integration)"] --> M["members: onRolesRead(from, botIds)"] --> I["integration"] --> Arm["sendGate.armRead"] --> D1[("D1 key -> expiresAt, send-gate.mjs only")]
-  Send["sendmessage"] --> Admit["sendGate.admit"] <--> D1
-```
 
 Known consequence, approved by the design audit: one unfiltered `list_bots` arms every pair of the caller for 30 minutes. It shows the same name, assignment and role the refusal would show, so it is within the approved rule, but it does skip the `assign-owner` prompt for those sends.
 
 Tests in `test/send-gate.test.mjs`: a read-armed pair delivers on the first call and is spent; an unread target is refused; expiry; a read does not shorten a refusal-armed pair.
 
-## Function map
+## Flow
 
-```mermaid
-flowchart TD
-  subgraph Sender["Sender seat (Claude / Codex / Grok / Cursor / remote seat)"]
-    S1["MCP sendmessage {target, message, image?}"]
-    S2["skill assign-owner (shared tool, read by the sender)"]
-  end
-  subgraph Integration["integration / Molly (unchanged)"]
-    I1["createSeatMcp: resolves the seat (fork -> parent Bot) = from"]
-    I2["runBellTeamTool: tool exists, argument keys, registry.refresh"]
-    I3["internalApi.deliverMessage<br/>POST /api/deliveries/direct"]
-  end
-  subgraph Conversation["conversation / N102"]
-    C0["callConversationTool sendmessage branch<br/>resolveBotTarget (existing)"]
-    G["sendGate.check(from, targetBotId) NEW<br/>src/conversation/send-gate.mjs"]
-    R["refusal: throw SENDMESSAGE_OWNER_CHECK_REQUIRED<br/>text names target + skill assign-owner"]
-    C1["deliverMessage (existing)"]
-    M1["Messenger.sendmessage -> prepareDirect -> append record"]
-    M2["notifyDirect -> directEnvelope NEW: receiver line<br/>when the sender is a Bot"]
-    M3["resume / receipt replay: directEnvelope from the stored record (same line)"]
-  end
-  subgraph Execution["execution / Kiro (unchanged)"]
-    E1["transport.notify(bot, envelope)"]
-  end
-  Receiver["Receiving Bot seat reads the line,<br/>runs skill assign-owner, then acts or declines"]
-  S1 --> I1 --> I2 --> C0 --> G
-  G -.->|first call: armed, not delivered| R -.-> S1
-  R -.-> S2
-  S2 -.-> S1
-  G -->|armed: pass, disarm after accept| C1 --> I3 --> M1 --> M2 --> E1 --> Receiver
-  M1 -.-> M3 -.-> E1
-  G -.->|target = user: no gate| C1
-```
+View `conversation_e_send_gate` in [module.c4](module.c4).
 
 One gate, in one place: the `sendmessage` branch of `callConversationTool`, **after** `resolveBotTarget` and **before** the image path is resolved and `deliverMessage` is called. A typo in the target still fails as `BOT_NOT_FOUND` and does not use up a judgment. The Messenger is not touched by the gate, so every internal sender that calls `messenger.sendmessage` directly (scheduler, approval-box effects, capacity continuation, lattice-facade, members notices through `deliverMessage` to `user`, call-bridge, the Owner's HTTP) is unaffected.
 
 The receiver line is the only Messenger change: `directEnvelope` adds it. It is rebuilt from the stored record's sender id (`from_identity.id` / `from`), so a resumed or replayed delivery (`messenger.mjs` resume, `direct-receipt-assembly.mjs`) carries the same line as the first one.
 
-## Data flow
-
-```mermaid
-flowchart LR
-  Call["tool call {target, message, image?}<br/>+ from (resolved seat, never an argument)"] --> Resolve["resolveBotTarget -> targetBotId | 'user'"]
-  Registry[("Bot registry (members)<br/>name / position / role")] --> Resolve
-  Resolve --> Gate{"sendGate"}
-  Armed[("D1 armed set<br/>key = from + '|' + targetBotId<br/>memory of the parent body only<br/>writer/reader: send-gate.mjs only")] <--> Gate
-  Gate -->|not armed: arm, return text| Err["tool error: not sent + skill assign-owner"]
-  Gate -->|armed, or target user| Send["deliverMessage -> Messenger.sendmessage"]
-  Send -->|accepted: delete key| Armed
-  Send --> Log[("logs/direct-messages.jsonl<br/>record = sender's text, unchanged")]
-  Log --> Env["directEnvelope(from identity, message)<br/>preface + receiver line + body"]
-  Registry --> Env
-  Env --> Notify["transport.notify -> receiving seat"]
-```
+## Data
 
 | Data | Owner / writer | Notes |
 | --- | --- | --- |
-| D1 armed set | conversation, `send-gate.mjs` only | One entry per (sender, target) pair, so at most bots × bots; an entry is deleted when the delivery is accepted. Not saved to disk. |
+| D1 armed set | conversation, `send-gate.mjs` only | One entry per (sender, target) pair, so at most bots × bots; an entry is deleted when the delivery is accepted. Memory of the parent body only, not saved to disk; key `from\|targetBotId`. |
 | direct JSONL record | `ConversationWriter` (unchanged) | Holds the sender's own text. The receiver line is not stored; history and the Web show what the sender wrote. |
 | envelope text | `directEnvelope` | Preface, then the receiver line, then the body. Built at notify time and at replay from the same record. |
 
-## State diagram (one sender + target pair)
+## State (one sender + target pair)
 
-```mermaid
-stateDiagram-v2
-  [*] --> Open
-  Open --> Armed: sendmessage (first call)<br/>not delivered, error returns, key stored
-  Armed --> Open: sendmessage (next call, same pair)<br/>delivered, key deleted after accept
-  Armed --> Armed: next call refused by BOT_STOPPED / access / admission<br/>(judgment is kept, the sender retries)
-  Armed --> Open: body restart (memory only)
-  Open --> Open: target = user, or an unknown target (BOT_NOT_FOUND)
-```
-
-Every state has an exit by a plain next call; the guard never needs a timer or a person. Different pairs do not influence each other: a call to another target starts its own Open -> Armed -> Open cycle.
+The states and transitions are [send-gate.machine.json](../../../../src/conversation/send-gate.machine.json), which the gate runs. Every state has an exit by a plain next call; the guard never needs a timer or a person. Different pairs do not influence each other. `user` and an unknown target send no event.
 
 ## The two texts
 

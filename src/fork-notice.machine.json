@@ -1,0 +1,93 @@
+{
+  "id": "conversation-fork-notice",
+  "version": "1",
+  "initial": "live",
+  "states": {
+    "live": {
+      "tags": [
+        "live",
+        "open-ended"
+      ],
+      "description": "This process holds the inquiry row and its one notice: ends when the answer is returned or relayed or the refusal is saved. A lost fork keeps it until the process ends.",
+      "on": {
+        "ANSWERED": {
+          "target": "done"
+        },
+        "RELAYED": {
+          "target": "done"
+        },
+        "REFUSED": {
+          "target": "done"
+        },
+        "RELAY_FAILED": {
+          "target": "owed"
+        },
+        "REFUSAL_WRITE_FAILED": {
+          "target": "refused"
+        }
+      }
+    },
+    "refused": {
+      "tags": [
+        "live",
+        "open-ended"
+      ],
+      "description": "The terminal status of a pre-accept refusal is not saved yet: the next sweep writes it again.",
+      "on": {
+        "SWEEP": {
+          "target": "settling"
+        }
+      }
+    },
+    "settling": {
+      "tags": [
+        "live",
+        "open-ended"
+      ],
+      "description": "A sweep is writing the refusal: ends when the write ends.",
+      "on": {
+        "REFUSED": {
+          "target": "done"
+        },
+        "REFUSAL_WRITE_FAILED": {
+          "target": "refused"
+        }
+      }
+    },
+    "owed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The asker has not been told: the next sweep relays it.",
+      "on": {
+        "SWEEP": {
+          "target": "relaying"
+        }
+      }
+    },
+    "relaying": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A sweep claimed the notice: ends when the relay ends. FOUND: a second first scan saw it still unsent.",
+      "on": {
+        "RELAYED": {
+          "target": "done"
+        },
+        "GONE": {
+          "target": "done"
+        },
+        "RELAY_FAILED": {
+          "target": "owed"
+        },
+        "FOUND": {
+          "target": "owed"
+        }
+      }
+    },
+    "done": {
+      "type": "final",
+      "description": "Nothing is owed."
+    }
+  }
+}

@@ -2,19 +2,7 @@
 
 所有キロ。横断正本は `/srv/bellteam/bots/bot-7b140b27/docs/members-update-contract-20261103.md`。交換epochと全体停止世代は別。
 
-```mermaid
-flowchart TD
-  New[新root要求] --> Enter[MembersAdmission.enter / 件数上限なし]
-  Enter --> Lease[opaque lease / generation・epoch・相関]
-  Lease --> Work[prepare→native→session/fast保存]
-  Work --> Finish[finish / 実終端]
-  Close[close / 新入場拒否・epochを進める] --> Quiesce[members交換: 旧子quiesceが進行中IPCだけ待つ<br/>lease完了は待たない（a149b）]
-  Lease -->|旧epochでも同generation/live| Callback[逆effect・保存callback / assertLease]
-  Quiesce --> Adopt[旧子終了/新readyの後にadopt<br/>live lease・pinは新generationへ持ち越す]
-  Adopt --> Resume[resume / 新generation入場]
-  Quiesce -->|失敗・期限| Back[旧子resume / 次の試行を断らない（#1547）]
-  Lease -->|持ち越し後もlive中| Carried[assertLease: 自分か現在のgeneration<br/>finishで終わる・相関不変]
-```
+データの流れ: `diagrams show execution_members_lease`.
 
 `MembersAdmission(generation)`を親が一つ所有し、runtime controller/channelとtransportへ同じ実体を注入する。captureは待機開始時のgeneration/epoch、enter(expected?,correlation?)は親の信頼済み受付でだけ呼ぶ。leaseの件数上限は持たない（a505b、2026-11-22。守るものが無く、87席の同時起動で23席が503になった）。同時に処理するroot数はIPCのroot枠（MODULE_CONCURRENCY=64、超過はFIFOで待ち、各callの期限60秒で終わる）だけが抑える。交換/世代不一致は503・not_accepted/not_started。opaque objectは親内Setで同一性検査し、wireから再構成しない。runtimeはleaseIdを自分の固定channel相関へ対応付け、assertLease(opaque,{generation,correlation})で既effect/callbackを通す。live leaseのepochは比較しない。終了/別generation/相関違い/偽objectを拒否する。
 
@@ -52,30 +40,13 @@ Owner不具合: members子の単独更新中（13:37:44 JST、job d92d948e）に
 | members表示projectionと交換（2026-11-15 a153、BugHub ef83d4ee） | `members-assembly`の`onState`、`members-facade.readProfiles` | (1) 計画的なquiesce（`phase: 'quiescing'`）ではprojectionを無効化しない。旧childは飛行中の作業を終えるまで名簿を送り続けるため、`pending`を消すと続きのrecordが`MEMBERS_PROJECTION_INVALID`で拒否され、読み取りが503になっていた（06:15:09Z `GET /api/rooms`）。次のchildへは`begin()`が表示を初期化する。喪失・失敗（`unavailable`/`closed`）は従来どおり無効化する。(2) 交換をまたいで引き継がれたlease/pin（#1554）は旧generationを持つので、projectionの確認は現在のadmission generationと比べる（以前はleaseの固定generationと比べ、再試行した読みが`MEMBERS_PROJECTION_UNCONFIRMED`になった） |
 | 直接配送の入口でのsetup待ち（2026-11-15 a149c、Molly依頼、Kiro） | `direct-receipt-assembly`のdispatchは、`withLease`の前に親の既存`environmentReady(bot.project)`（`botEnvironments.ready`、そのBotのsetup.sh終了）を待つ。本体再起動直後、約68席のsetupは順に数分かかり、従来はleaseを取ってから席起動（`launchOptions`）の中でこの待ちに入ったため、保存済み受付のdrain・予定・sendmessageがlease枠64を埋め、他の入場が`enter()`で即拒否された（Z28 14:46 JST）。待ちはleaseの外なので枠を消費せず、出口は既存のsetup期限600秒（cli-registration）。新しい待ち・期限・拒否は足さない。登録の無いBotは即時。会話root（部屋・Owner turn）の同じ並べ替えは会話facadeの所有（N102）で、この変更の範囲外 |
 
-```mermaid
-flowchart LR
-  Facade[会話facadeの新しい呼び出し] -->|exchanging| WhenOpen[whenOpen: resume直後に同期reserve]
-  Facade -->|開いている / 引き継ぎあり| Reserve[その場で同期reserve]
-  WhenOpen --> Reserve
-  Req[新root要求] -->|ticketなし| Enter[enter / 実行]
-  Req -->|ticketあり| Hold[resume待ち]
-  Hold -->|resume| Enter
-  Hold -->|60秒内にresumeなし| Refuse[従来の503]
-```
+データの流れ: `diagrams show execution_members_exchange_hold`.
 
 新しい拒否・lockは追加しない。保護対象は従来どおり「旧子が書き終える前に新子が書かない」（旧子quiesce→exit→新子launch、a149b）で、待ちはその閉鎖の間だけ。待ちはlive leaseに数えないのでadoptを止めない。body-resident（親の`MembersAdmission`実体は本体の`/app/src`）。
 
 ## fresh readの世代pin（限定新契約）
 
-```mermaid
-flowchart LR
-  Read[固定read method] --> Pin[enterReadPin / 世代と単一methodへ束縛]
-  Pin --> IPC[runtimeIPC root64 / read専用検査]
-  IPC --> Complete[trackReadCompletion / 実終端]
-  Complete --> Finish[finishReadPin / pin解放]
-  Pin --> Drain[既shared close/drain/adopt]
-  AI[members logical64 / 既lease] --> Drain
-```
+データの流れ: `diagrams show execution_members_read_pin`.
 
 `MEMBERS_READ_PIN_METHODS`はprofiles.read/profile.read/removals.read/owner.read/rules.read/schedules.listの固定6個。`enterReadPin(method,expected?,correlation?)`、`assertReadPin(pin,{method?,generation?,correlation?})`、`finishReadPin(pin)`、`trackReadCompletion(pin,realPromise)`、`withReadPin(method,operation,{pin?,expected?,correlation?})`を公開する。親opaqueをoptions.membersReadPinで渡し、wire5fieldは変えない。偽object/AIlease/別method/別generation/相関違い/終了pinは拒否。pinをassertLease/withLeaseへ渡してAIrootへ昇格しない。
 

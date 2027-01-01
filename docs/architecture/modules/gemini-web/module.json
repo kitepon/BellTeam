@@ -8,6 +8,11 @@
     "src/gemini-web/session-store.mjs",
     "src/gemini-web/tool-hub.mjs",
     "src/gemini-web/driver.mjs",
+    "src/gemini-web/turn.machine.json",
+    "src/gemini-web/send.machine.json",
+    "src/gemini-web/reply.machine.json",
+    "src/gemini-web/clone-entry.machine.json",
+    "src/gemini-web/login.machine.json",
     "src/gemini-web/index.mjs",
     "src/gemini-web/seat-port.mjs",
     "src/gemini-web/mcp-backend.mjs",
@@ -27,21 +32,5 @@
     "test/fixtures/gemini-web/mode-picker.json",
     "test/fixtures/gemini-web/signed-out-landing.json",
     "test/fixtures/gemini-web/README.md"
-  ],
-  "stateful": {
-    "table": "README.md",
-    "watch": [
-      "src/gemini-web/"
-    ],
-    "tests": [
-      "test/gemini-web*.test.mjs"
-    ],
-    "terminals": [
-      "Idle",
-      "Done",
-      "Failed",
-      "Stopped",
-      "AwaitingLogin"
-    ]
-  }
+  ]
 }

@@ -14,14 +14,6 @@ Public contract used (aiterm-mcp 0.70.71, Elegg a313): `agent_configure {session
 | Owner's change on a locked seat | `ConfigurationRequests.apply` and the plain configure add the key, so BellTeam's own configure passes. |
 | Foreign lock | A lock BellTeam did not set (an AI locked an unlocked seat with its own key) refuses BellTeam's keyed configure with `AGENT_CONFIGURATION_LOCKED`. `reconfigureNow` then relaunches the seat (`restartNow`, which drops the foreign lock and starts with the saved model/effort) and the launch locks again if the switch is on. The Owner's change always lands. A foreign lock on a seat whose switch is off is left alone (unlock with BellTeam's key is refused, logged). |
 
-```mermaid
-flowchart TD
-  Flip["Owner switch / launch / resume"] --> Set["setConfigurationLock"]
-  Set -->|"ok"| Locked["seat locked (key sha256 in Aiterm)"]
-  Set -->|"any failure"| NotLocked["logged, treated as not locked"]
-  Owner["Owner changes model/effort"] --> Cfg["agent_configure + key"]
-  Cfg -->|"passes"| Applied["applied"]
-  Cfg -->|"AGENT_CONFIGURATION_LOCKED (foreign lock)"| Restart["restartNow: relaunch drops lock"] --> Set
-```
+Data flow: view `execution_configuration_lock`.
 
 Protection: the Owner's chosen model/effort are not rewritten by an AI through Aiterm. Exit: the Owner turns the switch off (unlock), or the seat closes. Limit: the key derives from a file in BellTeam's state; an AI with that file could unlock, which this lock does not defend against (honest-AI protection, as the Owner specified).
