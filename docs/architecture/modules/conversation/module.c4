@@ -167,6 +167,7 @@ model {
         'src/reply-reference.mjs',
         'src/origin-reference.mjs',
         'src/conversation/send-gate.mjs',
+        'src/conversation/send-gate.machine.json',
         'src/durable-message-receipts.mjs',
         'src/mcp-conversation-tools.mjs'
       ] } }
@@ -243,6 +244,7 @@ model {
   conversation.http -[calls]-> conversation.messaging
   conversation.machine -[calls]-> conversation.history
   conversation.messaging -[calls]-> conversation.channel
+  conversation.messaging -[calls]-> diagrams.p_runner
   conversation.messaging -[calls]-> conversation.history
   conversation.messaging -[calls]-> conversation.rooms
   conversation.observation -[calls]-> conversation.background

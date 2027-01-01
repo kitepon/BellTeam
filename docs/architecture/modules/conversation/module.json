@@ -21,6 +21,7 @@
     "src/conversation/dispatcher.mjs",
     "src/conversation/authority.mjs",
     "src/conversation/send-gate.mjs",
+    "src/conversation/send-gate.machine.json",
     "src/observer-check.mjs",
     "src/turn-reports.mjs",
     "src/call-bridge-server.mjs",
