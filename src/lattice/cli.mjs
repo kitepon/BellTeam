@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { spawn } from 'node:child_process'
 import { lstat, mkdir, mkdtemp, open, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
@@ -13,6 +14,11 @@ export const SEAT_COMMANDS = ['plan', 'todo', 'status', 'session-context', 'help
 const STDOUT_LIMIT = 64 * 1024 * 1024, STDERR_LIMIT = 64 * 1024
 // Age at which a list starts a full read behind the kept catalogue (README L6a); above the 60 s sweep, whose own read normally replaces the copy first.
 const KEPT_LIST_MS = 90000
+// Age up to which a token already learned answers a chart open and the late-task notice with no K2 (README L4d).
+const HELD_MS = 60000
+// Who asked for a K1 / K2 / K3 run, for the one count line a minute. A run shared by several callers counts for the one that started it.
+const caller = new AsyncLocalStorage()
+export const asCaller = (name, fn) => caller.run(name, fn)
 // Named protection: Lattice's host commands (setup, hooks, bridge, dashboard, run, sensor, charts, chart) would act as the server uid.
 // The module calls its own host commands (K1, K2, K4, K7) through `host`, never through a seat's args.
 // SEC-173 (d): flags whose value Lattice opens as a FILE. A remote seat or fork must not name a path of the server (`--evidence /etc/passwd`);
@@ -36,7 +42,21 @@ export function checkSeatArgs(args, input = null) {
 export const INPUT_TOKEN = '@input'
 
 export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattice', home = '/srv/bellteam/state/lattice-home',
-  stateDir = '/srv/bellteam/state/lattice-module', spawnImpl = spawn, timeoutMs = 60000, now = Date.now, diagramEnv = () => ({}) } = {}) {
+  stateDir = '/srv/bellteam/state/lattice-module', spawnImpl = spawn, timeoutMs = 60000, now = Date.now, diagramEnv = () => ({}),
+  countMs = 60000, writeCounts = line => process.stderr.write(line) } = {}) {
+  const runs = new Map(), sites = new Map()
+  let countTimer = null
+  const listCounts = map => [...map].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([key, count]) => `${key}=${count}`).join(' ')
+  const count = kind => {
+    const site = `${kind}@${caller.getStore() ?? 'other'}`
+    runs.set(kind, (runs.get(kind) ?? 0) + 1); sites.set(site, (sites.get(site) ?? 0) + 1)
+    countTimer ??= setTimeout(() => {
+      countTimer = null
+      const line = `BellTeam lattice reads ${Math.round(countMs / 1000)}s pid=${process.pid}: ${listCounts(runs)} | ${listCounts(sites)}\n`
+      runs.clear(); sites.clear()
+      writeCounts(line)
+    }, countMs).unref()
+  }
   // The package is bundled with the module, not installed in every tree, so it is resolved at first use.
   let resolved = bin
   const binPath = () => {
@@ -127,7 +147,13 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
   // A kept row with `source: undefined` is being re-read; null stays Lattice's "unreadable".
   let writeSeq = 0, drops = 0, reads = 0, reading = 0, kept, catalogue
   const lastWrite = new Map(), activeWrites = new Map()
-  const drop = () => { drops++; kept = catalogue = undefined }
+  // README L4d: chart id -> the newest token learned with no write of the chart since ({source: null} = K2 said no chart).
+  const tokens = new Map()
+  const hold = (id, source, at, listed = false) => { if (!(tokens.get(id)?.at > at)) tokens.set(id, { source, at, listed }) }
+  const drop = () => {
+    drops++; kept = catalogue = undefined
+    for (const [id, token] of tokens) if (token.listed) tokens.delete(id)
+  }
   const patchRow = (id, change) => {
     const at = kept?.rows.findIndex(row => row.id === id) ?? -1
     if (at < 0) return
@@ -159,9 +185,14 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     if (missing.length) {
       const answer = joinQueued('source', missing, ids => {
         const asked = new Map(ids.map(id => [id, lastWrite.get(id)]))
+        count('K2')
+        const askedAt = now()
         const run = host(null, ['charts', 'source', ...ids.flatMap(id => ['--project', id]), '--json'], {}).then(value => {
           // An answer asked before a later write of the chart never replaces its row.
-          for (const id of ids) if (!activeWrites.has(id) && lastWrite.get(id) === asked.get(id)) learn(id, value.charts?.[id] ?? null)
+          for (const id of ids) if (!activeWrites.has(id) && lastWrite.get(id) === asked.get(id)) {
+            if (value.charts && id in value.charts) hold(id, value.charts[id], askedAt)
+            learn(id, value.charts?.[id] ?? null)
+          }
           return value
         })
         const clear = () => { for (const id of ids) if (probing.get(id)?.answer === run) probing.delete(id) }
@@ -173,9 +204,9 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     }
     return new Map(await Promise.all(wanted.map(async id => [id, (await shared.get(id)).charts?.[id] ?? null])))
   }
-  const reread = id => { if (!activeWrites.has(id)) sources([id]).catch(drop) }
+  const reread = id => { if (!activeWrites.has(id)) asCaller('reread', () => sources([id])).catch(drop) }
 
-  const touch = id => { lastWrite.set(id, ++writeSeq); patchRow(id, { source: undefined }) }
+  const touch = id => { lastWrite.set(id, ++writeSeq); tokens.delete(id); patchRow(id, { source: undefined }) }
   const writing = async (id, fn, wrote = () => true) => {
     activeWrites.set(id, (activeWrites.get(id) ?? 0) + 1); touch(id)
     let changed = false
@@ -191,6 +222,7 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     const stamp = writeSeq, era = drops, no = ++reads, readAt = now()
     reading++
     let value
+    count('K1')
     try { value = await host(null, ['charts', 'list', '--json']) } finally { reading-- }
     const rows = (value.charts ?? []).filter(chart => LATTICE_PROJECT_ID.test(chart?.project_id ?? '')).map(chart => ({
       id: chart.project_id, name: validLatticeName(chart.name) ? chart.name : null,
@@ -201,6 +233,9 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     // A read begun before a drop, or older than the kept one, answers its callers only.
     if (era !== drops || kept?.no > no) return rows
     kept = { rows, no, stamp, readAt }
+    const shown = new Set(rows.map(row => row.id))
+    for (const [id, token] of tokens) if (token.source !== null && !shown.has(id) && token.at <= readAt) tokens.delete(id)
+    for (const row of rows) if (row.source !== null && !activeWrites.has(row.id) && !((lastWrite.get(row.id) ?? 0) > stamp)) hold(row.id, row.source, readAt, true)
     const moved = [...lastWrite].filter(([id, seq]) => seq > stamp || activeWrites.has(id)).map(([id]) => id)
     for (const id of moved) patchRow(id, { source: undefined })
     const answer = kept.rows
@@ -232,6 +267,16 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
       return Promise.resolve(rows)
     },
     sources,
+    // The tokens with no process: only when every asked chart has one at most HELD_MS old and no write since; otherwise null.
+    held(ids) {
+      const answer = new Map()
+      for (const id of ids) {
+        const token = tokens.get(id)
+        if (!token || now() - token.at >= HELD_MS) return null
+        answer.set(id, token.source)
+      }
+      return answer
+    },
     exists: async id => LATTICE_PROJECT_ID.test(id) && (await sources([id])).get(id) !== null,
     // K4: the chart's display name; the creator is Lattice's (the seat whose run created the store).
     async setName(id, name, from) {
@@ -319,6 +364,7 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
       // The receipt lookup (L20) reads and is polled: it must not drop the kept catalogue.
       // A notice ack is host-local and moves no chart token (L11a): it bumps no write sequence and re-reads no row.
       const read = latticeRunReads({ args, input }) || ['todo operation show', 'todo notice ack'].includes(args.slice(0, 3).join(' '))
+      if (args[0] === 'todo' && args[1] === 'display' && args[2] === 'read') count('K3')
       // Lattice undoes what a refused command made; no exit code (timeout) may have written.
       const counted = fn => read ? fn() : writing(id, fn, result => result.exitCode === 0 || result.exitCode === null)
       if (input === null) return counted(() => spawnOne(args, home, envOf(id, env), undefined, signal))

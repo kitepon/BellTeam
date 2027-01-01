@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { SEAT_COMMANDS, checkSeatArgs } from './cli.mjs'
+import { SEAT_COMMANDS, asCaller, checkSeatArgs } from './cli.mjs'
 import { CLONE_HELD_STATES, isPlanList, latticeCliCode, latticeError, latticeItem, latticeRunReads, NOTE_REFUSALS } from '../lattice-protocol.mjs'
 import { todoStartTarget, todoRetractTarget } from './add-gate.mjs'
 import { laneResolver, projectChart, projectHistory } from './projection.mjs'
@@ -447,7 +447,14 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
   async function lateNotice(effect, known, list = listed) {
     try {
       const rows = known ?? (await list()).rows, ids = [...rows.keys()]
-      const sources = await cli.sources(ids)
+      // Charts and their known external charts: a token already held costs no process, the rest share one K2 (README L4d).
+      const sources = new Map(), missing = []
+      for (const id of new Set(ids.flatMap(id => [id, ...othersOf(memos.get(id) ?? {})]))) {
+        const held = cli.held?.([id])
+        if (held) sources.set(id, held.get(id))
+        else missing.push(id)
+      }
+      if (missing.length) for (const [id, source] of await asCaller('late-notice', () => cli.sources(missing))) sources.set(id, source)
       const present = ids.filter(id => sources.get(id) !== null)
       const synced = await syncAll(present, effect, new Map(present.map(id => [id, { ...rows.get(id), source: sources.get(id) }])), sources)
       const schedules = await effect('schedules.read', {}).then(value => Array.isArray(value?.schedules) ? value.schedules : [], () => [])
@@ -467,7 +474,9 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
   }
   async function readChart(projectId, effect, limit) {
     // One K2 probe answers both the existence check and the read's change token.
-    const sources = await cli.sources([projectId, ...othersOf(memos.get(projectId) ?? {})]).catch(() => null) // the chart and its external predecessors in one process, as the round does
+    const wanted = [projectId, ...othersOf(memos.get(projectId) ?? {})]
+    // Held tokens need no process (README L4d); otherwise the chart and its external predecessors in one, as the round does.
+    const sources = cli.held?.(wanted) ?? await cli.sources(wanted).catch(() => null)
     if (!sources) await mustExist(projectId) // a failed probe: the existence check reports it as before
     else if (sources.get(projectId) == null) throw latticeError('LATTICE_CHART_NOT_FOUND', 404)
     const [memo] = sources ? await syncAll([projectId], effect, new Map([[projectId, { id: projectId, source: sources.get(projectId) }]]), sources, false, limit) : await syncAll([projectId], effect, undefined, undefined, false, limit)
