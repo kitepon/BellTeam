@@ -62,3 +62,16 @@ test('liveOnly counts a remote seat only when its row proves a live command, nev
   assert.deepEqual([...await transport.runningBots(bots)].sort(), ['bot-a', 'bot-b', 'bot-l'], 'the roster still lists the hibernated seat')
   assert.deepEqual([...await transport.runningBots(bots, { liveOnly: true })], ['bot-l'], 'unread bot-b and hibernated bot-a are not live')
 })
+
+test('the roster reuses a fresh seat-turns read; anything that acts asks Aiterm again', async () => {
+  let lists = 0
+  const client = { async call(name) { if (name !== 'pty_list') throw Error(name); lists++; return { structuredContent: { sessions: [{ session_id: 'bot-a', current_command: 'claude' }] } } } }
+  const transport = new AitermTransport({ client })
+  const bot = { id: 'bot-a', session: 'bot-a', harness: 'claude' }
+  await transport.seatTurns([]); assert.equal(lists, 1)
+  assert.deepEqual([...await transport.runningBots([bot])], ['bot-a']); assert.equal(lists, 1)
+  assert.equal(await transport.isRunning(bot), true); assert.equal(lists, 2)
+  await transport.runningBots([bot], { liveOnly: true }); assert.equal(lists, 3)
+  transport.seatListShareMs = 0
+  await transport.runningBots([bot]); assert.equal(lists, 4)
+})

@@ -120,6 +120,8 @@ const cliExitedTurn = () => Object.assign(new Error('AITERM_TURN_CLI_EXITED'), {
 const deadSeatOf = (seat, launchId) => seat?.state === 'dead' && Boolean(seat.launch_id) && (!launchId || seat.launch_id === launchId)
 const unsettledTurn = () => Object.assign(new Error('AITERM_TURN_UNSETTLED: the seat stream says idle while Aiterm still reports the turn running'), { waitOutcome: 'unsettled' })
 const SCREEN_SHARE_MS = 500
+// SeatTurns reads every 5 s after the previous read ends, so this covers one interval plus the reads.
+const SEAT_LIST_SHARE_MS = 8000
 // limit-wait.md: a held delivery re-asks every 6 h at most; no refusal for this long means nothing is held any more.
 const HELD_WAIT_MS = 7 * 60 * 60_000
 const limitKey = bot => [bot?.harness, bot?.model, bot?.reasoningEffort ?? null].join('|')
@@ -491,6 +493,8 @@ export class AitermTransport {
     // Members whose last move ended unconfirmed, with their count of unconfirmed moves in a row (retryMoves).
     this.moveFailures = new Map()
     this.screenShareMs = screenShareMs
+    this.seatList = null // session ids of the last seat-turns read, for the roster
+    this.seatListShareMs = SEAT_LIST_SHARE_MS
     this.screenReads = new Map() // `${session}:${history}` -> { at, read }: the last screen read, shared for SCREEN_SHARE_MS (audit F41)
     this.accountsUnsubscribe = accounts?.watch(force => {
       // Audit F21: a recorded input, intent, claim or seat record writes the registry on every delivery; the settings screens show only
@@ -571,7 +575,9 @@ export class AitermTransport {
     // remote-seat.md "Seat liveness": liveOnly asks the row's current_command (a hibernated seat is listed but not live); the roster's online stays listed.
     const listed = bot => liveOnly ? this.workState.live(bot.id, this.session(bot)) : this.workState.listed(bot.id, this.session(bot))
     const unread = refreshRemote ? remote.filter(bot => listed(bot) === null) : []
-    const [sessions] = await Promise.all([local.length ? this.localSessions({ liveOnly }) : new Set(),
+    // The roster (neither flag) takes the rows the seat-turns read just fetched; anything that acts on the answer reads afresh.
+    const shared = !liveOnly && !refreshRemote && this.seatList && Date.now() - this.seatList.at < this.seatListShareMs ? this.seatList.ids : null
+    const [sessions] = await Promise.all([local.length ? shared ?? this.localSessions({ liveOnly }) : new Set(),
       unread.length ? this.seatTurns(unread).catch(() => null) : null])
     return new Set([...local.filter(bot => sessions.has(this.session(bot))), ...remote.filter(bot => listed(bot) === true)].map(bot => bot.id))
   }
@@ -2704,6 +2710,7 @@ export class AitermTransport {
     const readAt = this.machineStreams.beginRead()
     const meta = sent ? { ...CALLER_META, 'aiterm/own_work_exclusions': sent } : null
     let result, extra = null
+    const listedAt = Date.now()
     try { result = await client.call('pty_list', { include: ['turn', 'own_work'] }, { meta: meta ?? CALLER_META })
     } catch (error) {
       // Seats on `remote` are read per machine, so a failed local list must not skip their rows or their lost-route resume.
@@ -2724,6 +2731,7 @@ export class AitermTransport {
     }
     // machine-stream.md "Readers after a body restart": listed rows (with or without a turn) offer their stream reader; never breaks the seat view.
     const listed = result?.structuredContent?.sessions
+    if (Array.isArray(listed)) this.seatList = { at: listedAt, ids: new Set(listed.map(row => row?.session_id).filter(Boolean)) }
     await this.#offerMachineStreams([...(Array.isArray(listed) ? listed : []), ...(extra?.listed ?? [])], readAt)
       .catch(error => process.stderr.write(`BellTeam machine stream resume: ${error?.message}\n`))
     // A dead CLI leaves its turn record open (Codex rollout): the launch that ended here is idle and not live.
