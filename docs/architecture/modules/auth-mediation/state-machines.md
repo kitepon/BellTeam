@@ -26,34 +26,44 @@ No machine, existing tables stay (no drawing to delete): caller sockets (activat
 | starting | SPAWNED | attached |
 | stop_requested | SETUP_FAILED (includes the refusal before spawn) | ended |
 | stop_requested | SPAWNED (the stop came between spawn and the listeners) | killing |
-| attached | STREAM_LOST, guard survive | detached |
-| attached | STREAM_LOST | killing (hangup) |
+| attached | STREAM_LOST (current stream), guard survive | detached |
+| attached | STREAM_LOST (current stream) | killing (hangup) |
 | attached | ATTACH | attached (old stream destroyed) |
 | attached | STOP, TIME_LIMIT, INPUT_LIMIT | killing |
 | attached, detached | CLOSED | ended |
 | detached | ATTACH | attached |
 | detached | STOP, TIME_LIMIT | killing |
 | killing | ATTACH | killing (the end frame goes to the new stream) |
+| killing | STOP, TIME_LIMIT, INPUT_LIMIT | killing (stdout resumed and SIGKILL sent again; the first reason stays) |
+| killing | STREAM_LOST (current stream) | killing (the stream is dropped, so no end frame; the reason stays) |
+| ended | ATTACH (the run ended while `attachRun` was connecting) | ended. Today's behaviour, kept by the first version: the answer is true and the new stream gets no frame and stays open. Fixed by its own bug task |
 | killing | CLOSED | ended |
 
-Every non-final state is `open-ended`: the process ends it. The time limit comes from the item, so the timer stays in the code and sends TIME_LIMIT. The one-per-item and 4-counted admission stays a lookup over the live runs. `attachRun` refusing a run that "is still starting" becomes the state check. Nothing is saved; a killed child is cleaned by `sweepStaleRuns`, unchanged.
+STREAM_LOST is sent only after checking that the lost stream is the current one: a replaced stream closes after the attach and is ignored. ATTACH is refused in `starting` and in `stop_requested`.
+
+Every non-final state is `open-ended`: the process ends it. The time limit comes from the item, so the timer stays in the code and sends TIME_LIMIT. The one-per-item and 4-counted admission stays a lookup over the live runs. `attachRun` refusing a run that "is still starting" becomes the state check (both states above). Nothing is saved; a killed child is cleaned by `sweepStaleRuns`, unchanged.
 
 ## direct-entry-session (one per provider connection)
 
 | State | Event | Next |
 | --- | --- | --- |
 | hello | PROOF_OK | listed (bound to the reservation; idle limit becomes reservation time + 30 s) |
-| hello | PROOF_REFUSED (bad frame, unknown device, bad signature, wrong or missing origin) | closed |
+| hello | PROOF_REFUSED (bad frame, unknown device, bad signature: the reservation stays waiting; wrong or missing origin: it ends, see below) | closed |
 | listed | HUMAN | listed (the reservation ends human_required) |
 | listed | SELECT with the right challenge | claimed |
-| listed, claimed | OTHER_MESSAGE | unchanged (the reservation ends target_mismatch) |
+| listed, claimed | OTHER_MESSAGE (also HUMAN and SELECT in claimed) | unchanged (the reservation ends target_mismatch) |
+| listed, claimed | RESERVATION_ENDED (the main exit: every end closes the session) | closed |
 | hello, listed, claimed | CLOSE, IDLE_TIMEOUT, BAD_FRAME, frame after the reservation ended, eviction (unproven only), quiesce | closed |
+
+Both direct entry machines are `open-ended`: the timers stay in the code, because `helloSeconds` and `expirySeconds` are parameters and `after` takes only a fixed number.
 
 ## direct-entry-reservation (one per tuple, at most one)
 
 | State | Event | Next (answer) |
 | --- | --- | --- |
 | waiting | BIND | bound |
+| waiting | ORIGIN_MISSING (signed proof without a single origin) | ended (unavailable) |
+| waiting | ORIGIN_MISMATCH (signed proof for another origin) | ended (target_mismatch) |
 | waiting | TIMEOUT / ABORT | ended (denied / unavailable) |
 | bound | HUMAN / MISMATCH / SPEND_DENIED | ended (human_required / target_mismatch / denied) |
 | bound | SPENT | spent |
@@ -62,14 +72,25 @@ Every non-final state is `open-ended`: the process ends it. The time limit comes
 | spent | SENT, SEND_FAILED, SESSION_CLOSED, ABORT, TIMEOUT | ended (indeterminate) |
 | spent | MISMATCH (before anything was sent: the send is then skipped) | ended (target_mismatch) |
 
+| ended | SPENT (the end came while the policy was being written) | ended: state and answer stay, the grant is used, nothing is sent |
+
+After `ended (indeterminate)` following a spend, `observe()` may still turn the answer into entered, verified or human_required.
+
 The first end wins. The reservation is memory only; a restart drops it and the spent grant stays spent.
+
+## Remembered facts without a machine
+
+| Code | Fact | Why no machine |
+| --- | --- | --- |
+| `audit-log.mjs` `maintain()` | `running` / `again` | It only merges calls: a call during a pass causes one more identical pass. The split table keeps "Kept: tried again at the next start or new day" |
+| `http.mjs` token rotation | saved `next` time | A due time, compared with the clock: success and failure differ only in the next time (days, or one hour). No other behaviour depends on the earlier result |
 
 ## Steps (one pull request each, Epinel adopts)
 
-1. Molly: the auth-mediation payload and the run host image carry `src/diagrams/`, `xstate` and the machine files. Ships before the first module release that needs it.
-2. Rai: `auth-run` machine; removes the run drawing.
+1. Rai: delete the three drawings without a machine (audit split, child status, vendor request) and draw the `provider.frame` wire to `integration.p_auth_mediation_provider`.
+2. Rai: `auth-run` machine; removes the run drawing. Molly adds `src/diagrams/`, `xstate` and the machine file to the auth-mediation payload and the run host image in the same pull request; that server image ships before the first module release that needs it.
 3. Rai: `direct-entry-reservation` machine.
 4. Rai: `direct-entry-session` machine (after 3).
-5. Rai: delete the three drawings without a machine (audit split, child status, vendor request).
+5. Rai: bug, attach after the run ended (after 2).
 
 Tests for 2-4: the existing run and direct-entry tests unchanged, plus one test per machine that drives every row of its table.
