@@ -1286,4 +1286,8 @@
   <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. તે પેજનું આખું સરનામું પેસ્ટ કરો</value></data>
   <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>પેજનું આખું સરનામું પેસ્ટ કરો</value></data>
   <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>સરનામું મોકલો</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>ટાસ્ક</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>સ્તર પ્રમાણે</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>જવાબદાર પ્રમાણે</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>સ્તર {0}</value></data>
 </root>

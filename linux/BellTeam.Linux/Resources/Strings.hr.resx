@@ -1286,4 +1286,8 @@ Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
   <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Zalijepite cijelu adresu te stranice</value></data>
   <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Zalijepite cijelu adresu stranice</value></data>
   <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Pošalji adresu</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>Zadatak</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Po redcima</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Po zaduženom</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Redak {0}</value></data>
 </root>

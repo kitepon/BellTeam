@@ -1286,4 +1286,8 @@ Saya mahu sediakan ini</value></data>
   <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Tampal keseluruhan alamat halaman itu</value></data>
   <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Tampal keseluruhan alamat halaman</value></data>
   <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Hantar alamat</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>Tugas</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Setiap baris</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Mengikut penanggungjawab</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Baris {0}</value></data>
 </root>

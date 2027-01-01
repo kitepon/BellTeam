@@ -1286,4 +1286,8 @@
   <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. ആ പേജിന്റെ മുഴുവൻ വിലാസവും ഒട്ടിക്കുക</value></data>
   <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>പേജിന്റെ മുഴുവൻ വിലാസവും ഒട്ടിക്കുക</value></data>
   <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>വിലാസം അയയ്ക്കുക</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>ടാസ്ക്</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>ഘട്ടം അനുസരിച്ച്</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>ചുമതല പ്രകാരം</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>{0}-ാം ഘട്ടം</value></data>
 </root>

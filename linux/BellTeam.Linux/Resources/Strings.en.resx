@@ -1286,4 +1286,8 @@ Please set this up for me</value></data>
   <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Paste the whole address of that page</value></data>
   <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Paste the whole page address</value></data>
   <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Send the address</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>Task</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>By tier</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>By assignee</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Tier {0}</value></data>
 </root>

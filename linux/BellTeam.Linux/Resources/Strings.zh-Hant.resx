@@ -1286,4 +1286,8 @@
   <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. 貼上該頁面的完整網址</value></data>
   <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>貼上頁面的完整網址</value></data>
   <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>傳送網址</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>工程</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>依層級</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>依負責人</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>第 {0} 層</value></data>
 </root>

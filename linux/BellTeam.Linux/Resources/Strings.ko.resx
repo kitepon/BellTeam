@@ -1286,4 +1286,8 @@
   <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. 그 페이지의 주소 전체 붙여넣기</value></data>
   <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>페이지 주소 전체를 붙여넣기</value></data>
   <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>주소 보내기</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>공정</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>단별</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>담당별</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>{0}단</value></data>
 </root>

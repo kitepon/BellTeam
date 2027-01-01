@@ -287,6 +287,13 @@ internal sealed class LatticeChartPage : Grid
     private readonly Button reminderButton;
     internal LatticeBoard Board { get; }
     internal LatticeTreeView Tree { get; }
+    // A chart narrower than this draws 担当 as a vertical list (screen-spec 工程表, the same width as Apple).
+    private const double Narrow = 760;
+    internal LatticeTaskList List { get; }
+    private bool narrow;
+    private bool Listed => narrow && View == "lanes";
+    private readonly Border railGlass;
+    private ScrollContentPresenter? presenter;
     // ツリー / 担当 / 過去ログ ("tree" / "lanes" / "history"): ツリー by default, remembered while the app is open (screen-spec "ツリー").
     internal static string View { get; set; } = "tree";
     // 接続 panel: closed to a right-edge handle by default, open/closed remembered while the app is open (screen-spec, Owner 2026-11-14, as Mac).
@@ -326,11 +333,17 @@ internal sealed class LatticeChartPage : Grid
     }
     // A short fade at the board's right edge: the next column reads as "more to the right", not as a cut card.
     // A mask on the scrolled content itself, so it reaches the edge and leaves the scroll bar above it untouched.
-    private static void FadeRightEdge(Control content) => content.SizeChanged += (_, e) => content.OpacityMask = new LinearGradientBrush
+    // The list has no next column, so it is not faded.
+    private void FadeRightEdge()
     {
-        StartPoint = new RelativePoint(e.NewSize.Width - 36, 0, RelativeUnit.Absolute), EndPoint = new RelativePoint(e.NewSize.Width, 0, RelativeUnit.Absolute),
-        GradientStops = [new GradientStop(Colors.Black, 0), new GradientStop(Colors.Transparent, 1)]
-    };
+        if (presenter is not { } content) return;
+        var width = content.Bounds.Width;
+        content.OpacityMask = Listed ? null : new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(width - 36, 0, RelativeUnit.Absolute), EndPoint = new RelativePoint(width, 0, RelativeUnit.Absolute),
+            GradientStops = [new GradientStop(Colors.Black, 0), new GradientStop(Colors.Transparent, 1)]
+        };
+    }
     private string? pendingDetail;
     internal void OpenWhenDrawn(string cardId) { pendingDetail = cardId; if (Feed.Snapshot is not null) Render(); }
     internal string? SelectedCard { get; private set; }
@@ -355,16 +368,24 @@ internal sealed class LatticeChartPage : Grid
         Board = new LatticeBoard(window.Avatar) { Background = Brushes.Transparent };
         if (window.Clock is { } clock) Board.Clock = clock;
         Board.CardOpened += id => OpenDetail(id);
+        List = new LatticeTaskList(window.Avatar);
+        List.CardOpened += id => OpenDetail(id);
         Tree = new LatticeTreeView(window.Avatar) { Background = Brushes.Transparent };
         Tree.CardOpened += id => OpenDetail(id);
         scroller = new ScrollViewer { Content = View == "tree" ? Tree : Board, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(0, 4, 0, 0) };
         scroller.ScrollChanged += (_, _) => { Board.ScrolledTo(scroller.Offset.X); LoadNextHistory(); };
         // A click on empty canvas clears the member highlight (screen-spec user path).
-        scroller.AddHandler(PointerPressedEvent, (_, e) => { if (e.Source is ScrollViewer or LatticeBoard or LatticeTreeView or ScrollContentPresenter && HighlightedMember is not null) Highlight(null); }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
-        scroller.TemplateApplied += (_, e) => FadeRightEdge(e.NameScope.Find<ScrollContentPresenter>("PART_ContentPresenter")!);
+        scroller.AddHandler(PointerPressedEvent, (_, e) => { if (e.Source is ScrollViewer or LatticeBoard or LatticeTreeView or LatticeTaskList or ScrollContentPresenter && HighlightedMember is not null) Highlight(null); }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        scroller.TemplateApplied += (_, e) =>
+        {
+            presenter = e.NameScope.Find<ScrollContentPresenter>("PART_ContentPresenter")!;
+            presenter.SizeChanged += (_, _) => FadeRightEdge();
+        };
+        // Posted: the redraw moves controls between parents, which must not happen inside their arrange.
+        SizeChanged += (_, e) => { if (View == "lanes" && e.NewSize.Width < Narrow != narrow) Avalonia.Threading.Dispatcher.UIThread.Post(Render); };
         board.Children.Add(scroller);
         stage.ColumnDefinitions = new ColumnDefinitions("92,*,Auto");
-        var railGlass = Glass(new ScrollViewer { Content = rail, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled }, 22, new Thickness(8, 12, 8, 12)); railGlass.Margin = new Thickness(14, 4, 4, 16); railGlass.VerticalAlignment = VerticalAlignment.Top;
+        railGlass = Glass(new ScrollViewer { Content = rail, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled }, 22, new Thickness(8, 12, 8, 12)); railGlass.Margin = new Thickness(14, 4, 4, 16); railGlass.VerticalAlignment = VerticalAlignment.Top;
         stage.Children.Add(railGlass);
         SetColumn(board, 1); board.Margin = new Thickness(4, 4, 6, 16); stage.Children.Add(board);
         var waitScroll = waitScroller = new ScrollViewer { Content = waits, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
@@ -443,6 +464,7 @@ internal sealed class LatticeChartPage : Grid
 
     internal void Render()
     {
+        narrow = Bounds.Width > 0 && Bounds.Width < Narrow;
         var snapshot = Feed.Snapshot; var now = window.Now();
         RenderToolbar(snapshot);
         bannerHost.Child = null;
@@ -469,10 +491,18 @@ internal sealed class LatticeChartPage : Grid
             // Pages are kept only while 過去ログ is open; history.closed changing under open pages reads the first page again (a457 rule 5).
             if (View != "history" || past.ClosedAtLoad is { } loaded && loaded != (snapshot.History?.Closed ?? 0)) past.Reset();
             if (View == "history") { if (!past.Opened) LoadHistory(); RenderHistory(past.With(snapshot), now); }
-            Control center = View switch { "tree" => Tree, "history" => history, _ => Board };
+            // The 接続 rows are one panel: above the list when narrow, in the right-edge panel otherwise.
+            if (Listed) { if (waitScroller!.Content == waits) waitScroller.Content = null; List.Show(snapshot, now, waits); List.Select(SelectedCard); List.Highlight(HighlightedMember); }
+            else if (waitScroller!.Content != waits) { List.Children.Clear(); waitScroller.Content = waits; }
+            Control center = View switch { "tree" => Tree, "history" => history, _ => Listed ? List : Board };
             if (!ReferenceEquals(scroller.Content, center)) { scroller.Content = center; treeOpened = false; }
             if (View == "tree" && !treeOpened) Avalonia.Threading.Dispatcher.UIThread.Post(OpenTree, Avalonia.Threading.DispatcherPriority.Background);
         }
+        railGlass.IsVisible = waitColumn.IsVisible = !Listed;
+        SetColumn(board, Listed ? 0 : 1); SetColumnSpan(board, Listed ? 3 : 1);
+        board.Margin = Listed ? default : new Thickness(4, 4, 6, 16);
+        scroller.HorizontalScrollBarVisibility = Listed ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
+        FadeRightEdge();
         var live = Feed.Connection == LatticeConnection.Live;
         Board.Flowing = live;
         // Reconnecting keeps the last drawing, dimmed; last_verified is a little dimmed too.
@@ -543,17 +573,18 @@ internal sealed class LatticeChartPage : Grid
     /// <summary>The segmented control ツリー / 担当 / 過去ログ N.</summary>
     private Border ViewSwitch(int finished)
     {
-        Button Segment(string label, string view)
-        {
-            var on = View == view;
-            var face = new Border { Child = Text(label, 12.5, on ? Ink : Muted, on ? FontWeight.SemiBold : FontWeight.Normal), CornerRadius = new CornerRadius(8), Padding = new Thickness(14, 5, 14, 5), Background = on ? Brush(Colors.White) : Brushes.Transparent };
-            if (on) face.BoxShadow = new BoxShadows(new BoxShadow { OffsetY = 1, Blur = 6, Color = Color.FromArgb(20, Ink.R, Ink.G, Ink.B) });
-            var button = Plain(face, label + (on ? LinuxStrings.LatticeWindow_ViewSwitch_1 : LinuxStrings.LatticeWindow_ViewSwitch_2));
-            AutomationProperties.SetAutomationId(button, "lattice-view-" + view);
-            button.Click += (_, _) => SetView(view);
-            return button;
-        }
-        return new Border { Child = Row(Segment(LinuxStrings.LatticeWindow_ViewSwitch_3, "tree"), Segment(LinuxStrings.LatticeWindow_ViewSwitch_4, "lanes"), Segment(LinuxStrings.LatticeWindow_ViewSwitch_5(finished), "history")), CornerRadius = new CornerRadius(10), Padding = new Thickness(3), Background = Brush(Muted, 0x1F), VerticalAlignment = VerticalAlignment.Center };
+        Button View_(string label, string view) => Segment(label, View == view, "lattice-view-" + view, () => SetView(view));
+        return new Border { Child = Row(View_(LinuxStrings.LatticeWindow_ViewSwitch_3, "tree"), View_(LinuxStrings.LatticeWindow_ViewSwitch_4, "lanes"), View_(LinuxStrings.LatticeWindow_ViewSwitch_5(finished), "history")), CornerRadius = new CornerRadius(10), Padding = new Thickness(3), Background = Brush(Muted, 0x1F), VerticalAlignment = VerticalAlignment.Center };
+    }
+    /// <summary>One part of a segmented control (the view switch, and 段ごと / 担当ごと in the narrow list).</summary>
+    internal static Button Segment(string label, bool on, string id, Action click)
+    {
+        var face = new Border { Child = Text(label, 12.5, on ? Ink : Muted, on ? FontWeight.SemiBold : FontWeight.Normal), CornerRadius = new CornerRadius(8), Padding = new Thickness(14, 5, 14, 5), Background = on ? Brush(Colors.White) : Brushes.Transparent };
+        if (on) face.BoxShadow = new BoxShadows(new BoxShadow { OffsetY = 1, Blur = 6, Color = Color.FromArgb(20, Ink.R, Ink.G, Ink.B) });
+        var button = Plain(face, label + (on ? LinuxStrings.LatticeWindow_ViewSwitch_1 : LinuxStrings.LatticeWindow_ViewSwitch_2));
+        AutomationProperties.SetAutomationId(button, id);
+        button.Click += (_, _) => click();
+        return button;
     }
     /// <summary>Switches the center between the tree, the lanes and 過去ログ; 詳細, highlight and the selected card's scroll position carry over.</summary>
     internal void SetView(string view)
@@ -664,7 +695,7 @@ internal sealed class LatticeChartPage : Grid
             rail.Children.Add(button);
         }
     }
-    internal void Highlight(string? botId) { HighlightedMember = botId; Board.Highlight(botId); Tree.Highlight(botId); ApplyHistory(); if (Feed.Snapshot is { } snapshot) { RenderRail(snapshot); RenderWaits(snapshot, window.Now()); } }
+    internal void Highlight(string? botId) { HighlightedMember = botId; Board.Highlight(botId); Tree.Highlight(botId); List.Highlight(botId); ApplyHistory(); if (Feed.Snapshot is { } snapshot) { RenderRail(snapshot); RenderWaits(snapshot, window.Now()); } }
 
     private static string GlyphState(string tone) => tone switch { "working" => "in-progress", "blocked" => "blocked", "ready" => "ready", "done" => "done", "retired" => "retired", _ => "pending" };
 
@@ -741,26 +772,26 @@ internal sealed class LatticeChartPage : Grid
         ScrollToCard(cardId);
         OpenDetail(cardId);
     }
-    internal Rect? CardRect(string id) => View switch { "tree" => Tree.CardRect(id), "lanes" => Board.CardRect(id), _ => HistoryRect(id) };
+    internal Rect? CardRect(string id) => View switch { "tree" => Tree.CardRect(id), "lanes" => Listed ? List.CardRect(id) : Board.CardRect(id), _ => HistoryRect(id) };
     // A 過去ログ row's place in the scrolled content (the panel's margin included); empty before layout or for an unfinished card.
     private Rect? HistoryRect(string id)
     {
         if (!historyRows.TryGetValue(id, out var row) || row.Bounds.Height == 0 || row.TranslatePoint(new Point(), history) is not { } at) return null;
         return new Rect(at.X + history.Margin.Left, at.Y + history.Margin.Top, row.Bounds.Width, row.Bounds.Height);
     }
-    private Control? CardElement(string id) => View switch { "tree" => Tree.CardElement(id), "lanes" => Board.CardElement(id), _ => historyRows.GetValueOrDefault(id) };
+    private Control? CardElement(string id) => View switch { "tree" => Tree.CardElement(id), "lanes" => Listed ? List.CardElement(id) : Board.CardElement(id), _ => historyRows.GetValueOrDefault(id) };
     private bool ScrollToCard(string cardId)
     {
         if (CardRect(cardId) is not { } rect) return false;
         // The lanes keep their names at the left edge; the tree and 過去ログ have none.
-        if (View is "tree" or "history") { scroller.UpdateLayout(); scroller.Offset = new Vector(Math.Max(0, rect.X - 40), Math.Max(0, rect.Y - 60)); }
+        if (View is "tree" or "history" || Listed) { scroller.UpdateLayout(); scroller.Offset = new Vector(Math.Max(0, rect.X - 40), Math.Max(0, rect.Y - 60)); }
         else ScrollBoard(rect.X, rect.Y);
         return true;
     }
     /// <summary>Brings a board point near the top left, clear of the lane names.</summary>
     internal void ScrollBoard(double x, double y) { scroller.UpdateLayout(); scroller.Offset = new Vector(Math.Max(0, x - LatticeChart.LabelWidth - 40), Math.Max(0, y - 60)); }
 
-    internal void OpenDetail(string cardId, bool morph = true) { SelectedCard = cardId; Board.Select(cardId); Tree.Select(cardId); ApplyHistory(); LoadDecision(cardId); ShowDetail(cardId, morph); }
+    internal void OpenDetail(string cardId, bool morph = true) { SelectedCard = cardId; Board.Select(cardId); Tree.Select(cardId); List.Select(cardId); ApplyHistory(); LoadDecision(cardId); ShowDetail(cardId, morph); }
     private async void LoadDecision(string cardId)
     {
         if (decisionApi is not { } source || run is not { } running || Feed.Snapshot?.Cards.FirstOrDefault(card => card.Id == cardId) is not { Producer: LatticeChart.OwnerId, Plan: { } plan, TaskId: { } task }) return;
@@ -772,7 +803,7 @@ internal sealed class LatticeChartPage : Grid
     internal bool CloseDetail()
     {
         if (SelectedCard is null) return false;
-        var card = SelectedCard; SelectedCard = null; detailHost.Content = null; Board.Select(null); Tree.Select(null); ApplyHistory();
+        var card = SelectedCard; SelectedCard = null; detailHost.Content = null; Board.Select(null); Tree.Select(null); List.Select(null); ApplyHistory();
         CardElement(card)?.Focus();
         return true;
     }

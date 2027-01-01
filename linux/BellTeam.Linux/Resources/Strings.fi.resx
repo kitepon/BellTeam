@@ -1286,4 +1286,8 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Liitä sivun koko osoite</value></data>
   <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Liitä sivun koko osoite</value></data>
   <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Lähetä osoite</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>Tehtävä</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Tasoittain</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Vastuuhenkilön mukaan</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Taso {0}</value></data>
 </root>

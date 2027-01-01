@@ -1286,4 +1286,8 @@ Ezt szeretném beállítani</value></data>
   <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Illessze be az oldal teljes címét</value></data>
   <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Illessze be az oldal teljes címét</value></data>
   <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Cím küldése</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>Feladat</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Sorok szerint</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Felelősönként</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>{0}. sor</value></data>
 </root>

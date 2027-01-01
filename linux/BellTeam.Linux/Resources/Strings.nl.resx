@@ -1286,4 +1286,8 @@ Ik wil dit instellen</value></data>
   <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Plak het volledige adres van die pagina</value></data>
   <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Plak het volledige paginaadres</value></data>
   <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Adres verzenden</value></data>
+  <data name="LatticeTaskList_Tasks" xml:space="preserve"><value>Taak</value></data>
+  <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Per rij</value></data>
+  <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Per verantwoordelijke</value></data>
+  <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Rij {0}</value></data>
 </root>
