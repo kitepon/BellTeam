@@ -5,6 +5,7 @@
   "source": [
     "ios/BellBot",
     "ios/BellBot/BellBot/Core/seat-approval.machine.json",
+    "ios/BellBot/BellBot/Core/terminal-folder-picker.machine.json",
     "docs/app-review-mac-follow-up.md",
     "docs/app-review-preparation.md",
     "docs/app-review-response.md",

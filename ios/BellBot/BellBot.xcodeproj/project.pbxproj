@@ -149,6 +149,7 @@
 		7ED63FAD87974D4838E6C975 /* ApprovalBoxClient in Frameworks */ = {isa = PBXBuildFile; productRef = E4C92BC76FAC3D0276C10F4D /* ApprovalBoxClient */; };
 		7EDA8878BC6C2253AD736426 /* CommunicationNotificationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E84D909378D259B30ED5A9AE /* CommunicationNotificationTests.swift */; };
 		80CF3C9F6A0C641FEE20B560 /* ConversationDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DA4E9B64A2516F75A7E8655 /* ConversationDraft.swift */; };
+		81BF2220689E1409EA133A0B /* terminal-folder-picker.machine.json in Resources */ = {isa = PBXBuildFile; fileRef = 33CAC28A9D4C890B8934E567 /* terminal-folder-picker.machine.json */; };
 		82026FF65EB547C1D169EC07 /* BellDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE16A23837111EDE2A7DE6F2 /* BellDiagnostics.swift */; };
 		823ED4141BA6256BC55D2A52 /* ApprovalsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1506528175F1B446FCBED20E /* ApprovalsTests.swift */; };
 		82C939EA660C75EED3519805 /* EventStreamLiveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E6415CA59C389AF3A2462C7 /* EventStreamLiveTests.swift */; };
@@ -394,6 +395,7 @@
 		32531494CC727C6D89D3A94F /* AIControlTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIControlTests.swift; sourceTree = "<group>"; };
 		3261621AD9FBA22C17AA737C /* ConversationScrollUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationScrollUITests.swift; sourceTree = "<group>"; };
 		32AA940588176E122E90B54C /* WorkGraphView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkGraphView.swift; sourceTree = "<group>"; };
+		33CAC28A9D4C890B8934E567 /* terminal-folder-picker.machine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "terminal-folder-picker.machine.json"; sourceTree = "<group>"; };
 		33D8AE71ED13C8400B4016C5 /* UpdateStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateStore.swift; sourceTree = "<group>"; };
 		34159608724106BC6A8BD90F /* RoomRecipientUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomRecipientUITests.swift; sourceTree = "<group>"; };
 		3501344025EE9B87993700A4 /* TerminalsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalsTests.swift; sourceTree = "<group>"; };
@@ -805,6 +807,7 @@
 				6105A5B0589F52BE5CD1EC05 /* SSHHostKey.swift */,
 				FB11FF0A780B86A23FA805B0 /* StateMachineDefinition.swift */,
 				4B95D329130180C382A1C82B /* StateMachineRunner.swift */,
+				33CAC28A9D4C890B8934E567 /* terminal-folder-picker.machine.json */,
 				D33FB8806A0ADA98A6BDC3BB /* Terminals.swift */,
 				3D64B86E479E381CE5BE0CB7 /* ThisMac.swift */,
 				ABF09858FAA98BE09EEF4582 /* UpdateModels.swift */,
@@ -1302,6 +1305,7 @@
 				1B2AF8B8F88B3AB4ACFDBA17 /* seat-approval.machine.json in Resources */,
 				7B634FDD47404E3AD5EAB926 /* server-installation.en.md in Resources */,
 				BC19A6B5DD7F3EEC8B91E04F /* server-installation.md in Resources */,
+				81BF2220689E1409EA133A0B /* terminal-folder-picker.machine.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

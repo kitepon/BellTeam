@@ -1066,6 +1066,33 @@ final class TerminalsTests: XCTestCase {
         XCTAssertEqual(model.createNote, TerminalFolderPicker.createFailedText)
     }
 
+    func testASecondCreateWhileOneRunsIsNothingAndAnOlderReadIsDropped() async {
+        var creates = 0
+        var held: CheckedContinuation<TerminalFolderStatus, Never>?
+        var older: CheckedContinuation<TerminalFolders, Never>?
+        let model = TerminalFolderPickerModel(read: { path in
+            if path == "/slow" { return await withCheckedContinuation { older = $0 } }
+            return TerminalFolders(path: path ?? "/Users/kite")
+        }, make: { _ in creates += 1; return await withCheckedContinuation { held = $0 } })
+        await model.open(nil)
+        model.newName = "x"
+        let create = Task { await model.createFolder() }
+        while held == nil { await Task.yield() }
+        XCTAssertTrue(model.creating)
+        await model.createFolder()
+        XCTAssertEqual(creates, 1)
+        held?.resume(returning: TerminalFolderStatus())
+        await create.value
+        XCTAssertFalse(model.creating)
+        let slow = Task { await model.open("/slow") }
+        while older == nil { await Task.yield() }
+        XCTAssertEqual(model.content, .loading)
+        await model.open("/Users/kite/new")
+        older?.resume(returning: TerminalFolders(path: "/slow"))
+        await slow.value
+        XCTAssertEqual(model.content, .listed(TerminalFolders(path: "/Users/kite/new")))
+    }
+
     private func folders(_ path: String, parent: String?, names: [String]) -> TerminalFolders {
         TerminalFolders(path: path, parent: parent, entries: names.map { TerminalFolderEntry(name: $0, path: "\(path)/\($0)") })
     }

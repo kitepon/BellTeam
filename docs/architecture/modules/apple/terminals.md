@@ -143,19 +143,7 @@ stateDiagram-v2
 
 ### フォルダ選びの状態（S6）
 
-```mermaid
-stateDiagram-v2
-  [*] --> Loading: シートを開く（ホーム）
-  Loading --> Listed: 200（reasonの有無によらず）
-  Loading --> Failed: 通信失敗・5xx・TERMINAL_NOT_FOUND
-  Loading --> Unsupported: 404（TERMINAL_NOT_FOUND以外）・405
-  Failed --> Loading: もう一度（同じ場所）
-  Listed --> Loading: サブフォルダ・上へ・もう一度（reasonあり）
-  Listed --> Listed: 作るの拒否（reasonあり・名前の誤り）は欄の下に文
-  Listed --> Loading: 作る成功（現在を読み直し、続けて新しいフォルダを開く）
-  Listed --> [*]: このフォルダにする（reasonなしのときだけ）→ workspaceRoot
-  Unsupported --> [*]: 閉じる（文字入力の欄が残る）
-```
+状態の図：`apple-terminal-folder-picker`（[terminal-folder-picker.machine.json](../../../../ios/BellBot/BellBot/Core/terminal-folder-picker.machine.json)）。「作る」が拒否された時（`reason`あり・名前の誤り）は一覧のまま欄の下に文を出す。作れた時は現在の場所を読み直し、続けて新しいフォルダを開く。「このフォルダにする」は`reason`が無い時だけ出る。
 
 最新の要求だけが画面を更新する（連打した古い読みは捨てる）。ロックや二重実行の防止は置かず、読みは何度でも繰り返せる。
 
