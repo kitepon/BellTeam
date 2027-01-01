@@ -87,11 +87,11 @@ factory option `readRemovalStates: () => Promise<{removals:[{botId:string,active
 
 状態×事象（宛先ごとの受領。既存の[親安定の耐久受領](durable-receipt.md#a-seat-awaiting-its-user-a413-bughub-7681-follow-up-trony-2026-11-18)と同じ表）:
 
-| 状態 \ 事象 | 席が`BOT_AWAITING_USER` | 席のターン終了（queue change）/ 60秒 | Body交換・再起動 | 宛先Bot削除 | 受理（accepted） |
-| --- | --- | --- | --- | --- | --- |
-| queued | queued（`awaiting`で60秒skip、失敗行0） | drain → dispatching | queued のまま。起動後の最初のdrainで再送 | `BOT_NOT_FOUND`で`failed`を一度 | — |
-| dispatching | queued（not_started） | — | unknown相当（自動再入力0。既存規則） | failed（一度） | running / steered |
-| running | — | — | 既存の追跡不明の規則 | — | — |
+受領の状態は[conversation-receipt.machine.json](../../../../src/conversation-receipt.machine.json)、待ちは[receipt-wait.machine.json](../../../../src/receipt-wait.machine.json)（[親安定の耐久受領](durable-receipt.md#a-seat-awaiting-its-user-a413-bughub-7681-follow-up-trony-2026-11-18)と同じ仕組み）。ファイルに無い決まり:
+
+- `BOT_AWAITING_USER`で断られた受領は`queued`に戻り（失敗行は0）、席のターン終了（queue change）か60秒でもう一度届ける。
+- Body交換・再起動では、`queued`は起動後の最初のdrainで再送する。`dispatching`はunknown相当で、自動では再入力しない。
+- 宛先Botが削除されたら`BOT_NOT_FOUND`で一度だけ`failed`にする。
 
 Self-exit: 席のqueue change、60秒の再確認、受理、終端状態、宛先削除のどれかで`awaiting`は消える。席が開いたままのダイアログ・ログイン待ちは、受領が`queued`のまま「待ち」として見え、1分に1回だけ断られる。守るもの（named protection）は、入力の二重送信（unknownは再送しない）だけ。
 
@@ -184,10 +184,7 @@ peer行（`kind: "peer"`、ラベル「送り手 → 宛先」）の下に、相
 
 ## 再起動で切れた配送の終端
 
-| 状態 | 事象 | 次の状態 |
-| --- | --- | --- |
-| direct行 `running`/`steered`（前のprocessのcallbackが所有） | 本体/会話子のprocessが替わる | 新processの最初の`fork.sweep`（`Messenger.sweepForkNotices`の初回走査）が、このprocessの開始時刻より前の行だけを`failed` + `delivery_tracking{admission:'accepted',completion:'unknown'}`で終える（`ConversationStore.unsettledBefore`）。`delivered`にはしない（届いたか不明のため） |
-| 同process内の行 | 初回走査 | 触らない（callbackが生きている） |
-| 終えた行 | 次の走査 | `failed`は対象外なので再書込みなし |
+- 本体か会話子のprocessが替わると、前のprocessのcallbackが持っていたdirect行（`running`/`steered`）は、新processの最初の`fork.sweep`（`Messenger.sweepForkNotices`の初回走査）が終える。対象はこのprocessの開始時刻より前の行だけで、`failed` + `delivery_tracking{admission:'accepted',completion:'unknown'}`にする（`ConversationStore.unsettledBefore`）。`delivered`にはしない（届いたか不明のため）。
+- 同じprocess内の行は触らない（callbackが生きている）。終えた行は`failed`なので、次の走査は書き直さない。
 
 分身の問い合わせ（fork）の行は[fork-inquiry.md](fork-inquiry.md)の既存の終端が先に処理する。execution側のupdate-holdの`interrupted`一覧は、この終端の入力にしない（行の状態が正本）。

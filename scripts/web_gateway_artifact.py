@@ -19,7 +19,8 @@ SOURCE_ROOT = Path(__file__).resolve().parents[1]
 CONVERSATION_MACHINES = ('send-gate', 'conversation-channel', 'conversation-receipt', 'machine-request', 'machine-file-index',
     'conversation-call', 'conversation-call-entry', 'conversation-background-parent', 'conversation-background-child',
     'conversation-delivery-release', 'conversation-native-delivery', 'receipt-wait', 'receipt-route', 'room-schedule',
-    'self-turns-follow', 'fork-notice', 'fork-sweep')
+    'self-turns-follow', 'fork-notice', 'fork-sweep',
+    'room-timeline-index', 'room-checkpoint-save')
 
 
 def machine_files(*names):
