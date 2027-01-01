@@ -11,10 +11,10 @@ import { createRunner } from '../diagrams/runner.mjs'
 import connectMachine from './connect.machine.json' with { type: 'json' }
 import streamMachine from './stream.machine.json' with { type: 'json' }
 import { createSecretMirror } from './secret-mirror.mjs'
-import { answeredAttachTarget, attachTarget, filedLabel, phaseClose, planLink, targetChart } from './link-plan.mjs'
-import { describeAction, keysOf, judgeReceipt, UNKNOWN_REISSUE_MS } from './operations.mjs'
-import { WITHDRAW_REASON, holds, isOwnerLane, cardsToTell, adderOf, tellMessage, keyOf, TELL_PER_SCAN, cardsToWithdraw, withdrawKey, withdrawMessage } from './owner-lane.mjs'
-import { planRelay, relayAccepted, RELAY_MAX_AGE_MS, RELAY_ROW_KEEP_MS, RELAY_FEATURE_START } from './answer-relay.mjs'
+import { answeredAttachTarget, attachTarget, filedLabel, linkState, phaseClose, planLink, targetChart } from './link-plan.mjs'
+import { describeAction, keysOf, judgeReceipt, stepNext, stepState } from './operations.mjs'
+import { WITHDRAW_REASON, holds, isOwnerLane, cardsToTell, adderOf, tellMessage, keyOf, tellState, TELL_PER_SCAN, cardsToWithdraw, withdrawKey, withdrawMessage } from './owner-lane.mjs'
+import { planRelay, relayAccepted, relayNext, relayRowState, RELAY_MAX_AGE_MS, RELAY_ROW_KEEP_MS, RELAY_FEATURE_START } from './answer-relay.mjs'
 import { approvalsError } from '../approval-box-extension-protocol.mjs'
 
 export const STATE_DIR = '/srv/bellteam/state/approval-box-extension'
@@ -54,7 +54,8 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     if (rows) return rows
     const text = await files.read(rowsPath)
     const parsed = text ? JSON.parse(text) : null
-    rows = (parsed?.rows ?? []).filter(row => !(row.state === 'answered' || row.state === 'closed') || now() - Date.parse(row.updatedAt) < ROW_KEEP_MS || (row.state === 'answered' && row.attached))
+    // an old attached answer stays until the owner scan has read that its task ended
+    rows = (parsed?.rows ?? []).filter(row => linkState(row.state, 'AGED') !== 'removed' || now() - Date.parse(row.updatedAt) < ROW_KEEP_MS || (row.state === 'answered' && row.attached))
     return rows
   }
   const saveRows = () => files.write(rowsPath, `${JSON.stringify({ version: 1, rows })}\n`)
@@ -65,15 +66,17 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     const parsed = text ? JSON.parse(text) : null
     // Ledgers of version 1 were created at the first entitled tick, which on a closed gate (Owner account read expired, 11/27) was hours after install and hid the answers made meanwhile: one-time move back to the release date.
     const migrate = parsed && parsed.version !== 2
-    book = { since: migrate ? RELAY_FEATURE_START : parsed?.since ?? new Date(now()).toISOString(), rows: (parsed?.rows ?? []).filter(row => now() - Date.parse(row.at) < RELAY_ROW_KEEP_MS) }
+    book = { since: migrate ? RELAY_FEATURE_START : parsed?.since ?? new Date(now()).toISOString(), rows: (parsed?.rows ?? []).filter(row => now() - Date.parse(row.at) < RELAY_ROW_KEEP_MS || relayNext(relayRowState(row), 'AGED') !== 'removed') }
     if (!parsed || migrate) await saveBook()
     return book
   }
   let bookLoading = null
   const saveBook = () => files.write(bookPath, `${JSON.stringify({ ...book, version: 2 })}\n`)
   // F8 (README section 13, A4): claim at Approval Box, one send, report. The server holds who delivers, so one answer wakes a seat once.
-  const bookRow = async (id, fields) => {
-    const current = await loadBook()
+  // The event names the transition; the row is written only when the machine takes it.
+  const bookRow = async (id, type, fields) => {
+    const current = await loadBook(), state = relayRowState(current.rows.find(row => row.decisionId === id))
+    if (relayNext(state, type) === state && !(state === 'claimed' && type === 'CLAIMED')) return
     book = { ...current, rows: [...current.rows.filter(row => row.decisionId !== id), { decisionId: id, ...fields, at: new Date(now()).toISOString() }] }
     await saveBook()
   }
@@ -84,7 +87,8 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     if (!row?.report) return true
     try {
       const { status } = await carry(effect, id, row.report)
-      if (![200, 403, 404, 409].includes(status)) return true
+      const state = relayRowState(row)
+      if (![200, 403, 404, 409].includes(status) || relayNext(state, 'REPORTED') === state) return true
       delete row.report
       await saveBook()
       return true
@@ -98,17 +102,17 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     if (!plan) return
     const claim = await carry(effect, d.id, 'claim'), reason = claim.json?.error?.reason ?? null
     diagOnce(`claim|${d.id}|${claim.status}`, 'claim', { id: d.id, status: claim.status, reason })
-    if (claim.status === 404) return bookRow(d.id, { delivery: 'gone' })
-    if (claim.status === 409 && reason === 'not_available') return bookRow(d.id, { delivery: 'yielded' })
+    if (claim.status === 404) return bookRow(d.id, 'GONE', { delivery: 'gone' })
+    if (claim.status === 409 && reason === 'not_available') return bookRow(d.id, 'YIELDED', { delivery: 'yielded' })
     if (claim.status !== 200 && claim.status !== 403) throw fail('APPROVALS_UNAVAILABLE', 503) // includes 409 "claimed": asked again next tick
     const claimed = claim.status === 200
-    if (claimed) await bookRow(d.id, { delivery: 'claimed', claim: 200 }) // before the send
+    if (claimed) await bookRow(d.id, 'CLAIMED', { delivery: 'claimed', claim: 200 }) // before the send
     const sent = await effect('seat.message', { target: plan.target, message: claimed ? plan.message : plan.legacyMessage }, sendTimeoutMs)
       .catch(error => { if (!claimed) throw error; return null })
     const taken = Boolean(sent) && relayAccepted(sent.delivery)
     if (!claimed && !taken && sent.delivery !== 'refused') throw fail('APPROVALS_EFFECT_FAILED', 503)
     const delivery = taken || !claimed ? sent.delivery : 'failed' // A4b: one send per claim; on 'failed' the connector delivers
-    await bookRow(d.id, { delivery, deliveryId: sent?.deliveryId ?? null, claim: claim.status, ...claimed ? { report: taken ? 'delivered' : 'failed' } : {} })
+    await bookRow(d.id, !claimed ? 'SENT' : taken ? 'TAKEN' : 'NOT_TAKEN', { delivery, deliveryId: sent?.deliveryId ?? null, claim: claim.status, ...claimed ? { report: taken ? 'delivered' : 'failed' } : {} })
     process.stderr.write(`approval-box-extension relay ${d.id} claim ${claim.status} ${delivery}\n`)
     await report(effect, d.id)
   }
@@ -277,17 +281,20 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   const observe = async (effect, batch, step) => {
     const answer = await effect('lattice.ownerTaskReceipt', { projectId: step.at.projectId, operationId: step.operationId })
     const verdict = judgeReceipt({ at: step.at, projectId: step.at.projectId, operationId: step.operationId, invocations: step.invocations }, answer)
-    if (verdict === 'done') { step.done = true; await saveOps(); return true }
-    if (verdict !== 'unknown') { await dropStep(batch, step); process.stderr.write(`approval-box-extension link step ${verdict}\n`); throw fail('APPROVALS_EFFECT_REFUSED', 409) }
-    return false
+    if (verdict === 'unknown') return false
+    const { state } = stepNext(stepState(step), { type: verdict === 'done' ? 'PROVEN' : 'REFUSED' })
+    if (state === 'done') { step.done = true; await saveOps(); return true }
+    await dropStep(batch, step); process.stderr.write(`approval-box-extension link step ${verdict}\n`); throw fail('APPROVALS_EFFECT_REFUSED', 409)
   }
   const issue = async (effect, batch, step, action) => {
     const invocationId = randomUUID(), sentAt = step.issuedAt
     step.invocations.push(invocationId); step.issuedAt = now()
     await saveOps() // before the send: a crash after this line observes, never writes blind
     try { await effect('lattice.ownerTask', { projectId: action.projectId, args: action.args, input: action.input ?? null, operationId: step.operationId, invocationId }) } catch (error) {
-      if (error?.code === 'APPROVALS_NOT_DISPATCHED') { step.invocations.pop(); step.issuedAt = sentAt; await saveOps() } // the parent proved zero sends: the same operation may go again
-      else if (error?.code === 'APPROVALS_EFFECT_REFUSED') await dropStep(batch, step)
+      if (error?.code === 'APPROVALS_NOT_DISPATCHED') { // the parent proved zero sends: the same operation may go again
+        const { state } = stepNext(stepState(step), { type: 'NOT_DISPATCHED', sends: step.invocations.length })
+        step.invocations.pop(); step.issuedAt = state === 'issued' ? sentAt : undefined; await saveOps()
+      } else if (error?.code === 'APPROVALS_EFFECT_REFUSED' && stepNext(stepState(step), { type: 'REFUSED' }).state === 'removed') await dropStep(batch, step)
       throw error
     }
     if (!(await observe(effect, batch, step))) throw fail('APPROVALS_EFFECT_FAILED', 503) // sent, no proof yet: later ticks observe
@@ -295,14 +302,14 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   // An issued step is observed, never written again, until the proof comes; after UNKNOWN_REISSUE_MS without any it is issued again under the same operationId (a replay answers with the receipt).
   const settle = async (effect, batch, step, action) => {
     if (await observe(effect, batch, step)) return
-    if (action && now() - step.issuedAt >= UNKNOWN_REISSUE_MS) return issue(effect, batch, step, action)
+    if (stepNext(stepState(step), { type: 'TICK', action: Boolean(action), issuedAt: step.issuedAt, now: now() }).send) return issue(effect, batch, step, action)
     throw fail('APPROVALS_EFFECT_FAILED', 503)
   }
   const execute = async (effect, d, plan) => {
     const all = await loadOps()
     let batch = all[d.id]
     if (batch && batch.version !== d.version) { // an older version's steps are resolved first; the newer version never inherits them
-      for (const step of batch.steps.filter(item => !item.done && item.invocations.length)) await settle(effect, batch, step, null)
+      for (const step of batch.steps.filter(item => stepState(item) === 'issued')) await settle(effect, batch, step, null)
       batch = null
     }
     batch = all[d.id] = batch ?? { version: d.version, steps: [] }
@@ -317,10 +324,10 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
         continue
       }
       let step = batch.steps.find(item => item.key === keys[i])
-      if (step?.done) continue
+      if (step && stepState(step) === 'done') continue
       if (!step) { step = { key: keys[i], operationId: randomUUID(), at: describeAction(action), invocations: [] }; batch.steps.push(step); await saveOps() }
-      if (step.invocations.length) await settle(effect, batch, step, action)
-      else await issue(effect, batch, step, action)
+      if (stepState(step) === 'issued') await settle(effect, batch, step, action)
+      else if (stepNext(stepState(step), { type: 'ISSUE' }).send) await issue(effect, batch, step, action)
     }
   }
   const process_ = async (effect, id, memo) => {
@@ -442,6 +449,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   const toldPath = join(stateDir, 'owner-told.json')
   const loadTold = async () => (told ??= JSON.parse((await files.read(toldPath)) ?? '{"items":{}}').items ?? {})
   const saveTold = () => files.write(toldPath, `${JSON.stringify({ version: 1, items: told })}\n`)
+  const markTold = (record, key, target, count) => { if (tellState(record[key], now(), 'SENT') === 'told') record[key] = { toldAt: new Date(now()).toISOString(), count: count + 1, to: target } }
   const warn = (what, id, error) => process.stderr.write(`approval-box-extension owner-lane ${what} ${id} ${error?.code ?? 'FAILED'}\n`)
   const cardCache = new Map() // projectId -> { stamp, cards }: a chart whose epoch+version did not move keeps its cards, so a quiet minute spawns no Lattice CLI (audit F1)
   const ownerScan = async (effect, memo) => {
@@ -449,7 +457,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     lastOwnerScan = now()
     for (const row of (await loadRows()).filter(item => item.filed).slice(0, 10)) { // O4
       try { await effect('decisions.cancel', { decisionId: row.decisionId, reason: WITHDRAW_REASON }) } catch (error) { if (error?.code !== 'APPROVALS_EFFECT_REFUSED') { warn('withdraw', row.decisionId, error); continue } } // a failing cancel keeps its row for the next scan and never stops the telling below
-      rows = (await loadRows()).filter(item => item !== row)
+      if (linkState(row.state, 'WITHDRAWN') === 'removed') rows = (await loadRows()).filter(item => item !== row)
       await saveRows()
     }
     const record = await loadTold(), listed = await members(effect), roster = new Set(listed.map(member => member.id)), harnessOf = id => listed.find(member => member.id === id)?.harness, seen = new Set(), seenWithdraw = new Set()
@@ -457,7 +465,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     const charts = await effect('lattice.charts', {})
     const scanStart = now()
     let readCount = 0, deferred = 0
-    const expired = new Set(rows.filter(row => row.state === 'answered' && row.attached && now() - Date.parse(row.updatedAt) >= ROW_KEEP_MS))
+    const expired = new Set(rows.filter(row => row.state === 'answered' && linkState(row.state, 'AGED') === 'removed' && row.attached && now() - Date.parse(row.updatedAt) >= ROW_KEEP_MS))
     const unread = new Set()
     for (const id of cardCache.keys()) if (!charts.some(chart => chart.projectId === id)) cardCache.delete(id)
     const stampOf = chart => (chart.epoch === undefined ? null : `${chart.epoch}:${chart.version}`)
@@ -499,7 +507,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
           if (!open) continue
           const answer = await effect('seat.message', { target, message: withdrawMessage({ projectId: chart.projectId, chartName: chart.name, card, decisionId: row.decisionId, count, harness: harnessOf(target) }) })
           if (!relayAccepted(answer.delivery) && answer.delivery !== 'refused') continue
-          record[key] = { toldAt: new Date(now()).toISOString(), count: count + 1, to: target }
+          markTold(record, key, target, count)
           sent++
           await saveTold()
         } catch (error) { warn('withdraw-tell', key, error) }
@@ -514,7 +522,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
           if (count === 0) await effect('lattice.link', { projectId: chart.projectId, plan: card.plan, taskId: card.taskId }) // L18 then leaves the card to this telling
           const answer = await effect('seat.message', { target, message: tellMessage({ projectId: chart.projectId, chartName: chart.name, card, count, harness: harnessOf(target) }) })
           if (!relayAccepted(answer.delivery) && answer.delivery !== 'refused') continue // not taken: the next scan tries again
-          record[key] = { toldAt: new Date(now()).toISOString(), count: count + 1, to: target }
+          markTold(record, key, target, count)
           sent++
           await saveTold()
         } catch (error) { warn('tell', key, error) }
@@ -535,7 +543,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
         ? seenWithdraw.has(key) && rows.some(row => `withdraw:${row.projectId}/${row.plan}/${row.taskId}` === key && row.state === 'linked')
         : seen.has(key) && !rows.some(row => `${row.projectId}/${row.plan}/${row.taskId}` === key && holds(row))
     }
-    const keep = Object.fromEntries(Object.entries(record).filter(stays))
+    const keep = Object.fromEntries(Object.entries(record).filter(entry => stays(entry) || tellState(entry[1], now(), 'GONE') !== 'removed'))
     if (Object.keys(keep).length !== Object.keys(record).length) { told = keep; await saveTold() }
   }
 

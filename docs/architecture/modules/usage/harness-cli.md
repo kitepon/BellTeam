@@ -19,18 +19,7 @@ Login is unchanged: each CLI's own official flow through Aiterm; BellTeam stores
 
 ## Data flow and states
 
-```mermaid
-stateDiagram-v2
-  [*] --> checking: usage start
-  checking --> installed: probe finds a CLI
-  checking --> not_installed: probe finds none
-  not_installed --> installing: press
-  installing --> installed: install ok, re-probe finds it
-  installing --> failed: install failed, still none
-  failed --> installing: press again
-  installed --> installed: press (busy=true, then new version) or press fails (lastError set)
-  installed --> not_installed: recheck finds it removed
-```
+States: [`cli-install`](../../../../src/cli-install.machine.json) (`diagrams show cli-install`), one per AI; `HarnessCli` loads it.
 
 `state` is readiness. `installed` whenever a usable CLI exists, whatever an update does. `installing` and `failed` exist only while the CLI is absent. `busy` (an installer is running) and `lastError` (`{code,message}` of the last failed press) overlay any state. Execution treats only `installed` as ready; `checking`, `not_installed`, `installing`, `failed` all mean "wait". Self-exit of every non-ready state: press the button, or install it by hand, then `recheck`/the next probe; nothing is a lock.
 

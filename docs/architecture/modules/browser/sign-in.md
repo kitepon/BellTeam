@@ -48,6 +48,8 @@ The call answers `{status}` only. View: `browser_sign_in` in [module.c4](module.
 
 ## Page states
 
+Where a call is: [sign-in.machine.json](../../../../src/browser/sign-in.machine.json) (id `browser-sign-in`, one per call). The table below says what happens in each.
+
 Fields are visible elements of the top document:
 
 | Kind | Selector |

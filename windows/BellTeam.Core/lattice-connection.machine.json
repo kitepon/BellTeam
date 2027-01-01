@@ -1,0 +1,146 @@
+{
+  "id": "windows-lattice-connection",
+  "version": "1",
+  "initial": "connecting",
+  "description": "the event stream of one open chart",
+  "states": {
+    "connecting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the first snapshot or a failure comes",
+      "on": {
+        "live": {
+          "target": "live"
+        },
+        "reconnecting": {
+          "target": "reconnecting"
+        },
+        "notfound": {
+          "target": "notfound"
+        },
+        "unsupported": {
+          "target": "unsupported"
+        },
+        "login": {
+          "target": "login"
+        }
+      }
+    },
+    "live": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the stream drops or goes silent",
+      "on": {
+        "connecting": {
+          "target": "connecting"
+        },
+        "reconnecting": {
+          "target": "reconnecting"
+        },
+        "notfound": {
+          "target": "notfound"
+        },
+        "unsupported": {
+          "target": "unsupported"
+        },
+        "login": {
+          "target": "login"
+        }
+      }
+    },
+    "reconnecting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when a snapshot comes again",
+      "on": {
+        "connecting": {
+          "target": "connecting"
+        },
+        "live": {
+          "target": "live"
+        },
+        "notfound": {
+          "target": "notfound"
+        },
+        "unsupported": {
+          "target": "unsupported"
+        },
+        "login": {
+          "target": "login"
+        }
+      }
+    },
+    "notfound": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the chart is closed",
+      "on": {
+        "connecting": {
+          "target": "connecting"
+        },
+        "live": {
+          "target": "live"
+        },
+        "reconnecting": {
+          "target": "reconnecting"
+        },
+        "unsupported": {
+          "target": "unsupported"
+        },
+        "login": {
+          "target": "login"
+        }
+      }
+    },
+    "unsupported": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when an older server is asked again and answers",
+      "on": {
+        "connecting": {
+          "target": "connecting"
+        },
+        "live": {
+          "target": "live"
+        },
+        "reconnecting": {
+          "target": "reconnecting"
+        },
+        "notfound": {
+          "target": "notfound"
+        },
+        "login": {
+          "target": "login"
+        }
+      }
+    },
+    "login": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the window connects again",
+      "on": {
+        "connecting": {
+          "target": "connecting"
+        },
+        "live": {
+          "target": "live"
+        },
+        "reconnecting": {
+          "target": "reconnecting"
+        },
+        "notfound": {
+          "target": "notfound"
+        },
+        "unsupported": {
+          "target": "unsupported"
+        }
+      }
+    }
+  }
+}

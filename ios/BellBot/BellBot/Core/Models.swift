@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 /// conversation clone-chat.md: an addressable clone of a Bot (`GET /api/bots` `clones[]`).
@@ -1255,22 +1256,42 @@ enum OnePasswordResult: Equatable {
         case .off: String(localized: "連携を解除しました。")
         }
     }
+}
+
+/// one-password-check.machine.json with the words the server gave.
+@MainActor
+final class OnePasswordCheck: ObservableObject {
+    private let machine = StateMachineRunner("one-password-check.machine.json")
+    private var watch: AnyCancellable?
+    private var detail = ""
+
+    init() { watch = machine.objectWillChange.sink { [weak self] in self?.objectWillChange.send() } }
+
+    var saving: Bool { machine.isIn("save.running") }
+    var result: OnePasswordResult {
+        if machine.isIn("result.checking") { return .checking }
+        if machine.isIn("result.connected") { return .connected(detail) }
+        if machine.isIn("result.failed") { return .failed(detail) }
+        return machine.isIn("result.off") ? .off : .none
+    }
+
+    func begin() { machine.take("CHECK") }
+    func end() { machine.take("DONE") }
+    func noAnswer() { machine.take("NO_ANSWER") }
 
     /// The PATCH response `{setting}`. Unlike the header line, no connection means no detail here (same as Web).
-    static func saved(_ setting: FeatureSetting) -> OnePasswordResult {
+    func saved(_ setting: FeatureSetting) {
         switch OnePasswordState(setting) {
-        case .failed: .failed(setting.error?.message ?? "")
-        case .connected: .connected(setting.connection == nil ? "" : OnePasswordState.connectionLine(setting) ?? "")
-        case .off: .off
+        case .failed: detail = setting.error?.message ?? ""; machine.take("REFUSED")
+        case .connected: detail = setting.connection == nil ? "" : OnePasswordState.connectionLine(setting) ?? ""; machine.take("CONNECTED")
+        case .off: machine.take("OFF")
         }
     }
 
     /// A settings refresh (or opening the screen): a failure is shown, a shown failure that cleared is hidden, the rest stays.
-    func refreshed(by setting: FeatureSetting) -> OnePasswordResult {
-        if self == .checking { return self }
-        if OnePasswordState(setting) == .failed { return .saved(setting) }
-        if case .failed = self { return .none }
-        return self
+    func refreshed(by setting: FeatureSetting) {
+        guard OnePasswordState(setting) == .failed else { machine.take("FAILURE_GONE"); return }
+        if machine.take("FAILURE_SHOWN") { detail = setting.error?.message ?? "" }
     }
 }
 /// `GET /api/secret-requests/:id/onepassword-items`. The reference is only submitted, never shown.

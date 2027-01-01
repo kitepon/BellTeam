@@ -18,7 +18,13 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(3) };
     private Window? window;
     private SetupState state;
-    private bool busy, needsRefresh, reading, disposed;
+    // one-send.machine.json: the one operation and the one poll read in flight; stale-read.machine.json: a failed reply waits for a status read.
+    private readonly OneSend operation = new(), statusRead = new();
+    private readonly StaleRead reply = new();
+    private bool busy => operation.Sending;
+    private bool needsRefresh => reply.Stale;
+    private bool reading => statusRead.Sending;
+    private bool disposed;
     // The card just pressed, while the server prepares that AI's tool and login (20-30 s on the first install).
     private string? selecting;
     private readonly Func<bool> confirmAntigravity;
@@ -140,7 +146,7 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
             if (only) guide.ShowScreen(next.Auth!); else Render();
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
-        catch (Exception error) { writeError = WriteFailure(error); needsRefresh = true; Render(); }
+        catch (Exception error) { writeError = WriteFailure(error); reply.Set(true); Render(); }
         finally { revision++; UpdatePolling(); }
     }
 
@@ -166,12 +172,12 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
     private async Task PerformAsync(Func<Task> action, bool read = false, bool authReply = false)
     {
         if (busy) return;
-        busy = true; writeError = readError = null; revision++; Render();
-        try { await action(); if (read) needsRefresh = false; }
+        operation.Begin(); writeError = readError = null; revision++; Render();
+        try { await action(); if (read) reply.Set(false); }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Notice notice) { writeError = notice.Message; }
-        catch (Exception error) { writeError = read ? UserError.Text(error) : WriteFailure(error); if (authReply) needsRefresh = true; }
-        finally { busy = false; revision++; }
+        catch (Exception error) { writeError = read ? UserError.Text(error) : WriteFailure(error); if (authReply) reply.Set(true); }
+        finally { operation.End(); revision++; }
         Render(); UpdatePolling();
     }
     private void Accept(SetupState next)
@@ -196,11 +202,12 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
         await ready(next);
     });
     // The pasted code goes to the live terminal as one line when it takes input, else as the typed reply; one at a time, never resent.
-    private bool sendingCode;
+    private readonly OneSend codeSend = new();
+    private bool sendingCode => codeSend.Sending;
     private async Task SubmitCodeAsync(AuthenticationUi ui, string value)
     {
         if (busy) return;
-        sendingCode = true;
+        codeSend.Begin();
         try
         {
             await PerformAsync(async () =>
@@ -210,10 +217,10 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
                     if (needsRefresh || state.Auth is not { } auth || auth.AuthUi != ui) throw new Notice(AppStrings.OnboardingView_RespondAsync_1);
                     Accept(auth is { CanType: true, SessionId: { } session } ? await api.InputAsync(value, null, lifetime, session, true) : await api.RespondAsync(ui, new { kind = "authorization_code", value }, lifetime));
                 }
-                finally { sendingCode = false; }
+                finally { codeSend.End(); }
             }, authReply: true);
         }
-        finally { sendingCode = false; }
+        finally { codeSend.End(); }
     }
     // Mac submitAuthResponse: the prompt must still be the one on screen, and a failed reply needs a status refresh before the next one.
     private Task RespondAsync(AuthenticationUi ui, object response, bool valid) => PerformAsync(async () =>
@@ -233,7 +240,7 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
     internal async Task PollAsync()
     {
         if (disposed || busy || needsRefresh || reading || !WantsPolling) return;
-        reading = true; var seen = revision;
+        statusRead.Begin(); var seen = revision;
         try
         {
             var next = await api.StatusAsync(lifetime);
@@ -244,6 +251,6 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception error) { if (seen == revision) { readError = UserError.Text(error); Render(); } }
-        finally { reading = false; UpdatePolling(); }
+        finally { statusRead.End(); UpdatePolling(); }
     }
 }

@@ -1,0 +1,109 @@
+{
+  "id": "apple-ai-stop",
+  "version": "1",
+  "type": "parallel",
+  "description": "the switch that stops every member, and the reads of its state; the state itself is the last answer of the server",
+  "states": {
+    "change": {
+      "initial": "idle",
+      "on": {
+        "RESET": {
+          "target": ".idle",
+          "description": "sign-out, another server or a refused login"
+        }
+      },
+      "states": {
+        "idle": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the person moves the switch",
+          "on": {
+            "CHANGE": {
+              "target": "changing"
+            }
+          }
+        },
+        "changing": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the change and the read after it have answered; the switch is off meanwhile",
+          "on": {
+            "DONE": {
+              "target": "idle"
+            }
+          }
+        }
+      }
+    },
+    "read": {
+      "initial": "idle",
+      "on": {
+        "RESET": {
+          "target": ".idle"
+        }
+      },
+      "states": {
+        "idle": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the state is read",
+          "on": {
+            "READ": {
+              "target": "reading"
+            }
+          }
+        },
+        "reading": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the newest read has answered, or a change starts",
+          "on": {
+            "READ_ENDED": {
+              "target": "idle"
+            },
+            "CHANGE": {
+              "target": "idle",
+              "description": "the answer of a read from before the change is dropped"
+            }
+          }
+        }
+      }
+    },
+    "later": {
+      "initial": "none",
+      "on": {
+        "RESET": {
+          "target": ".none"
+        }
+      },
+      "states": {
+        "none": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the server reports news while a change runs",
+          "on": {
+            "NEWS": {
+              "target": "owed"
+            }
+          }
+        },
+        "owed": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the change has answered and the state is read again",
+          "on": {
+            "REREAD": {
+              "target": "none"
+            }
+          }
+        }
+      }
+    }
+  }
+}

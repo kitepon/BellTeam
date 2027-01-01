@@ -1,0 +1,81 @@
+{
+  "id": "windows-history-feed",
+  "version": "1",
+  "type": "parallel",
+  "states": {
+    "read": {
+      "initial": "idle",
+      "states": {
+        "idle": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when a page is asked for",
+          "on": {
+            "LOAD": {
+              "target": "loading"
+            }
+          }
+        },
+        "loading": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the page is read, the server is old, or the read is given up",
+          "on": {
+            "END": {
+              "target": "idle"
+            },
+            "UNSUPPORTED": {
+              "target": "unsupported"
+            },
+            "RESET": {
+              "target": "idle"
+            }
+          }
+        },
+        "unsupported": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the history changes",
+          "on": {
+            "RESET": {
+              "target": "idle"
+            }
+          }
+        }
+      }
+    },
+    "last": {
+      "initial": "ok",
+      "states": {
+        "ok": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when a page read fails",
+          "on": {
+            "FAILED": {
+              "target": "failed"
+            }
+          }
+        },
+        "failed": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when a page is read or the history changes",
+          "on": {
+            "OK": {
+              "target": "ok"
+            },
+            "RESET": {
+              "target": "ok"
+            }
+          }
+        }
+      }
+    }
+  }
+}

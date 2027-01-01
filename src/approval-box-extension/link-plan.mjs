@@ -1,5 +1,7 @@
 // Approval Box extension F3: the decision -> chart-task link rules L1-L10 (README) as a pure planner. It decides; an executor calls the Lattice
 // facade (ownerTask / link / chart) and writes the link row. Nothing here reads or writes a store.
+import { createRunner } from '../diagrams/runner.mjs'
+import linkMachine from './link.machine.json' with { type: 'json' }
 import { CHART_LABEL } from './origin-view.mjs'
 import { isOwnerLane } from './owner-lane.mjs'
 
@@ -12,6 +14,12 @@ export const DECISION_LANE = 'approval-box' // the extension is the worker of a 
 // One goal-declared plan per decision (Lattice 0.119.0 retired `todo add`; Snow White 2026-12-05): plan `approval-<id>`, its one task `decide`. Older `approval-box/dec-*` rows still resolve by their stored plan/task.
 export const DECIDE_TASK = 'decide'
 export const planKeyOf = decisionId => `approval-${decisionId.toLowerCase()}`
+// The state of a link row after an event (link.machine.json); no row yet is `undefined`. An event the state does not take changes nothing.
+export function linkState(state, type) {
+  const runner = createRunner(linkMachine, { saved: state ? { id: linkMachine.id, version: linkMachine.version, value: state, timers: [] } : null })
+  runner.send({ type })
+  return runner.value
+}
 // L12 (F10c): an own `approval-k-<id>` plan whose one task ended leaves its phase `main` gate_ready (audit_pending for ever) until it is closed. -> the owner args, or null.
 // The CLI refuses an operation context for a phase command, so this action has no operationId and sits outside the L20 batch (core.mjs link_).
 export const phaseClose = row => (row.state === 'answered' || row.state === 'closed') && !row.attached && !row.phaseClosed && /^approval-k-/u.test(row.plan ?? '')
@@ -51,9 +59,9 @@ export function planLink({ d, row, rows = [], chart, fresh = false }) {
       const card = chart.cards.find(c => c.id === `${named.plan}/${named.taskId}`)
       if (!card || !isOwnerLane(card.lane) || (!live && (named.projectId !== chart.projectId || ended(card)))) return { actions: [], row: null }
       const linkAction = { op: 'link', projectId: chart.projectId, plan: named.plan, taskId: named.taskId }
-      const attached = { ...base, plan: named.plan, taskId: named.taskId, state: live ? 'linked' : 'answered', attached: true }
+      const attached = { ...base, plan: named.plan, taskId: named.taskId, state: linkState(undefined, live ? 'LINKED' : 'ANSWERED'), attached: true }
       // Answered before the first look and the answer resolves: close the task now through L2, or no later tick would (the row would already be answered).
-      if (!live && !keepsWaiting(d.answer?.optionId, d.answer?.text)) { const closed = planLink({ d, row: { ...attached, state: 'linked' }, rows, chart }); return { actions: [linkAction, ...closed.actions], row: closed.row } }
+      if (!live && !keepsWaiting(d.answer?.optionId, d.answer?.text)) { const closed = planLink({ d, row: { ...attached, state: linkState(undefined, 'LINKED') }, rows, chart }); return { actions: [linkAction, ...closed.actions], row: closed.row } }
       return { actions: [linkAction], row: attached }
     }
     const taskId = DECIDE_TASK, planKey = planKeyOf(d.id)
@@ -71,30 +79,30 @@ export function planLink({ d, row, rows = [], chart, fresh = false }) {
       actions.push(owner(chart.projectId, ['todo', 'predecessor', 'add', '--plan', next.plan, '--task', next.taskId, '--after', `${planKey}/${taskId}`, '--reason', '決裁が先に要るため']))
       actions.push(owner(chart.projectId, ['todo', 'predecessor', 'remove', '--plan', next.plan, '--task', next.taskId, '--after', prevId, '--reason', '新しい決裁を間に差し込むため']))
     }
-    return { actions, row: { ...base, plan: planKey, taskId, state: 'linked', attached: false } }
+    return { actions, row: { ...base, plan: planKey, taskId, state: linkState(undefined, 'LINKED'), attached: false } }
   }
   const card = cardOf(row)
-  const to = (state, actions = [], extra = {}) => ({ actions, row: { ...row, state, handledVersion: Math.max(row.handledVersion, d.version), ...extra } })
+  const to = (event, actions = []) => ({ actions, row: { ...row, state: event ? linkState(row.state, event) : row.state, handledVersion: Math.max(row.handledVersion, d.version) } })
   if (d.status === 'answered') { // L2
     if (row.state === 'answered') return { actions: [], row }
     const chosen = d.options.find(option => option.id === d.answer?.optionId)?.label, label = [chosen, d.answer?.text].filter(Boolean).join(' / ')
-    if (!card || ended(card)) return to('answered')
-    if (row.attached && keepsWaiting(d.answer?.optionId, d.answer?.text)) return to('answered', [owner(row.projectId, ['todo', 'note', '--plan', row.plan, '--task', row.taskId, '--message', safe(`指揮官の答え：${label}（${jst(d.answer.answeredAt)}）。待ちの答えのため、工程は開いたままです`)])]) // a hold the Owner keeps must not be released (2026-12-05, K-SRM9U2)
-    if (card.state === 'pending' || card.state === 'blocked') return row.state === 'deferred' ? { actions: [], row } : to('deferred', [owner(row.projectId, ['todo', 'note', '--plan', row.plan, '--task', row.taskId, '--message', safe(`指揮官の答え：${label}（${jst(d.answer.answeredAt)}）。着手できる前に答えられました`)])]) // Lattice refuses start while a predecessor is open; L11 closes the task once it can start (a deferred row writes nothing more until then)
-    return to('answered', [...(card.state === 'in-progress' ? [] : [owner(row.projectId, ['todo', 'start', '--plan', row.plan, '--task', row.taskId])]),
+    if (!card || ended(card)) return to('ANSWERED')
+    if (row.attached && keepsWaiting(d.answer?.optionId, d.answer?.text)) return to('ANSWERED', [owner(row.projectId, ['todo', 'note', '--plan', row.plan, '--task', row.taskId, '--message', safe(`指揮官の答え：${label}（${jst(d.answer.answeredAt)}）。待ちの答えのため、工程は開いたままです`)])]) // a hold the Owner keeps must not be released (2026-12-05, K-SRM9U2)
+    if (card.state === 'pending' || card.state === 'blocked') return row.state === 'deferred' ? { actions: [], row } : to('DEFERRED', [owner(row.projectId, ['todo', 'note', '--plan', row.plan, '--task', row.taskId, '--message', safe(`指揮官の答え：${label}（${jst(d.answer.answeredAt)}）。着手できる前に答えられました`)])]) // Lattice refuses start while a predecessor is open; L11 closes the task once it can start (a deferred row writes nothing more until then)
+    return to('ANSWERED', [...(card.state === 'in-progress' ? [] : [owner(row.projectId, ['todo', 'start', '--plan', row.plan, '--task', row.taskId])]),
       owner(row.projectId, ['todo', 'done', '--plan', row.plan, '--task', row.taskId, '--message', safe(`指揮官の答え：${label}（${jst(d.answer.answeredAt)}）`)])])
   }
   if (d.status === 'cancelled') { // L3
     if (row.state === 'closed') return { actions: [], row }
     if (row.attached) { // an attached task existed before the request: withdrawing it is not the end of the work (README L3, O6); only Lattice's linked mark goes, and the canceller is not told again (Owner 2026-12-14)
       const other = rows.some(r => r.decisionId !== d.id && r.projectId === row.projectId && r.plan === row.plan && r.taskId === row.taskId && (r.state === 'linked' || r.state === 'deferred' || r.state === 'diverged'))
-      return to('closed', other ? [] : [{ op: 'unlink', projectId: row.projectId, plan: row.plan, taskId: row.taskId }])
+      return to('CANCELLED', other ? [] : [{ op: 'unlink', projectId: row.projectId, plan: row.plan, taskId: row.taskId }])
     }
-    if (!card || ended(card)) return to('closed')
-    return to('closed', [owner(row.projectId, ['todo', 'retire', '--plan', row.plan, '--task', row.taskId, '--reason', safe(d.cancelReason ?? '申請したAIが取り下げました')])])
+    if (!card || ended(card)) return to('CANCELLED')
+    return to('CANCELLED', [owner(row.projectId, ['todo', 'retire', '--plan', row.plan, '--task', row.taskId, '--reason', safe(d.cancelReason ?? '申請したAIが取り下げました')])])
   }
-  if (ended(card) && row.state === 'linked') return to('diverged') // L6: closed by hand while the decision is pending; the decision is the AI's, so nothing is cancelled
+  if (ended(card) && row.state === 'linked') return to('CARD_ENDED') // L6: closed by hand while the decision is pending; the decision is the AI's, so nothing is cancelled
   if (d.amended.is && d.version > row.handledVersion && row.state !== 'diverged') // L4
-    return to(row.state, [owner(row.projectId, ['todo', 'note', '--plan', row.plan, '--task', row.taskId, '--message', `内容が直されました（${d.amended.fields.join('・') || '本文'}）`])])
-  return d.version > row.handledVersion ? to(row.state) : { actions: [], row }
+    return to(null, [owner(row.projectId, ['todo', 'note', '--plan', row.plan, '--task', row.taskId, '--message', `内容が直されました（${d.amended.fields.join('・') || '本文'}）`])])
+  return d.version > row.handledVersion ? to(null) : { actions: [], row }
 }

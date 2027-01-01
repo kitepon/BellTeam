@@ -13,11 +13,13 @@ final class HarnessAuthenticationFlow: ObservableObject {
     @Published private(set) var auth: SetupAuthentication?
     /// The last `GET/POST /api/harness-auth/:h` answer: `removable` and `startWarning` come from it.
     @Published private(set) var snapshot: HarnessAuthenticationResponse?
-    @Published private(set) var started = false
-    @Published private(set) var busy = false
-    @Published private(set) var needsRefresh = false
+    let machine = StateMachineRunner("harness-login.machine.json")
+    private var watch: AnyCancellable?
+    var started: Bool { machine.isIn("session.open") }
+    var busy: Bool { !machine.isIn("operation.idle") }
+    var needsRefresh: Bool { machine.isIn("answer.unknown") }
     /// 認証コードを送っている間だけ真。画面の段階「送っています」に使う。
-    @Published private(set) var sendingCode = false
+    var sendingCode: Bool { machine.isIn("operation.sending") }
     private var requestSequence = 0
 
     init(harness: HarnessAuthenticationOption, api: BellAPI, slot: String? = nil, terminalId: String? = nil) {
@@ -25,6 +27,7 @@ final class HarnessAuthenticationFlow: ObservableObject {
         self.slot = slot
         self.terminalId = terminalId
         self.api = api
+        watch = machine.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }
     }
 
     /// The snapshot's warning when it carries the key (null = none, e.g. non-destructive Codex/Grok); an older server falls back to the row.
@@ -48,7 +51,7 @@ final class HarnessAuthenticationFlow: ObservableObject {
         guard !busy else { throw BellAPIError.server(String(localized: "認証の処理が終わってから操作してください。")) }
         requestSequence += 1
         try await perform { try await api.get(path) }
-        needsRefresh = false
+        machine.take("REFRESHED")
     }
 
     // 待っている間の照会では、入力欄を無効にしない。利用者の操作が始まったら照会Taskを取り消す。
@@ -69,7 +72,7 @@ final class HarnessAuthenticationFlow: ObservableObject {
     func start() async throws {
         try await perform(mutation: true) {
             let next: HarnessAuthenticationResponse = try await api.post(route("/start"), body: SetupEmptyBody())
-            started = next.auth?.status != .authenticated
+            machine.take(next.auth?.status != .authenticated ? "OPENED" : "CLOSED")
             return next
         }
     }
@@ -79,11 +82,11 @@ final class HarnessAuthenticationFlow: ObservableObject {
         try await perform(mutation: true) {
             if harness.id == "claude", snapshot?.removable == nil {
                 try await api.delete("/api/accounts/claude/\(slot ?? "1st")/login")
-                started = false
+                machine.take("CLOSED")
                 return try await api.get(path)
             }
             let next: HarnessAuthenticationResponse = try await api.post(route("/remove"), body: SetupEmptyBody())
-            started = false
+            machine.take("CLOSED")
             return next
         }
     }
@@ -92,14 +95,12 @@ final class HarnessAuthenticationFlow: ObservableObject {
         guard !needsRefresh, auth?.authUi == ui, let reply = ui.reply(response) else {
             throw BellAPIError.server(String(localized: "認証画面が更新されました。状態を確認してから操作してください。"))
         }
-        sendingCode = true
-        defer { sendingCode = false }
         do {
-            try await perform(mutation: true) {
+            try await perform("SEND_CODE", mutation: true) {
                 try await api.submitHarnessAuthenticationInput(harness: harness.id, slot: slot, terminalId: terminalId, body: reply)
             }
         } catch {
-            needsRefresh = true
+            machine.take("UNCONFIRMED")
             throw error
         }
     }
@@ -116,16 +117,15 @@ final class HarnessAuthenticationFlow: ObservableObject {
     func cancel() async throws {
         try await perform(mutation: true) {
             let _: HarnessAuthenticationResponse = try await api.post(route("/cancel"), body: SetupEmptyBody())
-            started = false
+            machine.take("CLOSED")
             return try await api.get(path)
         }
     }
 
-    private func perform(mutation: Bool = false, _ action: () async throws -> HarnessAuthenticationResponse) async throws {
-        guard !busy else { throw BellAPIError.server(String(localized: "認証の処理が終わってから操作してください。")) }
+    private func perform(_ begin: String = "BEGIN", mutation: Bool = false, _ action: () async throws -> HarnessAuthenticationResponse) async throws {
+        guard machine.take(begin) else { throw BellAPIError.server(String(localized: "認証の処理が終わってから操作してください。")) }
+        defer { machine.take("END") }
         if mutation { requestSequence += 1 }
-        busy = true
-        defer { busy = false }
         let next = try await action()
         apply(next)
     }
@@ -133,6 +133,6 @@ final class HarnessAuthenticationFlow: ObservableObject {
     private func apply(_ next: HarnessAuthenticationResponse) {
         snapshot = next
         auth = next.auth
-        if auth?.status == .authenticated { started = false }
+        if auth?.status == .authenticated { machine.take("CLOSED") }
     }
 }

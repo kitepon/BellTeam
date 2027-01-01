@@ -45,7 +45,7 @@ class ConversationArtifact(unittest.TestCase):
 
     def test_durable_receipt_dependency_and_new_files_are_the_modules_own_decision(self):
         required = CONVERSATION_FILES
-        self.assertEqual(len(required), 67)
+        self.assertEqual(len([name for name in required if not name.endswith('.machine.json')]), 70)
         dependency = self.payload / 'src/direct-log-record.mjs'
         dependency.write_bytes((ROOT / 'src/direct-log-record.mjs').read_bytes())
         archive = self.root / 'durable-receipt.tar.gz'
@@ -83,8 +83,8 @@ class ConversationArtifact(unittest.TestCase):
 
     def test_packaging_selection_covers_literal_closure(self):
         required = CONVERSATION_FILES
-        self.assertEqual(len(required), 67)
-        for selected in ['payload/src/module-ipc.mjs', 'payload/src/module-streams.mjs', 'payload/src/conversation/probe-fixture.json',
+        self.assertEqual(len([name for name in required if not name.endswith('.machine.json')]), 70)
+        for selected in ['payload/src/diagrams/runner.mjs', 'payload/src/module-ipc.mjs', 'payload/src/module-streams.mjs', 'payload/src/conversation/probe-fixture.json',
                         'payload/src/conversation/dispatcher.mjs', 'payload/src/observer-check.mjs',
                         'payload/src/runtime-selection.mjs']:
             self.assertIn(selected, required)
@@ -94,6 +94,7 @@ class ConversationArtifact(unittest.TestCase):
     def test_fixed_channel_import_requires_shared_concurrency_module(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
+            (root / 'node_modules').symlink_to(ROOT / 'node_modules')  # machine runners import xstate
             for name in CONVERSATION_FILES:
                 relative = name.removeprefix('payload/')
                 target = root / relative; target.parent.mkdir(parents=True, exist_ok=True)

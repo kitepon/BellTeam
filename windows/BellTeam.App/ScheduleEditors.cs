@@ -19,7 +19,13 @@ public sealed class SchedulesWindow : EditorWindow
     private string? errorText;
     private string shown = "";
     private Task? reading;
-    private bool readAgain, keepError, acting;
+    private bool keepError;
+    // one-send.machine.json
+    private readonly OneSend readAgainFlight = new();
+    private bool readAgain { get => readAgainFlight.Sending; set => readAgainFlight.Sending = value; }
+    // one-send.machine.json
+    private readonly OneSend actingFlight = new();
+    private bool acting { get => actingFlight.Sending; set => actingFlight.Sending = value; }
     public ScheduledEntry[] Entries => entries ?? [];
     internal ScheduleEditorView? Editor { get; private set; }
     // Mac onDismiss: whatever closes the sheet reads the schedules again.

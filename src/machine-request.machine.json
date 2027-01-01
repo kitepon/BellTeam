@@ -1,0 +1,68 @@
+{
+  "id": "machine-request",
+  "version": "1",
+  "initial": "opened",
+  "states": {
+    "opened": {
+      "always": [
+        {
+          "target": "auto",
+          "guard": {
+            "type": "auto"
+          }
+        },
+        {
+          "target": "pending"
+        }
+      ]
+    },
+    "pending": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the card waits for the Owner; ends with an answer or when the seat no longer waits",
+      "on": {
+        "ANSWERED": {
+          "target": "answered"
+        },
+        "EXPIRE": {
+          "target": "expired"
+        },
+        "REJECTED": {
+          "target": "expired"
+        },
+        "AUTO": {
+          "target": "auto"
+        }
+      }
+    },
+    "auto": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the seat answered it itself; ends when the supplier lists it as waiting after all",
+      "on": {
+        "LISTED": {
+          "target": "pending"
+        }
+      }
+    },
+    "answered": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "answered; ends here, unless the seat refuses the answer of a permission request",
+      "on": {
+        "REJECTED": {
+          "target": "expired",
+          "guard": {
+            "type": "permission"
+          }
+        }
+      }
+    },
+    "expired": {
+      "type": "final"
+    }
+  }
+}

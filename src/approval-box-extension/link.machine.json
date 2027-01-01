@@ -1,0 +1,122 @@
+{
+  "id": "approval-box-link-row",
+  "version": "1",
+  "initial": "new",
+  "states": {
+    "new": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No row yet. Ends when the planner links or answers the decision.",
+      "on": {
+        "LINKED": {
+          "target": "linked"
+        },
+        "ANSWERED": {
+          "target": "answered"
+        }
+      }
+    },
+    "linked": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A task waits for the decision. Ends by the answer, the cancel, or the task ending by hand.",
+      "on": {
+        "ANSWERED": {
+          "target": "answered"
+        },
+        "DEFERRED": {
+          "target": "deferred"
+        },
+        "CANCELLED": {
+          "target": "closed"
+        },
+        "CARD_ENDED": {
+          "target": "diverged"
+        },
+        "WITHDRAWN": {
+          "target": "removed"
+        }
+      }
+    },
+    "deferred": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Answered before the task could start. Ends once the task can start, ends or is gone, or by a cancel.",
+      "on": {
+        "ANSWERED": {
+          "target": "answered"
+        },
+        "CANCELLED": {
+          "target": "closed"
+        },
+        "WITHDRAWN": {
+          "target": "removed"
+        }
+      }
+    },
+    "diverged": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The task ended while the decision is pending. Ends by the answer or the cancel.",
+      "on": {
+        "ANSWERED": {
+          "target": "answered"
+        },
+        "DEFERRED": {
+          "target": "deferred"
+        },
+        "CANCELLED": {
+          "target": "closed"
+        },
+        "WITHDRAWN": {
+          "target": "removed"
+        }
+      }
+    },
+    "answered": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The answer is on the chart. Leaves after 30 days (an attached row once its task is read as ended or gone).",
+      "on": {
+        "CANCELLED": {
+          "target": "closed"
+        },
+        "AGED": {
+          "target": "removed"
+        },
+        "WITHDRAWN": {
+          "target": "removed"
+        }
+      }
+    },
+    "closed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The decision was cancelled. Leaves after 30 days.",
+      "on": {
+        "ANSWERED": {
+          "target": "answered"
+        },
+        "DEFERRED": {
+          "target": "deferred"
+        },
+        "AGED": {
+          "target": "removed"
+        },
+        "WITHDRAWN": {
+          "target": "removed"
+        }
+      }
+    },
+    "removed": {
+      "type": "final",
+      "description": "The row is dropped from links.json."
+    }
+  }
+}

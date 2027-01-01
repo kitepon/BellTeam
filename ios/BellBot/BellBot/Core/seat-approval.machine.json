@@ -1,0 +1,88 @@
+{
+  "id": "apple-seat-approval",
+  "version": "1",
+  "initial": "waiting",
+  "description": "one card of a seat that waits for the person's answer; an answer is sent once and never again by itself",
+  "states": {
+    "waiting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person presses an answer or a later list no longer holds the approval",
+      "on": {
+        "PRESSED": {
+          "target": "sending"
+        },
+        "GONE": {
+          "target": "ended"
+        },
+        "FAILED": {
+          "target": "failed",
+          "description": "the answer of a press made before the model was reset"
+        }
+      }
+    },
+    "sending": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the server has answered or the send failed; a second press is nothing",
+      "on": {
+        "ANSWERED": {
+          "target": "settled",
+          "description": "200: the card leaves the list"
+        },
+        "CLOSED": {
+          "target": "settled",
+          "description": "409: answered elsewhere; the screen of the seat says so"
+        },
+        "FAILED": {
+          "target": "refused",
+          "description": "any other failure"
+        }
+      }
+    },
+    "settled": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the list has been read again, or that read failed; the buttons stay off",
+      "on": {
+        "REREAD": {
+          "target": "ended"
+        }
+      }
+    },
+    "refused": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the list has been read again, or that read failed; the card says that it failed and the buttons stay off",
+      "on": {
+        "REREAD": {
+          "target": "failed"
+        },
+        "GONE": {
+          "target": "settled"
+        }
+      }
+    },
+    "failed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person presses again or a later list no longer holds the approval",
+      "on": {
+        "PRESSED": {
+          "target": "sending"
+        },
+        "GONE": {
+          "target": "ended"
+        }
+      }
+    },
+    "ended": {
+      "type": "final"
+    }
+  }
+}

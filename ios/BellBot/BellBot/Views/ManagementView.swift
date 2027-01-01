@@ -59,7 +59,7 @@ struct BotEditor: View {
     @State private var position = ""
     @State private var jobTitleId = ""
     @State private var jobTitleChoices: [JobTitle]?
-    @State private var jobTitleTouched = false
+    @StateObject private var jobTitleDefault = StateMachineRunner("job-title-default.machine.json")
     /// A member created by this save whose 役職 step then failed: a retry must not create it again.
     @State private var createdBotId: String?
     @State private var role = ""
@@ -190,7 +190,7 @@ struct BotEditor: View {
                             ForEach(choices) { Text($0.name).tag($0.id) }
                         }
                         .accessibilityIdentifier("bot-job-title-picker")
-                        .onChange(of: jobTitleId) { jobTitleTouched = true }
+                        .onChange(of: jobTitleId) { jobTitleDefault.take("CHANGED") }
                     }
                     Picker("テーマ色", selection: $color) {
                         Text("紫").tag("violet")
@@ -522,7 +522,7 @@ struct BotEditor: View {
     private func loadJobTitleChoices() async {
         guard let titles = try? await store.api.jobTitles().titles else { return }
         jobTitleChoices = titles
-        if initial == nil, !jobTitleTouched, jobTitleId.isEmpty { jobTitleId = generalJobTitleId }
+        if initial == nil, jobTitleDefault.isIn("open"), jobTitleId.isEmpty { jobTitleId = generalJobTitleId }
     }
 
     private func save() async {

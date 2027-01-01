@@ -1,0 +1,55 @@
+{
+  "id": "setup",
+  "version": "1",
+  "description": "The first setup (Onboarding, usage child). Saved as the started and complete fields of onboarding.json (and a chosen harness means past select_harness).",
+  "initial": "select_harness",
+  "states": {
+    "select_harness": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the Owner chooses an AI",
+      "on": {
+        "SELECT": {
+          "target": "authenticate"
+        }
+      }
+    },
+    "authenticate": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the chosen AI is signed in and the guide conversation has started",
+      "on": {
+        "SELECT": {
+          "target": "authenticate"
+        },
+        "GUIDE_STARTED": {
+          "target": "ready"
+        }
+      }
+    },
+    "ready": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the guide reports the setup complete",
+      "on": {
+        "COMPLETE": {
+          "target": "complete"
+        }
+      }
+    },
+    "complete": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "nothing leaves it; the guide may report it again",
+      "on": {
+        "COMPLETE": {
+          "target": "complete"
+        }
+      }
+    }
+  }
+}

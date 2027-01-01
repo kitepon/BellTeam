@@ -310,3 +310,65 @@ test('the Owner app language travels from the answer header to the message the B
   assert.match(sent[2], /^あなたが依頼した「token」の秘密情報入力（.+）について、入力は取り消されました。$/u)
   assert.equal(sent[3], 'あなたが選択肢で尋ねた「q」への回答です。\n\na')
 })
+
+const failNextSave = service => {
+  const save = service.save
+  service.save = async () => { service.save = save; throw new Error('ENOSPC') }
+}
+
+test('保存に失敗した入力は、もう一度入力でき、取消と取り下げで値を残さない', async t => {
+  const { service, root } = await fixture(t)
+  const values = () => readdir(join(root, 'state/secret-values/example/secrets'))
+  const leftover = async () => {
+    const request = await service.create(input)
+    failNextSave(service)
+    await assert.rejects(service.submit(request.id, 'first'), /ENOSPC/u)
+    assert.equal(service.get(request.id).status, 'pending')
+    assert.ok((await values()).includes(request.id))
+    return request.id
+  }
+  const retried = await leftover()
+  assert.equal(await readFile((await service.submit(retried, 'second')).path, 'utf8'), 'second')
+  const cancelled = await leftover()
+  await service.cancel(cancelled)
+  const withdrawn = await leftover()
+  await service.withdraw(withdrawn, input.botId)
+  assert.deepEqual(await values(), [retried])
+})
+
+test('端末の鍵の保存に失敗した値は、依頼を取り消すと残らない', async t => {
+  const { service, root } = await fixture(t)
+  const scope = { terminalId: 'owner-macbook', purpose: 'terminal.ssh' }
+  const { secretRequest } = await service.requestTerminalKey({ ...scope, label: 'key' })
+  failNextSave(service)
+  await assert.rejects(service.submit(secretRequest.id, 'dummy'), /ENOSPC/u)
+  await service.revokeTerminalRequests(scope)
+  assert.deepEqual(await readdir(join(root, 'state/secret-values/terminal-key/secrets')), [])
+})
+
+test('secret-request: every row of the machine, seen through what the cards answer', async t => {
+  const { service } = await fixture(t)
+  const closed = run => assert.rejects(run, /SECRET_REQUEST_CLOSED/)
+  const a = await service.create(input)
+  const both = await Promise.allSettled([service.submit(a.id, 'v'), service.cancel(a.id)]) // saving: a second operation is refused
+  assert.deepEqual(both.map(item => item.status), ['fulfilled', 'rejected'])
+  assert.deepEqual([service.get(a.id).status, service.get(a.id).notification], ['submitted', 'sent'])
+  await closed(service.submit(a.id, 'w'))
+  assert.equal((await service.cancel(a.id)).status, 'cancelled') // submitted bot card: erased
+  await closed(service.cancel(a.id)); await closed(service.submit(a.id, 'w'))
+  const b = await service.create(input)
+  assert.deepEqual([(await service.cancel(b.id)).status, service.get(b.id).notification], ['cancelled', 'sent'])
+  const c = await service.create(input)
+  assert.deepEqual([(await service.withdraw(c.id, 'bot-a')).status, service.get(c.id).notification], ['cancelled', 'not_needed'])
+  const d = await service.create(input)
+  await assert.rejects(service.finish(d.id, 'SUBMIT', async () => { throw new Error('disk') }), /disk/)
+  assert.equal((await service.submit(d.id, 'v')).status, 'submitted') // a failed update leaves pending
+  const card = async () => (await service.requestTerminalKey({ terminalId: 'mac', purpose: 'terminal.login', label: 'login' })).secretRequest
+  const e = await card(), f = await card() // pending, superseded
+  assert.deepEqual([service.get(e.id).status, service.get(e.id).notification], ['cancelled', 'not_needed'])
+  await service.submit(f.id, 'pw')
+  assert.equal((await service.submit(f.id, 'pw')).status, 'submitted') // bound again
+  await card() // submitted, then superseded; cancelled stays cancelled
+  assert.equal(service.get(f.id).status, 'submitted'); await closed(service.submit(f.id, 'pw'))
+  assert.equal(service.get(e.id).status, 'cancelled')
+})

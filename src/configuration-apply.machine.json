@@ -1,0 +1,44 @@
+{
+  "id": "execution-configuration-apply",
+  "version": "1",
+  "initial": "waiting_boundary",
+  "states": {
+    "waiting_boundary": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Saved settings wait for the turns captured at the save; ends when they end, or a delivery finds them ended. Input sent meanwhile goes to the current turn.",
+      "on": {
+        "BOUNDARY": {
+          "target": "applying"
+        }
+      }
+    },
+    "applying": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The apply holds the member delivery order; ends when Aiterm or the restart answers.",
+      "on": {
+        "SETTLED": {
+          "target": "settled"
+        },
+        "REFUSED_WHILE_TURN_RUNS": {
+          "target": "waiting_boundary",
+          "description": "a53: a new turn started first; applied again at its end as a new request"
+        },
+        "FAILED": {
+          "target": "failed"
+        }
+      }
+    },
+    "settled": {
+      "type": "final",
+      "description": "Applied, restarted, or left for the next wake or delivery"
+    },
+    "failed": {
+      "type": "final",
+      "description": "Visible failure (picker refusal, stop, other error); input stays possible"
+    }
+  }
+}

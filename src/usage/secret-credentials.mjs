@@ -45,6 +45,7 @@ export class SecretCredentials {
   #handles = new Map()
   #providers
   #availability = new Map()
+  #erased = new Set()
   #events = new EventEmitter()
   #tail = Promise.resolve()
   #retry
@@ -220,6 +221,7 @@ export class SecretCredentials {
       await rm(join(this.sourceDirectory, requestId + '.json'), { force: true })
       this.#sources.delete(requestId)
       this.#availability.delete(requestId)
+      this.#erased.add(requestId)
       this.#publishRecovery()
     })
   }
@@ -275,7 +277,8 @@ export class SecretCredentials {
     })
   }
   #setAvailable(requestId, available) {
-    if (this.#closed) return
+    // A resolve that was in flight when its card was erased must not bring the card back into recovery.
+    if (this.#closed || this.#erased.has(requestId)) return
     const before = this.#available(requestId)
     this.#availability.set(requestId, available)
     for (const record of this.#handles.values()) {

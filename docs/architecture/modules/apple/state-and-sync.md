@@ -21,26 +21,7 @@ goalのGoalLoadCallContextとGoalForegroundLoadは`Core/GoalViewModel.swift:4,28
 
 ## 初回読込と共通一覧の適用
 
-```mermaid
-flowchart TD
-  Entry["bootstrap / completeWebLogin"] --> Cookie["WK cookieをHTTP cookieへ同期"]
-  Cookie --> Session["GET /api/session<br/>認証・authModeを確認"]
-  Session --> Initial["loadInitialState<br/>GET settings → GET setup"]
-  Initial -->|"setup.phaseがready以外"| Onboard["phase = onboarding"]
-  Initial -->|"ready"| Refresh["refresh(includeRooms: false)<br/>bots / owner を並列GET（roomsは待たない）"]
-  Refresh --> Avatar["画像version照合<br/>前回値・Bot cache・個別avatar GET"]
-  Avatar --> Apply["全結果と取消を確認<br/>applyFetchedBots / rooms / owner / queue適用"]
-  Apply --> Cache["通知用Botアバターcache保存<br/>失敗は診断、取得適用は戻さない"]
-  Cache --> Ready["phase = ready<br/>必要ならguideへ移動"]
-  Ready --> Rooms["loadRoomsAfterStart<br/>GET /api/rooms"]
-  Rooms -->|"Read failure"| RoomRecovery["Report automatic_retry_in_progress<br/>Double the wait up to 60 seconds and retry while ready"]
-  Fail -->|"View or SSE list recovery scheduled"| ListRecovery["Report automatic_retry_in_progress<br/>Retry while ready, up to 30 seconds between attempts"]
-  Ready --> Connect["SSE開始 → billing.connect<br/>保留通知を開く → 通知登録"]
-  Session -->|"認証失敗"| Login["requireLogin<br/>Cloudflareログインまたは設定失敗画面"]
-  Refresh -->|"途中失敗"| Fail["callerへthrow<br/>bootstrapはfailure、画面更新は既存一覧とエラー"]
-  Avatar -->|"途中失敗"| Fail
-  Refresh -->|"iPhone・iPadで裏に回った間の時間切れ・接続切断・取消・-1009"| Suspended["エラー表示も診断もしない<br/>前面へ戻った時のsceneForeground再取得が読み直す"]
-```
+流れの図：[module.c4](module.c4) の`apple_start`。
 
 `BellDiagnostics.isSuspendedTimeout`：iPhone・iPadで、裏で始まった、または要求の途中に裏へ回った（`BellAppStateSnapshot.backgroundEntries`が開始と終了で違う）`URLError.timedOut`・`URLError.networkConnectionLost`・`URLError.cancelled`・`URLError.notConnectedToInternet`。OSがアプリを止めている間も60秒の計時は進み、戻った時にまとめて切れる。止めている間にOSが接続を閉じれば接続切断になる。止められていた要求が戻った直後に取り消されることもある（fe1024fb：裏で始まって12.4秒後、取得開始の7 ms後に-999。Swiftのタスクが取り消されていれば`BellAPI`が`CancellationError`にするので、`URLError.cancelled`のまま届くのはタスクの取消ではない）。復帰の直後は回線がまだ起きておらず、裏で始めた要求が-1009で切れることがある（049d8b06：裏で始めて48.9秒後、前面に戻った1.3秒後に-1009、接続の再利用なし）。端末が本当に圏外なら、前面へ戻った時の再取得（前面で始まる）が同じ-1009を表示・報告するので、裏の-1009を黙らせても圏外の表示は失われない。いずれも通信の失敗とは扱わない。`refreshFromView`と`refreshResourcesFromEvent`は取消と同じく何も表示せず、`BellDiagnostics.report`も報告しない。Macは裏に回っても止められないので、今までどおり時間切れとして扱う。裏に回った後に届いたSSEの知らせ（`requestRefreshFromEvent`・`requestSideRefresh`）は読み取りを始めず、前面へ戻った時の再取得に任せる。
 
@@ -50,20 +31,7 @@ flowchart TD
 
 ## SSEの適用
 
-```mermaid
-flowchart TD
-  Wire["BellAPI.events<br/>GET /api/events・byte列"] --> Parser["SSEParser.feed<br/>空行でJSONを確定、コメントは無視"]
-  Parser --> Event["BellEvent<br/>typeと対象範囲を解釈"]
-  Event --> Simple["settings / setup / ai-control / updates<br/>requestSideRefreshへ積むだけ（受信は待たない）"]
-  Event --> All["ready / bots / 非対象messages / その他<br/>共通一覧再取得"]
-  All --> Revision["ready / 非対象messages / その他は<br/>eventRevisionも増加"]
-  Event -->|"ready"| Connection["eventConnectionRevision<br/>Refresh the active seat capability reader"]
-  Event --> Target["messagesの対象topicとID<br/>applyTargetedEvent"]
-  Target --> View["conversationChanges / scheduleChanges<br/>対象画面が自分の状態をGET"]
-  Target --> Resources["bots / rooms / owner / queue<br/>資源をまとめて再取得"]
-  Resources --> Merge["eventRefreshResourcesをunion<br/>進行中取得の次に残りを処理"]
-  All --> Merge
-```
+流れの図：[module.c4](module.c4) の`apple_events`。
 
 | 入力 | 適用先とHTTP再取得 |
 | --- | --- |
@@ -101,21 +69,7 @@ flowchart TD
 
 ## 送信・停止・取消・途中失敗
 
-```mermaid
-flowchart TD
-  Send["send<br/>draftと画像を退避して入力を空にする"] --> Pending["timeline.beginSend<br/>仮発言を表示"]
-  Pending --> Access["authorizeAIUse<br/>本人権利または初期guide"]
-  Access --> Post["BackgroundMessageSend<br/>実行時間を確保してPOST"]
-  Post --> Ack["ackのIDを照合<br/>timeline.acceptSend"]
-  Ack --> Read["activeなら会話・一覧を再取得"]
-  Read --> Visible["履歴IDと仮発言を照合<br/>配送状態を画面へ"]
-  Access -->|"認証失敗"| AuthFail["仮発言を除去・入力を戻す<br/>requireLoginしてreturn"]
-  Access -->|"その他の失敗"| PreFail["仮発言を除去・入力を戻す<br/>activeならload・エラー表示・診断<br/>結果不明の判定はしない"]
-  Post -->|"取消・期限切れ・通信・応答・ID照合の失敗"| Restore["仮発言を除去・入力を戻す"]
-  Restore --> Check["SendFailureReconcileObservation<br/>activeかつ結果不明の時だけload"]
-  Check --> Report["認証失敗はrequireLogin、それ以外はエラー表示<br/>reconcileの記録付きで診断、自動再送なし"]
-  Post --> Cleanup["defer / 期限通知<br/>背景実行時間を一度だけ終了"]
-```
+流れの図：[module.c4](module.c4) の`apple_send`。
 
 送信前の利用確認（`authorizeAIUse`）の失敗と、POSTの失敗は別の経路になる。前者は `ConversationView.swift` の764〜777行で、認証失敗なら`requireLogin`して戻り、それ以外は結果不明かどうかを問わずactiveなら`load`する。後者は792〜800行で、`SendFailureReconcileObservation.observe`（同31〜37行）がactiveかつ`operationResultUnconfirmed`の時だけ`load`する。
 
@@ -168,12 +122,6 @@ flowchart TD
 
 作業グラフ（`WorkGraphView`）・Lattice一覧（`LatticeHomeView`）・Lattice工程表（`LatticeChartScreen`）の`.task`は、前面かどうか・`store.serverURL`・トークンの有無をまとめたidで動く。どれかが変わると旧SSEを閉じて新しい接続先・資格で張り直す。
 
-```mermaid
-flowchart TD
-  Ev["前面/背面 ・ serverURL変更 ・ サインアウト（トークン消去） ・ 再ログイン"] --> Id["task id = 前面-serverURL-トークン有無"]
-  Id -->|"id変更"| Cancel["旧taskを取消し、旧SSE（model.run / list.run）を閉じる"]
-  Cancel -->|"前面でない"| Idle["何もしない"]
-  Cancel -->|"前面"| Run["新しいtaskが現在のapi（baseURL・トークン）でSSEを張る"]
-```
+流れの図：[module.c4](module.c4) の`apple_foreground`。
 
 旧接続先・旧トークンのSSEは、id変更の取消で必ず終わる。再ログインで同じ接続先に戻っても、トークン有無が変わるので張り直す。

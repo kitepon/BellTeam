@@ -1,3 +1,4 @@
+import { tellState } from '../src/approval-box-extension/owner-lane.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { classifyOrigin, toViewDecision, summarize } from '../src/approval-box-extension/origin-view.mjs'
@@ -226,4 +227,14 @@ test('catch-up states: a gap during a pass keeps every page owed; a failed recen
   assert.equal(at('PASS_STARTED', 'GAP', 'PASS_COMPLETE'), 'fullOwed')
   assert.equal(at('PASS_STARTED', 'PASS_PARTIAL', 'AGED'), 'fullOwed')
   assert.equal(at('PASS_STARTED', 'PASS_COMPLETE', 'AGED', 'PASS_STARTED', 'PASS_FAILED'), 'due')
+})
+
+test('telling machine: told for an hour from toldAt, then due; SENT and GONE move it as owner-told.json does', () => {
+  const at = Date.parse('2026-12-17T00:00:00Z'), record = { toldAt: new Date(at).toISOString() }
+  assert.equal(tellState(undefined, at), 'quiet')
+  assert.equal(tellState(undefined, at, 'SENT'), 'told')
+  assert.equal(tellState(record, at + 3_599_999), 'told')
+  assert.equal(tellState(record, at + 3_600_000), 'due')
+  assert.equal(tellState(record, at + 3_600_000, 'SENT'), 'told')
+  for (const now of [at, at + 3_600_000]) assert.equal(tellState(record, now, 'GONE'), 'removed')
 })
