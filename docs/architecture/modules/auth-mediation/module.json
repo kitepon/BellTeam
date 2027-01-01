@@ -16,6 +16,7 @@
     "src/auth-mediation/sshkey.mjs",
     "src/auth-mediation/gmail.mjs",
     "src/auth-mediation/run.mjs",
+    "src/auth-mediation/run.machine.json",
     "src/auth-mediation/httpstream.mjs",
     "src/auth-mediation/mail.mjs",
     "src/auth-mediation/direct-entry.mjs",
