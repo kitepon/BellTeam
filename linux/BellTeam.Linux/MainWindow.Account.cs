@@ -19,6 +19,7 @@ public sealed partial class MainWindow
     private void ShowAccountGate(string? savedServer, bool preServer)
     {
         (startupHost.Child as IDisposable)?.Dispose();
+        startupScreen.Send(nameof(StartupPhase.Account));
         startupHost.Child = new LinuxAccountGate(() => _ = Begin(savedServer), () => _ = Begin(savedServer), preServer); startupHost.IsVisible = true;
     }
 

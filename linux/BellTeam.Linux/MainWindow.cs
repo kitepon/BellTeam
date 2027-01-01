@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Avalonia.Automation;
 using Avalonia;
 using Avalonia.Controls;
@@ -21,7 +22,9 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     private readonly ISessionTokenStore tokens;
     private readonly DesktopAccessSession? access;
     private readonly DesktopNotifications? notifications;
-    private StartupPhase startup = StartupPhase.Ready;
+    // startup-screen.machine.json: which full-window screen is shown; every screen can follow every other.
+    private readonly StateMachineRunner startupScreen = new(LinuxMachines.Load("startup-screen"));
+    private StartupPhase startup => Enum.Parse<StartupPhase>(startupScreen.Value.GetValue<string>(), ignoreCase: true);
     private int connectGeneration;
     private bool connecting;
     private string? lastAddress;
@@ -738,7 +741,7 @@ public sealed partial class MainWindow : Window, IMessageHost, IInspectorHost
     public Control? StartupContent => startupHost.Child;
     private void ShowStartup(StartupPhase phase, string? message = null, SetupState? setup = null)
     {
-        startup = phase;
+        startupScreen.Send(phase.ToString());
         if (phase != StartupPhase.Failure) CancelStartupRetry();
         (startupHost.Child as IDisposable)?.Dispose();
         if (phase != StartupPhase.Ready) CloseSheet();
