@@ -36,7 +36,12 @@
       "tags": [
         "open-ended"
       ],
-      "description": "Another file or link: never replaced, reported at every seat runtime start."
+      "description": "Another file or link: never replaced, reported at every seat runtime start.",
+      "on": {
+        "REMOVED": {
+          "target": "absent"
+        }
+      }
     }
   }
 }

@@ -36,7 +36,12 @@
       "tags": [
         "open-ended"
       ],
-      "description": "SKILL.md without the marker: the install's own copy, never touched. Ends only when someone removes it."
+      "description": "SKILL.md without the marker: the install's own copy, never touched. Ends only when someone removes it.",
+      "on": {
+        "REMOVED": {
+          "target": "absent"
+        }
+      }
     }
   }
 }
