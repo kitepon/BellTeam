@@ -1,5 +1,6 @@
 import { isDeepStrictEqual as same } from 'node:util'
 import { performance } from 'node:perf_hooks'
+import { HARNESS_TABLE } from './members/harness-table.mjs'
 
 const TTL = 600_000
 // While a Bot works, its summary is re-read at most this often and re-run only when its input changed (current-work.md "Live refresh").
@@ -27,8 +28,11 @@ function configuration(value) {
   if ((value.revision === null) !== (value.selection === null)
     || value.revision !== null && !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u.test(value.revision)) fail()
   if (value.selection !== null && (!value.revision || !exact(value.selection, ['harness', 'model', 'reasoningEffort'])
-    || !['claude', 'codex', 'grok', 'cursor', 'antigravity'].includes(value.selection.harness)
-    || !id(value.selection.model) || typeof value.selection.reasoningEffort !== 'string' || value.selection.reasoningEffort.length > 256)) fail()
+    || !id(value.selection.harness) || !id(value.selection.model) || typeof value.selection.reasoningEffort !== 'string' || value.selection.reasoningEffort.length > 256)) fail()
+  // A choice of a newer version (an AI this table does not have) reads as not chosen, like usage's saved record.
+  if (value.selection && !Object.hasOwn(HARNESS_TABLE, value.selection.harness)) return { revision: null, selection: null }
+  // Any CLI row stays readable, also one that is not offered (Antigravity): the runner refuses it.
+  if (value.selection && !HARNESS_TABLE[value.selection.harness].runsCli) fail()
   return structuredClone(value)
 }
 

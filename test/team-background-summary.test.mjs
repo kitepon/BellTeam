@@ -529,3 +529,72 @@ test('the summary instruction names the user language read at each run; not set 
   assert.match(prompts[2], /Frenchの短い句.*必ずFrenchで/s)
   await run.close()
 })
+
+test('a used-up limit has its own code and no CLI starts again before the reset it names, else for one hour', async () => {
+  let clock = Date.UTC(2027, 0, 1, 20, 0), runs = 0, reply
+  const models = { forHarness: async () => ({ models: [{ id: 'm', efforts: [] }] }) }
+  const run = createBackgroundSummaryRunner({ project: '/unused', models, now: () => clock, timeZone: 'UTC',
+    captureRuntime: async () => ({ components: { 'runtime-codex': { origin: 'builtin' } } }), runner: async () => { runs++; return reply } })
+  const pick = { harness: 'codex', model: 'm', reasoningEffort: '' }, limited = { code: 'BACKGROUND_SUMMARY_USAGE_LIMIT' }
+  const failed = message => ({ code: 1, signal: null, stderr: '', stdout: JSON.stringify({ type: 'turn.failed', error: { message } }) + '\n' })
+  reply = failed('You’ve hit your usage limit. Upgrade to Pro, visit https://chatgpt.com/settings/usage or try again at 9:07 PM.')
+  await assert.rejects(run(pick, '{}'), { ...limited, resetAt: '2027-01-01T21:08:00.000Z' })
+  await assert.rejects(run(pick, '{}', { purpose: 'request' }), limited)
+  assert.equal(runs, 1)
+  clock = Date.UTC(2027, 0, 1, 21, 8, 1)
+  reply = failed('You have hit your usage limit.')
+  await assert.rejects(run(pick, '{}'), { ...limited, resetAt: '2027-01-01T22:08:01.000Z' })
+  assert.equal(runs, 2)
+  // A busy provider is an ordinary failure, and the prompt repeated on stdout is never read.
+  clock += 3_600_001
+  reply = { code: 1, signal: null, stderr: 'stream error: rate limit reached', stdout: '{"type":"item.completed","item":{"text":"you hit your usage limit"}}\n' }
+  await assert.rejects(run(pick, '{}'), { code: 'SEAT_PROCESS_FAILED' })
+  await assert.rejects(run(pick, '{}'), { code: 'SEAT_PROCESS_FAILED' })
+  assert.equal(runs, 4)
+})
+
+test('a used-up limit of the warm Claude worker stops the next one too', async () => {
+  const fake = fakeSpawn(() => ({ type: 'result', subtype: 'success', is_error: true, result: "You've hit your weekly limit · resets 8am (UTC)" }))
+  const run = poolRunner(fake.spawnProcess)
+  for (let n = 0; n < 2; n++) await assert.rejects(run(first.selection, '{}'), { code: 'BACKGROUND_SUMMARY_USAGE_LIMIT' })
+  assert.equal(fake.spawned.length, 1)
+  await run.close()
+})
+
+test('opencode runs tool-free with the fuel of its model; a trial session is deleted, the switch off starts nothing', async () => {
+  const calls = []
+  let events = [{ type: 'text', part: { text: '実装中' } }, { type: 'step_finish', part: { reason: 'stop' } }], on = true
+  const run = createBackgroundSummaryRunner({ project: '/unused',
+    models: { forHarness: async () => ({ models: [{ id: 'google/g', efforts: ['low'] }, { id: 'google-ai-plan/g', efforts: ['low'] }] }) },
+    openCode: { creditEnabled: async () => on, key: async () => ({ ok: true, key: 'k', revision: 'r' }) },
+    runner: async (command, args, options) => { calls.push({ args, options }); return { code: 0, signal: null, stderr: '', stdout: events.map(event => JSON.stringify({ sessionID: 'ses_a1', ...event })).join('\n') } } })
+  const pick = model => ({ harness: 'opencode', model, reasoningEffort: 'low' })
+  assert.equal(await run(pick('google/g'), '{}'), '実装中')
+  assert.equal(calls.length, 1)
+  assert.deepEqual(calls[0].options.secretEnv, { GEMINI_API_KEY: 'k' })
+  assert.deepEqual(calls[0].args.slice(3, 5), ['credit', '{"enabled_providers":["google"],"permission":{"*":"deny"}}'])
+  assert.equal(calls[0].args.at(-1), 'google/g#low')
+  assert.equal(await run(pick('google-ai-plan/g'), '{}'), '実装中')
+  assert.equal(calls[1].options.secretEnv, undefined)
+  assert.equal(calls[1].args[3], 'trial')
+  assert.deepEqual(calls[2].args.slice(5), ['session', 'delete', '--standalone', 'ses_a1'])
+  events = [{ type: 'tool_use', part: {} }, ...events]
+  await assert.rejects(run(pick('google/g'), '{}'), { code: 'BACKGROUND_SUMMARY_RESULT_INVALID' })
+  events = [{ type: 'error', error: { type: 'provider.quota', message: "You've reached your monthly Google AI allowance in third-party apps. It resets in 2d 3h." } }]
+  const started = Date.now()
+  await assert.rejects(run(pick('google-ai-plan/g'), '{}'), error => error.code === 'BACKGROUND_SUMMARY_USAGE_LIMIT' && Date.parse(error.resetAt) - started >= 51 * 3_600_000)
+  const before = calls.length
+  on = false
+  await assert.rejects(run(pick('google/g'), '{}'), { code: 'OPENCODE_API_KEY_OFF' })
+  assert.equal(calls.length, before)
+})
+
+test('the saved choice follows the table: opencode is taken, an AI of a newer version reads as not chosen', () => {
+  const engine = new TeamBackgroundSummary({ configuration: async () => null, readInput: async () => null, run: async () => '' })
+  const record = harness => ({ revision: first.revision, selection: { harness, model: 'm', reasoningEffort: '' } })
+  engine.configure(record('opencode'))
+  assert.equal(engine.settings.selection.harness, 'opencode')
+  engine.configure(record('newer-ai'))
+  assert.deepEqual(engine.settings, { revision: null, selection: null })
+  assert.throws(() => engine.configure(record('gemini-web')), /BACKGROUND_SUMMARY_INVALID/)
+})
