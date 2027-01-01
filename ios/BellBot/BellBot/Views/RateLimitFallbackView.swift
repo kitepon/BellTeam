@@ -267,15 +267,24 @@ private struct RateLimitFallbackCard<Actions: View>: View {
                     Image(systemName: index == 0 ? "sparkles" : "arrow.turn.down.right")
                         .foregroundStyle(index == 0 || active ? Color.accentColor : BellTheme.muted)
                         .frame(width: 20).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 3) {
+                    let text = VStack(alignment: .leading, spacing: 3) {
                         Text(fallbackStepTitle(index))
                             .font(.caption.weight(.semibold)).foregroundStyle(BellTheme.muted)
                         Text(summary(step, home: index == 0)).font(.subheadline.weight(active ? .bold : .medium))
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier(active ? "fallback-active-step" : "fallback-step")
-                    Spacer(minLength: 0)
-                    if index == 0 { actions }
+                    if index == 0 {
+                        // Buttons with long words (German) go under the step instead of squeezing its text.
+                        ViewThatFits(in: .horizontal) {
+                            HStack(alignment: .top, spacing: 12) { text; Spacer(minLength: 0); actions }
+                            VStack(alignment: .leading, spacing: 8) { text; actions }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    } else {
+                        text
+                        Spacer(minLength: 0)
+                    }
                 }
                 .padding(active ? 8 : 0)
                 .background(active ? Color.accentColor.opacity(0.12) : Color.clear, in: RoundedRectangle(cornerRadius: 8))
