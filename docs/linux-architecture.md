@@ -46,18 +46,7 @@ The server owns every fact (`/api/models`, `/api/settings`, `/api/harness-auth`,
 
 When a save of the switch fails, the stored value stays. The rows are hidden when the server lists neither `opencode` nor `openCodeCredit`.
 
-A sign-in start of a harness with `startTerms` (server text, also on terminals) shows it first; nothing is sent unless the user agrees.
-
-```mermaid
-stateDiagram-v2
-  [*] --> Idle
-  Idle --> Confirming: start (re-login warning, if any)
-  Confirming --> Terms: agreed, startTerms present
-  Confirming --> Idle: declined
-  Terms --> Starting: agreed, POST start terms_shown=true
-  Terms --> Idle: declined, nothing sent
-  Starting --> Idle: answer or error shown
-```
+A sign-in start asks in order: the re-login warning, if any, then `startTerms` (server text, also on terminals), if the harness has it. Nothing is sent unless the user agrees to each, and the start request then carries `terms_shown`.
 
 Removing a required key in the feature editor also saves `enabled: false`. The terminal page lists OpenCode only when the server's AI list has it.
 
