@@ -13,11 +13,8 @@ namespace BellTeam.Linux;
 // Page bodies of the Mac settings. Each loader catches its own failures and shows them with the reason; nothing is retried.
 public sealed partial class SettingsWindow
 {
-    internal const string PrivacyPolicyUrl = "https://kitepon.dev/apps/bellteam/privacy/";
-    internal const string TermsUrl = "https://kitepon.dev/apps/bellteam/terms/";
     internal const string ContactAddress = "contact@kitepon.dev";
     internal const string OperatorName = "kitepon.dev";
-    internal const string SupportUrl = "https://kitepon.dev/support/";
 
     protected override Window? DialogOwner => OwnerWindow.Of(pane);
     private static IBrush Tone(HarnessTone tone) => tone switch { HarnessTone.Good => Green, HarnessTone.Warning => Orange, _ => Muted };
@@ -697,8 +694,8 @@ public sealed partial class SettingsWindow
         card.Children.Add(Text(LinuxStrings.SettingsPages_BillingPage_2, 14, Muted, null, new Thickness(0, 14, 0, 6)));
         card.Children.Add(purchase);
         var notice = new StackPanel();
-        card.Children.Add(OpenLink(LinuxStrings.SettingsPages_BillingPage_3, PrivacyPolicyUrl, message => { notice.Children.Clear(); notice.Children.Add(Banner(message)); }));
-        card.Children.Add(OpenLink(LinuxStrings.SettingsPages_BillingPage_4, SupportUrl, message => { notice.Children.Clear(); notice.Children.Add(Banner(message)); }));
+        card.Children.Add(OpenLink(LinuxStrings.SettingsPages_BillingPage_3, LocalFormText.PrivacyUrl, message => { notice.Children.Clear(); notice.Children.Add(Banner(message)); }));
+        card.Children.Add(OpenLink(LinuxStrings.SettingsPages_BillingPage_4, LocalFormText.SupportUrl, message => { notice.Children.Clear(); notice.Children.Add(Banner(message)); }));
         card.Children.Add(notice);
         var holder = Card(card); holder.Margin = new Thickness(0, 16, 0, 0); page.Children.Add(holder);
         return purchase.LoadAsync();
@@ -720,7 +717,7 @@ public sealed partial class SettingsWindow
         page.Children.Add(FormSection(null, new GroupCard(Row(LabeledRow(LinuxStrings.SettingsPages_AboutPage_1, typeof(SettingsWindow).Assembly.GetName().Version?.ToString(3) ?? "-")), Row(LabeledRow(LinuxStrings.MainWindow_MainWindow_9, host.Length == 0 ? LinuxStrings.FeatureEditor_InitializeAsync_7 : host)), Row(LabeledRow(LinuxStrings.SettingsPages_About_Operator, OperatorName)), Row(LabeledRow(LinuxStrings.SettingsPages_About_Contact, ContactAddress)))));
         var links = new StackPanel(); var notice = new StackPanel();
         void Failed(string message) { notice.Children.Clear(); notice.Children.Add(Banner(message)); }
-        links.Children.Add(OpenLink(LinuxStrings.SettingsPages_About_Terms, TermsUrl, Failed)); links.Children.Add(OpenLink(LinuxStrings.SettingsPages_BillingPage_3, PrivacyPolicyUrl, Failed)); links.Children.Add(notice);
+        links.Children.Add(OpenLink(LinuxStrings.SettingsPages_About_Terms, LocalFormText.TermsUrl, Failed)); links.Children.Add(OpenLink(LinuxStrings.SettingsPages_BillingPage_3, LocalFormText.PrivacyUrl, Failed)); links.Children.Add(notice);
         page.Children.Add(links);
         return Task.CompletedTask;
     }
