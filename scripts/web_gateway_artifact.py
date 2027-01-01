@@ -274,7 +274,6 @@ BUSINESS_FILES = {
         'src/approval-box-extension-protocol.mjs',
         'src/approval-box-extension/answer-relay.mjs',
         'src/approval-box-extension/client.mjs',
-        'src/approval-box-extension/connect-state.mjs',
         'src/approval-box-extension/core.mjs',
         'src/approval-box-extension/entitlement.mjs',
         'src/approval-box-extension/link-plan.mjs',
