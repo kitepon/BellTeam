@@ -269,7 +269,7 @@ export class GeminiWebSeats {
     const first = new Promise(resolve => { sent = resolve })
     this.forkRuns.set(sessionName, { botId: bot.id, abort, ended: new Promise(resolve => { ended = resolve }) })
     forks.set(sessionName, { botId: bot.id, forkId, row })
-    const cleanup = () => { this.forkRuns.delete(sessionName); forks.delete(sessionName); ended(); this.onWork(bot.id) }
+    const cleanup = () => { this.forkRuns.delete(sessionName); forks.delete(sessionName); ended(); this.onWork(bot.id, row) }
     const settled = this.port.run({ botId: bot.id, sessionName, text: envelope, mode: 'fork', ...settingsOf(bot), signal: abort.signal,
       emit: event => { if (event?.kind === 'sent') sent() } }).then(result => ({ result }), error => ({ error }))
     const early = await Promise.race([first.then(() => null), settled])
@@ -291,7 +291,7 @@ export class GeminiWebSeats {
         await Promise.resolve(onStatus?.('failed', { code: 'FORK_FAILED', delivery_error: { code: 'FORK_FAILED' }, reason: forkFailureReason(error) })).catch(() => {})
       } finally { cleanup() }
     })())
-    this.onWork(bot.id)
+    this.onWork(bot.id, row)
     return { delivery: 'running', forkId }
   }
 
