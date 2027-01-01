@@ -107,30 +107,7 @@ Claude や Antigravity で利用制限がリセットされたら、「AIの認�
 
 段階・文・遷移は[requests-and-auth.md 状態機械](requests-and-auth.md#表示する認証の段階状態機械)が正本（checking / unknown / waitingSite / waitingCode / sendingCode / confirming / done / failed / needsLogin）。ここでは導線だけ。
 
-```mermaid
-stateDiagram-v2
-  [*] --> List: AIの認証を開く（各行がGET）
-  List --> AuthScreen: 行を押す
-  state AuthScreen {
-    [*] --> Read
-    Read --> Done: 認証済み
-    Read --> NeedsLogin: 未認証・期限切れ（signedOutAt）
-    Read --> Failed: 失敗（理由）
-    Read --> Unknown: 読めない
-    NeedsLogin --> WaitingCode: 「認証する」
-    Done --> WaitingCode: 「認証し直す」
-    Failed --> WaitingCode: 「認証し直す」
-    Unknown --> Read: 「状態を更新」
-    WaitingCode --> WaitingCode: 「公式サイトを開く」→ブラウザ→戻る
-    WaitingCode --> Sending: コードを貼って「認証コードを送る」
-    Sending --> Confirming: 受付
-    Sending --> WaitingCode: 送れなかった（理由＋「状態を更新」）
-    Confirming --> Done: 3秒ごとに読み直す
-    Confirming --> Failed
-    WaitingCode --> Read: 「やめる」
-  }
-  AuthScreen --> List: 戻る（行は進行中なら「コード待ち」のまま見える）
-```
+一覧の行を押すと認証画面が開き、答えを読む。ログインが必要・失敗なら「認証する」「認証し直す」で始め、「公式サイトを開く」→コードを貼る→「認証コードを送る」の後は3秒ごとに読み直して終わりを知る。送れなかった時は理由と「状態を更新」、途中なら「やめる」が出る。戻ると、行は進行中なら「コード待ち」のまま見える。
 
 - ⚠B2（直した：PR rapi/apple-auth-states）一覧のClaudeの行が`/api/accounts`の`loggedIn`で「認証済み」を出し、サーバーがコードを待っている間も終わったように見えた（11-11 20:01、開始24秒後に利用者が「済んだ」と判断）。
 - ⚠B3（直した）待っている間の文が段階を問わず「公式サイトでの認証を待っています。」で、「コードを貼って送る」が言われていなかった。

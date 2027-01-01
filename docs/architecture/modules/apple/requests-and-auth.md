@@ -116,36 +116,21 @@ stateDiagram-v2
 
 **gemini-webの行（gw06b/c/e、[usage/harness-accounts](../usage/harness-accounts.md)）**：`GET /api/harness-auth`の項目だけが状態を持つ。`HarnessAuthenticationOption.login`（`{state: ready|login_required, notice}`、旧本体では無い。読めない形は無いものとして扱う）があれば、行の段階は`AuthenticationProgress(login:)`（ready=認証済み、login_required=ログインが必要、未知の値=確認できません）で決め、`GET /api/harness-auth/gemini-web`は送らない（契約で404）。行は押せず（CLIもログイン画面も無い。ログインはOwnerが右ペインのブラウザで行う）、`notice`をそのまま添える。ログインが必要は他のAIの未ログインと同じく、AI行の要対応には数えない。
 
-```mermaid
-stateDiagram-v2
-  [*] --> checking: 行・画面を開く（GET）
-  checking --> unknown: GET失敗 / auth無し
-  checking --> done: status=authenticated かつ signedOutAt無し
-  checking --> needsLogin: status=blocked で公式認証が開いていない（session_id・auth_ui.binding とも無し）、または signedOutAt あり
-  checking --> failed: status=failed、または stage=failed
-  checking --> waitingSite: status=waiting（または開いているblocked）、stage=open_url / device_code / select
-  checking --> waitingCode: status=waiting（または開いているblocked）、stage=paste_code
-  checking --> confirming: status=waiting（または開いているblocked）、stage=waiting・complete、または使える案内が無くterminalも生きていない
-  checking --> inTerminal: status=waiting（または開いているblocked）、auth_uiが無い・unavailableで auth.terminal.alive
-  inTerminal --> inTerminal: 画面の入力/キーを POST input {session_id,text,submit?|key}（busyを立てず、応答のsnapshotを適用。1秒ごとのpollで画面seq更新）
-  inTerminal --> done: poll/応答 status=authenticated
-  inTerminal --> failed: poll/応答 status=failed または terminal.alive=false（最後の画面を理由に残す）
-  inTerminal --> checking: 「やめる」POST cancel → GET
-  needsLogin --> waitingCode: 「認証する」POST start
-  done --> waitingCode: 「認証し直す」POST start
-  done --> blocked: 「認証を削除」（確認後。Claude は DELETE /api/accounts/claude/:slot/login、他は POST /api/harness-auth/:harness/remove）
-  failed --> waitingCode: 「認証し直す」POST start
-  waitingSite --> waitingCode: 公式サイトで承認（3秒poll）
-  waitingCode --> sendingCode: 「認証コードを送る」POST input（画面だけ）
-  sendingCode --> confirming: 応答 status=waiting
-  sendingCode --> done: 応答 status=authenticated
-  sendingCode --> failed: 応答 status=failed
-  sendingCode --> waitingCode: POST失敗（理由を表示、needsRefresh）
-  confirming --> done: poll
-  confirming --> failed: poll
-  waitingSite --> checking: 「やめる」POST cancel → GET
-  waitingCode --> checking: 「やめる」POST cancel → GET
-```
+段階はこの端末に保存せず、答えが届くたびに次の順で決め直す（状態機械は無い）。
+
+| 段階 | 条件（上から見て、最初に当たる行） |
+| --- | --- |
+| notInstalled | 本体の`install`が「入っていない」（a451） |
+| sendingCode | この画面が認証コードを送っている |
+| checking / unknown | まだ答えが無い / GETが失敗したか`auth`が無い |
+| done / needsLogin | `status=authenticated`で`signedOutAt`が無い / ある |
+| failed | `status=failed`、または`stage=failed` |
+| needsLogin | `status=blocked`で公式認証が開いていない（`session_id`・`auth_ui.binding`・生きている`auth.terminal`のどれも無し） |
+| waitingCode / waitingSite | 開いている認証の`stage=paste_code` / `open_url`・`device_code`・`select` |
+| inTerminal | 開いている認証で、使える案内が無く`auth.terminal.alive` |
+| confirming | 開いている認証の残り（`stage=waiting`・`complete`など） |
+
+この画面の操作（開始・やめる・削除・更新・コードの送信は一度に1つ、送った結果が不明なら「状態を更新」が成功するまで次を送らない、開いたログインの有無）は`apple-harness-login`（[harness-login.machine.json](../../../../ios/BellBot/BellBot/Core/harness-login.machine.json)）で動く。端末の画面への入力は操作に数えず、応答のsnapshotを適用する。
 
 未ログインのslot（Claudeの2つ目など）では、公式認証が進行中でもサーバーは`status=blocked`のまま`auth_ui`を返す。Web（`web/auth-flow.js`）と同じく、`session_id`か`auth_ui.binding`があるblockedは進行中として`auth_ui.stage`で段階を決める。
 
