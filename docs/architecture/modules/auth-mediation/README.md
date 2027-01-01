@@ -154,13 +154,13 @@ The image carries no administrator ID. Whoever controls the host's Docker (the p
 | 1Password CLI | The shared wrapper `/srv/bellteam/shared/tools/onepassword/bin/op` when it exists, else the image's `/usr/local/bin/op` |
 | Requirement for a public install | A 1Password account and a service account that can read the named vault. There is no other item source. |
 
-| State | Event | Next state |
-| --- | --- | --- |
-| NoOwner (no file, no persisted admin) | admin verb | NoOwner, `denied` (audited) |
-| NoOwner or Owned | Owner writes a valid file | Owned (next request, no restart) |
-| Owned | Owner removes an ID or the file | that ID is `denied` from the next request; NoOwner if none remain |
-| any | file present but malformed, not root-owned, writable or unreadable | file ignored; one `AUTH_OWNER_FILE_INVALID` line on the child's stderr (`logs/module-stderr/auth-mediation.log`, no file content) per broken state, re-armed by an absent or valid file; persisted admins keep working; a valid file takes effect at the next request |
-| any | child or Body restart | same state, derived from the two files |
+| When | What happens |
+| --- | --- |
+| no owner file and no persisted admin | an admin verb answers `denied` (audited) |
+| the Owner writes a valid file | it takes effect at the next request, with no restart |
+| the Owner removes an ID or the file | that ID is `denied` from the next request; with none left, no admin remains |
+| the file is present but malformed, not root-owned, writable or unreadable | it is ignored, with one `AUTH_OWNER_FILE_INVALID` line on the child's stderr (`logs/module-stderr/auth-mediation.log`, no file content) per broken state, re-armed by an absent or valid file; persisted admins keep working |
+| the child or Body restarts | the same, derived from the two files |
 
 **Public setup, in order.**
 
@@ -226,31 +226,29 @@ Production readback (Sakura, Tronie, Molly, 2026-12-01): an ordinary seat, the a
 
 Host cutover per caller (deployment owns the gids): bind the protected root, create the child directories, give each worker its gid and its own child read-only, restart the Body. `bellteam-push` (the operator push relay: APNs and FCM signing) is one of them; its consumer reads the socket path from `BELLTEAM_AUTH_CALLER_SOCKET`, so the cutover sets that to `/srv/bellteam-auth-callers/bellteam-push/bellteam-push.sock` for the relay container and needs no code change there. Until its child directory exists the legacy `callers/bellteam-push` socket keeps serving Apple notifications unchanged; from activation the legacy unit is refused at every ingress. Readback with no grant and no payload: each real worker connects; an ordinary seat gets EACCES, cannot chmod or replace anything; both hold after a Body restart and a relay restart. Rollback: remove the protected child directory and restart (the caller returns to the legacy route). Limit: a process given the gid is a worker; granting it is the host's decision. Tests: `test/auth-mediation-caller-sockets.test.mjs`.
 
-| State | Event | Next state |
-|---|---|---|
-| Any | body start, protected root absent (`lstat` ENOENT) | Legacy (nothing activated) |
-| Any | body start, root unreadable, not a directory or a symlink | Fail-closed (all caller units refused) |
-| Fail-closed | root repaired, body restart | derived from the folders (self-exit) |
-| Legacy | folder created under a caller name, body restart | Protected (legacy unit refused) |
-| Any | entry with an invalid name, body start | reported in `failed`, ignored |
-| Protected | consumer still on the legacy path | Protected, consumer refused: move its mount, or remove the folder |
-| Protected | body restart | Protected (socket inode replaced) |
-| Protected | folder malformed or bind fails | Reserved, unserved, reported: repair, body restart |
-| Protected | folder removed, body restart | Legacy if the name is still in `CALLERS`, else no socket |
-| Legacy | name removed from `CALLERS`, relay start | Retired (stale `.sock` unlinked) |
+| At body start (decided once, kept for the process) | Result |
+| --- | --- |
+| the protected root is absent (`lstat` ENOENT) | nothing is activated: every caller stays on the legacy route |
+| the root is unreadable, not a directory or a symlink | every caller unit is refused; repair the root and restart the body |
+| a folder under a caller name | the legacy unit is refused; a consumer still on the legacy path has its mount moved, or the folder is removed |
+| an entry with an invalid name | reported in `failed`, ignored |
+| the folder is malformed or the bind fails | reserved, unserved and reported; repair and restart the body |
+| a stale socket of the body uid in the folder | replaced |
+| the folder was removed | the legacy route again if the name is still in `CALLERS`, else no socket |
+| relay start, a name no longer in `CALLERS` | its stale `.sock` is unlinked |
 
 ## Stream admission (open streams are not counted; time is bounded)
 
 Fault (2026-12-30, Liter): a listener cap of 8 (`MAX_STREAMS`) was shared by `run` and `http-stream`. Permanent `auth run` clients kept about half of it for ever, so short polls through `auth serve` got "busy" (502); `auth serve` refused past 16 requests (503) and listened with a backlog of 5. All three are removed. What needs protection is the Body's 64 places for root calls (an `http-stream` holds one only until its headers arrive) and the runs (the child's own rule: one live run per item, at most 4 counted).
 
-| Stream | Event | Next |
-| --- | --- | --- |
-| new `run` | item free, counted runs below 4 | Open (child's rule; else refused) |
-| new `http-stream` | any | Waiting for headers (waits in the Body when 64 root calls are in flight; not refused) |
-| Waiting for headers | headers arrive | Open, root place freed |
-| Waiting for headers | header wait ends (below the listener's own answer wait, 45 s / 75 s, so the caller loses nothing) | Closed, place freed |
-| Open | upstream end, caller hang-up (the listener passes it on as end; `auth serve` notices it at the next heartbeat), `http_stream_max_seconds` (also while a reader has stopped reading), listener gone, child exit | Closed, upstream aborted |
-| listener or forwarder restart | - | every stream drops; the client asks again (nothing persisted) |
+| When | What happens |
+| --- | --- |
+| a new `run`, the item free and fewer than 4 counted runs | it opens (the child's rule; else refused) |
+| a new `http-stream` | waits for the upstream headers; while 64 root calls are in flight it waits in the Body and is not refused |
+| the headers arrive | the stream is open and the root place is freed |
+| the header wait ends (below the listener's own answer wait, 45 s / 75 s, so the caller loses nothing) | closed, the place freed |
+| upstream end, caller hang-up (the listener passes it on as end; `auth serve` notices it at the next heartbeat), `http_stream_max_seconds` (also while a reader has stopped reading), listener gone or child exit | an open stream is closed and the upstream aborted |
+| the listener or forwarder restarts | every stream drops; the client asks again (nothing persisted) |
 
 - A cost per open stream remains: two relay threads and about three file descriptors (Eternity: the host limit is 524288 files).
 
@@ -281,22 +279,20 @@ Rules:
 - A refused connection (busy or too large) is drained for at most `CALLER_LINE_IDLE` in total (dropped bytes are never stored), then closed. At most `CALLER_MAX_DRAINING` per name are drained; past that, or when the line was already complete, the answer is sent and the connection closed at once (a client still writing a large line then sees a broken pipe).
 - A deadline or idle end answers as today (`Bad request.`). Only the line read has the deadline; the answer wait is unchanged.
 
-| State (one connection) | Event | Next state |
-|---|---|---|
-| Accepted | name has room for `CALLER_LINE_COST` | Reading (charged) |
-| Accepted | no room | Draining (busy sent), or Closed past `CALLER_MAX_DRAINING` |
-| Reading | chunk, name has room | Reading (charge grows, deadline moves with the size) |
-| Reading | chunk, no room | Draining (busy sent, charge released), or Closed past the bound or on a complete line |
-| Reading | line over `HTTP_LINE_CEILING` | Draining (`The request is too large.`, released) |
-| Reading | idle or total deadline | Closed (`Bad request.`, released) |
-| Reading | caller closes or socket error | Closed (released) |
-| Reading | newline | Waiting for the answer (charge kept) |
-| Waiting | the call settles (answer or failure) | Closed (released) |
-| Waiting | Body: answer wait timed out | Closed to the caller (`Timed out.`), charge kept until the call settles |
-| Waiting | `granted` for run / http-stream | Streaming (released) |
-| Waiting | caller closes | Waiting (the request is still held); released when the call settles |
-| Draining | newline, end of input, or `CALLER_LINE_IDLE` after entry | Closed |
-| any | listener or process restart | ledger empty (memory only, nothing persisted) |
+| When (one connection) | What happens | Charge |
+| --- | --- | --- |
+| it is accepted and the name has room for `CALLER_LINE_COST` | the line is read | charged |
+| no room, at accept or as the line grows | busy is sent and the rest drained; past `CALLER_MAX_DRAINING`, or when the line was complete, closed at once | none, or released |
+| a chunk arrives and fits | reading goes on; the total deadline moves with the size | grows |
+| the line is over `HTTP_LINE_CEILING` | `The request is too large.`, drained | released |
+| idle or total deadline while reading | `Bad request.`, closed | released |
+| the caller closes or the socket fails while reading | closed | released |
+| the newline arrives | the request is handed on and the answer awaited | kept |
+| the call settles, answer or failure | the reply is sent, closed | released |
+| Body only: the answer wait times out, or the caller closes while waiting | `Timed out.` to a caller still there | kept until the call settles |
+| `granted` for run or http-stream | the stream is piped | released |
+| a drained connection sends a newline or ends, or `CALLER_LINE_IDLE` passes | closed | - |
+| the listener or process restarts | the ledger starts empty (memory only) | - |
 
 Self-exit: every charged state ends by the call settling (each has its own deadline), a line deadline or a close, and releases; a refused caller can send again once the held requests end. Protection named: an OOM kill of the Body drops every seat's work in flight (data loss).
 
@@ -416,13 +412,12 @@ Problem: a `match` with fewer than `last` hits reads every kept day (90 days of 
 
 Rule: one `audit` call has a time budget of 20 s. The whole history stays reachable by further calls; no line, file or retention period changes.
 
-| State | Event | Next |
-| --- | --- | --- |
-| first group | call without `older_than` | read `permanent*.jsonl`, unsplit sources and a not-yet-renamed `audit.jsonl`, then days |
-| first group | call with `older_than` | read `permanent*.jsonl` again, only lines of days before `older_than`; skip unsplit sources and `audit.jsonl`; read only day files written before that day |
-| days (newest first) | a day is finished and `last` lines at or after its start are held, or no older day is left | answer without `searched_back_to` |
-| days | a day is finished, older days remain (none below `since`), and 20 s have passed since the call started | answer the lines held, without the permanent lines of days before that day (the next call returns them), with `searched_back_to` = that day |
-| days | otherwise | read the next older day |
+| Call | What is read |
+| --- | --- |
+| without `older_than` | first `permanent*.jsonl`, unsplit sources and a not-yet-renamed `audit.jsonl`, then the days, newest first |
+| with `older_than` | `permanent*.jsonl` again, only lines of days before `older_than`; no unsplit source and no `audit.jsonl`; only day files written before that day |
+| `last` lines at or after the start of a finished day are held, or no older day is left (none below `since`) | the answer has no `searched_back_to` |
+| otherwise, and 20 s have passed since the call started when a day is finished | the lines held are answered with `searched_back_to` = that day, without the permanent lines of days before it (the next call returns them) |
 
 - The budget is checked only between days: a day is never half searched, and every call finishes at least one day, so continuing always moves back. A call can exceed the budget by one day (or by the first group).
 - `older_than` selects day files by the day in the file name (the day written), so the calls of one search never read a day file twice or miss one. A permanent line belongs to the day of its `time` (without one: of the line before it, else the oldest day), so permanent lines are split over the calls the same way. Pass the same `since` and `match`, and `older_than` = the last `searched_back_to`.
@@ -455,12 +450,15 @@ Contract of the parent's data owner (runtime implements it):
 - Limit of "keeps": the 90-day expiry never waits. If copying keeps failing until then, the file is removed without a copy, even while the retention screen says nothing was deleted.
 - The archived files hold callers, item names, working folders and API paths (no secret values); the user-facing move text and the published terms have to say so before release.
 
-| Item state \ event | list | copy checked, `archived` | gzip | age > 90 days | Body or child restart |
-| --- | --- | --- | --- | --- | --- |
-| Young (7 days or less) | not offered; Due on day 8 | `gone` | stays Young | - | Young |
-| Import source pending | not offered; Due or Young once the split ends | `gone` | - | split drops expired lines | pending; the split restarts |
-| Due | offered | Archived (`changed`: stays Due) | Due (new `name`) | file unlinked | Due |
-| Archived | not offered | Archived | Archived | file and marker unlinked (the marker by the day in its own name) | Archived |
+Whether an offered day was copied is the state machine `audit-archive-item` in `src/auth-mediation/audit-archive-item.machine.json`, loaded by `audit-log.mjs`; its saved state is the marker file. The rest is worked out from the names and dates of the files on each call:
+
+| When | What happens |
+| --- | --- |
+| the day is 7 days old or less | not offered; due on day 8 (`archived` answers `gone`) |
+| its import source is still pending | not offered until the split ends (`archived` answers `gone`); the split drops expired lines and starts again after a restart |
+| `archived` names another file or size than the one offered | `changed`; the day stays due |
+| a due day is older than 7 days and not yet compressed | compressed by `gzip`, and offered under the new `name` |
+| older than 90 days | the file is removed; its marker is removed by the day in the marker's own name |
 
 - The marker is why one file is copied once and not on each remaining day. A lost marker only means one more copy under the same stored name. After the destination is changed, files already marked stay on the old one, as moved data of other kinds does.
 - A copy that fails leaves no marker; the file is offered again until it expires.
@@ -473,16 +471,15 @@ The diagram gate fetches private repositories of `kitepon` and `quolu` read-only
 
 The token exists in the child (item cache), this private IPC reply, the body and lattice child memory, and the git environment of one fetch.
 
-### Repository read: state (one request)
+### Repository read: answers (one request)
 
-| State | Event | Next State |
-|---|---|---|
-| Requested | no grant `repo-read <owner>` | answered `denied` |
-| Requested | the grant or the item is stopped | answered `stopped` (cached item flushed) |
-| Requested | grant holds | Reading |
-| Reading | no such item | answered `not-registered` |
-| Reading | read failed, or the item is not this account's bearer token | answered `error` |
-| Reading | item fits | answered with the token |
+| When | Answer |
+| --- | --- |
+| no grant `repo-read <owner>` | `denied` |
+| the grant or the item is stopped | `stopped` (the cached item is flushed) |
+| no such item | `not-registered` |
+| the read failed, or the item is not this account's bearer token | `error` |
+| the item fits | the token |
 
 Every answer ends the request; the module keeps no state for it, so a restart needs no recovery and the caller's next call starts again. A grant takes effect on the next call; an edited token after the item's cache time (default 1 hour) or a flush.
 
@@ -516,14 +513,14 @@ A Bot signs in to an approved site without seeing the password (Owner order 2026
 
 **The grant opens this method only** (protection: secret exposure). The grant has the same shape as an exec grant, so `resolve` answers `denied` for any command named `browser-login <name>`, before the grant check and before any read. Without this, a granted Bot could run `auth exec browser-login <name>` and receive any upper-case, `file:` or `ssh-key` field of the item (a native One-Time Password field with an upper-case label is one). Each refusal ends with its call; there is no state to leave.
 
-| State (per call, nothing is stored) | Event | Next |
-| --- | --- | --- |
-| received | shape invalid | rejected |
-| received | no grant / stopped | refused |
-| granted | item missing / unreadable | refused |
-| read | wrong scope / wrong origin / fields missing | refused |
-| read | all checks pass | answered (values leave once) |
-| any | child exit, restart, abort | the call rejects; nothing to restore; the caller may call again |
+| Case (each call is judged alone; nothing is stored) | Result |
+| --- | --- |
+| the shape is invalid | rejected |
+| no grant, or stopped | refused |
+| item missing or unreadable | refused |
+| wrong scope, wrong origin or missing fields | refused |
+| all checks pass | answered (the values leave once) |
+| child exit, restart or abort | the call rejects; nothing to restore; the caller may call again |
 
 **Ports the other modules add.** The method and its validators are in `auth-mediation-protocol.mjs` (this module). Parent (Molly): facade `createAuthMediationSeatBrowserLogin({controller})` with the one method `seatBrowserLogin({botId, item, origin})`, a separate object like the F27 port; `application-services` hands it only to the browser service.
 
@@ -538,11 +535,7 @@ A Bot signs in to an approved site without seeing the password (Owner order 2026
 
 Owner ruling 2026-12-30 09:35 JST: the child's "8 root calls at once" was an excessive guard that protected nothing. The child runs every root call it accepts. The Body keeps its own admission: 64 root calls per module plus a request byte budget, the rest waiting in order (`module-ipc.mjs`).
 
-| Root call | Event | Next |
-| --- | --- | --- |
-| Accepted | - | Running |
-| Running | answer, error | Replied |
-| child restart | - | all calls fail; nothing persisted |
+The child replies when the call ends; a child restart fails every call and nothing is persisted.
 
 Accepted consequences:
 - An MCP run holds one of the Body's 64 places until it ends (`timeoutSec` up to 3600 s). The "4 counted runs" rule of `run` is separate and stays.
@@ -597,21 +590,19 @@ The answer to the caller still says `cache: 'hit'`; only the audit line says `ca
 
 ### Held key: states
 
-| State | Event | Next state |
-| --- | --- | --- |
-| none | read succeeds, cache period above 0 | fresh |
-| none | read fails | none (the failure is answered) |
-| fresh | get | fresh (cached fields) |
-| fresh | cache period passes | expired |
-| expired | read succeeds, period above 0 | fresh (new fields) |
-| expired | read succeeds with `cache_seconds` 0 | none |
-| expired | read still running after 2 s | expired (held answer, `stale`) |
-| expired | read fails (`no_token`, `token_unreachable`, `op_timeout`, `op_failed`) | expired (held answer, `stale`) |
-| expired | 1Password says there is no such item | none, also after a flush |
-| expired | age reaches twice the period | expired (never answered; the failure is) |
-| any | flush of this item, or of all (stop, revoke, `flush`, token set or clear) | none; a running read cannot fill it |
-| any | flush of another name (a grant command such as `sshkey x sign`) | unchanged for later requests; a request already waiting gets no held answer |
-| any | child restart | none |
+The states of a held copy are the state machine `held-item` in `src/auth-mediation/held-item.machine.json`, loaded by `items.mjs`. The machine does not say the ages and what a caller gets:
+
+| When | What the caller gets |
+| --- | --- |
+| no copy, and the read fails | the failure |
+| a copy younger than its cache period | the cached fields |
+| older, and the re-read is still running after 2 s | the held copy, `stale` |
+| older, and the re-read fails (`no_token`, `token_unreachable`, `op_timeout`, `op_failed`) | the held copy, `stale` |
+| 1Password says there is no such item | not registered, also when a flush happened meanwhile |
+| the copy is twice its cache period old | never the held copy: the read's answer or its failure |
+| flush of this item, or of all (stop, revoke, `flush`, token set or clear) | the copy is gone, and a running read cannot fill it |
+| flush of another name (a grant command such as `sshkey x sign`) | later requests are unchanged; a request already waiting gets no held answer |
+| the child restarts | no copy is left |
 
 `token.set` and `token.clear` flush before and after the store call, so a failing or slow store cannot keep items usable.
 

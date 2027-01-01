@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process'
+import machine from './held-item.machine.json' with { type: 'json' }
 
 // A failed re-read of these classes leaves a key that was readable usable for one more period (Sakura, 2027-01-01).
 const HELD_CLASSES = new Set(['no_token', 'token_unreachable', 'op_timeout', 'op_failed'])
@@ -11,12 +12,18 @@ export const itemUnreadable = opClass => Object.assign(new Error('AUTH_ITEM_UNRE
 export function createItemCache({ runOp, now = Date.now, heldWaitMs = 2000 }) {
   const cache = new Map(), inflight = new Map()
   let epoch = 0
+  // The state of one item's copy is held-item.machine.json; an event with no transition changes nothing.
+  const step = (name, event, data) => {
+    const entry = cache.get(name), to = machine.states[entry?.state ?? machine.initial].on?.[event]?.target
+    if (to === 'empty') cache.delete(name)
+    else if (to) cache.set(name, { ...entry, ...data, state: to })
+  }
   // Requests for one item that arrive while its first read is running wait for that read (one `op item get`, not one per request).
   const read = async (name, vault, ttlSeconds) => {
     const mine = epoch
     let out, fields
     try { out = await runOp(['item', 'get', name, '--vault', vault, '--reveal', '--format', 'json']) } catch (error) {
-      if (error?.code === 'AUTH_ITEM_NOT_FOUND') { cache.delete(name); return null } // "no such item" is an answer: the held copy goes, whatever was flushed meanwhile
+      if (error?.code === 'AUTH_ITEM_NOT_FOUND') { step(name, 'NOT_FOUND'); return null } // "no such item" is an answer: the held copy goes, whatever was flushed meanwhile
       throw itemUnreadable(error?.opClass ?? 'op_failed')
     }
     try {
@@ -26,8 +33,8 @@ export function createItemCache({ runOp, now = Date.now, heldWaitMs = 2000 }) {
     } catch { throw itemUnreadable('op_failed') } // a parse error can quote the revealed output: never pass it on
     // Per key: an item field `cache_seconds` (whole seconds, 0 = never kept) decided by what the key protects; else the policy's. The lower-case label never leaves the module.
     const own = /^\d{1,5}$/u.test(fields.cache_seconds ?? '') && Number(fields.cache_seconds) <= 86400 ? Number(fields.cache_seconds) : undefined
-    if (own === 0) cache.delete(name)
-    else if (mine === epoch) cache.set(name, { fields, at: now(), ttl: own }) // a flush during the read drops its result
+    if (own === 0) step(name, 'READ_UNKEPT')
+    else if (mine === epoch) step(name, 'READ_OK', { fields, at: now(), ttl: own, stale: undefined }) // a flush during the read drops its result
     return fields
   }
   return {
@@ -42,7 +49,7 @@ export function createItemCache({ runOp, now = Date.now, heldWaitMs = 2000 }) {
         const started = running = { since: performance.now() }
         // Settled even when nobody waits any more: a held answer may leave before the read ends.
         running.done = read(name, vault, ttlSeconds)
-          .then(fields => ({ fields }), error => { const entry = cache.get(name); if (entry) entry.stale = error.opClass; return { error } })
+          .then(fields => ({ fields }), error => { step(name, 'READ_FAILED', { stale: error.opClass }); return { error } })
           .finally(() => { if (inflight.get(name) === started) inflight.delete(name) }) // a flushed read must not delete a newer read's entry
         inflight.set(name, running)
       }
@@ -51,9 +58,9 @@ export function createItemCache({ runOp, now = Date.now, heldWaitMs = 2000 }) {
         const entry = cache.get(name)
         return asked === epoch && entry && now() < entry.at + 2 * (entry.ttl ?? ttlSeconds) * 1000 ? entry : null
       }
-      const stale = entry => ({ fields: entry.fields, hit: true, stale: entry.stale ??= 'read_running' })
+      const stale = entry => { step(name, 'READ_SLOW', { stale: 'read_running' }); return { fields: entry.fields, hit: true, stale: cache.get(name).stale } }
       const before = held()
-      if (before?.stale) return stale(before) // already answering from the held copy: no wait while the read goes on
+      if (before?.state === 'held') return stale(before) // already answering from the held copy: no wait while the read goes on
       let result
       if (before) {
         let timer
@@ -70,7 +77,7 @@ export function createItemCache({ runOp, now = Date.now, heldWaitMs = 2000 }) {
       }
       return fields && { fields, hit: joined }
     },
-    flush: name => { epoch++; if (name) { inflight.delete(name); cache.delete(name) } else { inflight.clear(); cache.clear() } },
+    flush: name => { epoch++; if (name) inflight.delete(name); else inflight.clear(); for (const item of name ? [name] : [...cache.keys()]) step(item, 'FLUSH') },
   }
 }
 

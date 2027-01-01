@@ -1,0 +1,69 @@
+{
+  "id": "held-item",
+  "version": "1",
+  "initial": "empty",
+  "states": {
+    "empty": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No copy of the item is kept. Ends when a read stores one.",
+      "on": {
+        "READ_OK": {
+          "target": "kept"
+        }
+      }
+    },
+    "kept": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A copy is kept; whether it is still fresh is judged by its age at each lookup. Ends by the next read, a flush or the child exit.",
+      "on": {
+        "READ_OK": {
+          "target": "kept"
+        },
+        "READ_SLOW": {
+          "target": "held",
+          "description": "the re-read is still running after 2 s"
+        },
+        "READ_FAILED": {
+          "target": "held"
+        },
+        "READ_UNKEPT": {
+          "target": "empty",
+          "description": "the item says cache_seconds 0"
+        },
+        "NOT_FOUND": {
+          "target": "empty"
+        },
+        "FLUSH": {
+          "target": "empty"
+        }
+      }
+    },
+    "held": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The re-read was slow or failed: after its cache period the copy answers at once, for at most twice the period. Ends by a successful read, no such item, a flush or the child exit.",
+      "on": {
+        "READ_OK": {
+          "target": "kept"
+        },
+        "READ_FAILED": {
+          "target": "held"
+        },
+        "READ_UNKEPT": {
+          "target": "empty"
+        },
+        "NOT_FOUND": {
+          "target": "empty"
+        },
+        "FLUSH": {
+          "target": "empty"
+        }
+      }
+    }
+  }
+}
