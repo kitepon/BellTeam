@@ -18,7 +18,10 @@
       }
     },
     "reading": {
-      "description": "The background read of this harness runs; further misses start nothing.",
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The background read of this harness runs; further misses start nothing. It ends when that read ends, by success or failure.",
       "on": {
         "FILL_ENDED": {
           "target": "idle"
