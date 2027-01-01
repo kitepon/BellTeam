@@ -79,20 +79,9 @@ Own checks cover synthetic per-slot root/action isolation, wrong-slot input reje
 | Self-exit | `settle()`: authenticated closes the terminal; status failed, or blocked without a session id (Aiterm's 15 min idle / 60 min cap sweep, pane gone) forgets the session id (Running -> Idle). Onboarding persists the id Aiterm still holds and clears it with it; a restart re-adopts it and the next status reads the truth |
 | removable / startWarning | list rows: `removable` = this body can sign the AI out (Claude: accounts.removeLogin present); snapshots: `removable` = authenticated and removable, `startWarning` = Antigravity's account notice always, Codex's destructive notice unless Aiterm's `relogin_safety` (cached from start/status receipts, Aiterm >= 0.70.183) says non_destructive. Grok has no warning (non-destructive on abort, verified 1.0.106). Body-first rollout: the new keys are widened in process-results before a usage child sends them |
 
-State (per key harness | claude:2nd | harness@terminalId): Idle -start-> Running; Running -input-> Running; Running -status(authenticated)-> Authenticated (terminal closed); Running -status(failed | blocked, no session)-> Idle (session forgotten, final receipt returned once); any -cancel-> Idle; any -remove-> signed out; process restart -> Idle for Settings, re-adopted for setup.
+State per key (harness | claude:2nd | harness@terminalId): [`auth-login.machine.json`](../../../../src/auth-login.machine.json), which `HarnessAuth` loads. A process restart starts Settings logins at idle; the setup login is taken over again.
 
 ## Setup login when the slot already works
 
 The setup login passes `relogin: false`: a working login is never restarted. Claude's token mode (`login: "oauth_token"`) makes Aiterm `start` run `claude setup-token` without looking at the token file, so HarnessAuth asks `status` first. A usage half older than its parent may have `status` refused under the setup roots; it then starts the login as before.
 
-### Setup login: state
-
-```mermaid
-stateDiagram-v2
-  [*] --> Checking: start relogin false, Claude
-  Checking --> Authenticated: status authenticated
-  Checking --> Running: not authenticated, or status fails
-  Running --> Authenticated: status authenticated
-  Running --> [*]: cancel / failed
-  Authenticated --> [*]
-```

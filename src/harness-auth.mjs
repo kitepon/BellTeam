@@ -7,6 +7,7 @@ import { runtimeEnvironment } from './runtime-home.mjs'
 import { HARNESS_KIND, HARNESSES } from './onboarding.mjs'
 import { authUi, authResponse, authInput, authReceipt } from './auth-ui.mjs'
 import { message } from './usage/messages.mjs'
+import loginMachine from './auth-login.machine.json' with { type: 'json' }
 
 // 認証し直しを始める前に、利用者へ知らせる事。Antigravityは常に専用アカウントの案内。
 // Codex: Aiterm >= 0.70.183 は relogin_safety を返す（destructive の時だけ警告）。返さない古いAitermでは、従来どおり常に警告する。
@@ -73,6 +74,16 @@ export class HarnessAuth {
     this.waiting = new Map()
   }
 
+  // auth-login.machine.json: a key with a session id is running. Only step() writes the sessions, as the machine says.
+  takes(key, type) { return loginMachine.states[this.sessions.has(key) ? 'running' : 'idle'].on[type]?.target }
+  step(key, type, session = this.sessions.get(key)) {
+    const next = this.takes(key, type)
+    if (next === 'running') this.sessions.set(key, session)
+    else if (next === 'idle') this.sessions.delete(key)
+  }
+  // A session that was running before a restart is taken over; the next status reads its real state.
+  adopt(key, session) { this.step(key, 'ADOPT', session) }
+
   list({ antigravityRelogin = false } = {}) {
     const members = id => [...this.bots.values()].filter(bot => bot.harness === id).length
     return { harnesses: [...HARNESSES, { id: 'opencode', name: 'OpenCode' }].flatMap(({ id, name }) => {
@@ -125,7 +136,7 @@ export class HarnessAuth {
       // relogin を知らないAitermは引数を捨て、認証済みなら何も始めずに返す。始まっていない事を、認証済みと取り違えない。
       if (relogin && receipt.status === 'authenticated' && !receipt.session_id)
         throw new HarnessAuthError('HARNESS_AUTH_RELOGIN_UNSUPPORTED', 409, message('auth.reloginUnsupported'))
-      if (receipt.session_id) this.sessions.set(key, receipt.session_id)
+      if (receipt.session_id) this.step(key, 'STARTED', receipt.session_id)
       return this.snapshot(harness, receipt, slot)
     })
   }
@@ -135,7 +146,7 @@ export class HarnessAuth {
       this.require(harness, selected)
       const slot = harnessAuthTarget(harness, selected), key = harnessAuthKey(harness, slot)
       const session = this.sessions.get(key)
-      if (!session) throw new HarnessAuthError('HARNESS_AUTH_NOT_RUNNING', 409, message('auth.notRunning'))
+      if (!this.takes(key, 'INPUT')) throw new HarnessAuthError('HARNESS_AUTH_NOT_RUNNING', 409, message('auth.notRunning'))
       // The live-terminal form {session_id, text, submit?} / {session_id, key} is gated by the session id only; the older bound form keeps its binding and digest.
       const live = input && typeof input === 'object' && ['session_id', 'text', 'key'].some(name => Object.hasOwn(input, name))
       const responseOptions = live ? authInput(input, session) : authResponse(input, session, authUi(this.receipts.get(key) ?? {}, session))
@@ -223,14 +234,14 @@ export class HarnessAuth {
     if (receipt.status === 'authenticated') {
       await this.end(harness, slot)
       if (harness === 'claude' && !slot.startsWith('@')) await this.accounts?.list?.().catch(() => {})
-    } else if (receipt.status === 'failed' || receipt.status === 'blocked' && !receipt.session_id) this.sessions.delete(key)
+    } else if (receipt.status === 'failed' || receipt.status === 'blocked' && !receipt.session_id) this.step(key, 'GONE')
   }
 
   async end(harness, slot) {
     const key = harnessAuthKey(harness, slot)
     // Claude: a session from the older auth-login mode is refused by the token mode; forgetting it lets the next start run.
     try { await this.call(harness, 'cancel', {}, slot) } catch (error) { if (harness !== 'claude') throw error }
-    this.sessions.delete(key)
+    this.step(key, 'ENDED')
     this.receipts.delete(key)
   }
 
@@ -282,7 +293,7 @@ export class HarnessAuth {
       }, this.client.authOptions?.() ?? { env: runtimeEnvironment() })
     } catch (error) {
       // The terminal's connection changed under a running login: that session can never continue, so forget it.
-      if (error?.code === 'HARNESS_AUTH_REMOTE_TARGET_CHANGED') { this.sessions.delete(key); this.receipts.delete(key) }
+      if (error?.code === 'HARNESS_AUTH_REMOTE_TARGET_CHANGED') { this.step(key, 'TARGET_CHANGED'); this.receipts.delete(key) }
       throw error
     }
     if (terminalId && typeof result?.reloginSupported === 'boolean') this.reloginByKey.set(key, result.reloginSupported)

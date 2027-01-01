@@ -277,7 +277,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
         harnessAuth.sessions = state.sessions; harnessAuth.receipts = state.receipts
         // An older child kept the setup login in its own field; it becomes the driver's receipt for the chosen AI.
         if (state.onboardingAuth && onboarding.state.harness && onboarding.state.authSession && !harnessAuth.receipts.has(onboarding.state.harness)) {
-          harnessAuth.sessions.set(onboarding.state.harness, onboarding.state.authSession); harnessAuth.receipts.set(onboarding.state.harness, state.onboardingAuth)
+          harnessAuth.adopt(onboarding.state.harness, onboarding.state.authSession); harnessAuth.receipts.set(onboarding.state.harness, state.onboardingAuth)
         }
         onboarding.restore()
       }

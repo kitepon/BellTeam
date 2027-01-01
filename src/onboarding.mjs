@@ -54,7 +54,7 @@ export class Onboarding {
       // Antigravity is offered only while agy is probed, which a restart has not done yet: a stored choice before the guide conversation started means no choice yet (the file is left as it is).
       this.state = state.harness === 'antigravity' && !state.started ? { ...state, harness: null, authSession: null } : state
       // A login that was running when the process stopped is the driver's session again (it reads the real state on the next status).
-      if (this.state.harness && this.state.authSession && !this.state.started) this.driver.sessions.set(this.key(), this.state.authSession)
+      if (this.state.harness && this.state.authSession && !this.state.started) this.driver.adopt(this.key(), this.state.authSession)
     } catch (error) {
       if (error.code !== 'ENOENT' || readOnly) throw error
       // 既存の利用環境では初回設定を要求せず、現在のメンバーを保持する。
