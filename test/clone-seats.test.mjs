@@ -286,6 +286,7 @@ test('a terminal member clone launches on the terminal, forwards its transcript 
   assert.deepEqual(first.args.terminal, { ref: 'mac' })
   assert.equal(first.args.append_system_prompt, 'RULES\n\nyour task')
   assert.equal('require_existing_resume' in first.args, false)
+  assert.ok(first.options.env || first.options.launchProject, 'AitermClient sends privateEnv only with the launch options')
   const env = await first.options.privateEnv.resolve()
   assert.deepEqual([env.THROUGHLINE_SESSION_KIND, env.THROUGHLINE_CLONE_ID, env.THROUGHLINE_PROJECT_PATH], ['clone', CLONE, bot.projectRoot])
   assert.equal(ingested.length, 1)
@@ -306,4 +307,16 @@ test('a terminal member clone launches on the terminal, forwards its transcript 
   await assert.rejects(transport.runClone(input({ resume: true })), { code: 'CLONE_RESUME_UNAVAILABLE', effect: 'not_started' })
   assert.deepEqual(await transport.stopClone(input()), { result: 'absent' })
   assert.equal(revoked.length, 1)
+})
+
+test('a Turbo Codex seat on a terminal is told to ask for no approval; a server seat keeps its own config', async () => {
+  const sent = []
+  const transport = new AitermTransport({ client: { call: async (name, args) => {
+    if (name === 'stream_send') sent.push(...args.lines)
+    return { structuredContent: { state: { effective: { mode: 'default', auto_approve: true } } } }
+  } } })
+  await transport.applySavedModes({ id: 'bot-s' }, 'bot-s', 'codex-machine')
+  assert.deepEqual(sent, [])
+  await transport.applySavedModes({ id: 'bot-r', terminalId: 'mac-1' }, 'bot-r', 'codex-machine')
+  assert.deepEqual(sent.map(line => line.request.approvalPolicy), ['never'])
 })
