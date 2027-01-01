@@ -49,7 +49,10 @@ internal sealed class ApprovalsWindow : Window
 internal sealed class ApprovalsPage : Grid
 {
     internal enum Tab { Pending, Held, Done }
-    private sealed record Answer(string Id, long Version, string Key, string? OptionId, string? Label, string? Text, DraftFile[] Files) { public string Step { get; set; } = "confirm"; public string? Note { get; set; } }
+    private sealed record Answer(string Id, long Version, string Key, string? OptionId, string? Label, string? Text, DraftFile[] Files) { // approval-answer.machine.json: confirming, or sent and waiting.
+        private readonly StateMachineRunner machine = new(StateMachines.Load("approval-answer", typeof(ApprovalsWindow).Assembly));
+        public string Step { get => machine.Value.GetValue<string>(); set => machine.Send(value); }
+        public string? Note { get; set; } }
     private sealed record Connect(string Phase, string? Server = null, string Note = "");
 
     private readonly ApprovalsHub hub;
@@ -61,8 +64,22 @@ internal sealed class ApprovalsPage : Grid
     private int connectToken;
     private readonly Dictionary<string, string> holdNotes = [];
     private readonly Dictionary<string, Task<BitmapSource?>> thumbs = [];
-    private Connect connect = new("idle");
-    private (string Step, string? Note)? drop;
+    // lattice-connect.machine.json and confirm-step.machine.json: an event is the name of the state asked for.
+    private readonly StateMachineRunner connecting = new(StateMachines.Load("lattice-connect", typeof(ApprovalsWindow).Assembly));
+    private readonly StateMachineRunner unlinking = new(StateMachines.Load("confirm-step", typeof(ApprovalsWindow).Assembly));
+    private readonly StateMachineRunner leaving = new(StateMachines.Load("confirm-step", typeof(ApprovalsWindow).Assembly));
+    private (string? Server, string Note) connectData = (null, "");
+    private Connect connect
+    {
+        get => new(connecting.Value.GetValue<string>(), connectData.Server, connectData.Note);
+        set { connectData = (value.Server, value.Note); connecting.Send(value.Phase); }
+    }
+    private string? dropNote;
+    private (string Step, string? Note)? drop
+    {
+        get => unlinking.Value.GetValue<string>() is var step && step != "idle" ? (step, dropNote) : null;
+        set { dropNote = value?.Note; unlinking.Send(value?.Step ?? "idle"); }
+    }
     private (string? Id, string Text) draft = (null, "");
     private (string? Id, string Value) secret = (null, ""); private bool secretShown; private string? secretNote;   // the typed secret lives only here, in memory: never logged, never in Answer
     private readonly Dictionary<string, List<DraftFile>> draftFiles = [];   // answer-draft files held on the Approval Box side, per decision
@@ -74,7 +91,12 @@ internal sealed class ApprovalsPage : Grid
     private IApprovalSource? Device => hub.Device;
     private IChildJoin? Join => hub.Join;
     private bool NotJoined => Join is { Phase: not ChildJoinPhase.Joined };   // child-join.md: the window shows the join screen until the child is joined
-    private string? leaveStep;                                                 // 「つなぎを外す」: null, "confirm" (外す / やめる), "busy"
+    // 「つなぎを外す」: null, "confirm" (外す / やめる), "busy".
+    private string? leaveStep
+    {
+        get => leaving.Value.GetValue<string>() is var step && step != "idle" ? step : null;
+        set => leaving.Send(value ?? "idle");
+    }
     private IReadOnlyList<ViewDecision> DeviceViews => hub.DeviceViews;
     private bool DeviceLive => Device?.State.Status == RuntimeStatus.Live;
     private bool DeviceUsable => Device is { } d && (d.State.Status == RuntimeStatus.Live || d.Decisions.Count > 0);
