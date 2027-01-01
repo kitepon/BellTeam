@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createServer } from 'node:net'
+import { createConnection, createServer } from 'node:net'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -10,7 +10,7 @@ import { emptyPolicy } from '../src/auth-mediation/policy.mjs'
 import { spawn } from 'node:child_process'
 import { pbkdf2 } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
-import { liveRuns, planRun, startRun, stopAllRuns, stopRuns, sweepStaleRuns } from '../src/auth-mediation/run.mjs'
+import { attachRun, liveRuns, planRun, startRun, stopAllRuns, stopRuns, sweepStaleRuns } from '../src/auth-mediation/run.mjs'
 import { validateAuthMediationRequest } from '../src/auth-mediation-protocol.mjs'
 import definition from '../src/auth-mediation/run.machine.json' with { type: 'json' }
 import { createRunner } from '../src/diagrams/runner.mjs'
@@ -191,4 +191,19 @@ test('auth-run machine: every row of its table', () => {
     run.send({ type })
     assert.deepEqual([run.value, done], [to, did ? [did] : []], `${from} ${type}`)
   }
+})
+
+test('run: an attach whose run ends during the connect is refused and its stream is closed', async t => {
+  const side = await relaySide(), next = await relaySide()
+  let lateSocket
+  t.after(() => { lateSocket?.destroy(); side.server.close(); next.server.close() }) // a failing assert must not leave the process waiting
+  let end; const ended = new Promise(resolve => { end = resolve })
+  await startRun(planRun({ run_argv: JSON.stringify(['/bin/sh', '-c', 'sleep 30']), run_survive: '1', run_stdin: '0' }), { item: 'run late', holder: 'h', stream: side.path, onEnd: end, root: join(side.dir, 'runs') })
+  const late = options => { // "connect" arrives only after the command has closed
+    const socket = lateSocket = createConnection(options), once = socket.once.bind(socket)
+    socket.once = (event, listener) => once(event, event === 'connect' ? () => { stopRuns('run late'); ended.then(() => listener()) } : listener)
+    return socket
+  }
+  await assert.rejects(attachRun('run late', 'h', next.path, { connect: late }), /just ended/u)
+  await next.finished // the new stream was closed
 })
