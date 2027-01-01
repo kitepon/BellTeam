@@ -74,6 +74,9 @@ model {
   auth-mediation.childproc -[wire]-> members.p_registry 'IPC effect members.roots' {
     metadata { caller 'src/auth-mediation-ipc.mjs#createAuthMediationChildChannel' callee 'src/bot-registry.mjs#BotRegistry.listForClient' }
   }
+  auth-mediation.childproc -[wire]-> integration.p_auth_mediation_provider 'IPC effect provider.frame' {
+    metadata { caller 'src/auth-mediation-ipc.mjs#createAuthMediationChildChannel' callee 'src/auth-mediation-provider-ingress.mjs#createProviderIngress' }
+  }
   auth-mediation.childproc -[wire]-> usage.p_secrets 'IPC effect secret.get, secret.put, secret.erase' {
     metadata { caller 'src/auth-mediation-ipc.mjs#createAuthMediationChildChannel' callee 'src/usage/secret-credentials.mjs#SecretCredentials.withResolved' }
   }
@@ -247,6 +250,7 @@ views {
     auth-mediation.childproc -> auth-mediation.core 'direct-entry device, account, field'
     auth-mediation.core -> auth-mediation.policy 'grant and stop check, before any read'
     auth-mediation.core -> auth-mediation.childproc 'effect provider.frame, encrypted records'
+    auth-mediation.childproc -> integration.p_auth_mediation_provider 'one record to the provider session'
     auth-mediation.core -> auth-mediation.childproc 'effect secret.get'
     auth-mediation.childproc -> usage.p_secrets 'read token'
     auth-mediation.core -> system.p_programs 'one op item get on a cache miss'
