@@ -1314,15 +1314,18 @@ test('remote Codex seat route follows recorded mode only', async t => {
   t.after(() => rm(root, { recursive: true, force: true }))
   const member = { id: 'bot-codex-1', harness: 'codex', project: root, terminalId: 'macbook', projectRoot: '/work/app' }
   const cases = [
-    ['fresh remote seat', null, 'codex-cli'],
+    ['fresh remote seat', null, 'codex-machine'],
     ['saved machine', { harness: 'codex-cli', machine: true }, 'codex-machine'],
     ['saved TUI', { harness: 'codex-cli' }, 'codex-cli'],
   ]
   for (const [label, saved, harness] of cases) await t.test(label, async t => {
-    const { seats } = fixture(), calls = []
+    const { seats } = fixture(), calls = [], approvals = []
     const transport = new AitermTransport({ remoteSeats: seats, captureRuntime: async () => ({ generation: null }),
       runtimeLaunchesPath: join(root, `${label}.json`), client: { launchOptions: async () => ({}), async call(name, args) {
-        assert.equal(name, 'agent_launch')
+        if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: args.session_id,
+          exists: false, state: 'missing', launch_id: null } }
+        if (name === 'stream_send') approvals.push(...args.lines.map(line => line.request.approvalPolicy))
+        if (name !== 'agent_launch') return { structuredContent: { state: { effective: { mode: 'default', auto_approve: true } } } }
         calls.push(args)
         return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: args.session_name,
           harness: args.harness, launch_id: 'a'.repeat(32), startup: { status: 'ready' }, initial_prompt: { status: 'not_requested' } } }
@@ -1331,6 +1334,7 @@ test('remote Codex seat route follows recorded mode only', async t => {
     if (saved) transport.runtimeLaunches = { [member.id]: saved }
     await transport.wake(member)
     assert.deepEqual(calls.map(args => args.harness), [harness])
+    if (!saved) assert.deepEqual(approvals, ['never'])
   })
 })
 
