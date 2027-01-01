@@ -75,13 +75,15 @@ Code owner: conversation (N102), `MachineStream.ingestOne` in `src/machine-strea
 
 `answer`, `expire`, `forget`, the thinking switch and the room fan-in notify as today.
 
-**Seen by apps and other modules:** fewer SSE events. No field, route or contract changes; chat rows, cards and the list preview are the same. The working mark and the other seat facts keep their own `queue` / `bots` notices (iOS/Mac `AppStore.applyTargetedEvent` and the .NET `Workspace` re-read the member list on `queue`). conversation [machine-stream.md](../conversation/machine-stream.md) "SSE: ... per stored envelope" changes with the code. Not yet agreed by the apps' owner (Princess).
+**Seen by apps and other modules:** fewer SSE events. No field, route or contract changes; chat rows, cards and the list preview are the same. The working mark and the other seat facts keep their own `queue` / `bots` notices (iOS/Mac `AppStore.applyTargetedEvent` and the .NET `Workspace` re-read the member list on `queue`). conversation [machine-stream.md](../conversation/machine-stream.md) "SSE: ... per stored envelope" changes with the code.
+
+**One notice added in the same change** (agreed with the apps' owner, Princess, d2a): `configurationApplication` settles after the save has answered and sends no notice, so the open member editor (iOS/Mac, Windows, Linux) leans on a silent line to leave "pending". `BotAdministration.update` (`src/bot-administration.mjs`, Kilo's part) sends one `{topics:["bots"], botIds:[botId]}` notice through `transport.activity.emitChange` when the application becomes `accepted` or `failed`, or is removed (deferred apply, designed launch wait). No app change. Not checked by Princess: the Web client and the seat account slot (rule 3 covers a new launch).
 
 **How late:** what is drawn, not later than today. A member-list value computed at read time that has no notice of its own is no longer re-read by a silent line; it appears at the next notice of any kind, or the app's next own read.
 
 **Figure before** (production, 2027-01-02 00:25 JST, local Bell): 7.8 reads/s; messages 3.1/s at 47 ms, bots 2.0/s at 52 ms, rooms 1.3/s at 80 ms. The share caused by silent lines is not measured.
 
-**Check with the code:** in `test/machine-stream.test.mjs`, a hook-only and a normal-result-only envelope of a known launch notify nothing; a tool_use line, an expired card below the window and a new launch notify.
+**Check with the code:** in `test/machine-stream.test.mjs`, a hook-only and a normal-result-only envelope of a known launch notify nothing; a tool_use line, an expired card below the window and a new launch notify. In `test/bot-administration.test.mjs`, each of the four settle outcomes sends that one `bots` notice.
 
 ## Data flow and ownership
 
