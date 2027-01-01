@@ -143,7 +143,7 @@ Grok は project の `.claude/settings.json` も読むので、1回のツール�
 | 状態（`gh pr view` の後） | 出来事 | 次 |
 | --- | --- | --- |
 | 緑でない | 全部が「起動していない」＋ head のツリーの合格記録あり | 通す |
-| 緑でない | 全部が「起動していない」＋記録なし | 拒否。head を取り出して `testgate run -- <全テスト>` を通し、同じ merge を再実行する（出口） |
+| 緑でない | 全部が「起動していない」＋記録なし | 拒否。head を取り出して `testgate run -- <全テスト>` を通し（testgate が全体試験を断る所では、その拒否文の `TESTGATE_FULL` の形。BellTeam は `TESTGATE_FULL=1 TESTGATE_FULL_LIMIT_SEC=1500 npm test`）、同じ merge を再実行する（出口） |
 | 緑でない | 起動した失敗・実行中・順番待ち・StatusContext の非成功が混じる | 拒否。直して push するか、緑を待つ（出口は従来どおり） |
 | 緑でない | 2回目の読み取りが失敗・3秒超過 | 拒否。同じ merge の再実行で読み直す |
 
