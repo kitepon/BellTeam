@@ -28,6 +28,6 @@ For the public update snapshot, Molly passes the existing `diagnostics.list('all
 
 ## State transitions and direct verification
 
-`absent --active/save ACK--> open`; `open --active/save ACK--> open` (same occurrence); `open --clear/save ACK--> resolved`; `resolved --active/save ACK--> open` (next occurrence); `absent --clear--> absent`; `resolved --clear--> resolved`. A failed save returns an error and retains the previous row; a later valid runtime input can use the existing writer. No new admission guard, restart limit, lock or refusal state is added. Existing quiesce/drain/resume governs this method too.
+The row states are defined in [diagnostics-row.machine.json](../../../../src/diagnostics-row.machine.json); a change of state is saved before it is answered. A failed save returns an error and retains the previous row; a later valid runtime input can use the existing writer. No new admission guard, restart limit, lock or refusal state is added. Existing quiesce/drain/resume governs this method too.
 
 Minimal tests cover the exact closed inputs/row result, two-module separation, same-open aggregation, clear/reopen and no-op clear, save ACK/failure, restore and authenticated GET through the existing dispatcher/facade. Runtime restart counting, timers and Web internals are inherited from their owners without reruns.
