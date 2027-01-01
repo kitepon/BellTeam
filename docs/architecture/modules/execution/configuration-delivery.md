@@ -69,6 +69,10 @@ A delivery can have to change its seat (`switchAccount` from `dispatch` or `rout
 - The delivery's move then runs at once and does not replace the change in `configurationChanges`: later deliveries still wait for the change, and the change still runs when the delivery ends.
 - Any other change (hibernate, route resume, explicit restart, an account move already running) is replacing the seat now and ends by itself. The delivery's move waits for it as before.
 
+## A change replaced by a newer save
+
+A change that waits behind an earlier one ends with `AUTOMATIC_CONFIGURATION_SUPERSEDED` (`not_started`) when a newer save replaced its application; a model handoff revoked for a newer save ends with `AUTOMATIC_CONFIGURATION_REVOKED`. Neither files a failure report: the newer change reports its own. The same codes while the application is still the current one are reported.
+
 ## Guard and wait inventory
 
 The allowed protection names below are data loss, wrong target, secret exposure, privilege escalation, and overwriting state. A terminal rejection exits that request; it does not authorize replay or undo an explicit Owner stop. Existing component owners retain their own implementations.
