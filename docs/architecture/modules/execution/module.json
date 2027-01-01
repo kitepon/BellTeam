@@ -8,6 +8,7 @@
     "src/execution-generation.mjs",
     "src/execution-dispatcher.mjs",
     "src/aiterm-transport.mjs",
+    "src/fork-launch.machine.json",
     "src/antigravity-model-id.mjs",
     "src/opencode-fuel.mjs",
     "test/opencode-seat.test.mjs",

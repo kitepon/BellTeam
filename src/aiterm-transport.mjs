@@ -25,6 +25,8 @@ import { ACCOUNT_SLOTS, ACCOUNT_HARNESSES, antigravityThirdPartyModel, bareModel
 import { quietSession } from './idle-sessions.mjs'
 import { LaunchGate } from './launch-gate.mjs'
 import { CloneSeats } from './clone-seats.mjs'
+import { createRunner } from './diagrams/runner.mjs'
+import forkLaunchMachine from './fork-launch.machine.json' with { type: 'json' }
 import { memoryPressure } from './memory-pressure.mjs'
 import { stoppedError } from './bot-execution-errors.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
@@ -3058,11 +3060,13 @@ export class AitermTransport {
     }
     // Registered before the launch: the fork's MCP calls in its first turn resolve as this Bot's fork (SK01).
     this.activity.forks.set(sessionName, { botId: bot.id, forkId, row })
-    let remote = null, issued = false, receipt, machineSkipped
+    let remote = null, receipt, machineSkipped, seatToClose = false
+    // The states of the launch, and which of them end with the seat closed, are fork-launch.machine.json.
+    const launchState = createRunner(forkLaunchMachine, { actions: { closeSeat: () => { seatToClose = true } } })
     let startupStage = 'setup'
     const native = operationLease(this.client)
     const close = async () => {
-      if (issued) await native.client.call('pty_close', { session_id: sessionName }).catch(error =>
+      if (seatToClose) await native.client.call('pty_close', { session_id: sessionName }).catch(error =>
         process.stderr.write(`BellTeam fork: close failed: ${sessionName}: ${error.message}\n`))
       native.release()
       if (remote) await this.remoteSeats.revoke(sessionName)
@@ -3090,11 +3094,11 @@ export class AitermTransport {
         claudeLogin = remote.claudeLogin
       }
       const launch = await launchWithMachine(args, async plain => {
-        // A fallback attempt refused by check() must not inherit the first attempt's issued.
-        issued = false
+        // A fallback attempt refused by check() must not inherit the first attempt's launch.
+        launchState.send({ type: 'FALLBACK_ATTEMPT' })
         startupStage = 'launch_admission'
         check()
-        issued = true
+        launchState.send({ type: 'LAUNCH_ISSUED' })
         startupStage = 'agent_launch'
         try {
           return await native.client.call('agent_launch', plain, { ...launchOptions,
@@ -3107,11 +3111,13 @@ export class AitermTransport {
       })
       startupStage = 'launch_receipt'
       receipt = launch?.structuredContent
+      if (receipt) launchState.send({ type: 'RECEIPT' })
       // Protects the project folder: only a launch Aiterm proved write-banned counts as a fork.
       if (!receipt?.fork_of?.write_ban || !receipt.wait_process) throw forkUnavailable()
       startupStage = 'acceptance'
       if (remote) await remote.activate?.()
       await onStatus?.('running')
+      launchState.send({ type: 'ACCEPTED' })
     } catch (caught) {
       const error = writable(caught)
       // Aiterm returns its fork_from refusals only as text "aiterm: FORK_*: ..." (no _meta code); they come before any seat.
@@ -3125,12 +3131,12 @@ export class AitermTransport {
       // 409, not 503: the target has nothing to fork (fork.md); a 503 would be recorded as a server outage.
       if (refusal) Object.assign(error, { code: refusal, effect: 'not_started', status: refusal === 'FORK_INVALID' ? 400 : 409 })
       // fork.md "No seat proven". A launch that answered without a receipt may have a seat, so it is closed whatever its effect says.
-      const proven = !receipt && (!issued || startupStage === 'agent_launch' && (requestPhase === 'connect' || unenforceable
+      const proven = launchState.value === 'registered' || launchState.value === 'launching' && (startupStage === 'agent_launch' && (requestPhase === 'connect' || unenforceable
         || error.code === 'SEAT_LAUNCH_ARGUMENTS' || error.effect === 'not_started' || error.effect === 'not_issued'
         || launchRefusal(error.launchRefusal) !== null || authenticationPreflightFailure(error.agentLaunchError) !== null
         || error.launchMeta?.phase === 'vendor_launcher' && error.launchMeta.code === 'AGENT_LAUNCH_NOT_STARTED'))
+      launchState.send({ type: proven ? 'NO_SEAT_PROVEN' : 'FAILED' })
       if (proven) {
-        issued = false
         error.effect = 'not_started'
         if (!forkOutage(error.code)) error.status ??= 409
       } else if (error.code !== 'FORK_UNAVAILABLE' && error.status >= 400 && error.status < 500) {
@@ -3187,6 +3193,7 @@ export class AitermTransport {
         if (remote) await this.remoteSeats.forward({ sessionName, botId: bot.id, terminalId: bot.terminalId, projectRoot: remote.args.cwd,
           launchId: typeof receipt.launch_id === 'string' ? receipt.launch_id : null, cursor: null,
           fork: { parentSessionId: receipt.fork_of.vendor_session_id, forkId } })
+        launchState.send({ type: 'TURN_ENDED' })
         await close()
       }
     })()
