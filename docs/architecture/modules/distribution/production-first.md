@@ -1,68 +1,36 @@
-# Production first, customers after
+# Developer mode, and the daily promotion
 
-Status: design, for Eternity's audit. Chart: bellteam/production-before-public-20270101.
-Flow drawing: view `distribution_promote_catalog` in [module.c4](module.c4).
+Chart: bellteam/production-before-public-20270101. Flow drawings: views `distribution_developer_mode` and `distribution_promote_catalog` in [module.c4](module.c4).
 
-## Goal
+## Decisions (Owner, through Bell, 2027-01-01)
 
-Production takes a new version that customers are not offered. At most once a day a version that production ran and Centi checked goes to customers, and that version may be older than the newest candidate. Promotion is started by hand.
+1. The developer repository is the existing candidate channel (prerelease catalogs). No new repository or mechanism.
+2. Every version merged to main that builds appears there at once, with no test, approval or waiting time. A module goes alone. Offering untested versions is what developer mode means.
+3. One switch in the settings, default off, any install. On: the newest developer version is offered as an update. One line of explanation; no confirmation dialog, stacked warnings, version pinning or automatic rollback.
+4. Switching recreates no container: the Body keeps the setting, and the two host services take the channel at each catalog check. `BELLTEAM_UPDATE_CHANNEL` stays only as the default.
+5. The test of K-FA43RW is before the Owner's server is swapped, not before a version appears.
+6. Promotion once a day by a named tag, Body and module rows together.
 
-## Production reads the candidate channel
+An automatic build on each main merge and the order of audit and code wait for the Owner (o1-owner-two-rules).
 
-`distribution/internal/compose.overlay.yaml` sets `BELLTEAM_UPDATE_CHANNEL: candidate` on the `bellteam` service. The module installer copies it (update-catalog.md, "Candidate channel"). The Body still goes in by digest through `scripts/deploy.sh`. Customers keep the default `stable`. The channel also offers production versions before their test; the swap driver installs only tested digests (coordinator ruling).
+## The setting
 
-## Promotion: flip the tested release, sign nothing again
+- Owner module: `integration` (the update center, `/api/updates`), which already asks both host services to check the catalog.
+- Shown: in the apps' update screen (Princess builds it). It can be switched by the API before an app release.
+- The Body sends the channel with each `checkCatalog` request; the host service keeps the last one it was sent and uses it for its own timer and after a restart. Never sent: the default from the environment.
+- Switched off, the install reads the stable channel and keeps what it runs: an older stable catalog is refused (`HOST_UPDATE_CATALOG_ROLLBACK`) until stable passes it.
 
-Input: `promote_tag`, the `updates-YYYYMMDDTHHMMSSZ` tag of the tested candidate release. A new optional input of `publish-update-catalog.yml`; without it the workflow behaves as today. This is a public contract change.
+## A module goes alone
 
-A candidate release already holds the signed `catalog.json`, `runtime-catalog.json` and their bundles, and its module rows point at formal module releases. Promotion publishes exactly those bytes:
+The developer catalog is the newest candidate catalog with one row replaced, composed and signed by `publish-update-catalog.yml`. No catalog pull request waits for other modules.
 
-1. Read the release `promote_tag`. Download its four assets. Verify both signatures as the publisher does today.
-2. Stop if the tag is older than the tag of the current Latest. Protected: customers' updaters refuse an older catalog than the one they accepted (`HOST_UPDATE_CATALOG_ROLLBACK`), so publishing it would leave Latest pointing at a catalog they cannot take.
-3. Point the image tags `latest` and `preview` at the container digest of that catalog (the code of `promote-server-image.mjs`, stage `stable`, no rebuild; it needs the source commit of the row and the acceptance record, so the workflow also takes the `result` input of `promote-server-image.yml`).
-4. Run the preflight of `check-update-catalog-publication.py` on the downloaded catalog file, not on `config/update-catalog.json`, in stable mode.
-5. `gh release edit <tag> --prerelease=false --latest`, then the existing read-back of `releases/latest/download`.
+## Promotion
 
-`config/update-catalog.json` on main is not read or written, so a newer candidate on main is not touched. There is no prerelease to delete and no second release with the same tag.
+Input `promote_tag`: the candidate release that was run and checked. It may be older than the newest one. The signed assets are published unchanged:
 
-## Why no newer candidate is hidden
+1. Download and verify the four assets of the release. Stop if its tag is older than the current Latest (customers' updaters would refuse it).
+2. Point the image tags `latest` and `preview` at its container digest.
+3. Run the publication preflight on the downloaded catalog in stable mode.
+4. `gh release edit <tag> --prerelease=false --latest`, and read Latest back.
 
-Both channels take the newest tag. Promotion keeps the tag, so a newer candidate stays newer than the promoted release and production keeps reading it. A direct stable publication with a new `publishedAt` would hide older candidates; after this change it is used only for an emergency release.
-
-## What the next candidate must be built on
-
-The next candidate takes its unchanged module rows from `config/update-catalog.json` on main (the newest candidate), not from the current Latest: Latest may be older, and basing on it would bring back old module versions. Its `changes` texts cover everything since the current Latest, because customers may skip candidates and the promoted bytes cannot be edited.
-
-## Failure and repeat
-
-| Stops after | What is left | Repeat |
-| --- | --- | --- |
-| step 1 or 2 | nothing changed | same input |
-| step 3 | image `latest` is the tested digest, the catalog offers the old one; new installs from the image tag get the tested Body | same input: retagging the same digest changes nothing |
-| step 5, before read-back | released | same input: an already formal Latest release passes step 2 (equal tag) and step 5 changes nothing |
-
-The catalog expires 7 days after `publishedAt`. An expired candidate cannot be promoted; publish a new candidate.
-
-## Who else reads the `candidate` image tag
-
-Only `check-update-catalog-publication.py` in prerelease mode (the candidate publication). Promotion does not use it.
-
-## REST quota (60/h per IP)
-
-Production on the candidate channel reads the release list through the unauthenticated REST API instead of the Latest redirect (update-catalog.md, (b) and "Candidate channel"). Not measured on production's address. If checks are refused, the recorded upgrade is a fixed candidate pointer asset; it is not part of this design.
-
-## Centi's check
-
-Centi checks the day's final form while it is the newest candidate: install, and update from the current Latest. A test install on the candidate channel cannot plan an older candidate after a newer one is published. A newer candidate published after the check does not block promoting the checked one.
-
-## Back to the stable channel
-
-Remove the line from the overlay and recreate the containers. Until Latest reaches the catalog production holds, production's updater refuses the older Latest (`HOST_UPDATE_CATALOG_ROLLBACK`) and keeps what it runs; promoting the version production runs ends that.
-
-## Not in scope
-
-What counts as a clear problem and who judges it; the content of Centi's tests.
-
-## Files for the code step
-
-`distribution/internal/compose.overlay.yaml`, `.github/workflows/publish-update-catalog.yml`, `scripts/check-update-catalog-publication.py` (catalog path argument), `docs/deploy-commercial.md`, `test/update-catalog.test.py`.
+Newer candidates keep newer tags, so none is hidden. A stop at any step is repeated with the same input. A catalog expires 7 days after `publishedAt`. The next candidate takes its unchanged rows from the newest candidate, not from Latest, and its `changes` cover everything since Latest.
