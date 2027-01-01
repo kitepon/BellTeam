@@ -62,6 +62,7 @@ views {
     android.shell -> integration.p_http_sse 'HTTP requests and the SSE stream; writes are never resent on their own'
     android.shell <- integration.p_http_sse 'JSON and events'
     android.shell <- linux 'a tap on a sender avatar in a room: PhoneShell.Select opens that DM'
+    android.shell <- system.p_programs 'every touch of the window before the views see it: a Back that follows a press which closed a list, and saw no release, does nothing more (a back gesture takes its press away)'
   }
 
   dynamic view android_connect {
