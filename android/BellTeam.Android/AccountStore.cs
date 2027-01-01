@@ -34,27 +34,24 @@ public static class AccountStore
     private const string RoleStorage = "bellteam_device_roles";
     // Contract 1.75 11.12: the parent's signed add taken on layer 2 (before any server is known) waits here until the role card reaches the body's keyholes (keys/accept) and sends it.
     // Kept in the app's private files so a process death before the first body connection does not lose it; the next authenticated connection (PhoneShell.EnterAsync) sends it.
-    private static string PendingAddPath => Path.Combine(global::Android.App.Application.Context.FilesDir!.AbsolutePath, "pending-add.json");
+    // Both waiting records change only through pending-entry.machine.json.
+    internal static PendingEntry Entry => new(global::Android.App.Application.Context.FilesDir!.AbsolutePath);
+    private static string PendingAddPath => Entry.AddPath;
     internal static KeyholeAdd? PendingAdd
     {
         get
         {
             if (!File.Exists(PendingAddPath)) return null;
             try { var add = JsonDocument.Parse(File.ReadAllText(PendingAddPath)).RootElement; return new KeyholeAdd(add.GetProperty("key").GetString()!, add.GetProperty("role").GetString()!, add.GetProperty("issued").GetInt64(), add.GetProperty("signer").GetString()!, add.GetProperty("s").GetString()!); }
-            catch (Exception error) when (error is JsonException or KeyNotFoundException or InvalidOperationException) { File.Delete(PendingAddPath); return null; }   // a file this app wrote and cannot read back is no add
+            catch (Exception error) when (error is JsonException or KeyNotFoundException or InvalidOperationException) { Entry.Send("UNREADABLE"); return null; }   // a file this app wrote and cannot read back is no add
         }
-        set { if (value is null) File.Delete(PendingAddPath); else File.WriteAllText(PendingAddPath, JsonSerializer.Serialize(new { key = value.Key, role = value.Role, issued = value.Issued, signer = value.Signer, s = value.S })); }
     }
+    internal static void KeepAdd(KeyholeAdd add) => Entry.Send("ADDED", JsonSerializer.Serialize(new { key = add.Key, role = add.Role, issued = add.Issued, signer = add.Signer, s = add.S }));
     // The answer that killed the last kept add; the first screen says it once (TakeRejectedAdd). A registration that reads fine drops it.
     private static string? rejectedAdd;
     internal static string? TakeRejectedAdd() { var code = rejectedAdd; rejectedAdd = null; return code; }
     // Contract 1.76 11.12: the person's own parent start (AccountCard's parent button) taken before any server; the first authenticated connection runs it. A read starts no entry without it.
-    private static string StartRequestedPath => Path.Combine(global::Android.App.Application.Context.FilesDir!.AbsolutePath, "start-parent");
-    internal static bool StartRequested
-    {
-        get => File.Exists(StartRequestedPath);
-        set { if (value) File.WriteAllText(StartRequestedPath, ""); else File.Delete(StartRequestedPath); }
-    }
+    internal static bool StartRequested => File.Exists(Entry.StartPath);
     // The server no longer knows this device and it holds no purchase of its own: the first screen returns (PhoneShell).
     internal static Action? Revoked;
     internal static LoginBillingException Refusal(string code) => new(code, 0, null, null);
@@ -79,7 +76,7 @@ public static class AccountStore
             if (PendingAdd is not { } add) return;
             try { await keys.SendAddAsync(add).WaitAsync(token); }
             catch (LoginBillingException error) when (BellTeam.Core.LocalFormText.AddIsDead(error.Code)) { rejectedAdd = error.Code; }
-            PendingAdd = null; StartRequested = false;
+            Entry.Send("SETTLED");
         }
         var form = new LbLocalForm(activity, ServerClientId, Config(), storage, AppleReturnLine, new LocalKeyholes(LocalFormIds.AppleBundleId));
         async Task<bool> OwnsAsync() => (await form.OwnPurchasesAsync()).Any(purchase => purchase.Products.Contains(LocalFormIds.ProductId));
@@ -88,7 +85,7 @@ public static class AccountStore
         {
             try { await keys.StartAsync().WaitAsync(token); }
             catch (LoginBillingException error) when (error.Code == "already_in_entry") { }   // the connection's sync and the role card ran the same start
-            StartRequested = false;
+            Entry.Send("ENTERED");
         }
         async Task LostAsync()
         {
@@ -105,7 +102,7 @@ public static class AccountStore
                 var outcome = await request.AwaitOutcomeAsync().WaitAsync(attempt);   // a pasted return link ends the request the same way (the taker above), so one path sends the add
                 if (outcome is not { Joined: true, Add: { } add }) throw Refusal(outcome.Refused ?? "add_missing");
                 await keys.SendAddAsync(add).WaitAsync(attempt);
-                StartRequested = false;
+                Entry.Send("ENTERED");
             }
             finally { JoinLink.Takers.Remove(taker); request.Dispose(); }
             return await MeAsync();
@@ -114,7 +111,7 @@ public static class AccountStore
             async () =>
             {
                 await FlushPendingAddAsync();
-                return await DeviceRoleCard.ReadEntryAsync(MeAsync, error => error is LoginBillingException { Code: "not_signed_in" }, async () => StartRequested && await OwnsAsync(), StartEntryAsync, LostAsync, () => { StartRequested = false; rejectedAdd = null; }, () => PendingAdd is null ? form.PaidUntil() : null);
+                return await DeviceRoleCard.ReadEntryAsync(MeAsync, error => error is LoginBillingException { Code: "not_signed_in" }, async () => StartRequested && await OwnsAsync(), StartEntryAsync, LostAsync, () => { Entry.Send("ENTERED"); rejectedAdd = null; }, () => PendingAdd is null ? form.PaidUntil() : null);
             },
             async provider =>
             {

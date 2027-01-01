@@ -107,7 +107,7 @@ public sealed class AccountCard : StackPanel
             async Task<bool> OwnsAsync() => (await local.OwnPurchasesAsync()).Any(purchase => purchase.Products.Contains(LocalFormIds.ProductId));
             // Contract 1.76 11.12: this press is the explicit parent start; kept once Play holds the purchase, run by the next authenticated connection (or at once).
             // OwnsPurchase first: the role card reads it at this notice, and a stale false gave this purchaser a second paste box (F8).
-            void KeepStart() { AccountStore.OwnsPurchase = true; AccountStore.EnsureParentKey(); AccountStore.StartRequested = true; DeviceRoleCard.NoteRoleChanged(); }
+            void KeepStart() { AccountStore.OwnsPurchase = true; AccountStore.EnsureParentKey(); AccountStore.Entry.Send("PARENT_PRESSED"); DeviceRoleCard.NoteRoleChanged(); }
             if (await OwnsAsync()) { KeepStart(); return; }
             product ??= (await local.ProductDetailsAsync([LocalFormIds.ProductId], subscription: true)).FirstOrDefault();
             if (product is { } offered) await local.PurchaseAsync(MainActivity.Current, offered.ProductId, (offered.Offers.FirstOrDefault(offer => offer.Phases.Any(phase => phase.PriceMicros == 0)) ?? offered.Offers.FirstOrDefault())?.OfferToken);   // Play lists only the offers this account is eligible for, in no promised order: the offer with a free phase, else the base plan
@@ -123,7 +123,7 @@ public sealed class AccountCard : StackPanel
         request = await local.MakeRequestAsync(MainActivity.Current, provider, false, parentAppId: "dev.kitepon.bellbot").WaitAsync(attempt.Token); JoinLink.Takers.Add(taker = JoinLink.Taker(link => local.TakeAsync(link))); expiry = DateTimeOffset.Now.AddMinutes(BellTeam.Core.LocalForm.ListenMinutes); Render();
         var outcome = await request.AwaitOutcomeAsync().WaitAsync(attempt.Token);   // 1.63: the paying phone's reply, its signed add of this device's key kept for keys/accept (AccountStore.PendingAdd)
         if (outcome.Refused is { } refused) throw AccountStore.Refusal(refused);
-        if (outcome is { Joined: true, Add: { } add }) { AccountStore.PendingAdd = add; AccountStore.StartRequested = false; }
+        if (outcome is { Joined: true, Add: { } add }) AccountStore.KeepAdd(add);
         paid = outcome.Paid ?? throw AccountStore.Refusal("not_paid"); notice = LocalFormText.PaidOk;
     });
 
@@ -155,7 +155,7 @@ public sealed class AccountCard : StackPanel
         // F10: a device that still holds a sign-in (its period ended, or the parent signed it out) can leave: sign out, or delete the account (5.1.1(v)).
         if (!busy && Local?.KeptSignIn() is not null)
         {
-            Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); AccountStore.PendingAdd = null; AccountStore.StartRequested = false; Render(); return Task.CompletedTask; }, Look.Secondary));
+            Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); AccountStore.Entry.Send("FORGOTTEN"); Render(); return Task.CompletedTask; }, Look.Secondary));
             RenderDelete();
         }
     }
@@ -240,7 +240,7 @@ public sealed class AccountCard : StackPanel
         var parent = roleCard is null || roleCard.Role == "parent";
         if (owned) { if (parent || approve is not null) { approve ??= new ApprovePanel(token); approve.Closed = !parent; Children.Add(approve); } Children.Add(providerChoice); Children.Add(Button(AndroidStrings.AccountCard_Manage, () => { ExternalLink.Launch(new Uri("https://play.google.com/store/account/subscriptions?package=dev.kitepon.bellbot")); return Task.CompletedTask; }, Look.Secondary)); }   // one panel for the card's life: a rebuilt one lost the asking question and the result line
         else if (request is { } open) Children.Add(QrBlock(open.Qr, Bound(open)));
-        else if (paid is not null) Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); AccountStore.PendingAdd = null; AccountStore.StartRequested = false; paid = null; EntitledChanged?.Invoke(); Render(); return Task.CompletedTask; }, Look.Secondary));
+        else if (paid is not null) Children.Add(Button(StoreAccountText.SignOut, () => { Local?.SignOutLocal(); AccountStore.Entry.Send("FORGOTTEN"); paid = null; EntitledChanged?.Invoke(); Render(); return Task.CompletedTask; }, Look.Secondary));
         else
         {
             Children.Add(Text(LocalFormText.Title, 16, Ink, FontWeight.Bold, new Thickness(0, 14, 0, 0)));

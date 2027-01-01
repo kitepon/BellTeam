@@ -15,17 +15,17 @@
 - **起動順とAI利用の門：** [modules/linux](../linux/README.md)の表（LinuxとAndroid共通）。
 - **登録の読み取りと取り消し（F9、契約1.76 §11.12）：** 入口は本体の `/api/device-roles`（`keys/accept`・`keys/me`・`keys/start`）。状態の所有者は`AccountStore`（`pending-add.json`、親の開始待ち`start-parent`）。読み取りは`DeviceRoleCard.ReadEntryAsync`の1つで、本体接続の同期・役割カード・Linux版が共有する。読み取りは、本人の親ボタンが待たせた開始のほかには入口を作らない。保留の add が二度と通らない答え（`time_off`・`add_used`・`add_invalid`・`add_not_yours`・`signer_not_parent`）なら add を消し、最初の画面へ戻る時はその理由を一度だけ出す。それ以外の失敗は add を残して次の接続で送る。サインアウトとアカウント削除でも add を消す。
 
-| 状態・出来事 | 次 |
+保留の add（`pending-add.json`）と親の開始待ち（`start-parent`）をいつ置いて消すかは[pending-entry.machine.json](../../../../linux/BellTeam.Linux/Shared/pending-entry.machine.json)（LinuxとAndroid共通。開始待ちはAndroidだけ）。
+
+| 条件 | すること |
 |---|---|
-| 親ボタン（`AccountCard.ParentAsync`）でPlayの購入が確かめられた | `start-parent`を置く（サーバー接続前でも残る） |
-| 読み取り：保留のaddがある | `keys/accept`で送り、addと`start-parent`を消す |
-| 読み取り：`keys/me` 200 | 役割を出し、`start-parent`を消す |
-| 401 `not_signed_in`・`start-parent`あり・購入あり | `keys/start`（`already_in_entry`は成功扱い）→`keys/me`、`start-parent`を消す。失敗は残して次の接続で再試行 |
+| 読み取り：保留のaddがある | `keys/accept`で送る |
+| 読み取り：`keys/me` 200 | 役割を出す |
+| 401 `not_signed_in`・`start-parent`あり・購入あり | `keys/start`（`already_in_entry`は成功扱い）→`keys/me`。失敗は残して次の接続で再試行 |
 | 401・上以外・読み取りの前から同じ返事を持ち、保留のaddが無い | `SignOutLocal`（1回だけ）。自分の購入が無ければ最初の画面へ。未登録を返す |
 | 401・上以外・返事が無い、読み取り中に返事が届いた、または保留のaddがある | 何もしない。未登録を返す（「閲覧・書き出しのみ」のまま使える） |
 | 親を表示中の役割カード：5秒ごと（画面を閉じるまで。`FollowRoleAsync`） | 上の読み取りを行い、役割が変わっていれば描き直して承認の欄を閉じ、返信リンクとサインアウト件数の行を消す（親から子へは、何も押さずに切り替わる）。操作中・操作をまたいだ答えは捨てる。読み取りの失敗は今の表示のまま次の回で聞き直す。親でなくなれば聞かない |
 | 未登録＋自分の購入（役割カード） | 「この端末から親として始める」（確認→`keys/start`）・「子端末として登録する」・「使える親端末から引き継ぐ」 |
-| アカウントを削除 | `start-parent`と保留のaddを消す |
 - **承認の欄は親だけ：** 設定の利用と課金の「別の端末を承認する」（`ApprovePanel`）は、役割カード（`DeviceRoleCard`）がサーバーから読んだ役割が親の時だけ出す（購入を持つだけでは出さない。引き継ぎ後の旧い親は購入を持ったまま子になる）。購入を持つ親の貼り付け欄は `ApprovePanel` の1つだけで、購入を持たない親は役割カードの欄を使う。サーバーにつなぐ前の関門は役割が無いので、購入を持つ端末に出す。購入の確認（`AccountStore.OwnsPurchase`）は役割の通知より先に置き、役割カードは読み取り中に届いた通知を読み取り後にもう一度読む。
 - **鍵穴の接続先（F8）：** login-billing 0.31.13（契約1.76 §11.8）で、https と、loopback・私設LAN（RFC1918・リンクローカル・`.local`）の http。ほかの http はライブラリが `bad_request` で拒む。
 - **Cloudflare Accessのログイン：** 従来どおりシステムのWebViewのCookie（`AccessSession`）。Linux版の転送方式（F11）はAndroidでは使わない。
@@ -47,7 +47,7 @@ A presentation rule inside `PhoneShell`. It adds no screen, port, stored value o
 
 **Width class.** `wide := Configuration.SmallestScreenWidthDp >= 600`, read on every size change of the shell. The smallest width (not the current width) keeps a phone in landscape one-column, and the soft keyboard does not change it. A split-screen or folded window narrower than 600 dp is one-column.
 
-**State.** Both widths share the shell's existing state: `detail` (`none` / `conversation` / `settings`, held by the visibility of the conversation and settings pages), the page stack, the sheet and gallery layers, and the startup phase. The width class only decides placement.
+**State.** Both widths share the shell's existing state: which page is over the list (`detail`, [phone-detail.machine.json](../../../../android/BellTeam.Android/phone-detail.machine.json), Back included), the page stack, the sheet and gallery layers, and the startup phase. The width class only decides placement.
 
 ```mermaid
 flowchart LR
@@ -72,25 +72,23 @@ flowchart LR
 | Sheets, gallery, startup views, account gate | Full window | Full window |
 | Selected row | No highlight | White row for the open conversation; none while settings or welcome shows |
 
-| State | Event | Next |
-|---|---|---|
-| any | Rotation, resize, fold, split-screen, keyboard attach | Recompute the width class and change only placement (margin and width); no control moves to another parent (re-parenting would destroy the workspace WebView and reload its one-time ticket address). `detail`, selection, draft, attachments, scroll position, page stack, sheet and running requests are kept |
-| any detail | Row tap or notification tap on **another** conversation | Close the pages (workspace-panel open state kept, as today), `detail = conversation`, `SelectAsync`, restore the panel |
-| any detail | Row tap or notification tap on the **open** conversation | Close the pages as a user close (the panel does not reopen), `detail = conversation`; messages and scroll position stay, no `SelectAsync`, no restore |
-| two columns, `detail` not `settings` | Settings gear | Close the pages, `detail = settings` |
-| two columns, `settings` | Settings gear | Close the pages above it; the settings page is not rebuilt (typed text and scroll stay) |
-| two columns, any detail | Entry chip (approvals, schedules, goals, chart, graph) | Close the pages, push the chosen page into the right column |
-| two columns, any detail | New member, New room | Sheet over both columns (the pages stay) |
-| any | A page refuses to close (`SettingsWindow` while busy) | Keep `detail` and selection, show `LinuxStrings.MainWindow_Select_1`, as the Linux window does |
-| any | Share intake, join link, update notification | Same result as today; in two columns the settings page or the update page appears on the right |
-| any, overlay open | Back | Gallery, sheet, page, gate step, in that order (unchanged) |
-| one column, `conversation` / `settings` | Back | `detail = none` (the list) |
-| two columns, `settings` | Back | `detail = none` (welcome) |
-| two columns, `conversation` or `none` | Back | Not handled: the system leaves the app |
-| any | Sign-out, account deletion, server change | Close the pages, `detail = none`, startup view (unchanged) |
-| any | Language change | New shell with `reopenSettings` (unchanged); the width class is computed again |
-| process restart | Launch | `detail = none`; the width class comes from the configuration. Nothing about the layout is persisted |
-| any | A connection or read fails | Unchanged: the error strip spans the window under both columns |
+| When | What happens |
+|---|---|
+| Rotation, resize, fold, split-screen, keyboard attach | Recompute the width class and change only placement (margin and width); no control moves to another parent (re-parenting would destroy the workspace WebView and reload its one-time ticket address). `detail`, selection, draft, attachments, scroll position, page stack, sheet and running requests are kept |
+| Row tap or notification tap on **another** conversation, any detail | Close the pages (workspace-panel open state kept, as today), `detail = conversation`, `SelectAsync`, restore the panel |
+| Row tap or notification tap on the **open** conversation, any detail | Close the pages as a user close (the panel does not reopen), `detail = conversation`; messages and scroll position stay, no `SelectAsync`, no restore |
+| Settings gear, two columns, `detail` not `settings` | Close the pages, `detail = settings` |
+| Settings gear, two columns, `settings` | Close the pages above it; the settings page is not rebuilt (typed text and scroll stay) |
+| Entry chip (approvals, schedules, goals, chart, graph), two columns, any detail | Close the pages, push the chosen page into the right column |
+| New member, New room, two columns, any detail | Sheet over both columns (the pages stay) |
+| A page refuses to close (`SettingsWindow` while busy) | Keep `detail` and selection, show `LinuxStrings.MainWindow_Select_1`, as the Linux window does |
+| Share intake, join link, update notification | Same result as today; in two columns the settings page or the update page appears on the right |
+| Back, any, overlay open | Gallery, sheet, page, gate step, in that order (unchanged) |
+| Language change | New shell with `reopenSettings` (unchanged); the width class is computed again |
+| Process restart | `detail = list`; the width class comes from the configuration. Nothing about the layout is persisted |
+| A connection or read fails | Unchanged: the error strip spans the window under both columns |
+
+Sign-out, account deletion and a server change close the pages and return to the list under the startup view.
 
 **Rules for every change of `detail`.** Leaving `settings` always ends it (`EndSettings`), so a hidden approve panel cannot take a join link. Every change updates `PushRouter.Viewing`, so notifications are suppressed only for the conversation on screen.
 
