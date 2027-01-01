@@ -1276,7 +1276,7 @@ views {
 
   dynamic view execution_idle_close {
     title '静かな席を休止する'
-    execution.resources -> execution.turns '2分ごとに観測 (observeChain)。無ければ計測を捨てる'
+    execution.resources -> execution.turns '2分ごとに、一覧1回 (runningBots) で動いているローカル席とリモート席だけを観測 (observeChain)。無ければ計測を捨てる'
     execution.turns -> execution.client 'pty_observe'
     execution.client -> aiterm.p_mcp_tools_stdio 'pty_observe'
     execution.resources <- execution.turns '入力待ち・子配送0・画面変化なし。10分 (メモリ逼迫時は即) で閉じる候補。答え待ちの申請がある席は閉じない'
