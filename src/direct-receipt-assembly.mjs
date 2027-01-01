@@ -142,6 +142,8 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
       reported = true
       // The harness ended a turn the transport followed to its end (wait-contract "Turn-end failure"): not a tracking failure.
       if (error?.turnCompleted === true) return
+      // opencode-seat.md: a refusal the user was told in words how to solve (a switch off, a sign-in, a key) is not a fault; only its thrown error carries the row.
+      if (evidence?.openCodeRow) return
       // A deliberate stop (explicit restart/stop, Owner pause of all AI) is recorded by the 'stopped' status, not a tracking failure (BugHub 95f155b7, 19f8721f).
       if (error?.code === 'BOT_STOPPED' || error?.code === 'AI_GLOBAL_PAUSED') return
       // update-hold.md H2: refused before any input, so it stays queued; also covers an Owner turn's completion rejection.
