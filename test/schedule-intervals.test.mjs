@@ -75,5 +75,6 @@ test('保存・読み直し・実行・編集で日おきの基準と時間帯�
   const edited = await reloaded.setSchedule('bot-a', { ...savedHours, intervalHours: 4, endHour: 20 })
   assert.equal(edited.id, savedHours.id)
   assert.equal(edited.intervalHours, 4)
-  assert.equal((await reloaded.markScheduleRun('bot-a', edited.id, new Date('2026-09-02T08:00:01Z'))).nextRunAt, '2026-09-03T00:00:00.000Z')
+  await reloaded.claimDue({ botId: 'bot-a', scheduleId: edited.id, expectedRevision: edited.revision, expectedNextRunAt: edited.nextRunAt, ranAt: '2026-09-02T08:00:01Z' })
+  assert.equal((await reloaded.listSchedules('bot-a'))[1].nextRunAt, '2026-09-03T00:00:00.000Z')
 })

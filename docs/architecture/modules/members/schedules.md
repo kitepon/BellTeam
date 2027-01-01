@@ -18,7 +18,7 @@
 | Body停止 | Body close → `shutdownCommands` | 停止flagを先に立て、予定commandと待ちcommandを全てabortして待つ（pause状態は変えない）。以後claim・command開始をしない。中断した`once`は再実行せず、予定所有Bot（接続予定はtaskの担当Bot）へ中断を1通保存。繰り返し予定は次回時刻に実行。手動実行は通知しない（予定は残る） |
 | 手動 | HTTP run → `runBotSchedule` | 既存予定を読むがmarkScheduleRunしない。返却202は発行まで |
 | 全体再開 | AiControl → `prepareResume` | 進行tickを待ち、同leaseで停止解除要求時刻以前の**反復予定だけ**skipDue（lastRunAtと新revisionを保持）。`once` は触らず、再開後のrunDueが一回実行する（[AI stop and one-time schedules](#ai-stop-and-one-time-schedules)） |
-| 定時の席整理・退役予定GC | `pruneRetiredSchedules` / `runNightlySessionRestarts` | 東京03時、当日一回。同じtickの期限予定のclaim/発行のあと、(1) 無効化済みの一回予定（`once` で `lastRunAt ?? at` から24時間経過）・完了済みターン終了継続（`after_turn` で `lastRunAt` から24時間経過）・`until` 期限切れから24時間経過した無効予定・消化後24時間経過（または接続先工程終了済み）の無効 `connect` 予定を revision 一致確認の上で `removeSchedule` で自動削除（`until`/`connect` を持たない通常の休止中反復予定は保持）、(2) idleかつ生きた席（`isRunning(bot,{liveOnly:true})`）でThroughline完了ターン閾値以上の席を最大8並列で再起動する |
+| 定時の席整理・退役予定GC | `pruneRetiredSchedules` / `runNightlySessionRestarts` | 東京03時、当日一回。同じtickの期限予定のclaim/発行のあと、(1) 無効化済みの一回予定（`once` で `lastRunAt ?? at` から24時間経過）・完了済みターン終了継続（`after_turn` で `lastRunAt` から24時間経過）・`until` 期限切れから24時間経過した無効予定（反復の `connect` 予定は無効化で `lastRunAt` が消えるため期限で数える）・期限の無い `connect` 予定は接続先工程終了済みを revision 一致確認の上で `removeSchedule` で自動削除（`until`/`connect` を持たない通常の休止中反復予定は保持）、(2) idleかつ生きた席（`isRunning(bot,{liveOnly:true})`）でThroughline完了ターン閾値以上の席を最大8並列で再起動する |
 | command予定の重複 | `dispatchBotSchedule` | 同じBot・同じ予定の前回commandがcommandJobsに生きている間、予定による発行は飛ばす（stderrへ一度知らせる）。手動の「今すぐ実行」は飛ばさない。席を通さない経路のstdout/stderrは末尾1MiBだけ残す |
 | 名簿の読み | `refreshRoster` | tick・after_turnの名簿は`readCached`（無ければ`refresh`）。投影が古い/無い時だけ読み直す |
 
@@ -193,7 +193,7 @@ The deadline is the only requirement on a repeating wait: an open 接続 stops t
 | enabled | task done, retired or gone | removed, 接続 closed |
 | enabled | restart | enabled (`until` is persisted; an expired one is handled on the first tick) |
 | disabled | `remove_schedule` / HTTP DELETE | removed, 接続 closed, the task is nudged again |
-| disabled | 24 h after `lastRunAt` / `until` (03:00 JST maintenance) | removed, 接続 closed, the task is nudged again |
+| disabled | once: 24 h after `lastRunAt`, else `at`; repeating: 24 h after `until` (disabling resets `lastRunAt`), or when the task has ended (03:00 JST maintenance) | removed, 接続 closed, the task is nudged again |
 | stored before the requirement, no deadline | rename / disable / enable, same kind and command | unchanged rules, no deadline asked |
 
 Release order: body first (its `members/protocol.mjs` and `schedule-definition.mjs` accept `connect`/`template` and the `schedules.connectionRemoved` effect, and `members-assembly` calls `scheduler.releaseConnection`), then members. Add-after-save is the parent facade's (Molly).

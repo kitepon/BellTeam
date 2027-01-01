@@ -7,7 +7,7 @@
       "tags": [
         "open-ended"
       ],
-      "description": "The saved enabled=true of a clock schedule (once, cron, interval_days, interval_hours). A repeating one stays here until someone stops or removes it; a waiting one (connect or notify=result) saved before the deadline rule can have no end of its own.",
+      "description": "The saved enabled=true of a clock schedule (once, cron, interval_days, interval_hours). A repeating one stays here until someone stops or removes it; a waiting one (connect or notify=result) saved before the deadline rule can have no end of its own. Saved by: the add/update of an editor, and the scheduler through the same setSchedule (disableSchedule after a connected run or a passed deadline; enableAfterDisable when its lane notice failed, or AI stop arrived before a claimed once was sent). Known fault kept as is: if claimDue ends with an unknown outcome and nothing was saved, the scheduler skips that due time in memory until an edit, the AI-stop resume skip, a passed deadline, removal or a Body restart (plan members-state-faults).",
       "on": {
         "CLAIMED": {
           "target": "enabled",
@@ -17,17 +17,17 @@
           "target": "disabled",
           "description": "once only: claimDue disables before dispatch"
         },
-        "STOPPED": {
-          "target": "disabled",
-          "description": "the scheduler settled a connected schedule (exit 0, failure) or the deadline of a waiting one passed"
-        },
-        "EDIT_ON": {
+        "SAVED_ON": {
           "target": "enabled",
-          "description": "update that keeps enabled=true"
+          "description": "a save with enabled=true; lastRunAt is reset and the revision moves"
         },
-        "EDIT_OFF": {
+        "SAVED_OFF": {
           "target": "disabled",
-          "description": "update with enabled=false"
+          "description": "a save with enabled=false; lastRunAt is reset and the revision moves"
+        },
+        "SAVED_AFTER_TURN": {
+          "target": "replaced",
+          "description": "an update changes it to after_turn; it continues in after-turn-schedule.machine.json"
         },
         "REMOVE": {
           "target": "removed",
@@ -39,23 +39,29 @@
       "tags": [
         "open-ended"
       ],
-      "description": "enabled=false. Removed by the 03:00 JST maintenance 24 h after its run or deadline; one stopped by an editor with neither stays until removed. Run-now still runs it without changing this.",
+      "description": "enabled=false. The 03:00 JST maintenance removes: a once 24 h after lastRunAt, else after `at`; a connected repeating one 24 h after its deadline (disabling resets lastRunAt), or, without a deadline, when its task has ended; a plain repeating one stays. A new one saved with enabled=false starts here. Run-now still runs it without changing this.",
       "on": {
-        "EDIT_ON": {
-          "target": "enabled"
-        },
-        "EDIT_OFF": {
-          "target": "disabled"
-        },
-        "REARM": {
+        "SAVED_ON": {
           "target": "enabled",
-          "description": "the scheduler undoes its own disable: the lane notice failed, or a once was claimed and AI stop arrived before anything was sent"
+          "description": "a save with enabled=true; lastRunAt is reset and the revision moves"
+        },
+        "SAVED_OFF": {
+          "target": "disabled",
+          "description": "a save with enabled=false; lastRunAt is reset and the revision moves"
+        },
+        "SAVED_AFTER_TURN": {
+          "target": "replaced",
+          "description": "an update changes it to after_turn; it continues in after-turn-schedule.machine.json"
         },
         "REMOVE": {
           "target": "removed",
           "description": "remove_schedule / DELETE, Bot removal, task ended, or 03:00 maintenance"
         }
       }
+    },
+    "replaced": {
+      "type": "final",
+      "description": "Now an after_turn schedule."
     },
     "removed": {
       "type": "final"
