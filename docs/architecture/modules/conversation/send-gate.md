@@ -32,19 +32,6 @@ A read that already shows the caller the target's role arms the pair, so the fir
 
 **Lifetime.** D1 becomes `key -> expiresAt`. A read-armed pair expires 30 minutes after its latest read (reading again renews it). A refusal-armed pair keeps no expiry (ruling 5), and a read never shortens it. Expiry is checked lazily in `admit`; expired entries are dropped when new ones are armed. No timer, no persistence, no size cap (at most Bots x Bots). Consumption is unchanged: one accepted delivery deletes the key, a refused delivery keeps it (and its expiry).
 
-| State (one pair) | Event | Next / result |
-| --- | --- | --- |
-| Open | read that returns the target | ReadArmed (now + 30 min) |
-| Open | failed or unrelated read | Open |
-| Open | `sendmessage` | Armed (no expiry), refused; with `replyOwed`: delivered, stays Open (A2) |
-| ReadArmed | read again | ReadArmed (renewed) |
-| ReadArmed | `sendmessage` before expiry, accepted | Open, delivered |
-| ReadArmed | `sendmessage` before expiry, delivery refused | ReadArmed, pass kept |
-| ReadArmed | `sendmessage` after expiry | same as Open |
-| Armed | read | Armed (no expiry) |
-| Armed | `sendmessage` accepted / refused | Open / Armed |
-| any | body restart | Open |
-
 Multi-target (B3): read-armed pairs pass; only the unarmed ones are named in the single refusal (nothing is sent), and they become Armed.
 
 Known consequence, approved by the design audit: one unfiltered `list_bots` arms every pair of the caller for 30 minutes. It shows the same name, assignment and role the refusal would show, so it is within the approved rule, but it does skip the `assign-owner` prompt for those sends.
