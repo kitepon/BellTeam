@@ -184,6 +184,7 @@ views {
   dynamic view members_schedule_fire {
     title '予定を発行する'
     members.body -> members.child 'claim the due occurrence'
+    members.body -> members.child 'after_turn: claim once the captured turn has ended'
     members.child -> members.profiles 'claimed'
     members.body -> conversation.p_messages 'prompt schedule: send the prompt'
     members.body -> system.p_programs 'command schedule: run the command'
