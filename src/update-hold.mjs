@@ -1,8 +1,9 @@
 // Z-c body update hold (docs/architecture/modules/execution/update-hold.md). Parent-resident in the execution assembly.
 import { readFile, rm } from 'node:fs/promises'
+import { createRunner } from './diagrams/runner.mjs'
 import { writeAtomic } from './json-file.mjs'
+import holdMachine from './update-hold.machine.json' with { type: 'json' }
 
-export const UPDATE_HOLD_STOP_WINDOW_MS = 120_000 // installer answer→SIGTERM is ≤ 30 s (container-update-bundled.md)
 const SCHEMA = 'bellteam.update-hold.v1'
 const BROWSER_SCHEMA = 'bellteam.browser-hold.v1'
 // A gemini-web turn the Body update (or the shutdown it ends in) stops: the row is stopped, never a delivery failure (update-hold.md H9, H11).
@@ -19,15 +20,17 @@ export const browserHoldError = () => Object.assign(new Error('BOT_UPDATE_HOLD')
 export class UpdateHold {
   constructor({ path, active = () => [], now = () => Date.now(),
     setTimer = (callback, ms) => { const timer = setTimeout(callback, ms); timer.unref?.(); return timer }, clearTimer = clearTimeout,
-    stopWindow = UPDATE_HOLD_STOP_WINDOW_MS, report = () => {},
+    report = () => {},
     browserPath = null, browserTurns = () => [], stopBrowserTurns = async () => {} } = {}) {
-    Object.assign(this, { path, active, now, setTimer, clearTimer, stopWindow, report, browserPath, browserTurns, stopBrowserTurns })
+    Object.assign(this, { path, active, now, setTimer, clearTimer, report, browserPath, browserTurns, stopBrowserTurns })
     this.browser = null // H7: the scoped browser-runtime hold, independent of the body hold
     this.browserExpiry = null
     this.state = null
     this.quiescing = null
-    this.expiry = null
     this.listeners = new Set()
+    const clock = { now: () => this.now(), setTimer: (run, ms) => this.setTimer(run, ms), clearTimer: handle => this.clearTimer(handle) }
+    // The body hold's state and its lease exit are update-hold.machine.json.
+    this.machine = createRunner(holdMachine, { clock, actions: { expire: () => { this.release('expired').catch(error => this.report(error)) } } })
   }
 
   get held() { return this.state !== null }
@@ -90,6 +93,7 @@ export class UpdateHold {
       // An unreadable file is still a hold: the previous box was being replaced, so input waits for startup release.
       if (error.code !== 'ENOENT') this.state = { schema: SCHEMA, requestId: null, startedAt: this.now(), answeredAt: null, result: null, interrupted: [] }
     }
+    if (this.state) this.machine.send({ type: 'SAVED_FOUND' })
   }
 
   activeDeliveries() {
@@ -108,7 +112,7 @@ export class UpdateHold {
     if (this.state?.requestId === requestId && this.state.result) return Promise.resolve({ result: this.state.result })
     const answer = (async () => {
       this.state = { schema: SCHEMA, requestId, deadline, startedAt: this.now(), answeredAt: null, result: null, interrupted: [] }
-      this.clearExpiry()
+      this.machine.send({ type: 'QUIESCE' })
       // The hold is durable before anything waits on it.
       await this.save()
       // Owner 2026-11-08: never wait for running work; it is recorded as interrupted and resumed after the swap.
@@ -117,8 +121,7 @@ export class UpdateHold {
       await this.stopBrowserTurns(this.browserTurns().map(item => item.botId), UPDATE_STOP).catch(error => this.report(error))
       Object.assign(this.state, { answeredAt: this.now(), result: running.length ? 'deadline' : 'drained', interrupted: running })
       await this.save()
-      // Lease exit: a body still alive after the stop window was not replaced (aborted update).
-      this.expiry = this.setTimer(() => { this.release('expired').catch(error => this.report(error)) }, this.stopWindow)
+      this.machine.send({ type: 'ANSWERED' })
       return { result: this.state.result }
     })().catch(async error => {
       // An unanswered quiesce must not leave input refused: the installer stops anyway (quiesce=unconfirmed).
@@ -141,7 +144,7 @@ export class UpdateHold {
 
   async release(reason) {
     if (!this.state) return false
-    this.clearExpiry()
+    this.machine.send({ type: 'RELEASE' })
     // Clear first so the exit is unconditional; a file that cannot be removed only re-holds until the next startup release.
     this.state = null
     await this.saving?.catch(() => {})
@@ -151,12 +154,10 @@ export class UpdateHold {
     return true
   }
 
-  clearExpiry() { if (this.expiry) { this.clearTimer(this.expiry); this.expiry = null } }
-
   watch(listener) {
     this.listeners.add(listener)
     return () => this.listeners.delete(listener)
   }
 
-  close() { this.clearExpiry(); this.clearBrowserExpiry(); this.listeners.clear() }
+  close() { this.machine.stop(); this.clearBrowserExpiry(); this.listeners.clear() }
 }

@@ -13,16 +13,7 @@ Owner: Kiro. Design record: Kiro docs/z-c-seat-survival-design-20261107.md (sect
 | H5 | Release → in-process hold cleared first (unconditional exit), then hold file removed (a removal failure is reported and only re-holds until the next startup release) → listeners get `{released:true}` once, only after input is admitted again. `hold.watch` → direct receipts `requestDrain`; N102 drains held room rows. `afterListenReady` starts direct receipts first; while held `executionReady` is false, so nothing drains before the release, and the drain never depends on the release settling | `UpdateHold.release` / `hold.watch` |
 | H6 | SIGTERM/SIGINT first step: if a hold exists and has no answer yet, persist the interrupted markers for still-active deliveries | `lifecycle.onShutdownSignal` |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Serving
-  Serving --> Holding: quiesce(requestId, deadline), hold saved
-  Holding --> Answered: at once; running deliveries saved as interrupted, answer saved
-  Answered --> [*]: SIGTERM within 120 s, box replaced
-  Answered --> Serving: answeredAt + 120 s, body still alive (aborted update) → release
-  [*] --> StaleHold: new box start finds a saved hold
-  StaleHold --> Serving: afterListenReady → release
-```
+State machine of the body hold: [`src/update-hold.machine.json`](../../../../src/update-hold.machine.json) (loaded by `UpdateHold`).
 
 ## Data
 

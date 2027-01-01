@@ -115,6 +115,7 @@
     "src/throughline-context.mjs",
     "src/approval-box-client.mjs",
     "src/update-hold.mjs",
+    "src/update-hold.machine.json",
     "config/execution-verification.json",
     "config/models.json",
     "docs/adr/0011-accept-session-redelivery.md",
