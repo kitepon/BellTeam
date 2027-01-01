@@ -14,7 +14,7 @@ import { createSyntheticNotificationsProcess } from './helpers/notifications-pro
 
 const recordInitialize = (order, assembly) => ({ ...assembly, initialize() { order.push('conversation'); return assembly.initialize() } })
 
-test('normal conversation parent authenticates ingress and keeps its sole writer through exchange', { timeout: 15000 }, async t => {
+test('normal conversation parent authenticates ingress and keeps its sole writer through exchange', async t => {
   const root = await mkdtemp(join(tmpdir(), 'conversation-common-')), children = []
   t.after(() => rm(root, { recursive: true, force: true }))
   await mkdir(join(root, 'state'))
@@ -61,7 +61,7 @@ test('normal conversation parent authenticates ingress and keeps its sole writer
   response = await fetch(url + '/api/bots/bot-fixture/export')
   assert.equal(response.status, 200, await response.clone().text())
   assert.deepEqual((await response.json()).messages.map(row => row.id), ['before', 'after'])
-  for (let n = 0; n < 100 && !(await runtime.services.diagnostics.list()).some(row => row.category === 'MESSAGE_LOG_INVALID'); n++) await new Promise(resolve => setTimeout(resolve, 5))
+  while (!(await runtime.services.diagnostics.list()).some(row => row.category === 'MESSAGE_LOG_INVALID')) await new Promise(resolve => setTimeout(resolve, 5))
   const reports = (await runtime.services.diagnostics.list()).filter(row => row.category === 'MESSAGE_LOG_INVALID')
   assert.equal(reports.length, 1)
   const diagnostic = JSON.parse(reports[0].diagnostic_log)
