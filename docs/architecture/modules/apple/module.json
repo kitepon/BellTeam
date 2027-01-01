@@ -18,6 +18,7 @@
     "ios/BellBot/BellBot/Views/wide-workspace.machine.json",
     "ios/BellBot/BellBot/Views/quote-jump.machine.json",
     "ios/BellBot/BellBot/Core/goal-change.machine.json",
+    "ios/BellBot/BellBot/Views/workspace-panel.machine.json",
     "docs/app-review-mac-follow-up.md",
     "docs/app-review-preparation.md",
     "docs/app-review-response.md",

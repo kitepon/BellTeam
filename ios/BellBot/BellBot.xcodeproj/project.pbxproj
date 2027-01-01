@@ -124,6 +124,7 @@
 		644D6DA1CFC86B7A1B759396 /* SummaryLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C822D20F7219A5EE6494DEF /* SummaryLayoutTests.swift */; };
 		64D7E924A3D4EEF6922D2304 /* AvatarImagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F156208B81C891BA501E7785 /* AvatarImagePicker.swift */; };
 		6573A20C94F32027FD985FA7 /* ConversationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75B87E22433703F49BF8DB76 /* ConversationView.swift */; };
+		663AEF3FE905E9D3C582E94E /* workspace-panel.machine.json in Resources */ = {isa = PBXBuildFile; fileRef = A17334E4BD94E88130A6C381 /* workspace-panel.machine.json */; };
 		66B5AD528D7B5A21566CD326 /* BackgroundMessageSendTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1FA71AEBBE1E4EF674E584 /* BackgroundMessageSendTests.swift */; };
 		6754D0FF2EBD21B6F4699F17 /* BellTeamMonthly.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 1AC9DE69D9AA70D53EE0364D /* BellTeamMonthly.storekit */; };
 		67C076EDA84BC9E653993332 /* AppStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D505AA366C00647C21E6CE8 /* AppStore.swift */; };
@@ -526,6 +527,7 @@
 		9FF17AABDF93B527CD81DE09 /* BotPinTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BotPinTests.swift; sourceTree = "<group>"; };
 		A113AE7E3F745B4DD64764EB /* SettingsNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNavigation.swift; sourceTree = "<group>"; };
 		A16B891C02B4DF8B097EF304 /* ScreenKeyBarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenKeyBarTests.swift; sourceTree = "<group>"; };
+		A17334E4BD94E88130A6C381 /* workspace-panel.machine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "workspace-panel.machine.json"; sourceTree = "<group>"; };
 		A30968C64BD470645CDCA7A4 /* HomeSessions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeSessions.swift; sourceTree = "<group>"; };
 		A3281E543C1A6DA34F67CC1A /* ServerLoginTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerLoginTests.swift; sourceTree = "<group>"; };
 		A3A5DBE2BD6954188D3C587C /* ai-stop.machine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "ai-stop.machine.json"; sourceTree = "<group>"; };
@@ -964,6 +966,7 @@
 				609C0F6E02EA425EE5F83EA3 /* UserRulesView.swift */,
 				79F1693BD05B7125465F8C69 /* wide-workspace.machine.json */,
 				32AA940588176E122E90B54C /* WorkGraphView.swift */,
+				A17334E4BD94E88130A6C381 /* workspace-panel.machine.json */,
 				A44A0B67CB69C955011FF375 /* WorkspacePanelView.swift */,
 			);
 			path = Views;
@@ -1354,6 +1357,7 @@
 				A2B4B3128EAF2AF892D7B8DA /* terminal-check.machine.json in Resources */,
 				81BF2220689E1409EA133A0B /* terminal-folder-picker.machine.json in Resources */,
 				D32AAB0E80279DB0ADD3FFD8 /* wide-workspace.machine.json in Resources */,
+				663AEF3FE905E9D3C582E94E /* workspace-panel.machine.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
