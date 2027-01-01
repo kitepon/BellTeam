@@ -496,8 +496,8 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
                 await requestRestartSummary({ botId: bot.id, from: reference.observedAt, to: resumed.resumedAt })
             })())
             const report = (error, continuation = null) => {
-              // BugHub d23c7c27: a confirmed stop ending the resume is the stop's own record, not a failed resume.
-              if (error?.code === 'BOT_STOPPED') return
+              // BugHub d23c7c27: a stop or Owner pause ending the resume is its own record, not a failed resume.
+              if (error?.code === 'BOT_STOPPED' || error?.code === 'AI_GLOBAL_PAUSED') return
               try { Promise.resolve(ports.diagnostics?.record?.({
               code: 'RESTART_RESUME_FAILED', module: 'execution', diagnostic_log: JSON.stringify({
                 stage: 'restart_resume', code: 'RESTART_RESUME_UNAVAILABLE', botId: bot.id, sessionId: reference.sessionId,

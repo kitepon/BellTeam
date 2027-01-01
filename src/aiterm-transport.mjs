@@ -2774,7 +2774,8 @@ export class AitermTransport {
     const code = aitermCode(error)
     // a401b: a close that timed out and whose seat could not be read proves no failure; asked again at the retry.
     // An unreachable terminal (asleep, offline) is the designed wait: the reachability notice tells the Owner and the retry below resumes by itself (829de1dc).
-    if (!this.routeReported.has(key) && error?.closeUnconfirmed !== true && !reachability(code)) {
+    // An Owner pause or stop ends the resume on purpose: not filed, and the retry below resumes once it is lifted.
+    if (!this.routeReported.has(key) && error?.closeUnconfirmed !== true && !reachability(code) && code !== 'AI_GLOBAL_PAUSED' && code !== 'BOT_STOPPED') {
       this.routeReported.add(key)
       // diagnostics accepts the detail only as diagnostic_log text (src/diagnostics.mjs).
       const message = String(error?.message ?? '').replace(/\s+/gu, ' ').slice(0, 300)
