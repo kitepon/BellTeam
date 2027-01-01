@@ -45,16 +45,26 @@ test('after_turn binds its owner, reconciles races and consumes once through ord
   const bots = new BotRegistry({ seedPath, botsRoot: join(root, 'bots'), stateRoot: join(root, 'state/bots'), currentTurn: transport.currentTurn })
   await bots.initialize()
   await new OwnerProfile({ root }).initialize(); await new UserRules({ root }).initialize()
+  let seenSchedules
   const context = { generation: 'test', leaseId: 'lease', rootId: 'root', ownerWrite: false, continuation: false }
   const child = createMembersDispatcher({ root, effect: async (method, params) => {
     assert.equal(method, 'schedules.currentTurn'); assert.equal(params.botId, 'bot-a'); return { ...current }
-  }, projection: async record => { if (record.type === 'snapshot-end') bots.changed('bot-a', 'schedules') } })
+  }, projection: async record => {
+    if (record.type !== 'snapshot-end') return
+    // Like the parent projection, announce only a real change: a claim that wrote nothing must not wake the scheduler again.
+    const saved = JSON.stringify(await bots.listSchedules('bot-a'))
+    if (saved !== seenSchedules) { seenSchedules = saved; bots.changed('bot-a', 'schedules') }
+  } })
   await child.control('initialize', { generation: 'test' }, { ...context, leaseId: null })
   await child.control('resume', {})
   const request = (method, params) => child.dispatch(method, params, context)
   const owner = { ownerKind: 'bot', ownerId: 'bot-a' }
   const sent = []
-  const scheduler = new BotScheduler({ registry: bots, transport, completedTurns: async () => 0,
+  // state/bots has one writer, the child, as in production (application-services passes the members facade).
+  const schedulerRegistry = { values: () => bots.values(), get: id => bots.get(id), refresh: () => bots.refresh(), watch: listener => bots.watch(listener),
+    listSchedules: async id => (await request('schedules.list', { ownerKind: 'bot', ownerId: id })).schedules,
+    claimAfterTurn: input => request('schedules.claimAfterTurn', input) }
+  const scheduler = new BotScheduler({ registry: schedulerRegistry, transport, completedTurns: async () => 0,
     messenger: { sendmessage: async message => {
       assert.equal((await bots.listSchedules('bot-a')).find(item => message.message.includes(item.id)).enabled, false)
       sent.push(message)
@@ -99,7 +109,8 @@ test('after_turn binds its owner, reconciles races and consumes once through ord
   const claim = { botId: 'bot-a', scheduleId: stale.id, expectedRevision: stale.revision, expectedAfterTurn: stale.afterTurn,
     observedTurn: { state: 'idle', turnId: null }, ranAt: new Date().toISOString() }
   assert.equal(await request('schedules.claimAfterTurn', claim), null)
-  current = { state: 'idle', turnId: null }
+  // The live scheduler finishes first; current stays working so that only these two claims race.
+  await scheduler.afterTurnRun
   const grants = await Promise.all([1, 2].map(() => request('schedules.claimAfterTurn', { ...claim, expectedRevision: latest.revision })))
   assert.equal(grants.filter(Boolean).length, 1)
   const beforeUnknown = sent.length
