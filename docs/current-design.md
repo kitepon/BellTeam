@@ -191,7 +191,7 @@ Bot が自分を描く時の正本は、オーナーが決定した設定画（`
 
 ### セッション管理・休止・夜間再起動
 - 1 Bot ＝ 1 プロジェクトフォルダ＋固定 Bot ID。配送時は `bot.json` の最後確認済みセッション ID へ直接送り、不達時のみ新規起動して 1 回だけ再送する。作成時はセッションを起動せず初回実メッセージで起動する。
-- **アイドル休止**：2 分おきに `pty_observe` で観測し、入力待ち（`idle/composer_ready`）かつ起動後プロセス数＝0・子配送待ち＝0・配送なしが 10 分以上続いた Claude Code 席を `pty_close {hibernate: true}` で休止する（`AGENT_BUSY` 時はスキップ、`AGENT_HIBERNATE_UNAVAILABLE` 時は通常 `pty_close`。a478）。Codex / Grok / Cursor は未決承認確認が揃うまで対象外。
+- **アイドル休止**：2 分おきに、ローカルの席は `pty_list` 1 回で動いている席だけを選び（リモートの席と、一覧が読めなかった回は全員）、`pty_observe` で観測し、入力待ち（`idle/composer_ready`）かつ起動後プロセス数＝0・子配送待ち＝0・配送なしが 10 分以上続いた Claude Code 席を `pty_close {hibernate: true}` で休止する（`AGENT_BUSY` 時はスキップ、`AGENT_HIBERNATE_UNAVAILABLE` 時は通常 `pty_close`。a478）。Codex / Grok / Cursor は未決承認確認が揃うまで対象外。
 - **夜間再起動**：毎日 03:00（Asia/Tokyo）に、動作中・処理待ちなし・Throughline 完了ターン 20 件以上の Bot のみ再起動する。
 - **設定変更とファストモード**：同一 CLI の明示モデル/エフォート変更は配送列末尾で `agent_configure` を実行しセッション文脈を維持。ファストモード（`bot.json` の `fastMode`、既定 false）は `set_fast_mode` / `PATCH /api/bots/<id>` で Bot 自身が切替可能とし、`agent_launch` へ常に真偽を渡す。未対応・利用枠不可は 400 で拒否。起動返却 `fast=false` 時は保存を無効へ合わせる（ただし `startup.reason=turn_running`＋`FAST_MODE_UNCONFIRMED` 時は保存を保持しターン後に `agent_configure` で再適用、a469g）。
 
