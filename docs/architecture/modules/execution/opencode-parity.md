@@ -21,7 +21,7 @@ Design step `p2-kiro-clones` of plan `opencode-steer-parity-20270102`. Owner: Ki
 Not run end to end with a real approval: the live step does it. Left from the list: the card says "opencode が" (no `REASON` entry). The table's display name closes it.
 
 ### Proof: fork is no OpenCode difference
-`forkInquiry` refuses `opencode` by name **or** any seat with ACP evidence (`seatAcpEvidence`: Antigravity, and Cursor or Grok in machine mode). The name check is replaced by the row's fork reason.
+`forkInquiry` refuses `opencode` by name **or** any seat with ACP evidence (`seatAcpEvidence`: Antigravity, and Cursor or Grok in machine mode). The name check is replaced by the row's fork reason. Aiterm itself forks only claude-code and codex-cli (`src/core.ts` `FORK_UNSUPPORTED`, ADR 0140), so a Cursor or Grok TUI seat on a terminal is refused there too.
 
 ## Facts execution takes from the shared table (p0, sent to Belorta)
 Display name; Aiterm launch names (TUI, machine, machine only); takes `fast`; takes `auto_approve` at launch; asks approvals over ACP; needs seat MCP at launch; launch-set function (only OpenCode); screen approval; fork, clone and background run as "supported" or a reason. No list of harness names stays in `clone-seats.mjs`, `seat-approvals.mjs`, `team-background-summary.mjs`, `background-summary-runner.mjs` or the transport maps. Vendor adapters of the background runner stay one function per CLI, chosen by the row.
