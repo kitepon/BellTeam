@@ -1,0 +1,79 @@
+{
+  "id": "gemini-login",
+  "version": "1",
+  "type": "parallel",
+  "states": {
+    "attempt": {
+      "initial": "allowed",
+      "states": {
+        "allowed": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "Automatic Google login may run. Ends when a delivery or the model list meets the signed-out page.",
+          "on": {
+            "AUTO_LOGIN": {
+              "target": "cooling"
+            }
+          }
+        },
+        "cooling": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "One try was made. Ends when the try is cleared or retryAfterMs passed (read when the next delivery asks).",
+          "on": {
+            "TRY_CLEARED": {
+              "target": "allowed",
+              "description": "the login worked, a turn did not end signed out, loginDone, or the owner wait ended"
+            },
+            "COOLDOWN_OVER": {
+              "target": "allowed"
+            }
+          }
+        }
+      }
+    },
+    "owner": {
+      "initial": "not_needed",
+      "states": {
+        "not_needed": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ready. Ends when a turn still finds the signed-out page.",
+          "on": {
+            "OWNER_NEEDED": {
+              "target": "required",
+              "actions": [
+                {
+                  "type": "requestOwnerLogin"
+                }
+              ]
+            }
+          }
+        },
+        "required": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "login_required was told to the listeners and the Owner pane opened. Ends when the tab is signed in or gone, or a turn works.",
+          "on": {
+            "OWNER_NEEDED": {
+              "target": "required",
+              "actions": [
+                {
+                  "type": "requestOwnerLogin"
+                }
+              ]
+            },
+            "OWNER_WAIT_OVER": {
+              "target": "not_needed",
+              "description": "loginDone, the login wait ended, or a turn worked"
+            }
+          }
+        }
+      }
+    }
+  }
+}
