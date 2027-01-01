@@ -2,10 +2,12 @@
 // or when testgate is not installed. A full run takes about 9 minutes on 4 vCPUs.
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
-import { freemem, loadavg, totalmem } from 'node:os'
+import { availableParallelism, freemem, loadavg, totalmem } from 'node:os'
 
 // --test-force-exit: a failed test that leaves a server or a child open must not keep its file alive, or the run never ends and never prints the name.
-const runner = ['node', '--test', '--test-force-exit', '--experimental-test-module-mocks', '--test-timeout=120000', 'test/**/*.test.mjs']
+// In CI each job has its own few CPUs and the test files mostly wait, so Node's default (CPUs - 1 files at once) leaves them idle. NODE_OPTIONS refuses this flag.
+const concurrency = process.env.CI ? [`--test-concurrency=${2 * availableParallelism()}`] : []
+const runner = ['node', '--test', '--test-force-exit', '--experimental-test-module-mocks', '--test-timeout=120000', ...concurrency, 'test/**/*.test.mjs']
 const gate = process.env.TESTGATE_BIN ?? '/srv/bellteam/shared/tools/testgate/current/bin/testgate.mjs'
 const full = process.env.TESTGATE_FULL === '1' || !existsSync(gate)
 const args = full ? runner.slice(1) : [gate, 'run', '--base', process.env.TESTGATE_BASE ?? 'origin/main', '--', ...runner]
