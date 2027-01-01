@@ -71,23 +71,20 @@ Pictures: `mockups/entry.png`. Both show the same count badge and the same desti
 
 Either way: 決裁箱 is reachable on every platform from the left menu in one tap; the count is the pending count from Approval Box (`status=pending`), updated live from the stream and on foregrounding; the badge never shows ids or text of a decision.
 
-## User path (state transitions)
+## User path
 
 No diagram here: a module draws only its own code, in its `module.c4`.
 
 Every button leads to exactly one next view. Re-reads: on open, 読み直す, on foregrounding, and from the stream while it holds; never on a timer while the stream is up.
 
-| From | Action | Next |
-| --- | --- | --- |
-| 決裁箱 list | tap a card | 詳細; the card stays selected in the list (wide) |
-| 詳細 | tap an option | the same place becomes a confirm: 「「◯◯」で答えますか？ 答えると、◯◯が続きに進み、工程「◯◯」が済みになります。」 with 答える (accent) / やめる |
-| confirm | 答える | the button area becomes 「答えを送っています…」; on 200: badge 回答済み, message 「答えました。◯◯に届きました。」 (or the unknown variant), the 工程とのつながり panel shows the task now 済み and the next task 着手可 |
-| confirm | やめる / Esc / tap elsewhere | back to the options |
-| 詳細 | 選ばずに、指示を書いて返す + 指示を送る | the same two steps with the text in the confirm; sends `text` |
-| 詳細 | 保留にする | the card moves to 保留 (dashed), the task stays; 保留を戻す undoes |
-| 一覧カード | チャットを開く | that member's chat (BellTeam members on the roster only; external decisions show no button), with the decision quoted in the composer ([Copy and quote](#copy-and-quote-owner-2026-12-29)) |
-| 詳細 / つながり | 工程表で見る / 工程表の工程を開く | the 工程表 screen at that card's 詳細 (the chart owns the way back; the 決裁を開く block in Lattice 詳細 returns here) |
-| 回答済み (unknown) | 再開の文をコピー | copies the decision's `resume_phrase`; the button reads 「コピーしました」 for 2 s |
+- Tapping a card in the 決裁箱 list opens 詳細; on a wide screen the card stays selected in the list.
+- Tapping an option in 詳細 asks once more in the same place: 「「◯◯」で答えますか？ 答えると、◯◯が続きに進み、工程「◯◯」が済みになります。」 with 答える (accent) / やめる. やめる, Esc or a tap elsewhere brings the options back.
+- 答える replaces the button area with 「答えを送っています…」. On 200: badge 回答済み, message 「答えました。◯◯に届きました。」 (or the unknown variant), and the 工程とのつながり panel shows the task now 済み and the next task 着手可.
+- 選ばずに、指示を書いて返す + 指示を送る takes the same two steps with the text in the confirm, and sends `text`.
+- 保留にする moves the card to 保留 (dashed) and the task stays; 保留を戻す undoes it.
+- チャットを開く on a list card opens that member's chat (BellTeam members on the roster only; external decisions show no button), with the decision quoted in the composer ([Copy and quote](#copy-and-quote-owner-2026-12-29)).
+- 工程表で見る / 工程表の工程を開く in 詳細 or つながり opens the 工程表 screen at that card's 詳細 (the chart owns the way back; the 決裁を開く block in Lattice 詳細 returns here).
+- 再開の文をコピー on an answered decision with unknown delivery copies the decision's `resume_phrase`; the button reads 「コピーしました」 for 2 s.
 
 ## Copy and quote (Owner 2026-12-29)
 
@@ -137,18 +134,16 @@ quoteIntoDraft(draft, header, title, context):   header is the app's localized f
   otherwise                     -> quote + "\n\n" + draft
 ```
 
-| Composer state | Event | Next |
-| --- | --- | --- |
-| empty | チャットを開く, conversation opened | quote, empty line; focused, cursor at end |
-| has draft | チャットを開く, conversation opened | quote above the draft; the draft, attachments and reply band are unchanged; cursor at end |
-| already holds this quote | チャットを開く again | unchanged (no second copy) |
-| holds another decision's quote | チャットを開く | the new quote goes above it |
-| send in flight (text cleared) | チャットを開く | quote goes into the empty composer; if the send fails, the existing restore rule joins the texts |
-| any | not opened (member not in the list, or an editor blocks leaving) | unchanged; the existing message is shown |
-| history loading or failed | that member's conversation is selected | quote goes into that member's draft |
-| quoted | Owner deletes or edits it | ordinary text; nothing is restored |
-| quoted | Owner leaves the chat without sending | stays in the draft, as long as the app keeps drafts |
-| quoted | send | an ordinary message; the Bot reads the quoted title and finds the request in its own list |
+| When チャットを開く meets | What happens |
+| --- | --- |
+| an empty composer | the quote and an empty line; focused, cursor at end |
+| a draft | the quote goes above it; the draft, attachments and reply band are unchanged |
+| another decision's quote | the new quote goes above it |
+| a send in flight (text cleared) | the quote goes into the empty composer; if the send fails, the existing restore rule joins the texts |
+| a member that cannot be opened (not in the list, or an editor blocks leaving) | nothing changes; the existing message is shown |
+| a history still loading or failed | the quote goes into that member's draft |
+
+The quote is ordinary text afterwards: the Owner can edit or delete it, it stays in the draft as long as the app keeps drafts, and on send the Bot reads the quoted title and finds the request in its own list.
 
 "Holds this quote": the quote occurs in the draft at the start of a line and is not followed by another `>` line (a title-only quote is not found inside a longer quote of the same title).
 

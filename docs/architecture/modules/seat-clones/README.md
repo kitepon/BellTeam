@@ -128,13 +128,6 @@ A clone is **active** while its state is `spawning`, `running` (hibernated inclu
 | `GET /api/bots` item | `activeCloneCount: n` only when `n >= 1`; absent otherwise and while the Bot is being deleted. |
 | `/api/events` | A count change sends the existing `{all:false, topics:['bots'], botIds, roomIds:[]}` (`botIds` = the changed Bots, never empty), so current apps re-read `/api/bots` only. |
 
-| Cache state | Event | Next |
-| --- | --- | --- |
-| empty (Body start) | `observe.activeCounts` | holds the map; watchers get the added ids |
-| holds a map | `observe.activeCounts` | holds the new map; watchers get the differing ids (none = no call) |
-| holds a map | child crash, exchange or restart | keeps the map (display only) until the new child's first save replaces it |
-| any | Body restart | empty, then the child's start-up publish |
-
 Ship order: any. A new child with an old Body has the effect rejected (the channel stays); an old child never sends it, so the new Body shows no badge.
 
 Code owners: child publish and facade cache `seat-clones`; `/api/bots` field `members`; events and facade wiring `integration`; W7 `work-graph`.

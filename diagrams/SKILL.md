@@ -31,7 +31,7 @@ A module that has not moved has only its connections there. Its flows and states
 
 ## 3. Each fact once, written by its owner
 
-- `module.c4` says what a module offers, consists of and uses, and its flows. `*.machine.json` says its states; the running code loads that file. `module.json` says which files are its own. Draw nothing a second time in a README.
+- `module.c4` says what a module offers, consists of and uses, and its flows. `*.machine.json` says its states; the running code loads that file. `module.json` says which files are its own. Draw nothing a second time in a README, and write no table of states and events there: `diagrams check` refuses it for a moved module.
 - Only the owner of a module writes these files. If you need a port of another module, or an `entry` on it, ask that owner; do not edit their file.
 
 ## 4. Check before the pull request
