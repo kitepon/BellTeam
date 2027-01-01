@@ -768,7 +768,7 @@ Também não foi possível concluir o encerramento das notificações. {0}</valu
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>A obter o estado do posto…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>Servidores MCP do posto</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Definições de modelo de {0}</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>O Grok não suporta o modo Plan.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>O {0} não suporta o modo Plan.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>Restabelecer ligação</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>Atualizar</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>Guardar</value></data>
@@ -1221,6 +1221,8 @@ Quero configurar isto</value></data>
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (conta xAI ou API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (conta Cursor)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (recomenda-se uma conta Google exclusiva para IA)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (chave de API do Google Gemini ou avaliação com um plano Google AI)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Chave de API do Gemini</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Confirme a conta Google para o Antigravity</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Recomendamos que use uma conta Google exclusiva para o Antigravity, separada da sua conta Google habitual. Pretende continuar?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>A preparar a ferramenta oficial… (na primeira vez, demora cerca de 20–30 segundos)</value></data>

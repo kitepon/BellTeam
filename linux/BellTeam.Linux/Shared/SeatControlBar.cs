@@ -83,7 +83,8 @@ public sealed class SeatControlBar : StackPanel
 
         var plan = (lastMode?.InteractionMode ?? bot.InteractionMode) == "plan";
         var supervised = (lastMode?.RuntimeMode ?? bot.RuntimeMode) == "supervised";
-        var planSupported = SeatControlApi.PlanSupported(bot.Harness);
+        var harnesses = target!.Model.Harnesses;
+        var planSupported = harnesses.PlanSupported(bot.Harness);
         // Modes the seat cannot switch read as plain status; switchable ones stay buttons (Plan オフ is the standard, Turbo and 確認あり are the separate approval axis).
         var switchable = !missingEndpoint && capabilityStatus != SeatCapabilitiesReadStatus.MemberMissing && Capability("mode_selection") != "unsupported";
         planBtn.Content = plan ? LinuxStrings.SeatControl_PlanOn : LinuxStrings.SeatControl_PlanOff;
@@ -91,7 +92,7 @@ public sealed class SeatControlBar : StackPanel
         AsStatus(planBtn, !(switchable && planSupported));
         planBtn.BorderBrush = plan ? BellTheme.Violet : BellTheme.Line;
         planBtn.Foreground = !planSupported ? BellTheme.Muted : (plan ? BellTheme.Violet : BellTheme.Ink);
-        ToolTip.SetTip(planBtn, planSupported ? null : LinuxStrings.SeatControl_PlanUnsupported);
+        ToolTip.SetTip(planBtn, planSupported ? null : LinuxStrings.SeatControl_PlanUnsupported(harnesses.Label(bot.Harness)));
         runtimeBtn.Content = supervised ? LinuxStrings.SeatControl_Supervised : "Turbo";
         runtimeBtn.IsEnabled = CanSetModes;
         AsStatus(runtimeBtn, !switchable);
@@ -160,7 +161,7 @@ public sealed class SeatControlBar : StackPanel
 
     private async Task SetModesAsync(bool changePlan)
     {
-        if (target is not { Bot: { } bot } seat || !CanSetModes || (changePlan && !SeatControlApi.PlanSupported(bot.Harness))) return;
+        if (target is not { Bot: { } bot } seat || !CanSetModes || (changePlan && !seat.Model.Harnesses.PlanSupported(bot.Harness))) return;
         var plan = lastMode?.InteractionMode ?? bot.InteractionMode;
         var runtime = lastMode?.RuntimeMode ?? bot.RuntimeMode;
         busy = true;

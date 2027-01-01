@@ -768,7 +768,7 @@ Proses penghentian notifikasi juga gagal diselesaikan. {0}</value></data>
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Mengambil status kursi…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>Server MCP kursi</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Pengaturan model {0}</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok tidak mendukung mode Plan.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0} tidak mendukung mode Plan.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>Hubungkan ulang</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>Perbarui</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>Simpan</value></data>
@@ -1221,6 +1221,8 @@ Saya ingin menyiapkan ini</value></data>
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (akun xAI atau API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (akun Cursor)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (disarankan memakai akun Google khusus AI)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (kunci API Google Gemini atau uji coba paket Google AI)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Kunci API Gemini</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Periksa akun Google untuk Antigravity</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Sebaiknya pisahkan dari akun Google yang biasa Anda gunakan dan masuk dengan akun Google khusus Antigravity. Lanjutkan?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Menyiapkan alat resmi… (pertama kali perlu sekitar 20–30 detik)</value></data>

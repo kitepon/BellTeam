@@ -28,8 +28,10 @@ public sealed class ModelPicker : Border
     internal CheckBox FastToggle => fast;
     internal CheckBox LockToggle => locked;
     internal TextBlock FastReason => reason;
-    public ModelPicker(BotSettings initial)
+    private readonly HarnessList harnesses;
+    public ModelPicker(BotSettings initial, HarnessList? list = null)
     {
+        harnesses = list ?? HarnessList.Unanswered;
         selection = new(initial.Harness, initial.Model, initial.ReasoningEffort);
         savedHarness = initial.Harness;
         harness = Combo("CLI", HarnessOptions()); model = Combo(LinuxStrings.MemberEditors_ModelPicker_2, []); effort = Combo(LinuxStrings.MemberEditors_ModelPicker_3, []);
@@ -59,16 +61,10 @@ public sealed class ModelPicker : Border
         effort.SelectionChanged += (_, _) => { if (updating || effort.SelectedId() is not { } id) return; selection.Effort = id; Edited?.Invoke(); };
         Render();
     }
-    // gemini-web and opencode are developer-only: the server lists them in /api/models only when it allows them, so the picker offers each only then (or while the seat already uses it).
-    private static readonly (string Id, string Label)[] ListedOnly = [("gemini-web", "Gemini Web"), ("opencode", "OpenCode")];
     private readonly string savedHarness;
-    private List<FormOption> HarnessOptions()
-    {
-        var options = SeatControlApi.AllHarnesses.Select(h => new FormOption(h.Id, h.Label)).ToList();
-        options.AddRange(ListedOnly.Where(h => selection.Catalog.ContainsKey(h.Id) || savedHarness == h.Id).Select(h => new FormOption(h.Id, h.Label)));
-        if (!options.Any(option => option.Id == savedHarness)) options.Add(new(savedHarness, LinuxStrings.MemberEditors_ModelPicker_1(savedHarness)));
-        return options;
-    }
+    // The server's AI list, or without its answer today's list (app-harness-list.md).
+    private List<FormOption> HarnessOptions() => harnesses.Choices(HarnessList.Member, SeatControlApi.MemberToday(selection.Catalog.Keys, savedHarness), savedHarness)
+        .Select(choice => new FormOption(choice.Id, choice.Retired ? LinuxStrings.MemberEditors_ModelPicker_1(choice.Label) : choice.Label)).ToList();
     internal void ApplyCatalog(Dictionary<string, HarnessModels> catalog) { selection.SetCatalog(catalog); Render(); }
     private bool CustomSelected => model.SelectedId() == Custom;
     private static ComboBox Combo(string label, IEnumerable<FormOption> options) => Popup(label, options, null);
@@ -269,7 +265,8 @@ public sealed class MemberEditorView : EditorFormView
         // 画像 (a new member only: an existing member's images are changed from the inspector)
         if (id is null) { canEditImages = workspace.Bots.Any(bot => bot.AvatarLargeVersion is not null); if (avatar is not null) avatar.IsEnabled = canEditImages; RenderImages(); Form.Children.Add(Section(LinuxStrings.AvatarEditor_Images_1, imageCard)); }
         // AI
-        models = new ModelPicker(original); models.Edited += edited; ModelLoad = models.LoadAsync(api, Token); InitialLoads.Add(ModelLoad); ShowConfiguration();
+        if (id is null) original = original with { Harness = HarnessList.Default(workspace.Harnesses.Choices(HarnessList.Member, SeatControlApi.MemberToday([], original.Harness), null), original.Harness) };
+        models = new ModelPicker(original, workspace.Harnesses); models.Edited += edited; ModelLoad = models.LoadAsync(api, Token); InitialLoads.Add(ModelLoad); ShowConfiguration();
         Form.Children.Add(Section("AI", models));
         terminal = new MemberTerminalSection(workspace.Terminals, id is null || original.TerminalId is not null, original.TerminalId ?? "", edited, manageTerminals);
         Form.Children.Add(Section(LinuxStrings.SettingsUi_Title_3, terminal.Card)); InitialLoads.Add(workspace.Terminals.RefreshAsync(Token));

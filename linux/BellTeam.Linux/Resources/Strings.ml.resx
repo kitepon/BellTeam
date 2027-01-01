@@ -768,7 +768,7 @@
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>സീറ്റിന്റെ നില ലഭ്യമാക്കുന്നു…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>സീറ്റിന്റെ MCP സെർവറുകൾ</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>{0}ന്റെ മോഡൽ ക്രമീകരണം</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok, Plan മോഡിനെ പിന്തുണയ്ക്കുന്നില്ല.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0}, Plan മോഡിനെ പിന്തുണയ്ക്കുന്നില്ല.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>വീണ്ടും ബന്ധിപ്പിക്കുക</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>പുതുക്കുക</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>സംരക്ഷിക്കുക</value></data>
@@ -1221,6 +1221,8 @@
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI അക്കൗണ്ട് അല്ലെങ്കിൽ API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor അക്കൗണ്ട്)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (AI-യ്ക്കായി പ്രത്യേക Google അക്കൗണ്ട് ശുപാർശ ചെയ്യുന്നു)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (Google Gemini API കീ അല്ലെങ്കിൽ Google AI പ്ലാൻ ട്രയൽ)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Gemini API കീ</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Antigravity-യ്ക്കുള്ള Google അക്കൗണ്ട് പരിശോധിക്കുക</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>പതിവായി ഉപയോഗിക്കുന്ന Google അക്കൗണ്ടിൽ നിന്ന് വേറിട്ട്, Antigravity-യ്ക്കുള്ള പ്രത്യേക Google അക്കൗണ്ട് ഉപയോഗിച്ച് ലോഗിൻ ചെയ്യാൻ ശുപാർശ ചെയ്യുന്നു. തുടരണോ?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>ഔദ്യോഗിക ടൂൾ തയ്യാറാക്കുന്നു… (ആദ്യതവണ ഏകദേശം 20–30 സെക്കൻഡ് എടുക്കും)</value></data>

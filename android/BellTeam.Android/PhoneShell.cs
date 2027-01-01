@@ -784,7 +784,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
             StartupPhase.Setup => new ServerSetupView(ConnectToAddress, () => OpenSheet(LinuxStrings.MainWindow_ShowServerGuide_1, new ServerGuideView()), model.Server),   // F13: the guide button opens the guide
             StartupPhase.Paywall => new PaywallView(() => _ = ConnectAsync(model.Server), () => ShowStartup(StartupPhase.Setup)),
             StartupPhase.SignIn => model.SessionLoginRequired ? SessionSignIn() : new AccessLoginPage(access, ServerOrigin.Parse(model.Server), () => _ = ConnectAsync(model.Server), () => ShowStartup(StartupPhase.Setup)),
-            _ => new OnboardingView(new SetupApi(model.Management.Api), setup!, async ready => { await model.ReconnectAsync(); await EnterAsync(generation, ready); }, () => ShowStartup(StartupPhase.Setup), model.ConnectionToken)
+            _ => new OnboardingView(new SetupApi(model.Management.Api), setup!, async ready => { await model.ReconnectAsync(); await EnterAsync(generation, ready); }, () => ShowStartup(StartupPhase.Setup), model.ConnectionToken, key => model.Planning.SaveFeatureAsync("openCodeCredit", true, new() { ["apiKey"] = key }, model.ConnectionToken))
         };
         startupHost.IsVisible = next != StartupPhase.Ready;
     }

@@ -768,7 +768,7 @@ Couldn’t complete notification cleanup either. {0}</value></data>
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Loading seat status…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>Seat MCP servers</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>{0} model settings</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok does not support Plan mode.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0} does not support Plan mode.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>Reconnect</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>Refresh</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>Save</value></data>
@@ -1221,6 +1221,8 @@ Please set this up for me</value></data>
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI account or API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor account)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (dedicated Google account recommended)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (Google Gemini API key, or a Google AI plan trial)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Gemini API key</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Confirm Google Account for Antigravity</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>We recommend signing in with a dedicated Google account separate from your personal Google account. Continue?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Installing official CLI… (first time takes about 20–30 seconds)</value></data>

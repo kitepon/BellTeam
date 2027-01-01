@@ -768,7 +768,7 @@ Aviseringarna kunde inte heller avslutas. {0}</value></data>
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Hämtar platsstatus…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>Platsens MCP-servrar</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Modellinställningar för {0}</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok stöder inte Plan-läget.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0} stöder inte Plan-läget.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>Anslut igen</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>Uppdatera</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>Spara</value></data>
@@ -1221,6 +1221,8 @@ Jag vill konfigurera det här</value></data>
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI-konto eller API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor-konto)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (ett särskilt Google-konto för AI rekommenderas)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (API-nyckel för Google Gemini eller provperiod med ett Google AI-abonnemang)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>API-nyckel för Gemini</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Kontrollera Google-kontot för Antigravity</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Vi rekommenderar att du skiljer det från ditt vanliga Google-konto och loggar in med ett särskilt Google-konto för Antigravity. Vill du fortsätta?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Förbereder det officiella verktyget… (första gången tar cirka 20–30 sekunder)</value></data>

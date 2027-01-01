@@ -768,7 +768,7 @@ Auch das Beenden der Benachrichtigungen ist fehlgeschlagen. {0}</value></data>
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Platzstatus wird geladen…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>MCP-Server des Platzes</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Modelleinstellungen von {0}</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok unterstützt den Plan-Modus nicht.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0} unterstützt den Plan-Modus nicht.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>Neu verbinden</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>Aktualisieren</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>Speichern</value></data>
@@ -1221,6 +1221,8 @@ Bitte richte das ein</value></data>
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI-Konto oder API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor-Konto)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (eigenes Google-Konto für KI empfohlen)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (Google-Gemini-API-Schlüssel oder Test mit Google-AI-Abo)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Gemini-API-Schlüssel</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Prüfen Sie Ihr Google-Konto für Antigravity</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Wir empfehlen, Ihr normales Google-Konto getrennt zu halten und sich mit einem eigenen Google-Konto für Antigravity anzumelden. Möchten Sie fortfahren?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Offizielles Tool wird vorbereitet… (beim ersten Mal ca. 20–30 Sekunden)</value></data>

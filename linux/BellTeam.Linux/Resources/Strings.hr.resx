@@ -768,7 +768,7 @@ Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Dohvaćanje stanja mjesta…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>MCP poslužitelji mjesta</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Postavke modela za {0}</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok ne podržava način Plan.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0} ne podržava način Plan.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>Ponovno poveži</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>Osvježi</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>Spremi</value></data>
@@ -1221,6 +1221,8 @@ Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (xAI račun ili API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (Cursor račun)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (preporučuje se zaseban Google račun za AI)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (Google Gemini API ključ ili probno korištenje uz Google AI plan)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Gemini API ključ</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Provjerite Google račun za Antigravity</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Preporučujemo da se prijavite zasebnim Google računom namijenjenim za Antigravity, odvojenim od računa koji inače koristite. Želite li nastaviti?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Priprema službenog alata… (prvi put traje oko 20–30 sekundi)</value></data>

@@ -768,7 +768,7 @@ Nepodarilo sa dokončiť ani ukončenie oznámení. {0}</value></data>
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Načítava sa stav miesta…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>MCP servery miesta</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Nastavenie modelu člena {0}</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok nepodporuje režim Plan.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0} nepodporuje režim Plan.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>Znova pripojiť</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>Obnoviť</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>Uložiť</value></data>
@@ -1221,6 +1221,8 @@ Chcem to nastaviť</value></data>
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (účet xAI alebo API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (účet Cursor)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (odporúča sa samostatný Google účet pre AI)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (kľúč API Google Gemini alebo skúšobná verzia s plánom Google AI)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Kľúč API Gemini</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Skontrolujte Google účet pre Antigravity</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Odporúčame oddeliť ho od bežného Google účtu a prihlásiť sa Google účtom určeným len pre Antigravity. Chcete pokračovať?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Pripravuje sa oficiálny nástroj… (prvýkrát to trvá asi 20–30 sekúnd)</value></data>

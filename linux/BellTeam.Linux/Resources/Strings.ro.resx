@@ -768,7 +768,7 @@ Nici oprirea notificărilor nu a reușit. {0}</value></data>
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Se obține starea postului…</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>Serverele MCP ale postului</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Setările modelului pentru {0}</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok nu acceptă modul Plan.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0} nu acceptă modul Plan.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>Reconectează</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>Actualizează</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>Salvează</value></data>
@@ -1221,6 +1221,8 @@ Vreau să configurez asta</value></data>
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (cont xAI sau API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (cont Cursor)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (se recomandă un cont Google dedicat AI-ului)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (cheie API Google Gemini sau perioadă de probă cu un abonament Google AI)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Cheie API Gemini</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Verifică contul Google pentru Antigravity</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Îți recomandăm să folosești pentru Antigravity un cont Google separat de cel obișnuit. Continui?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Se pregătește instrumentul oficial… (prima dată durează circa 20–30 de secunde)</value></data>

@@ -768,7 +768,7 @@ Tudi ustavitve obvestil ni bilo mogoče dokončati. {0}</value></data>
   <data name="SeatControl_LoadingInspection" xml:space="preserve"><value>Pridobivanje stanja mesta …</value></data>
   <data name="SeatControl_McpTitle" xml:space="preserve"><value>MCP strežniki mesta</value></data>
   <data name="SeatControl_ModelTitle" xml:space="preserve"><value>Nastavitve modela za {0}</value></data>
-  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>Grok ne podpira načina Plan.</value></data>
+  <data name="SeatControl_PlanUnsupported" xml:space="preserve"><value>{0} ne podpira načina Plan.</value></data>
   <data name="SeatControl_Reconnect" xml:space="preserve"><value>Znova poveži</value></data>
   <data name="SeatControl_Refresh" xml:space="preserve"><value>Osveži</value></data>
   <data name="SeatControl_Save" xml:space="preserve"><value>Shrani</value></data>
@@ -1221,6 +1221,8 @@ To želim nastaviti</value></data>
   <data name="OnboardingView_CueGrok" xml:space="preserve"><value>xAI Grok CLI (račun xAI ali API)</value></data>
   <data name="OnboardingView_CueCursor" xml:space="preserve"><value>Cursor CLI (račun Cursor)</value></data>
   <data name="OnboardingView_CueAntigravity" xml:space="preserve"><value>Google Antigravity (priporočen namenski Google račun za AI)</value></data>
+  <data name="OnboardingView_CueOpenCode" xml:space="preserve"><value>OpenCode (ključ API za Google Gemini ali preizkus z naročnino Google AI)</value></data>
+  <data name="OnboardingView_OpenCodeKey" xml:space="preserve"><value>Ključ API za Gemini</value></data>
   <data name="OnboardingView_AntigravityTitle" xml:space="preserve"><value>Preverite Google račun za Antigravity</value></data>
   <data name="OnboardingView_AntigravityBody" xml:space="preserve"><value>Priporočamo, da se namesto z običajnim Google računom prijavite z ločenim Google računom samo za Antigravity. Želite nadaljevati?</value></data>
   <data name="OnboardingView_PreparingTool" xml:space="preserve"><value>Pripravljamo uradno orodje… (prvič traja približno 20–30 sekund)</value></data>
