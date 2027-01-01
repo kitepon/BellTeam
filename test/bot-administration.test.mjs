@@ -150,3 +150,18 @@ test('停止は分身の停止を待たずに返り、後の失敗はログに�
   await Promise.all(tracked)
   assert.match(logged.join(''), /seat-clones error: bot-a: down/)
 })
+
+test('設定の反映が終わるか取り下げられたら、その Bot の bots の知らせを一回送る', async () => {
+  const { bots } = registry({ id: 'bot-a', harness: 'claude', model: 'opus' })
+  const notices = []
+  const results = [async () => {}, async () => ({ mode: 'deferred' }), async () => { throw new Error('x') }]
+  const admin = new BotAdministration({ bots, rooms: {}, writeLog: () => {}, transport: {
+    async isRunning() { return true }, reconfigure: () => results.shift()(), activity: { emitChange: change => notices.push(change) },
+  } })
+  for (const model of ['sonnet', 'haiku', 'opus']) {
+    notices.length = 0
+    await admin.update('bot-a', { model }, { waitForApplication: true }).catch(() => {})
+    await tick()
+    assert.deepEqual(notices, [{ all: false, topics: ['bots'], botIds: ['bot-a'], roomIds: [] }], model)
+  }
+})
