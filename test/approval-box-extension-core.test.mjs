@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { classifyOrigin, toViewDecision, summarize } from '../src/approval-box-extension/origin-view.mjs'
 import { entitlementFrom, cacheMillis } from '../src/approval-box-extension/entitlement.mjs'
-import { nextConnect } from '../src/approval-box-extension/connect-state.mjs'
 import { planLink, targetChart, planKeyOf, attachTarget } from '../src/approval-box-extension/link-plan.mjs'
 import { createApprovalBoxExtensionCore } from '../src/approval-box-extension/core.mjs'
 
@@ -45,19 +44,6 @@ test('entitlement: trial and billing-off are entitled (Owner decision d); expire
   assert.equal(at({ plan: 'active', billing: 'store' }).state, 'paid') // billing-exempt account: no expires_at, no store
   assert.equal(at({ plan: 'active', expires_at: past, billing: 'store' }, { previous: known }).state, 'unknown')
   assert.equal(cacheMillis(known), 300_000); assert.equal(cacheMillis(at({})), 60_000)
-})
-
-test('connect state: long poll loops on waiting; every state leaves', () => {
-  assert.deepEqual(nextConnect('not_connected', { type: 'start' }), { state: 'waiting', again: true })
-  assert.deepEqual(nextConnect('waiting', { type: 'poll', status: 'waiting' }), { state: 'waiting', again: true, startNew: false })
-  assert.equal(nextConnect('waiting', { type: 'poll', status: 'claimed' }).state, 'connected')
-  assert.equal(nextConnect('waiting', { type: 'poll', status: 'rejected' }).state, 'denied')
-  assert.equal(nextConnect('waiting', { type: 'poll', status: 'delivered' }).startNew, true)
-  assert.equal(nextConnect('waiting', { type: 'cancel' }).state, 'not_connected')
-  assert.equal(nextConnect('connected', { type: 'unauthorized' }).state, 'expired')
-  assert.equal(nextConnect('expired', { type: 'start' }).state, 'waiting')
-  assert.equal(nextConnect('denied', { type: 'start' }).state, 'waiting')
-  assert.equal(nextConnect('connected', { type: 'poll', status: 'waiting' }).state, 'connected') // a stray poll never moves a connected state
 })
 
 const view = (extra = {}, source = decision().source) => toViewDecision(decision({ source, ...extra }), { roster })
@@ -188,10 +174,10 @@ test('L3: a dec-* task made by L1 is retired when its request is cancelled; an a
 
 // A core with a fake Approval Box whose pairing is always refused; `state.status` is what every signed call answers.
 function connectRig({ session = null } = {}) {
-  const state = { status: 200 }
-  const client = { async startPairing() { return { pairing_id: 'p', poll_secret: 's', qr_url: 'https://approval-box.kitepon.dev/p', expires_at: '2099-01-01T00:00:00Z' } }, async pollPairing() { return { status: 'rejected' } },
+  const state = { status: 200, poll: 'rejected', putFails: false, puts: 0 }
+  const client = { async startPairing() { return { pairing_id: 'p', poll_secret: 's', qr_url: 'https://approval-box.kitepon.dev/p', expires_at: '2099-01-01T00:00:00Z' } }, async pollPairing() { return { status: state.poll, session: 'kss_new' } },
     async call() { return { status: state.status, json: { plan: 'active', expires_at: '2099-01-01T00:00:00Z', items: [], next_cursor: null } } } }
-  const effect = async method => method === 'session.get' ? session && { value: JSON.stringify({ token: session }) } : method === 'members.list' ? [] : {}
+  const effect = async method => method === 'session.put' ? (state.puts++, state.putFails ? Promise.reject(new Error('store')) : {}) : method === 'session.get' ? session && { value: JSON.stringify({ token: session }) } : method === 'members.list' ? [] : {}
   const core = createApprovalBoxExtensionCore({ client, stateDir: '/x', files: { read: async () => null, write: async () => {} } })
   const shown = async () => (await core.connection({}, effect)).state
   const connectAndRefuse = async () => { await core.connect({}, effect); await new Promise(resolve => setImmediate(resolve)) }
@@ -212,4 +198,22 @@ test('connect: a refused second pairing does not replace "expired" when the held
   h.state.status = 401
   await assert.rejects(h.core.summary({}, h.effect))
   assert.equal(await h.shown(), 'expired')
+})
+
+test('connect: a poll end forgets an old expiry, and an unsaved claimed session is put again', async () => {
+  const h = connectRig({ session: 'kss_x' })
+  await h.core.connection({}, h.effect)
+  h.state.status = 401
+  await assert.rejects(h.core.summary({}, h.effect))
+  assert.equal(await h.shown(), 'expired')
+  h.state.poll = 'expired'
+  await h.connectAndRefuse()
+  assert.equal(await h.shown(), 'not_connected')
+  h.state.status = 200; h.state.poll = 'claimed'; h.state.putFails = true
+  await h.connectAndRefuse()
+  assert.equal(await h.shown(), 'connected')
+  h.state.putFails = false
+  await h.core.connection({}, h.effect)
+  await h.core.connection({}, h.effect)
+  assert.equal(h.state.puts, 3) // twice while refusing (adopt and the same root), once more until kept, then never
 })
