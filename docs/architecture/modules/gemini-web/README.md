@@ -277,10 +277,12 @@ Web の席には CLI のフックが無いので、gemini-web が自分で書き
 | gw-wait-ghost | Waiting | 返信は終わっている（`thumb_up` あり・`aria-busy` なし）が停止ボタンが残り、本文が `settleMs` 変わらない | Done | なし（停止ボタンを 1 回押して本文を返す） | gw49-await-ghost-stop, fixture-ghost-stop |
 | gw-wait-noreply | Waiting | 生成を見たあと止まり、返信ノードが 1 つも無いまま `noReplyMs`（20 秒）経過し、この往復の道具呼び出しが 0 回（または `callCount` 無し・旧方式） | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（no reply after generation ended・時間切れ。例外に `noReply: true` を付け、トレースに `thoughts` を含める。道具が 1 回以上なら `gw-wait-capped` へ進む） | gw49-no-reply, gw-noreply-cap |
 | gw-wait-login | Waiting | 未ログインの表示 | AwaitingLogin | なし（`''` を返し、ドライバが `awaiting_login` にする） | gw20-wait-login |
+| gw-part-login | Sending | 分割送信の途中の `OK` を待ったあと、未ログインの表示 | AwaitingLogin | なし（次の分割を貼らず `awaiting_login` を返す） | gw-part-login |
 | gw-wait-stop | Waiting | 停止の信号が立つ（`driver.stop`） | Stopped | `GEMINI_WEB_STOPPED`（1 秒未満）→ `run` は `{ state: 'stopped' }`。`page.stop()` は信号のあとも動く | gw49-stop-signal |
 | gw-idle-recover | Idle | 次の turn（失敗後にカードが残ったチャットは `gw-stuck-exit` で捨てているので、保存した chat URL は無い。捨て損ねて残っていた場合は、最初の送信が `gw-send-rollover` で入れ替える） | Opening | なし（空のチャットを開き直して表に従って通る。オーナーがカードを押した後でも同じ） | gw43-self-recover, gw69-orphan-rollover |
 | gw-open-ok | Opening | ページが開き、ログイン済みで、モデルと Task が整った | Sending | なし | gw50-turn-loop |
 | gw-open-login | Opening | 未ログインの画面、または未ログインで Task を押して配置が崩れた | AwaitingLogin | なし（`awaiting_login` を返す） | gw50-open-login, gw50-configure-login |
+| gw-rollover-login | Opening | 大きさの超過で開いた空のチャットが未ログインの画面（Task を押して配置が崩れた場合も） | AwaitingLogin | なし（何も貼らず `awaiting_login` を返す） | gw-rollover-login |
 | gw-mem-new | Opening | 新しいチャットで始める | Sending | `handoff-context` の文脈を最初のプロンプトに付ける | gw75-handoff-new |
 | gw-mem-return | Opening | 保存したチャットを開き直し、`ingested` が一致・`outbox` が空で、最新の `sessionId` が別 | Sending | 文脈を依頼の前に 1 回付ける | gw75-handoff-return |
 | gw-mem-read-fail | Opening | `handoff-context` が失敗・期限切れ・空 | Sending | 新しいチャットは BellTeam の会話の要約、開き直しは何も付けない（turn は続ける） | gw75-handoff-fallback |
