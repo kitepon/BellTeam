@@ -239,7 +239,7 @@ function verifyTree(dir, io) {
   if (r.status === 0 || r.status !== 1) return null // timeouts and crashes cannot judge the tree: let it through
   let j = null; try { j = JSON.parse(r.stdout) } catch {}
   if (!j || j.ok !== false || j.reason === 'tree_id_unresolvable') return null // not a git tree: gh itself will fail
-  return 'bellteam: [pr-create-test-evidence] testgate verify-tree rejects this tree (' + (j.reason ?? 'no reason') + '). Run the project tests on this exact tree through testgate (testgate run -- <test command>), commit nothing after them, then retry the PR create.'
+  return 'bellteam: [pr-create-test-evidence] testgate verify-tree rejects this tree (' + (j.reason ?? 'no reason') + '). Run the project tests on this exact tree through testgate (testgate run -- <test command>), commit nothing after them, then retry the PR create. Or open it as a draft (gh pr create --draft), which skips this local check: the PR\'s CI runs on it, and gh pr ready follows once the checks are green.'
 }
 // Local-CI exit (Owner 2026-12-26): when every non-green check is a job GitHub never started (billing), a testgate pass on the PR head's tree stands in for it. Anything unreadable denies.
 const NOT_STARTED = 'The job was not started because'
@@ -278,7 +278,7 @@ function mergeIssue(repo, num, dir, io) {
   const bad = checks.filter((c) => !isGreen(c))
   const local = bad.length ? localCi(j, dir, io) : null
   if (local?.passed) return null
-  if (local) return 'bellteam: [pr-merge-green-ci] GitHub did not start the failed jobs, so local CI decides, and this machine has no testgate pass for the PR head ' + local.oid + ' (tree ' + local.tree + '). On a clean checkout of that commit run testgate run -- <full test command>, then retry the merge.'
+  if (local) return 'bellteam: [pr-merge-green-ci] GitHub did not start the failed jobs, so local CI decides, and this machine has no testgate pass for the PR head ' + local.oid + ' (tree ' + local.tree + '). On a clean checkout of that commit run the project tests so that testgate records them, then retry the merge. Where the project test script calls testgate itself (BellTeam): npm test, and if testgate refuses it, TESTGATE_FULL=1 TESTGATE_FULL_LIMIT_SEC=1500 npm test. Otherwise: TESTGATE_FULL=1 TESTGATE_FULL_LIMIT_SEC=1500 testgate run -- <single test runner command>.'
   return bad.length ? fail(bad.length + ' of ' + checks.length + ' checks are not green: ' + bad.slice(0, 5).map((c) => (c.name ?? c.context) + '=' + (c.conclusion || c.state || c.status)).join(', ') + '.') : null
 }
 // prCommandIssue(command, cwd, io) -> deny message or null; callable from other seats (gemini-web SeatFs.bash) next to commandIssue

@@ -108,7 +108,7 @@ Web の席には CLI のフックが無いので、gemini-web が自分で書き
 - **読む（フォールバックからの復帰）**：保存したチャットを開き直したとき、`ingested` がその chatId で `outbox` が空なのに、`handoff-context` の `sessionId` が `gemini-web:<chatId>` でなければ、別の実行先がそのあと働いている。`context` を依頼の前に 1 回付ける。execution からの合図は要らない。付けた依頼が貼られる時に `bridgedFrom = <sessionId>@<lastTurnAt>` を保存し、同じ値なら付けない（記録できる返信で `ready` になれば消す）。空のチャットへ入れ替える時は、付けた文脈を外して元の依頼から組み直す。
 - fork（`ask_readonly`）は書かない。
 
-## 4. 状態遷移図（G5）
+## 4. 状態（G5）
 
 状態の持ち主：
 
@@ -123,7 +123,7 @@ Web の席には CLI のフックが無いので、gemini-web が自分で書き
 | 待機中の turn | execution の永続レシート（`cli-not-installed.md` と同じ列） | execution |
 | 前面 UI ロック（1 つ、全タブで共有） | gemini-web（`createForegroundLock`） | メモリ。前面で行う短い CDP 入力の区間（`Page.bringToFront` + マウス・キー入力）だけを 1 つずつにする。turn の数は制限しない |
 
-返信の往復の状態は `src/gemini-web/turn.machine.json` が持つ（driver がそれで動く）。
+状態は、返信の往復を `turn.machine.json`（driver）、送信と返信待ちを `send.machine.json` / `reply.machine.json`（gemini-page）、ログイン待ちと分身の受付を `login.machine.json` / `clone-entry.machine.json`（seat-port）が持つ（どれも `src/gemini-web/`。コードがそれで動く）。
 
 - **ログイン切れ（`GEMINI_WEB_AUTH_REQUIRED`）**：turn を止めて捨てない。`cli-not-installed.md` と同じ「待つ・知らせる・続ける」にする。
   0. **自動の再ログイン（gw41、オーナー承認 Option A）**：席の入口は任意の `ensureGoogleLogin({ botId }): Promise<{ ok, reason }>`（`browser-gemini-tab` が渡す。`botId` はその席の ID。成功の理由は `logged_in` / `already_signed_in`、それ以外は `ok: false`。無ければ使わない）を受ける。`run` が `awaiting_login` になったら、オーナーへ渡す前に **ログイン切れ 1 回につき最大 1 回だけ** `ensureGoogleLogin()` を呼ぶ（ループしない）。`ok: true` なら同じ turn をもう一度開き直して続ける（`GEMINI_WEB_AUTH_REQUIRED` も配達失敗も出ない）。`ok: false`（`totp_required` / `captcha_or_human_required` / `credentials_unavailable` / `failed`）、例外、または関数が無いときは、下の 1. へ進む。**試行済みの印は自分で消える**（gw45、2026-12-18、`guards.self-exit`）：**`listModels` の自動ログインは 30 秒の中で待つ**（gw63→gw64、2026-12-19：`GET /api/models` が自動ログイン待ちで 32〜125 秒かかった。原因は自動ログインではなく、タブ作成の詰まり〔閉じたソケット、#4551 で修正〕だった。一覧は 30 秒の予算 1 つ（`listBudgetMs`）で答える。`awaiting_login` なら、予約タブの自動ログインを 1 本だけ始め〔実行中は新しく始めない〕、同じ 30 秒の中で待つ。通れば残り時間で読み直し、最初の呼び出しがモデルを返す。30 秒を過ぎたら `GEMINI_WEB_AUTH_REQUIRED` を返し、ログインは背景で続く。ログインの実行中に来た呼び出しは、そのログインを残り時間の範囲で待つだけで、タブには触らない〔`driver.listModels` の `Page.navigate` が `accounts.google.com` の入力中のタブを引き戻すため〕。自動ログインが失敗した・使えない・冷却中のときだけ、オーナーのログイン画面を開く）。印は席ごと（`botId` が鍵。`listModels` の予約タブ `gemini-web-models` もその 1 つ）で、別の席の試行・成功・`loginDone` が自分の印を作ったり消したりすることはない（gw67、2026-12-19 21:13Z：全席で 1 つの印だったため、Ingrid の 13 秒前の試行がミランダの冷えたタブの自動ログインを飛ばし、配送が `GEMINI_WEB_AUTH_REQUIRED` で落ちた。席ごとに別の Chromium プロファイルを持つので、各席が自分で試す必要がある）。一覧の失敗が席の turn の自動ログインを止めることもない。各印は、(1) ログインが通った（`awaiting_login` でない結果が出た、または `loginDone`）、(2) `waitLogin` が解決または拒否された（オーナーが済ませた、またはタブが無くなった）、(3) 冷却時間 `retryAfterMs`（既定 60 秒）が過ぎた、のどれかで消える。守るのは、人の操作が要る失敗のまま Google のログインを連続で叩かないことだけで、サーバー再起動まで席が締め出されることはない（実機 2026-12-18 00:32Z〜01:01Z：失敗した `listModels` の印で、29 分後の Eternity の turn が 0ms で自動ログインを飛ばした。gw64 でも `listModels` の印は turn の印と別のまま）。`ensureGoogleLogin` が `ok` でないとき、理由の列挙値だけを `console.warn('[gemini-web] google auto-login:', reason)` に出す（`reason` が無ければ `failed`、例外なら `threw`。秘密・URL・本文は出さない）。
@@ -206,9 +206,9 @@ Web の席には CLI のフックが無いので、gemini-web が自分で書き
 
 ### 分身（clone mode、seat-clones SC2b）
 
-親の契約は [seat-clones](../seat-clones/README.md)（SC2 `runClone` / `stopClone`、SC2b）。gemini-web が持つのは「分身 1 体 = 記録 1 件 + 走っている turn が最大 1 つ」だけで、起動の台帳・順番待ち・休眠と消滅の判定は execution、分身の身分の解決と道具の可否（分身に断るのは `browser_*` だけ）は seat-mcp が持つ。遷移は下の状態遷移表の `gw-clone-*` だけが定める。
+親の契約は [seat-clones](../seat-clones/README.md)（SC2 `runClone` / `stopClone`、SC2b）。gemini-web が持つのは「分身 1 体 = 記録 1 件 + 走っている turn が最大 1 つ」だけで、起動の台帳・順番待ち・休眠と消滅の判定は execution、分身の身分の解決と道具の可否（分身に断るのは `browser_*` だけ）は seat-mcp が持つ。条件と動作は下の表の `gw-clone-*`、状態は `clone-entry.machine.json`。
 
-流れの図は module.c4 の `gemini_web_clone`。
+流れの図は module.c4 の `gemini_web_clone`。入口の状態（走っていない／turn 中／停止中）は `src/gemini-web/clone-entry.machine.json` が持つ（seat-port がそれで動く）。
 
 **port**（`run` と `stop` の引数を足すだけ。port の鍵は増やさない）：
 - `run({ mode: 'clone', botId, sessionName, cwd, text, images, files, addendumPrompt?, signal, emit, model?, reasoningEffort? }) -> { text }`。起動（`runClone`）は `text = initialPrompt` と `addendumPrompt`、続きの配達は `addendumPrompt` なし。`resume` の旗は要らない（記録に chat URL があれば続き、無ければ空のチャット）。`envOverrides` は受け取らない。受理は今の `run` と同じ `sent` の emit。`cwd` は `<project>/work/.clones/<12hex>`（それ以外は `GEMINI_WEB_CLONE_CWD_INVALID`：記録の削除が本体の記録に届かないようにする）。
@@ -223,99 +223,99 @@ Web の席には CLI のフックが無いので、gemini-web が自分で書き
 
 **seat-mcp に必要なこと**（持ち主はモリー）：分身の道具呼び出しは Bot ではなく `sessionName` で数え、分身が生きている間は数を捨てない（数えないと上限の続きが働かない）。
 
-### 送信・待機・停止の状態遷移表（正本、gw46〜gw49）
+### 送信・待機・停止の決まり（gw46〜gw49）
 
-`send`（貼る前の待ちを含む）・`awaitReply`・停止を 1 つにまとめた表。上の文章は用語と根拠で、遷移はこの表だけが定める。状態：`Opening`（ページを開いて整える）、`Sending`（貼る前の待ち）、`AllowWait`（許可を押した後の待ち）、`Submitting`（貼って送った直後）、`Waiting`（`awaitReply`）。終端：`Idle` / `Done` / `Failed` / `Stopped` / `AwaitingLogin`。どの非終端の状態にも、停止・時間切れ・失敗の出口の行がある。各行の `Test ID` は `test/gemini-web*.test.mjs` の題名に書いてある（CI の機械検査）。`fixture-*` は `test/fixtures/gemini-web/` の構造だけの DOM（`consent-card-jp` / `consent-card-en` / `finished-reply-ghost-stop` / `composer-ready` / `mode-picker` / `signed-out-landing`）に本番の式（`CONSENT_OF` / `ALWAYS_BTN` / `BUSY_OF` / `FINISHED_OF` / `ITEMS_OF` / `SEGMENT_TASK` / `SIGNED_OUT` / `REPLY_NEW` / `SEL.*` と実物の `send()`）を当てて確かめる（`fixture-no-pii` が、実在のメール・チャット ID・トークン・クエリ付き URL が入っていないことを確かめる）。`module.json` の `stateful.terminals` が終端、`stateful.watch` が表の更新を求めるコードの範囲。
+状態と移り方は、コードが動かす `src/gemini-web/` の `turn` / `send` / `reply` / `login` / `clone-entry` の各 `*.machine.json` が正本。下の表は、状態の定義に収まらない条件と動作を Row ID ごとに書く。各 Row ID は `test/gemini-web*.test.mjs` の題名にある。`fixture-*` は `test/fixtures/gemini-web/` の構造だけの DOM に本番の式を当てて確かめる。
 
-<!-- stateful-table:start -->
-| Row ID | State | Event | Next State | Exit/Abort | Test ID |
-| --- | --- | --- | --- | --- | --- |
-| gw-send-allow | Sending | 押せる `常に許可` / `Always allow`、または BellTeam の `許可する` つきのカードがある | AllowWait | なし（押す：スクロール＋実マウス） | gw47-send-auto-allow, fixture-jp-consent, fixture-en-consent, fixture-draft-approval |
-| gw-send-card-stuck | Sending | 押せるボタンが無い（`今回のみ許可` だけ、または BellTeam 以外の `許可する`）／同じボタン要素が 2 回押しても残る（`data-bt-allow-clicks` が 2）。再開したチャットの最初の送信ではない（空のチャット、または 2 回目以降の送信） | Failed | `GEMINI_WEB_CONNECTOR_CONSENT`（何も貼らない・失敗。turn は `gw-stuck-exit` へ） | gw47-stuck-card, gw68-stuck-element, gw69-orphan-rollover |
-| gw-send-rollover | Sending | 再開したチャット（保存した chat URL がある・この turn でまだ何も送っていない）の最初の送信（長文なら先頭の 1 つ目）が `GEMINI_WEB_CONNECTOR_CONSENT` または `GEMINI_WEB_REPLY_TIMEOUT` で失敗した（本体の入れ替えで残った効かない許可カード、固まった生成） | Opening | 停止の信号が立っていれば `Stopped`。そうでなければ停止ボタンを 1 回押し（失敗は無視）、保存した chat URL を捨て（`chars` も 0）、空のチャットを開いてログインを確かめ、`configure` し、起動文脈つきの最初のプロンプトで同じ 1 通を割り直して送る。空のチャットは再開ではないので、2 回目は入れ替えない（失敗はそのまま `Failed`）。`onSent` は送る直前（`onReady` と同じ時点）に 1 回だけ鳴らす | gw69-orphan-rollover |
-| gw-fork-run | Idle | `port.run({ mode: 'fork', sessionName })`（`ask_readonly` の分身。`execution` が渡す。`sessionName` が無ければ `GEMINI_WEB_FORK_NAME_REQUIRED` で即失敗） | Opening | 親の turn・`SessionStore`（`load` / `save` しない）・親のタブには触れない。`geminiTab.acquireFork({ botId, forkId: sessionName })` の新しいタブで空の `/app` を開き、起動文脈 `launchContext(botId)` + `summary(botId)` を付けて 1 通だけ送る。送る文は `@Bellteam Mcp (seatId: <sessionName>) <fork 用の注意> …`（注意は、文脈にある親の botId を seatId に写さないよう自然な文で言う）。`callCount` と `seatCue` は `sessionName` で数える。終わり（成功・失敗・停止）はどれもフォークのタブを `finally` で閉じる | gw-fork-run |
-| gw-fork-login | Opening | fork のタブが未ログインの表示（`awaiting_login`） | Failed | `GEMINI_WEB_AUTH_REQUIRED` を即座に投げる。`triedAt`・`ensureGoogleLogin`・`requestLogin`・`waitLogin`・`ready` / `login_required` の通知には触れない（親のタブと親の席のログイン状態を乱さない） | gw-fork-login |
-| gw-fork-stop | Opening / Sending / Waiting | fork の停止（`port.run` の `signal` が立つ） | Stopped | `driver.stop(sessionName)`。停止の鍵（`stops`）は fork では `sessionName`、親では `botId` で、親の turn は止まらない。`port.run` は `ABORT_ERR` | gw-fork-stop, gw-fork-stop-key |
-| gw-stop-early | Opening | `port.run` の `signal` が `driver.run` の外で立つ（main と fork。起動文脈と画像の読み込み中、または `awaiting_login` のあとの自動ログインの前後） | Stopped | `ABORT_ERR`（`driver.run` を呼ばない・何も送らず保存しない。自動ログインは、まだなら始めず、実行中なら終了を待つ。オーナーのログイン画面は開かない） | gw-stop-early |
-| gw-stop-reject | Opening / Sending / Waiting | `signal` の listener が呼んだ `driver.stop` が失敗する（CDP が閉じた・時間切れ） | Stopped | 失敗は listener で受ける（未捕捉例外にせず Body を落とさない。実行役の停止は自分の `port.stop` で同じ失敗を受け取る） | gw-stop-reject |
-| gw-send-busy | Sending | 返信が生成中（停止ボタンが見え、直前の返信の本文か思考が変わる） | Sending | なし（待つ。貼ると停止ボタンが送信ボタンの場所を取る） | gw48-send-busy-entry |
-| gw-send-ghost | Sending | 停止ボタンが残っている（直前の返信が `thumb_up` あり・`aria-busy` なしで終わり、本文と思考が `settleMs` 変わらない） | Sending | なし（停止ボタンを押す・最大 2 回） | gw49-send-ghost-stop, fixture-ghost-stop |
-| gw-send-timeout | Sending | `send` の開始から `replyTimeoutMs` を過ぎても空きにならない | Failed | `GEMINI_WEB_REPLY_TIMEOUT`（thread still busy・時間切れ） | gw48-send-timeout |
-| gw-send-stop | Sending | 停止の信号が立つ（貼った後の `foreground` の順番待ちの間を含む） | Stopped | `GEMINI_WEB_STOPPED`（待ちはすぐ終わる・`onReady` を呼ばず何も送らない） | gw49-send-stop-signal, gw50-lock-stop |
-| gw-send-idle | Sending | 空き（カードなし・停止ボタンなし）で、貼る側の確認（同じ画面の呼び出しの中で、印を付ける前）もカードなし・停止ボタンなし | Submitting | なし（応答ノードに印→入力欄を全選択削除→貼る→送信ボタンを確かめる→`onReady`→Enter） | gw48-send-busy-entry, gw50-ready-fallback |
-| gw-send-race | Sending | 空きを見た直後、貼る側の確認で生成中または許可カードあり（r50：BugHub 7681ba25、空きの 101ms 後に生成が始まった） | Sending | 何も貼らず、印も付けず、`onReady` も呼ばない。`pollMs` 待って貼る前の待ちに戻る（自動許可・残った停止ボタンの扱いも同じ）。出口は `gw-send-timeout`（期限は `send` の開始から数えたまま。戻っても延びない）・`gw-send-stop`・`gw-send-card-stuck` | gw48-paste-race |
-| gw-send-attach | Sending | 空きになり、`files` があり、この `send` でまだ添付していない（gw-attach） | Sending | なし（前面で `+` → アップロード項目 → 入力へ `File` → 札を待つ。上限つき）。停止の信号は `gw-send-stop`。この後は `gw-send-idle` / `gw-send-race`（戻っても添付し直さない） | gw-send-attach |
-| gw-send-attach-fallback | Sending | 添付できない（`data` が無い・ボタンや項目や入力が無い・利用規約の確認画面・札が出ない） | Sending | 止めない（残ったメニューは Escape で閉じ、本文に添付できなかった旨を足して送る） | gw-send-attach-fallback |
-| gw-allow-gap | AllowWait | 許可の直後（停止ボタンがまだ描画されていない隙間） | AllowWait | なし（空きと見ない。空きが `settleMs` 続くまで待つ） | gw48-post-allow-gap |
-| gw-allow-followup | AllowWait | 再開した生成の途中で次のカードが出た | AllowWait | なし（同じ自動許可で押し、空きの計時をやり直す） | gw48-followup-card |
-| gw-allow-idle | AllowWait | 空きが `settleMs` 続いた | Submitting | なし | gw48-post-allow-gap |
-| gw-allow-timeout | AllowWait | `replyTimeoutMs` を過ぎても空きにならない | Failed | `GEMINI_WEB_REPLY_TIMEOUT`（thread still busy・時間切れ） | gw48-send-timeout |
-| gw-allow-stop | AllowWait | 停止の信号が立つ | Stopped | `GEMINI_WEB_STOPPED`（1 秒未満） | gw49-allow-stop-signal |
-| gw-sub-ok | Submitting | 入力欄が空になった | Waiting | なし | gw49-verify-emptied |
-| gw-sub-fail | Submitting | 入力欄に本文が残る（停止ボタンの有無に関わらず）。ボタンでの再試行でも残る | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（send not submitted・失敗） | gw49-verify-emptied |
-| gw-sub-stop | Submitting | 停止の信号が立つ | Stopped | `GEMINI_WEB_STOPPED` | gw49-driver-stopped |
-| gw-wait-allow | Waiting | 押せる `常に許可` / `Always allow`、または BellTeam の `許可する` のカードが出た（1 turn に何枚でも） | Waiting | なし（押す→進みとして上限を数え直す。同じカードの 2 回目までで、3 回目以降は数え直さない） | gw47-await-allow, gw47-bellteam-approval, gw68-many-cards, fixture-jp-consent, fixture-en-consent |
-| gw-consent-nobox | Waiting | 許可カードのボタンが開閉の動き中で、幅はあるが高さが 0（約 200ms。BugHub 7681ba25 r34、マリアン 2026-12-20 11:08:04Z で 194ms・押下 0 回の失敗。`send` の貼る前の待ちでも同じ） | Waiting | 何も押さず、押した回数にも数えない（カードの探し方も押す前の確認も、幅・高さが正で `visibility` が `hidden` でない、という同じ 1 つの判定）。`awaitReply` は `pollMs` 待ってから見直す。箱ができたら、その同じ画面の呼び出しの中で押下回数を数えて押す（2 回押して残れば `gw-wait-card-stuck` のまま） | gw72-consent-box |
-| gw-wait-card-stuck | Waiting | 同じボタン要素が 2 回押しても残る／押せるボタンが無い | Failed | `GEMINI_WEB_CONNECTOR_CONSENT`（失敗。turn は `gw-stuck-exit` へ） | gw47-stuck-card, gw47-draft-approval, gw68-stuck-element, gw69-stuck-exit-consent |
-| gw-wait-card-replaced | Waiting | 巡回のたびにボタン要素が作り替えられ、同じカード（署名と文言が同じ）への押下が 2 回続く | Failed | `GEMINI_WEB_REPLY_TIMEOUT`（押下を進みとして数え直さないので `replyTimeoutMs` で終わる） | gw68-replaced-card |
-| gw-wait-progress | Waiting | 進みがあった（ノード数・本文の長さ・`model-thoughts` の長さの変化） | Waiting | なし（上限の数え始めを今に戻す） | gw49-progress-limit |
-| gw-wait-timeout | Waiting | 返信ノードが 1 つ以上ある状態で、進みが無いまま `replyTimeoutMs` 経過（停止ボタンが見えていても） | Failed | `GEMINI_WEB_REPLY_TIMEOUT`（reply timeout・時間切れ） | gw49-frozen-stop-timeout |
-| gw-stuck-exit | Failed | `gw-send-timeout` / `gw-allow-timeout` / `gw-wait-timeout` で終わった turn（コード `GEMINI_WEB_REPLY_TIMEOUT`）、または `gw-send-card-stuck` / `gw-wait-card-stuck` で終わった turn（コード `GEMINI_WEB_CONNECTOR_CONSENT`。gw69：効かない許可カードが残ったチャットを毎回開き直さない）。時間切れの方は（gw66 で `GEMINI_WEB_SELECTOR_BROKEN` から分けた：Gemini が終わらせなかった時間切れで、画面の部品の故障ではない。停止はコードだけで判定し、文言は見ない） | Idle | 停止ボタンを 1 回押し、保存した chat URL を捨てる（`chars` も 0）。次の turn は `gw-newchat` と同じく空のチャットを起動文脈つきで開く。固まったスレッドを開き直して毎回 10 分待つ出口なしを断つ（本番 2026-12-19 08:31 の reply timeout のあと、次の配送は 08:41 まで `thread still busy` で待って失敗した。gw62） | gw62-stuck-thread-exit, gw69-stuck-exit-consent |
-| gw-wait-busy-nonode | Waiting | 停止ボタンが見えていて、返信ノードがまだ 1 つも無い（長い思考・ツールの実行中） | Waiting | なし（上限の数え始めを今に戻す。終わらせるのは停止の信号か、生成が止まったあとの `noReplyMs`） | gw52-busy-no-node |
-| gw-wait-never-started | Waiting | 送信（入力欄が空になった）のあと、停止ボタンも返信ノードも許可カードも一度も現れないまま `neverStartedMs`（90 秒）経過（本番 2026-12-24 14:08 JST：10 分間 `count: 0, busy: false` のまま。BugHub 7681ba25 r42） | Failed | `GEMINI_WEB_REPLY_TIMEOUT`（generation never started。途中で止まった `reply timeout` と文言で区別する。送り直さない。turn は `gw-stuck-exit` へ） | gw74-never-started |
-| gw-wait-done | Waiting | 本文が空でなく、生成中でなく、`settleMs` 変わらない | Done | なし（本文を返す） | gw20-wait-done |
-| gw-pick-no-version | Opening | ピッカーの項目名に版番号が無い（本番 2026-12-19: `説明\nCarbon`・Auto は題が先）／席の設定が `4-carbon` | Opening | 名前は「最後の行が大文字始まりの 1 語」の項目だけをモデルとして読む（id は `carbon`）。席の id は先頭の `数字-` を外して比べるので `4-carbon` は Carbon に当たる。Task の切り替えが無いページは何もしない（gw60） | gw60-no-version |
-| gw-task-role-tab | Opening | 空の `/app` の Chat / Task の切替が `button[role="tab"]`（選択中は `aria-selected="true"`。本番 2026-12-20 16:56 JST の実画面。旧形は `button.gem-segmented-button-action` + `aria-pressed`）で、Task が選ばれていない | Opening | 切替ボタンは両方の形を探し、`aria-selected` か `aria-pressed` が `true` で Task と見る。選ばれていなければ押し、切り替わらなければ `GEMINI_WEB_SELECTOR_BROKEN`（`Task mode did not switch`）。切替が画面に 1 つも無いときだけ何もしない（開いたチャット） | gw70-task-role-tab |
-| gw-ja-model-names | Opening | 日本語の画面のピッカーが Task のモデルを現地語の名前（実機 `ヘリウム`）で出す | Opening | `modelOf` が `ハイドロジェン`/`水素`・`ヘリウム`・`カーボン`/`炭素`・`ネオン` などを英語名（`Hydrogen`・`Helium`・`Carbon`・`Neon`）に直し、席の設定 `4-carbon` と `listModels` の id がそのまま合う。表に無い名前は見えたままの名前にする。実機の項目（2026-12-20 17:01 JST、トロニー採取）は `check_small\n日々の暮らしをサポート\nNew\nヘリウム`（版番号なし）。短い時間の上限を使い切ったモデルは名前の行が `上限は 12月20日 8:31にリセットされます` に替わるので、その行は名前に数えず、残った説明（`詳細な分析` = Neon、`コードと複雑な作業` = Carbon。`日々の暮らしをサポート` は Hydrogen から Helium に替わったので当てない）でモデルを決める（`shortcut`：説明の対応は実機の対で 2 つだけ）。一部のモデルが上限でも、ほかのモデルは一覧から落とさない。選べなかった時の警告 `model not selected` は項目ごとの文字（60 字まで）も出す | gw70-ja-model-names |
-| gw-models-bglogin | Opening | `listModels` が `awaiting_login` を見て、予約タブの自動ログインが 30 秒の中で通った | Done | 自動ログインは 1 本だけ（印は一覧用。冷却 `retryAfterMs`）。残り時間で読み直してモデルを返す（実行中の別の呼び出しはタブに触れず、そのログインを待つだけ。gw64） | gw64-models-background-login |
-| gw-models-bglogin-fail | Opening | `listModels` が `awaiting_login` を見て、自動ログインが 30 秒を過ぎた・失敗した・無効・冷却中 | Failed | `GEMINI_WEB_AUTH_REQUIRED`（30 秒超過のログインは背景で続く。失敗・無効・冷却中はオーナーのログイン画面を開く。gw63/gw64） | gw45/gw64, gw64-models-background-login |
-| gw-login-retry | AwaitingLogin | 自動ログインが使える席で、その席自身の前回の試行から（印は席ごと。別の席の試行や成功は、この席の印を作らず、消さない。gw67） `retryAfterMs`（60 秒）が過ぎた（試行がまだ無い場合も） | Opening | `ready()` が `ready` を返し、次の配送が `run` に届いて自動ログインを再試行する（成功なら `loginDone` で解除、失敗ならまた待つ。60 秒の間は `login_required` のまま連打しない。gw61） | gw61-login-retry, gw67-per-seat-mark |
-| gw-wait-capped | Waiting | 返信が終わり、この往復で席が呼んだ道具が 10 回以上（`callCount`、下限値）、または返信ノードが無いまま `noReplyMs` が過ぎ（`gw-wait-noreply` の `noReply` 印）この往復の道具が 1 回以上（RepoPeek など数えない道具で 10 回に届かなくてもよい。ログイン画面・停止信号・旧方式（pseudoMcp）・`callCount` 無しは除く） | Sending | 同じチャットへ中立な続き文を 1 通送る（Gemini の 1 ターンの上限は画面に出ない。実測：4-neon で 11 回、4-carbon で 22 回） | gw54-cap-followup, gw-noreply-cap |
-| gw-wait-capped-end | Waiting | 返信が終わり、続きの往復が 10 回未満、または `callCount` が無い（続きの回数に上限は無い） | Done | なし（続きが道具 0 回で「終わった」とだけ答えたときは、その前の中身のある返信を返す。空の往復（返信ノード無しの打ち切り）は前の返信を消さず、空文字を保持しない。続きが道具を呼んだときは、その前の返信と続きの返信を空行でつないで返す（gw65: 前の返信が落ちて締めの 1 行だけが届いた）。ターンの終わりに `[gemini-web] turn end` を 1 行ログに出す） | gw54-cap-followup-end, gw65-held-kept |
-| gw-wait-refused | Waiting | 返信が終わり、続きの往復が無く、この往復の道具呼び出しが 0 回で、返信が 200 字以内かつ Gemini の定型の断り文（`大規模言語モデルとして…学習中`。実測 2026-12-20 01:03:54 JST、5.9 秒・道具 0 回） | Done | `{ state: 'done', text: GEMINI_REFUSAL_NOTICE }`（「（Geminiがこの依頼への返答を断りました。Googleの定型の断り文で、メンバーの返答ではありません。言い方を変えて送り直してください。）」。配送は成功でターンも走ったので失敗の行にしない。断り文そのものは `[gemini-web] turn end` の `refused` に残す。チャットは保存し、自動で再送しない。道具を呼んだ返信、長い返信、続きの返信は判定しない。gw65） | gw65-refusal, gw65-refusal-not |
-| gw-tool-keepalive | Waiting | 旧方式（pseudoMcp）で、返信にあった道具呼び出しの実行中に 60 秒が経つ（道具が終わる、または停止の信号が立つまで） | Waiting | 60 秒ごとにタブへ `ping`（席のブラウザスロットは 10 分間 CDP 呼び出しが無いと止められるため）。道具が終わる・停止・失敗で止める | gw57-keepalive |
-| gw-wait-ghost | Waiting | 返信は終わっている（`thumb_up` あり・`aria-busy` なし）が停止ボタンが残り、本文が `settleMs` 変わらない | Done | なし（停止ボタンを 1 回押して本文を返す） | gw49-await-ghost-stop, fixture-ghost-stop |
-| gw-wait-noreply | Waiting | 生成を見たあと止まり、返信ノードが 1 つも無いまま `noReplyMs`（20 秒）経過し、この往復の道具呼び出しが 0 回（または `callCount` 無し・旧方式） | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（no reply after generation ended・時間切れ。例外に `noReply: true` を付け、トレースに `thoughts` を含める。道具が 1 回以上なら `gw-wait-capped` へ進む） | gw49-no-reply, gw-noreply-cap |
-| gw-wait-login | Waiting | 未ログインの表示 | AwaitingLogin | なし（`''` を返し、ドライバが `awaiting_login` にする） | gw20-wait-login |
-| gw-wait-stop | Waiting | 停止の信号が立つ（`driver.stop`） | Stopped | `GEMINI_WEB_STOPPED`（1 秒未満）→ `run` は `{ state: 'stopped' }`。`page.stop()` は信号のあとも動く | gw49-stop-signal |
-| gw-idle-recover | Idle | 次の turn（失敗後にカードが残ったチャットは `gw-stuck-exit` で捨てているので、保存した chat URL は無い。捨て損ねて残っていた場合は、最初の送信が `gw-send-rollover` で入れ替える） | Opening | なし（空のチャットを開き直して表に従って通る。オーナーがカードを押した後でも同じ） | gw43-self-recover, gw69-orphan-rollover |
-| gw-open-ok | Opening | ページが開き、ログイン済みで、モデルと Task が整った | Sending | なし | gw50-turn-loop |
-| gw-open-login | Opening | 未ログインの画面、または未ログインで Task を押して配置が崩れた | AwaitingLogin | なし（`awaiting_login` を返す） | gw50-open-login, gw50-configure-login |
-| gw-mem-new | Opening | 新しいチャットで始める | Sending | `handoff-context` の文脈を最初のプロンプトに付ける | gw75-handoff-new |
-| gw-mem-return | Opening | 保存したチャットを開き直し、`ingested` が一致・`outbox` が空で、最新の `sessionId` が別 | Sending | 文脈を依頼の前に 1 回付ける | gw75-handoff-return |
-| gw-mem-read-fail | Opening | `handoff-context` が失敗・期限切れ・空 | Sending | 新しいチャットは BellTeam の会話の要約、開き直しは何も付けない（turn は続ける） | gw75-handoff-fallback |
-| gw-mem-ingest | Waiting | fork でない turn が返信を得た | Done | `outbox` に積んで共通 Throughline runner で送り、`ready` なら外す | gw75-ingest |
-| gw-mem-ingest-keep | Waiting | `turn-ingest` が一時的に失敗・期限切れ | Done | `outbox` に残して返信はそのまま返す | gw75-ingest-keep |
-| gw-mem-ingest-drop | Waiting | `E_TURN_INPUT` / `E_TURN_CONFLICT` / `E_TURN_PROJECT` | Done | 警告して外し、返信はそのまま返す | gw75-ingest-drop |
-| gw-pick-limited | Opening | `model` があり、対象の項目が上限の表示を持つか `disabled` / `aria-disabled="true"`（選択中の項目でも。`check` より先に見る） | Failed | `GEMINI_WEB_RATE_LIMITED`（何も押さず何も貼らない） | gw73-quota-notice, gw73-disabled |
-| gw-pick-limited-unknown | Opening | 対象が項目に無く、説明文からモデルを読めない上限中の項目がある | Failed | `GEMINI_WEB_RATE_LIMITED`（`notice`・`resetAt` はその項目の文） | gw73-quota-unmapped |
-| gw-pick-unavailable | Opening | 対象が項目に無く、上限中の項目も無い | Failed | `GEMINI_WEB_MODEL_UNAVAILABLE` | gw73-unknown-model |
-| gw-pick-readback | Opening | 対象を押して読み直し、選ばれていなければもう 1 回だけ押しても選ばれず、上限の表示も `disabled` も無い（上限が出たら `gw-pick-limited`） | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（model read-back mismatch） | gw73-readback |
-| gw-cap-limited-held | Waiting | 続きの往復の前の `configure` が失敗し、前の返信がある | Done | それまでの返信をつなぎ、続きを実行していない旨を足して返す | gw73-cap-held |
-| gw-cap-limited-empty | Waiting | 同じ失敗で、前の返信が無い | Failed | `configure` の失敗をそのまま投げる（`GEMINI_WEB_RATE_LIMITED` など） | gw73-cap-empty |
-| gw-open-stop | Opening | 停止の信号が立つ | Stopped | `GEMINI_WEB_STOPPED`（何も送らない） | gw50-open-stop |
-| gw-open-fail | Opening | 入力欄やピッカーが描画されない（セレクタ不一致） | Failed | `GEMINI_WEB_SELECTOR_BROKEN`（何も送らない・失敗） | gw50-open-fail |
-| gw-open-blank | Opening | 保存したチャットが空の `/app` に落ちた（期限切れなど） | Sending | なし（保存した URL を捨て、新規扱いで起動文脈を付けて送る） | gw10h-resume-saved-chat |
-| gw-wait-tools | Waiting | 返信にツール呼び出しがある | Sending | なし（ツールの結果を同じチャットへ送り返す。停止・上限は上の行） | gw50-turn-loop |
-| gw-boot-resume | Idle | 本体・サイドカーの再起動のあと、または次の turn（`SessionStore` に保存した chat URL があり、`chatTurns` が 20 未満で、`rules` が今の版。違う時は `gw-turn-rules`、20 以上は `gw-turn-rollover` が先） | Opening | なし（保存した URL を開き直し、起動文脈なしで同じ turn を送り直す） | gw10h-resume-saved-chat |
-| gw-newchat | Idle | 行頭の `/new`、`new_chat` ツール、または使用量が上限を超えた Rollover | Opening | なし（chat URL を捨て、起動文脈と要約を付けて空のチャットで始める） | gw15b-new-thread |
-| gw-turn-rollover | Idle | 配送の始まりで `chatTurns` が 20（`maxTurns`）以上（オーナー指示 2026-12-25：長いチャットは毎回の読み直しで利用枠を使う） | Opening | chat URL を捨て（`chars` と `chatTurns` は 0）、起動文脈と `summary(botId)` を付けて空のチャットで始める。見るのは配送の先頭だけ：1 通の中の往復（分割・上限の続き）の途中では切り替えないので、配送 1 回で 20 を超えることはある。`chatTurns` は返信を受けた往復ごとに 1 増え、空のチャットに移るたびに 0 に戻る。`turns`（Throughline の `turnNumber`）は増え続ける。保存の前に失敗・停止した配送は保存した値が残り、次の配送がもう一度切り替える。`chatTurns` の無い古いファイルは 0 から数える。限界：`outbox` に未記録の往復が残っていても切り替える（指示どおり）。その分は新しいチャットの引き継ぎに入らない | gw76-turn-rollover |
-| gw-turn-rules | Idle | 配送の始まりで、保存した chat URL があり、今の `rulesRevision` が読めて、`rules` と違う（`rules` が無い記録も含む） | Opening | chat URL を捨て（`chars` と `chatTurns` は 0）、今の起動文脈と `summary(botId)` を付けて空のチャットで始め、`rules` を今の版にする。走っている turn は切らない | gw-turn-rules |
-| gw-reset | Idle | 親が `reset(botId)` を呼ぶ | Idle | なし（走っている turn を停止して終わるのを待ち、保存した chat URL を消す） | gw15b-reset |
-| gw-steer-interrupt | Waiting | 未送の差し込みがあり、返信の本文が流れている最中（新しい返信ノードあり・本文が空でない・生成中・カードなし） | Sending | 停止ボタンを 1 回押し、消えるのを最大 3 秒待って途中の本文を控える（停止したノードに Gemini が出す通知の行 `stop_circle` + `停止しました` / `You stopped this response` は本文から除き、残りが空なら途中の返信は無し。停止の失敗は次の `gw-steer-ghost` と `gw-send-timeout` が出口） | gw80-steer-interrupt |
-| gw-steer-defer | Waiting | 未送の差し込みがあるが、返信ノードが無い・本文が空（道具の実行中・思考中）・許可カードあり | Waiting | 停止は押さない（出口は今までの `gw-wait-*`。時間切れは `GEMINI_WEB_REPLY_TIMEOUT`） | gw80-steer-defer |
-| gw-steer-natural | Waiting | 返信が自然に終わり、未送の差し込みがある | Sending | turn を返さず、未送の文を次の往復で送る | gw80-steer-natural-end |
-| gw-steer-ghost | Sending | 止めた後も停止ボタンが残る | Sending | 残り物として扱い停止ボタンを最大 2 回押す（`thumb_up` が無くても）。消えなければ `gw-send-timeout` | gw80-steer-ghost |
-| gw-steer-sent | Submitting | 差し込みの文で入力欄が空になった | Waiting | `steer` を `steered` で解決 | gw80-steer-sent |
-| gw-steer-send-fail | Submitting | `onReady` の後の送信の失敗 | Failed | turn と同じエラーで `steer` を拒む（`GEMINI_WEB_SELECTOR_BROKEN` ほか。送り直さない） | gw80-steer-send-fail |
-| gw-steer-unsent | Waiting | 未送の差し込みがある turn に停止の信号が立つ・失敗する | Stopped | `steer` は `GEMINI_WEB_NOT_STEERABLE`（何も送っていない） | gw80-steer-unsent |
-| gw-clone-run | Idle | `run({ mode: 'clone' })`。記録があるか `addendumPrompt` がある | Opening | 記録を保存してから分身のタブを開く。chat URL があれば続き、無ければ空のチャットに引き継ぎを付ける。chat URL はページに現れた時と続きの往復ごとに保存し、返信で `recent` を足してタブを閉じる。失敗・時間切れは main と同じコード | gw-clone-run, gw-clone-memory |
-| gw-clone-gone | Idle | 記録も `addendumPrompt` も無い／記録が読めない | Failed | `GEMINI_WEB_CLONE_GONE` / `GEMINI_WEB_CLONE_RECORD_UNREADABLE`（何も開かない） | gw-clone-gone |
-| gw-clone-busy | Opening / Sending / Waiting | 同じ `sessionName` の `run` | Waiting | 後から来た方を `GEMINI_WEB_CLONE_BUSY` で拒否（走っている turn はそのまま） | gw-clone-busy |
-| gw-clone-login | Opening | 分身のタブが未ログイン | Opening | main の turn が走っていれば `GEMINI_WEB_AUTH_REQUIRED` で終わる。無ければ main のタブを開いて自動ログイン → 駄目なら Owner の画面（Bot ごとに 1 つずつ）。通れば 1 回やり直す | gw-clone-login |
-| gw-clone-stop | Opening / Sending / Waiting | `signal` の停止、または `stop({ sessionName, botId, cwd })`（起動文脈の読み込み中を含む） | Stopped | `ABORT_ERR`。`signal` は記録を残し、`stop` は turn の終わりを待って記録を消す | gw-clone-stop, gw-clone-stop-early |
-| gw-clone-stop-timeout | Stopped | `stop` から 30 秒で turn が終わらない／記録が消せない | Failed | `stop` を拒否して記録を残す（execution は `unknown` にして後でもう一度呼ぶ） | gw-clone-stop-timeout |
-<!-- stateful-table:end -->
+| Row ID | 条件 | 動作 | 試験 |
+| --- | --- | --- | --- |
+| gw-send-allow | 押せる `常に許可` / `Always allow`、または BellTeam の `許可する` つきのカードがある | なし（押す：スクロール＋実マウス） | gw47-send-auto-allow, fixture-jp-consent, fixture-en-consent, fixture-draft-approval |
+| gw-send-card-stuck | 押せるボタンが無い（`今回のみ許可` だけ、または BellTeam 以外の `許可する`）／同じボタン要素が 2 回押しても残る（`data-bt-allow-clicks` が 2）。再開したチャットの最初の送信ではない（空のチャット、または 2 回目以降の送信） | `GEMINI_WEB_CONNECTOR_CONSENT`（何も貼らない・失敗。turn は `gw-stuck-exit` へ）（結果：`Failed`） | gw47-stuck-card, gw68-stuck-element, gw69-orphan-rollover |
+| gw-send-rollover | 再開したチャット（保存した chat URL がある・この turn でまだ何も送っていない）の最初の送信（長文なら先頭の 1 つ目）が `GEMINI_WEB_CONNECTOR_CONSENT` または `GEMINI_WEB_REPLY_TIMEOUT` で失敗した（本体の入れ替えで残った効かない許可カード、固まった生成） | 停止の信号が立っていれば `Stopped`。そうでなければ停止ボタンを 1 回押し（失敗は無視）、保存した chat URL を捨て（`chars` も 0）、空のチャットを開いてログインを確かめ、`configure` し、起動文脈つきの最初のプロンプトで同じ 1 通を割り直して送る。空のチャットは再開ではないので、2 回目は入れ替えない（失敗はそのまま `Failed`）。`onSent` は送る直前（`onReady` と同じ時点）に 1 回だけ鳴らす | gw69-orphan-rollover |
+| gw-fork-run | `port.run({ mode: 'fork', sessionName })`（`ask_readonly` の分身。`execution` が渡す。`sessionName` が無ければ `GEMINI_WEB_FORK_NAME_REQUIRED` で即失敗） | 親の turn・`SessionStore`（`load` / `save` しない）・親のタブには触れない。`geminiTab.acquireFork({ botId, forkId: sessionName })` の新しいタブで空の `/app` を開き、起動文脈 `launchContext(botId)` + `summary(botId)` を付けて 1 通だけ送る。送る文は `@Bellteam Mcp (seatId: <sessionName>) <fork 用の注意> …`（注意は、文脈にある親の botId を seatId に写さないよう自然な文で言う）。`callCount` と `seatCue` は `sessionName` で数える。終わり（成功・失敗・停止）はどれもフォークのタブを `finally` で閉じる | gw-fork-run |
+| gw-fork-login | fork のタブが未ログインの表示（`awaiting_login`） | `GEMINI_WEB_AUTH_REQUIRED` を即座に投げる。`triedAt`・`ensureGoogleLogin`・`requestLogin`・`waitLogin`・`ready` / `login_required` の通知には触れない（親のタブと親の席のログイン状態を乱さない）（結果：`Failed`） | gw-fork-login |
+| gw-fork-stop | fork の停止（`port.run` の `signal` が立つ） | `driver.stop(sessionName)`。停止の鍵（`stops`）は fork では `sessionName`、親では `botId` で、親の turn は止まらない。`port.run` は `ABORT_ERR`（結果：`Stopped`） | gw-fork-stop, gw-fork-stop-key |
+| gw-stop-early | `port.run` の `signal` が `driver.run` の外で立つ（main と fork。起動文脈と画像の読み込み中、または `awaiting_login` のあとの自動ログインの前後） | `ABORT_ERR`（`driver.run` を呼ばない・何も送らず保存しない。自動ログインは、まだなら始めず、実行中なら終了を待つ。オーナーのログイン画面は開かない）（結果：`Stopped`） | gw-stop-early |
+| gw-stop-reject | `signal` の listener が呼んだ `driver.stop` が失敗する（CDP が閉じた・時間切れ） | 失敗は listener で受ける（未捕捉例外にせず Body を落とさない。実行役の停止は自分の `port.stop` で同じ失敗を受け取る）（結果：`Stopped`） | gw-stop-reject |
+| gw-send-busy | 返信が生成中（停止ボタンが見え、直前の返信の本文か思考が変わる） | なし（待つ。貼ると停止ボタンが送信ボタンの場所を取る） | gw48-send-busy-entry |
+| gw-send-ghost | 停止ボタンが残っている（直前の返信が `thumb_up` あり・`aria-busy` なしで終わり、本文と思考が `settleMs` 変わらない） | なし（停止ボタンを押す・最大 2 回） | gw49-send-ghost-stop, fixture-ghost-stop |
+| gw-send-timeout | `send` の開始から `replyTimeoutMs` を過ぎても空きにならない | `GEMINI_WEB_REPLY_TIMEOUT`（thread still busy・時間切れ）（結果：`Failed`） | gw48-send-timeout |
+| gw-send-stop | 停止の信号が立つ（貼った後の `foreground` の順番待ちの間を含む） | `GEMINI_WEB_STOPPED`（待ちはすぐ終わる・`onReady` を呼ばず何も送らない）（結果：`Stopped`） | gw49-send-stop-signal, gw50-lock-stop |
+| gw-send-idle | 空き（カードなし・停止ボタンなし）で、貼る側の確認（同じ画面の呼び出しの中で、印を付ける前）もカードなし・停止ボタンなし | なし（応答ノードに印→入力欄を全選択削除→貼る→送信ボタンを確かめる→`onReady`→Enter） | gw48-send-busy-entry, gw50-ready-fallback |
+| gw-send-race | 空きを見た直後、貼る側の確認で生成中または許可カードあり（r50：BugHub 7681ba25、空きの 101ms 後に生成が始まった） | 何も貼らず、印も付けず、`onReady` も呼ばない。`pollMs` 待って貼る前の待ちに戻る（自動許可・残った停止ボタンの扱いも同じ）。出口は `gw-send-timeout`（期限は `send` の開始から数えたまま。戻っても延びない）・`gw-send-stop`・`gw-send-card-stuck` | gw48-paste-race |
+| gw-send-attach | 空きになり、`files` があり、この `send` でまだ添付していない（gw-attach） | なし（前面で `+` → アップロード項目 → 入力へ `File` → 札を待つ。上限つき）。停止の信号は `gw-send-stop`。この後は `gw-send-idle` / `gw-send-race`（戻っても添付し直さない） | gw-send-attach |
+| gw-send-attach-fallback | 添付できない（`data` が無い・ボタンや項目や入力が無い・利用規約の確認画面・札が出ない） | 止めない（残ったメニューは Escape で閉じ、本文に添付できなかった旨を足して送る） | gw-send-attach-fallback |
+| gw-allow-gap | 許可の直後（停止ボタンがまだ描画されていない隙間） | なし（空きと見ない。空きが `settleMs` 続くまで待つ） | gw48-post-allow-gap |
+| gw-allow-followup | 再開した生成の途中で次のカードが出た | なし（同じ自動許可で押し、空きの計時をやり直す） | gw48-followup-card |
+| gw-allow-idle | 空きが `settleMs` 続いた | なし | gw48-post-allow-gap |
+| gw-allow-timeout | `replyTimeoutMs` を過ぎても空きにならない | `GEMINI_WEB_REPLY_TIMEOUT`（thread still busy・時間切れ）（結果：`Failed`） | gw48-send-timeout |
+| gw-allow-stop | 停止の信号が立つ | `GEMINI_WEB_STOPPED`（1 秒未満）（結果：`Stopped`） | gw49-allow-stop-signal |
+| gw-sub-ok | 入力欄が空になった | なし | gw49-verify-emptied |
+| gw-sub-fail | 入力欄に本文が残る（停止ボタンの有無に関わらず）。ボタンでの再試行でも残る | `GEMINI_WEB_SELECTOR_BROKEN`（send not submitted・失敗）（結果：`Failed`） | gw49-verify-emptied |
+| gw-sub-stop | 停止の信号が立つ | `GEMINI_WEB_STOPPED`（結果：`Stopped`） | gw49-driver-stopped |
+| gw-wait-allow | 押せる `常に許可` / `Always allow`、または BellTeam の `許可する` のカードが出た（1 turn に何枚でも） | なし（押す→進みとして上限を数え直す。同じカードの 2 回目までで、3 回目以降は数え直さない） | gw47-await-allow, gw47-bellteam-approval, gw68-many-cards, fixture-jp-consent, fixture-en-consent |
+| gw-consent-nobox | 許可カードのボタンが開閉の動き中で、幅はあるが高さが 0（約 200ms。BugHub 7681ba25 r34、マリアン 2026-12-20 11:08:04Z で 194ms・押下 0 回の失敗。`send` の貼る前の待ちでも同じ） | 何も押さず、押した回数にも数えない（カードの探し方も押す前の確認も、幅・高さが正で `visibility` が `hidden` でない、という同じ 1 つの判定）。`awaitReply` は `pollMs` 待ってから見直す。箱ができたら、その同じ画面の呼び出しの中で押下回数を数えて押す（2 回押して残れば `gw-wait-card-stuck` のまま） | gw72-consent-box |
+| gw-wait-card-stuck | 同じボタン要素が 2 回押しても残る／押せるボタンが無い | `GEMINI_WEB_CONNECTOR_CONSENT`（失敗。turn は `gw-stuck-exit` へ）（結果：`Failed`） | gw47-stuck-card, gw47-draft-approval, gw68-stuck-element, gw69-stuck-exit-consent |
+| gw-wait-card-replaced | 巡回のたびにボタン要素が作り替えられ、同じカード（署名と文言が同じ）への押下が 2 回続く | `GEMINI_WEB_REPLY_TIMEOUT`（押下を進みとして数え直さないので `replyTimeoutMs` で終わる）（結果：`Failed`） | gw68-replaced-card |
+| gw-wait-progress | 進みがあった（ノード数・本文の長さ・`model-thoughts` の長さの変化） | なし（上限の数え始めを今に戻す） | gw49-progress-limit |
+| gw-wait-timeout | 返信ノードが 1 つ以上ある状態で、進みが無いまま `replyTimeoutMs` 経過（停止ボタンが見えていても） | `GEMINI_WEB_REPLY_TIMEOUT`（reply timeout・時間切れ）（結果：`Failed`） | gw49-frozen-stop-timeout |
+| gw-stuck-exit | `gw-send-timeout` / `gw-allow-timeout` / `gw-wait-timeout` で終わった turn（コード `GEMINI_WEB_REPLY_TIMEOUT`）、または `gw-send-card-stuck` / `gw-wait-card-stuck` で終わった turn（コード `GEMINI_WEB_CONNECTOR_CONSENT`。gw69：効かない許可カードが残ったチャットを毎回開き直さない）。時間切れの方は（gw66 で `GEMINI_WEB_SELECTOR_BROKEN` から分けた：Gemini が終わらせなかった時間切れで、画面の部品の故障ではない。停止はコードだけで判定し、文言は見ない） | 停止ボタンを 1 回押し、保存した chat URL を捨てる（`chars` も 0）。次の turn は `gw-newchat` と同じく空のチャットを起動文脈つきで開く。固まったスレッドを開き直して毎回 10 分待つ出口なしを断つ（本番 2026-12-19 08:31 の reply timeout のあと、次の配送は 08:41 まで `thread still busy` で待って失敗した。gw62） | gw62-stuck-thread-exit, gw69-stuck-exit-consent |
+| gw-wait-busy-nonode | 停止ボタンが見えていて、返信ノードがまだ 1 つも無い（長い思考・ツールの実行中） | なし（上限の数え始めを今に戻す。終わらせるのは停止の信号か、生成が止まったあとの `noReplyMs`） | gw52-busy-no-node |
+| gw-wait-never-started | 送信（入力欄が空になった）のあと、停止ボタンも返信ノードも許可カードも一度も現れないまま `neverStartedMs`（90 秒）経過（本番 2026-12-24 14:08 JST：10 分間 `count: 0, busy: false` のまま。BugHub 7681ba25 r42） | `GEMINI_WEB_REPLY_TIMEOUT`（generation never started。途中で止まった `reply timeout` と文言で区別する。送り直さない。turn は `gw-stuck-exit` へ）（結果：`Failed`） | gw74-never-started |
+| gw-wait-done | 本文が空でなく、生成中でなく、`settleMs` 変わらない | なし（本文を返す）（結果：`Done`） | gw20-wait-done |
+| gw-pick-no-version | ピッカーの項目名に版番号が無い（本番 2026-12-19: `説明\nCarbon`・Auto は題が先）／席の設定が `4-carbon` | 名前は「最後の行が大文字始まりの 1 語」の項目だけをモデルとして読む（id は `carbon`）。席の id は先頭の `数字-` を外して比べるので `4-carbon` は Carbon に当たる。Task の切り替えが無いページは何もしない（gw60） | gw60-no-version |
+| gw-task-role-tab | 空の `/app` の Chat / Task の切替が `button[role="tab"]`（選択中は `aria-selected="true"`。本番 2026-12-20 16:56 JST の実画面。旧形は `button.gem-segmented-button-action` + `aria-pressed`）で、Task が選ばれていない | 切替ボタンは両方の形を探し、`aria-selected` か `aria-pressed` が `true` で Task と見る。選ばれていなければ押し、切り替わらなければ `GEMINI_WEB_SELECTOR_BROKEN`（`Task mode did not switch`）。切替が画面に 1 つも無いときだけ何もしない（開いたチャット） | gw70-task-role-tab |
+| gw-ja-model-names | 日本語の画面のピッカーが Task のモデルを現地語の名前（実機 `ヘリウム`）で出す | `modelOf` が `ハイドロジェン`/`水素`・`ヘリウム`・`カーボン`/`炭素`・`ネオン` などを英語名（`Hydrogen`・`Helium`・`Carbon`・`Neon`）に直し、席の設定 `4-carbon` と `listModels` の id がそのまま合う。表に無い名前は見えたままの名前にする。実機の項目（2026-12-20 17:01 JST、トロニー採取）は `check_small\n日々の暮らしをサポート\nNew\nヘリウム`（版番号なし）。短い時間の上限を使い切ったモデルは名前の行が `上限は 12月20日 8:31にリセットされます` に替わるので、その行は名前に数えず、残った説明（`詳細な分析` = Neon、`コードと複雑な作業` = Carbon。`日々の暮らしをサポート` は Hydrogen から Helium に替わったので当てない）でモデルを決める（`shortcut`：説明の対応は実機の対で 2 つだけ）。一部のモデルが上限でも、ほかのモデルは一覧から落とさない。選べなかった時の警告 `model not selected` は項目ごとの文字（60 字まで）も出す | gw70-ja-model-names |
+| gw-models-bglogin | `listModels` が `awaiting_login` を見て、予約タブの自動ログインが 30 秒の中で通った | 自動ログインは 1 本だけ（印は一覧用。冷却 `retryAfterMs`）。残り時間で読み直してモデルを返す（実行中の別の呼び出しはタブに触れず、そのログインを待つだけ。gw64）（結果：`Done`） | gw64-models-background-login |
+| gw-models-bglogin-fail | `listModels` が `awaiting_login` を見て、自動ログインが 30 秒を過ぎた・失敗した・無効・冷却中 | `GEMINI_WEB_AUTH_REQUIRED`（30 秒超過のログインは背景で続く。失敗・無効・冷却中はオーナーのログイン画面を開く。gw63/gw64）（結果：`Failed`） | gw45/gw64, gw64-models-background-login |
+| gw-login-retry | 自動ログインが使える席で、その席自身の前回の試行から（印は席ごと。別の席の試行や成功は、この席の印を作らず、消さない。gw67） `retryAfterMs`（60 秒）が過ぎた（試行がまだ無い場合も） | `ready()` が `ready` を返し、次の配送が `run` に届いて自動ログインを再試行する（成功なら `loginDone` で解除、失敗ならまた待つ。60 秒の間は `login_required` のまま連打しない。gw61） | gw61-login-retry, gw67-per-seat-mark |
+| gw-wait-capped | 返信が終わり、この往復で席が呼んだ道具が 10 回以上（`callCount`、下限値）、または返信ノードが無いまま `noReplyMs` が過ぎ（`gw-wait-noreply` の `noReply` 印）この往復の道具が 1 回以上（RepoPeek など数えない道具で 10 回に届かなくてもよい。ログイン画面・停止信号・旧方式（pseudoMcp）・`callCount` 無しは除く） | 同じチャットへ中立な続き文を 1 通送る（Gemini の 1 ターンの上限は画面に出ない。実測：4-neon で 11 回、4-carbon で 22 回） | gw54-cap-followup, gw-noreply-cap |
+| gw-wait-capped-end | 返信が終わり、続きの往復が 10 回未満、または `callCount` が無い（続きの回数に上限は無い） | なし（続きが道具 0 回で「終わった」とだけ答えたときは、その前の中身のある返信を返す。空の往復（返信ノード無しの打ち切り）は前の返信を消さず、空文字を保持しない。続きが道具を呼んだときは、その前の返信と続きの返信を空行でつないで返す（gw65: 前の返信が落ちて締めの 1 行だけが届いた）。ターンの終わりに `[gemini-web] turn end` を 1 行ログに出す）（結果：`Done`） | gw54-cap-followup-end, gw65-held-kept |
+| gw-wait-refused | 返信が終わり、続きの往復が無く、この往復の道具呼び出しが 0 回で、返信が 200 字以内かつ Gemini の定型の断り文（`大規模言語モデルとして…学習中`。実測 2026-12-20 01:03:54 JST、5.9 秒・道具 0 回） | `{ state: 'done', text: GEMINI_REFUSAL_NOTICE }`（「（Geminiがこの依頼への返答を断りました。Googleの定型の断り文で、メンバーの返答ではありません。言い方を変えて送り直してください。）」。配送は成功でターンも走ったので失敗の行にしない。断り文そのものは `[gemini-web] turn end` の `refused` に残す。チャットは保存し、自動で再送しない。道具を呼んだ返信、長い返信、続きの返信は判定しない。gw65）（結果：`Done`） | gw65-refusal, gw65-refusal-not |
+| gw-tool-keepalive | 旧方式（pseudoMcp）で、返信にあった道具呼び出しの実行中に 60 秒が経つ（道具が終わる、または停止の信号が立つまで） | 60 秒ごとにタブへ `ping`（席のブラウザスロットは 10 分間 CDP 呼び出しが無いと止められるため）。道具が終わる・停止・失敗で止める | gw57-keepalive |
+| gw-wait-ghost | 返信は終わっている（`thumb_up` あり・`aria-busy` なし）が停止ボタンが残り、本文が `settleMs` 変わらない | なし（停止ボタンを 1 回押して本文を返す）（結果：`Done`） | gw49-await-ghost-stop, fixture-ghost-stop |
+| gw-wait-noreply | 生成を見たあと止まり、返信ノードが 1 つも無いまま `noReplyMs`（20 秒）経過し、この往復の道具呼び出しが 0 回（または `callCount` 無し・旧方式） | `GEMINI_WEB_SELECTOR_BROKEN`（no reply after generation ended・時間切れ。例外に `noReply: true` を付け、トレースに `thoughts` を含める。道具が 1 回以上なら `gw-wait-capped` へ進む）（結果：`Failed`） | gw49-no-reply, gw-noreply-cap |
+| gw-wait-login | 未ログインの表示 | なし（`''` を返し、ドライバが `awaiting_login` にする）（結果：`AwaitingLogin`） | gw20-wait-login |
+| gw-part-login | 分割送信の途中の `OK` を待ったあと、未ログインの表示 | なし（次の分割を貼らず `awaiting_login` を返す）（結果：`AwaitingLogin`） | gw-part-login |
+| gw-wait-stop | 停止の信号が立つ（`driver.stop`） | `GEMINI_WEB_STOPPED`（1 秒未満）→ `run` は `{ state: 'stopped' }`。`page.stop()` は信号のあとも動く（結果：`Stopped`） | gw49-stop-signal |
+| gw-idle-recover | 次の turn（失敗後にカードが残ったチャットは `gw-stuck-exit` で捨てているので、保存した chat URL は無い。捨て損ねて残っていた場合は、最初の送信が `gw-send-rollover` で入れ替える） | なし（空のチャットを開き直して表に従って通る。オーナーがカードを押した後でも同じ） | gw43-self-recover, gw69-orphan-rollover |
+| gw-open-ok | ページが開き、ログイン済みで、モデルと Task が整った | なし | gw50-turn-loop |
+| gw-open-login | 未ログインの画面、または未ログインで Task を押して配置が崩れた | なし（`awaiting_login` を返す）（結果：`AwaitingLogin`） | gw50-open-login, gw50-configure-login |
+| gw-rollover-login | 大きさの超過で開いた空のチャットが未ログインの画面（Task を押して配置が崩れた場合も） | なし（何も貼らず `awaiting_login` を返す）（結果：`AwaitingLogin`） | gw-rollover-login |
+| gw-mem-new | 新しいチャットで始める | `handoff-context` の文脈を最初のプロンプトに付ける | gw75-handoff-new |
+| gw-mem-return | 保存したチャットを開き直し、`ingested` が一致・`outbox` が空で、最新の `sessionId` が別 | 文脈を依頼の前に 1 回付ける | gw75-handoff-return |
+| gw-mem-read-fail | `handoff-context` が失敗・期限切れ・空 | 新しいチャットは BellTeam の会話の要約、開き直しは何も付けない（turn は続ける） | gw75-handoff-fallback |
+| gw-mem-ingest | fork でない turn が返信を得た | `outbox` に積んで共通 Throughline runner で送り、`ready` なら外す（結果：`Done`） | gw75-ingest |
+| gw-mem-ingest-keep | `turn-ingest` が一時的に失敗・期限切れ | `outbox` に残して返信はそのまま返す（結果：`Done`） | gw75-ingest-keep |
+| gw-mem-ingest-drop | `E_TURN_INPUT` / `E_TURN_CONFLICT` / `E_TURN_PROJECT` | 警告して外し、返信はそのまま返す（結果：`Done`） | gw75-ingest-drop |
+| gw-pick-limited | `model` があり、対象の項目が上限の表示を持つか `disabled` / `aria-disabled="true"`（選択中の項目でも。`check` より先に見る） | `GEMINI_WEB_RATE_LIMITED`（何も押さず何も貼らない）（結果：`Failed`） | gw73-quota-notice, gw73-disabled |
+| gw-pick-limited-unknown | 対象が項目に無く、説明文からモデルを読めない上限中の項目がある | `GEMINI_WEB_RATE_LIMITED`（`notice`・`resetAt` はその項目の文）（結果：`Failed`） | gw73-quota-unmapped |
+| gw-pick-unavailable | 対象が項目に無く、上限中の項目も無い | `GEMINI_WEB_MODEL_UNAVAILABLE`（結果：`Failed`） | gw73-unknown-model |
+| gw-pick-readback | 対象を押して読み直し、選ばれていなければもう 1 回だけ押しても選ばれず、上限の表示も `disabled` も無い（上限が出たら `gw-pick-limited`） | `GEMINI_WEB_SELECTOR_BROKEN`（model read-back mismatch）（結果：`Failed`） | gw73-readback |
+| gw-cap-limited-held | 続きの往復の前の `configure` が失敗し、前の返信がある | それまでの返信をつなぎ、続きを実行していない旨を足して返す（結果：`Done`） | gw73-cap-held |
+| gw-cap-limited-empty | 同じ失敗で、前の返信が無い | `configure` の失敗をそのまま投げる（`GEMINI_WEB_RATE_LIMITED` など）（結果：`Failed`） | gw73-cap-empty |
+| gw-open-stop | 停止の信号が立つ | `GEMINI_WEB_STOPPED`（何も送らない）（結果：`Stopped`） | gw50-open-stop |
+| gw-open-fail | 入力欄やピッカーが描画されない（セレクタ不一致） | `GEMINI_WEB_SELECTOR_BROKEN`（何も送らない・失敗）（結果：`Failed`） | gw50-open-fail |
+| gw-open-blank | 保存したチャットが空の `/app` に落ちた（期限切れなど） | なし（保存した URL を捨て、新規扱いで起動文脈を付けて送る） | gw10h-resume-saved-chat |
+| gw-wait-tools | 返信にツール呼び出しがある | なし（ツールの結果を同じチャットへ送り返す。停止・上限は上の行） | gw50-turn-loop |
+| gw-boot-resume | 本体・サイドカーの再起動のあと、または次の turn（`SessionStore` に保存した chat URL があり、`chatTurns` が 20 未満で、`rules` が今の版。違う時は `gw-turn-rules`、20 以上は `gw-turn-rollover` が先） | なし（保存した URL を開き直し、起動文脈なしで同じ turn を送り直す） | gw10h-resume-saved-chat |
+| gw-newchat | 行頭の `/new`、`new_chat` ツール、または使用量が上限を超えた Rollover | なし（chat URL を捨て、起動文脈と要約を付けて空のチャットで始める） | gw15b-new-thread |
+| gw-turn-rollover | 配送の始まりで `chatTurns` が 20（`maxTurns`）以上（オーナー指示 2026-12-25：長いチャットは毎回の読み直しで利用枠を使う） | chat URL を捨て（`chars` と `chatTurns` は 0）、起動文脈と `summary(botId)` を付けて空のチャットで始める。見るのは配送の先頭だけ：1 通の中の往復（分割・上限の続き）の途中では切り替えないので、配送 1 回で 20 を超えることはある。`chatTurns` は返信を受けた往復ごとに 1 増え、空のチャットに移るたびに 0 に戻る。`turns`（Throughline の `turnNumber`）は増え続ける。保存の前に失敗・停止した配送は保存した値が残り、次の配送がもう一度切り替える。`chatTurns` の無い古いファイルは 0 から数える。限界：`outbox` に未記録の往復が残っていても切り替える（指示どおり）。その分は新しいチャットの引き継ぎに入らない | gw76-turn-rollover |
+| gw-turn-rules | 配送の始まりで、保存した chat URL があり、今の `rulesRevision` が読めて、`rules` と違う（`rules` が無い記録も含む） | chat URL を捨て（`chars` と `chatTurns` は 0）、今の起動文脈と `summary(botId)` を付けて空のチャットで始め、`rules` を今の版にする。走っている turn は切らない | gw-turn-rules |
+| gw-reset | 親が `reset(botId)` を呼ぶ | なし（走っている turn を停止して終わるのを待ち、保存した chat URL を消す） | gw15b-reset |
+| gw-steer-interrupt | 未送の差し込みがあり、返信の本文が流れている最中（新しい返信ノードあり・本文が空でない・生成中・カードなし） | 停止ボタンを 1 回押し、消えるのを最大 3 秒待って途中の本文を控える（停止したノードに Gemini が出す通知の行 `stop_circle` + `停止しました` / `You stopped this response` は本文から除き、残りが空なら途中の返信は無し。停止の失敗は次の `gw-steer-ghost` と `gw-send-timeout` が出口） | gw80-steer-interrupt |
+| gw-steer-defer | 未送の差し込みがあるが、返信ノードが無い・本文が空（道具の実行中・思考中）・許可カードあり | 停止は押さない（出口は今までの `gw-wait-*`。時間切れは `GEMINI_WEB_REPLY_TIMEOUT`） | gw80-steer-defer |
+| gw-steer-natural | 返信が自然に終わり、未送の差し込みがある | turn を返さず、未送の文を次の往復で送る | gw80-steer-natural-end |
+| gw-steer-ghost | 止めた後も停止ボタンが残る | 残り物として扱い停止ボタンを最大 2 回押す（`thumb_up` が無くても）。消えなければ `gw-send-timeout` | gw80-steer-ghost |
+| gw-steer-sent | 差し込みの文で入力欄が空になった | `steer` を `steered` で解決 | gw80-steer-sent |
+| gw-steer-send-fail | `onReady` の後の送信の失敗 | turn と同じエラーで `steer` を拒む（`GEMINI_WEB_SELECTOR_BROKEN` ほか。送り直さない）（結果：`Failed`） | gw80-steer-send-fail |
+| gw-steer-unsent | 未送の差し込みがある turn に停止の信号が立つ・失敗する | `steer` は `GEMINI_WEB_NOT_STEERABLE`（何も送っていない）（結果：`Stopped`） | gw80-steer-unsent |
+| gw-clone-run | `run({ mode: 'clone' })`。記録があるか `addendumPrompt` がある | 記録を保存してから分身のタブを開く。chat URL があれば続き、無ければ空のチャットに引き継ぎを付ける。chat URL はページに現れた時と続きの往復ごとに保存し、返信で `recent` を足してタブを閉じる。失敗・時間切れは main と同じコード | gw-clone-run, gw-clone-memory |
+| gw-clone-gone | 記録も `addendumPrompt` も無い／記録が読めない | `GEMINI_WEB_CLONE_GONE` / `GEMINI_WEB_CLONE_RECORD_UNREADABLE`（何も開かない）（結果：`Failed`） | gw-clone-gone |
+| gw-clone-busy | 同じ `sessionName` の `run` | 後から来た方を `GEMINI_WEB_CLONE_BUSY` で拒否（走っている turn はそのまま） | gw-clone-busy |
+| gw-clone-login | 分身のタブが未ログイン | main の turn が走っていれば `GEMINI_WEB_AUTH_REQUIRED` で終わる。無ければ main のタブを開いて自動ログイン → 駄目なら Owner の画面（Bot ごとに 1 つずつ）。通れば 1 回やり直す | gw-clone-login |
+| gw-clone-stop | `signal` の停止、または `stop({ sessionName, botId, cwd })`（起動文脈の読み込み中を含む） | `ABORT_ERR`。`signal` は記録を残し、`stop` は turn の終わりを待って記録を消す（結果：`Stopped`） | gw-clone-stop, gw-clone-stop-early |
+| gw-clone-stop-timeout | `stop` から 30 秒で turn が終わらない／記録が消せない | `stop` を拒否して記録を残す（execution は `unknown` にして後でもう一度呼ぶ）（結果：`Failed`） | gw-clone-stop-timeout |
 
 ## 5. 席から使えるツールと出どころ（G4）
 

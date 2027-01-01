@@ -10,6 +10,10 @@ import { bindRatchet } from '../src/gemini-web/assemble.mjs'
 import { GEMINI_REFUSAL_NOTICE, STEER_NOTE } from '../src/gemini-web/driver.mjs'
 import { inspectDefinition } from '../src/diagrams/definition.mjs'
 import turnMachine from '../src/gemini-web/turn.machine.json' with { type: 'json' }
+import cloneEntryMachine from '../src/gemini-web/clone-entry.machine.json' with { type: 'json' }
+import sendMachine from '../src/gemini-web/send.machine.json' with { type: 'json' }
+import loginMachine from '../src/gemini-web/login.machine.json' with { type: 'json' }
+import replyMachine from '../src/gemini-web/reply.machine.json' with { type: 'json' }
 import { resetIso } from '../src/gemini-web/gemini-page.mjs'
 import { createMemory } from '../src/gemini-web/memory.mjs'
 import { createCloneStore } from '../src/gemini-web/session-store.mjs'
@@ -498,6 +502,28 @@ test('gw10k/gw10n/gw10p: send() pastes once, submits with Enter in the composer 
   assert.equal(warns.length, 1, 'one warn line for docker logs')
   assert.match(warns[0], /gemini-web: send not submitted .*"prep":\{"x":100,"y":50,"ex":110,"ey":220.*"topEl":"<div class=\\"overlay\\">covering<\/div>".*"inputText":"hello".*"bodyTail":"page text tail"/u)
   assert.match(w0[0], /"keyErr":"no Input domain"/u, 'the CDP error is in the warn line')
+})
+
+test('a sign-out while a part waits for its OK ends as awaiting_login, and nothing more is sent (gw-part-login)', async () => {
+  const page = fakePage([''])
+  page.awaitReply = async () => { page.loginRequired = async () => true; return '' }
+  const send = page.send
+  page.send = async (...a) => { if (await page.loginRequired()) throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }); return send(...a) }
+  const { driver } = await mk(page)
+  assert.deepEqual(await driver.run({ botId: 'b', text: 'a'.repeat(MAX_PASTE_CHARS * 2) }), { state: 'awaiting_login' })
+  assert.equal(page.sent.length, 1)
+})
+
+test('a size rollover that lands signed out ends as awaiting_login without sending (gw-rollover-login)', async () => {
+  const page = fakePage([])
+  let out = false
+  page.open = async url => { out = !url; return url ?? 'https://gemini.google.com/app/new' }
+  page.loginRequired = async () => out
+  page.send = async () => { throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }) }
+  const { store } = await mk(page)
+  await store.save('b', { chatUrl: 'https://gemini.google.com/app/abc', chars: 100, turns: 1, chatTurns: 1 })
+  const driver = createDriver({ acquire: async () => page, store, hubFor: async () => ({ hub: createToolHub([]) }), maxChars: 5 })
+  assert.deepEqual(await driver.run({ botId: 'b', text: 'hi' }), { state: 'awaiting_login' })
 })
 
 test('gw10l: splitMessage cuts at line breaks within the limit and loses nothing', () => {
@@ -2119,6 +2145,22 @@ test('seat port hands files to a clone turn as it does to the seat (gw-send-atta
   await port.run({ mode: 'clone', botId: 'b', sessionName: 's', cwd: '/p/work/.clones/0123456789ab', text: 'x', files })
   await port.run({ botId: 'b', text: 'x', files })
   assert.deepEqual(got, [files, files])
+})
+
+test('the send machine the page runs is a portable definition with no findings', () => {
+  assert.deepEqual(inspectDefinition(sendMachine).problems, [])
+})
+
+test('the reply machine the page runs is a portable definition with no findings', () => {
+  assert.deepEqual(inspectDefinition(replyMachine).problems, [])
+})
+
+test('the clone-entry machine the seat port runs is a portable definition with no findings', () => {
+  assert.deepEqual(inspectDefinition(cloneEntryMachine).problems, [])
+})
+
+test('the login machine the seat port runs is a portable definition with no findings', () => {
+  assert.deepEqual(inspectDefinition(loginMachine).problems, [])
 })
 
 test('the turn machine the driver runs is a portable definition with no findings', () => {

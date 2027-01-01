@@ -1,0 +1,32 @@
+{
+  "id": "apple-review-wipe",
+  "version": "1",
+  "initial": "none",
+  "states": {
+    "none": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No review since the last wipe. Ends when a poll finds a review active.",
+      "on": {
+        "REVIEW_ACTIVE": {
+          "target": "seen"
+        }
+      }
+    },
+    "seen": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A review was seen (the file review-seen). Ends when a wipe finishes and the review server is healthy; a failed wipe stays here and the next poll retries.",
+      "on": {
+        "REVIEW_ACTIVE": {
+          "target": "seen"
+        },
+        "WIPED": {
+          "target": "none"
+        }
+      }
+    }
+  }
+}

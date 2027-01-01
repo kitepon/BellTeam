@@ -8,6 +8,9 @@ import { createItemCache, itemNotFound, itemUnreadable, opRunner } from '../src/
 import { emptyPolicy } from '../src/auth-mediation/policy.mjs'
 import { BROWSER_CALLER } from '../src/auth-mediation/browser-login.mjs'
 import { createAuthMediationService } from '../src/auth-mediation/service.mjs'
+import { createPolicyStore } from '../src/auth-mediation/policy.mjs'
+import { createVendorHostClient } from '../src/auth-mediation/vendor-client.mjs'
+import { maskStderrLine } from '../src/module-child-restart.mjs'
 import { validateAuthMediationResult } from '../src/auth-mediation-protocol.mjs'
 
 const SECRET = 'sk-live-abcdef123456'
@@ -169,4 +172,21 @@ test('held: token.clear with a failing erase drops the items; status answers no-
   await exec(); assert.equal(reads, 2)
   tokenDown = true
   assert.deepEqual(await service.status({}, effect), { state: 'no-token' })
+})
+
+test('the child error lines stay readable through the module stderr mask', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'stderr-line-')); t.after(() => rm(dir, { recursive: true, force: true }))
+  const policyPath = join(dir, 'policy.json'), ownerPath = join(dir, 'owner.json'), unit = '/srv/x/a.sock'
+  await writeFile(policyPath, JSON.stringify({ ...emptyPolicy(), vault: 'v', units: { [unit]: { grants: [{ command: 'node app.mjs' }] } } }))
+  await writeFile(ownerPath, '{broken', { mode: 0o600 })
+  const service = createAuthMediationService({ policyPath, auditPath: join(dir, 'audit.jsonl'), ownerPath: join(dir, 'none') })
+  const written = [], write = process.stderr.write
+  process.stderr.write = chunk => { written.push(String(chunk)); return true }
+  try {
+    await service.resolve({ command: ['node', 'app.mjs'], unit, cwd: unit, via: 'host-socket' }, async method => { if (method === 'secret.get') throw Object.assign(new Error('x'), { code: 'MODULE_IPC_TIMEOUT' }); return { roots: {} } })
+    await createPolicyStore(policyPath, { ownerPath, ownerUid: process.getuid() }).read()
+    await createVendorHostClient({ path: join(dir, 'none.sock') })({}, 1000).catch(() => {})
+  } finally { process.stderr.write = write }
+  const lines = written.join('').split('\n').map(maskStderrLine)
+  for (const line of ['auth-mediation TOKEN_READ_FAILED code MODULE_IPC_TIMEOUT', 'auth-mediation AUTH_OWNER_FILE_INVALID reason json', 'auth-mediation VENDOR_HOST_UNAVAILABLE reason ENOENT']) assert.ok(lines.includes(line), line)
 })

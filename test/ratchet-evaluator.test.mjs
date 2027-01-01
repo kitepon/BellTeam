@@ -394,7 +394,7 @@ baseTest('PR gates: create needs testgate verify-tree, merge needs green CI (3 s
   // create
   let io = mk(); assert.equal(prCommandIssue('gh pr create --fill', '/r', io), null); assert.deepEqual(io.calls[0][1].slice(1), ['verify-tree', '--cwd', '/r'])
   assert.equal(prCommandIssue('cd /x && gh pr create', '/r', mk()), null); io = mk({ tg: 1, tgOut: bad })
-  assert.match(prCommandIssue('cd /x && gh pr create --fill', '/r', io), /\[pr-create-test-evidence\].*no_matching_tree_evidence.*testgate run/); assert.equal(io.calls[0][1][3], '/x')
+  assert.match(prCommandIssue('cd /x && gh pr create --fill', '/r', io), /\[pr-create-test-evidence\].*no_matching_tree_evidence.*testgate run.*gh pr create --draft.*gh pr ready/); assert.equal(io.calls[0][1][3], '/x')
   assert.match(prCommandIssue('gh -R a/b pr create', '/r', mk({ tg: 1, tgOut: bad })), /pr-create-test-evidence/)
   for (const o of [{ tg: 1, tgOut: '{"ok":false,"reason":"tree_id_unresolvable"}' }, { tg: null, tgOut: '' }, { tg: 2, tgOut: 'crash' }, { installed: false, tg: 1, tgOut: bad }]) assert.equal(prCommandIssue('gh pr create', '/r', mk(o)), null) // cannot judge / not a seat
   for (const c of ['gh pr view 1', 'echo "gh pr create"', 'git commit -m "gh pr merge 1"']) { io = mk({ tg: 1, tgOut: bad, ghStatus: 1 }); assert.equal(prCommandIssue(c, '/r', io), null, c); assert.equal(io.calls.length, 0, c) }
@@ -451,7 +451,7 @@ baseTest('PR gates: local CI stands in only for jobs GitHub never started, on th
   const notice = (message) => ({ annotationLevel: 'NOTICE', message })
   assert.equal(merge({ nodes: [run('FAILURE', [never, notice('Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.')])] }), null) // kiterecall#1 macOS
   assert.match(merge({ nodes: [run('FAILURE', [notice(never)])] }), /checks are not green/) // no FAILURE annotation
-  for (const o of [{ tg: 1, tgOut: '{"ok":false}' }, { tg: null, tgOut: '' }, { tg: 2, tgOut: 'crash' }]) assert.match(merge(o), new RegExp('no testgate pass for the PR head ' + oid + '.*testgate run'))
+  for (const o of [{ tg: 1, tgOut: '{"ok":false}' }, { tg: null, tgOut: '' }, { tg: 2, tgOut: 'crash' }]) assert.match(merge(o), new RegExp('no testgate pass for the PR head ' + oid + '.*npm test, and if testgate refuses it, TESTGATE_FULL=1 TESTGATE_FULL_LIMIT_SEC=1500 npm test.*TESTGATE_FULL=1 TESTGATE_FULL_LIMIT_SEC=1500 testgate run'))
   for (const o of [
     { nodes: [run('FAILURE', ['Process completed with exit code 1.'])] }, { nodes: [run('FAILURE', [never, 'Process completed with exit code 1.'])] }, { nodes: [run('FAILURE', [])] },
     { nodes: [blocked, run('', [], { status: 'IN_PROGRESS' })] }, { nodes: [blocked, { __typename: 'StatusContext', state: 'FAILURE' }] }, { nodes: [] }, { more: true },

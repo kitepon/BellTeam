@@ -57,7 +57,6 @@ One exec contract with two transports (Tronie ruling on #2652), plus an admin po
 | **vendor** | Caller socket op `vendor`, grant `vendor <name>`; child method `vendor` and the vendor host process. | Seals a home's vendor keys and makes fixed vendor calls with them; no opened value is returned. See [yui-vendor-keys.md](yui-vendor-keys.md). |
 | **browser-login-seat** (built; the parent port is handed to the browser service alone) | Child IPC method `browserLogin.acquireForBot {botId, item, origin}` (F29). The body passes the Bot it authenticated; no seat, socket, MCP or CLI transport exists for it. | Returns the same answer as browser-login, for a login item that the Bot's own grant allows. See [Seat browser login](#seat-browser-login-f29-target-contract). |
 | **repo-read** | Child IPC method `repoRead.acquire {repository}` (F30). Identity fixed to the internal caller `internal:bellteam-diagrams`; no seat, socket, MCP or CLI transport exists for it. | Returns the account's read-only GitHub token for the diagram fetch. See [Repository read](#repository-read-f30). |
-| **gemini-key** | Child IPC method `geminiKey.acquire {}` (F31). Identity fixed to the internal caller `internal:bellteam-opencode`; no seat, socket, MCP or CLI transport exists for it. | Returns the Gemini API key for an OpenCode credit seat. See [Gemini key](#gemini-key-f31). |
 | **browser-login** | Child IPC method `browserLogin.acquire {item, origin}` (F27). Identity fixed to the internal caller `internal:bellteam-browser`; no seat, socket, MCP or CLI transport exists for it. | Returns username, password and a computed TOTP code for the one origin the item allows. See F27. |
 
 **Why the host identity is no weaker than today.** Today the broker reads `/proc/PID/cwd` of the peer, but any process of `kite` can `cd` into any registered folder and ask. The client-sent folder on the 0600 socket admits the same set of processes, so the check is equivalent. (Tronie accepted this on #2652.) Correction found with the relay: container seats are uid 1000 as well, so they can reach that socket too; see "Honest limit" under Socket relay.
@@ -95,16 +94,17 @@ The OS (macOS or simulated iOS) owns focus, field selection and insertion. Troni
 | OS → standalone OSS AutoFill client's credential provider extension → Rai's private F26 claim port | In [prepareCredentialList](https://developer.apple.com/documentation/authenticationservices/ascredentialproviderviewcontroller), use only the current system service identifiers. The extension opens an authenticated encrypted session through Molly's existing ingress to F26. Pin the service and prove possession of the enrolled device key over a fresh challenge and this session. Match a single pending request and origin before showing a nonsecret account label. The operator selects that account. No identity cache, bearer grant in the app or new host daemon. |
 | F26 → extension → OS | Bind an opaque single-use challenge to that request, service, account, provider session and invocation. On explicit selection the extension answers on the same session. F26 rechecks the tuple, current decision, service and session, atomically consumes authorization before custody lookup and returns one credential only inside the end-to-end channel. Molly routes ciphertext only. The client passes ASPasswordCredential once via [completeRequest](https://developer.apple.com/documentation/authenticationservices/ascredentialproviderextensioncontext/completerequest%28withselectedcredential:completionhandler:%29). No secret in host app, seat, parent, files, argv, environment, captures, logs, errors or audit. |
 
-### Receiver state transitions and required Apple port
+### Receiver rules and required Apple port
 
-| State owner | Event → transition |
-| --- | --- |
-| F26 idle | Invalid principal, tuple, revoked, expired, stopped, reused or changed decision → denied. Authorized → pending. No matching supported provider or unsupported surface → unavailable. |
-| Extension listing / F26 pending | Require one unambiguous exact HTTPS origin from an Apple URL service identifier, comparing canonical scheme, host and effective port. No suffix match, caller URL, domain-only inference or redirect substitution. Insufficient evidence → unavailable. Wrong device, service, account or changed invocation → target_mismatch. Cancel the extension request on refusal. No credential read or grant consumption. |
-| F26 pending → claimed | Recheck on selection. One claimant wins, competing or replayed claims → denied. Cancellation, disconnect, expiry or extension teardown invalidates pending state and challenge. Never rebind to another invocation. |
-| F26 consumed → releasing | Known custody or channel failure before transfer → unavailable. Once transfer may have started, disconnect, cancellation, changed context or uncertain delivery → indeterminate. Discard on invalidation before calling Apple. Never restore a spent decision. |
-| OS filling → Rapi | Completion of extension processing alone → indeterminate. Only independent confirmation of full entry permits entered. Only a trusted observation of authenticated state for this account and origin within the request permits verified. Neither a masked field nor a callback alone suffices. |
-| Any active state → released | Challenge, consent, MFA or recovery → human_required. End automation and return the original surface to Rapi for the authorized person. Preserve indeterminate if delivery is uncertain and hand off as well. On every exit discard transient data, close the session, release the pending reservation and audit status only. No retries or replay. A new request needs fresh approval. |
+The states of one F26 reservation and the status each end answers are the state machine `direct-entry-reservation` in `src/auth-mediation/direct-entry-reservation.machine.json`, loaded by `direct-entry.mjs`.
+
+- **Admission.** Invalid principal, tuple, revoked, expired, stopped, reused or changed decision → denied. No matching supported provider or unsupported surface → unavailable.
+- **Origin.** Require one unambiguous exact HTTPS origin from an Apple URL service identifier, comparing canonical scheme, host and effective port. No suffix match, caller URL, domain-only inference or redirect substitution. Insufficient evidence → unavailable. Wrong device, service, account or changed invocation → target_mismatch. Cancel the extension request on refusal. No credential read or grant consumption.
+- **Claim.** Recheck on selection. One claimant wins, competing or replayed claims get no credential. Cancellation, disconnect, expiry or extension teardown invalidates the pending state and challenge. Never rebind to another invocation.
+- **Release.** A known custody or channel failure before transfer → unavailable. Once transfer may have started, disconnect, cancellation, changed context or uncertain delivery → indeterminate. Discard on invalidation before calling Apple. Never restore a spent decision.
+- **Evidence.** Completion of extension processing alone → indeterminate. Only independent confirmation of full entry permits entered. Only a trusted observation of authenticated state for this account and origin within the request permits verified. Neither a masked field nor a callback alone suffices.
+- **Human.** Challenge, consent, MFA or recovery → human_required. End automation and return the original surface to Rapi for the authorized person. Preserve indeterminate if delivery is uncertain and hand off as well.
+- **Every exit** discards transient data, closes the session, releases the pending reservation and audits status only. No retries or replay. A new request needs fresh approval.
 
 **Distribution and implementation dependencies.** The standalone OSS client owns the macOS and iOS containing apps, embedded Credential Provider Extensions, device enrollment and Apple distribution; Rapi extracts it (plan direct-entry-oss-split-20261213 d05) and removes the extension from the public BellTeam Apple app (d02). Enable [AutoFill Credential Provider](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.authentication-services.autofill-credential-provider) on each app and extension with distinct bundle IDs, matching authorized profiles and extension network access. Verify entitlements on the distributed build and enable the provider in each target OS’s AutoFill settings with user consent. Confirm the intended signing channel supports each app and extension before rollout. Rapi draws the client's Apple port and Molly the private ingress before code. Rai owns F26 and its claim protocol, Sakura the custody decision, Centi product acceptance, Epinel main adoption and Tronie integration ruling and production.
 
@@ -116,14 +116,7 @@ The OS (macOS or simulated iOS) owns focus, field selection and insertion. Troni
 
 The ingress is unauthenticated on purpose and holds 8 sessions, refusing the ninth (Molly's `auth-mediation-provider-ingress.mjs`). F26 keeps a peer that has not passed the device proof from occupying that table: when a session opens while **6 or more** (proven and unproven together) are open, the **oldest unproven** one closes first, so ingress slots stay free for a newcomer. An unproven session also closes after 15 s (the proof is one automatic round trip). No port, frame or ingress change.
 
-| Session state | Event → next state |
-| --- | --- |
-| (none) | open while fewer than 6 sessions are open, or none is unproven → unproven (hello sent) |
-| (none) | open while 6 or more are open and one is unproven → the oldest unproven closes, the new one is unproven |
-| unproven | valid device proof for a pending reservation, matching origin → bound (never evicted) |
-| unproven | bad proof, insufficient or wrong origin (the reservation ends as above), socket loss, 15 s, evicted → closed |
-| bound | claim, refusal, socket loss, reservation end, reservation time plus 30 s → closed (rules above) |
-| any | quiesce, child exit → closed; a restarted child starts with none |
+The states of one provider session are the state machine `direct-entry-session` in `src/auth-mediation/direct-entry-session.machine.json`, loaded by `direct-entry.mjs`. Only a session without the device proof (`hello`) is evicted; a restarted child starts with no session.
 
 Eviction reads no custody, spends no approval and touches no reservation (an unproven session has none). Limit: a peer that opens 6 or more new connections within one client's proof round trip can still evict it, or meet a full ingress; unauthenticated peers cannot be told apart. Holding idle connections no longer does. With 7 or more sessions bound at once the eighth slot is shared by unproven peers, each for at most 15 s.
 
@@ -341,7 +334,6 @@ Limits, stated: the ledger counts request bytes, not the parsed copies made whil
 | F26 | [Direct entry](#direct-entry-f26-target-contract) | Authenticated seat and registered device, account and field | Status only. See the receiver transitions above. |
 | F27 | Browser login (the built-in browser's Google auto-relogin; internal only) | Child IPC `browserLogin.acquire {item, origin}` from the body's browser code only (Owner approved Option A, Password + optional TOTP, 2026-12-17); item `browser-login <name>` (the parent names it: `install.json` `googleLoginItem`, else `browser-login google`) with lower-case fields `username`, `password`, `allowed_origin`, `account_scope` and an optional TOTP secret: a field labeled `totp_secret` (raw Base32 or an `otpauth://totp/...?secret=` URI) or the item's native 1Password One-Time Password field (type OTP, any label, read as `totp_secret`); the caller is fixed to `internal:bellteam-browser` (policy: Sakura's unit grant for that folder name and the command `browser-login <name>`) | `{ok: true, username, password, totpCode: string \| null}` or `{ok: false, outcome: denied \| stopped \| not-registered \| origin-mismatch \| error}`. Order: item name and origin shape, then grant (before any read), then the item: `account_scope` must be `internal-browser-autologin-only` (else `denied`), `allowed_origin` must equal the requested origin (else `origin-mismatch`), `username` and `password` must exist (else `error`). With `totp_secret`, the module computes the RFC 6238 code from the child's own clock (Base32: HMAC-SHA1, 30 s, 6 digits; an `otpauth` URI: its `secret`, and its `algorithm` SHA1/SHA256/SHA512, `period` 1-300 s and `digits` 6-8 when present, else those defaults) and returns only that code; a malformed secret or URI is `error`, never a password-only answer. Audit: `{caller: 'internal:bellteam-browser', item, origin, outcome, hasTotp}`; no value of the item ever reaches the audit, an error or a log. Not reachable from `auth_exec`, `auth_direct_entry`, `auth http`, a caller socket or the container and host sockets: the relay and the MCP tools have no op that maps to it, and the facade method `browserLogin` is for the body's browser code only. |
 | F30 | Repository read (the diagram gate's private fetch; internal only) | Child IPC `repoRead.acquire {repository}` from the body only; grant `repo-read <owner>` for `internal:bellteam-diagrams`; item `http github-<owner>` | `{ok: true, token}` or `{ok: false, outcome: denied \| stopped \| not-registered \| error}`; see [Repository read](#repository-read-f30). |
-| F31 | Gemini key (OpenCode credit seat; internal only) | Child IPC `geminiKey.acquire {}` from the body only; grant `geminikey opencode` for `internal:bellteam-opencode`; item of the same name | `{ok: true, key}` or `{ok: false, outcome: denied \| stopped \| not-registered \| error}`; see [Gemini key](#gemini-key-f31). |
 | F29 | Seat browser login | Child IPC `browserLogin.acquireForBot {botId, item, origin}` from the body only; the Bot's own grant `browser-login <name>`; item `account_scope` = `seat-browser-login` | Same answer as F27; order, outcomes and audit in [Seat browser login](#seat-browser-login-f29-target-contract). |
 
 ## Data flow
@@ -366,10 +358,9 @@ Limits, stated: the ledger counts request bytes, not the parsed copies made whil
 | A16 | body (built-in browser) -> child -> 1Password (browser login only) | `browserLogin.acquire {item, origin}` -> `{ok, username, password, totpCode}`; the child reads `op item get "browser-login <name>"` (same read as F4) | The password and the code leave only in this one reply on the private IPC channel, to the body's browser code, which types them into the page of `allowed_origin` and keeps nothing. `totp_secret` stays in the child. |
 | A17 | body (built-in browser, for a Bot's session) -> child -> 1Password | `browserLogin.acquireForBot {botId, item, origin}` -> `{ok, username, password, totpCode}`; the child reads `op item get "browser-login <name>"` (F4) | Values leave only in this reply on the private IPC channel; the body types them and keeps nothing. The seat gets a status. |
 | A18 | body (diagram gate) -> child -> 1Password | `repoRead.acquire {repository}` -> `{ok, token}`; the child reads `op item get "http github-<owner>"` (F4) | The raw token leaves only in this reply on the private IPC channel. It is the one case where an `http` item's credential leaves the module. |
-| A19 | body (OpenCode credit launch) -> child -> 1Password | `geminiKey.acquire {}` -> `{ok, key}`; the child reads `op item get "geminikey opencode"` (F4) | The key leaves only in this reply on the private IPC channel. |
 | A8 | members -> child | Registered Bot roots (for the container socket's peer-cwd match) | `members.registry` read; nothing written. |
 
-Secret values appear only in: the `op` process (during one `op item get`), the child's memory (cache and one request), the socket reply to a granted caller, the browser login reply on the private IPC channel (F27, F29), the repository read reply on the same channel and from there the body, the lattice child and the git environment of one fetch (F30), the Gemini key reply on the same channel and from there the body and the environment of one OpenCode credit seat (F31), and the run request to the seat runner. Never in files, argv, DTOs, logs, audit lines or diagnostics.
+Secret values appear only in: the `op` process (during one `op item get`), the child's memory (cache and one request), the socket reply to a granted caller, the browser login reply on the private IPC channel (F27, F29), the repository read reply on the same channel and from there the body, the lattice child and the git environment of one fetch (F30), and the run request to the seat runner. Never in files, argv, DTOs, logs, audit lines or diagnostics.
 
 ## Audit retention (F28, target contract; retention decided by Sakura 2026-12-29)
 
@@ -497,29 +488,6 @@ Every answer ends the request; the module keeps no state for it, so a restart ne
 
 **Entry.** Child IPC only, identity fixed to `internal:bellteam-diagrams`; no seat, socket, MCP or CLI transport. The method and its validators are in `auth-mediation-protocol.mjs` (this module). Parent (Molly, the wiring step): a facade object `createAuthMediationRepoRead({controller})` with the one method `repoRead({repository})`, separate like the F27 port and handed only to the effect `diagrams.credential`. The token must have Contents: read and Metadata: read only; Sakura confirms that on the token's own settings before the grant.
 
-## Gemini key (F31)
-
-An OpenCode seat on the paid credit needs the Gemini API key in its process. This module owns "may the key leave, and which item is it". The credit switch, the fuel check and the launch belong to usage, execution and runtime (`docs/architecture/opencode-seat.md`, "Key port").
-
-### Gemini key: state (one request)
-
-| State | Event | Next State |
-|---|---|---|
-| Requested | no grant | answered `denied` |
-| Requested | the grant and item name is stopped | answered `stopped` (cached item flushed) |
-| Requested | grant holds | Reading |
-| Reading | no such item | answered `not-registered` |
-| Reading | read failed, or `gemini_api_key` is missing or not printable ASCII | answered `error` |
-| Reading | item fits | answered with the key |
-
-Every answer ends the request; the module keeps no state for it, so a restart needs no recovery and the next launch asks again. A grant takes effect on the next call; an edited key after the item's cache time (default 1 hour) or a flush.
-
-**Entry.** Child IPC only. The parent's facade port is separate, like `createAuthMediationRepoRead`, and handed only to the OpenCode launch. A module release without this method makes the call reject with an error code, for that call only.
-
-**What Sakura writes.** An item titled `geminikey opencode` in the module's vault with the lower-case field `gemini_api_key`. Grant through the registered grant entry program: `unit` = `internal:bellteam-opencode`, `command` = `geminikey opencode`, no `cwd`.
-
-**This method only** (protection: secret exposure). `resolve` answers `denied` for the command `geminikey opencode` whatever a grant says, so a wrongly given grant or a wrongly labelled field cannot hand the key to a seat through exec.
-
 ## Seat browser login (F29)
 
 A Bot signs in to an approved site without seeing the password (Owner order 2026-12-30). The Bot calls a browser tool (browser module); the body asks this module for the credential and types it itself. This module owns the decision "may this Bot use this login on this origin" and nothing about pages. F27 (Google auto-login) is unchanged.
@@ -621,7 +589,7 @@ The audit line of a failed read (except direct-entry) is `outcome: 'error'` with
 
 Cause (2027-01-01): usage was busy, `secret.get` passed its 30 s limit, was reported as `no_token`, and every item past its cache period stopped working. Sakura's rule, audited by Eternity (bellteam/bug-auth-key-lost-usage-busy-20270101/a0-eternity-audit).
 
-**Two failures, told apart.** `secret.get` answered `{unavailable: true}` = `no_token` (custody holds none, or usage could not read its source). The call itself failed = `token_unreachable`, with one stderr line `{component: 'auth-mediation', event: 'TOKEN_READ_FAILED', code}`. Protocol v1 and effect shapes are unchanged. `status` answers `no-token` when the call fails (it is also the ready probe of a module exchange).
+**Two failures, told apart.** `secret.get` answered `{unavailable: true}` = `no_token` (custody holds none, or usage could not read its source). The call itself failed = `token_unreachable`, with one stderr line `auth-mediation TOKEN_READ_FAILED code <code>` (no quotes, so the module stderr mask leaves it readable; the same shape for the child's other error lines). Protocol v1 and effect shapes are unchanged. `status` answers `no-token` when the call fails (it is also the ready probe of a module exchange).
 
 **A readable key stays readable for one more period.** An item past its cache period starts (or joins) the one shared re-read and waits at most 2 s, counted from the start of that read. If the read has not succeeded by then, or failed with `no_token`, `token_unreachable`, `op_timeout` or `op_failed`, the held copy answers and the read goes on; after that, requests answer at once and keep one read running until one succeeds. The age (under twice the item's own period) is judged when the answer is given. `cache_seconds` 0 is never held. Memory only. Grant and stop are checked on every request, and a request is answered from the held copy only if no flush happened since its grant check. A one-use direct-entry release never takes a held copy.
 
@@ -681,16 +649,7 @@ A request that carries a command has a deadline that follows what the caller ask
 
 The child stores no status. "No token" is the answer of `secret.get` at the time of a miss, "OpDegraded" is the result of one item read; start, exit and restart belong to the shared module controller (restart after 1/2/4/8/16/30 s).
 
-One run (F22 / F25; the slot is taken before the first await and lives only in the memory of the process):
-
-```mermaid
-stateDiagram-v2
-  [*] --> Starting: slot reserved (item in use, counted runs take 1 of 4)
-  [*] --> [*]: refused (item in use, or 4 counted runs)
-  Starting --> Running: command spawned
-  Starting --> [*]: setup fails or stop before spawn (slot released, folder removed)
-  Running --> [*]: exit, time or input limit, hang-up, stop, process exit (slot released)
-```
+One run (F22 / F25) is the state machine `auth-run` in `src/auth-mediation/run.machine.json`, loaded by `run.mjs`; its slot is taken before the first await and lives only in the memory of the process.
 
 | State | Behavior |
 | --- | --- |

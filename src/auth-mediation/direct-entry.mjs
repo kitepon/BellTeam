@@ -1,4 +1,7 @@
 import { createCipheriv, createDecipheriv, createPrivateKey, createPublicKey, diffieHellman, generateKeyPairSync, hkdfSync, randomBytes, sign, verify } from 'node:crypto'
+import definition from './direct-entry-reservation.machine.json' with { type: 'json' }
+import sessionDefinition from './direct-entry-session.machine.json' with { type: 'json' }
+import { createRunner } from '../diagrams/runner.mjs'
 
 // Direct entry (F26, docs/architecture/modules/auth-mediation/README.md "Direct entry"): one seat request {device, account, field} waits for the Apple credential provider
 // extension of that device to claim it over a private session. The module answers the seat with one status and nothing else. Nothing here reads custody before the one-use approval is spent.
@@ -65,17 +68,19 @@ export function createDirectEntry({ store, items, serverKey, authorize, audit, n
     const policy = await store.read(), registration = policy.direct_entries?.[key]
     if (authorize(policy, caller, ENTRY_ITEM(key), cwd, at.getTime()) !== 'granted' || !registration || pending.has(key)) return finish('denied')
     if (typeof registration.origin !== 'string' || !registration.device_key || !registration.label || !registration.user) return finish('unavailable')
-    const reservation = { key, tuple, caller, cwd, effect, registration, session: null, challenge: null, spent: false, expires: at.getTime() + expirySeconds * 1000 }
+    const reservation = { key, tuple, caller, cwd, effect, registration, session: null, challenge: null, expires: at.getTime() + expirySeconds * 1000 }
     pending.set(key, reservation)
     const terminal = await new Promise(resolve => {
-      reservation.end = status => { if (reservation.over) return; reservation.over = true; clearTimeout(reservation.timer); resolve(status) }
-      reservation.timer = setTimeout(() => reservation.end(reservation.spent ? 'indeterminate' : 'denied'), expirySeconds * 1000)
-      signal?.addEventListener('abort', () => reservation.end(reservation.spent ? 'indeterminate' : 'unavailable'), { once: true })
-      if (signal?.aborted) reservation.end('unavailable')
+      const answer = (_event, { status }) => { clearTimeout(timer); resolve(status) }
+      reservation.run = createRunner(definition, { actions: { answer } })
+      const timer = setTimeout(() => reservation.run.send({ type: 'TIMEOUT' }), expirySeconds * 1000)
+      signal?.addEventListener('abort', () => reservation.run.send({ type: 'ABORT' }), { once: true })
+      if (signal?.aborted) reservation.run.send({ type: 'ABORT' })
     })
-    pending.delete(key); reservation.session?.close()
+    pending.delete(key); reservation.session?.end('RESERVATION_ENDED')
     // After a possible transfer only independent evidence can improve on indeterminate; it never replaces a failure that happened before transfer.
-    const seen = terminal === 'indeterminate' && reservation.spent ? await Promise.resolve(observe({ tuple })).catch(() => null) : null
+    const seen = terminal === 'indeterminate' ? // only a spent reservation answers indeterminate
+      await Promise.resolve(observe({ tuple })).catch(() => null) : null
     return finish(['entered', 'verified', 'human_required'].includes(seen) ? seen : terminal)
   }
 
@@ -83,15 +88,20 @@ export function createDirectEntry({ store, items, serverKey, authorize, audit, n
   function openSession(send, onClose = () => {}) {
     const eph = generateKeyPairSync('x25519'), ephPub = eph.publicKey.export({ type: 'spki', format: 'der' }).subarray(-32).toString('base64')
     const nonce = randomBytes(32).toString('base64')
-    let state = 'hello', reservation = null, keys = null, inCount = 0, outCount = 0, closed = false
+    let reservation = null, keys = null, inCount = 0, outCount = 0
     const out = value => send(seal(keys.s2c, outCount++, 's2c', value))
-    let idle = setTimeout(() => session.close(), helloSeconds * 1000) // the proof is one automatic round trip: nobody waits on a person before it
+    const run = createRunner(sessionDefinition, { actions: {
+      tell: (_event, { event }) => reservation.run.send({ type: event }),
+      teardown: () => { clearTimeout(idle); sessions.delete(session); unproven.delete(session); onClose(); if (reservation && reservation.session === session) { reservation.session = null; reservation.run.send({ type: 'SESSION_CLOSED' }) } },
+    } })
+    let idle = setTimeout(() => session.end('IDLE_TIMEOUT'), helloSeconds * 1000) // the proof is one automatic round trip: nobody waits on a person before it
     const session = {
-      close() { if (closed) return; closed = true; clearTimeout(idle); sessions.delete(session); unproven.delete(session); onClose(); if (reservation && reservation.session === session) { reservation.session = null; reservation.end(reservation.spent ? 'indeterminate' : 'unavailable') } },
+      end(type) { run.send({ type }) }, // closed is final: only the first end does anything
+      close() { session.end('CLOSE') },
       async receive(frame) {
-        if (closed) return
+        if (run.value === 'closed') return
         try {
-          if (state === 'hello') {
+          if (run.value === 'hello') {
             if (!Buffer.isBuffer(frame) || frame.length > 8192) throw bad()
             const m = JSON.parse(frame.toString())
             if (m?.t !== 'proof' || typeof m.eph !== 'string' || typeof m.device !== 'string' || typeof m.sig !== 'string') throw bad()
@@ -99,23 +109,25 @@ export function createDirectEntry({ store, items, serverKey, authorize, audit, n
             const found = [...pending.values()].filter(r => r.tuple.device === m.device && !r.session)
             const reserved = found.length === 1 ? found[0] : null
             // The device key must sign the whole transcript (fresh nonce, both ephemerals, the origin evidence): a wrong device or a replayed proof fails here before any label is shown.
-            if (!reserved || !verify(null, transcript(ephPub, m.eph, nonce, m.device, origin), createPublicKey(reserved.registration.device_key), b64(m.sig))) { session.close(); return }
-            if (origin === null) { reserved.end('unavailable'); session.close(); return }
-            if (origin !== reserved.registration.origin) { reserved.end('target_mismatch'); session.close(); return }
+            if (!reserved || !verify(null, transcript(ephPub, m.eph, nonce, m.device, origin), createPublicKey(reserved.registration.device_key), b64(m.sig))) { session.end('PROOF_REFUSED'); return }
+            if (origin === null) { reserved.run.send({ type: 'ORIGIN_MISSING' }); session.end('PROOF_REFUSED'); return }
+            if (origin !== reserved.registration.origin) { reserved.run.send({ type: 'ORIGIN_MISMATCH' }); session.end('PROOF_REFUSED'); return }
             const shared = diffieHellman({ privateKey: eph.privateKey, publicKey: createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b656e032100', 'hex'), b64(m.eph)]), format: 'der', type: 'spki' }) })
-            keys = keysOf(shared, nonce); reservation = reserved; reserved.session = session
-            reserved.challenge = randomBytes(24).toString('base64'); state = 'listed'
-            unproven.delete(session); clearTimeout(idle); idle = setTimeout(() => session.close(), (expirySeconds + 30) * 1000)
+            keys = keysOf(shared, nonce); reservation = reserved; reserved.session = session; reserved.run.send({ type: 'BIND' })
+            reserved.challenge = randomBytes(24).toString('base64'); run.send({ type: 'PROOF_OK' })
+            unproven.delete(session); clearTimeout(idle); idle = setTimeout(() => session.end('IDLE_TIMEOUT'), (expirySeconds + 30) * 1000)
             out({ t: 'list', label: reserved.registration.label, challenge: reserved.challenge })
           } else {
             const m = open(keys.c2s, inCount++, 'c2s', frame)
-            if (reservation.session !== session || reservation.over) throw bad()
-            if (m.t === 'human' && state === 'listed') { reservation.end('human_required'); return }
-            if (m.t !== 'select' || state !== 'listed' || m.challenge !== reservation.challenge) { reservation.end('target_mismatch'); return }
-            state = 'claimed'; reservation.challenge = null // one claim per challenge
+            if (reservation.session !== session || reservation.run.value === 'ended') throw bad()
+            const type = m.t === 'human' ? 'HUMAN' : m.t === 'select' && m.challenge === reservation.challenge ? 'SELECT' : 'OTHER_MESSAGE'
+            const claim = type === 'SELECT' && run.value === 'listed'
+            run.send({ type })
+            if (!claim) return
+            reservation.challenge = null // one claim per challenge
             await release()
           }
-        } catch { if (reservation && !reservation.over) reservation.end(reservation.spent ? 'indeterminate' : 'unavailable'); session.close() }
+        } catch { reservation?.run.send({ type: 'SESSION_CLOSED' }); session.end('BAD_FRAME') }
       },
     }
     // Recheck, spend the approval atomically, then (and only then) read custody and send the credential inside the session.
@@ -124,20 +136,20 @@ export function createDirectEntry({ store, items, serverKey, authorize, audit, n
         const policy = await store.read(), current = policy.direct_entries?.[r.key]
         const grants = (r.caller.kind === 'bot' ? policy.bots[r.caller.id] : policy.units[r.caller.folder])?.grants ?? []
         const index = grants.findIndex(g => g.command === ENTRY_ITEM(r.key) && (!g.cwd || g.cwd === r.cwd) && (!g.expires || now().getTime() < Date.parse(g.expires)))
-        if (policy.stopped.includes(ENTRY_ITEM(r.key)) || index < 0 || JSON.stringify(current) !== JSON.stringify(r.registration) || r.over || r.session !== session) return false
+        if (policy.stopped.includes(ENTRY_ITEM(r.key)) || index < 0 || JSON.stringify(current) !== JSON.stringify(r.registration) || r.run.value === 'ended' || r.session !== session) return false
         grants.splice(index, 1); await store.write(policy); return true
       }).catch(() => false)
-      if (!spent) { r.end('denied'); return }
-      r.spent = true // from here on a spent decision stays spent
+      if (!spent) { r.run.send({ type: 'SPEND_DENIED' }); return }
+      r.run.send({ type: 'SPENT' }) // from here on a spent decision stays spent
       let secret
       try { const got = await within(r.effect, async () => items.get(ENTRY_ITEM(r.key), (await store.read()).vault, 0)); if (!got?.stale) secret = got?.fields?.entry_secret } catch {} // a one-use release never takes a held copy
-      if (!secret || r.over) { r.end(r.over ? 'indeterminate' : 'unavailable'); return }
-      try { out({ t: 'credential', user: r.registration.user, password: secret }) } catch { r.end('indeterminate'); return }
+      if (!secret || r.run.value === 'ended') { r.run.send({ type: 'CUSTODY_FAILED' }); return }
+      try { out({ t: 'credential', user: r.registration.user, password: secret }) } catch { r.run.send({ type: 'SEND_FAILED' }); return }
       secret = null
       // Completion of the extension alone proves nothing: wait for its close or the reservation's expiry, then only independent evidence can say more.
-      r.end('indeterminate')
+      r.run.send({ type: 'SENT' })
     }
-    if (sessions.size >= MAX_OPEN) unproven.values().next().value?.close() // the newcomer gets in; a proven session is never evicted
+    if (sessions.size >= MAX_OPEN) unproven.values().next().value?.end('EVICTED') // the newcomer gets in; a proven session is never evicted
     sessions.add(session); unproven.add(session)
     send(Buffer.from(JSON.stringify({ t: 'hello', eph: ephPub, nonce, sig: sign(null, Buffer.from(JSON.stringify([LABEL, 'server', ephPub, nonce])), serverKey).toString('base64') })))
     return session

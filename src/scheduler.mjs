@@ -2,13 +2,15 @@ import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { runtimeEnvironment } from './runtime-home.mjs'
 import { createSeatProcessRunner } from './seat-process.mjs'
+import { createRunner } from './diagrams/runner.mjs'
+import commandRunMachine from './members/command-run.machine.json' with { type: 'json' }
 import { scheduleDeadline } from './schedule-definition.mjs'
 import { scheduleRevision } from './schedule-mutations.mjs'
 
 import { completedThroughlineTurns, NIGHTLY_RESTART_TURNS } from './throughline-context.mjs'
 
 const MAINTENANCE_HOUR = 3
-const STOPPED = ['AI_GLOBAL_PAUSED', 'BOT_STOPPED']
+const STOPPED = ['AI_GLOBAL_PAUSED', 'BOT_STOPPED', 'BODY_STOPPING']
 const RETIRED_SCHEDULE_RETENTION_MS = 24 * 60 * 60 * 1000
 const NIGHTLY_RESTART_CONCURRENCY = 8
 const SELF_REMOVED_TTL_MS = 24 * 60 * 60 * 1000
@@ -39,7 +41,6 @@ export class BotScheduler {
     this.selfRemoved = new Map()
     this.membersAdmission = membersAdmission
     this.admitWork = admitWork ?? (() => () => this.assertWorkAllowed())
-    this.unconfirmedClaims = new Map()
     this.commandJobs = new Set()
     this.stopping = false
     this.currentRun = null
@@ -132,16 +133,11 @@ export class BotScheduler {
     try {
       await this.withOperationContext(async options => {
         await this.refreshRoster(options)
-        const sources = [{ kind: 'bot', registry: this.registry }]
-        const observed = new Set()
+        const sources = [this.registry]
         const retiredByOwner = new Map()
-        for (const { kind, registry } of sources) {
+        for (const registry of sources) {
           for (const owner of [...registry.values()]) {
             for (const schedule of await registry.listSchedules(owner.id, options)) {
-              const key = JSON.stringify([kind, owner.id, schedule.id])
-              const tuple = JSON.stringify([scheduleRevision(schedule), schedule.nextRunAt])
-              observed.add(key)
-              if (this.unconfirmedClaims.has(key) && this.unconfirmedClaims.get(key) !== tuple) this.unconfirmedClaims.delete(key)
               if (!schedule.enabled) {
                 if (runMaintenance && typeof registry.removeSchedule === 'function') {
                   const action = retiredScheduleAction(schedule, cutoffMs)
@@ -154,7 +150,7 @@ export class BotScheduler {
               }
               const expiredDeadline = schedule.command && schedule.kind !== 'once' && (schedule.connect || schedule.notify === 'result')
                 ? expiredScheduleDeadline(schedule, now) : null
-              if (expiredDeadline === null && (!schedule.nextRunAt || new Date(schedule.nextRunAt) > now || this.unconfirmedClaims.has(key))) continue
+              if (expiredDeadline === null && (!schedule.nextRunAt || new Date(schedule.nextRunAt) > now)) continue
               let claimed
               try {
                 if (this.stopping) return
@@ -164,17 +160,14 @@ export class BotScheduler {
                   await this.dispatchBotSchedule(owner, schedule, { ...options, expiredDeadline })
                   continue
                 }
-                try {
-                  claimed = await registry.claimDue({ botId: owner.id,
-                    scheduleId: schedule.id, expectedRevision: scheduleRevision(schedule), expectedNextRunAt: schedule.nextRunAt,
-                    ranAt: now.toISOString() }, options)
-                } catch (error) {
-                  if (error.outcome !== 'not_accepted') this.unconfirmedClaims.set(key, tuple)
-                  throw error
-                }
+                // A claim compares revision and nextRunAt: one whose answer was lost is safe to ask again on a later tick.
+                claimed = await registry.claimDue({ botId: owner.id,
+                  scheduleId: schedule.id, expectedRevision: scheduleRevision(schedule), expectedNextRunAt: schedule.nextRunAt,
+                  ranAt: now.toISOString() }, options)
                 if (!claimed) continue
                 try {
                   check()
+                  this.assertNotStopping()
                 } catch (error) {
                   // Nothing was sent yet: a once stopped here stays due for the resume. A claim keeps the revision.
                   if (claimed.kind === 'once' && STOPPED.includes(error.code)) await this.enableAfterDisable(owner, claimed, { options, bumps: 0 })
@@ -189,7 +182,6 @@ export class BotScheduler {
             }
           }
         }
-        for (const key of this.unconfirmedClaims.keys()) if (!observed.has(key)) this.unconfirmedClaims.delete(key)
         if (runMaintenance) {
           this.maintenanceDate = maintenanceDate
           maintenanceClaimed = true
@@ -235,7 +227,13 @@ export class BotScheduler {
   }
 
   // manual is a flag beside options so the accepted operation context is passed on as the same object (its identity is checked).
+  // A stopping Body sends and starts nothing: shutdownCommands() has already taken its snapshot of the jobs.
+  assertNotStopping() {
+    if (this.stopping) throw Object.assign(new Error('BODY_STOPPING'), { code: 'BODY_STOPPING' })
+  }
+
   async dispatchBotSchedule(bot, schedule, options = {}, { manual = false } = {}) {
+    this.assertNotStopping()
     this.assertWorkAllowed()
     if (schedule.command) {
       // 正常commandはAIを起こさず、失敗だけ予定所有BotとOwnerへ届ける。notify=resultは成功も予定所有Botへ届ける。
@@ -257,11 +255,17 @@ export class BotScheduler {
 
   runCommandSchedule(bot, schedule, options = {}) {
     this.assertWorkAllowed()
-    const job = { controller: new AbortController(), key: `${bot.id}\0${schedule.id}` }
+    const job = { controller: new AbortController(), key: `${bot.id}\0${schedule.id}`, runner: createRunner(commandRunMachine) }
+    job.controller.signal.addEventListener('abort', () => job.runner.send({ type: 'ABORT' }))
     this.commandJobs.add(job)
     const operation = this.performCommandSchedule(bot, schedule, job, options)
     job.completion = operation
-    operation.then(() => this.commandJobs.delete(job), () => this.commandJobs.delete(job))
+    const finish = () => {
+      this.commandJobs.delete(job)
+      job.runner.send({ type: 'SETTLED' })
+      job.runner.stop()
+    }
+    operation.then(finish, finish)
     return operation
   }
 
@@ -281,12 +285,15 @@ export class BotScheduler {
       } catch (error) {
         result = { code: null, signal: null, stdout: '', stderr: error.message }
       }
+      // Only a run that says its processes may survive leaves the stop unconfirmed; with no process there is nothing to confirm.
+      job.stopUnconfirmed = result.stopConfirmed === false
     }
     if (job.controller.signal.aborted) {
       // A once schedule was disabled at claim, so this run is gone: say so while the messenger is still up. A manual run keeps its schedule.
       if (this.stopping && schedule.kind === 'once' && !manual) await this.noticeRestartAbort(bot, schedule)
       return result
     }
+    job.runner.send({ type: 'SETTLING' })
     if (schedule.connect) return this.settleConnection(bot, schedule, result, { manual })
     if (schedule.notify === 'result' && expired) {
       let status
@@ -463,8 +470,8 @@ export class BotScheduler {
   async interruptCommands() {
     const jobs = [...this.commandJobs]
     for (const job of jobs) job.controller.abort()
-    const [results, waitsConfirmed] = await Promise.all([Promise.allSettled(jobs.map(job => job.completion)), this.processWaits?.()?.interruptAll() ?? true])
-    return waitsConfirmed && results.every(result => result.status === 'fulfilled' && result.value?.stopConfirmed === true)
+    const [, waitsConfirmed] = await Promise.all([Promise.allSettled(jobs.map(job => job.completion)), this.processWaits?.()?.interruptAll() ?? true])
+    return waitsConfirmed && jobs.every(job => !job.stopUnconfirmed)
   }
 
   // Body stop (runtime/body-shutdown.md A1): kill live commands so they do not hold the event loop. AI pause state is not touched.
@@ -572,7 +579,14 @@ export async function runShellCommand({ command, cwd, signal: commandSignal, onS
     // A seat clone's command runs in its own folder under the project; the environment stays the project's.
     const clone = cwd?.startsWith(`${options.seatProject}/work/.clones/`) && /\/\.clones\/[0-9a-f]{12}$/u.test(cwd)
     if (options.seatProject !== cwd && !clone) throw Object.assign(new Error('SEAT_PROJECT_MISMATCH'), { code: 'SEAT_PROJECT_MISMATCH' })
-    return createSeatProcessRunner(options.seatProject)('sh', clone ? ['-c', 'cd -- "$1" && exec sh -c "$2"', 'sh', cwd, command] : ['-c', command], { signal, acceptNonzero: true, onSpawn })
+    const run = (options.seatRunner ?? createSeatProcessRunner)(options.seatProject)
+    try {
+      return await run('sh', clone ? ['-c', 'cd -- "$1" && exec sh -c "$2"', 'sh', cwd, command] : ['-c', command], { signal, acceptNonzero: true, onSpawn })
+    } catch (error) {
+      // The seat runner rejects ABORT_ERR only after the privileged entry has ended its group: the stop is confirmed.
+      if (error.code !== 'ABORT_ERR') throw error
+      return { code: null, signal: 'SIGTERM', stdout: '', stderr: '', stopConfirmed: true }
+    }
   }
   return new Promise((resolve, reject) => {
     const grouped = process.platform !== 'win32'
@@ -601,7 +615,11 @@ export async function runShellCommand({ command, cwd, signal: commandSignal, onS
         if (alive()) send('SIGKILL')
         for (let i = 0; i < 50 && alive(); i++) await new Promise(r => setTimeout(r, 20))
         return grouped && !alive()
-      })().catch(() => false)
+      })().catch(() => false).finally(() => {
+        // A process outside the group can keep a pipe open, so 'close' would never come.
+        child.stdout.destroy()
+        child.stderr.destroy()
+      })
     }
     signal?.addEventListener('abort', cancel, { once: true })
     if (signal?.aborted) cancel()

@@ -15,7 +15,6 @@ model {
     p_opend_unlock_a_fixed_run_the_helper_unlocks_trad = port 'OpenD unlock (a fixed run: the helper unlocks trade on one OpenD from the item\'s stdin secret; only a status leaves)' { metadata { entry 'scripts/auth-mediation/opend-unlock.mjs' } }
     p_audit_retention_archive_parent_only_retention_li = port 'audit retention archive (parent-only: retention.list / retention.read / retention.archived; offers closed request audit files and marks the copied ones)' { metadata { entry ['src/auth-mediation/audit-log.mjs#retentionList', 'src/auth-mediation/audit-log.mjs#retentionRead', 'src/auth-mediation/audit-log.mjs#retentionArchived'] } }
     p_browser_login_parent_only_browserlogin_acquire_t = port 'browser-login (parent-only: browserLogin.acquire, the body\'s built-in browser gets username, password and a computed TOTP code for one fixed origin; totp_secret never leaves)' { metadata { entry 'src/auth-mediation/core.mjs#browserLogin' } }
-    p_gemini_key_parent_only_geminikey_acquire_the_bod = port 'gemini-key (parent-only: geminiKey.acquire, the body gets the Gemini API key for one OpenCode credit seat launch)' { metadata { entry 'src/auth-mediation/core.mjs#geminiKey' } }
     p_repo_read_parent_only_reporead_acquire_the_body_ = port 'repo-read (parent-only: repoRead.acquire, the body\'s diagram fetch gets the read-only GitHub token of one granted account)' { metadata { entry 'src/auth-mediation/core.mjs#repoRead' } }
     p_browser_login_seat_parent_only_browserlogin_acqu = port 'browser-login-seat (parent-only: browserLogin.acquireForBot, a Bot\'s own granted login; username, password and a computed TOTP code go to the body\'s browser, never to the seat)' { metadata { entry 'src/auth-mediation/core.mjs#browserLoginForBot' } }
     p_protocol = port 'protocol (constants and validators of the parent-child contract, for the modules that run or package the child)' { metadata { entry 'src/auth-mediation-protocol.mjs' } }
@@ -27,7 +26,7 @@ model {
     }
     core = part 'Core' {
       description 'Core: identify, authorize, items, operations, audit'
-      metadata { source ['src/auth-mediation/core.mjs', 'src/auth-mediation/audit-log.mjs', 'src/auth-mediation/policy.mjs', 'src/auth-mediation/items.mjs', 'src/auth-mediation/env.mjs', 'src/auth-mediation/redact.mjs', 'src/auth-mediation/repo-read.mjs', 'src/auth-mediation/identity.mjs', 'src/auth-mediation/service.mjs', 'src/auth-mediation/keyuse.mjs', 'src/auth-mediation/sshkey.mjs', 'src/auth-mediation/gmail.mjs', 'src/auth-mediation/run.mjs', 'src/auth-mediation/httpstream.mjs', 'src/auth-mediation/mail.mjs', 'src/auth-mediation/direct-entry.mjs', 'src/auth-mediation/browser-login.mjs', 'src/auth-mediation/imap.mjs', 'src/auth-mediation/http.mjs', 'src/auth-mediation/runhost-client.mjs', 'src/auth-mediation/vendor-client.mjs', 'src/auth-mediation/vendor.mjs'] }
+      metadata { source ['src/auth-mediation/core.mjs', 'src/auth-mediation/audit-log.mjs', 'src/auth-mediation/policy.mjs', 'src/auth-mediation/items.mjs', 'src/auth-mediation/env.mjs', 'src/auth-mediation/redact.mjs', 'src/auth-mediation/repo-read.mjs', 'src/auth-mediation/identity.mjs', 'src/auth-mediation/service.mjs', 'src/auth-mediation/keyuse.mjs', 'src/auth-mediation/sshkey.mjs', 'src/auth-mediation/gmail.mjs', 'src/auth-mediation/run.mjs', 'src/auth-mediation/run.machine.json', 'src/auth-mediation/httpstream.mjs', 'src/auth-mediation/mail.mjs', 'src/auth-mediation/direct-entry.mjs', 'src/auth-mediation/direct-entry-reservation.machine.json', 'src/auth-mediation/direct-entry-session.machine.json', 'src/auth-mediation/browser-login.mjs', 'src/auth-mediation/imap.mjs', 'src/auth-mediation/http.mjs', 'src/auth-mediation/runhost-client.mjs', 'src/auth-mediation/vendor-client.mjs', 'src/auth-mediation/vendor.mjs'] }
     }
     contract = part 'Vendor wire contract, shared by core, vendor host and the parent facade' {
       description 'Vendor wire contract, shared by core, vendor host and the parent facade'
@@ -55,7 +54,7 @@ model {
     }
     tests = part 'Tests' {
       description 'Tests'
-      metadata { source ['test/auth-mediation-repo-read.test.mjs', 'test/auth-mediation-gemini-key.test.mjs', 'test/auth-mediation-audit-tail.test.mjs', 'test/auth-mediation-audit-bounded.test.mjs', 'test/auth-mediation-audit-log.test.mjs', 'test/auth-mediation-audit-retention.test.mjs', 'test/auth-mediation-browser-login.test.mjs', 'test/auth-mediation-caller-sockets.test.mjs', 'test/auth-mediation-clients.test.mjs', 'test/auth-mediation-gmail.test.mjs', 'test/auth-mediation-grant-entry.test.mjs', 'test/auth-mediation-http-basic-refresh.test.mjs', 'test/auth-mediation-http-stream.test.mjs', 'test/auth-mediation-http.test.mjs', 'test/auth-mediation-image-caps.test.mjs', 'test/auth-mediation-imap.test.mjs', 'test/auth-mediation-item-read.test.mjs', 'test/auth-mediation-ipc.test.mjs', 'test/auth-mediation-keyuse-request-id.test.mjs', 'test/auth-mediation-keyuse.test.mjs', 'test/auth-mediation-lab-issuer.test.mjs', 'test/auth-mediation-owner-file.test.mjs', 'test/auth-mediation-mail.test.mjs', 'test/auth-mediation-opend-unlock.test.mjs', 'test/auth-mediation-parent.test.mjs', 'test/auth-mediation-relay-endpoint.test.mjs', 'test/auth-mediation-run-host.test.mjs', 'test/auth-mediation-run.test.mjs', 'test/auth-mediation-sign.test.mjs', 'test/auth-mediation-sort.test.mjs', 'test/auth-mediation-provider-ingress.test.mjs', 'test/auth-mediation-direct-entry.test.mjs', 'test/auth-mediation-ssh.test.mjs', 'test/auth-mediation-vendor.test.mjs', 'test/auth-mediation-starttls.test.mjs', 'test/auth-mediation.test.mjs', 'test/fixtures/opend-sdk-oracle.py'] }
+      metadata { source ['test/auth-mediation-repo-read.test.mjs', 'test/auth-mediation-audit-tail.test.mjs', 'test/auth-mediation-audit-bounded.test.mjs', 'test/auth-mediation-audit-log.test.mjs', 'test/auth-mediation-audit-retention.test.mjs', 'test/auth-mediation-browser-login.test.mjs', 'test/auth-mediation-caller-sockets.test.mjs', 'test/auth-mediation-clients.test.mjs', 'test/auth-mediation-gmail.test.mjs', 'test/auth-mediation-grant-entry.test.mjs', 'test/auth-mediation-http-basic-refresh.test.mjs', 'test/auth-mediation-http-stream.test.mjs', 'test/auth-mediation-http.test.mjs', 'test/auth-mediation-image-caps.test.mjs', 'test/auth-mediation-imap.test.mjs', 'test/auth-mediation-item-read.test.mjs', 'test/auth-mediation-ipc.test.mjs', 'test/auth-mediation-keyuse-request-id.test.mjs', 'test/auth-mediation-keyuse.test.mjs', 'test/auth-mediation-lab-issuer.test.mjs', 'test/auth-mediation-owner-file.test.mjs', 'test/auth-mediation-mail.test.mjs', 'test/auth-mediation-opend-unlock.test.mjs', 'test/auth-mediation-parent.test.mjs', 'test/auth-mediation-relay-endpoint.test.mjs', 'test/auth-mediation-run-host.test.mjs', 'test/auth-mediation-run.test.mjs', 'test/auth-mediation-sign.test.mjs', 'test/auth-mediation-sort.test.mjs', 'test/auth-mediation-provider-ingress.test.mjs', 'test/auth-mediation-direct-entry.test.mjs', 'test/auth-mediation-ssh.test.mjs', 'test/auth-mediation-vendor.test.mjs', 'test/auth-mediation-starttls.test.mjs', 'test/auth-mediation.test.mjs', 'test/fixtures/opend-sdk-oracle.py'] }
     }
     policy = store 'policy.json'
     audit_files = store 'audit/'
@@ -83,6 +82,7 @@ model {
   auth-mediation.childproc -[wire]-> runtime.p_seat_process 'IPC effect seat.run' {
     metadata { caller 'src/auth-mediation-ipc.mjs#createAuthMediationChildChannel' callee 'src/seat-process.mjs#createSeatProcessRunner' }
   }
+  auth-mediation.core -[calls]-> diagrams.p_runner
   auth-mediation.core -[wire]-> auth-mediation.childproc 'effect frames of the running call' {
     metadata { caller 'src/auth-mediation/service.mjs#createAuthMediationService' callee 'src/auth-mediation-ipc.mjs#createAuthMediationChildChannel' }
   }
@@ -235,8 +235,8 @@ views {
   }
 
   dynamic view auth_mediation_internal_secret {
-    title 'Parent-only answers: browser login, repo read, Gemini key'
-    auth-mediation.childproc -> auth-mediation.core 'browserLogin, repoRead or geminiKey acquire'
+    title 'Parent-only answers: browser login, repo read'
+    auth-mediation.childproc -> auth-mediation.core 'browserLogin or repoRead acquire'
     auth-mediation.core -> auth-mediation.policy 'grant and stop check, before any read'
     auth-mediation.core -> auth-mediation.childproc 'effect secret.get'
     auth-mediation.childproc -> usage.p_secrets 'read token'

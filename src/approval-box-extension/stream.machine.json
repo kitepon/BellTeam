@@ -1,0 +1,155 @@
+{
+  "id": "approval-box-stream",
+  "version": "1",
+  "type": "parallel",
+  "states": {
+    "stream": {
+      "initial": "closed",
+      "states": {
+        "closed": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "No event stream. Ends at the next entitled tick with a session.",
+          "on": {
+            "OPENED": {
+              "target": "open"
+            }
+          }
+        },
+        "open": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "The stream is read. Ends by the server, the idle watchdog, a 401 or 403, or a stop (session dropped, disconnect, release).",
+          "on": {
+            "ENDED": {
+              "target": "waiting"
+            },
+            "REFUSED": {
+              "target": "closed"
+            },
+            "STOP": {
+              "target": "closed"
+            }
+          }
+        },
+        "waiting": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "Waits before opening again; the delay doubles from 1 s to 30 s. Ends when the delay is over or on a stop.",
+          "on": {
+            "DELAY_OVER": {
+              "target": "open"
+            },
+            "STOP": {
+              "target": "closed"
+            }
+          }
+        }
+      }
+    },
+    "catchup": {
+      "initial": "fullOwed",
+      "states": {
+        "fullOwed": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "Every answered page is owed. Ends when the next entitled tick starts a pass.",
+          "on": {
+            "PASS_STARTED": {
+              "target": "readingFull"
+            },
+            "GAP": {
+              "target": "fullOwed"
+            }
+          }
+        },
+        "readingFull": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "A full pass runs. Ends by its result, or by a gap or session change during it.",
+          "on": {
+            "PASS_COMPLETE": {
+              "target": "fresh"
+            },
+            "PASS_PARTIAL": {
+              "target": "freshFullOwed"
+            },
+            "PASS_FAILED": {
+              "target": "fullOwed"
+            },
+            "GAP": {
+              "target": "fullOwed"
+            }
+          }
+        },
+        "fresh": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "Read. Ends at the first tick 5 minutes after the pass, or by a gap or session change.",
+          "on": {
+            "AGED": {
+              "target": "due"
+            },
+            "GAP": {
+              "target": "fullOwed"
+            }
+          }
+        },
+        "freshFullOwed": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "Read, but not every answered page. Ends at the first tick 5 minutes after the pass, or by a gap or session change.",
+          "on": {
+            "AGED": {
+              "target": "fullOwed"
+            },
+            "GAP": {
+              "target": "fullOwed"
+            }
+          }
+        },
+        "due": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "A recent pass is due. Ends when the next entitled tick starts it.",
+          "on": {
+            "PASS_STARTED": {
+              "target": "readingRecent"
+            },
+            "GAP": {
+              "target": "fullOwed"
+            }
+          }
+        },
+        "readingRecent": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "A recent pass runs. Ends by its result, or by a gap or session change during it.",
+          "on": {
+            "PASS_COMPLETE": {
+              "target": "fresh"
+            },
+            "PASS_PARTIAL": {
+              "target": "fresh"
+            },
+            "PASS_FAILED": {
+              "target": "due"
+            },
+            "GAP": {
+              "target": "fullOwed"
+            }
+          }
+        }
+      }
+    }
+  }
+}

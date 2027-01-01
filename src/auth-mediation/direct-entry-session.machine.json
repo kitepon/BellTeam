@@ -1,0 +1,135 @@
+{
+  "id": "direct-entry-session",
+  "version": "1",
+  "initial": "hello",
+  "states": {
+    "hello": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The hello is sent and the device proof is awaited; only such a session can be evicted. Ends by the proof, a bad frame, the connection, eviction or the idle limit; the timer stays in the code because the time is a parameter.",
+      "on": {
+        "PROOF_OK": {
+          "target": "listed"
+        },
+        "PROOF_REFUSED": {
+          "target": "closed"
+        },
+        "BAD_FRAME": {
+          "target": "closed"
+        },
+        "EVICTED": {
+          "target": "closed"
+        },
+        "IDLE_TIMEOUT": {
+          "target": "closed"
+        },
+        "CLOSE": {
+          "target": "closed"
+        }
+      }
+    },
+    "listed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Bound to one reservation, the label is listed to the provider. A claim moves on; every end of the reservation closes the session, as do a bad frame, a frame after that end, the connection and the idle limit.",
+      "on": {
+        "HUMAN": {
+          "actions": [
+            {
+              "type": "tell",
+              "params": {
+                "event": "HUMAN"
+              }
+            }
+          ]
+        },
+        "SELECT": {
+          "target": "claimed"
+        },
+        "OTHER_MESSAGE": {
+          "actions": [
+            {
+              "type": "tell",
+              "params": {
+                "event": "MISMATCH"
+              }
+            }
+          ]
+        },
+        "RESERVATION_ENDED": {
+          "target": "closed"
+        },
+        "BAD_FRAME": {
+          "target": "closed"
+        },
+        "IDLE_TIMEOUT": {
+          "target": "closed"
+        },
+        "CLOSE": {
+          "target": "closed"
+        }
+      }
+    },
+    "claimed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The one claim was made. Any further message is a mismatch; ends like listed.",
+      "on": {
+        "HUMAN": {
+          "actions": [
+            {
+              "type": "tell",
+              "params": {
+                "event": "MISMATCH"
+              }
+            }
+          ]
+        },
+        "SELECT": {
+          "actions": [
+            {
+              "type": "tell",
+              "params": {
+                "event": "MISMATCH"
+              }
+            }
+          ]
+        },
+        "OTHER_MESSAGE": {
+          "actions": [
+            {
+              "type": "tell",
+              "params": {
+                "event": "MISMATCH"
+              }
+            }
+          ]
+        },
+        "RESERVATION_ENDED": {
+          "target": "closed"
+        },
+        "BAD_FRAME": {
+          "target": "closed"
+        },
+        "IDLE_TIMEOUT": {
+          "target": "closed"
+        },
+        "CLOSE": {
+          "target": "closed"
+        }
+      }
+    },
+    "closed": {
+      "type": "final",
+      "description": "Dropped from the open sessions, the connection closed, the reservation told if this session still held it.",
+      "entry": [
+        {
+          "type": "teardown"
+        }
+      ]
+    }
+  }
+}

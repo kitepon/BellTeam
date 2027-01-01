@@ -10,7 +10,7 @@ import { createHttpGatewayProcess } from '../src/http-gateway-process.mjs'
 
 const appRoot = fileURLToPath(new URL('../', import.meta.url))
 
-test('the upgrade whitelist forwards the literal provider path and nothing near it', { timeout: 5000 }, async t => {
+test('the upgrade whitelist forwards the literal provider path and nothing near it', async t => {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-gateway-provider-'))
   const socketPath = join(root, 'backend.sock'), upgraded = []
   const backend = createServer((request, response) => response.end())

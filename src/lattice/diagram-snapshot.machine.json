@@ -1,0 +1,23 @@
+{
+  "id": "lattice-diagram-snapshot",
+  "version": "1",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": ["open-ended"],
+      "description": "No snapshot placed, or the placed one is told: a refresh builds the next. Ends when a new commit is placed.",
+      "on": {
+        "REFRESH": { "target": "idle", "actions": [{ "type": "build" }] },
+        "PLACED": { "target": "waiting", "actions": [{ "type": "place" }] }
+      }
+    },
+    "waiting": {
+      "tags": ["open-ended"],
+      "description": "A placed snapshot is not told yet: no next one is built. A sweep sends; owners already sent to are not sent to again. Ends when every message is taken or refused for good.",
+      "on": {
+        "SWEEP": { "target": "waiting", "actions": [{ "type": "deliver" }] },
+        "TOLD": { "target": "idle", "actions": [{ "type": "record" }] }
+      }
+    }
+  }
+}

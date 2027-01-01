@@ -1,0 +1,79 @@
+{
+  "id": "lattice-owner-handover",
+  "version": "1",
+  "initial": "unasked",
+  "states": {
+    "unasked": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No row in the record. Ends when an Owner-lane task that can move is handed to the chart creator.",
+      "on": {
+        "SENT": {
+          "target": "asked"
+        },
+        "OLDER_ROW": {
+          "target": "open"
+        }
+      }
+    },
+    "asked": {
+      "description": "Handed over once; the creator files the request. Stays, also after the answer.",
+      "type": "final"
+    },
+    "open": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A card an older Lattice filed, still unanswered.",
+      "on": {
+        "GONE": {
+          "target": "unasked"
+        },
+        "CANCELLED": {
+          "target": "closed"
+        },
+        "ENDED": {
+          "target": "closed"
+        },
+        "UNREADABLE": {
+          "target": "reask"
+        },
+        "ROUTED": {
+          "target": "routed"
+        }
+      }
+    },
+    "reask": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "That card is being withdrawn so the creator can ask in plain words.",
+      "on": {
+        "GONE": {
+          "target": "unasked"
+        },
+        "CANCELLED": {
+          "target": "unasked"
+        },
+        "ENDED": {
+          "target": "closed"
+        },
+        "WITHDRAWN": {
+          "target": "unasked"
+        },
+        "ROUTED": {
+          "target": "routed"
+        }
+      }
+    },
+    "routed": {
+      "description": "The answer reached the chart creator.",
+      "type": "final"
+    },
+    "closed": {
+      "description": "The request was cancelled, or the task ended.",
+      "type": "final"
+    }
+  }
+}

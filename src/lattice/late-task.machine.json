@@ -1,0 +1,48 @@
+{
+  "id": "lattice-late-task",
+  "version": "1",
+  "initial": "young",
+  "states": {
+    "young": {
+      "description": "Running or waiting for less than an hour.",
+      "on": {
+        "GONE": {
+          "target": "young"
+        }
+      },
+      "after": {
+        "3600000": {
+          "target": "due"
+        }
+      }
+    },
+    "due": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The chart owner is to be told at this sweep.",
+      "on": {
+        "ACCEPTED": {
+          "target": "told"
+        },
+        "GONE": {
+          "target": "young"
+        }
+      }
+    },
+    "told": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Told. A wait repeats after 1, 2, 4, 8, 16, then every 24 hours (REPEAT_DUE from the sweep); a running task is told once. A new start is a new entry.",
+      "on": {
+        "REPEAT_DUE": {
+          "target": "due"
+        },
+        "GONE": {
+          "target": "young"
+        }
+      }
+    }
+  }
+}
