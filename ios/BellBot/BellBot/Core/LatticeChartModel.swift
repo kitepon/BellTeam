@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 private func latticeRetryDelay(_ attempt: Int) -> Duration {
@@ -53,12 +54,15 @@ final class LatticeChartsModel: ObservableObject {
 /// 1枚の工程表。SSEのsnapshotで描画中の図を置き換え、差分を動きで見せる（screen-spec.md「Data handling」）。
 @MainActor
 final class LatticeChartModel: ObservableObject {
-    enum Connection: Equatable { case connecting, live, reconnecting, notFound, unsupported, failed(String) }
+    /// The states of lattice-chart-connection.machine.json.
+    enum Connection: String, CaseIterable { case connecting, live, reconnecting, notFound, unsupported, failed }
 
     let projectId: String
     @Published private(set) var snapshot: LatticeChartSnapshot?
     @Published private(set) var layout: LatticeLayout?
-    @Published private(set) var connection: Connection = .connecting
+    private let machine = StateMachineRunner("lattice-chart-connection.machine.json")
+    private var watch: AnyCancellable?
+    var connection: Connection { Connection.allCases.first { machine.isIn($0.rawValue) }! }
     /// 新しく完了になった札と、その時刻（seal の跳ねと花の開き）。
     @Published private(set) var completedAt: [String: Date] = [:]
     var coordinator: String?
@@ -69,7 +73,10 @@ final class LatticeChartModel: ObservableObject {
     private var historyOpen = false
     private var historyRun = 0
 
-    init(projectId: String) { self.projectId = projectId }
+    init(projectId: String) {
+        self.projectId = projectId
+        watch = machine.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }
+    }
 
     private var encodedProjectId: String { projectId.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? projectId }
     var path: String { "/api/lattice/charts/\(encodedProjectId)/events" }
@@ -107,18 +114,18 @@ final class LatticeChartModel: ObservableObject {
                 return
             } catch BellAPIError.httpStatus(404, _, _) {
                 // SSEの404は本文を読まないので、見つからない工程表か旧本体かを通常の読み取りで見分ける。
-                if await chartMissing(api: api) { connection = .notFound; return }
-                connection = .unsupported
+                if await chartMissing(api: api) { machine.take("NOT_FOUND"); return }
+                machine.take("NO_ROUTE")
                 attempt = 0
                 try? await Task.sleep(for: .seconds(60))
                 continue
             } catch let error where BellAPIError.isAuthenticationError(error) {
-                connection = .failed(LatticeText.login)
+                machine.take("SIGN_IN")
                 return
             } catch {}
             if Task.isCancelled { return }
             if connection == .live { attempt = 0 }
-            connection = .reconnecting
+            machine.take("LOST")
             let wait = latticeRetryDelay(attempt)
             attempt += 1
             try? await Task.sleep(for: wait)
@@ -203,7 +210,7 @@ final class LatticeChartModel: ObservableObject {
         withAnimation(snapshot == nil ? nil : animation) {
             snapshot = next
             layout = LatticeLayout(next, coordinator: coordinator)
-            connection = .live
+            machine.take("DATA")
             let now = Date()
             for id in completed { completedAt[id] = now }
             completedAt = completedAt.filter { now.timeIntervalSince($0.value) < 2 }

@@ -77,7 +77,7 @@ The global default (Owner 2026-12-05, R4) is a card on 設定 > 通知 (`Lattice
 
 ## 失敗と端の表示
 
-screen-specの表をそのまま描く。図がある間は消さない（帯と薄さで伝える）。
+screen-specの表をそのまま描く。図がある間は消さない（帯と薄さで伝える）。接続の状態は`apple-lattice-chart-connection`（[lattice-chart-connection.machine.json](../../../../ios/BellBot/BellBot/Core/lattice-chart-connection.machine.json)）で動く。
 
 | 条件 | 表示 | 自分で抜ける道 |
 | --- | --- | --- |
