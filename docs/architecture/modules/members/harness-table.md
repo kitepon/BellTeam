@@ -60,11 +60,11 @@ Reasons of every "cannot", kept in the row as `why.<field>`:
 | Harness and field | Reason |
 |---|---|
 | gemini-web: everything false or null | a browser tab, no CLI; not on a terminal |
-| grok, cursor, antigravity, opencode: `fork` | an ACP machine seat has no fork |
+| grok, cursor, antigravity, opencode: `fork` | Aiterm forks only claude-code and codex-cli (aiterm-mcp `src/core.ts` `FORK_UNSUPPORTED`, ADR 0140) |
 | grok, antigravity, opencode: `machineTakesFast` | the machine launch takes no fast flag. A TUI launch keeps today's handling |
 | antigravity: `background` | not offered ([current-work.md](../execution/current-work.md)) |
 | cursor, antigravity: `goal` | the CLI has no goal |
-| opencode: `goal` | as today; no goal read through Aiterm is known. Execution confirms |
+| opencode: `goal` | aiterm-mcp has no OpenCode goal adapter (confirmed by execution, aiterm-mcp 4a41688) |
 | opencode: `logoutSinceAiterm` | aiterm-mcp 0.70.216 refuses `logout` for `opencode-machine`; until the numbered release `removable` is false |
 
 ## Versions
