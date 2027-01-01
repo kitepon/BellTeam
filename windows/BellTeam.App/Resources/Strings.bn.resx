@@ -263,6 +263,8 @@
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>অন্য অ্যাকাউন্টের যাচাইয়ের অবস্থা এসেছে।</value></data>
   <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>অন্য ডিভাইসের লগইন স্থিতি এসেছে।</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>আবার AI যাচাই করবেন?</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>শুরু করার আগে দেখে নিন</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>সম্মত হয়ে শুরু করুন</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>বাতিল</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>বর্তমান যাচাই বাতিল করে শুরু</value></data>
   <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}।</value></data>

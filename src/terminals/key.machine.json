@@ -1,0 +1,238 @@
+{
+  "id": "terminal-key",
+  "version": "1",
+  "initial": "none",
+  "states": {
+    "none": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "no key; ends when the app asks for one or a save binds one",
+      "on": {
+        "REQUESTED": {
+          "target": "pending",
+          "actions": [
+            {
+              "type": "storeRequest"
+            }
+          ]
+        },
+        "REMOVED": {
+          "target": "none",
+          "actions": [
+            {
+              "type": "clear"
+            }
+          ]
+        },
+        "BOUND": [
+          {
+            "target": "configured",
+            "actions": [
+              {
+                "type": "takeBound"
+              }
+            ],
+            "guard": {
+              "type": "ssh"
+            }
+          },
+          {
+            "target": "configured"
+          }
+        ]
+      }
+    },
+    "pending": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the secret card is open; ends when its key arrives, is removed, or the target or key is changed",
+      "on": {
+        "REQUESTED": {
+          "target": "pending",
+          "actions": [
+            {
+              "type": "storeRequest"
+            }
+          ]
+        },
+        "ARRIVED": {
+          "target": "configured",
+          "actions": [
+            {
+              "type": "bindCard"
+            }
+          ],
+          "guard": {
+            "type": "matches"
+          }
+        },
+        "REMOVED": {
+          "target": "none",
+          "actions": [
+            {
+              "type": "clear"
+            }
+          ]
+        },
+        "BOUND": [
+          {
+            "target": "configured",
+            "actions": [
+              {
+                "type": "takeBound"
+              }
+            ],
+            "guard": {
+              "type": "ssh"
+            }
+          },
+          {
+            "target": "replacing"
+          }
+        ],
+        "RETARGET": {
+          "target": "none",
+          "actions": [
+            {
+              "type": "dropRequest"
+            }
+          ]
+        }
+      }
+    },
+    "configured": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a key is set; ends when it is removed, unbound, or asked for again",
+      "on": {
+        "REQUESTED": {
+          "target": "replacing",
+          "actions": [
+            {
+              "type": "storeRequest"
+            }
+          ]
+        },
+        "REMOVED": {
+          "target": "none",
+          "actions": [
+            {
+              "type": "clear"
+            }
+          ]
+        },
+        "BOUND": [
+          {
+            "target": "configured",
+            "actions": [
+              {
+                "type": "takeBound"
+              }
+            ],
+            "guard": {
+              "type": "ssh"
+            }
+          },
+          {
+            "target": "configured"
+          }
+        ],
+        "UNBOUND": {
+          "target": "none"
+        },
+        "RETARGET": {
+          "target": "none",
+          "actions": [
+            {
+              "type": "dropNative"
+            }
+          ],
+          "guard": {
+            "type": "native"
+          }
+        }
+      }
+    },
+    "replacing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a key is set and the card for a new one is open; the old key stays until the new one arrives",
+      "on": {
+        "REQUESTED": {
+          "target": "replacing",
+          "actions": [
+            {
+              "type": "storeRequest"
+            }
+          ]
+        },
+        "ARRIVED": {
+          "target": "configured",
+          "actions": [
+            {
+              "type": "bindCard"
+            }
+          ],
+          "guard": {
+            "type": "matches"
+          }
+        },
+        "REMOVED": {
+          "target": "none",
+          "actions": [
+            {
+              "type": "clear"
+            }
+          ]
+        },
+        "BOUND": [
+          {
+            "target": "configured",
+            "actions": [
+              {
+                "type": "takeBound"
+              }
+            ],
+            "guard": {
+              "type": "ssh"
+            }
+          },
+          {
+            "target": "replacing"
+          }
+        ],
+        "UNBOUND": {
+          "target": "pending"
+        },
+        "RETARGET": [
+          {
+            "target": "none",
+            "actions": [
+              {
+                "type": "dropRequest"
+              },
+              {
+                "type": "dropNative"
+              }
+            ],
+            "guard": {
+              "type": "native"
+            }
+          },
+          {
+            "target": "configured",
+            "actions": [
+              {
+                "type": "dropRequest"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 配布センチ。業務はMika/Signal、reader・固定C・controllerは[Epi](../runtime/module-release.md)、親assemblyと通常mainはMolly。既archive/公式OIDC/root設置/catalogの閉集合へusage・diagnostics・work-graph（相関図、業務Black、親Molly）・lattice（Lattice工程表、業務Flora、親Molly）・approval-box-extension（決裁箱拡張、業務Delta、親Molly）だけを追加する。
 
-usageはentryから到達する固定inventory（a485: ログイン・課金ライブラリのhome part一file `src/usage/vendor/login-billing-home.mjs` と、bodyと共有する`src/vendor/login-billing-home-guard.mjs`を、版とsha256をheaderに書いて含む。npmは使わない。設定guideとsubscriptions JSON2、背景agent設定とその依存src/json-file.mjsを含む）とpackage/lock。src/distribution-profile.mjsだけは既public packageと同じ配布版へ置き換える。Node組込のみでnpm実行0。diagnosticsは固定12fileとpackage/lock、SDK/types依存は同Git lockの通常npm ci --omit=devで固定し、他componentのsrcを収録しない。未知srcや任意追加payloadを拒否する。完全inventoryで全Node依存を確認し、私有state/資格/本文/DBは収録しない。
+usageはentryから到達する固定inventory（a485: ログイン・課金ライブラリのhome part一file `src/usage/vendor/login-billing-home.mjs` と、bodyと共有する`src/vendor/login-billing-home-guard.mjs`を、版とsha256をheaderに書いて含む。npmは使わない。設定guideとsubscriptions JSON2、背景agent設定とその依存src/json-file.mjsを含む）とpackage/lock。状態の図を動かす`src/diagrams/definition.mjs`・`runner.mjs`と、子の状態機械（cli-install・usage-projection・auth-login・setup・secret-requestの`*.machine.json`のうちsourceにあるもの）も含む。src/distribution-profile.mjsだけは既public packageと同じ配布版へ置き換える。依存（xstate）は他componentと同じくGit lockの`npm ci --omit=dev`で固定する。diagnosticsは固定12fileとpackage/lock、SDK/types依存は同Git lockの通常npm ci --omit=devで固定し、他componentのsrcを収録しない。未知srcや任意追加payloadを拒否する。完全inventoryで全Node依存を確認し、私有state/資格/本文/DBは収録しない。
 
 背景agent設定の業務source・唯一writer・閉I/Oはusage所有。配布はBUSINESS_FILES['usage']へ上の2fileだけを追加し、同じ固定sourceのpackage生成と完全inventory検証へ渡す。既6設定の保存形式・互換値や他componentのclosureは変更しない。新backendのsourceと同じ通常候補へ接続し、closureだけを先行配布しない。
 
@@ -72,3 +72,7 @@ Data flow after this change (install side only):
 | `container-update-host.execute_module_installer` | installer exit + last stderr line | non-zero exit -> `Failure(<installer code>)` (e.g. `USAGE_INSTALL_FAILED`), else `HOST_MODULE_INSTALL_FAILED`; no longer the generic HOST_UPDATE_EXECUTION_FAILED |
 
 `validate_manifest` with an explicit `state` now raises `MODULE_STATE_INCOMPATIBLE` on inequality. Members/conversation keep their contract() literals (no JS check at install). Packaging keeps the publish-time literal == source export check (MODULE_SOURCE_STATE_INCOMPATIBLE): a stale literal now fails loudly at publish, never silently at production install. No state file, catalog, migration or privilege changes.
+
+## Packaging holds no state
+
+Stateless: each packaging run reads one commit, installs the locked dependencies in a temporary directory, writes one archive and keeps nothing that decides a later run. State of the installed module belongs to the module itself.

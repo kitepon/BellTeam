@@ -1,6 +1,6 @@
 # Process waits (lease-based background command wait)
 
-[Owner of record](README.md). Canonical spec: `bot-7b140b27/docs/process-wait-design-draft.md` v2 (Owner direction 2026-12-16 20:05 JST; Endless review R1-R7, A1-A6). Diagrams and ports only; no code is written before this page and the runtime/lattice pages agree (R7). Stored apart from `bellteam.schedule.v1`, so released clients reading `GET /api/schedules` never see a process wait.
+[Owner of record](README.md). Canonical spec: `bot-7b140b27/docs/process-wait-design-draft.md` v2 (Owner direction 2026-12-16 20:05 JST; Endless review R1-R7, A1-A6). Stored apart from `bellteam.schedule.v1`, so released clients reading `GET /api/schedules` never see a process wait.
 
 Hosting (pinned with [runtime/process-wait-hosting.md](../runtime/process-wait-hosting.md)): the service and its record file live in the Body parent beside `BotScheduler` (sources `src/members/process-waits.mjs` and `process-waits-mcp.mjs` are in the parent-loaded set like `src/scheduler.mjs`), so a members module exchange never ends a wait. The tool handlers call it through the fixed parent port `processWaits.*`.
 
@@ -8,21 +8,7 @@ Scope: a Bot starts one shell command in its own project on main-server (Body co
 
 ## State transitions
 
-```mermaid
-stateDiagram-v2
-  [*] --> connecting: start_process_wait (record + pw-uuid persisted)
-  connecting --> running: condition add ok (spawn, pgid persisted)
-  connecting --> [*]: condition add not_accepted (record removed, PROCESS_WAIT_CONNECT_FAILED)
-  connecting --> settling: condition add unknown (no spawn, settleAction=remove, reason connect_unknown)
-  running --> needs_decision: now >= checkAfter and process alive (connection kept open)
-  needs_decision --> running: extend_process_wait (leaseCount+1, new checkAfter)
-  running --> settling: exit 0 (resolve) / non-0, signal, spawn error (remove)
-  needs_decision --> settling: exit, cancel, task ended, bot deleted, AI pause, boot mismatch
-  running --> settling: cancel, task ended at lease check, bot deleted, AI pause, boot mismatch
-  settling --> settling: tick retry while Lattice not settled or told=false
-  settling --> closed: Lattice ok / unchanged / target never added AND told=true
-  closed --> [*]: pruned 03:00 JST after 24h, only when settled and told
-```
+The state machine is [process-wait.machine.json](../../../../src/members/process-wait.machine.json) (`diagrams show process-wait`). The table below adds the rules of each transition.
 
 | Transition | Rule |
 | --- | --- |

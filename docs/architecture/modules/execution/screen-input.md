@@ -4,17 +4,7 @@ Owner: Kiro (execution). Owner request: 「こういう時に、キー操作を�
 
 From the Bot screen view, the Owner sends one key, or answers the approval dialog currently on screen, to that Bot's seat. Only Aiterm's public tools are used. Bots (the internal port) cannot call this.
 
-```mermaid
-flowchart LR
-  App["Apple / Web screen view<br/>key bar + approval buttons"] -->|"Owner session (4180)"| Api["http-screen-input-api<br/>Owner-only: internal port → 403"]
-  Api -->|"POST …/screen/key {key}"| Key["transport.screenKey(bot,key)<br/>closed key set"]
-  Api -->|"GET …/screen/approval"| Inspect["transport.screenApproval(bot,{action:'inspect'})"]
-  Api -->|"POST …/screen/approval {decision,promptDigest}"| Respond["transport.screenApproval(bot,{action:'respond',…})"]
-  Key --> PtyKey["Aiterm pty_key"]
-  Inspect & Respond -->|claude| ClaudeApproval["Aiterm claude_approval<br/>(anonymous turn: no operation_id)"]
-  Inspect & Respond -->|codex| AgentApproval["Aiterm agent_approval"]
-  PtyKey & ClaudeApproval & AgentApproval --> Seat["the Bot's seat (same session as /screen)"]
-```
+Data flow: view `execution_screen_input` in [module.c4](module.c4).
 
 ## HTTP contract (for Bell / Admi)
 

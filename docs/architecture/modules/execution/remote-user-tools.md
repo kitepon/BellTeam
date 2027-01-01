@@ -12,26 +12,7 @@ for the transport itself.
 
 ## Data flow
 
-```mermaid
-flowchart LR
-  subgraph Container
-    Cfg["user-global config of harness H (/home/bell, UID 1000)<br/>claude ~/.claude.json · codex ~/.codex/config.toml · grok ~/.grok/config.toml<br/>cursor ~/.cursor/mcp.json"]
-    U1["U1 src/user-tools.mjs list H<br/>(parent ingress.userTools.list(botId), run as UID 1000 via seat runner)"]
-    U4["U4 RemoteSeats.prepare (execution)"]
-    U3["U3 src/remote-user-tools.mjs relay<br/>remote seat listener POST/DELETE /api/seat-mcp/user/&lt;name&gt;<br/>same bearer verify (RS06)"]
-    U2["U2 src/run-user-tool.mjs H name<br/>one per (seat launch, name), UID 1000, cwd = Bot's container folder"]
-    Up["user's server: stdio command, or http upstream with its headers"]
-  end
-  subgraph Terminal
-    Caller["Aiterm caller MCP file"]
-    Seat["terminal seat CLI (harness H)"]
-  end
-  Cfg -->|"names + kinds only"| U1 --> U4
-  U4 -->|"mcp_config: user tools + bellteam + call-bridge<br/>user: {type:'http', url:'&lt;seat url&gt;/user/&lt;name&gt;', same headers}"| Caller --> Seat
-  Seat -->|"Streamable HTTP over Aiterm reverse forward"| U3
-  U3 -->|"newline JSON-RPC over stdio"| U2
-  Cfg -->|"full spec, read only by U2"| U2 --> Up
-```
+Data flow: view `execution_remote_user_tools` (module.c4).
 
 ## Functions
 

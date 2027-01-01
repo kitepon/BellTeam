@@ -32,10 +32,11 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
   // A flush (stop, revoke, flush, a new token) also drops the OAuth tokens the http op keeps in memory: the key is a hash of the item, so all of them go (cost: one new token).
   const items = { ...itemCache, get: (...a) => itemCache.get(...a), flush: name => { itemCache.flush(name); forgetTokens(); stopRuns(name); void runHost?.stop(name).catch(() => {}) } }
   // An audit failure never refuses a request (the diagnostic is the caller's); it is swallowed here by design.
-  const record = (rec, outcome, extra = {}) => { void Promise.resolve(audit({ ...rec, outcome, ...extra })).catch(() => {}) }
+  // A held item is marked in the audit only (the answer keeps cache 'hit'); op_class says why it was held.
+  const record = ({ held, ...rec }, outcome, extra = {}) => { void Promise.resolve(audit({ ...rec, outcome, ...extra, ...(held ? { cache: 'stale', op_class: held } : {}) })).catch(() => {}) }
 
   // null = 1Password has no such item; {opClass} = the read failed; else {fields, hit}.
-  const readItem = async (...args) => { try { return await items.get(...args) } catch (error) { return { opClass: error?.opClass ?? 'op_failed' } } }
+  const readItem = async (rec, ...args) => { try { const found = await items.get(...args); if (found?.stale) rec.held = found.stale; return found } catch (error) { return { opClass: error?.opClass ?? 'op_failed' } } }
   // The answer when no fields came. A failed read is not a missing registration; `failed` replaces the text where a caller reads codes (mail, gmail).
   const unread = (rec, found, failed) => {
     if (!found) { record(rec, 'not-registered'); return { outcome: 'not-registered', error: NOT_REGISTERED } }
@@ -73,7 +74,7 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
       if (verdict === 'stopped') items.flush(name)
       record(rec, verdict); return { outcome: verdict, error: REFUSALS[verdict] }
     }
-    const found = await readItem(name, policy.vault, policy.cache_seconds)
+    const found = await readItem(rec, name, policy.vault, policy.cache_seconds)
     if (!found?.fields) return unread(rec, found)
     const env = (request.via === 'mcp' ? runEnv : envReturn)(found.fields, request.command[0])
     if (!env || Object.keys(env).length === 0) { record(rec, 'error'); return { outcome: 'error', error: NOT_REGISTERED } }
@@ -133,7 +134,7 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     if (!caller) { record(rec, 'unknown-caller'); return { request_id, outcome: 'unknown-caller', error: 'The caller is not registered.' } }
     const verdict = authorize(policy, caller, name, where, at.getTime())
     if (verdict !== 'granted') { if (verdict === 'stopped') items.flush(key); record(rec, verdict); return { request_id, outcome: verdict, error: REFUSALS[verdict] } }
-    const found = await readItem(key, policy.vault, policy.cache_seconds)
+    const found = await readItem(rec, key, policy.vault, policy.cache_seconds)
     if (!found?.fields) return { request_id, ...unread(rec, found) }
     const cache = found.hit ? 'hit' : 'miss'
     try { const data = request.action === 'sign' ? signData(found.fields, request.data) : request.action === 'sign-digest' ? signDigest(found.fields, request.data) : request.action === 'ssh-identity' ? sshIdentity(found.fields) : request.action === 'ssh-sign' ? sshSign(found.fields, request.data, request.flags) : useKey(request.action, found.fields, request.data, request.aad ?? ''); record(rec, 'granted', { cache }); return { request_id, outcome: 'granted', data } }
@@ -151,7 +152,7 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     if (!BROWSER_ITEM.test(item) || !BROWSER_ORIGIN.test(request.origin)) return refuse('denied')
     const verdict = authorize(policy, caller, item, undefined, at.getTime())
     if (verdict !== 'granted') { if (verdict === 'stopped') items.flush(item); return refuse(verdict) }
-    const found = await readItem(item, policy.vault, policy.cache_seconds)
+    const found = await readItem(rec, item, policy.vault, policy.cache_seconds)
     if (!found?.fields) return found ? refuse('error', { op_class: found.opClass }) : refuse('not-registered')
     const { username, password, allowed_origin, account_scope, totp_secret } = found.fields, hasTotp = Boolean(totp_secret), cache = found.hit ? 'hit' : 'miss'
     if (account_scope !== scope) return refuse('denied', { cache, hasTotp })
@@ -170,7 +171,7 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     let verdict = authorize(policy, { kind: 'unit', folder: DIAGRAMS_CALLER }, `repo-read ${owner}`, undefined, at.getTime())
     if (verdict === 'granted' && policy.stopped.includes(item)) verdict = 'stopped' // a stop on the item itself holds the raw value back too
     if (verdict !== 'granted') { if (verdict === 'stopped') items.flush(item); return refuse(verdict) }
-    const found = await readItem(item, policy.vault, policy.cache_seconds)
+    const found = await readItem(rec, item, policy.vault, policy.cache_seconds)
     if (!found?.fields) return found ? refuse('error', { op_class: found.opClass }) : refuse('not-registered')
     const { http_auth, http_base, http_secret } = found.fields, cache = found.hit ? 'hit' : 'miss'
     // Only this account's bearer token for the GitHub API leaves, never a wrong or repurposed item's value.
@@ -185,7 +186,7 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     const refuse = (outcome, extra = {}) => { record(rec, outcome, extra); return { ok: false, outcome } }
     const verdict = authorize(policy, { kind: 'unit', folder: OPENCODE_CALLER }, item, undefined, at.getTime())
     if (verdict !== 'granted') { if (verdict === 'stopped') items.flush(item); return refuse(verdict) }
-    const found = await readItem(item, policy.vault, policy.cache_seconds)
+    const found = await readItem(rec, item, policy.vault, policy.cache_seconds)
     if (!found?.fields) return found ? refuse('error', { op_class: found.opClass }) : refuse('not-registered')
     const key = found.fields.gemini_api_key, cache = found.hit ? 'hit' : 'miss'
     if (!/^[\x21-\x7e]{1,512}$/u.test(key ?? '')) return refuse('error', { cache })
@@ -202,7 +203,7 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     if (verdict !== 'granted') { if (verdict === 'stopped') items.flush(item); record(rec, verdict); return { outcome: verdict, error: REFUSALS[verdict] } }
     if (readOnly) rec.grant = 'get'
     request = { ...request, readOnly } // always set here, never the caller's value
-    const found = await readItem(item, policy.vault, policy.cache_seconds)
+    const found = await readItem(rec, item, policy.vault, policy.cache_seconds)
     if (!found?.fields) return unread(rec, found)
     if (request.stream) { // streaming mode (README F23): same checks, the body is piped on the relay's stream socket
       const controller = new AbortController(), seconds = Math.min(Number(found.fields.http_stream_max_seconds) || HTTP_STREAM_MAX_SECONDS, 86400), timer = setTimeout(() => controller.abort(), seconds * 1000)
@@ -226,7 +227,7 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     if (!caller) { record(rec, 'unknown-caller'); return { outcome: 'unknown-caller', error: 'The caller is not registered.' } }
     const verdict = authorize(policy, caller, item, request.cwd ?? request.unit, at.getTime())
     if (verdict !== 'granted') { if (verdict === 'stopped') items.flush(item); record(rec, verdict); return { outcome: verdict, error: REFUSALS[verdict] } }
-    const found = await readItem(item, policy.vault, policy.cache_seconds)
+    const found = await readItem(rec, item, policy.vault, policy.cache_seconds)
     if (!found?.fields) return unread(rec, found)
     try {
       const plan = planRun(found.fields)
@@ -298,7 +299,7 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     if (!caller) { record(rec, 'unknown-caller'); return { outcome: 'unknown-caller', error: 'The caller is not registered.' } }
     const verdict = authorize(policy, caller, name, request.cwd ?? request.unit, at.getTime())
     if (verdict !== 'granted') { if (verdict === 'stopped') items.flush(item); record(rec, verdict); return { outcome: verdict, error: REFUSALS[verdict] } }
-    const found = await readItem(item, policy.vault, policy.cache_seconds)
+    const found = await readItem(rec, item, policy.vault, policy.cache_seconds)
     if (!found?.fields) return unread(rec, found, { error: 'MAIL_NOT_SUBMITTED', detail: 'item' })
     try {
       const result = request.action === 'read' ? await readMail(found.fields, request) : request.action === 'sort' ? await sortMail(found.fields, request) : request.action === 'check' ? await checkMail(found.fields, request) : await sendMail(found.fields, request, { now, ...(mailConnect ? { connect: mailConnect } : {}) })
@@ -314,7 +315,7 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     if (!caller) { record(rec, 'unknown-caller'); return { outcome: 'unknown-caller', error: 'The caller is not registered.' } }
     const verdict = authorize(policy, caller, name, request.cwd ?? request.unit, at.getTime())
     if (verdict !== 'granted') { if (verdict === 'stopped') { items.flush(item); gmailTokens.delete(request.name) } record(rec, verdict); return { outcome: verdict, error: REFUSALS[verdict] } }
-    const found = await readItem(item, policy.vault, policy.cache_seconds)
+    const found = await readItem(rec, item, policy.vault, policy.cache_seconds)
     if (!found?.fields) return unread(rec, found, { error: 'GMAIL_FAILED', detail: 'item' })
     try {
       const result = await callGmail(found.fields, request, { tokens: gmailTokens, name: request.name, fetchImpl, now: () => now().getTime() })
@@ -334,8 +335,8 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     if (!caller) return { outcome: 'unknown-caller', caller: null }
     const verdict = authorize(policy, caller, item, request.unit, now().getTime())
     if (verdict !== 'granted') { if (verdict === 'stopped') items.flush(item); return { outcome: verdict, caller: callerKey(caller) } }
-    const found = await readItem(item, policy.vault, policy.cache_seconds)
-    return found?.fields ? { outcome: 'granted', caller: callerKey(caller), fields: found.fields } : { outcome: 'error', caller: callerKey(caller), opClass: found?.opClass ?? 'not-registered' }
+    const rec = {}, found = await readItem(rec, item, policy.vault, policy.cache_seconds)
+    return found?.fields ? { outcome: 'granted', caller: callerKey(caller), fields: found.fields, held: rec.held } : { outcome: 'error', caller: callerKey(caller), opClass: found?.opClass ?? 'not-registered' }
   }
   const vendorPort = createVendor({ host: vendorHost, open: vendorGate, record, now })
   void reconcileRuns()

@@ -4,7 +4,7 @@ public sealed class ConversationDraft
 {
     public string Text { get; set; } = "";
     public string? Error { get; private set; }
-    // draft.machine.json: a send of this draft and the reading of files for it.
+    // draft.machine.json: a send of this draft, the reading of files for it, and whether it quotes.
     private readonly StateMachineRunner machine = new(StateMachines.Load("draft"));
     public bool Sending => machine.Value["send"]!.GetValue<string>() == "sending";
     public bool Attaching { get => machine.Value["attach"]!.GetValue<string>() == "attaching"; set => machine.Send(value ? "ATTACH" : "ATTACHED"); }
@@ -12,7 +12,8 @@ public sealed class ConversationDraft
     // room-v2: default / auto / all; choosing members (Targets) sends as "member" (Workspace.SendMode).
     public string Mode { get; set; } = RoomSendMode.Default;
     // The message picked for the next send (reply.md); sent as reply_to, cleared when the send starts.
-    public ReplyReference? Quote { get; set; }
+    public ReplyReference? Quote { get => quote; set { quote = value; machine.Send(value is null ? "UNQUOTE" : "QUOTE"); } }
+    private ReplyReference? quote;
     // The selected text of a part reply (full, for the request; Quote.Text is cut for display).
     public QuoteSelection? Selection { get; set; }
     public List<ImageAttachment> Attachments { get; } = [];

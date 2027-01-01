@@ -66,7 +66,7 @@ model {
   integration.assembly -[calls]-> conversation.p_reports
   integration.assembly -[calls]-> conversation.p_retention
   integration.assembly -[calls]-> conversation.p_seatstream_cursor_ingest
-  integration -[unclassified]-> diagnostics.p_diagnostics
+  integration -[calls]-> diagnostics.p_diagnostics
   integration.assembly -[calls]-> diagnostics.p_failure_details
   integration.assembly -[calls]-> distribution.p_distribution_profile
   integration.assembly -[calls]-> execution.p_accounts
@@ -220,15 +220,6 @@ model {
   }
   integration.assembly -[wire]-> runtime.p_kitetab_launcher 'bellteam-kitetab remove for a deleted Bot' {
     metadata { caller 'src/application-services.mjs#createApplicationServices' callee 'src/kitetab-launcher.mjs' }
-  }
-  integration.facades -[wire]-> system.p_programs 'MCP SDK schema validator, imported only' {
-    metadata { caller 'src/current-work-contract.mjs' }
-  }
-  integration.http -[wire]-> system.p_programs 'MCP SDK error types, imported only' {
-    metadata { caller 'src/diagnostic-request-context.mjs' }
-  }
-  integration.updates -[wire]-> system.p_programs 'MCP SDK schema validator, imported only' {
-    metadata { caller 'src/update-center-contract.mjs' }
   }
   integration.tooling -[wire]-> system.p_internet 'development HTTP server' {
     metadata { caller 'scripts/dev-home-server.mjs' }
@@ -821,6 +812,7 @@ views {
     integration.olrw <- execution 'an error halts the connection, no reconnect'
     integration.assembly -> integration.olrw 'ownerSecretGuide: login URL of the pending code card, public listener only'
     integration.olrw <- usage 'receipt of the run, then the auth client is closed'
+    integration.assembly -> diagnostics 'record OLRW_MANAGEMENT_EXECUTION_UNCONFIRMED with <outcome> <reason>, unless the receipt is confirmed'
     integration.assembly -> integration.olrw 'close at body shutdown'
   }
 

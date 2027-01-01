@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { copyFile, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -263,4 +263,74 @@ test('a member with no seat record, or whose record file is gone, has no machine
   await story(ms)
   await rm(join(root, 'state/machine-stream/bot-d.jsonl'))
   assert.deepEqual(await collect(ms.exportRows('bot-d')), [])
+})
+
+// bug-6c872f8d486f: a page never waits for the file index (machine-stream.md "A page never waits for the file index").
+const view = page => J([page.rows, page.skipped])
+async function loaded(t, root, window = 6) { return (await open(t, { window, root, load: true })).ms }
+const pagesOf = async ms => {
+  const newest = await ms.page('bot-d', { limit: 40 }), edge = newest.rows[0]
+  return [newest, await ms.page('bot-d', { limit: 40, before: edge.id }), await ms.page('bot-d', { limit: 40, before: 'msg-1', hint: edge.at })].map(view)
+}
+
+test('first page: read from the end of the file, the same rows with and without the index', async t => {
+  const { ms: writer, root } = await open(t, { window: 6 })
+  await story(writer)
+  const cold = await loaded(t, root)
+  await cold.page('bot-d', { limit: 40 })
+  assert.equal(cold.state.get('bot-d').history, null, 'the newest page starts no index')
+  const without = []
+  for (let n = 0; n < 3; n++) { const ms = await loaded(t, root); ms.build = () => {}; without.push((await pagesOf(ms))[n]) }
+  const built = await loaded(t, root), bot = built.state.get('bot-d')
+  await built.history(bot, 'bot-d')
+  assert.deepEqual(await pagesOf(built), without)
+  assert.equal(JSON.parse(without[0])[0].length >= 40, true)
+
+  // A file replaced by a rename (retention) or grown behind a built index: the page does not wait for the next pass.
+  built.extend = () => new Promise(() => {})
+  await copyFile(built.path('bot-d'), `${built.path('bot-d')}.next`)
+  await rename(`${built.path('bot-d')}.next`, built.path('bot-d'))
+  assert.deepEqual(await pagesOf(built), without)
+
+  // A pass that fails behind a page is reported; the page is answered and the process lives.
+  const failing = await loaded(t, root), reported = t.mock.method(process.stderr, 'write', () => true)
+  failing.extend = () => Promise.reject(Object.assign(new Error('read'), { code: 'EIO' }))
+  assert.deepEqual(await pagesOf(failing), without)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.match(String(reported.mock.calls.at(-1).arguments[0]), /file index failed \(EIO\)/u)
+})
+
+test('first page: a torn batch and its resend across the window edge give every row once', async t => {
+  const { ms: writer, root } = await open(t, { window: 6 })
+  await story(writer)
+  const path = writer.path('bot-d'), lines = (await readFile(path, 'utf8')).trimEnd().split('\n')
+  const clean = await pagesOf(await loaded(t, root))
+  const at = lines.length - 12
+  await writeFile(path, [...lines.slice(0, at + 8), ...lines.slice(at)].join('\n') + '\n')
+  const torn = await loaded(t, root)
+  torn.build = () => {}
+  const ids = (await torn.page('bot-d', { limit: 40 })).rows.map(row => row.id)
+  assert.equal(new Set(ids).size, ids.length)
+  assert.deepEqual(ids, JSON.parse(clean[0])[0].map(row => row.id))
+})
+
+test('first page: a cut more than 20000 records from the end folds as through the index', async t => {
+  const { ms: writer, root } = await open(t, { window: 6 })
+  let cursor = null, n = 0
+  const send = async lines => { const after = `L1:${++n}`; await writer.ingest({ botId: 'bot-d', session: 's', launch_id: 'L1', cursor_from: cursor, cursor_after: after, lines, state: idle }); cursor = after }
+  for (let turn = 0; turn < 30; turn++) await send([words(`w${turn}`), call(`c${turn}`), back(`c${turn}`)])
+  const probe = await loaded(t, root)
+  const edge = (await probe.page('bot-d', { limit: 20 })).rows[0]
+  for (let k = 0; k < 21; k++) await send(Array.from({ length: 1000 }, (_, i) => words(`later ${k}-${i}`)))
+  const cold = await loaded(t, root), warm = await loaded(t, root)
+  cold.build = () => {}
+  await warm.history(warm.state.get('bot-d'), 'bot-d')
+  assert.equal(view(await cold.page('bot-d', { limit: 20, before: edge.id })), view(await warm.page('bot-d', { limit: 20, before: edge.id })))
+})
+
+test('first page: closings read from the end are applied in file order', async t => {
+  const { ms } = await open(t, { window: 6 }), bot = ms.bot('bot-d')
+  ms.trackOlder = (_bot, _botId, requests) => requests.set('r', { id: 'r', botId: 'bot-d', seq: 1, status: 'pending', binding: { permission: true } })
+  ms.cards(bot, 'bot-d', [{ seq: 1 }], [{ request_id: 'r', local: 'rejected', at: 't2' }, { request_id: 'r', local: 'answered', at: 't1', decision: 'allow' }]) // newest first, as read
+  assert.equal(bot.requests.get('r').status, 'expired')
 })

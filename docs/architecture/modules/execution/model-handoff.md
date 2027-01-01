@@ -6,24 +6,7 @@
 
 Aiterm世代: 捕捉するconnectionは渡すjobのpin（`job.native`）から取る。prepareは捕捉中、beginは`operation.completion`までjobのpinをholdする（[aiterm-generation-pin.md](aiterm-generation-pin.md)）。
 
-```mermaid
-flowchart LR
-  Ingress[元handler 閉8ctx] --> Save[既希望保存 / 同application]
-  Save --> Capture[await前に元SDK/transportを捕捉]
-  Capture --> Aiterm[Aiterm公開 capture/control adapter]
-  Aiterm --> Anchor[唯一のlive job/receiptと原delivery一件read]
-  Anchor --> Intent[既ConfigurationIntents早期保存 / Root tuple一回固定]
-  Intent --> Response[元response metadata返却]
-  Intent --> Bound[同元op bind一回 / 元responseと独立]
-  Response --> Receipt[元response実受領receipt]
-  Bound --> Effect[interrupt→Ended→configure→Configured→resume]
-  Receipt --> Effect
-  Effect --> Read[元op read / 単調revision / 実終端]
-  Save --> Stop[停止/後続希望保存]
-  Stop --> Revoke[同元op独立revoke]
-  Stop --> Admission[同Botの新配送受付を同期で閉鎖]
-  Read --> Lifetime[実completion終端まで旧世代追跡]
-```
+The handoff is dormant; today `update_self` follows view `execution_configuration_apply`.
 
 元接続をawait前に捕捉し、currentConnectionで欠測/connecting/元参照不一致を拒否する。control/full capabilityもcapture前に確認し、capture-onlyから全M metadataを作らない。新connect/別SDK/OS probeを発行しない。既AITERM_DISTの提供済公開distだけを利用する。capture5秒/元signalの窓と実同call検証、受領後作用の独立gateを分ける。本文/opaque tokenを公開投影へ混ぜない。sourceはPR407固定cfbc693fを基準にV/T/J保存終端契約を維持する。納品の成立範囲はconsumer-source-result.jsonへ固定する。
 
@@ -48,15 +31,6 @@ load closureで新規必要fileはsrc/model-handoff.mjs。既clientと新intent�
 | 元MCP/metadata窓 → prepare | 同deadline/AbortSignal。期限又はabortでcaller待機を拒否 | 元窓はconsumer所有、readごとに延長しない |
 | Aiterm capture / 会話read → caller | 元result又は拒否。窓内のみ後続checkへ、失効後は遅着を回収するだけ | 読取結果から失効後prepareHandoff/metadata新発行0 |
 | 元capture / reading.completion → dispatcher | 真の実終端まで元Promise identityを追跡 | 会話leaseは会話所有。caller打切りで終端を偽造・早期解放しない |
-
-```mermaid
-flowchart LR
-  Window[元deadline / signal] --> Wait[同窓captureとread caller待機]
-  Result[元capture / anchor result] --> Wait
-  Wait -->|窓内result| Check[元job / 接続 / 希望検査]
-  Wait -->|期限又はabort| Fallback[prepare null / 既通常apply分岐]
-  Real[元capture / read completion] --> Track[真の終端までdispatcher追跡 / 会話lease保持]
-```
 
 対象は元await二か所の有限化。prepareHandoffの耐久保存や通常設定applyを含む全HTTP wall時間の上限、子強制取消ACKを保証しない。
 

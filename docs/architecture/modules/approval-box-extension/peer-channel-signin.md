@@ -20,27 +20,7 @@ Facts that bind the design (Mint 1.24, via Tronie):
 
 ## 2. State diagram (one machine, all platforms)
 
-```mermaid
-stateDiagram-v2
-  [*] --> SignedOut
-  SignedOut --> SigningIn: person taps 決裁箱にサインイン (system browser, web sign-in only)
-  SigningIn --> SignedOut: cancelled / failed (reason shown, button again)
-  SigningIn --> Joining: pass received (stored in the app's own foreign store)
-  Live --> SignedOut: close 4410 (account deleted, contract 13): clear this instance's pass and device keys
-  Live --> NeedsApproval: another device removed this one from the registry (5.5): still signed in, no longer verified
-  Joining --> NotEntitled: device join answers no_entitlement / POST /pc/v1/turn 403 not_entitled
-  Joining --> NeedsApproval: registry has slots this device cannot verify (5.1, 5.7)
-  Joining --> Live: empty mirror, genesis created (5.1) or exempt account admitted
-  NeedsApproval --> Waiting: person asks for approval (code + QR from this device)
-  Waiting --> Live: a verified device admits this one (5.3)
-  Waiting --> NeedsApproval: code expired or refused (reason shown, ask again)
-  Live --> Reconnecting: relay unreachable (not signed out)
-  Reconnecting --> Live: relay back (backoff 1,2,4..30 s, no cap) or manual retry
-  Live --> SignedOut: socket closed 4401 pass_ended, a 401 from any /pc/v1 HTTP call (turn, registry), or the person signs out of Approval Box
-  NotEntitled --> SignedOut: person signs out
-  NotEntitled --> Joining: entitlement changed (manual check, or the next launch)
-  Waiting --> SignedOut: person signs out
-```
+No diagram here: a module draws only its own code, in its `module.c4`.
 
 Every state leaves by an action on the same screen or by the next launch; none waits for an operator. A device that finds slots it cannot verify never makes a genesis alone. `4401 pass_ended` is signed out, not a network drop; the server sends it on expiry but also when the person stops this device from the Approval Box phone app, signs out elsewhere, uses stop-all-others, or the pass is replaced, so the copy never claims an expiry. A 401 from any `/pc/v1` HTTP call is treated the same (a socket may not be open when the pass ends). `4403` is for connectors only; a device never receives it.
 

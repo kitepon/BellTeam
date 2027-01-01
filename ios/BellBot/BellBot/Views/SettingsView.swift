@@ -36,7 +36,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         case .summary: String(localized: "チーム補助AI")
         case .terminals: String(localized: "端末")
         case .notifications: String(localized: "通知")
-        case .display: String(localized: "表示")
+        case .display: String(localized: "settings.display.title", defaultValue: "表示")
         case .connection: String(localized: "接続")
         case .integrations: String(localized: "外部連携")
         case .mcp: String(localized: "MCP")
