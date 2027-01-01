@@ -108,7 +108,7 @@ test('Bot内部リスナーからのワークスペースAPIアクセスは全�
   assert.match(await panelHtml.text(), /id="toggleSidebarBtn"/)
 
   // The state machine runner the page imports, under the panel cookie and CSP
-  for (const name of ['runner.mjs', 'definition.mjs', 'xstate/xstate.esm.js', 'machines/rtc.mjs']) {
+  for (const name of ['runner.mjs', 'definition.mjs', 'xstate/xstate.esm.js', 'machines/rtc.mjs', 'machines/render-mode.mjs', 'machines/view.mjs']) {
     const script = await fetch(`${ownerBase}/api/workspace/panel/${name}`, { headers: { cookie: cookiePair } })
     assert.equal(script.status, 200, name)
     assert.match(script.headers.get('content-security-policy'), /script-src 'self'/)
@@ -552,7 +552,7 @@ test('下部の変更ファイルドック: Diffタブ・0件・非git・折り�
     const els = {}
     new Function('state', '$', 't', 'curSpecial', 'curTab', renderDock.replace(/for \(const f of files\) \{[\s\S]*\n  \}\n/, '') + 'renderDock()')(
       { diffData: { isGitRepo: true, files: [{ added: 1, deleted: 0 }] }, ...state }, id => els[id] ??= el(), () => '',
-      () => state.home ? '' : state.activeSpecial, () => state.home ? null : state.tab)
+      () => state.home ? '' : state.activeSpecial, () => state.home ? null : state.tab) // stubs of the two view readers
     return els.changeDock.style.display === 'flex'
   }
   assert.equal(shown({ activeSpecial: '', tab: null }), true)
@@ -571,8 +571,7 @@ test('ホームボタン: ≡の直下、インラインSVG、Welcomeに戻る�
   const header = /<header[\s\S]*?<\/header>/.exec(renderWorkspacePanelHtml().split('<body')[1])[0]
   assert.ok(header.indexOf('id="toggleSidebarBtn"') < header.indexOf('id="homeBtn"') && header.indexOf('id="homeBtn"') < header.indexOf('id="openTabs"'))
   assert.match(/<button id="homeBtn"[\s\S]*?<\/button>/.exec(header)[0], /<svg /)
-  assert.match(js, /\$\('homeBtn'\)\.onclick = \(\) => \{ state\.home = true; showActive\(\) \}/)
-  for (const s of ['state.home = false\n  showActive()', "() => { state.home = false; state.activeSpecial = ''", 'curSpecial() === kind, () => { state.home = false;', "state.activeSpecial = ''\n  state.home = false"]) assert.ok(js.includes(s), s)
+  assert.match(js, /\$\('homeBtn'\)\.onclick = \(\) => show\('HOME'\)/) // behaviour: workspace-browser-keys.test.mjs
   assert.doesNotMatch(/function showActive[\s\S]*?\n\}\n/.exec(js)[0], /state\.tabs = |state\.special = /) // Home never closes a tab
 })
 
