@@ -174,6 +174,12 @@ export class CloneSeats {
       userMcp: row.userMcp ?? [], ...(row.route ? { route: row.route } : {}) }
   }
 
+  // The terminal clone seat whose folder holds this path: its images are read through that seat, not the main one.
+  sessionAt(botId, path) {
+    const slashed = value => String(value).replaceAll('\\', '/'), wanted = slashed(path)
+    return [...this.state.rows.values()].find(row => row.botId === botId && row.terminalId && wanted.startsWith(`${slashed(row.cwd)}/`))?.sessionName
+  }
+
   records() {
     return Object.fromEntries([...this.state.rows.keys()].map(name => [name, this.record(name)]).filter(([, record]) => record))
   }

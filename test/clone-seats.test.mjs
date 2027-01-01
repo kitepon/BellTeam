@@ -291,6 +291,9 @@ test('a terminal member clone launches on the terminal, forwards its transcript 
   assert.equal(ingested.length, 1)
   assert.match(ingested[0].join(' '), /remote-ingest.*--clone.*"sessionKind":"clone"/u)
 
+  await assert.rejects(transport.readSeatImage(bot, `${cwd}/shot.png`, 10), { code: 'IMAGE_REMOTE_READ_UNAVAILABLE' })
+  assert.equal(calls.findLast(call => call.name === 'image_read').args.session_id, NAME)
+
   await transport.client.call('pty_close', { session_id: NAME, hibernate: true })
   assert.equal(revoked.length, 0)
   await transport.runClone(input({ resume: true }))
