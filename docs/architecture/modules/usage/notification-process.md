@@ -156,17 +156,6 @@ runtime案のUID1001固定は寿命/協調writerの分離を提供する。同UI
 
 部品の再起動と制限行の状態（a503）:
 
-```mermaid
-stateDiagram-v2
-  [*] --> backoff
-  backoff --> available: ready（running）
-  available --> backoff: 子が落ちた・probe失敗（lost）
-  available --> available: 1800秒続けて元気 → 閉じる合図を1回（このプロセスで未送信なら、他プロセスが残した行のため）
-  backoff --> backoff: 再起動を5回/1800秒 → 制限行を開く（1回だけ）
-  available --> closed: close
-  backoff --> closed: close
-```
-
 | 行（診断） | 入力 | 次 |
 | --- | --- | --- |
 | 無し | 5回目の再起動（1800秒窓） | 開く |

@@ -20,14 +20,13 @@ A request after login: the app sends `Authorization: Bearer <token>`; in Enforce
 
 ### 2a. Server login mode
 
-```mermaid
-stateDiagram-v2
-  [*] --> Legacy: no homeLogin row, or the server is unbound
-  Legacy --> Enforced: the first proof with the setup code (account) or the first console login binds the owner
-  Enforced --> Enforced: sessions, console issue, revoke, sweep
-  Enforced --> Rebind: console reset-owner (every session ends)
-  Rebind --> Enforced: a new setup code and a proof bind an owner
-```
+| Mode | Event | Next |
+| --- | --- | --- |
+| (start) | no homeLogin row, or the server is unbound | Legacy |
+| Legacy | the first proof with the setup code (account), or the first console login, binds the owner | Enforced |
+| Enforced | sessions, console issue, revoke, sweep | Enforced |
+| Enforced | console `reset-owner` (every session ends) | Rebind |
+| Rebind | a new setup code and a proof bind an owner | Enforced |
 
 `Legacy` is today's path unchanged (local mode or Cloudflare Access); it is left only by the binding, the owner's own act. The body writes `state/login-enforced` the first time the row says `enforced:true` and never removes it, so a restart, a usage rollback or a reset never returns to Legacy. A body that finds the marker but no usable row (a usage child without the part, not yet loaded, or down) answers **503 `SESSION_STORE_UNAVAILABLE`** and never opens; apps keep their tokens (only a definite 401 deletes one). The same holds when the home part has **no state loaded** (after a restart, or after a failed save): the guard answers "cannot judge" and the body maps it to 503, never 401 (a485-home-part-0193; library 0.19.3 `publishedSet()` answers `v:0` then). The usage child publishes a row only from a loaded part: a set with `v !== 1` is not published, the body keeps its last row, and the next call publishes again (an empty set must never reach the guard, because it would read as "none" = 401 and every app would delete its token). In `Rebind` every request but the `/api/home/login/*` ones is 401. In Enforced a Cloudflare Access JWT is no longer an owner proof; Access may stay in front as a network gate. `cloudflare.publicUrl` is unchanged for the other features.
 
@@ -35,16 +34,16 @@ stateDiagram-v2
 
 A session admits an app and decides nothing about the contract. **a540 (2026-11-23, the Owner: billing is on the client only): the server gates nothing.** It keeps no billing state, overlays no `entitlementState` and refuses nothing for money; each app checks its own store. Until the library's local mode (contract 1.35 section 10) is mounted, the home part still holds the operator's entitlement list inside its own session record; the body never reads it.
 
-```mermaid
-stateDiagram-v2
-  [*] --> active: proof accepted (owner's account)
-  active --> active: use (sweep: used/streaming); ticket check ok (at most every 10 min per session in use)
-  active --> ended: DELETE sessions/{own id} (sign-out)
-  active --> ended: ticket check answers 401 (that device stopped, stop-all-others, past its 14 days)
-  active --> ended: 14 days without use (server clock)
-  active --> active: operator not reachable: the last answer holds, never turned into none by an outage
-  ended --> [*]: record deleted; token hash leaves the set; the body closes that session's open /api/events
-```
+| Session | Event | Next |
+| --- | --- | --- |
+| (start) | proof accepted (the owner's account) | active |
+| active | use (sweep: used / streaming); ticket check ok (at most every 10 min per session in use) | active |
+| active | operator not reachable: the last answer holds, never turned into none by an outage | active |
+| active | `DELETE sessions/{own id}` (sign-out) | ended |
+| active | ticket check answers 401 (that device stopped, stop-all-others, past its 14 days) | ended |
+| active | 14 days without use (server clock) | ended |
+
+An ended session's record is deleted, its token hash leaves the set, and the body closes that session's open `/api/events`.
 
 ## 4. Public surface and answers
 
@@ -77,14 +76,14 @@ Who may do what: any session of the owner's account may list and end any listed 
 
 **State of one listed session** (extends section 3)
 
-```mermaid
-stateDiagram-v2
-  [*] --> listed: proof accepted (a row with passId)
-  listed --> ended: DELETE sessions/{id} (end here, now; the app's own stop or sign-out)
-  listed --> ended: the operator refused its pass (stop passId), seen at the next ticket check (at most 10 min + one sweep)
-  listed --> ended: 14 days without use
-  ended --> [*]: the row leaves the list; a later DELETE of the id answers 404 SESSION_NOT_FOUND
-```
+| Listed session | Event | Next |
+| --- | --- | --- |
+| (start) | proof accepted (a row with passId) | listed |
+| listed | `DELETE sessions/{id}` (end here, now; the app's own stop or sign-out) | ended |
+| listed | the operator refused its pass (`stop(passId)`), seen at the next ticket check (at most 10 min + one sweep) | ended |
+| listed | 14 days without use | ended |
+
+An ended row leaves the list; a later DELETE of the id answers 404 `SESSION_NOT_FOUND`.
 
 The self-exit of every wait here is time: a session whose pass was refused leaves by itself at the next ticket check, and the DELETE only shortens it. Nothing in this API needs a body or usage release beyond library 0.18.5 itself; the platform screens only call the routes above.
 

@@ -47,16 +47,6 @@ Each operation keeps selected-slot sessions separate. cancel/start for 2nd canno
 | any | an entry settles while others are behind it | the next one starts; a failure does not stop the queue |
 | any | usage process exit or restart | none (memory only, never in a handoff) |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Waiting: status, key idle or tail is a change or a running read
-  Waiting --> Waiting: status joins
-  Waiting --> Running: its turn
-  Running --> [*]: read succeeds or fails
-  Waiting --> [*]: usage process exit
-  Running --> [*]: usage process exit
-```
-
 - **The 60 s limit ends one caller's wait, not the shared read.** Each caller's deadline counts from its own root call. A first caller that times out or leaves does not end its root: the parent keeps that root's authority until the real request completes (`createUsageAssembly` `start`), so the `auth.call` / `auth.listAccounts` / `auth.prepareAccount` effects of the shared read stay under the first caller's root. A joiner that came later still gets the result if it arrives within the joiner's own deadline, otherwise it gets its own timeout.
 - **Self-exit.** The entry leaves the queue when the read settles. A read is a few effects in a row, and each ends by the child's own 60 s limit per effect (`src/module-ipc.mjs`). No lifetime, cache, new timeout or longer limit is added.
 - **Joiners do not retry.** A failed shared read answers every joiner with that error; the next status reads anew. Joiners run no effect of their own and do not take the read over.
