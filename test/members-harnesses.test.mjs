@@ -7,7 +7,7 @@ import { MEMBER_HARNESSES, ALL_MEMBER_HARNESSES, createHarnessGate } from '../sr
 import { loadBots } from '../src/bots.mjs'
 import { validateMembersEffect, validateMembersEffectResult } from '../src/members/protocol.mjs'
 
-const commercial = ALL_MEMBER_HARNESSES.filter(id => !['gemini-web', 'opencode'].includes(id))
+const commercial = ALL_MEMBER_HARNESSES.filter(id => id !== 'gemini-web')
 const context = { generation: 'g', leaseId: 'l', rootId: '1', ownerWrite: false, continuation: false }
 
 test('developer profile lists gemini-web and opencode, and bots.mjs accepts the structural set', async () => {
@@ -27,11 +27,13 @@ test('a commercial-profile child asks the parent only for developer harnesses, o
   const gate = createHarnessGate({ own: commercial, ask: async () => { asks++; return { harnesses: [...ALL_MEMBER_HARNESSES] } } })
   await gate(undefined); await gate('claude')
   assert.equal(asks, 0)
-  await gate('gemini-web'); await gate('opencode')
+  await gate('opencode')
+  assert.equal(asks, 0)
+  await gate('gemini-web')
   assert.equal(asks, 1)
   const refusing = createHarnessGate({ own: commercial, ask: async () => ({ harnesses: commercial }) })
   await assert.rejects(refusing('gemini-web'), { code: 'MEMBERS_INPUT_INVALID', status: 400 })
-  await assert.rejects(refusing('opencode'), { code: 'MEMBERS_INPUT_INVALID', status: 400 })
+  await refusing('opencode')
 })
 
 test('a failed ask is not remembered and a developer-profile child never asks', async () => {

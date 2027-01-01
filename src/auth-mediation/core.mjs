@@ -18,8 +18,6 @@ import { BROWSER_CALLER, BROWSER_ITEM, BROWSER_ORIGIN, BROWSER_SCOPE, SEAT_LOGIN
 import { LIMITS, listFolders, openImap, readFolder, sortMessage } from './imap.mjs'
 import { createVendor } from './vendor.mjs'
 
-// Gemini key (README F31): the fixed internal caller, and the one name that is both the grant command and the item (so one stop holds it back).
-const OPENCODE_CALLER = 'internal:bellteam-opencode', GEMINI_KEY_ITEM = 'geminikey opencode'
 const NOT_REGISTERED = 'This command is not registered.'
 const refuse = message => Object.assign(new Error(message), { code: 'RUN_REFUSED' })
 // A reason the caller may see (a server's status code or one of our fixed words): never a value from the item or the request.
@@ -67,8 +65,7 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
       record(rec, 'denied'); return { outcome: 'denied', error: 'The working folder is outside your project.' }
     }
     // A browser-login grant opens the browser methods only (F29): through exec it would hand out upper-case, file: or ssh-key fields of the login item.
-    // The same for the Gemini key item (F31), whatever a grant says.
-    if (BROWSER_ITEM.test(name) || name === GEMINI_KEY_ITEM) { record(rec, 'denied'); return { outcome: 'denied', error: REFUSALS.denied } }
+    if (BROWSER_ITEM.test(name)) { record(rec, 'denied'); return { outcome: 'denied', error: REFUSALS.denied } }
     const verdict = authorize(policy, caller, name, request.cwd, at.getTime())
     if (verdict !== 'granted') {
       if (verdict === 'stopped') items.flush(name)
@@ -178,20 +175,6 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     if (http_auth !== 'bearer' || String(http_base).toLowerCase().replace(/\/$/u, '') !== `https://api.github.com/repos/${owner}` || !/^[\x21-\x7e]{1,512}$/u.test(http_secret ?? '')) return refuse('error', { cache })
     record(rec, 'granted', { cache })
     return { ok: true, token: http_secret }
-  }
-  // Gemini key (F31): the API key of an OpenCode credit seat, for the body to hand to that one launch. Child IPC only.
-  async function geminiKey() {
-    const at = now(), policy = await store.read(), item = GEMINI_KEY_ITEM
-    const rec = { time: at.toISOString(), request_id: randomUUID(), caller: OPENCODE_CALLER, item, via: 'internal' }
-    const refuse = (outcome, extra = {}) => { record(rec, outcome, extra); return { ok: false, outcome } }
-    const verdict = authorize(policy, { kind: 'unit', folder: OPENCODE_CALLER }, item, undefined, at.getTime())
-    if (verdict !== 'granted') { if (verdict === 'stopped') items.flush(item); return refuse(verdict) }
-    const found = await readItem(rec, item, policy.vault, policy.cache_seconds)
-    if (!found?.fields) return found ? refuse('error', { op_class: found.opClass }) : refuse('not-registered')
-    const key = found.fields.gemini_api_key, cache = found.hit ? 'hit' : 'miss'
-    if (!/^[\x21-\x7e]{1,512}$/u.test(key ?? '')) return refuse('error', { cache })
-    record(rec, 'granted', { cache })
-    return { ok: true, key }
   }
   // Http (F14): the module makes the request with the credential added and returns the response. Grant command "http <name>"; item "http <name>".
   async function http(request) {
@@ -340,5 +323,5 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
   }
   const vendorPort = createVendor({ host: vendorHost, open: vendorGate, record, now })
   void reconcileRuns()
-  return { vendor: vendorPort.vendor, flushVendor: vendorPort.flush, resolve, admin, keyuse, http, mail, gmail, run, browserLogin, browserLoginForBot, repoRead, geminiKey, reconcileRuns, 'direct-entry': directEntry, openProviderSession: (send, onClose) => entry?.openSession(send, onClose) ?? null }
+  return { vendor: vendorPort.vendor, flushVendor: vendorPort.flush, resolve, admin, keyuse, http, mail, gmail, run, browserLogin, browserLoginForBot, repoRead, reconcileRuns, 'direct-entry': directEntry, openProviderSession: (send, onClose) => entry?.openSession(send, onClose) ?? null }
 }

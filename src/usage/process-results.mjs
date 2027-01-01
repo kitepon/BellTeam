@@ -17,9 +17,11 @@ const auth = value => value === null || named(value, ['status', 'url', 'user_cod
   && ['waiting', 'authenticated', 'blocked', 'failed'].includes(value.status) && typeof value.input_required === 'boolean'
   && (!Object.hasOwn(value, 'terminal') || terminalValid(value.terminal))
 // removable / startWarning ride on every snapshot (uniform sign-out and the relogin warning); a body older than this reads neither.
-const snapshotExtras = ['removable', 'startWarning']
+// startTerms rides on OpenCode's (opencode-seat.md).
+const snapshotExtras = ['removable', 'startWarning', 'startTerms']
 const extrasValid = value => (!Object.hasOwn(value, 'removable') || typeof value.removable === 'boolean')
   && (!Object.hasOwn(value, 'startWarning') || value.startWarning === null || typeof value.startWarning === 'string')
+  && (!Object.hasOwn(value, 'startTerms') || typeof value.startTerms === 'string')
 const timeline = (kind, value) => Array.isArray(value) && value.every(row => exact(row, ['id', 'kind', 'direction', 'at', 'message', 'sender', kind])
   && row.kind === kind && row.direction === 'incoming' && typeof row.message === 'string'
   && exact(row.sender, ['id', 'name']) && typeof row.sender.name === 'string' && record(kind === 'secret_request' ? 'secret' : 'question', row[kind]))
