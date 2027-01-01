@@ -1,13 +1,33 @@
+import { existsSync, readFileSync } from 'node:fs'
 import { json, readJson } from '../http-response.mjs'
 import { requireRoom } from '../room-access.mjs'
 import { isRelativeWorkspaceInput, parseWorkspacePathInput } from './path-input.mjs'
 import { createWorkspaceBackend } from './fs-backend.mjs'
 import { resolveLocale } from './i18n.mjs'
 import { WORKSPACE_PANEL_JS } from './panel-client.mjs'
+import rtcMachine from './rtc.machine.json' with { type: 'json' }
 import { renderWorkspacePanelHtml, WORKSPACE_PANEL_CSS } from './panel-html.mjs'
 import { createPanelSessionStore, createPreviewTokenStore, isBlockedPreviewRelPath, isPanelCookieAllowedPath } from './tickets.mjs'
 
-const PANEL_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https: http:; img-src 'self' data: blob: https: http:; font-src 'self' data: https: http:; frame-src 'self'; connect-src 'self' ws: wss:; form-action 'none'; base-uri 'self'"
+export const PANEL_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https: http:; img-src 'self' data: blob: https: http:; font-src 'self' data: https: http:; frame-src 'self'; connect-src 'self' ws: wss:; form-action 'none'; base-uri 'self'"
+// The panel page runs its state machines with the same runner as the server. It has no import map (script-src 'self'),
+// so the one bare specifier is rewritten to the served XState files.
+const source = path => readFileSync(new URL(path, import.meta.url), 'utf8')
+const XSTATE_DIR = new URL('.', import.meta.resolve('xstate'))
+const PANEL_MODULES = new Map([
+  ['runner.mjs', source('../diagrams/runner.mjs').replace("'xstate'", "'./xstate/xstate.esm.js'")],
+  ['definition.mjs', source('../diagrams/definition.mjs')],
+  ['machines/rtc.mjs', `export default ${JSON.stringify(rtcMachine)}\n`],
+])
+
+/** The module the panel page imports at /api/workspace/panel/<name>, or null. */
+export function panelModule(name) {
+  if (PANEL_MODULES.has(name)) return PANEL_MODULES.get(name)
+  const file = /^xstate\/([\w-]+\.esm\.js)$/u.exec(name)?.[1]
+  const url = file && new URL(file, XSTATE_DIR)
+  return url && existsSync(url) ? readFileSync(url, 'utf8') : null
+}
+
 const PREVIEW_CSP = "default-src 'self' http: https: data: blob: 'unsafe-inline' 'unsafe-eval'; form-action 'none'; frame-ancestors 'self'"
 
 function sendStatic(response, status, contentType, body, extraHeaders = {}) {
@@ -202,6 +222,12 @@ export function createWorkspaceApi({ workspace, internal = false }) {
       if (url.pathname === '/api/workspace/panel/app.js') {
         if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
         return sendStatic(response, 200, 'text/javascript; charset=utf-8', WORKSPACE_PANEL_JS, { 'content-security-policy': PANEL_CSP })
+      }
+
+      const panelScript = url.pathname.startsWith('/api/workspace/panel/') ? panelModule(url.pathname.slice('/api/workspace/panel/'.length)) : null
+      if (panelScript !== null) {
+        if (request.method !== 'GET') return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+        return sendStatic(response, 200, 'text/javascript; charset=utf-8', panelScript, { 'content-security-policy': PANEL_CSP })
       }
 
       if (url.pathname === '/api/workspace/room-members') {
