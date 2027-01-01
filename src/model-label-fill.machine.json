@@ -1,0 +1,43 @@
+{
+  "id": "execution-model-label-fill",
+  "version": "1",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A label miss of a CLI catalog harness starts one background read.",
+      "on": {
+        "MISS": {
+          "target": "reading"
+        },
+        "READ_ENDED": {
+          "target": "quiet"
+        }
+      }
+    },
+    "reading": {
+      "description": "The background read of this harness runs; further misses start nothing.",
+      "on": {
+        "FILL_ENDED": {
+          "target": "idle"
+        }
+      }
+    },
+    "quiet": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A catalog read ended less than 10 minutes ago; a miss starts nothing. A CLI not ready yet spawned nothing and does not lead here.",
+      "on": {
+        "QUIET_OVER": {
+          "target": "idle"
+        },
+        "READ_ENDED": {
+          "target": "quiet"
+        }
+      }
+    }
+  }
+}

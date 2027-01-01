@@ -112,6 +112,7 @@
     "src/harness-cli-wait.mjs",
     "src/gemini-web-seat.mjs",
     "src/model-catalog.mjs",
+    "src/model-label-fill.machine.json",
     "src/http-screen-input-api.mjs",
     "src/ai-control-state-transfer.mjs",
     "src/bot-execution-errors.mjs",

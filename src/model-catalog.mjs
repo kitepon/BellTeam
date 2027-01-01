@@ -1,6 +1,7 @@
 // ハーネス固有の取得・モデルID・エフォートの変換はAitermが所有する。
 // BellTeamは編集時と設定変更時に実行環境の一覧を取得し、永続化・再試行はしない。
 import { AitermClient } from './aiterm-client.mjs'
+import fillMachine from './model-label-fill.machine.json' with { type: 'json' }
 import { mcpDisconnectContext } from './mcp-request-context.mjs'
 import { harnessCliWait, HARNESS_NOT_INSTALLED } from './harness-cli-wait.mjs'
 import { OPENCODE_MACHINE, fuelOf, openCodeCreditOn, openCodeKeyEnv, openCodeLaunchRow, openCodeModelName } from './opencode-fuel.mjs'
@@ -46,7 +47,8 @@ export class LiveModelCatalog {
     const label = this.labels.get(harness)?.get(modelId)
     if (label) return label
     // Only the CLI catalogs fill on a miss: gemini-web is read when asked (signed out, its read opens the Owner's login pane).
-    if (Object.hasOwn(HARNESSES, harness) && !this.labelFills.has(harness) && !(this.now() < this.labelQuietUntil.get(harness))) {
+    const state = this.labelFills.has(harness) ? 'reading' : this.now() < this.labelQuietUntil.get(harness) ? 'quiet' : 'idle'
+    if (Object.hasOwn(HARNESSES, harness) && fillMachine.states[state].on.MISS) {
       this.labelFills.add(harness)
       // The read logs its own failure (forHarness); the labels already held stay.
       this.forHarness(harness).catch(() => {}).finally(() => this.labelFills.delete(harness))
