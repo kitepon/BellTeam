@@ -207,7 +207,8 @@ export class DurableMessageReceipts extends BellTeamMessenger {
       if (await this.store.hasInterim(botId, id)) return { accepted: true, id }
       await this.bots.refresh?.()
       if (!this.bots.has(botId)) throw Object.assign(new Error('BOT_NOT_FOUND'), { code: 'BOT_NOT_FOUND', status: 404 })
-      await this.appendDurable({ schema: 'bellteam.interim-word.v1', id, at: new Date(time).toISOString(), bot: botId, group_id: turnId, text,
+      // at is the save time, as for every word: a row dated in the past sorts behind what an open chat already holds, and ?after= never brings it.
+      await this.appendDurable({ schema: 'bellteam.interim-word.v1', id, at: this.now(), written_at: new Date(time).toISOString(), bot: botId, group_id: turnId, text,
         ...(kind === 'answer' ? { kind } : {}), from_seat: { kind: 'clone', clone_id: cloneId, ...(number === undefined ? {} : { number }) },
         from_identity: memberIdentity(this.bots, botId) })
       return { accepted: true, id }
