@@ -7,6 +7,7 @@ import { isSupportedServerURL } from './server-address.mjs'
 import { UpdatePushAttempts, apnsReceipt, jstNow, updatePushReason } from './update-push-attempts.mjs'
 import { createRunner } from './diagrams/runner.mjs'
 import relaySendMachine from './relay-send.machine.json' with { type: 'json' }
+import providerMachine from './push-provider.machine.json' with { type: 'json' }
 
 // A token another app (bundle id) registered can never receive this topic, like 410; dropped, but reported once since a wrong topic setting also looks like this.
 const RELAY_FAILURES_BEFORE_REPORT = 3
@@ -14,6 +15,8 @@ const APNS_NOT_FOR_TOPIC = 'APNS_HTTP_400_DEVICETOKENNOTFORTOPIC'
 
 export const APNS_IDLE_TIMEOUT_MS = 5 * 60 * 1000
 export const RELAY_RETRY_DELAYS_MS = [5, 10, 20, 40, 60, 60].map(seconds => seconds * 1000)
+export const createProviderLink = () => createRunner(providerMachine, { guards: { disabled: ({ enabled }) => !enabled } })
+
 export class PushNotifications {
   constructor({ root, bots, diagnostics, provider = null, fetch: request = fetch }) {
     this.root = root
@@ -21,6 +24,7 @@ export class PushNotifications {
     this.diagnostics = diagnostics
     this.provider = provider
     this.injected = provider
+    this.link = createProviderLink()
     this.request = request
     this.error = null
     this.relayFailures = 0
@@ -51,10 +55,12 @@ export class PushNotifications {
   async configure({ enabled, relayUrl }) {
     const previous = this.provider
     this.provider = null
+    this.link.send({ type: 'CONFIGURE' })
     previous?.stopRetries?.()
     await Promise.all(this.inflight)
     this.error = null // after the drain: a woken push records its failure while draining
     previous?.close()
+    this.link.send({ type: 'DRAINED', enabled })
     if (!enabled) return this.status()
     try {
       // The relay is the only push path (Tronie 2026-11-27): no relay URL means nothing is sent.
@@ -62,14 +68,17 @@ export class PushNotifications {
         // shortcut: a provider a test injects stands in for the relay; production never injects one, so no URL means no send.
         if (!this.injected) throw pushError('PUSH_NOT_CONFIGURED')
         this.provider = this.injected
+        this.link.send({ type: 'READY' })
         return this.status()
       }
       const provider = new NotificationRelayProvider({ relayUrl, fetch: this.request })
       await provider.initialize()
       this.provider = provider
+      this.link.send({ type: 'READY' })
       this.relayFailures = 0
       return this.status()
     } catch (error) {
+      this.link.send({ type: 'START_FAILED' })
       // 通知の機能が動いていない状態。1件の送信の失敗（SERVER_PUSH_SEND_FAILED）とは影響が違うので、分けて記録する。
       // A relay that answered badly or not at all is retried by the Body (30 s to 5 min) and is usually back at once (BugHub 4f3903c8/593f17c0 reopened on every
       // restart while the relay's tunnel was still coming up): the status shows the error at once, the row waits for the third failure in a row. shortcut: a fixed count, not time; upgrade if retries change.
