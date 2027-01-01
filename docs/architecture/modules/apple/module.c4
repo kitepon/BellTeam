@@ -1,10 +1,28 @@
 model {
   apple = external 'Appleアプリ' {
     description 'Apple各画面と配布'
+
+    screens = part 'Screens' { metadata { source ['ios/BellBot/BellBot/App/', 'ios/BellBot/BellBot/Views/', 'ios/BellBot/BellBot/Design/'] } }
+    core = part 'Client, state and models' { metadata { source 'ios/BellBot/BellBot/Core/' } }
+    shared = part 'Code shared with the extensions' { metadata { source 'ios/BellBot/Shared/' } }
+    extensions = part 'Share and notification extensions' { metadata { source ['ios/BellBot/ShareExtension/', 'ios/BellBot/NotificationService/'] } }
+    checks = part 'Tests and UI checks' { metadata { source ['ios/BellBot/BellBotTests/', 'ios/BellBot/BellBotUITests/', 'ios/BellBot/BellBotStoreKitPrime/', 'ios/BellBot/Tests/'] } }
+    packaging = part 'Build, check and install scripts' { metadata { source ['scripts/apple-string-sites.py', 'scripts/apple-unit-tests.sh', 'scripts/check-apple-catalogs.py', 'scripts/check-apple-strings.py', 'scripts/install-mac.sh', 'scripts/verify-mac-app-architecture.sh'] } }
   }
 
-  apple -[unclassified]-> integration.p_http_sse
-  apple -[unclassified]-> workspace.p_workspace_panel
+  apple.core -[wire]-> integration.p_http_sse 'BellTeam server HTTP and SSE' { metadata { caller 'ios/BellBot/BellBot/Core/BellAPI.swift#BellAPI' callee 'src/http-server.mjs#createBellTeamServer' } }
+  apple.core -[wire]-> integration.p_http_sse 'app diagnostics: POST /api/diagnostics' { metadata { caller 'ios/BellBot/BellBot/Core/BellDiagnostics.swift#BellDiagnostics' callee 'src/http-server.mjs#createBellTeamServer' } }
+  apple.core -[wire]-> web.p_ratchet_rules_api '/api/ratchet-rules' { metadata { caller 'ios/BellBot/BellBot/Core/BellAPI.swift#BellAPI' callee 'src/http-ratchet-rules-api.mjs#createRatchetRulesApi' } }
+  apple.core -[wire]-> approval-box.p_bellteam_client_client_session_on_v1_decisions_a '/v1 and peer channel through the ApprovalBoxClient package' { metadata { caller 'ios/BellBot/BellBot/Core/PeerApprovals/ApprovalBoxLink.swift' } }
+  apple.core -[wire]-> system.p_programs 'test relay to the fixture server (debug builds)' { metadata { caller 'ios/BellBot/BellBot/Core/PreviewFixtureRelay.swift#startIfRequested' } }
+  apple.screens -[wire]-> system.p_internet 'Cloudflare Access sign-in page in a web view' { metadata { caller 'ios/BellBot/BellBot/Views/LoginView.swift#makeUIView' } }
+  apple.screens -[wire]-> workspace.p_workspace_panel 'workspace panel in a web view' { metadata { caller 'ios/BellBot/BellBot/Views/WorkspacePanelView.swift' callee 'src/workspace/http-api.mjs#createWorkspacePublicRoutes' } }
+  apple.shared -[wire]-> integration.p_http_sse 'share sheet: destinations and send' { metadata { caller 'ios/BellBot/Shared/ShareClient.swift#send' callee 'src/http-server.mjs#createBellTeamServer' } }
+
+  apple.core -[calls]-> apple.screens
+  apple.core -[calls]-> apple.shared
+  apple.extensions -[calls]-> apple.shared
+  apple.screens -[calls]-> apple.core
 }
 
 views {
