@@ -345,3 +345,20 @@ test('conversation delivery: a refusal before accept keeps its code and finishes
     assert.deepEqual(refused.at(-1), ['finish'])
   } finally { await rm(root, { recursive: true, force: true }) }
 })
+
+test('fork start, fork end and the removal of a failed row each name their room', async () => {
+  const { root, tracked, transport, member } = await fixture()
+  try {
+    const rooms = []
+    transport.watchQueue(change => rooms.push(change.roomIds))
+    await transport.forkInquiry(member, 'question', { forkId: 'f-1', deliveryId: 'd-1', queue: { context: 'room', contextId: 'room-1' } })
+    assert.deepEqual(rooms.at(-1), ['room-1'])
+    rooms.length = 0
+    await Promise.all(tracked)
+    assert.deepEqual(rooms.at(-1), ['room-1'])
+    transport.activity.recordFailure({ id: 'd-2', bot: member, info: { context: 'room', contextId: 'room-2' } }, 'X')
+    rooms.length = 0
+    transport.activity.clearFailure(member.id)
+    assert.deepEqual(rooms, [['room-2']])
+  } finally { await rm(root, { recursive: true, force: true }) }
+})
