@@ -33,6 +33,9 @@ Differences found in the code on 2027-01-02 that are not OpenCode's own. Each is
 | KiteTab, Agent Desktop and KiteRecall on a terminal | `terminals/products.mjs` `GATED` | terminals (Crust) |
 | First setup, background agent, sign-out | `CLI_IDS`, `HARNESS_KIND`, `harness-auth.mjs` `removable`; `team-background-summary.mjs` | usage (Mika); execution (Kiro) for the background run |
 | Clean-up of old conversation files | `retention/transcripts-seat.mjs` | runtime (Molly) |
+| Goal (OpenCode 2.7.0 has `/goal` itself) | Aiterm has no goal adapter for it; `bot-goals.mjs` `goalHarnesses` | Aiterm (Elegg), execution (Kiro) |
+| Hooks on a terminal seat | `terminals/docs-sync.mjs`, `remote-seats.mjs` | terminals (Crust), execution (Kiro) |
+| Seat capabilities | `execution-seat-capabilities.mjs` keeps its own lists of harness names | execution (Kiro) |
 
 ## Google's rules (read 2027-01-01)
 Sources: [guide](https://aistudio.google.com/docs/google-ai-plan-in-other-apps), [announcement](https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/), [API terms](https://aistudio.google.com/docs/terms), [keys](https://aistudio.google.com/docs/api-key), [billing](https://aistudio.google.com/docs/billing).
