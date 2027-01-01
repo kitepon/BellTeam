@@ -84,7 +84,7 @@ struct RateLimitFallbackView: View {
             }
             ForEach(draft.patterns.indices, id: \.self) { index in
                 let pattern = draft.patterns[index]
-                let activeStep = draft.saved?.patterns.contains(pattern) == true ? pattern.activeStep(in: accounts) : nil
+                let activeStep = draft.saved?.patterns.contains(pattern) == true ? pattern.activeStep(in: accounts, catalog: catalog) : nil
                 RateLimitFallbackCard(pattern: pattern, catalog: catalog, activeStep: activeStep) {
                     HStack(spacing: 12) {
                         Button("編集") { editor = Edit(index: index, pattern: pattern) }
@@ -133,7 +133,7 @@ struct RateLimitFallbackView: View {
                 if latest.patterns.isEmpty { Text("パターンがありません。").foregroundStyle(BellTheme.muted) }
                 ForEach(latest.patterns.indices, id: \.self) { index in
                     let pattern = latest.patterns[index]
-                    RateLimitFallbackCard(pattern: pattern, catalog: catalog, activeStep: pattern.activeStep(in: accounts)) { EmptyView() }
+                    RateLimitFallbackCard(pattern: pattern, catalog: catalog, activeStep: pattern.activeStep(in: accounts, catalog: catalog)) { EmptyView() }
                 }
                 DisclosureGroup("編集中のパターンを見る") {
                     if draft.patterns.isEmpty { Text("パターンがありません。") }
