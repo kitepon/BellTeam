@@ -148,7 +148,7 @@ export class BotAdministration {
           }
           handoffIngress.resolve(prepared.metadata)
           const terminal = await operation.completion
-          if (!terminal.resumed) throw Object.assign(new Error('AUTOMATIC_CONFIGURATION_REVOKED'), { effect: 'possible' })
+          if (!terminal.resumed) throw Object.assign(new Error('AUTOMATIC_CONFIGURATION_REVOKED'), { code: 'AUTOMATIC_CONFIGURATION_REVOKED', effect: 'possible' })
           return
         }
       }
@@ -172,7 +172,10 @@ export class BotAdministration {
         // configuration-delivery.md "Restart path": the launch waits on the Owner and the member shows why; nothing failed.
         const waiting = ['not_started', 'not_issued'].includes(error.effect) && designedLaunchWait(error)
           && this.transport.seatLaunch?.(current.id)?.code === error.code
-        if (!waiting) void reportExecutionFailure(this.reportError, current.id, 'configuration', error)
+        // A newer save replaced this change: ending it is designed, and the newer one reports its own failure.
+        const replaced = this.applications.get(current.id) !== application
+          && ['AUTOMATIC_CONFIGURATION_SUPERSEDED', 'AUTOMATIC_CONFIGURATION_REVOKED'].includes(error.code)
+        if (!waiting && !replaced) void reportExecutionFailure(this.reportError, current.id, 'configuration', error)
         try { this.writeLog(`BellTeam reconfigure error: ${JSON.stringify(executionFailureReport(current.id, 'configuration', error))}\n`) }
         catch { /* Logging must not change the application result. */ }
         if (this.applications.get(current.id) !== application) return

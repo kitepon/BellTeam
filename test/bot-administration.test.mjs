@@ -165,3 +165,23 @@ test('設定の反映が終わるか取り下げられたら、その Bot の bo
     assert.deepEqual(notices, [{ all: false, topics: ['bots'], botIds: ['bot-a'], roomIds: [] }], model)
   }
 })
+
+test('a change replaced by a newer save files no report; the newest still reports its own failure', async () => {
+  const { bots } = registry({ id: 'bot-a', harness: 'claude', model: 'opus', fastMode: false })
+  const reports = [], applied = []
+  let end
+  const admin = new BotAdministration({ bots, rooms: {}, writeLog: () => {}, reportError: async report => reports.push(report), transport: {
+    async isRunning() { return true },
+    reconfigure(current, next) { applied.push(next.model); return new Promise((resolve, reject) => { end = { resolve, reject } }) },
+  } })
+  for (const model of ['a', 'b', 'c']) await admin.update('bot-a', { model })
+  await tick()
+  end.resolve()
+  await tick(); await tick()
+  assert.deepEqual(applied, ['a', 'c'])
+  assert.deepEqual(reports, [])
+  end.reject(Object.assign(new Error('AITERM_CONFIGURE_FAILED'), { code: 'AITERM_CONFIGURE_FAILED' }))
+  await tick(); await tick()
+  assert.equal(reports.length, 1)
+  assert.equal(admin.applications.get('bot-a').state, 'failed')
+})
