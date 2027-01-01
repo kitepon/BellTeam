@@ -49,7 +49,7 @@ Each kind implements `list(before, mode)`, `export(item)` and `remove(item, dige
 
 ### chat (conversation, N102): first path
 
-- Item: one Bot, one UTC day of machine-stream records past the period, with the matching room log rows.
+- Item: one UTC day of every Bot's machine-stream records past the period, with the matching room log rows.
 - Kept: records of a pending request (in use) and each Bot's last record (the next `seq` continues from it).
 - `remove` rewrites under `withMachineStreamWriteLock` with an atomic rename; `seq` is not renumbered; paging treats the first record in the file as the start.
 - There is no restore into the screen; the files on the destination are readable.
