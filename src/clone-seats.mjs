@@ -12,7 +12,8 @@ import turnMachine from './clone-turn.machine.json' with { type: 'json' }
 
 const fail = (code, extra = {}) => Object.assign(new Error(code), { code, effect: 'not_started', permanent: false, ...extra })
 const unknown = cause => Object.assign(new Error('CLONE_LAUNCH_UNKNOWN', { cause }), { code: 'CLONE_LAUNCH_UNKNOWN', effect: 'unknown', permanent: false })
-const refused = error => error?.aitermResponseReturned === true || ['not_started', 'not_issued'].includes(error?.effect)
+// Only a launch refusal or a not_started effect proves that no seat was made; an answer such as CONNECTION_LOST does not.
+const refused = error => Boolean(error?.launchRefusal) || ['not_started', 'not_issued'].includes(error?.effect)
 const RESUME_GONE = /\b(AGENT_RESUME_CONFLICT|AGENT_RESUME_FAILED|AGENT_RESUME_UNAVAILABLE|AGENT_SESSION_REQUIRED|AGENT_SESSION_NOT_FOUND)\b/u
 // The launch arguments Aiterm compares with the saved seat on a resume; the row keeps what the first launch sent.
 const RECIPE = ['harness', 'model', 'reasoning_effort', 'fast', 'auto_approve']
@@ -137,6 +138,8 @@ export class CloneSeats {
     const { state, turn, seen } = await this.observe(sessionName)
     if (state === 'unknown') return { state, turn: 'unknown' }
     // The launch request has ended (nothing is pending, or the Body restarted): what Aiterm shows now is the truth.
+    // A launch cut half-way can leave a seat without its CLI: the row stays until that seat is closed.
+    if (state === 'absent' && seen.exists && row?.phase === 'launching' && await this.close(sessionName) !== 'absent') return { state: 'unknown', turn: 'unknown' }
     if (row && (inLane || !this.state.live.get(sessionName)?.pending)) this.move(sessionName, state === 'absent' ? 'SEEN_MISSING' : 'SEEN_ALIVE', row)
     return { state, turn: state === 'live' ? (entry?.run ? 'working' : turn) : 'idle', seen }
   }
@@ -250,13 +253,16 @@ export class CloneSeats {
         return { accepted: true, sessionName }
       }
       // A previous seat of this name (not resumable, or a lost row) is closed first.
-      if ((row || (await this.observe(sessionName)).state !== 'absent') && await this.close(sessionName) !== 'absent') throw unknown()
+      const left = row ? null : await this.observe(sessionName)
+      if ((row || left.state !== 'absent' || left.seen?.exists) && await this.close(sessionName) !== 'absent') throw unknown()
       entry.pending++
       try {
         this.move(sessionName, 'LAUNCH', next, entry)
         try { await this.launch(bot, next, entry, { version, addendumPrompt }) }
         catch (error) {
-          if (!refused(error)) throw unknown(error)
+          // An answer without that proof is settled by the terminal: closed or never there, or else the row stays as unknown.
+          if (!refused(error) && (error.aitermResponseReturned !== true || await this.close(sessionName) !== 'absent')) throw unknown(error)
+          if (next.terminalId) await this.t.remoteSeats.revoke(sessionName)
           this.move(sessionName, 'NO_SEAT', next)
           throw HELD.includes(error.code) || error.code?.startsWith('CLONE_') ? error : fail('CLONE_LAUNCH_FAILED', { cause: error })
         }
@@ -385,7 +391,9 @@ export class CloneSeats {
         throw fail('CLONE_RESUME_UNAVAILABLE', { cause: error })
       }
       if (HELD.includes(error.code)) throw error
-      throw refused(error) ? fail('CLONE_LAUNCH_FAILED', { cause: error }) : unknown(error)
+      // An answer without proof means no start only when the terminal still shows the seat hibernated.
+      const notStarted = refused(error) || error.aitermResponseReturned === true && (await this.observe(row.sessionName)).state === 'hibernated'
+      throw notStarted ? fail('CLONE_LAUNCH_FAILED', { cause: error }) : unknown(error)
     } finally { entry.pending-- }
   }
 
