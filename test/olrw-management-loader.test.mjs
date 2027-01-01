@@ -14,10 +14,12 @@ import { OwnerQuestions } from '../src/owner-questions.mjs'
 import { SecretRequests } from '../src/secret-requests.mjs'
 
 const hash = value => createHash('sha256').update(value).digest('hex')
+// No count limit: a slow host still gets there, and the suite limit ends a hang.
 async function until(predicate) {
-  for (let n = 0; n < 500; n++) { if (await predicate()) return; await delay(2) }
-  assert.fail('synthetic boundary not reached')
+  while (!await predicate()) await delay(2)
 }
+// Expiry is read from Date.now: move that clock past it, so real journal writes cannot eat the window.
+const mockClock = t => t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
 async function fixture(t, { answered = false, expiry = 60000 } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'olrw-loader-'))
   t.after(() => rm(root, { recursive: true, force: true }))
@@ -107,11 +109,12 @@ test('Owner回答→永続予約/start intent→initialize→同接続証拠→a
 })
 
 for (const kind of ['remove', 'replace', 'expire', 'epoch']) test(`実新経路のinitialize原本GET中${kind}でprepare0/auth0`, async t => {
-  const f = await fixture(t, { expiry: kind === 'expire' ? 150 : 60000 })
+  if (kind === 'expire') mockClock(t)
+  const f = await fixture(t)
   f.mutate(async () => {
     if (kind === 'remove') f.records.delete(paths.plan)
     if (kind === 'replace') f.records.set(paths.plan, Buffer.from(JSON.stringify({ ...f.document, target: { ...f.document.target, version: '99.1.3' } })))
-    if (kind === 'expire') await delay(180)
+    if (kind === 'expire') t.mock.timers.setTime(Date.now() + 61000)
     if (kind === 'epoch') f.stop()
   })
   const caller = await f.start()
@@ -123,9 +126,10 @@ for (const kind of ['remove', 'replace', 'expire', 'epoch']) test(`実新経路�
 })
 
 for (const kind of ['expire', 'close', 'epoch']) test(`証拠待ち中${kind}後に正常証拠が遅着してもauth0/reprepare0`, async t => {
-  const f = await fixture(t, { expiry: kind === 'expire' ? 250 : 60000 }), caller = await f.start()
+  if (kind === 'expire') mockClock(t)
+  const f = await fixture(t), caller = await f.start()
   await until(() => f.counts.initialize === 1)
-  if (kind === 'expire') await delay(300)
+  if (kind === 'expire') t.mock.timers.setTime(Date.now() + 61000)
   if (kind === 'close') await caller.close()
   if (kind === 'epoch') f.stop()
   f.evidence()
