@@ -171,7 +171,7 @@ SECTION verification
     DO: scope tests, audits and CI by diagrams to the changed range: intermediate slices run local focused tests only; the integrator merges worker branches into an integration branch, checks real wiring, and runs one `main` PR and one diff CI per standalone-complete feature/fix (never per unfinished slice).
   RULE verification.enough
     DO: act on what the evidence at hand settles (a peer's included); check again only when the result would change your next action or a mistake could not be undone.
-    EXCEPT: coordinator acceptance on real user screens/surfaces, main adoption, and independent gate/outcome audits MUST inspect primary user-facing reality and causal evidence—rejecting unverified, partial, UX-degrading, or symptom-only fixes lacking proven root cause instead of rubber-stamping PASS.
+    EXCEPT: the accepting coordinator inspects the real user screen/surface and causal evidence once—rejecting unverified, partial, UX-degrading, or symptom-only fixes lacking proven root cause; main adoption and gate/outcome audits do not repeat it.
   RULE verification.no-unused
     DO: name the consumer before adding a check, record or test. NEVER build unused ones.
 
