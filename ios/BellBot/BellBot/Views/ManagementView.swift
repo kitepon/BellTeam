@@ -66,6 +66,10 @@ struct BotEditor: View {
     @State private var profileText = ""
     @State private var personality = ""
     @State private var speechStyle = ""
+    /// false until the four texts are known: saving before that would write "" over them.
+    @State private var textsLoaded = true
+
+    static func textsReady(initial: Bot?, read: Bool) -> Bool { initial?.profileLoaded ?? true || read }
     @State private var harness = "codex"
     @State private var model = ""
     @State private var customModel = ""
@@ -104,6 +108,7 @@ struct BotEditor: View {
         _profileText = State(initialValue: initial?.profileText ?? "")
         _personality = State(initialValue: initial?.personality ?? "")
         _speechStyle = State(initialValue: initial?.speechStyle ?? "")
+        _textsLoaded = State(initialValue: Self.textsReady(initial: initial, read: false))
         _harness = State(initialValue: initial?.harness ?? "codex")
         _model = State(initialValue: initial?.model ?? "")
         _effort = State(initialValue: initial?.reasoningEffort ?? "")
@@ -342,7 +347,7 @@ struct BotEditor: View {
                     profileField(String(localized: "口調"), text: $speechStyle)
                     profileField(String(localized: "担当する仕事"), text: $role)
                 }
-                .disabled(deletionPending || deletionResultUnconfirmed)
+                .disabled(!textsLoaded || deletionPending || deletionResultUnconfirmed)
                 if initial != nil {
                     MemberToolRows().disabled(deletionPending || deletionResultUnconfirmed)
                     Section {
@@ -398,7 +403,7 @@ struct BotEditor: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("保存") { Task { await save() } }.fontWeight(.semibold)
-                        .disabled(saving || deletionPending || deletionResultUnconfirmed)
+                        .disabled(saving || !textsLoaded || deletionPending || deletionResultUnconfirmed)
                         .accessibilityIdentifier("save-member")
                 }
             }
@@ -464,6 +469,9 @@ struct BotEditor: View {
                 smallAvatarChanged = draft.smallAvatarChanged
                 largeAvatarChanged = draft.largeAvatarChanged
                 appearanceLoaded = draft.appearanceLoaded
+                textsLoaded = true
+            } else {
+                await loadTexts(of: initial)
             }
         } else {
             appearanceSchemaAvailable = store.bots.contains { $0.avatarLargeVersion != nil }
@@ -497,6 +505,25 @@ struct BotEditor: View {
         loadingModels = false
     }
 
+    private func loadTexts(of initial: Bot) async {
+        struct Response: Decodable { let bot: BotProfileTexts }
+        let path = "/api/bots/\(initial.id)"
+        do {
+            let texts = try await (store.api.get(path + "?avatar=omit") as Response).bot
+            // A field the user has already changed keeps their text.
+            if role == initial.role { role = texts.role }
+            if profileText == initial.profileText { profileText = texts.profileText }
+            if personality == initial.personality { personality = texts.personality }
+            if speechStyle == initial.speechStyle { speechStyle = texts.speechStyle }
+            textsLoaded = Self.textsReady(initial: initial, read: true)
+        } catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
+        catch {
+            guard !Task.isCancelled else { return }
+            if !textsLoaded { errorText = BellAPIError.operationFailureMessage(error) }
+            store.api.diagnostics.report(error, path: path, method: "GET", observation: .read(error, retainedData: textsLoaded))
+        }
+    }
+
     private func reopenCrop(_ variant: AvatarCropVariant) {
         let render = variant == .small ? avatar : avatarLarge ?? ""
         let source = variant == .small ? avatarSource ?? "" : avatarLargeSource ?? ""
@@ -510,7 +537,7 @@ struct BotEditor: View {
     }
 
     private func persistDraft() {
-        guard let initial else { return }
+        guard let initial, textsLoaded else { return }
         store.botEditorDrafts[initial.id] = BotEditorDraft(settings: settings,
             smallAvatarChanged: smallAvatarChanged, largeAvatarChanged: largeAvatarChanged,
             appearanceLoaded: appearanceLoaded)
@@ -526,7 +553,7 @@ struct BotEditor: View {
     }
 
     private func save() async {
-        guard !deletionPending && !deletionResultUnconfirmed else { return }
+        guard textsLoaded, !deletionPending && !deletionResultUnconfirmed else { return }
         guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             errorText = String(localized: "名前を入力してください。"); return
         }
@@ -563,6 +590,8 @@ struct BotEditor: View {
                 try await store.api.assignJobTitle(botId: botId, jobTitleId: jobTitleId)
             }
             do { try await store.refresh(origin: .memberSave) } catch { /* 保存自体は完了済み */ }
+            // The list keeps the texts held before this save.
+            if let botId = initial?.id ?? createdBotId { try? await store.loadProfile(botId) }
             close()
         } catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
         catch {

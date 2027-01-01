@@ -873,7 +873,7 @@ final class NetworkRecoveryTests: XCTestCase {
         XCTAssertEqual(store.bots.first?.avatar, first)
         XCTAssertTrue(first?.hasPrefix("data:image/png;base64,") == true)
         XCTAssertEqual(scenario.count("/api/bots/bot-network/avatar"), 1)
-        XCTAssertTrue(scenario.queries.filter { $0.0 == "/api/bots" }.allSatisfy { $0.1 == "avatar=omit" })
+        XCTAssertTrue(scenario.queries.filter { $0.0 == "/api/bots" }.allSatisfy { $0.1 == "avatar=omit&profile=omit" })
         let restored = try BotAvatarCache.shared.dataURL(botID: "bot-network", server: server, version: "version-a")
         XCTAssertEqual(restored, first)
     }

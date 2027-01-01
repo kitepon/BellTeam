@@ -31,6 +31,10 @@
 
 HomeViewの並び（`pinnedFirst`の前）は`BellDate.parse`で日時へ変換し、欠損・不正日時はdistantPast。同じ日時は元の配列順を保つ。DesktopWorkspaceViewは`recent.at ?? ""`の文字列比較を使う。
 
+## 一覧に無いプロフィールの4文章
+
+一覧は `profile=omit` で読み、`profileText`・`personality`・`speechStyle`・`role` を持たない（[members](../members/profiles.md) の Compact list）。欠けた4文章は「未読」で、空欄ではない（`Bot.profileLoaded`）。プロフィール表示は開くたびに `GET /api/bots/:id?avatar=omit` を読み（`AppStore.loadProfile`）、後の一覧読取は持っている文章を残す。編集画面は自分で読み、読めるまで4欄と保存を使えない。保存の後は読み直す。一覧のETagは `BellAPI` が接続先とトークンごとにメモリに持つ。
+
 ## 開く場所と共通編集画面
 
 | 入口 | 行先・選択状態 |
