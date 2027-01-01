@@ -1,0 +1,36 @@
+{
+  "id": "update-push-receipt",
+  "version": "1",
+  "description": "One saved receipt of an update push (APNs), state/update-push-attempts/<id>.json field state. A device row's outcome is a value written once, not a state of this machine.",
+  "initial": "pending",
+  "states": {
+    "pending": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "saved before the sends; ends when every send of the snapshotted targets has answered, or is read back after a restart",
+      "on": {
+        "NO_TARGET": {
+          "target": "not_sent"
+        },
+        "ALL_ANSWERED": {
+          "target": "completed"
+        },
+        "READ_BACK": {
+          "target": "unknown"
+        }
+      }
+    },
+    "completed": {
+      "type": "final"
+    },
+    "not_sent": {
+      "type": "final",
+      "description": "no provider or no registered device"
+    },
+    "unknown": {
+      "type": "final",
+      "description": "the process ended while pending; never resent"
+    }
+  }
+}

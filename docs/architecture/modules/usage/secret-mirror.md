@@ -17,9 +17,9 @@ Reached as `usageAssembly.facade.secretRequests` (the object `usageAssembly` alr
 
 State owner stays the usage child (`state/secret-requests`). The mirror holds no state. Settling from either side (chat card or Approval Box) leaves the other side to the consumer: it cancels its decision on `submitted` / `cancelled` (reason `submitted_externally` / `cancelled_externally`) and ignores the echo of its own submit / cancel.
 
-## State transition
+## States
 
-`pending` → `submitted` | `cancelled` (existing, unchanged); a submitted Bot request later erased becomes `cancelled` and raises `cancelled`. Each request leaves `pending` by either answer; a request never answered stays `pending` until the Owner or the Bot (withdraw) closes it (existing behavior, no timeout added).
+The request's states are the machine [secret-request](../../../../src/secret-request.machine.json). The mirror adds none: a submitted Bot request that is later erased raises `cancelled`, and no timeout closes an unanswered request.
 
 ## Failure
 
