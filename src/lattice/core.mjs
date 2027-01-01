@@ -7,7 +7,7 @@ import { laneResolver, projectChart, projectHistory } from './projection.mjs'
 import { createCodeCharts } from './code-chart.mjs'
 import { changesPermission, chartRows, createDiagramGate, reposOfRefs } from './diagram-gate.mjs'
 import { createNoticeDelivery } from './notices.mjs'
-import { liveHold, nudgeSweep, processWaitEntry, RETRACT_HOLD_MS } from './nudge.mjs'
+import { holdAfter, liveHold, nudgeSweep, processWaitEntry, RETRACT_HOLD_MS } from './nudge.mjs'
 import { deadScheduleWaits, lateNoticeSweep, orphanCandidates, orphanCards, waitAlertSweep } from './wait-alerts.mjs'
 import { ownerDecisions } from './owner-decisions.mjs'
 import { webSeats } from './web-seats.mjs'
@@ -70,7 +70,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       const value = flag => args[args.indexOf(flag) + 1], plan = value('--plan')
       const tasks = ['--task', '--also'].filter(flag => args.includes(flag)).flatMap(flag => value(flag).split(','))
       const holds = await retractHolds()
-      if (!tasks.filter(task => delete holds[`${projectId}/${plan}/${task}`]).length) return
+      for (const id of tasks.map(task => `${projectId}/${plan}/${task}`)) if (holdAfter(holds[id], 'DRAWING_NEEDED', now()) === 'free') delete holds[id]
+      if (!tasks.length) return
       holdWrite = holdWrite.then(() => cli.writeRetractHoldRecord({ ...holds })).catch(holdFailed)
       return holdWrite
     }
@@ -78,7 +79,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     if (!target) return
     const holds = await retractHolds(), key = `${target.projectId}/${target.plan}/${target.task}`
     if (taken && !holds[key]) return
-    if (back) holds[key] = { retractedAt: now(), session: session ?? null }
+    if (holdAfter(holds[key], back ? 'RETRACT' : 'START', now()) === 'held') holds[key] = { retractedAt: now(), session: session ?? null }
     else delete holds[key]
     for (const [id, row] of Object.entries(holds)) if (!liveHold(row, now())) delete holds[id]
     holdWrite = holdWrite.then(() => cli.writeRetractHoldRecord({ ...holds })).catch(holdFailed)

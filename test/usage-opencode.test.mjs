@@ -96,3 +96,16 @@ test('the OpenCode row is corrected on the Antigravity relogin list too', async 
   assert.equal((await rows(true)).find(row => row.id === 'opencode').members, 1)
   assert.deepEqual((await rows(false)).map(row => row.id), ['antigravity'])
 })
+
+test('OpenCode is not offered for removal: Aiterm has no logout for it, and remove is refused before anything is sent', async () => {
+  const calls = []
+  const client = { async call(name, args) {
+    calls.push(args.action)
+    return { structuredContent: { schema: 'aiterm.agent-auth-result.v1', status: 'authenticated', session_id: null, url: null, user_code: null, input_required: false, message: null } }
+  } }
+  const auth = new HarnessAuth({ bots: new Map(), client, cli: { view: () => ({ state: 'installed' }), absent: () => false } })
+  assert.equal(auth.list().harnesses.find(item => item.id === 'opencode').removable, false)
+  assert.equal((await auth.status('opencode')).removable, false)
+  await assert.rejects(auth.remove('opencode'), { code: 'HARNESS_AUTH_LOGOUT_UNSUPPORTED', status: 409 })
+  assert.deepEqual(calls, ['status'])
+})

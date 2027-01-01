@@ -55,36 +55,17 @@ Change notice: a master or request change emits the existing members `watch` cha
 
 ### Request state diagram
 
-```mermaid
-stateDiagram-v2
-  [*] --> pending: request_job_title_change (validated, requester message recorded)
-  pending --> approved: human approve, baseVersion = version, all changes applied
-  pending --> rejected: human reject
-  pending --> stale: approve attempted with baseVersion ≠ version (409)
-  approved --> [*]: one result message to requester
-  rejected --> [*]: one result message to requester
-  stale --> [*]: one result message; requester re-reads list_job_titles and files again
-```
+The state machine is [job-title-request.machine.json](../../../../src/members/job-title-request.machine.json) (`diagrams show job-title-request`). The requester gets one result message when the request leaves `pending`.
 
 Self-exit: nothing waits on a pending request; a requester that is told `stale` or `rejected` files a new request with the current `version`. Pending requests do not expire and do not block other requests or direct edits; deleting a requester bot leaves its requests readable and decidable (the result message is dropped as `BOT_NOT_FOUND`).
 
 ### Apply order (approve and direct edit share it)
 
-The master and the request are one atomic decision (history, master rename, request state in that order; a crash between them is repaired by replay at the next start because `approved` is derived from the history line's `requestId`). Per-bot writes are not part of that atomicity: a failure never rolls the master back and never reports success for the failed bot. The caller's wait is bounded: the per-bot stage is serial work over every holder of a title (a coordinator/general edit touches nearly every Bot, each with profile read/write, an effect read of previous-session, an effect write of AGENTS.md), so it can outlast the 60 s members IPC deadline (2026-12-10 20:14 JST, v18: 503 MEMBERS_IPC_TIMEOUT although applied). The decision is answered by the 30 s budget at the latest. A bot whose title changed, or whose title text changed, gets its `AGENTS.md` regenerated; running CLIs read it at their next instruction load, the same contract as profile and user-rules edits.
+The master and the request are one atomic decision (history, master rename, request state in that order; `approved` is derived from the history line's `requestId`, which is written before the master, so a failure between the two leaves a request that reads `approved` while the change is not applied: a known fault, plan members-state-faults-20270101). Per-bot writes are not part of that atomicity: a failure never rolls the master back and never reports success for the failed bot. The caller's wait is bounded: the per-bot stage is serial work over every holder of a title (a coordinator/general edit touches nearly every Bot, each with profile read/write, an effect read of previous-session, an effect write of AGENTS.md), so it can outlast the 60 s members IPC deadline (2026-12-10 20:14 JST, v18: 503 MEMBERS_IPC_TIMEOUT although applied). The decision is answered by the 30 s budget at the latest. A bot whose title changed, or whose title text changed, gets its `AGENTS.md` regenerated; running CLIs read it at their next instruction load, the same contract as profile and user-rules edits.
 
 ### Shown preset name
 
-```mermaid
-stateDiagram-v2
-  [*] --> untouched: preset installed
-  untouched --> untouched: read, shown in the caller's language
-  untouched --> untouched: save sends the shown default back, stored name kept
-  untouched --> renamed: save or approved request with another name
-  renamed --> renamed: read, shown as written
-  renamed --> untouched: name set to the stored preset name again
-  untouched --> [*]: deleted
-  renamed --> [*]: deleted
-```
+A preset name is `untouched` while the stored name equals the preset: it is shown in the caller's language, and saving the shown default back keeps the stored name. A save or approved request with another name is shown as written until the stored preset name is set again.
 
 ### Shown preset name data flow
 

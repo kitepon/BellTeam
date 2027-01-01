@@ -44,15 +44,7 @@ Execution reports pass through the existing parent facade to the diagnostics val
 
 #### State
 
-```mermaid
-stateDiagram-v2
-  [*] --> absent
-  absent --> open: accepted report
-  open --> open: same code and module
-  open --> resolved: resolve
-  resolved --> open: same code and module
-  absent --> absent: refused or save failed
-```
+The running definition is [diagnostics-row.machine.json](../../../../src/diagnostics-row.machine.json); `diagrams show` prints it.
 
 | Row state | Event | Next state |
 | --- | --- | --- |

@@ -18,7 +18,7 @@ asset catalogへnullやbuiltinという仮keyは追加しない。実子readyの
 
 ## 受付子の状態
 
-状態の正本は[http-gateway.machine.json](../../../../src/http-gateway.machine.json)で、`http-gateway-process.mjs`がこのfileを読んで動く。保存はしない（再起動後の事実は採用記録）。版交換・起動は一度に一つで、後片付けと採用記録の書込が終わるまで次を受けない。readyを返した子が想定外に終わると、採用前でも復旧する。closeの後の`replace()`は`GATEWAY_CLOSED`。
+状態の正本は[http-gateway.machine.json](../../../../src/http-gateway.machine.json)で、`http-gateway-process.mjs`がこのfileを読んで動く。保存はしない（再起動後の事実は採用記録）。版交換・起動は一度に一つで、後片付けと採用記録の書込が終わるまで次を受けない。readyを返した子が想定外に終わると、採用前でも復旧する。版交換で旧版の戻しにも失敗した時は、理由を問わず復旧へ入り、旧版の起動を間隔を空けて繰り返す。closeの後の`replace()`は`GATEWAY_CLOSED`。
 
 ## 公開受付が返すもの（a487、2026-11-22、Owner「ブラウザ版を廃止しよう」「今すぐ廃止しよう」）
 

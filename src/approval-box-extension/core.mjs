@@ -130,6 +130,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     const had = session
     session = null; unsaved = false; entitlement = null; sessionInvalid = false; oweFull()
     connectState = nextConnect(had ? 'connected' : connectState, { type: 'unauthorized' }).state
+    if (pairing?.status === 'denied') pairing = null // an old refusal must not hide how the session ended; a waiting one keeps going
     await effect('session.erase', {}).catch(() => {})
   }
   const ready = async effect => { await loadSession(effect); await adoptPairing(effect); await saveSession(effect); if (sessionInvalid) await dropSession(effect) }

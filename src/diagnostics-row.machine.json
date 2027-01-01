@@ -1,0 +1,38 @@
+{
+  "id": "diagnostics-row",
+  "version": "1",
+  "initial": "absent",
+  "states": {
+    "absent": {
+      "tags": ["open-ended"],
+      "description": "no row for this fingerprint. A refused report creates none. resolve and reopen are answered DIAGNOSTIC_NOT_FOUND",
+      "on": {
+        "REPORT": [
+          { "target": "resolved", "guard": { "type": "reference" }, "description": "a handled event kept for reference" },
+          { "target": "open" }
+        ],
+        "LIMIT_REACHED": { "target": "open", "description": "a module restarted 5 times in 30 minutes" }
+      }
+    },
+    "open": {
+      "tags": ["open-ended"],
+      "description": "waits for resolve, or for the restart limit to clear. A further report only counts up, whatever its severity",
+      "on": {
+        "RESOLVE": { "target": "resolved" },
+        "LIMIT_CLEARED": { "target": "resolved" }
+      }
+    },
+    "resolved": {
+      "tags": ["open-ended"],
+      "description": "waits for the same problem to happen again, or reopen. Kept in the file",
+      "on": {
+        "REPORT": [
+          { "target": "resolved", "guard": { "type": "reference" } },
+          { "target": "open", "description": "recurrence" }
+        ],
+        "LIMIT_REACHED": { "target": "open", "description": "recurrence" },
+        "REOPEN": { "target": "open" }
+      }
+    }
+  }
+}

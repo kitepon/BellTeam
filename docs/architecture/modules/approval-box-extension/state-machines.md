@@ -37,7 +37,8 @@ Source: main c34e005ac. Every first version does what the code does today, mista
 
 - A 401 on the stream only sets a flag; the next root runs the 401 transition.
 - Shown state (`connection()`): session held -> connected; else waiting or claimed -> `waiting`; denied -> `denied`; else expired -> `expired`; else `not_connected`.
-- Kept as today: `cancel` after a denial leaves the shown state `denied` (needs a remembered outcome in the idle state); `connect` while connected starts a second pairing.
+- `cancel` after a denial shows `not_connected`. A 401 drops a denied pairing, so the shown state is `expired`; a waiting or claimed one goes on.
+- `connect` while connected starts a second pairing: a reconnect, whose claim replaces the session.
 - Restart: pairing is lost; session comes from the secret store (saved) or is none. An unsaved session is lost with the process (kept as today).
 
 ## 2. stream (two parallel regions)
