@@ -841,6 +841,12 @@ struct ListResponse<T: Decodable>: Decodable {
     var remainingBefore: Int?
 }
 
+/// machine-stream.md "One read by id": the answer to `messages?ids=`. A server from before that read ignores `ids` and answers its newest page, which has no `by_ids`.
+struct RowsByIDResponse: Decodable {
+    let items: [TimelineMessage]
+    var byIds: Bool?
+}
+
 struct BotsResponse: Decodable { var bots: [Bot] }
 struct RoomsResponse: Decodable { var rooms: [Room] }
 struct RoomResponse: Decodable { let room: Room }

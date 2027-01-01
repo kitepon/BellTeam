@@ -1113,10 +1113,33 @@ private struct ConversationContent: View {
                 write(merged)
                 if queue != queued.items { queue = queued.items }
                 if newMessageCount > 0 && !isAtBottom { hasUnreadMessages = true }
-                // The re-read walks a copy and its pages reach `timeline` in one write after the last read.
+                // machine-stream.md "One read by id": the held unfinished rows the base reads did not return come in one read.
+                let base = Set((page.items + additions.items).map(\.id))
+                let unfinished = timeline.unfinishedIDs(excluding: base)
+                var byPage = !unfinished.isEmpty
+                if byPage, store.answersRowsByID {
+                    let connection = store.eventConnectionRevision
+                    let rows = await readUnfinishedRows(ids: unfinished) { ids in
+                        try await store.api.get(historyPath(ids.map { "ids=" + ConversationHistoryPage.query($0) }.joined(separator: "&")),
+                                                timeout: ConversationHistoryPage.readTimeout)
+                    }
+                    try Task.checkCancellation()
+                    guard !awaitingSendResponse else { return }
+                    if let rows {
+                        // Replaced by id in the list as it is now; a row that did not come back stays, and nothing is inserted.
+                        var replaced = timeline
+                        _ = replaced.mergeRefresh(latest: rows, after: [])
+                        write(replaced)
+                        byPage = false
+                    } else {
+                        store.rowsByIDUnansweredOn = connection
+                    }
+                }
+                guard byPage else { return finishRefresh() }
+                // A server from before that read: one page per row. The re-read walks a copy and its pages reach `timeline` in one write after the last read.
                 var walked = timeline
                 var pages: [(rows: [TimelineMessage], before: String)] = []
-                await rereadUnfinishedRows(base: Set((page.items + additions.items).map(\.id)), timeline: { walked },
+                await rereadUnfinishedRows(base: base, timeline: { walked },
                                            upsert: { pages.append(($0, $1)); return walked.upsert($0, before: $1) }) { successor in
                     let path = historyPath("limit=\(ConversationHistoryPage.refreshPage)&before=\(ConversationHistoryPage.query(successor.id))&before_at=\(ConversationHistoryPage.query(successor.at))")
                     let older: ListResponse<TimelineMessage> = try await store.api.get(path, timeout: ConversationHistoryPage.readTimeout)
@@ -1135,9 +1158,7 @@ private struct ConversationContent: View {
                 if hasMore != page.hasMore { hasMore = page.hasMore }
                 scrollToBottomRevision += 1
             }
-            errorText = nil
-            initialLoadFailed = false
-            loadFailures = 0
+            finishRefresh()
         } catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
         catch is CancellationError { }
         catch {
@@ -1147,6 +1168,12 @@ private struct ConversationContent: View {
             loadFailures += 1
             store.api.diagnostics.report(error, path: target.path + "/messages", method: "GET", observation: .read(error, retainedData: !messages.isEmpty))
         }
+    }
+
+    private func finishRefresh() {
+        errorText = nil
+        initialLoadFailed = false
+        loadFailures = 0
     }
 
     private func restoreUnconfirmedSend(id: String, message: String, images: [PendingImage], files sentFiles: [PendingFile], reply: ReplyReference?) {

@@ -137,6 +137,22 @@ final class FoldedRows {
     }
 }
 
+/// machine-stream.md "One read by id": asks for the held unfinished rows by id, at most `idsPerRead` a request, newest rows first.
+/// nil: an answer came without `by_ids` (a server from before that read), so the caller reads them page by page as before.
+/// A failed read ends it with the rows read so far; nothing is shown and the next refresh asks again.
+@MainActor
+func readUnfinishedRows(ids: [String], idsPerRead: Int = 50, read: ([String]) async throws -> RowsByIDResponse) async -> [TimelineMessage]? {
+    var seen = Set<String>()
+    let newestFirst = ids.reversed().filter { seen.insert($0).inserted }
+    var rows: [TimelineMessage] = []
+    for start in stride(from: 0, to: newestFirst.count, by: idsPerRead) {
+        guard let answer = try? await read(Array(newestFirst[start..<min(start + idsPerRead, newestFirst.count)])) else { break }
+        guard answer.byIds == true else { return nil }
+        rows += answer.items
+    }
+    return rows
+}
+
 /// Reads, just before its successor, each unfinished held row that the base reads (`base`) did not return.
 /// A failed read ends it; the merged rows stay and the next refresh asks again.
 @MainActor
