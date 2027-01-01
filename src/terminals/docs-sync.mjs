@@ -98,12 +98,12 @@ function mergeHooksFile(fs, path, crypto, file, data, limits, whole = false) {
   return writeFileAtomic(fs, path, crypto, file, Buffer.from(JSON.stringify({ ...settings, ...(whole ? patch : { hooks: patch }) }, null, 2) + '\n'), limits)
 }
 
-// terminals.project.writeHarnessHooks: the hook file of one non-Claude harness (terminals/README.md "Remote harness hooks"); the same function runs on the terminal.
+// terminals.project.writeHarnessHooks: the hook file (or OpenCode plugin folder) of one non-Claude harness (terminals/README.md "Remote harness hooks"); the same function runs on the terminal.
 // With `cloneId` the files go into that clone's folder (also 'claude'), which must exist: a write never brings a cleaned-up clone back.
 // Needs mergeHooksFile, writeFileAtomic and trustCodexHooks beside it.
 function writeHarnessHooksFile(fs, path, crypto, os, cp, botDir, data, limits) {
-  const { harness, hooks, cloneId } = JSON.parse(data.toString())
-  const parts = { claude: ['.claude', 'settings.json'], codex: ['.codex', 'hooks.json'], cursor: ['.cursor', 'hooks.json'], grok: ['.grok', 'hooks', 'bellteam-ratchet.json'], antigravity: ['.agents', 'hooks.json'] }[harness]
+  const { harness, hooks, cloneId, plugin, servers, parts: hookFile } = JSON.parse(data.toString())
+  const parts = plugin ? ['.opencode', 'plugins', 'bellteam-hooks', 'server.js'] : hookFile
   const down = cloneId ? ['work', '.clones', cloneId] : []
   const dir = path.join(botDir, ...down), file = path.join(dir, ...parts)
   // a linked folder on the way would put the write outside the Bot folder
@@ -114,6 +114,13 @@ function writeHarnessHooksFile(fs, path, crypto, os, cp, botDir, data, limits) {
     try { stat = fs.lstatSync(at) } catch (error) { if (error.code !== 'ENOENT') throw error }
     const code = stat?.isSymbolicLink() ? 'DOCS_NOT_DIRECTORY' : !stat && down.includes(part) ? 'FOLDER_MISSING' : null
     if (code) throw Object.assign(new Error(code), { code })
+  }
+  if (plugin) {
+    // server.js last: a half set never loads
+    const files = { 'package.json': plugin['package.json'], 'bellteam-hooks.json': JSON.stringify({ hooks, servers }, null, 2) + '\n', 'server.js': plugin['server.js'] }
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    for (const [name, text] of Object.entries(files)) writeFileAtomic(fs, path, crypto, path.join(path.dirname(file), name), Buffer.from(text), limits)
+    return { files: Object.keys(files).length }
   }
   const patch = harness === 'antigravity' ? hooks : harness === 'cursor' ? { version: 1, hooks } : { hooks }
   const written = mergeHooksFile(fs, path, crypto, file, Buffer.from(JSON.stringify(patch)), limits, true)

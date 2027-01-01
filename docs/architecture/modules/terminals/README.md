@@ -595,7 +595,7 @@ The code names are Aiterm's (its `remote-terminal.md` error table). Invariants: 
 
 A command that keeps timing out while the open succeeds is retried once per availability edge (30 s first delay), with no added guard: each round is one delivery attempt.
 
-## OpenCode rule hooks on a terminal seat (design, not built)
+## OpenCode rule hooks on a terminal seat (terminals' part built; runtime and execution build theirs)
 
 Extends `docs/architecture/opencode-seat.md` "Shared, not copied" and the server plugin of `modules/runtime/opencode-hooks.md`. The same plugin runs on the terminal from the **Bot folder**; nothing is written into the terminal user's OpenCode configuration.
 
@@ -609,8 +609,8 @@ Measured on OpenCode 2.7.0 (`opencode acp`, `session/new`, Linux, isolated HOME,
 | project settings disabled (Aiterm does this on read-only seats only) | not loaded |
 
 - Place: `<workspaceRoot>/bots/<botId>/.opencode/plugins/bellteam-hooks/` with `package.json`, `server.js` and `bellteam-hooks.json` (the claude-format groups). BellTeam owns that one folder; `server.js` is written last, so a half set never loads. A clone gets **no copy**: it discovers the Bot folder's, so no clone-folder file, work exclusion or harness-table field is added.
-- terminals: `project.writeHarnessHooks` also takes a harness whose table row says `hooks.via = 'plugin'`, with `plugin: {'package.json', 'server.js'}` (file texts) beside `hooks`; `cloneId` is accepted and the Bot folder is written. Same guards (pinned target, Git repo, linked folder, size), same atomic write. An older terminals refuses the harness and the seat launches without the rules, logged as today.
-- MCP names (audit S5(3)): the seat's servers arrive with the launch, not through `opencode.json`, so execution passes every launch-injected server name (`bellteam`, `call-bridge`, the terminal products, user tools) as `servers` to `writeHarnessHooks`, and terminals writes them into `bellteam-hooks.json`; the plugin matches the longest name first and maps `<server>_<tool>` to `mcp__<server>__<tool>`. The key's form in the file is the runtime plugin's contract.
+- terminals: `project.writeHarnessHooks` also takes a harness whose table row says `hooks.via = 'plugin'`, with `plugin: {'package.json', 'server.js'}` (file texts) beside `hooks`; `servers` (names, default none) goes with it, `cloneId` is accepted and the Bot folder is written. Same guards (pinned target, Git repo, linked folder, size), same atomic write. An older terminals refuses the harness and the seat launches without the rules, logged as today.
+- MCP names (audit S5(3)): the seat's servers arrive with the launch, not through `opencode.json`, so execution passes every launch-injected server name (`bellteam`, `call-bridge`, the terminal products, user tools) as `servers` to `writeHarnessHooks`, and terminals writes them into `bellteam-hooks.json`; the plugin matches the longest name first and maps `<server>_<tool>` to `mcp__<server>__<tool>`. The file is `{"hooks": <claude event: groups>, "servers": [names]}`; its form is the runtime plugin's contract.
 - runtime: exports the plugin's file texts through its port, and the plugin reads `bellteam-hooks.json` beside `server.js` when there is one, else the home file (the server's case).
 - execution (`remote-seats.mjs` `writeRuleHooks`): the harness id comes from the table's `aiterm` names (so `opencode-machine` resolves). Groups and writer are chosen separately. Groups: `remoteHooks(row.hooks.takes ?? id)`, plus the shared diagram-first hook when that is `claude`. The writer follows the member's own id: `hooks.via = 'plugin'` calls `writeHarnessHooks({harness: 'opencode', hooks, plugin, cloneId?})`, never `writeClaudeHooks`. The plugin file texts reach `RemoteSeats` as an injected runtime port; without it (older runtime) nothing is written, it is logged and the launch goes on. The commands get `BELLTEAM_RATCHET_URL` from the seat environment, which the plugin's process inherits.
 - Memory capture of the plugin runs there too and stays in the terminal's own `throughline`. It does **not** reach the Bot's startup memory, which is read from the server (`remote-handoff-context`), and `remote-seats.mjs` forwards only Claude transcripts there. Closing that is not part of this design.
@@ -618,7 +618,7 @@ Measured on OpenCode 2.7.0 (`opencode acp`, `session/new`, Linux, isolated HOME,
 
 ## Remote harness hooks: `project.writeHarnessHooks` (F24)
 
-Execution registers the custom-rule hook of a remote Codex, Cursor, Grok or Antigravity seat (ratchet/README.md, F24); the hook command and its output format are ratchet's (`remoteHooks(harness)`). Claude keeps `project.writeClaudeHooks`.
+Execution registers the custom-rule hook of a remote Codex, Cursor, Grok or Antigravity seat (ratchet/README.md, F24); the hook command and its output format are ratchet's (`remoteHooks(harness)`). Claude keeps `project.writeClaudeHooks`; OpenCode takes a plugin folder (above). The file places come from the harness table's `hooks.project`.
 
 | `harness` | File on the terminal | Keys set (every other key stays) | What makes the CLI run it |
 | --- | --- | --- | --- |

@@ -164,6 +164,8 @@ test('the stored result shows a state and an action, and only a claude-code laun
   assert.equal(products.mcpServers(record, 'cursor-machine', { container: '0.70.193', terminal: '0.70.192' }), null)
   assert.equal(products.mcpServers(record, 'claude-machine', at('0.70.193')), null)
   for (const harness of ['codex-cli', 'antigravity-machine']) assert.deepEqual(products.mcpServers(record, harness, at('0.71.0')), { kitetab: { command: '/n', args: ['k'] } })
+  assert.equal(products.mcpServers(record, 'opencode-machine', at('0.70.206')), null)
+  assert.deepEqual(products.mcpServers(record, 'opencode-machine', at('0.70.207')), { kitetab: { command: '/n', args: ['k'] } })
   assert.equal(products.mcpServers({ ...record, host: 'other' }, 'claude-code'), null, 'a result of another machine is not used')
   assert.match(products.view(record).agentDesktop.action, /アクセシビリティ/)
   assert.ok(JSON.parse(await readFile(file, 'utf8')).mac)

@@ -61,6 +61,8 @@ model {
   terminals.core -[injected]-> usage.p_secrets 'key removal' { metadata { caller 'src/terminals/core.mjs#removeKeyNow' callee 'src/usage/secret-credentials.mjs#SecretCredentials.unbind' } }
   terminals.connection -[injected]-> members.p_registry 'which terminal a Bot is on' { metadata { caller 'src/terminals/connection.mjs#createTerminalConnection' callee 'src/bot-registry.mjs#BotRegistry' } }
   terminals.connection -[calls]-> diagrams.p_runner
+  terminals.connection -[calls]-> members.p_registry 'harness table'
+  terminals.products -[calls]-> members.p_registry 'harness table'
   terminals.connection -[injected]-> integration.p_terminal_key_reader 'key held by the key holder' { metadata { caller 'src/terminals/connection.mjs#createTerminalConnection' callee 'src/terminal-key-holder.mjs#createTerminalKeyHolder' } }
   terminals.core -[injected]-> diagnostics.p_diagnostics 'problem report' { metadata { caller 'src/terminals/core.mjs#createTerminalsCore' callee 'src/diagnostics.mjs#Diagnostics' } }
 }

@@ -545,6 +545,10 @@ test('a switched-back terminal without a trust copy: file writes, hooks and code
   assert.equal((await connection.removeInstructions({ ...at, containing: 'mark' })).reason, null)
   await assert.rejects(connection.removeInstructions({ ...at, containing: '' }), { code: 'INVALID_PROJECT_INSTRUCTIONS' })
   assert.deepEqual(modes, ['layout', 'write', 'hooks', 'harness-hooks', 'remove'])
+  const plugin = { 'package.json': '{}', 'server.js': 'x' }
+  assert.equal((await connection.writeHarnessHooks({ ...at, harness: 'opencode', hooks: {}, plugin, servers: ['bellteam'] })).reason, null)
+  assert.equal(modes.pop(), 'harness-hooks')
+  await assert.rejects(connection.writeHarnessHooks({ ...at, harness: 'opencode', hooks: {} }), { code: 'INVALID_PROJECT_HOOKS' })
   const cloneId = '0123456789ab'
   assert.equal((await connection.writeClaudeHooks({ ...at, hooks: {}, cloneId })).reason, null)
   assert.equal((await connection.writeHarnessHooks({ ...at, harness: 'codex', hooks: {}, cloneId })).reason, null)
