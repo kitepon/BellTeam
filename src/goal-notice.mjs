@@ -33,6 +33,7 @@ export function watchGoals({ goals, transport, bots, notify, reportError = () =>
     inspect: async (...args) => record(await goals.inspect(...args)),
     list: async (...args) => { const list = await goals.list(...args); list.forEach(record); return list },
     mutate: async (...args) => { const result = await goals.mutate(...args); record(result.snapshot); return result },
+    source: goals,
     close: () => unsubscribe?.(),
   }
 }
