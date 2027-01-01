@@ -199,6 +199,18 @@ final class ApprovalBoxLinkTests: XCTestCase {
         XCTAssertEqual(d.title, "")
     }
 
+    func testTheChartIsReadOnlyForANewAnswerOrAnOpenedDecision() {
+        let linked = ApprovalByDecision(project: "p1", plan: "pl", task: "dec-1", state: "linked")
+        let answered = ApprovalByDecision(project: "p1", plan: "pl", task: "dec-1", state: "answered")
+        let link = ApprovalLink(state: "linked", chart: .init(name: "c", projectId: "p1"), task: .init(title: "t", state: "running", cardId: "pl/dec-1"), previous: [], next: [])
+        XCTAssertTrue(ApprovalLinkResolver.readsChart(found: linked, last: nil, opened: false), "first sight")
+        XCTAssertFalse(ApprovalLinkResolver.readsChart(found: linked, last: (linked, link), opened: false), "the same answer on the timer reads no chart")
+        XCTAssertTrue(ApprovalLinkResolver.readsChart(found: answered, last: (linked, link), opened: false), "the answer changed")
+        XCTAssertTrue(ApprovalLinkResolver.readsChart(found: linked, last: (linked, link), opened: true), "the Owner opened the decision")
+        XCTAssertTrue(ApprovalLinkResolver.readsChart(found: linked, last: (linked, nil), opened: false), "linked before its task reached the chart: asked again")
+        XCTAssertFalse(ApprovalLinkResolver.readsChart(found: answered, last: (answered, nil), opened: false), "a finished task that left the chart is not asked for every round")
+    }
+
     func testByDecisionPathEncodesTheId() {
         XCTAssertEqual(ApprovalLinkResolver.path("K-RHFHF8"), "/api/approvals/by-decision?id=K-RHFHF8")
         XCTAssertEqual(ApprovalLinkResolver.path("a b&c"), "/api/approvals/by-decision?id=a%20b%26c")

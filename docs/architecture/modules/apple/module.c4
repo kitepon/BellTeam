@@ -567,7 +567,7 @@ views {
     title 'Decision and its chart task'
     apple.core -> integration.p_http_sse 'GET /api/approvals/by-decision for each open or just closed decision, every 30 s'
     apple.core <- integration.p_http_sse 'project, plan, task and state; 404: no task; other failures change nothing'
-    apple.core -> integration.p_http_sse 'GET /api/lattice/charts/:id, held for 20 s'
+    apple.core -> integration.p_http_sse 'GET /api/lattice/charts/:id when a by-decision answer is new or changed, or the decision is opened'
     apple.screens <- apple.core 'task with the ones before and after it; press it to open the chart at that card'
   }
 
