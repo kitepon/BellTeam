@@ -1,3 +1,5 @@
+import { createRunner } from '../diagrams/runner.mjs'
+import observerMachine from './observer.machine.json' with { type: 'json' }
 import { createProductUpkeep } from './products.mjs'
 import { createHash, randomBytes } from 'node:crypto'
 import fs from 'node:fs'
@@ -6,6 +8,7 @@ import { message } from './messages.mjs'
 import { OS_LABEL, childPath, isEntryName, isTerminalPath, parentPath, workspaceRootOf } from './paths.mjs'
 import { parseExport } from './trust-copy.mjs'
 import { LIMITS, exportLocal, importLocal, remoteCommand } from './docs-sync.mjs'
+import { trustWrite } from './host-trust.mjs'
 
 export const CONNECTION_CODES = ['TERMINAL_UNAVAILABLE', 'CREDENTIAL_UNAVAILABLE', 'TARGET_MISMATCH', 'TERMINAL_TARGET_CHANGED']
 const MESSAGES = {
@@ -99,12 +102,15 @@ function classify(error, target) {
   return failure(code, action, reason)
 }
 
+// The observer's timers never keep the process alive.
+const PROBE_CLOCK = { now: Date.now, setTimer: (run, ms) => { const timer = setTimeout(run, ms); timer.unref?.(); return timer }, clearTimer: handle => clearTimeout(handle) }
+
 // Trony ruling (2026-11-09 16:1x JST): ONE launch path. Execution passes the returned `terminal` + `cwd` to Aiterm's own
 // agent_launch; send/wait/transcript go through Aiterm like a local seat. terminals opens a remote process only for
 // reachability (open -> close) and C8 upkeep (version/update/install, login for codex/grok), never for a seat.
-export function createTerminalConnection({ registry, secrets, native, keyReader = null, memberTerminal = null, botsRoot = '/srv/bellteam/bots', sharedRoot = '/srv/bellteam/shared', report = null, now = () => new Date(), probeDelays = { first: 30_000, max: 300_000 }, productsFile = null } = {}) {
+export function createTerminalConnection({ registry, secrets, native, keyReader = null, memberTerminal = null, botsRoot = '/srv/bellteam/bots', sharedRoot = '/srv/bellteam/shared', report = null, now = () => new Date(), probeClock = PROBE_CLOCK, productsFile = null } = {}) {
   if (!registry?.target || typeof secrets?.withResolved !== 'function' || typeof native?.connect !== 'function') throw new TypeError('Invalid terminal connection configuration')
-  const wanted = new Map() // terminalId -> probe state
+  const observers = new Map() // terminalId -> observer runner
   const codexHomeFallbacks = new Map() // terminalId -> reason of the codex-home fallback last reported
   const maintenance = new Map()
   const upkeep = new Map() // terminalId\0harness -> {generation, run}: in-flight C8 run shared by concurrent launches
@@ -123,28 +129,34 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   }
 
   function emitAvailable(terminalId) {
-    clearTimeout(wanted.get(terminalId)?.timer)
-    wanted.delete(terminalId)
     for (const listener of listeners) { try { listener({ terminalId }) } catch {} }
   }
 
+  // The unreachable-terminal observer is observer.machine.json, one runner per terminal. Each probe takes a token, so the
+  // late answer of an abandoned probe never moves a newer one.
+  function observer(terminalId) {
+    let runner = observers.get(terminalId)
+    if (runner) return runner
+    let token = 0
+    runner = createRunner(observerMachine, {
+      clock: probeClock,
+      guards: {
+        reachable: event => event.token === token && event.reachable === true,
+        gone: event => event.token === token && event.reason === 'TERMINAL_NOT_FOUND',
+        current: event => event.token === token
+      },
+      actions: {
+        probe: () => { const own = ++token; void check(terminalId).then(({ reachable, reason }) => runner.send({ type: 'RESULT', token: own, reachable, reason })) },
+        emitAvailable: () => emitAvailable(terminalId),
+        checkNow: () => { void check(terminalId) }
+      }
+    })
+    observers.set(terminalId, runner)
+    return runner
+  }
+
   function want(terminalId) {
-    if (disposed || wanted.has(terminalId)) return
-    const probe = { delay: probeDelays.first, timer: null }
-    wanted.set(terminalId, probe)
-    const schedule = () => {
-      probe.timer = setTimeout(async () => {
-        if (wanted.get(terminalId) !== probe) return
-        const observation = await check(terminalId)
-        if (wanted.get(terminalId) !== probe) return
-        if (observation.reason === 'TERMINAL_NOT_FOUND') return void wanted.delete(terminalId)
-        if (observation.reachable) return emitAvailable(terminalId)
-        probe.delay = Math.min(probe.delay * 2, probeDelays.max)
-        schedule()
-      }, probe.delay)
-      probe.timer.unref?.()
-    }
-    schedule()
+    if (!disposed) observer(terminalId).send({ type: 'WANT' })
   }
 
   // Aiterm's held known_hosts changed (Owner-confirmed trust-confirm); bind its new revision so the registry change re-targets.
@@ -152,7 +164,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     if (typeof native.trust !== 'function' || typeof registry.update !== 'function' || !ref) return
     try {
       const trust = await native.trust(ref)
-      if (trust?.revision && trust.revision !== target.hostTrust.revision) await registry.update(target.terminalId, { hostTrust: { provider: trust.provider, revision: trust.revision } }, stored => stored.revision === target.revision)
+      if (trust?.revision && trust.revision !== target.hostTrust.revision) await registry.update(target.terminalId, trustWrite(target, { type: 'REBOUND', hostTrust: { provider: trust.provider, revision: trust.revision } }), stored => stored.revision === target.revision)
     } catch {}
   }
 
@@ -977,16 +989,23 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     lastChecks.delete(terminalId)
     if (removed) products.drop(terminalId)
     for (const key of [...remembered.keys()]) if (key.startsWith(`${terminalId}\n`)) remembered.delete(key)
-    if (removed) { clearTimeout(wanted.get(terminalId)?.timer); wanted.delete(terminalId); return }
-    emitAvailable(terminalId)
+    if (removed) {
+      const runner = observers.get(terminalId)
+      runner?.send({ type: 'REMOVED' })
+      runner?.stop()
+      observers.delete(terminalId)
+      return
+    }
+    observer(terminalId).send({ type: 'REGISTRY_CHANGED' })
   }
 
   async function onCredentialEvent({ handle, available }) {
     if (!available) return
-    for (const terminalId of [...wanted.keys()]) {
+    for (const [terminalId, runner] of [...observers]) {
+      if (runner.value === 'idle') continue
       const record = await registry.target(terminalId).catch(() => null)
       // The probe ends with the event, so the key's arrival is checked once to replace the failure on the list.
-      if (record?.sshKeyRef === handle) { emitAvailable(terminalId); void check(terminalId) }
+      if (record?.sshKeyRef === handle) runner.send({ type: 'KEY_AVAILABLE' })
     }
   }
 
@@ -1019,8 +1038,8 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     async dispose() {
       disposed = true
       remembered.clear()
-      for (const probe of wanted.values()) clearTimeout(probe.timer)
-      wanted.clear()
+      for (const runner of observers.values()) runner.stop()
+      observers.clear()
       while (operations.size) await Promise.allSettled([...operations])
     }
   }

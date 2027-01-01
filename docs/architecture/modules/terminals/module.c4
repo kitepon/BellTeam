@@ -15,11 +15,11 @@ model {
     p_assembly = port 'assembly' { metadata { entry 'src/terminals/core.mjs#createTerminalsCore' } }
     p_paths = port 'path-rules' { metadata { entry 'src/terminals/paths.mjs#isTerminalPath' } }
     p_messages = port 'messages' { metadata { entry ['src/terminals/messages.mjs#localizeText', 'src/terminals/messages.mjs#localizeValue'] } }
-    core = part 'Core' { description 'Assembly, registry writes, host trust, key setting and login authorization' metadata { source ['src/terminals/core.mjs'] } }
-    connection = part 'Connection' { description 'Launch target, reachability, folders, docs transfer and CLI upkeep' metadata { source ['src/terminals/connection.mjs'] } }
+    core = part 'Core' { description 'Assembly, registry writes, host trust, key setting and login authorization' metadata { source ['src/terminals/core.mjs', 'src/terminals/key.machine.json', 'src/terminals/login.machine.json', 'src/terminals/self-check.machine.json'] } }
+    connection = part 'Connection' { description 'Launch target, reachability, folders, docs transfer and CLI upkeep' metadata { source ['src/terminals/connection.mjs', 'src/terminals/observer.machine.json'] } }
     remote = part 'Remote processes' { description 'UID1000 processes: Aiterm CLIs, ssh, ssh-agent and the known_hosts file' metadata { source ['src/terminals/remote-process.mjs', 'src/terminals/credential-agent.mjs', 'src/terminals/trust-file.mjs'] } }
-    registry = part 'Registry' { metadata { source ['src/terminals/registry.mjs', 'src/terminals/trust-copy.mjs'] } }
-    products = part 'Terminal products' { description 'KiteTab, Agent Desktop and KiteRecall on a terminal' metadata { source ['src/terminals/products.mjs', 'src/terminals/products-remote.cjs'] } }
+    registry = part 'Registry' { metadata { source ['src/terminals/registry.mjs', 'src/terminals/trust-copy.mjs', 'src/terminals/host-trust.mjs', 'src/terminals/host-trust.machine.json'] } }
+    products = part 'Terminal products' { description 'KiteTab, Agent Desktop and KiteRecall on a terminal' metadata { source ['src/terminals/products.mjs', 'src/terminals/products.machine.json', 'src/terminals/products-remote.cjs'] } }
     docs = part 'Terminal files' { description 'The Node script that reads and writes folders on a terminal' metadata { source ['src/terminals/docs-sync.mjs'] } }
     common = part 'Path rules and messages' { metadata { source ['src/terminals/paths.mjs', 'src/terminals/messages.mjs', 'src/terminals/messages/'] } }
     records = store 'terminals.json'
@@ -27,6 +27,7 @@ model {
   }
 
   terminals.core -[calls]-> terminals.registry
+  terminals.core -[calls]-> diagrams.p_runner
   terminals.core -[calls]-> terminals.connection
   terminals.core -[calls]-> terminals.remote
   terminals.core -[calls]-> terminals.common
@@ -36,6 +37,8 @@ model {
   terminals.connection -[injected]-> terminals.remote 'the native processes, handed in by Core' { metadata { caller 'src/terminals/connection.mjs#createTerminalConnection' callee 'src/terminals/remote-process.mjs#createRemoteTerminalProcesses' } }
   terminals.connection -[calls]-> terminals.registry
   terminals.registry -[calls]-> terminals.common
+  terminals.registry -[calls]-> diagrams.p_runner
+  terminals.products -[calls]-> diagrams.p_runner
   terminals.products -[calls]-> terminals.common
   terminals.registry -[writes]-> terminals.records { metadata { caller 'src/terminals/registry.mjs#mutate' } }
   terminals.products -[writes]-> terminals.product_state { metadata { caller 'src/terminals/products.mjs#createProductUpkeep' } }
@@ -56,6 +59,8 @@ model {
   terminals.core -[injected]-> usage.p_secrets 'secret input card' { metadata { caller 'src/terminals/core.mjs#requestKeyNow' callee 'src/secret-requests.mjs#requestTerminalKey' } }
   terminals.core -[injected]-> usage.p_secrets 'key removal' { metadata { caller 'src/terminals/core.mjs#removeKeyNow' callee 'src/usage/secret-credentials.mjs#SecretCredentials.unbind' } }
   terminals.connection -[injected]-> members.p_registry 'which terminal a Bot is on' { metadata { caller 'src/terminals/connection.mjs#createTerminalConnection' callee 'src/bot-registry.mjs#BotRegistry' } }
+  terminals.connection -[calls]-> diagrams.p_runner
+  terminals.connection -[injected]-> integration.p_terminal_key_reader 'key held by the key holder' { metadata { caller 'src/terminals/connection.mjs#createTerminalConnection' callee 'src/terminal-key-holder.mjs#createTerminalKeyHolder' } }
   terminals.core -[injected]-> diagnostics.p_diagnostics 'problem report' { metadata { caller 'src/terminals/core.mjs#createTerminalsCore' callee 'src/diagnostics.mjs#Diagnostics' } }
 }
 
@@ -82,6 +87,7 @@ views {
     terminals.remote -> aiterm.p_bin_aiterm_remote_terminal 'ref, trust revision, key'
     terminals.connection -> terminals.products 'start the product run'
     terminals.connection -> terminals.docs 'isolated CODEX_HOME'
+    terminals.connection -> integration.p_terminal_key_reader 'is the key held, agent socket'
   }
 
   dynamic view terminals_check {
