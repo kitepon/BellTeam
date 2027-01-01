@@ -75,17 +75,7 @@ BotSettingsRequestは小/大画像を変更flagに応じて送る。fastModeはi
 
 役職の一覧はサーバーが持ち、アプリの言語で名前が変わる。既定の役職は固定の`id: "general"`（`[JobTitle].generalId`）だけで探す。
 
-```mermaid
-stateDiagram-v2
-  [*] --> NoList: BotEditor開く
-  NoList --> NoList: 取得失敗・routeの無いサーバー（Pickerを出さず、何も送らない）
-  NoList --> Preselected: 一覧を取得（新規作成・未操作ならgeneralIdを選ぶ）
-  Preselected --> Preselected: job-titles通知で読み直す（操作前だけ初期値を入れる）
-  Preselected --> Chosen: ユーザーが選ぶ（「なし」を含む）
-  Chosen --> Chosen: 読み直しても選択を保つ
-  Preselected --> [*]: 保存（現在値かgeneralIdと同じなら送らない）
-  Chosen --> [*]: 保存（違えば PUT /api/bots/:id/job-title）
-```
+一覧が取れない・routeの無いサーバーではPickerを出さず、何も送らない。一覧が取れるたび（開いた時・`job-titles`通知）、新規作成で選択が空なら初期値を入れる。Pickerの値が変わった後（「なし」を含む）は、読み直しても選択を保つ。この区別は`apple-job-title-default`（[job-title-default.machine.json](../../../../ios/BellBot/BellBot/Views/job-title-default.machine.json)）で動く。保存は、現在値（新規は`generalId`）と違う時だけ`PUT /api/bots/:id/job-title`を送る。
 
 ## ルーム一覧の副題の関数
 

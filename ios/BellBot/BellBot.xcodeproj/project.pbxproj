@@ -36,6 +36,7 @@
 		0DA1D18D904869960DA78C0B /* ConversationTimelineStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 111BABF39834B4AAC46442D0 /* ConversationTimelineStateTests.swift */; };
 		0E039BC14589F33C451705F2 /* get-job-title-requests.json in Resources */ = {isa = PBXBuildFile; fileRef = F84F92836C03956DFB9DFC80 /* get-job-title-requests.json */; };
 		10F1A7F0147C0A132F9C422B /* MachineEventView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE949F19FB2ADC006BBCC19 /* MachineEventView.swift */; };
+		11044DC19D395F4E4E453C49 /* job-title-default.machine.json in Resources */ = {isa = PBXBuildFile; fileRef = D2FF31DAC8423067105F00F1 /* job-title-default.machine.json */; };
 		12606CF476EED868D02A7131 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA8302E68A71DA1AF9278FD9 /* Localizable.xcstrings */; };
 		133234E2BCD1D74FC8C7FE93 /* LatticeTabletUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD6192EB2C414C2CFE144DCD /* LatticeTabletUITests.swift */; };
 		158521A7ACEF14BA3C0F151C /* BotAvatarCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1545E2FC5173C245DC923ED0 /* BotAvatarCache.swift */; };
@@ -567,6 +568,7 @@
 		CDC5E5F78B8FBCEA297CFAFE /* RateLimitFallbackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RateLimitFallbackTests.swift; sourceTree = "<group>"; };
 		D1086F9E0B3BEE6FEE07D172 /* ShareClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareClient.swift; sourceTree = "<group>"; };
 		D15EFB50FA62BBBDE16CDF8A /* ApprovalBoxLinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApprovalBoxLinkTests.swift; sourceTree = "<group>"; };
+		D2FF31DAC8423067105F00F1 /* job-title-default.machine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "job-title-default.machine.json"; sourceTree = "<group>"; };
 		D33FB8806A0ADA98A6BDC3BB /* Terminals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Terminals.swift; sourceTree = "<group>"; };
 		D58A3CE120C4F244848F01B6 /* HarnessAuthenticationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessAuthenticationTests.swift; sourceTree = "<group>"; };
 		D78291F5AAE4A17BE12F7BA4 /* MonthlyOffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthlyOffer.swift; sourceTree = "<group>"; };
@@ -917,6 +919,7 @@
 				2B2A8FB3518CD560089CC23F /* HarnessAuthenticationView.swift */,
 				BCF13D35CB467E0F42AA835C /* HomeView.swift */,
 				4964DCC459F81871D3F0C8F1 /* ImageViewerParts.swift */,
+				D2FF31DAC8423067105F00F1 /* job-title-default.machine.json */,
 				F405E4835EF97F746F746732 /* JobTitlesView.swift */,
 				9C73BE39705A7CEA2EA39465 /* LatticeChartView.swift */,
 				9A1550A683607F4290707784 /* LatticeListView.swift */,
@@ -1329,6 +1332,7 @@
 				6A6327F95C013CFEC28CA92D /* ai-stop.machine.json in Resources */,
 				266B27C955177E6F730960BD /* exclusion-removal.machine.json in Resources */,
 				334DFE117ABC77075ACAE42C /* harness-login.machine.json in Resources */,
+				11044DC19D395F4E4E453C49 /* job-title-default.machine.json in Resources */,
 				D09E4DE07C0D3C69E31C861D /* one-password-check.machine.json in Resources */,
 				15ABF72E470915D08210186C /* product.json in Resources */,
 				8A4CD7FCF2F3447788E04C5A /* profile-save.machine.json in Resources */,
