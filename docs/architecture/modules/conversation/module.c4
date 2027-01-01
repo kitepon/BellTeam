@@ -169,6 +169,9 @@ model {
     messaging = part 'Direct messages and receipts' {
       metadata { source [
         'src/messenger.mjs',
+        'src/fork-notices.mjs',
+        'src/fork-notice.machine.json',
+        'src/fork-sweep.machine.json',
         'src/conversation-writer.mjs',
         'src/conversation-receipt.mjs',
         'src/conversation-receipt.machine.json',
@@ -266,6 +269,7 @@ model {
   conversation.machine -[calls]-> diagrams.p_runner
   conversation.messaging -[calls]-> conversation.history
   conversation.messaging -[calls]-> conversation.rooms
+  conversation.messaging -[calls]-> diagrams.p_runner
   conversation.observation -[calls]-> conversation.background
   conversation.observation -[calls]-> conversation.channel
   conversation.rooms -[calls]-> conversation.channel
