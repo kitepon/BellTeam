@@ -279,10 +279,8 @@ views {
     distribution.catalog -> system.p_internet 'attest both, release four assets; stable is marked Latest and read back'
   }
 
-  dynamic view distribution_developer_mode {
-    title 'Developer mode: the channel goes with each catalog check'
-    integration -> runtime 'checkCatalog with the channel of the setting, to both host services'
-    runtime -> system.p_internet 'channel sent last, else the environment default: Latest, or the release list with prereleases'
+  dynamic view distribution_developer_catalog {
+    title 'One module to the developer repository'
     distribution.catalog -> system.p_internet 'one new row on the newest candidate catalog: signed prerelease'
   }
 
