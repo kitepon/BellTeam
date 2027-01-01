@@ -1,6 +1,6 @@
 # Lighter conversation reads and the 5 s check (design, body-waste-20270102/d3-n102-design)
 
-Base: main 55e410eba. Not implemented. The retention part (D8b) is written after the 06:00 JST figures of bug-body-load-rest-20270101.
+Base: main 55e410eba. Not implemented. Retention is not part of this design (Trony, 2027-01-02): it is internal, needs no audit, and is taken up with its figures in `bug-body-load-rest-20270101/r1-trony-judge`.
 
 ## D6: the observer check
 
@@ -39,7 +39,7 @@ Before (production Body log around 2027-01-02 00:00 JST, all clients together, f
 
 App steps after the server is live: Anis (BellTeam.Core: Windows, Linux, Android) and Rapi (Apple).
 
-## D8a: writes per delivery status
+## D8: writes per delivery status
 
 The direct log does not repeat the row: a status is a small `delivery-status.v1` line (`src/conversation-writer.mjs`). The room log does: `RoomFanIn` appends the whole row, text included, on every status change. `ConversationWriter.append` fsyncs every record, interim words included.
 
@@ -50,10 +50,6 @@ Changes:
 Princess confirmed no app draws `dispatching` differently. App difference: a room row stays `queued` until `running`. After a host power cut (not a process restart) the last seconds of plain interim words or a summary line can be gone; the words remain in the CLI's own record.
 
 Before: direct log 643 MB in total. Status and word counts per day: not measured (not readable from this seat).
-
-## D8b: retention
-
-Read in code: `src/chat-retention.mjs` reads every room log for each Bot-day item, once for `export` and again for `remove`. Design waits for the 06:00 JST figures.
 
 ## Tests (for the implementation)
 
