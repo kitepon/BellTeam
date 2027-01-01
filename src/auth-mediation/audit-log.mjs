@@ -5,6 +5,7 @@ import { basename, dirname, join } from 'node:path'
 import { pipeline } from 'node:stream'
 import { pipeline as copy } from 'node:stream/promises'
 import { createGunzip, createGzip } from 'node:zlib'
+import archiveItem from './audit-archive-item.machine.json' with { type: 'json' }
 
 const DAY = 86400000, KEEP = { poll: 7, request: 90 }, GZIP_AFTER = 7
 const PERMANENT_VIA = ['admin', 'direct-entry'], PERMANENT_OUTCOME = ['rotated', 'rotation-failed']
@@ -262,9 +263,11 @@ export function createAuditLog({ legacyPath, budgetMs = 20000, now = () => new D
     }
     return { names, files }
   }
+  // The state of one offered day is audit-archive-item.machine.json; the marker file is the saved 'copied'.
+  const stateOf = (names, item) => names.has(item + MARKER) ? 'copied' : archiveItem.initial
   async function retentionList() {
     const { names, files } = await offered()
-    return { items: [...files.keys()].filter(item => !names.has(item + MARKER)).sort().map(item_id => ({ item_id })) }
+    return { items: [...files.keys()].filter(item => stateOf(names, item) === archiveItem.initial).sort().map(item_id => ({ item_id })) }
   }
   async function retentionRead({ item_id, offset, name }) {
     const file = (await offered()).files.get(item_id)
@@ -278,10 +281,10 @@ export function createAuditLog({ legacyPath, budgetMs = 20000, now = () => new D
     } finally { await handle.close() }
   }
   async function retentionArchived({ item_id, name, bytes }) {
-    const file = (await offered()).files.get(item_id)
+    const { names, files } = await offered(), file = files.get(item_id)
     if (!file) return { outcome: 'gone' }
     if (file !== name || (await stat(at(file))).size !== bytes) return { outcome: 'changed' }
-    await writeFile(at(item_id + MARKER), '', { mode: 0o600 })
+    if (archiveItem.states[stateOf(names, item_id)].on.COPIED.target === 'copied') await writeFile(at(item_id + MARKER), '', { mode: 0o600 })
     return { outcome: 'archived' }
   }
 

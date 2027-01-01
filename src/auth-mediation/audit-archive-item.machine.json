@@ -1,0 +1,30 @@
+{
+  "id": "audit-archive-item",
+  "version": "1",
+  "initial": "due",
+  "states": {
+    "due": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No marker file. The closed request day is offered for copy once it is old enough. Ends when a copy is confirmed or the file expires.",
+      "on": {
+        "COPIED": {
+          "target": "copied"
+        }
+      }
+    },
+    "copied": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The marker file exists, so the day is not offered again. Ends when expiry removes the file and the marker.",
+      "on": {
+        "COPIED": {
+          "target": "copied",
+          "description": "a repeated confirmation writes the marker again"
+        }
+      }
+    }
+  }
+}
