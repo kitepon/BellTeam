@@ -7,6 +7,8 @@ import { returnedExecutionError, returnedExecutionFailure } from './execution-er
 import { returnedMcpError } from './returned-mcp-error.mjs'
 import { readMemberSummary } from './members-facade.mjs'
 import { aitermFailureCause } from './agent-launch-error.mjs'
+import { createRunner } from './diagrams/runner.mjs'
+import lifecycleMachine from './direct-receipt.machine.json' with { type: 'json' }
 
 const directFailureCodes = new Set([...diagnosticCauseCodes,
   'BOT_SESSION_UNCONFIRMED', 'BOT_INPUT_NOT_READY', 'BOT_SEND_OUTCOME_UNKNOWN', 'AGENT_SESSION_REQUIRED',
@@ -66,10 +68,12 @@ export function directFailureReport(error, context) {
 export function createDirectReceiptAssembly({ root, bots, assets, legacy, conversation, transport, aiControl,
   exchangeMutex, executionReady = () => true, environmentReady = null, forwardSource = async () => null, onMessage, onError = error => console.error(error), onLogCorruption = null, machineRow = null, cloneRoute = null }) {
   // message-receipt.md "Close at Body shutdown": stop() ends dispatching, close() ends writing. Neither awaits a turn.
-  let started = false, stopping = false, closed = false, requested = false, draining = null, unwatchQueue = null, stopped = null
+  let requested = false, draining = null, unwatchQueue = null, stopped = null
+  const lifecycle = createRunner(lifecycleMachine)
+  const stopping = () => lifecycle.value === 'stopping' || lifecycle.value === 'closed'
   const stopSignal = new AbortController()
   const holdError = () => Object.assign(new Error('BOT_UPDATE_HOLD'), { code: 'BOT_UPDATE_HOLD', effect: 'not_started' })
-  const gate = () => { if (stopping) throw holdError() }
+  const gate = () => { if (stopping()) throw holdError() }
   // setup.sh may run for minutes and is not aborted by SIGTERM: stop() ends only this wait.
   const untilStop = waiting => new Promise((resolve, reject) => {
     const abort = () => reject(holdError())
@@ -83,7 +87,7 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
   const awaiting = new Map()
   const saves = new Set(), drains = new Set()
   const report = (error, context) => { try { Promise.resolve(onError(error, context)).catch(console.error) } catch (failure) { console.error(failure) } }
-  const ready = () => !stopping && !aiControl.paused && executionReady()
+  const ready = () => !stopping() && !aiControl.paused && executionReady()
   const releaseAwaiting = botId => { clearTimeout(awaiting.get(botId)); awaiting.delete(botId) }
   const awaitUser = botId => {
     clearTimeout(awaiting.get(botId))
@@ -92,9 +96,9 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
     awaiting.set(botId, timer)
   }
   const requestDrain = () => {
-    if (stopping) return
+    if (stopping()) return
     requested = true
-    if (!started || draining) return
+    if (lifecycle.value === 'idle' || draining) return
     draining = Promise.resolve().then(async () => {
       await exchangeMutex.waitForIdle()
       requested = false
@@ -108,7 +112,7 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
   }
   const queueChanged = change => {
     // Eternity RP-02: the release of a job refused with BOT_AWAITING_USER is not the seat's turn end; only an unflagged change wakes the receipt.
-    if (stopping || !Array.isArray(change?.botIds) || change.awaitRefused === true) return
+    if (stopping() || !Array.isArray(change?.botIds) || change.awaitRefused === true) return
     for (const botId of change.botIds) {
       try {
         if (transport.isIdle(botId)) { releaseAwaiting(botId); requestDrain(); return }
@@ -134,7 +138,7 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
     const toClone = route?.route === 'clone'
     let invoked = false, reported = false, held = null
     const reportOnce = (error, stage, accepted = false, evidence = error) => {
-      if (reported || stopping) return
+      if (reported || stopping()) return
       reported = true
       // The harness ended a turn the transport followed to its end (wait-contract "Turn-end failure"): not a tracking failure.
       if (error?.turnCompleted === true) return
@@ -183,7 +187,7 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
         check()
         // After close() a late turn writes nothing, so no status is saved without its reply row.
         const { onUserComplete, ...notificationCallbacks } = Object.fromEntries(Object.entries(callbacks).map(([name, call]) =>
-          [name, typeof call === 'function' ? (...args) => closed ? undefined : call.apply(callbacks, args) : call]))
+          [name, typeof call === 'function' ? (...args) => lifecycle.value === 'closed' ? undefined : call.apply(callbacks, args) : call]))
         // Work summaries (message-receipt.md): who sent it, never a lease; a bridge call is not a summary root.
         const actor = record.from === 'user' ? { kind: 'owner' } : record.from === 'scheduler' ? { kind: 'scheduler' } : { kind: 'bot', botId: record.from }
         const summaryAuthority = record.session_id ? null
@@ -254,7 +258,7 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
       throw Object.assign(new Error(error.message, { cause: error }), { code: error.code, status: error.status, effect: 'not_started' })
     }
   }
-  const receipts = new DurableMessageReceipts({ root, bots, assets, dispatch, forwardSource, onMessage, deferred: botId => stopping || awaiting.has(botId),
+  const receipts = new DurableMessageReceipts({ root, bots, assets, dispatch, forwardSource, onMessage, deferred: botId => stopping() || awaiting.has(botId),
     onPending: requestDrain, onError: report, onLogCorruption, machineRow, cloneRoute,
     judgeLimitWait: (botId, options) => transport.judgeLimitWait(botId, options) })
   const capture = (method, input) => conversation?.captureReceipt(method, input)
@@ -281,7 +285,7 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
   }
   const unwatch = aiControl.watch(state => { if (!state.paused && state.state === 'enabled') requestDrain() })
   const stop = () => stopped ??= (async () => {
-    stopping = true
+    lifecycle.send({ type: 'STOP' })
     stopSignal.abort()
     for (const botId of [...awaiting.keys()]) releaseAwaiting(botId)
     unwatch()
@@ -292,10 +296,10 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
     // seat-clones port clone-delivery.
     releaseCloneDeliveries: (botId, cloneId) => receipts.releaseCloneDeliveries(botId, cloneId),
     recordCloneTurn: (botId, input) => receipts.recordCloneTurn(botId, input),
-    start() { if (!started && !stopping) { started = true; unwatchQueue = transport.watchQueue(queueChanged); requestDrain() } },
+    start() { if (lifecycle.value === 'idle') { lifecycle.send({ type: 'START' }); unwatchQueue = transport.watchQueue(queueChanged); requestDrain() } },
     async close() {
       await stop()
-      closed = true
+      lifecycle.send({ type: 'CLOSE' })
       await Promise.allSettled([...saves]); await receipts.appendQueue
     },
   }

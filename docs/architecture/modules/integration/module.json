@@ -104,6 +104,7 @@
     "src/conversation-assembly.mjs",
     "src/conversation-facade.mjs",
     "src/direct-receipt-assembly.mjs",
+    "src/direct-receipt.machine.json",
     "src/module-child-exit-reporter.mjs",
     "src/background-summary-assembly.mjs",
     "src/json-file.mjs",

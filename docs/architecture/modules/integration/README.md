@@ -280,11 +280,6 @@ executionは`SERVER_MODEL_CONFIGURATION_FAILED`（bots）と`SERVER_TURN_TRACKIN
 
 **Answer before record (bug-95bbb8b629ab-r12).** For a typed error answered with 503, `respondHttpError` sends the response first and then awaits `diagnostics.record()`. The response carries nothing from the report, so the client no longer waits for the diagnostics child and its file write (126 ms per queued report at 2026-12-31 10:24 JST, after the stall). `response_selected_at` is unchanged; a failed record still writes one stderr line. The 500 path keeps record-then-answer because its headers come from the report. Limit: a Body stop between the answer and the save loses that record.
 
-| State \ event | answer written | record saved | record fails | Body stops |
-| --- | --- | --- | --- | --- |
-| selected 503 | recording | — | — | nothing sent, nothing saved |
-| recording | — | done | done (stderr line) | answered; record lost |
-
 **`GET /api/rooms` stays a fresh read (decided in the same design).** The fresh read is deliberate (PR287 pin). With the module IPC acknowledgement timer removed ([module-ipc](../runtime/module-ipc.md) "Body stall"), a Body stall no longer turns it into 503, and serving it from `readCached` would not have saved `GET /api/bots` in the same seconds.
 
 For a recorded fork 503, Integration reads the [Conversation marker](../conversation/fork-inquiry.md) from the same HTTP request and copies `request_id`, `fork_target_kind`, `fork_failure_stage`, and `fork_cause_code` into the existing structured diagnostic. The server-generated UUID joins it to the Conversation stderr record. The shared diagnostic contains the target classification and excludes the raw Bot ID, delivery ID, and request values. The marker is independent of response generation and diagnostic eligibility.

@@ -1,0 +1,47 @@
+{
+  "id": "integration-direct-receipt",
+  "version": "1",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Constructed: saved inputs are accepted, the drain does not run yet. Ends when the Body starts it or stops it.",
+      "on": {
+        "START": {
+          "target": "running"
+        },
+        "STOP": {
+          "target": "stopping"
+        }
+      }
+    },
+    "running": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Saved receipts are drained to their targets. Ends when the Body stops it.",
+      "on": {
+        "STOP": {
+          "target": "stopping"
+        }
+      }
+    },
+    "stopping": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Dispatch refuses with BOT_UPDATE_HOLD not_started, so receipts stay queued and held ones are not rewritten; no failure report is filed; status and reply callbacks of running turns still save. Ends when close() follows.",
+      "on": {
+        "CLOSE": {
+          "target": "closed"
+        }
+      }
+    },
+    "closed": {
+      "type": "final",
+      "description": "As stopping, and status and reply callbacks write nothing, so no status is saved without its reply row. The process ends; the next Body delivers every queued receipt."
+    }
+  }
+}
