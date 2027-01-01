@@ -634,12 +634,6 @@ Owner ruling 2026-12-19 (Lattice plan tree-order-severity-20261219, d1; audit a1
 | Failure | Older Lattice (no `tree_rank`): nudge falls back to `(severity_rank, goal_created_at)` and says so; `focus` follows the older oldest-goal rule. No guard, nothing is withheld. |
 | Check | A fixed fixture (a [HIGH] bug tree newer than a non-severe older tree) must make the orange `focus` and the first startable nudge line are in the same tree. Consumer: module test `lattice-nudge` plus the K3 focus pass-through test. |
 
-```
-Lattice K3 open read --(tree order, rank per task)--> child projection
-   focus {planKey,goalCardIds,cardIds}  --> snapshot.focus --> apps (orange frame)
-   next_ready[i].tree_rank              --> projection.focus (memo) --> nudge sort (tree_severity_rank, tree_goal_created_at, tree_rank, projectId, plan, task) --> list order (no task named)
-```
-
 Snapshot validation (`validateLatticeResult`, both ends) accepts `phases`, `focus` and `history` (a457) and card `phase` / `parent` / `doneAt` / `archived` / `counted` / `waiters` / `addedBy` (2026-11-28; `connections` and `externals` follow the same rule) as optional keys, so a body with this validator takes both older and newer children. A child that sends them (`focus` included), or the `history` root method (a457), needs a body with this validator: they ship together in one body train (the builtin child follows the body image), never as a module-only exchange onto an older body.
 
 Seat-clone additions ([Seat clones](#seat-clones-sc1-sc1b-sc3-lease)): read root `tasks.state`; write roots `tasks.note`, `tasks.start`, `tasks.release`; `run` takes an optional `session`; effects `clones.held / dispatch / leaseOf / bind / confirm / unbind`; `claude.load.working` also carries the working Claude clone sessions; `todo independence` without a subcommand is a read.

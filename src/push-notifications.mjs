@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { connect as netConnect } from 'node:net'
 import { isSupportedServerURL } from './server-address.mjs'
-import { UpdatePushAttempts, apnsReceipt, jstNow, updatePushReason } from './update-push-attempts.mjs'
+import { UpdatePushAttempts, apnsReceipt, jstNow, receiptAfter, updatePushReason } from './update-push-attempts.mjs'
 import { createRunner } from './diagrams/runner.mjs'
 import relaySendMachine from './relay-send.machine.json' with { type: 'json' }
 import providerMachine from './push-provider.machine.json' with { type: 'json' }
@@ -192,7 +192,7 @@ export class PushNotifications {
       }
       if (result.sentAt && (!attempt.sentAt || result.sentAt < attempt.sentAt)) attempt.sentAt = result.sentAt
     }))
-    if (attempt.state === 'pending') attempt.state = 'completed'
+    attempt.state = receiptAfter(attempt.state, 'ALL_ANSWERED')
     attempt.completedAt = jstNow()
     await save()
     if (provider && !attempt.devices.some(row => row.errorReason) && !this.updateAttempts.writeError) this.error = null

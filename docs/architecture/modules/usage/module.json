@@ -21,6 +21,7 @@
     "src/push-provider.machine.json",
     "src/relay-send.machine.json",
     "src/update-push-attempts.mjs",
+    "src/update-push-receipt.machine.json",
     "src/fcm-notifications.mjs",
     "src/subscriptions.mjs",
     "src/cloudflare-access.mjs",

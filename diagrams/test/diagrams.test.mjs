@@ -152,11 +152,14 @@ test('the change that brings the system in passes, whatever it lists', () => {
   const { status, out } = check(); assert.equal(status, 0, out); assert.match(out, /no diagrams in this system yet/u)
 })
 
-test('an old diagram keeps a module from being moved wherever its page is, and a page without an owner is named', () => {
-  const drawing = '```mermaid\nflowchart LR\n```\n', json = 'docs/architecture/modules/a/module.json'
-  const { run } = repository({ [json]: JSON.stringify({ ...JSON.parse(FILES[json]), source: ['src/a/', 'docs/a-app.md'] }), 'docs/a-app.md': drawing, 'docs/architecture/modules/b/README.md': drawing, 'docs/loose.md': drawing })
-  const { out } = run('check', '--all')
-  assert.match(out, /== a: not moved, missing: removal of the old diagrams in docs\/a-app\.md;/u); assert.match(out, /== b: .*old diagrams in README\.md;/u); assert.match(out, /no module owns: docs\/loose\.md\n/u)
+test('a Mermaid drawing is refused on the pages of a moved module and on pages of nobody; an old one stops nobody, and a module still to move lists it', () => {
+  const drawing = '```mermaid\nflowchart LR\n```\n', json = 'docs/architecture/modules/a/module.json', page = 'docs/architecture/modules/a/README.md'
+  const { put, check, run } = repository({ [json]: JSON.stringify({ ...JSON.parse(FILES[json]), source: ['src/a/', 'docs/a-app.md'] }), 'docs/a-app.md': drawing, 'docs/architecture/modules/b/README.md': drawing })
+  assert.equal(check().status, 0); const all = run('check', '--all').out
+  assert.match(all, /== a: moved; 1 mismatch\ndrawing_in_page[^\n]*\n {2}docs\/a-app\.md:1\n/u); assert.match(all, /== b: not moved, missing: [^\n]*old diagrams in README\.md; 0 mismatches/u)
+  put({ [page]: `# A\n\n${drawing}`, 'docs/loose.md': drawing, 'docs/architecture/modules/b/more.md': drawing })
+  const { status, out } = check(); assert.equal(status, 1); assert.match(out, /2 mismatches added/u); assert.match(out, /drawing_in_page[^\n]*\n {2}docs\/architecture\/modules\/a\/README\.md:3\n/u); assert.match(out, /docs\/loose\.md:1/u)
+  put({ [page]: '```json\n{}\n```\nmermaid\n', 'docs/loose.md': null }); assert.equal(check().status, 0, check().out)
 })
 
 test('a table of states and events is refused on the pages of a moved module and on pages of nobody; an old one stops nobody', () => {
@@ -175,7 +178,7 @@ test('outside documents, the front page, and the ports of a product whose code i
   const { run } = repository({ [json]: JSON.stringify({ ...JSON.parse(FILES[json]), source: ['src/a/', 'rag/a/', 'README.md', 'README.ja.md'] }), 'rag/a/raw/page.md': drawing, 'README.md': drawing, 'README.ja.md': drawing,
     [`${far}/module.json`]: JSON.stringify({ ...JSON.parse(manifest('far', true)), source: ['test/far.test.mjs'] }), [`${far}/module.c4`]: "model { far = external 'Far' { p_mcp = port 'mcp' }\n far -[wire]-> b.p_run 'HTTP' { metadata { callee 'src/b/run.mjs#run' } } }\n", 'test/far.test.mjs': 'export {}\n' })
   const { out } = run('check', '--all')
-  assert.match(out, /== a: moved|== a: not moved, missing: (?!.*old diagrams)/u); assert.match(out, /== far: moved; 0 mismatches/u); assert.doesNotMatch(out, /port_without_entry|anchor_missing/u)
+  assert.match(out, /== a: moved; 0 mismatches/u); assert.match(out, /== far: moved; 0 mismatches/u); assert.doesNotMatch(out, /port_without_entry|anchor_missing/u)
 })
 
 test('the function view shows a module that is used and does not use back, and one that only uses', () => {
@@ -204,6 +207,16 @@ test('a snapshot names what is new since the last one, for moved modules, and a 
   const second = read(); assert.equal(second.previous_commit, first.commit); assert.deepEqual(second.new_findings.map(index => second.findings[index]).map(one => [one.code, one.modules]), [['connection_not_drawn', ['a', 'b']]])
   assert.equal(run('snapshot', '--out', out).status, 0); assert.deepEqual(read().new_findings, [])
   commit({ 'docs/architecture/modules/a/module.c4': 'model { nonsense' }); assert.equal(run('snapshot', '--out', out).status, 1); assert.equal(read().commit, second.commit)
+})
+
+test('a machine that the code stops loading is refused, though a list and a comment still name it', () => {
+  const machine = { id: 'job', version: '1', initial: 'idle', states: { idle: { tags: ['open-ended'], description: 'until GO', on: { GO: { target: 'end' } } }, end: { type: 'final' } } }
+  const code = line => `// States in job.machine.json.\n${line}\nexport function run() { return job }\n`
+  const { put, check } = repository({ 'src/b/job.machine.json': JSON.stringify(machine), 'src/b/pack.py': "FILES = ['src/b/job.machine.json']\n", 'src/b/run.mjs': code("import job from './job.machine.json' with { type: 'json' }") })
+  assert.equal(check().status, 0, check().out)
+  put({ 'src/b/run.mjs': code("const job = { initial: 'other' }") })
+  const { status, out } = check()
+  assert.equal(status, 1, out); assert.match(out, /1 mismatch added/u); assert.match(out, /machine_not_loaded {2}job\n {2}src\/b\/job\.machine\.json/u)
 })
 
 test('machine rules: every state can be reached and has a way out', () => {

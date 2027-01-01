@@ -115,11 +115,7 @@ BellTeamMCPは1つのコネクタのまま、既定席（`BELLTEAM_DEFAULT_SEAT`
 
 ## P-CDP upgrade route (browser README "P-CDP", 2026-12-28)
 
-```
-seat client --WS upgrade /api/browser/cdp, internal listener, X-Bellteam-Seat--> resolveInternalSeat --browser.upgradeCdp(request, socket, head, {botId})--> browser
-```
-
-Entry: the internal listener only, exact URL (no query). The parent resolves the seat (a fork is its Bot) and passes `botId`, or null; the browser answers every refusal itself (`BELLTEAM_SEAT_UNRESOLVED` 403 and the rest). A failed seat resolution (execution unavailable) closes the socket. Every other upgrade on the internal listener stays 403; the public listener does not serve this path to a seat. State: none in the parent.
+Entry: WebSocket upgrade `/api/browser/cdp` with `X-Bellteam-Seat`, on the internal listener only, exact URL (no query). The parent resolves the seat (a fork is its Bot) and calls `browser.upgradeCdp(request, socket, head, {botId})`, with `botId` or null; the browser answers every refusal itself (`BELLTEAM_SEAT_UNRESOLVED` 403 and the rest). A failed seat resolution (execution unavailable) closes the socket. Every other upgrade on the internal listener stays 403; the public listener does not serve this path to a seat. State: none in the parent.
 
 ## Built-in browser auto-login wiring (2026-12-17, Owner-approved Option A)
 
@@ -173,7 +169,7 @@ One Gemini Web turn that calls `show_image` / `read_evidence_image` many times u
 | `discardTurn(botId, token)` | execution | -> `{discarded}`, unlinks the files, drops tool calls for 60 s or until the next `beginTurn` | tray | stale token -> `{discarded:0}` |
 | `forget(botId)` | execution | removes turn, files and abort window | tray | none |
 
-State x event -> next state per Bot: `Closed` --beginTurn--> `Open`; `Open` --stage--> `Open`; `Open` --flushTurn(token)--> `Closed` (one message or batches); `Open` --discardTurn(token)--> `Aborted(60 s)`; `Aborted` --stage--> `Aborted` (dropped); `Aborted` --beginTurn or 60 s--> `Closed`/`Open`; `Closed` --stage--> `Closed` (sent at once, so an Aiterm seat or an idle call never strands an image); any --forget--> `Closed`; process restart --> every turn gone and `state/image-tray/` swept at startup (the turn that owned them died with the process). Self-exit: every open turn ends by flush, discard or forget from execution; a turn execution never closes keeps only its spool files until the process restarts.
+States of one Bot's tray: `src/seat-image-tray.machine.json` (`diagrams show integration-seat-image-tray`). A staged image with no open turn is sent at once, so an Aiterm seat or an idle call never strands an image. A restart loses every turn, and `state/image-tray/` is swept at startup (the turn that owned the files died with the process). A turn execution never closes keeps only its spool files until the process restarts.
 
 Rules: the port goes to execution only when the engine exports `EXECUTION_GEMINI_WEB_IMAGE_TRAY` (loader flag `supportsGeminiWebImageTray`, runtime/execution-loader.md; IT-04). Spool files are 0600 in a 0700 directory (INC-OOM: no image bytes stay in parent memory while a turn is open; unit tests without a `spoolDir` keep them in memory). `show_image` still returns `queued: images.length` (IT-05) and now also `staged` / `pendingTotal` mid-turn; the seat is told in the tool description that staged images arrive together in one follow-up turn. Not covered: the browser tools' own images and `read_image` reach the tray only through the same two tools.
 

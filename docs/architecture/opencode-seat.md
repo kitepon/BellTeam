@@ -95,8 +95,6 @@ On a terminal seat the two sign-in messages mean that terminal's 「AIの認証�
 | Launch of a target | the launch set and the fuel check use the running step's model, never the member's saved model. A saved key or switch change closes credit seats that run as a fallback too |
 | Limit in the apps | an `opencode` step is limited when the registry has scope `trial` and its model starts with `google-ai-plan/`, or scope `credit` and it starts with `google/`. Shown and reset like the other limits |
 
-State of the pool (one per fuel): `free` -- quota failure --> `limited` -- one hour, or reset by the Owner --> `free`.
-
 ## Data flow
 Views: `execution_opencode_fuel`.
 

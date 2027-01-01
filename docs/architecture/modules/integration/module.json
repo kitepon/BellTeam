@@ -21,6 +21,7 @@
     "src/seat-mcp.mjs",
     "src/seat-name.mjs",
     "src/seat-image-tray.mjs",
+    "src/seat-image-tray.machine.json",
     "src/auth-http-stream.mjs",
     "src/remote-seat-port.mjs",
     "src/remote-user-tools.mjs",

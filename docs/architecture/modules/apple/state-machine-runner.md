@@ -13,12 +13,10 @@ Files: `ios/BellBot/BellBot/Core/StateMachineRunner.swift`, `StateMachineDefinit
 
 ## What goes in and out
 
-| Who | What | To |
-|---|---|---|
-| owning feature | definition, guards, actions, saved bytes; then events and `stop()` | `StateMachineRunner` |
-| `OrderedJSON` | the definition with the order of its states kept; `StateMachineDefinition.inspect` checks its keys and names | the runner, which builds the state tree and puts the saved state into it |
-| the runner | timers to set and cancel | `StateMachineClock`, which reports an elapsed timer back |
-| the runner | the named actions in order, then `onChange` with id, version, value and timers; `onSaveRejected` | owning feature, which stores it |
+The owning feature gives `StateMachineRunner` the definition, guards, actions and saved bytes, then sends events and calls `stop()`.
+The runner reads the definition through `OrderedJSON`, which keeps the order of its states; `StateMachineDefinition.inspect` checks its keys and names, and the runner builds the state tree and puts the saved state into it.
+Timers are set and cancelled on a `StateMachineClock`, which reports an elapsed timer back.
+The owning feature gets the named actions in order, then `onChange` with id, version, value and timers, which it stores; it also gets `onSaveRejected`.
 
 One step is exit, transition, entry; its effects are the timers, then the actions in order.
 The runner writes no file; the owning feature stores what `save()` returns. It runs on the main actor.
