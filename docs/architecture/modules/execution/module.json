@@ -269,6 +269,7 @@
     "test/screen-input.test.mjs",
     "test/seat-activity.test.mjs",
     "test/seat-approvals.test.mjs",
+    "test/accounts-fallback-slot.test.mjs",
     "test/seat-image.test.mjs",
     "test/seat-in-use.test.mjs",
     "test/seat-launch-error-fields.test.mjs",
