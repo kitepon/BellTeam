@@ -111,6 +111,7 @@
     "src/run-summary-claude.mjs",
     "src/harness-cli-wait.mjs",
     "src/gemini-web-seat.mjs",
+    "src/gemini-web-input.machine.json",
     "src/model-catalog.mjs",
     "src/http-screen-input-api.mjs",
     "src/ai-control-state-transfer.mjs",

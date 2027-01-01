@@ -108,7 +108,7 @@ model {
     resources = part 'Idle close, memory and waits' { metadata { source ['src/idle-sessions.mjs', 'src/memory-pressure.mjs', 'src/memory-budget-record.mjs', 'src/launch-gate.mjs', 'src/seat-oom-bias.mjs', 'src/harness-cli-wait.mjs'] } }
     approvals = part 'Seat approvals' { metadata { source ['src/seat-approvals.mjs', 'src/seat-approval.machine.json', 'src/approval-box-client.mjs'] } }
     lifetimes = part 'Conversation lifetimes and effects' { metadata { source ['src/conversation-lifetimes.mjs', 'src/conversation-execution-effects.mjs'] } }
-    gemini = part 'Gemini Web seat' { metadata { source ['src/gemini-web-seat.mjs'] } }
+    gemini = part 'Gemini Web seat' { metadata { source ['src/gemini-web-seat.mjs', 'src/gemini-web-input.machine.json'] } }
     runtime_launches = store 'execution-runtime-launches.json'
     accounts_json = store 'accounts.json'
     running_exclusions = store 'execution-running-exclusions.json'
@@ -236,6 +236,7 @@ model {
   execution.engine -[calls]-> execution.turns
   execution.gemini -[calls]-> execution.client
   execution.gemini -[calls]-> execution.turns
+  execution.gemini -[calls]-> diagrams.p_runner
   execution.lifetimes -[calls]-> execution.engine
   execution.lifetimes -[calls]-> execution.stop
   execution.observation -[calls]-> execution.client

@@ -1,0 +1,34 @@
+{
+  "id": "execution-gemini-web-input",
+  "version": "1",
+  "initial": "before",
+  "states": {
+    "before": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Nothing has reached Gemini: a failure here is a not-started one. Ends at the sent event of a turn or onReady of a steer (INPUT), at a stop of a steer (HALT), or with the turn or steer.",
+      "on": {
+        "INPUT": {
+          "target": "after",
+          "actions": [
+            {
+              "type": "inputStarted"
+            }
+          ]
+        },
+        "HALT": {
+          "target": "halted"
+        }
+      }
+    },
+    "halted": {
+      "type": "final",
+      "description": "A steer stopped before it was typed: it is never typed, and its delivery is not marked stopped. Ends with the steer."
+    },
+    "after": {
+      "type": "final",
+      "description": "The words may be in the chat: a failure is visible and never resent. Ends with the turn or steer."
+    }
+  }
+}
