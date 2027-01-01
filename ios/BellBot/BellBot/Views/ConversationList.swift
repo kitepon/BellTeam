@@ -42,7 +42,7 @@ enum ConversationOpening: String, CaseIterable {
 struct ConversationList<RowContent: View>: UIViewRepresentable {
     let messages: [TimelineMessage]
     /// `ConversationTimelineState.revision` of `messages`.
-    let messagesRevision: Int
+    let messagesRevision: UUID
     var isRoom = false
     let queue: [QueueItem]
     let rowContext: [ConversationRowContext]
@@ -148,10 +148,10 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
         private var prepared: Set<String> = []
         var isRoom = false
         private var preparing = false
-        private var latest: (messages: [TimelineMessage], revision: Int, queue: [QueueItem],
+        private var latest: (messages: [TimelineMessage], revision: UUID, queue: [QueueItem],
                              rowContext: [ConversationRowContext])?
         /// What `apply` last took; with `queue` and `rowContext` it says whether a pass brings anything new.
-        private var applied: (revision: Int, isRoom: Bool)?
+        private var applied: (revision: UUID, isRoom: Bool)?
         #if targetEnvironment(macCatalyst)
         private var wheel: WheelScrollSmoother?
         #endif
@@ -206,8 +206,8 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
         }
 
         /// 本文の素材が揃ってから行を入れる。組み立て中に届いた更新は、最新の状態だけを次に渡す。
-        /// `revision` names the content of `messages`. A pass with the number, `isRoom`, the queue and the members as last applied reads no row.
-        func present(messages: [TimelineMessage], revision: Int, queue: [QueueItem],
+        /// `revision` names the content of `messages`. A pass with the revision, `isRoom`, the queue and the members as last applied reads no row.
+        func present(messages: [TimelineMessage], revision: UUID, queue: [QueueItem],
                      rowContext: [ConversationRowContext], environment: EnvironmentValues) {
             latest = (messages, revision, queue, rowContext)
             guard !preparing else { return }
@@ -231,7 +231,7 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
         }
 
         /// 作り直すのは中身の変わった行だけ。読んでいる時は、残る行のうち最新の端に一番近い行の見た目の上端を同じ画面の線に保つ。
-        private func apply(messages: [TimelineMessage], revision: Int, queue: [QueueItem],
+        private func apply(messages: [TimelineMessage], revision: UUID, queue: [QueueItem],
                            rowContext: [ConversationRowContext]) {
             guard let view, let layout, let dataSource else { return }
             applied = (revision, isRoom)

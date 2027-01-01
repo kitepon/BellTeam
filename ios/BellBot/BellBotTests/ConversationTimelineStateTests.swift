@@ -153,6 +153,14 @@ final class ConversationTimelineStateTests: XCTestCase {
         state.beginSend(id: "local", body: "次", imageCount: 0, at: "2026-10-23T00:00:02Z")
         XCTAssertNotEqual(state.revision, sent)
         XCTAssertEqual(folded(state, inRoom: false).map(\.id), ["first", "second", "local"])
+
+        // A seat tab starts a new state: written as often as the one it replaces, it still draws its own rows.
+        var other = ConversationTimelineState()
+        other.replaceReceived([second])
+        XCTAssertEqual(folded(other, inRoom: false).map(\.id), ["second"])
+        var third = ConversationTimelineState()
+        third.replaceReceived([first])
+        XCTAssertEqual(folded(third, inRoom: false).map(\.id), ["first"])
     }
 
     private func message(_ id: String, text: String, delivery: String = "running") throws -> TimelineMessage {

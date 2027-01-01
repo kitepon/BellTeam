@@ -2,10 +2,11 @@ import Foundation
 
 // サーバーの履歴を正本とし、受付前の本人発言だけを画面内で重ねる。
 struct ConversationTimelineState {
-    private(set) var receivedMessages: [TimelineMessage] = [] { didSet { revision += 1 } }
-    private var pendingSends: [PendingSend] = [] { didSet { if pendingSends != oldValue { revision += 1 } } }
-    /// Names the content of `visibleMessages`: every mutator writes only on a change, so an equal number means equal rows.
-    private(set) var revision = 0
+    private(set) var receivedMessages: [TimelineMessage] = [] { didSet { revision = UUID() } }
+    private var pendingSends: [PendingSend] = [] { didSet { if pendingSends != oldValue { revision = UUID() } } }
+    /// Names the content of `visibleMessages`: every mutator writes only on a change, so an equal value means equal rows.
+    /// Unique across states too: a seat tab starts a new state, and its rows must not pass for the ones of the state it replaced.
+    private(set) var revision = UUID()
 
     var visibleMessages: [TimelineMessage] {
         guard !pendingSends.isEmpty else { return receivedMessages }
@@ -124,7 +125,7 @@ struct ConversationTimelineState {
 /// The rows the log draws. Folds once per `revision`: each pass of the screen then reads the same array,
 /// so comparing it with the last one is an identity check of its storage (conversation.md "Log layout and reading position").
 final class FoldedRows {
-    private var revision: Int?
+    private var revision: UUID?
     private var rows: [TimelineMessage] = []
 
     func callAsFunction(_ timeline: ConversationTimelineState, inRoom: Bool) -> [TimelineMessage] {
