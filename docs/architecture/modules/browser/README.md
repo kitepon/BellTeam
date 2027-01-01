@@ -154,187 +154,7 @@ Gemini 席の状態（タブ・オーナーのログイン中・停止中）と�
 
 状態と移り方：[google-login.machine.json](../../../../src/browser/google-login.machine.json)（id `browser-google-login`。呼び出し1回につき1つ）。
 
-状態 × 事象の遷移表（正本。CI が `scripts/validate-stateful-tables.mjs` で検査する：Row ID は一意、非終端の状態ごとに停止・失敗・時間切れの出口、Test ID は `test/browser-*.test.mjs` の `test(...)` の題に含まれる）。状態は系ごとに名前を分ける。`Autologin.*`（`Start`＝最初の読み取り／`Transient`＝読み込み中・読み取り不能／`Field`＝メール・パスワード・TOTP 欄（送信前）／`Submitting`＝欄を送信した直後（`submittedField`）／`Chooser`／`Another`／`Selection`）、`Sidecar.*`（サイドカーのスロット）、`Driver.*`（本体の driver）、`GeminiTab.*`（Gemini タブ表）、`GeminiFork.*`（同じスロットの使い捨てタブ）、`CookieExport.*`（`browser-cookie-export`）、`Cdp.*`（`browser-cdp` の1接続）、`Slot.Held`（`browser-cdp` が押さえるスロット）。再起動・永続状態からの回復は `sc-ensure-launch`（`Singleton*` の掃除）と `drv-sweep`（`sweepTabs`）の行。終端は `module.json` の `stateful.terminals`（`Done`・`Failed`・`Stopped`・`AwaitingLogin`＝Owner ハンドオフ・`Running`・`Ready`＝この表の外で動く定常状態・`Idle`）。`Next State` が `Done` の行は `reason` を `Exit/Abort` に書く。実際の Google の /challenge/pwd の構造は `test/fixtures/browser/` に取り込み済み（`extract-dom-structure.mjs` で作る）で、本物の `STATE_EXPR` に当てて確かめる（`gl-fixture-pwd-passkey`・`gl-fixture-pwd-invalid`）。
-
-<!-- stateful-table:start -->
-| Row ID | State | Event | Next State | Exit/Abort | Test ID |
-| --- | --- | --- | --- | --- | --- |
-| gl-start-signed-in | Autologin.Start | Google page with no sign-in link | Done | already_signed_in (nothing typed, credentials not requested) | gl-start-signed-in |
-| gl-start-navigate | Autologin.Start | signed-out Google page with a sign-in link | Autologin.Transient | Page.navigate to sign-in, then wait | gl-start-navigate |
-| gl-start-field | Autologin.Start | accounts.google.com page already readable (field, chooser or list) | Autologin.Field | none (the classified state is acted on; chooser, another and selection start the same way) | gl-field-submit |
-| gl-start-foreign-origin | Autologin.Start | non-https, non-Google or non-top page | Failed | abort: failed (origin lock, never typed) | gl-start-foreign-origin |
-| gl-start-read-timeout | Autologin.Start | first read throws or returns nothing until settleMs | Failed | timeout: failed (stage settle) | gl-start-read-timeout |
-| gl-transient-read-null | Autologin.Transient | read throws or returns nothing mid-navigation | Autologin.Transient | none (poll again within settleMs) | gl-transient-read-null |
-| gl-transient-loading | Autologin.Transient | readyState not complete, CheckCookie or SetSID | Autologin.Transient | none (poll again within settleMs) | gl-transient-loading |
-| gl-transient-render | Autologin.Transient | /challenge/pwd, totp or selection with no field or options rendered yet (the previous chooser rows may still be visible) | Autologin.Transient | none (poll again within settleMs) | gl-transient-render |
-| gl-transient-field | Autologin.Transient | settled to a visible email, password or totp field | Autologin.Field | none | gl-transient-render |
-| gl-transient-chooser | Autologin.Transient | settled to an account chooser list | Autologin.Chooser | none | gl-chooser-pick |
-| gl-transient-another | Autologin.Transient | settled to a challenge page with only a try-another-way button | Autologin.Another | none | gl-another-selection |
-| gl-transient-selection | Autologin.Transient | settled to a /challenge/selection list | Autologin.Selection | none | gl-another-selection |
-| gl-transient-timeout | Autologin.Transient | settleMs elapsed while still transient | Failed | timeout: failed (stage settle), never already_signed_in | gl-transient-timeout |
-| gl-field-submit | Autologin.Field | visible email, password or totp field, value present | Autologin.Submitting | none (typed once via Input.insertText, then Enter) | gl-field-submit |
-| gl-field-no-creds | Autologin.Field | credentials missing or acquire rejected | AwaitingLogin | abort: credentials_unavailable (Owner handoff) | gl-field-no-creds |
-| gl-field-totp | Autologin.Field | totp field and no totpCode | AwaitingLogin | abort: totp_required | gl-field-totp |
-| gl-field-repeat | Autologin.Field | the same field comes back after submit | Failed | failed (second entry refused, never retried) | gl-field-repeat |
-| gl-captcha-abort | Autologin.Field | visible CAPTCHA or unknown /challenge/* with no field or list | Stopped | abort: captcha_or_human_required | gl-captcha-abort |
-| gl-submit-inflight | Autologin.Submitting | same submitted field stays visible while URL, another-way or spinner mutates | Autologin.Submitting | none (keep waiting, no early return) | gl-submit-inflight |
-| gl-submit-next-field | Autologin.Submitting | submitted field gone, the next field is shown (email then password then totp) | Autologin.Field | none | gl-field-submit |
-| gl-submit-next | Autologin.Submitting | page left accounts.google.com | Done | logged_in | gl-field-submit |
-| gl-submit-invalid | Autologin.Submitting | submitted field has aria-invalid=true | Failed | failed (stage step_field, fast fail, never retyped) | gl-submit-invalid |
-| gl-submit-timeout | Autologin.Submitting | submitted field never goes away within settleMs | Failed | timeout: failed (stage settle), no second entry | gl-submit-timeout |
-| gl-submit-cdp-error | Autologin.Submitting | CDP error carrying a secret | Failed | error: failed (reason code only, no value in result or log) | gl-submit-cdp-error |
-| gl-chooser-pick | Autologin.Chooser | data-identifier row matches username | Autologin.Transient | none (one click, matched in Node) | gl-chooser-pick |
-| gl-chooser-fail | Autologin.Chooser | no matching row and no another-account control, or a repeat | Failed | failed (each click once) | gl-chooser-pick |
-| gl-another-open | Autologin.Another | challenge page with only a try-another-way button | Autologin.Transient | none (one click) | gl-another-selection |
-| gl-another-fail | Autologin.Another | button missing or already clicked | Stopped | abort: captcha_or_human_required | gl-another-selection |
-| gl-selection-pick | Autologin.Selection | options list: 1 before password, 6 after | Autologin.Transient | none (one click) | gl-another-selection |
-| gl-selection-fail | Autologin.Selection | wanted option absent, repeated, or 6 without totpCode | Stopped | abort: captcha_or_human_required or totp_required | gl-another-selection |
-| sc-ensure-launch | Slot.Absent | ensure for a profile slot (first start, or container recreated with Singleton* and DevToolsActivePort left in the persisted profile) | Slot.Starting | none (stale SingletonLock, SingletonSocket, SingletonCookie and DevToolsActivePort removed before Chromium starts) | sc-ensure-launch |
-| sc-relay-refused | Slot.Absent | CDP relay for a slot that has no instance | Failed | error: upgrade refused, nothing started | sc-relay-refused |
-| sc-stale-sweep | Slot.Ready | a staged upload or an untaken download older than 15 min sits in the sidecar /tmp tmpfs (memory) | Slot.Ready | stop: the file is removed by the sweep (every 60 s), the slot keeps running | sc-stale-sweep |
-| sc-idle-reclaim | Slot.Ready | non-owner slot has zero CDP connections for idleProfileMs after a Body restart or disconnect | Stopped | stop: slot Chromium and Xvfb released while profile dir stays on disk; owner and connected slots stay | sc-idle-reclaim |
-| sc-release-absent | Slot.Absent | release for a slot with no live instance | Stopped | stop: idempotent released false | sc-release-stop |
-| sc-release-stop | Slot.Ready | release for an active non-owner slot | Stopped | stop: terminates the slot Chromium (SIGKILL after 5 s) and its Xvfb, answers only after Chromium exited, and a later ensure for that slot waits for it, so two Chromium never share a profile dir | sc-release-stop |
-| drv-sweep | Driver.Connecting | new driver after a Body restart or sidecar reconnect (Chromium kept the old tabs) | Ready | none (sweepTabs closes every page no live session owns, once, before first use) | drv-sweep |
-| drv-sweep-last-window | Driver.Connecting | every listed page is an orphan | Ready | limit: one page is navigated to about:blank and kept, because Chromium exits with its last window | drv-sweep-last-window |
-| drv-create-fail | Driver.Connecting | driver factory rejects (sidecar unreachable) | Failed | error: rejected, driver dropped from the table so the next call retries | drv-create-fail |
-| drv-late-fail | Driver.Connecting | a connect attempt that a release or update already replaced fails | Driver.Connecting | error: only its own callers get it; the newer driver stays in the table | drv-late-fail |
-| drv-slot-reclaim | Driver.Ready | last session of a non-owner builtin slot closes or expires while no open is in flight | Stopped | stop: evicts cached driver and releases sidecar profile process while owner stays resident | drv-slot-reclaim |
-| drv-cdp-closed | Driver.Ready | CDP call on an already-closed WebSocket or socket closes mid-call | Failed | error: BROWSER_CDP_CLOSED at once without waiting cdpTimeoutMs | drv-cdp-closed |
-| gt-acquire | GeminiTab.Absent | acquire for a Bot (developer environment) | GeminiTab.Held | none (idempotent per Bot; a dead tab is recreated) | gt-acquire |
-| gt-wedge-recover | GeminiTab.Absent | acquire hits BROWSER_CDP_TIMEOUT or BROWSER_CDP_CLOSED on driver init, liveness probe or createTab | GeminiTab.Held | timeout: releases the wedged gemini slot once and retries on a fresh Chromium; a second failure rejects BROWSER_CDP_TIMEOUT | gt-wedge-recover |
-| gt-unavailable | GeminiTab.Absent | call outside a developer environment | Failed | error: GEMINI_TAB_UNAVAILABLE | gt-unavailable |
-| gt-dead-recreate | GeminiTab.Held | liveness probe fails or times out on acquire | GeminiTab.Absent | error: the dropped tab is closed first (no leak), then recreated | gt-dead-recreate |
-| gt-target-destroyed | GeminiTab.Held | target destroyed, or release | GeminiTab.Absent | stop: table entry dropped, release closes the tab | gt-target-destroyed |
-| gt-seat-gone | GeminiTab.Held | seat no longer exists (periodic reconcile, or next acquire of another id; reserved gemini-web-models is kept by seatExists) | GeminiTab.Absent | stop: tab closed and the seat's gemini slot (Xvfb + Chromium) released before the caller acquires its driver | gt-seat-gone |
-| gt-release-slot | GeminiTab.Held | release for a Bot | GeminiTab.Absent | stop: tab closed, then only that seat's gemini slot released; the Owner login session closing never stops the slot | gt-seat-slot |
-| gt-idle-release | GeminiTab.Held | no acquire or CDP call through the tab handle for idleMs (default 10 min, checked by the 60 s reconcile) and no Owner login open in the tab | GeminiTab.Stopping | stop: tab closed first, then the seat's gemini slot (Xvfb + Chromium) released; the profile dir stays on disk so the Google login survives | gt-idle-release |
-| gt-idle-done | GeminiTab.Stopping | slot release finished (a failed release is ignored: the launcher kills Chromium after 5 s) | GeminiTab.Absent | stop: memory returned; the next acquire starts the slot again | gt-idle-release |
-| gt-idle-acquire | GeminiTab.Stopping | acquire while the stop is in flight | GeminiTab.Held | none (acquire waits for the stop, then creates the slot and tab again; never two Chromium on one profile dir) | gt-idle-acquire |
-| gt-owner-login | GeminiTab.Held | requestOwnerLogin (login or CAPTCHA) | GeminiTab.Held | none (one Owner session per tab; every call updates the handoff reason); closing the Owner session ends it as gt-target-destroyed | gt-owner-login |
-| gt-owner-login-fail | GeminiTab.Held | requestOwnerLogin fails before an Owner session exists | GeminiTab.Held | error: the call rejects and the idle stop applies again | gt-owner-login-fail |
-| gt-fork-open | GeminiFork.Absent | acquireFork for a Bot and forkId (developer environment) | GeminiFork.Open | none (own page in the seat slot; the main tab entry is never touched; the same forkId closes its previous page first) | gt-fork-open |
-| gt-fork-wedge | GeminiFork.Absent | acquireFork hits BROWSER_CDP_TIMEOUT or BROWSER_CDP_CLOSED | GeminiFork.Open | timeout: the slot is released once and retried only when the seat has no live main tab, no Owner handoff and no other fork; otherwise rejects BROWSER_CDP_TIMEOUT without releasing | gt-fork-wedge |
-| gt-fork-close | GeminiFork.Open | close(), or the page is destroyed | GeminiFork.Absent | stop: only this page closed, idempotent; the last page of the slot also releases the slot so the next acquire starts clean | gt-fork-open |
-| gt-fork-dead | GeminiFork.Open | CDP call on a page Chromium or the Owner already closed | Failed | error: BROWSER_CDP_CLOSED or BROWSER_CDP_TIMEOUT reaches the caller, which calls close(); the main tab and the slot are untouched | gt-fork-open |
-| gt-fork-held | GeminiFork.Open | idle reconcile while any fork of the seat is open | GeminiFork.Open | none (idle stop held; cdp.send counts as use) | gt-fork-idle |
-| gt-fork-seat-gone | GeminiFork.Open | release for the Bot, or the seat no longer exists | GeminiFork.Absent | stop: every fork page closed, then the slot released | gt-fork-idle |
-| ce-disabled | CookieExport.Disabled | factory in a commercial build or without a runner or inbox | Stopped | stop: no timer, no CDP, no file | ce-disabled |
-| ce-request | CookieExport.Idle | export-request present in the inbox (polled) | CookieExport.Exporting | none (marker consumed, requestId read, one fork) | ce-request |
-| ce-ok | CookieExport.Exporting | the five required cookies present and unexpired | CookieExport.Idle | none (cookie file, then last-export.json; fork closed) | ce-ok |
-| ce-login-required | CookieExport.Exporting | a required cookie missing, empty or expired | CookieExport.Idle | error: login_required, no cookie file, fork closed | ce-login-required |
-| ce-slot-unavailable | CookieExport.Exporting | acquireFork or Network.getCookies rejects | CookieExport.Idle | error: slot_unavailable (code and message logged) or cdp_failed, fork closed; the consumer times out and asks again | ce-slot-unavailable |
-| ce-write-failed | CookieExport.Exporting | inbox missing, symlinked or not writable | CookieExport.Idle | error: write_failed, temp removed, fork closed | ce-write-failed |
-| ce-busy | CookieExport.Exporting | second trigger during a flight | CookieExport.Exporting | none (joins the flight, one fork) | ce-busy |
-| ce-warm-login-required | CookieExport.Exporting | warm-up page stays on the accounts host or shows a sign-in link | CookieExport.Idle | error: login_required, finalHost recorded, no cookie file, fork closed | ce-warm-login-required |
-| ce-warm-timeout | CookieExport.Exporting | warm-up never settles on a google.com host within 15 s, or navigation fails | CookieExport.Idle | timeout: cdp_failed, fork closed | ce-warm-timeout |
-| ce-stop | CookieExport.Idle | stop() | Stopped | stop: timer cleared | ce-stop |
-| ce-stop-inflight | CookieExport.Exporting | stop() | Stopped | stop: timer cleared, flight finished and fork closed | ce-stop |
-| sc-peer-allowed | Sidecar.Listening | TCP request or upgrade from loopback or a resolved Body address | Sidecar.Listening | none (served as today) | sc-peer-allowed |
-| sc-peer-refused | Sidecar.Listening | TCP request or upgrade from any other address | Sidecar.Listening | error: 403 PEER_FORBIDDEN, no slot, no relay | sc-peer-refused |
-| sc-peer-unresolved | Sidecar.Listening | the Body name does not resolve | Sidecar.Listening | error: 403 for that connection only, the next one resolves again | sc-peer-unresolved |
-| ux-invalid | UxAudit.Requested | url, viewports or zoomPercent out of range | Failed | error: BROWSER_UX_AUDIT_INVALID / BROWSER_URL_INVALID (no tab) | ux-input |
-| ux-ssrf-refused | UxAudit.Requested | internal host, private IP or non-http(s) URL | Failed | error: BROWSER_SSRF_BLOCKED / BROWSER_URL_SCHEME_FORBIDDEN (refused before any tab) | ux-ssrf-refused |
-| ux-unsupported | UxAudit.Requested | external Chrome driver (no isolated tab) | Failed | error: BROWSER_UX_AUDIT_UNSUPPORTED | ux-unsupported |
-| ux-capacity | UxAudit.Requested | two audits already running | Failed | limit: BROWSER_CAPACITY_REACHED | ux-unsupported |
-| ux-start | UxAudit.Requested | valid, safe URL and a free slot | UxAudit.Running | none (cookie-less tab in a fresh browser context) | ux-isolated-tab |
-| ux-ok | UxAudit.Running | every viewport measured, reduced-motion checked, first viewport shot taken | Done | none (tab and context closed, report plus image block) | ux-ok |
-| ux-load-timeout | UxAudit.Running | page not loaded within 20 s | Failed | timeout: BROWSER_UX_AUDIT_TIMEOUT (tab closed) | ux-load-timeout |
-| ux-total-timeout | UxAudit.Running | audit longer than 60 s (hung CDP call) | Failed | timeout: BROWSER_UX_AUDIT_TIMEOUT (tab closed) | ux-total-timeout |
-| ux-final-url-blocked | UxAudit.Running | redirect ended on an internal host | Failed | error: BROWSER_SSRF_BLOCKED (tab closed) | ux-ssrf-refused |
-| ux-secret-guard | UxAudit.Running | the tab is a secret-entry tab | Failed | abort: BROWSER_TARGET_SECRET_ENTRY (no measurement, no screenshot) | ux-secret-guard |
-| lp-attach | LivePane.Attached | first subscriber attaches to a session tab (the shared owner Chromium window holds the Owner's own tabs) | LivePane.Foreground | none (Page.bringToFront, best effort) | lp-foreground |
-| lp-input | LivePane.Foreground | Owner mouse press, key, insertText or domInput on the session tab | LivePane.Foreground | none (tab brought to front first; a failing bringToFront never blocks the input; live inputs keep receipt order) | lp-foreground |
-| lp-tab-switch | LivePane.Foreground | activateTab to another tab of the session | LivePane.Foreground | none (the new tab is brought to front) | lp-foreground |
-| lp-detach | LivePane.Foreground | last subscriber leaves, session closes or idle reaper fires | Stopped | stop: streams stopped, nothing left in front on purpose | lp-foreground |
-| lp-attach-closed | LivePane.Attached | session closed or the only subscriber left before the first bringToFront | Stopped | stop: nothing brought to front | lp-foreground |
-| lp-bring-fail | LivePane.Attached | bringToFront fails or the driver has none (external Chrome) | LivePane.Foreground | error: ignored, input still sent to the tab (best effort) | lp-foreground |
-| eg-install | Egress.Booting | entrypoint runs as root before Chromium exists | Egress.Guarded | none (OUTPUT flushed; lo open only to root, source 127.0.0.2 to 127.0.0.1 and Docker DNS; private, loopback, link-local, CGNAT, multicast and IPv6 internal ranges rejected; rules read back with iptables -C) | eg-rules |
-| eg-install-fail | Egress.Booting | any iptables or ip6tables command or the read-back fails | Failed | error: set -eu exits non-zero, Chromium never starts, the restart policy retries | eg-rules |
-| eg-container-stop | Egress.Guarded | container stops or restarts | Stopped | stop: nothing is persisted, the next entrypoint run rebuilds the rules | eg-rules |
-| eg-cdp-link | Egress.Guarded | launcher opens its CDP link to Chromium | Egress.Guarded | none (source 127.0.0.2 -> 127.0.0.1 is the one loopback flow of uid 1002) | eg-cdp-source |
-| up-path-forbidden | Upload.Requested | file path outside Bot workspace, symlink escape, or remote seat | Failed | error: BROWSER_FILE_PATH_FORBIDDEN (nothing staged) | up-path-forbidden |
-| up-inline-cap | Upload.Requested | contentBase64 decodes to more than 3 MiB - 4 KiB (the browser's own inline cap: one MCP call carries the file as base64 and the Body holds it in memory) | Failed | error: BROWSER_FILE_TOO_LARGE (nothing staged); larger files use a server-local filePath | up-inline-cap |
-| up-stage | Upload.Requested | valid regular file inside Bot workspace within 64 MiB (protects the 1 GiB sidecar /tmp tmpfs) | Upload.Staging | none (streamed to sidecar tmp) | up-direct-input |
-| up-complete | Upload.Staging | direct input or intercepted FileChooser receives staged file | Done | uploaded (the staged file stays: Chromium reads it when the form is submitted; the next upload on the slot or the sidecar's 15 min age sweep removes it) | up-direct-input, up-chooser-intercept, lv-upload-file-survives-submit |
-| up-chooser-timeout | Upload.Staging | button opens no FileChooser within 5 s | Failed | timeout: BROWSER_UPLOAD_CHOOSER_TIMEOUT (nothing was attached: staged file removed) | up-chooser-timeout |
-| dl-wait | Download.Waiting | trigger clicked or active download reaches completed | Download.Transferring | none (Browser.downloadProgress completed) | dl-collect-ok |
-| dl-timeout | Download.Waiting | download does not complete within timeoutMs or is canceled | Failed | timeout: BROWSER_DOWNLOAD_TIMEOUT | dl-timeout |
-| dl-collect-ok | Download.Transferring | sidecar streams completed file to Bot workspace and removes tmp file | Done | saved (workspace path returned); the Body holds the bytes (≤128 MiB) and the seat runner (uid 1000) writes them, since the Body (uid 1001) cannot write a seat workspace | dl-collect-ok, lv-download-via-seat-runner |
-| dl-transfer-fail | Download.Transferring | sidecar take returns error or stream drops | Failed | error: BROWSER_DOWNLOAD_TRANSFER_FAILED (a destination this call created is removed; an existing file is never touched) | dl-transfer-fail |
-| dl-own-tab-only | Download.Waiting | a download whose `frameId` is not a frame of the calling session's own tabs (another seat in `shared`/`owner`, or unattributed) | Download.Waiting | none (never takeable by guid, trigger or plain wait; ends as dl-timeout) | dl-own-tab-only |
-| dl-dangling-symlink | Download.Allocating | saveDir component or file name is a symlink whose target is missing or outside the workspace | Failed | error: BROWSER_FILE_PATH_FORBIDDEN (or fresh name `name (n)`); destination opened `wx`; reads never create the workspace | dl-dangling-symlink |
-| lv-uid-never-reused | Interact.Requested | uid of an element a later snapshot no longer lists (removed, or renumbered by position before) | Failed | error: BROWSER_UID_STALE (a uid names one element for the life of the tab; new elements get new numbers) | lv-uid-never-reused |
-| lv-wait-visible-hidden-text | Wait.Polling | text present only inside a display:none descendant of a shown element | Wait.Polling | none (visibility is judged on innerText, never textContent; ends as BROWSER_WAIT_TIMEOUT) | lv-wait-visible-hidden-text |
-| lv-upload-file-survives-submit | Upload.Staging | direct input already holds the staged file and the page form is submitted | Done | the file is read from the sidecar tmp at submit time | up-direct-input |
-| rt-absent | Runtime.Absent | any browser call | Runtime.Absent | error: BROWSER_SIDECAR_UNAVAILABLE (503), no probe, nothing else changes | rt-absent |
-| rt-unknown-ok | Runtime.Unknown | first /v1/status answers, no slot wedged | Runtime.Ready | projection published | rt-unknown-ok |
-| rt-unknown-fail | Runtime.Unknown | 3 probes (15 s apart) fail | Runtime.Unreachable | error: BROWSER_RUNTIME_UNREACHABLE (503) for new work; the Body keeps serving every other module | rt-unknown-fail |
-| rt-ready-wedge | Runtime.Ready | status shows a slot wedged, releasing or stuck, or a CDP wedge hint from a driver | Runtime.Degraded | lastWedge recorded; the launcher's L1 already acts | rt-ready-wedge |
-| rt-ready-unreach | Runtime.Ready | 3 probes fail | Runtime.Unreachable | error: BROWSER_RUNTIME_UNREACHABLE for new work; open sessions end as today | rt-ready-unreach |
-| rt-ready-update | Runtime.Ready | restart job admitted | Runtime.Updating | holdBrowser called, new browser calls refused with BROWSER_RUNTIME_UPDATING | rt-ready-update |
-| rt-degraded-heal | Runtime.Degraded | every slot ready again | Runtime.Ready | lastRecovery{rung L1 or L2, at} recorded | rt-degraded-heal |
-| rt-degraded-stuck | Runtime.Degraded | same slot wedged or stuck for 10 min | Runtime.Degraded | timeout: actionRequired set, BROWSER_RUNTIME_DEGRADED in the row; the restart operation (Owner, or coordinator after approval) is offered; no automatic restart from the Body | rt-degraded-stuck |
-| rt-degraded-unreach | Runtime.Degraded | 3 probes fail | Runtime.Unreachable | error: BROWSER_RUNTIME_UNREACHABLE | rt-degraded-unreach |
-| rt-degraded-update | Runtime.Degraded | restart job admitted | Runtime.Updating | holdBrowser called, refusal as rt-ready-update | rt-degraded-update |
-| rt-unreach-boot | Runtime.Unreachable | probe ok with a new boot.id | Runtime.Recovering | lastRecovery{rung L3 or unknown} recorded from boot.previous | rt-unreach-boot |
-| rt-unreach-ok | Runtime.Unreachable | probe ok, same boot.id | Runtime.Ready | transient network fault ended | rt-unreach-ok |
-| rt-unreach-wait | Runtime.Unreachable | probe fails again | Runtime.Unreachable | error: BROWSER_RUNTIME_UNREACHABLE; probes continue every 15 s; actionRequired set at once | rt-unreach-wait |
-| rt-unreach-update | Runtime.Unreachable | restart job admitted | Runtime.Updating | holdBrowser called, refusal as rt-ready-update | rt-unreach-update |
-| rt-recover-ok | Runtime.Recovering | probe ok | Runtime.Ready | drivers reconnect, sweepTabs on the new drivers (existing) | rt-recover-ok |
-| rt-recover-fail | Runtime.Recovering | 3 probes fail | Runtime.Unreachable | timeout: BROWSER_RUNTIME_UNREACHABLE | rt-recover-fail |
-| rt-update-ok | Runtime.Updating | job ready and build.imageDigest equals the pin | Runtime.Ready | releaseBrowser called, drivers reconnect | rt-update-ok |
-| rt-update-fail-degraded | Runtime.Updating | job failed (health or verify failure), slots not all ready | Runtime.Degraded | error: BROWSER_RUNTIME_UPDATE_FAILED shown from the job record; releaseBrowser called; no automatic retry | rt-update-fail-degraded |
-| rt-update-fail-unreach | Runtime.Updating | job failed and probes fail | Runtime.Unreachable | error: BROWSER_RUNTIME_UPDATE_FAILED; releaseBrowser called; no automatic retry | rt-update-fail-unreach |
-| rts-start-fail | Slot.Starting | no debugging port within the start limit, or exit | Slot.Absent | error: CHROMIUM_PORT_DISCOVERY_FAILED to the caller | rts-start-fail |
-| rts-ready | Slot.Starting | port answers | Slot.Ready | lastCdpOkAt set | rts-ready |
-| rts-self-exit | Slot.Ready | Chromium exits by itself | Slot.Absent | stop: next ensure starts it fresh | rts-self-exit |
-| rts-probe-miss | Slot.Ready | probe unanswered 5 s | Slot.Ready | miss counted; an answer resets it | rts-probe-miss |
-| rts-wedge | Slot.Ready | 3 consecutive misses | Slot.Wedged | lastWedge{slot,at,reason cdp_unanswered} recorded | rts-wedge |
-| rts-wedge-release | Slot.Wedged | at once | Slot.Releasing | stop: SIGTERM, SIGKILL after 5 s; open CDP clients get a closed socket, so the Body fails fast with BROWSER_CDP_CLOSED | rts-wedge-release |
-| rts-released | Slot.Releasing | Chromium exited | Slot.Absent | stop: profile dir and login kept; the next ensure starts fresh | sc-release-stop |
-| rts-kill-fail | Slot.Releasing | alive 30 s after SIGKILL | Slot.Stuck | error: BROWSER_SLOT_STUCK recorded; other slots untouched | rts-kill-fail |
-| rts-stuck-ensure | Slot.Stuck | ensure for that slot | Slot.Stuck | error: BROWSER_SLOT_STUCK (503); profile dir stays locked | rts-stuck-ensure |
-| rts-stuck-exit | Slot.Stuck | the launcher process exits (L3 with 3 stuck slots, or the restart operation) | Slot.Absent | stop: the recreated container starts with no instances | rts-stuck-exit |
-| rt-unknown-wedge | Runtime.Unknown | first /v1/status answers with a slot wedged, releasing or stuck | Runtime.Degraded | lastWedge recorded; the launcher's L1 already acts | rt-unknown-wedge |
-| l3-ensure-fail | Launcher.Serving | ensure fails on 3 different slots for launcher-side reasons (CHROMIUM_PORT_DISCOVERY_FAILED, CHROMIUM_CDP_READY_TIMEOUT), or 3 slots are stuck, and the bound allows it (uptime 60 s, no self-exit within 10 min) | Stopped | stop: self_exit:<reason> written to .boot.json, exit 70, the compose policy recreates the process | l3-ensure-fail |
-| l3-suppressed | Launcher.Serving | the same condition within 10 min of the previous self-exit, or before 60 s uptime | Launcher.Serving | limit: no exit (l3Suppressed true, status stays Degraded); the restart operation is the way out | l3-suppressed, rts-self-exit-bound |
-| l3-sigterm | Launcher.Serving | SIGTERM (operator restart, docker stop) | Stopped | stop: reason sigterm written to .boot.json, exit 0 | l3-sigterm |
-| rt-legacy | Runtime.Unknown | first read: /v1/status answers 404 NOT_FOUND while /healthz answers (a runtime image older than the managed runtime, for example after a Body swap by an older updater that did not move the sidecar) | Runtime.Ready | none (build.version legacy, converged false, actionRequired true: the restart pulls the pin; an image that answers neither stays a failed read) | rt-legacy |
-| lf-pause | LiveSub.Active | visibility false while another subscriber is Active | LiveSub.Paused | no picture to it; its WebRTC peer closed | lf-pause |
-| lf-pause-last | LiveSub.Active | the last Active subscriber pauses or disconnects and only paused ones remain | LiveSub.Paused | stop: screencast and DOM watch stop, the cached picture and the subscriptions stay (not idle-reaped) | lf-pause-last |
-| lf-resume | LiveSub.Paused | visibility true | LiveSub.Active | cached picture at once, then the stream restarts if stopped (fresh picture even for a static page) | lf-resume |
-| lf-paused-attach | LiveSub.Absent | WS opens with ?visible=0 | LiveSub.Paused | no bringToFront, no stream, no picture | lf-paused-attach |
-| lf-paused-change | LiveSub.Paused | navigate, resize or a new URL while nobody is Active | LiveSub.Paused | stale pictures dropped, no stream started; webrtc_offer refused (unavailable) | lf-paused-change |
-| lf-slow-peer | LiveSub.Active | pictures while the socket is congested | LiveSub.Active | limit: one held picture, newest wins, written on drain; dropped on pause, tab or mode switch and disconnect | lf-slow-peer |
-| lf-base-patch | DomBase.None | domPatch opted in, a full mirror written, then a changed one | DomBase.Ready | dom_patch against the written mirror; tab, mode or stream switch returns to DomBase.None | lf-base-patch |
-| lf-base-same | DomBase.Ready | a capture equal to the written mirror | DomBase.Ready | nothing sent (dom_scroll if only the scroll moved) | lf-base-same |
-| lf-base-resync | DomBase.Ready | domPatch with baseSeq null, or repeated with a different or no baseSeq | DomBase.Ready | full dom_snapshot again (deferred while Paused) | lf-base-resync |
-| lf-cdp-close | Driver.Ready | the sidecar CDP socket closes (Chromium gone, sidecar restart, release, over the cap) | Stopped | stop: every session of that driver instance leaves the list, subscriber sockets close, Bot calls get BROWSER_SESSION_NOT_FOUND; the next browser_open makes a new driver | lf-cdp-close |
-| sc-ready-timeout | Slot.Starting | /json/version never answers | Slot.Absent | timeout: Chromium and its Xvfb are both stopped | sc-ready-timeout |
-| lf-gone-active | LiveSub.Active | WS closes or errors | Stopped | stop: the subscriber, its peer, its held picture and its base are dropped; with no subscriber left the stream and the cache go too | lf-gone |
-| lf-gone-paused | LiveSub.Paused | WS closes or errors | Stopped | stop: as LiveSub.Active; a reconnect starts Active unless it asks ?visible=0 | lf-gone |
-| lf-gone-session | LiveSub.Absent | WS opens for a session that is gone | Stopped | error: BROWSER_SESSION_NOT_FOUND, socket closed | lf-gone |
-| lf-gone-base-none | DomBase.None | WS closes | Stopped | stop: nothing kept | lf-gone |
-| lf-gone-base-ready | DomBase.Ready | WS closes | Stopped | stop: the base goes with the subscriber; a reconnect gets a full mirror | lf-gone |
-| ho-expire | Handoff.Waiting | no subscriber and no activity for 24 h (reaper or capacity check) | Stopped | timeout: session closed as by a manual close; its slot and capacity are freed | ho-expire |
-| ho-watched | Handoff.Waiting | older than 24 h but a subscriber is attached, or activity within 24 h | Handoff.Waiting | limit: not expired | ho-watched |
-| ext-closed | ExternalDriver.Ready | the chrome-ops-mcp transport closes (ssh exit, keepalive lost, server exit) | Stopped | stop: its sessions leave the list and their subscriber sockets close; the next browser_open makes a new driver | ext-closed |
-| gt-tabless-slot | GeminiSlot.TabGone | reconcile finds a seat with no tab and no fork, idle for idleMs or deleted | GeminiTab.Absent | stop: the seat's Xvfb and Chromium released | gt-tabless-slot |
-| pc-refuse | Cdp.Connecting | no seat, owner profile, external engine, restart job, or capacity full | Done | error: reason returned before the upgrade, nothing held | pc-refuse |
-| pc-open | Cdp.Connecting | slot driver ready and upstream CDP open | Cdp.Open | none | pc-open |
-| pc-open-fail | Cdp.Connecting | sidecar, driver or upstream failure | Done | error: reason returned, the hold is dropped and an unheld slot released | pc-open-fail |
-| pc-client-close | Cdp.Open | client closes or `Browser.close` | Done | stop: own targets closed, hold dropped | pc-client-close |
-| pc-idle | Cdp.Open | timeout: no client command for `idleTimeoutSec` (`screencastFrameAck` not counted) | Done | timeout: own targets closed, socket closed with BROWSER_CDP_IDLE | pc-idle |
-| pc-evict | Cdp.Open | engine open needs capacity and this is the least recently used P-CDP-only slot | Done | stop: closed with BROWSER_CAPACITY_REACHED, slot released | pc-evict |
-| pc-upstream-closed | Cdp.Open | Chromium or sidecar CDP closes, or a restart job starts | Done | abort: client socket closed with the reason, the next connect starts with no tabs | pc-upstream-closed |
-| pc-slot-kept | Slot.Held | last `browser-mcp` session closes while a connection is open | Slot.Held | none | pc-slot-kept |
-| pc-keeper-close | Slot.Held | last connection ends while a session or opening exists | Running | stop: blank page closed, Chromium stays | pc-keeper-close |
-| pc-slot-release | Slot.Held | last connection ends and no session or opening exists | Stopped | stop: blank page and Chromium released, profile dir stays | pc-slot-release |
-| rm-default | Idle | a session is created | Render.Video | none (pinned video; no DOM watch or snapshot until setRenderMode dom or auto) | rm-default |
-| rm-dom-error-retry | Render.Video | auto session: the DOM watch or capture fails, then the URL changes to another non-login page | Running | error: dom_render_error falls back to video for that page only | rm-dom-error-retry |
-| rm-close | Render.Video | the session closes, or the CDP socket fails | Stopped | stop: every stream and DOM watch of the session stops | rm-close |
-<!-- stateful-table:end -->
+実際の Google の /challenge/pwd の構造は `test/fixtures/browser/` に取り込み済み（`extract-dom-structure.mjs` で作る）で、本物の `STATE_EXPR` に当てて確かめる（`gl-fixture-pwd-passkey`・`gl-fixture-pwd-invalid`）。Google 自動再ログインの条件と動作の行（`gl-*`）は末尾の「条件・動作・試験」。
 
 - **送信後は待つ**: 欄（メール・パスワード・TOTP）を入力して Enter した後は、`settle(before, submittedField)` が、その同じ欄が見えている間、入力不正でも CAPTCHA でもなければ早く返さずに `settleMs` まで待つ。Google は送信の最中にページ（URL・「別の方法」・スピナー）を変えるが、欄は DOM に残る。以前はこの途中の変化で `settle` が返り、次の周で `once('password')` に当たって、ログインが実際には完了する直前に `failed`（段階 `step_field`）になっていた。待つのを終える条件は、送信した欄が消える／CAPTCHA／入力不正／`settleMs` 切れの4つだけ。入力不正（見えている欄の `aria-invalid="true"`）は、誤ったパスワード・メールとして待たずに返す（再入力はしない）。
 
@@ -457,7 +277,7 @@ Allowed peers reach the routes and the `/v1/cdp` relay; any other container gets
 | Self-exit | Stateless per connection. Body recreated with a new address: the next connection resolves it. DNS failure: that connection is refused; the Body's existing 15 s probe and next call retry, nothing latches |
 | Limit | Trusts the Docker network's name resolution and source addresses; an actor able to create containers or hold NET_ADMIN on the network is outside this check (it already owns the host) |
 
-States and events: rows `sc-peer-*` of the stateful table above.
+Conditions and actions: rows `sc-peer-*` in "条件・動作・試験" at the end of this page (this check keeps no state).
 
 ### Seats cannot reach the control port (SEC-359; sidecar image, compose and updater implemented, live check pending)
 
@@ -641,3 +461,176 @@ Only Update Center operations restart the runtime (`restart` on `browser-runtime
 ### Settled (m3 confirmed 2026-12-19)
 
 Starters of `restart` (Trony ruling above); hold-first drain with Kiro's scoped browser hold (H7-H10), lease 180 s = job budget (swapping 120 s + ready probe 30 s = 150 s; at the deadline the job fails and the parent releases the hold); version truth stays with t2s's pin (phase 1), restart targets the running Body's pin; the Update Center row is a projection; `companion` in the job ledger; `restart_companion`; compose default at install, `Absent` + `UPDATE_COMPONENT_NOT_INSTALLED` for installs without the service. Phase 2 (a catalog row owning the digest, `build.protocol` only if it needs one) is described last in Molly's file and is not part of this train.
+
+## 条件・動作・試験（Row ID ごと）
+
+状態と移り方は、コードが動かす `*.machine.json` が正本：[runtime](../../../../src/browser/runtime.machine.json)・[render-mode](../../../../src/browser/render-mode.machine.json)・[dom-picture](../../../../src/browser/dom-picture.machine.json)・[handover](../../../../src/browser/handover.machine.json)・[live-subscriber](../../../../src/browser/live-subscriber.machine.json)・[cookie-export](../../../../src/browser/cookie-export.machine.json)・[gemini-tab](../../../../src/browser/gemini-tab.machine.json)・[cdp-client](../../../../src/browser/cdp-client.machine.json)・[driver](../../../../src/browser/driver.machine.json)・[google-login](../../../../src/browser/google-login.machine.json)・[sign-in](../../../../src/browser/sign-in.machine.json)・[slot](../../../../distribution/browser-sidecar/slot.machine.json)。下の表は、状態の定義に収まらない条件と動作、および機械を持たない処理を Row ID ごとに書く。条件の先頭は `状態の系.状態`（`GeminiFork`＝同じスロットの使い捨てタブ、`Slot.Held`＝`browser-cdp` が押さえるスロット）。再起動・永続状態からの回復は `sc-ensure-launch`（`Singleton*` の掃除）と `drv-sweep`（`sweepTabs`）の行。
+
+| Row ID | 条件 | 動作 | 試験 |
+| --- | --- | --- | --- |
+| gl-start-signed-in | `Autologin.Start`：Google page with no sign-in link | already_signed_in (nothing typed, credentials not requested)（結果：`Done`） | gl-start-signed-in |
+| gl-start-navigate | `Autologin.Start`：signed-out Google page with a sign-in link | Page.navigate to sign-in, then wait | gl-start-navigate |
+| gl-start-foreign-origin | `Autologin.Start`：non-https, non-Google or non-top page | abort: failed (origin lock, never typed)（結果：`Failed`） | gl-start-foreign-origin |
+| gl-start-read-timeout | `Autologin.Start`：first read throws or returns nothing until settleMs | timeout: failed (stage settle)（結果：`Failed`） | gl-start-read-timeout |
+| gl-transient-read-null | `Autologin.Transient`：read throws or returns nothing mid-navigation | none (poll again within settleMs) | gl-transient-read-null |
+| gl-transient-loading | `Autologin.Transient`：readyState not complete, CheckCookie or SetSID | none (poll again within settleMs) | gl-transient-loading |
+| gl-transient-render | `Autologin.Transient`：/challenge/pwd, totp or selection with no field or options rendered yet (the previous chooser rows may still be visible) | none (poll again within settleMs) | gl-transient-render |
+| gl-transient-timeout | `Autologin.Transient`：settleMs elapsed while still transient | timeout: failed (stage settle), never already_signed_in（結果：`Failed`） | gl-transient-timeout |
+| gl-field-submit | `Autologin.Field`：visible email, password or totp field, value present | none (typed once via Input.insertText, then Enter) | gl-field-submit |
+| gl-field-no-creds | `Autologin.Field`：credentials missing or acquire rejected | abort: credentials_unavailable (Owner handoff)（結果：`AwaitingLogin`） | gl-field-no-creds |
+| gl-field-totp | `Autologin.Field`：totp field and no totpCode | abort: totp_required（結果：`AwaitingLogin`） | gl-field-totp |
+| gl-field-repeat | `Autologin.Field`：the same field comes back after submit | failed (second entry refused, never retried)（結果：`Failed`） | gl-field-repeat |
+| gl-captcha-abort | `Autologin.Field`：visible CAPTCHA or unknown /challenge/* with no field or list | abort: captcha_or_human_required（結果：`Stopped`） | gl-captcha-abort |
+| gl-submit-inflight | `Autologin.Submitting`：same submitted field stays visible while URL, another-way or spinner mutates | none (keep waiting, no early return) | gl-submit-inflight |
+| gl-submit-next | `Autologin.Submitting`：page left accounts.google.com | logged_in（結果：`Done`） | gl-field-submit |
+| gl-submit-invalid | `Autologin.Submitting`：submitted field has aria-invalid=true | failed (stage step_field, fast fail, never retyped)（結果：`Failed`） | gl-submit-invalid |
+| gl-submit-timeout | `Autologin.Submitting`：submitted field never goes away within settleMs | timeout: failed (stage settle), no second entry（結果：`Failed`） | gl-submit-timeout |
+| gl-submit-cdp-error | `Autologin.Submitting`：CDP error carrying a secret | error: failed (reason code only, no value in result or log)（結果：`Failed`） | gl-submit-cdp-error |
+| gl-chooser-pick | `Autologin.Chooser`：data-identifier row matches username | none (one click, matched in Node) | gl-chooser-pick |
+| gl-chooser-fail | `Autologin.Chooser`：no matching row and no another-account control, or a repeat | failed (each click once)（結果：`Failed`） | gl-chooser-pick |
+| gl-another-open | `Autologin.Another`：challenge page with only a try-another-way button | none (one click) | gl-another-selection |
+| gl-another-fail | `Autologin.Another`：button missing or already clicked | abort: captcha_or_human_required（結果：`Stopped`） | gl-another-selection |
+| gl-selection-pick | `Autologin.Selection`：options list: 1 before password, 6 after | none (one click) | gl-another-selection |
+| gl-selection-fail | `Autologin.Selection`：wanted option absent, repeated, or 6 without totpCode | abort: captcha_or_human_required or totp_required（結果：`Stopped`） | gl-another-selection |
+| sc-ensure-launch | `Slot.Absent`：ensure for a profile slot (first start, or container recreated with Singleton* and DevToolsActivePort left in the persisted profile) | none (stale SingletonLock, SingletonSocket, SingletonCookie and DevToolsActivePort removed before Chromium starts) | sc-ensure-launch |
+| sc-relay-refused | `Slot.Absent`：CDP relay for a slot that has no instance | error: upgrade refused, nothing started（結果：`Failed`） | sc-relay-refused |
+| sc-stale-sweep | `Slot.Ready`：a staged upload or an untaken download older than 15 min sits in the sidecar /tmp tmpfs (memory) | stop: the file is removed by the sweep (every 60 s), the slot keeps running | sc-stale-sweep |
+| sc-idle-reclaim | `Slot.Ready`：non-owner slot has zero CDP connections for idleProfileMs after a Body restart or disconnect | stop: slot Chromium and Xvfb released while profile dir stays on disk; owner and connected slots stay（結果：`Stopped`） | sc-idle-reclaim |
+| sc-release-absent | `Slot.Absent`：release for a slot with no live instance | stop: idempotent released false（結果：`Stopped`） | sc-release-stop |
+| sc-release-stop | `Slot.Ready`：release for an active non-owner slot | stop: terminates the slot Chromium (SIGKILL after 5 s) and its Xvfb, answers only after Chromium exited, and a later ensure for that slot waits for it, so two Chromium never share a profile dir（結果：`Stopped`） | sc-release-stop |
+| drv-sweep | `Driver.Connecting`：new driver after a Body restart or sidecar reconnect (Chromium kept the old tabs) | none (sweepTabs closes every page no live session owns, once, before first use) | drv-sweep |
+| drv-sweep-last-window | `Driver.Connecting`：every listed page is an orphan | limit: one page is navigated to about:blank and kept, because Chromium exits with its last window | drv-sweep-last-window |
+| drv-create-fail | `Driver.Connecting`：driver factory rejects (sidecar unreachable) | error: rejected, driver dropped from the table so the next call retries（結果：`Failed`） | drv-create-fail |
+| drv-late-fail | `Driver.Connecting`：a connect attempt that a release or update already replaced fails | error: only its own callers get it; the newer driver stays in the table | drv-late-fail |
+| drv-slot-reclaim | `Driver.Ready`：last session of a non-owner builtin slot closes or expires while no open is in flight | stop: evicts cached driver and releases sidecar profile process while owner stays resident（結果：`Stopped`） | drv-slot-reclaim |
+| drv-cdp-closed | `Driver.Ready`：CDP call on an already-closed WebSocket or socket closes mid-call | error: BROWSER_CDP_CLOSED at once without waiting cdpTimeoutMs（結果：`Failed`） | drv-cdp-closed |
+| gt-acquire | `GeminiTab.Absent`：acquire for a Bot (developer environment) | none (idempotent per Bot; a dead tab is recreated) | gt-acquire |
+| gt-wedge-recover | `GeminiTab.Absent`：acquire hits BROWSER_CDP_TIMEOUT or BROWSER_CDP_CLOSED on driver init, liveness probe or createTab | timeout: releases the wedged gemini slot once and retries on a fresh Chromium; a second failure rejects BROWSER_CDP_TIMEOUT | gt-wedge-recover |
+| gt-unavailable | `GeminiTab.Absent`：call outside a developer environment | error: GEMINI_TAB_UNAVAILABLE（結果：`Failed`） | gt-unavailable |
+| gt-dead-recreate | `GeminiTab.Held`：liveness probe fails or times out on acquire | error: the dropped tab is closed first (no leak), then recreated | gt-dead-recreate |
+| gt-target-destroyed | `GeminiTab.Held`：target destroyed, or release | stop: table entry dropped, release closes the tab | gt-target-destroyed |
+| gt-seat-gone | `GeminiTab.Held`：seat no longer exists (periodic reconcile, or next acquire of another id; reserved gemini-web-models is kept by seatExists) | stop: tab closed and the seat's gemini slot (Xvfb + Chromium) released before the caller acquires its driver | gt-seat-gone |
+| gt-release-slot | `GeminiTab.Held`：release for a Bot | stop: tab closed, then only that seat's gemini slot released; the Owner login session closing never stops the slot | gt-seat-slot |
+| gt-idle-release | `GeminiTab.Held`：no acquire or CDP call through the tab handle for idleMs (default 10 min, checked by the 60 s reconcile) and no Owner login open in the tab | stop: tab closed first, then the seat's gemini slot (Xvfb + Chromium) released; the profile dir stays on disk so the Google login survives | gt-idle-release |
+| gt-idle-done | `GeminiTab.Stopping`：slot release finished (a failed release is ignored: the launcher kills Chromium after 5 s) | stop: memory returned; the next acquire starts the slot again | gt-idle-release |
+| gt-idle-acquire | `GeminiTab.Stopping`：acquire while the stop is in flight | none (acquire waits for the stop, then creates the slot and tab again; never two Chromium on one profile dir) | gt-idle-acquire |
+| gt-owner-login | `GeminiTab.Held`：requestOwnerLogin (login or CAPTCHA) | none (one Owner session per tab; every call updates the handoff reason); closing the Owner session ends it as gt-target-destroyed | gt-owner-login |
+| gt-owner-login-fail | `GeminiTab.Held`：requestOwnerLogin fails before an Owner session exists | error: the call rejects and the idle stop applies again | gt-owner-login-fail |
+| gt-fork-open | `GeminiFork.Absent`：acquireFork for a Bot and forkId (developer environment) | none (own page in the seat slot; the main tab entry is never touched; the same forkId closes its previous page first)（結果：`GeminiFork.Open`） | gt-fork-open |
+| gt-fork-wedge | `GeminiFork.Absent`：acquireFork hits BROWSER_CDP_TIMEOUT or BROWSER_CDP_CLOSED | timeout: the slot is released once and retried only when the seat has no live main tab, no Owner handoff and no other fork; otherwise rejects BROWSER_CDP_TIMEOUT without releasing（結果：`GeminiFork.Open`） | gt-fork-wedge |
+| gt-fork-close | `GeminiFork.Open`：close(), or the page is destroyed | stop: only this page closed, idempotent; the last page of the slot also releases the slot so the next acquire starts clean（結果：`GeminiFork.Absent`） | gt-fork-open |
+| gt-fork-dead | `GeminiFork.Open`：CDP call on a page Chromium or the Owner already closed | error: BROWSER_CDP_CLOSED or BROWSER_CDP_TIMEOUT reaches the caller, which calls close(); the main tab and the slot are untouched（結果：`Failed`） | gt-fork-open |
+| gt-fork-held | `GeminiFork.Open`：idle reconcile while any fork of the seat is open | none (idle stop held; cdp.send counts as use) | gt-fork-idle |
+| gt-fork-seat-gone | `GeminiFork.Open`：release for the Bot, or the seat no longer exists | stop: every fork page closed, then the slot released（結果：`GeminiFork.Absent`） | gt-fork-idle |
+| ce-disabled | `CookieExport.Disabled`：factory in a commercial build or without a runner or inbox | stop: no timer, no CDP, no file（結果：`Stopped`） | ce-disabled |
+| ce-request | `CookieExport.Idle`：export-request present in the inbox (polled) | none (marker consumed, requestId read, one fork) | ce-request |
+| ce-ok | `CookieExport.Exporting`：the five required cookies present and unexpired | none (cookie file, then last-export.json; fork closed) | ce-ok |
+| ce-login-required | `CookieExport.Exporting`：a required cookie missing, empty or expired | error: login_required, no cookie file, fork closed | ce-login-required |
+| ce-slot-unavailable | `CookieExport.Exporting`：acquireFork or Network.getCookies rejects | error: slot_unavailable (code and message logged) or cdp_failed, fork closed; the consumer times out and asks again | ce-slot-unavailable |
+| ce-write-failed | `CookieExport.Exporting`：inbox missing, symlinked or not writable | error: write_failed, temp removed, fork closed | ce-write-failed |
+| ce-busy | `CookieExport.Exporting`：second trigger during a flight | none (joins the flight, one fork) | ce-busy |
+| ce-warm-login-required | `CookieExport.Exporting`：warm-up page stays on the accounts host or shows a sign-in link | error: login_required, finalHost recorded, no cookie file, fork closed | ce-warm-login-required |
+| ce-warm-timeout | `CookieExport.Exporting`：warm-up never settles on a google.com host within 15 s, or navigation fails | timeout: cdp_failed, fork closed | ce-warm-timeout |
+| ce-stop | `CookieExport.Idle`：stop() | stop: timer cleared（結果：`Stopped`） | ce-stop |
+| ce-stop-inflight | `CookieExport.Exporting`：stop() | stop: timer cleared, flight finished and fork closed（結果：`Stopped`） | ce-stop |
+| sc-peer-allowed | `Sidecar.Listening`：TCP request or upgrade from loopback or a resolved Body address | none (served as today) | sc-peer-allowed |
+| sc-peer-refused | `Sidecar.Listening`：TCP request or upgrade from any other address | error: 403 PEER_FORBIDDEN, no slot, no relay | sc-peer-refused |
+| sc-peer-unresolved | `Sidecar.Listening`：the Body name does not resolve | error: 403 for that connection only, the next one resolves again | sc-peer-unresolved |
+| ux-invalid | `UxAudit.Requested`：url, viewports or zoomPercent out of range | error: BROWSER_UX_AUDIT_INVALID / BROWSER_URL_INVALID (no tab)（結果：`Failed`） | ux-input |
+| ux-ssrf-refused | `UxAudit.Requested`：internal host, private IP or non-http(s) URL | error: BROWSER_SSRF_BLOCKED / BROWSER_URL_SCHEME_FORBIDDEN (refused before any tab)（結果：`Failed`） | ux-ssrf-refused |
+| ux-unsupported | `UxAudit.Requested`：external Chrome driver (no isolated tab) | error: BROWSER_UX_AUDIT_UNSUPPORTED（結果：`Failed`） | ux-unsupported |
+| ux-capacity | `UxAudit.Requested`：two audits already running | limit: BROWSER_CAPACITY_REACHED（結果：`Failed`） | ux-unsupported |
+| ux-start | `UxAudit.Requested`：valid, safe URL and a free slot | none (cookie-less tab in a fresh browser context)（結果：`UxAudit.Running`） | ux-isolated-tab |
+| ux-ok | `UxAudit.Running`：every viewport measured, reduced-motion checked, first viewport shot taken | none (tab and context closed, report plus image block)（結果：`Done`） | ux-ok |
+| ux-load-timeout | `UxAudit.Running`：page not loaded within 20 s | timeout: BROWSER_UX_AUDIT_TIMEOUT (tab closed)（結果：`Failed`） | ux-load-timeout |
+| ux-total-timeout | `UxAudit.Running`：audit longer than 60 s (hung CDP call) | timeout: BROWSER_UX_AUDIT_TIMEOUT (tab closed)（結果：`Failed`） | ux-total-timeout |
+| ux-final-url-blocked | `UxAudit.Running`：redirect ended on an internal host | error: BROWSER_SSRF_BLOCKED (tab closed)（結果：`Failed`） | ux-ssrf-refused |
+| ux-secret-guard | `UxAudit.Running`：the tab is a secret-entry tab | abort: BROWSER_TARGET_SECRET_ENTRY (no measurement, no screenshot)（結果：`Failed`） | ux-secret-guard |
+| lp-attach | `LivePane.Attached`：first subscriber attaches to a session tab (the shared owner Chromium window holds the Owner's own tabs) | none (Page.bringToFront, best effort)（結果：`LivePane.Foreground`） | lp-foreground |
+| lp-input | `LivePane.Foreground`：Owner mouse press, key, insertText or domInput on the session tab | none (tab brought to front first; a failing bringToFront never blocks the input; live inputs keep receipt order) | lp-foreground |
+| lp-tab-switch | `LivePane.Foreground`：activateTab to another tab of the session | none (the new tab is brought to front) | lp-foreground |
+| lp-detach | `LivePane.Foreground`：last subscriber leaves, session closes or idle reaper fires | stop: streams stopped, nothing left in front on purpose（結果：`Stopped`） | lp-foreground |
+| lp-attach-closed | `LivePane.Attached`：session closed or the only subscriber left before the first bringToFront | stop: nothing brought to front（結果：`Stopped`） | lp-foreground |
+| lp-bring-fail | `LivePane.Attached`：bringToFront fails or the driver has none (external Chrome) | error: ignored, input still sent to the tab (best effort)（結果：`LivePane.Foreground`） | lp-foreground |
+| eg-install | `Egress.Booting`：entrypoint runs as root before Chromium exists | none (OUTPUT flushed; lo open only to root, source 127.0.0.2 to 127.0.0.1 and Docker DNS; private, loopback, link-local, CGNAT, multicast and IPv6 internal ranges rejected; rules read back with iptables -C)（結果：`Egress.Guarded`） | eg-rules |
+| eg-install-fail | `Egress.Booting`：any iptables or ip6tables command or the read-back fails | error: set -eu exits non-zero, Chromium never starts, the restart policy retries（結果：`Failed`） | eg-rules |
+| eg-container-stop | `Egress.Guarded`：container stops or restarts | stop: nothing is persisted, the next entrypoint run rebuilds the rules（結果：`Stopped`） | eg-rules |
+| eg-cdp-link | `Egress.Guarded`：launcher opens its CDP link to Chromium | none (source 127.0.0.2 -> 127.0.0.1 is the one loopback flow of uid 1002) | eg-cdp-source |
+| up-path-forbidden | `Upload.Requested`：file path outside Bot workspace, symlink escape, or remote seat | error: BROWSER_FILE_PATH_FORBIDDEN (nothing staged)（結果：`Failed`） | up-path-forbidden |
+| up-inline-cap | `Upload.Requested`：contentBase64 decodes to more than 3 MiB - 4 KiB (the browser's own inline cap: one MCP call carries the file as base64 and the Body holds it in memory) | error: BROWSER_FILE_TOO_LARGE (nothing staged); larger files use a server-local filePath（結果：`Failed`） | up-inline-cap |
+| up-stage | `Upload.Requested`：valid regular file inside Bot workspace within 64 MiB (protects the 1 GiB sidecar /tmp tmpfs) | none (streamed to sidecar tmp)（結果：`Upload.Staging`） | up-direct-input |
+| up-complete | `Upload.Staging`：direct input or intercepted FileChooser receives staged file | uploaded (the staged file stays: Chromium reads it when the form is submitted; the next upload on the slot or the sidecar's 15 min age sweep removes it)（結果：`Done`） | up-direct-input, up-chooser-intercept, lv-upload-file-survives-submit |
+| up-chooser-timeout | `Upload.Staging`：button opens no FileChooser within 5 s | timeout: BROWSER_UPLOAD_CHOOSER_TIMEOUT (nothing was attached: staged file removed)（結果：`Failed`） | up-chooser-timeout |
+| dl-wait | `Download.Waiting`：trigger clicked or active download reaches completed | none (Browser.downloadProgress completed)（結果：`Download.Transferring`） | dl-collect-ok |
+| dl-timeout | `Download.Waiting`：download does not complete within timeoutMs or is canceled | timeout: BROWSER_DOWNLOAD_TIMEOUT（結果：`Failed`） | dl-timeout |
+| dl-collect-ok | `Download.Transferring`：sidecar streams completed file to Bot workspace and removes tmp file | saved (workspace path returned); the Body holds the bytes (≤128 MiB) and the seat runner (uid 1000) writes them, since the Body (uid 1001) cannot write a seat workspace（結果：`Done`） | dl-collect-ok, lv-download-via-seat-runner |
+| dl-transfer-fail | `Download.Transferring`：sidecar take returns error or stream drops | error: BROWSER_DOWNLOAD_TRANSFER_FAILED (a destination this call created is removed; an existing file is never touched)（結果：`Failed`） | dl-transfer-fail |
+| dl-own-tab-only | `Download.Waiting`：a download whose `frameId` is not a frame of the calling session's own tabs (another seat in `shared`/`owner`, or unattributed) | none (never takeable by guid, trigger or plain wait; ends as dl-timeout) | dl-own-tab-only |
+| dl-dangling-symlink | `Download.Allocating`：saveDir component or file name is a symlink whose target is missing or outside the workspace | error: BROWSER_FILE_PATH_FORBIDDEN (or fresh name `name (n)`); destination opened `wx`; reads never create the workspace（結果：`Failed`） | dl-dangling-symlink |
+| lv-uid-never-reused | `Interact.Requested`：uid of an element a later snapshot no longer lists (removed, or renumbered by position before) | error: BROWSER_UID_STALE (a uid names one element for the life of the tab; new elements get new numbers)（結果：`Failed`） | lv-uid-never-reused |
+| lv-wait-visible-hidden-text | `Wait.Polling`：text present only inside a display:none descendant of a shown element | none (visibility is judged on innerText, never textContent; ends as BROWSER_WAIT_TIMEOUT) | lv-wait-visible-hidden-text |
+| lv-upload-file-survives-submit | `Upload.Staging`：direct input already holds the staged file and the page form is submitted | the file is read from the sidecar tmp at submit time（結果：`Done`） | up-direct-input |
+| rt-absent | `Runtime.Absent`：any browser call | error: BROWSER_SIDECAR_UNAVAILABLE (503), no probe, nothing else changes | rt-absent |
+| rt-unknown-fail | `Runtime.Unknown`：3 probes (15 s apart) fail | error: BROWSER_RUNTIME_UNREACHABLE (503) for new work; the Body keeps serving every other module | rt-unknown-fail |
+| rt-ready-wedge | `Runtime.Ready`：status shows a slot wedged, releasing or stuck, or a CDP wedge hint from a driver | lastWedge recorded; the launcher's L1 already acts | rt-ready-wedge |
+| rt-ready-unreach | `Runtime.Ready`：3 probes fail | error: BROWSER_RUNTIME_UNREACHABLE for new work; open sessions end as today | rt-ready-unreach |
+| rt-ready-update | `Runtime.Ready`：restart job admitted | holdBrowser called, new browser calls refused with BROWSER_RUNTIME_UPDATING | rt-ready-update |
+| rt-degraded-heal | `Runtime.Degraded`：every slot ready again | lastRecovery{rung L1 or L2, at} recorded | rt-degraded-heal |
+| rt-degraded-stuck | `Runtime.Degraded`：same slot wedged or stuck for 10 min | timeout: actionRequired set, BROWSER_RUNTIME_DEGRADED in the row; the restart operation (Owner, or coordinator after approval) is offered; no automatic restart from the Body | rt-degraded-stuck |
+| rt-degraded-unreach | `Runtime.Degraded`：3 probes fail | error: BROWSER_RUNTIME_UNREACHABLE | rt-degraded-unreach |
+| rt-degraded-update | `Runtime.Degraded`：restart job admitted | holdBrowser called, refusal as rt-ready-update | rt-degraded-update |
+| rt-unreach-boot | `Runtime.Unreachable`：probe ok with a new boot.id | lastRecovery{rung L3 or unknown} recorded from boot.previous | rt-unreach-boot |
+| rt-unreach-wait | `Runtime.Unreachable`：probe fails again | error: BROWSER_RUNTIME_UNREACHABLE; probes continue every 15 s; actionRequired set at once | rt-unreach-wait |
+| rt-unreach-update | `Runtime.Unreachable`：restart job admitted | holdBrowser called, refusal as rt-ready-update | rt-unreach-update |
+| rt-recover-ok | `Runtime.Recovering`：probe ok | drivers reconnect, sweepTabs on the new drivers (existing) | rt-recover-ok |
+| rt-recover-fail | `Runtime.Recovering`：3 probes fail | timeout: BROWSER_RUNTIME_UNREACHABLE | rt-recover-fail |
+| rt-update-ok | `Runtime.Updating`：job ready and build.imageDigest equals the pin | releaseBrowser called, drivers reconnect | rt-update-ok |
+| rt-update-fail-degraded | `Runtime.Updating`：job failed (health or verify failure), slots not all ready | error: BROWSER_RUNTIME_UPDATE_FAILED shown from the job record; releaseBrowser called; no automatic retry | rt-update-fail-degraded |
+| rt-update-fail-unreach | `Runtime.Updating`：job failed and probes fail | error: BROWSER_RUNTIME_UPDATE_FAILED; releaseBrowser called; no automatic retry | rt-update-fail-unreach |
+| rts-start-fail | `Slot.Starting`：no debugging port within the start limit, or exit | error: CHROMIUM_PORT_DISCOVERY_FAILED to the caller | rts-start-fail |
+| rts-ready | `Slot.Starting`：port answers | lastCdpOkAt set | rts-ready |
+| rts-self-exit | `Slot.Ready`：Chromium exits by itself | stop: next ensure starts it fresh | rts-self-exit |
+| rts-probe-miss | `Slot.Ready`：probe unanswered 5 s | miss counted; an answer resets it | rts-probe-miss |
+| rts-wedge | `Slot.Ready`：3 consecutive misses | lastWedge{slot,at,reason cdp_unanswered} recorded | rts-wedge |
+| rts-wedge-release | `Slot.Wedged`：at once | stop: SIGTERM, SIGKILL after 5 s; open CDP clients get a closed socket, so the Body fails fast with BROWSER_CDP_CLOSED | rts-wedge-release |
+| rts-released | `Slot.Releasing`：Chromium exited | stop: profile dir and login kept; the next ensure starts fresh | sc-release-stop |
+| rts-kill-fail | `Slot.Releasing`：alive 30 s after SIGKILL | error: BROWSER_SLOT_STUCK recorded; other slots untouched | rts-kill-fail |
+| rts-stuck-ensure | `Slot.Stuck`：ensure for that slot | error: BROWSER_SLOT_STUCK (503); profile dir stays locked | rts-stuck-ensure |
+| rts-stuck-exit | `Slot.Stuck`：the launcher process exits (L3 with 3 stuck slots, or the restart operation) | stop: the recreated container starts with no instances | rts-stuck-exit |
+| rt-unknown-wedge | `Runtime.Unknown`：first /v1/status answers with a slot wedged, releasing or stuck | lastWedge recorded; the launcher's L1 already acts | rt-unknown-wedge |
+| l3-ensure-fail | `Launcher.Serving`：ensure fails on 3 different slots for launcher-side reasons (CHROMIUM_PORT_DISCOVERY_FAILED, CHROMIUM_CDP_READY_TIMEOUT), or 3 slots are stuck, and the bound allows it (uptime 60 s, no self-exit within 10 min) | stop: self_exit:<reason> written to .boot.json, exit 70, the compose policy recreates the process（結果：`Stopped`） | l3-ensure-fail |
+| l3-suppressed | `Launcher.Serving`：the same condition within 10 min of the previous self-exit, or before 60 s uptime | limit: no exit (l3Suppressed true, status stays Degraded); the restart operation is the way out | l3-suppressed, rts-self-exit-bound |
+| l3-sigterm | `Launcher.Serving`：SIGTERM (operator restart, docker stop) | stop: reason sigterm written to .boot.json, exit 0（結果：`Stopped`） | l3-sigterm |
+| rt-legacy | `Runtime.Unknown`：first read: /v1/status answers 404 NOT_FOUND while /healthz answers (a runtime image older than the managed runtime, for example after a Body swap by an older updater that did not move the sidecar) | none (build.version legacy, converged false, actionRequired true: the restart pulls the pin; an image that answers neither stays a failed read) | rt-legacy |
+| lf-pause | `LiveSub.Active`：visibility false while another subscriber is Active | no picture to it; its WebRTC peer closed | lf-pause |
+| lf-pause-last | `LiveSub.Active`：the last Active subscriber pauses or disconnects and only paused ones remain | stop: screencast and DOM watch stop, the cached picture and the subscriptions stay (not idle-reaped) | lf-pause-last |
+| lf-resume | `LiveSub.Paused`：visibility true | cached picture at once, then the stream restarts if stopped (fresh picture even for a static page) | lf-resume |
+| lf-paused-attach | `LiveSub.Absent`：WS opens with ?visible=0 | no bringToFront, no stream, no picture | lf-paused-attach |
+| lf-paused-change | `LiveSub.Paused`：navigate, resize or a new URL while nobody is Active | stale pictures dropped, no stream started; webrtc_offer refused (unavailable) | lf-paused-change |
+| lf-slow-peer | `LiveSub.Active`：pictures while the socket is congested | limit: one held picture, newest wins, written on drain; dropped on pause, tab or mode switch and disconnect | lf-slow-peer |
+| lf-base-patch | `DomBase.None`：domPatch opted in, a full mirror written, then a changed one | dom_patch against the written mirror; tab, mode or stream switch returns to DomBase.None（結果：`DomBase.Ready`） | lf-base-patch |
+| lf-base-same | `DomBase.Ready`：a capture equal to the written mirror | nothing sent (dom_scroll if only the scroll moved) | lf-base-same |
+| lf-base-resync | `DomBase.Ready`：domPatch with baseSeq null, or repeated with a different or no baseSeq | full dom_snapshot again (deferred while Paused) | lf-base-resync |
+| lf-cdp-close | `Driver.Ready`：the sidecar CDP socket closes (Chromium gone, sidecar restart, release, over the cap) | stop: every session of that driver instance leaves the list, subscriber sockets close, Bot calls get BROWSER_SESSION_NOT_FOUND; the next browser_open makes a new driver（結果：`Stopped`） | lf-cdp-close |
+| sc-ready-timeout | `Slot.Starting`：/json/version never answers | timeout: Chromium and its Xvfb are both stopped | sc-ready-timeout |
+| lf-gone-active | `LiveSub.Active`：WS closes or errors | stop: the subscriber, its peer, its held picture and its base are dropped; with no subscriber left the stream and the cache go too（結果：`Stopped`） | lf-gone |
+| lf-gone-paused | `LiveSub.Paused`：WS closes or errors | stop: as LiveSub.Active; a reconnect starts Active unless it asks ?visible=0（結果：`Stopped`） | lf-gone |
+| lf-gone-session | `LiveSub.Absent`：WS opens for a session that is gone | error: BROWSER_SESSION_NOT_FOUND, socket closed（結果：`Stopped`） | lf-gone |
+| lf-gone-base-none | `DomBase.None`：WS closes | stop: nothing kept（結果：`Stopped`） | lf-gone |
+| lf-gone-base-ready | `DomBase.Ready`：WS closes | stop: the base goes with the subscriber; a reconnect gets a full mirror（結果：`Stopped`） | lf-gone |
+| ho-expire | `Handoff.Waiting`：no subscriber and no activity for 24 h (reaper or capacity check) | timeout: session closed as by a manual close; its slot and capacity are freed（結果：`Stopped`） | ho-expire |
+| ho-watched | `Handoff.Waiting`：older than 24 h but a subscriber is attached, or activity within 24 h | limit: not expired | ho-watched |
+| ext-closed | `ExternalDriver.Ready`：the chrome-ops-mcp transport closes (ssh exit, keepalive lost, server exit) | stop: its sessions leave the list and their subscriber sockets close; the next browser_open makes a new driver（結果：`Stopped`） | ext-closed |
+| gt-tabless-slot | `GeminiSlot.TabGone`：reconcile finds a seat with no tab and no fork, idle for idleMs or deleted | stop: the seat's Xvfb and Chromium released（結果：`GeminiTab.Absent`） | gt-tabless-slot |
+| pc-refuse | `Cdp.Connecting`：no seat, owner profile, external engine, restart job, or capacity full | error: reason returned before the upgrade, nothing held（結果：`Done`） | pc-refuse |
+| pc-open-fail | `Cdp.Connecting`：sidecar, driver or upstream failure | error: reason returned, the hold is dropped and an unheld slot released（結果：`Done`） | pc-open-fail |
+| pc-client-close | `Cdp.Open`：client closes or `Browser.close` | stop: own targets closed, hold dropped（結果：`Done`） | pc-client-close |
+| pc-idle | `Cdp.Open`：timeout: no client command for `idleTimeoutSec` (`screencastFrameAck` not counted) | timeout: own targets closed, socket closed with BROWSER_CDP_IDLE（結果：`Done`） | pc-idle |
+| pc-evict | `Cdp.Open`：engine open needs capacity and this is the least recently used P-CDP-only slot | stop: closed with BROWSER_CAPACITY_REACHED, slot released（結果：`Done`） | pc-evict |
+| pc-upstream-closed | `Cdp.Open`：Chromium or sidecar CDP closes, or a restart job starts | abort: client socket closed with the reason, the next connect starts with no tabs（結果：`Done`） | pc-upstream-closed |
+| pc-slot-kept | `Slot.Held`：last `browser-mcp` session closes while a connection is open | none | pc-slot-kept |
+| pc-keeper-close | `Slot.Held`：last connection ends while a session or opening exists | stop: blank page closed, Chromium stays（結果：`Running`） | pc-keeper-close |
+| pc-slot-release | `Slot.Held`：last connection ends and no session or opening exists | stop: blank page and Chromium released, profile dir stays（結果：`Stopped`） | pc-slot-release |
+| rm-default | `Idle`：a session is created | none (pinned video; no DOM watch or snapshot until setRenderMode dom or auto)（結果：`Render.Video`） | rm-default |
+| rm-dom-error-retry | `Render.Video`：auto session: the DOM watch or capture fails, then the URL changes to another non-login page | error: dom_render_error falls back to video for that page only | rm-dom-error-retry |
+| rm-close | `Render.Video`：the session closes, or the CDP socket fails | stop: every stream and DOM watch of the session stops（結果：`Stopped`） | rm-close |

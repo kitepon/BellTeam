@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
 
 import { AitermTransport } from '../src/aiterm-transport.mjs'
@@ -61,4 +64,23 @@ test('IdleSessions passes only Bots whose pending decisions are known 0, and not
   allow = false
   await idle.check()
   assert.equal(passed.length, 1)
+})
+
+test('a recorded seat seen gone is not asked again; its record stays until the name is launched again', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'old-seat-gone-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const path = join(root, 'launches.json'), observed = []
+  await writeFile(path, JSON.stringify({ launches: { 'bot-a-1st-x': { botId: 'bot-a', generation: 'g' } } }))
+  const client = { async call(name, args) {
+    if (name === 'pty_list') return { structuredContent: { sessions: [] } }
+    observed.push(args.session_id); return { structuredContent: { exists: false } }
+  } }
+  const transport = new AitermTransport({ client, runtimeLaunchesPath: path })
+  const bot = { id: 'bot-a', session: 'bot-a' }
+  await transport.closeOldSeats([bot]); await transport.closeOldSeats([bot])
+  assert.deepEqual(observed, ['bot-a-1st-x'])
+  assert.deepEqual(JSON.parse(await readFile(path, 'utf8')).launches['bot-a-1st-x'], { botId: 'bot-a', generation: 'g', gone: true })
+  await transport.recordRuntimeLaunch('bot-a-1st-x', { generation: 'h' }, null, { botId: 'bot-a' })
+  await transport.closeOldSeats([bot])
+  assert.equal(observed.length, 2)
 })
