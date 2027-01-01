@@ -236,6 +236,18 @@ Appleには失敗理由の行がなく、他にfailedを配達失敗として読
 
 流れの図：[module.c4](module.c4) の`apple_rows`。
 
+## 送信ボタンの状態
+
+送信ボタンが押せないのは、送った要求の答えが無い間だけ（`awaitingSendResponse`）。答えの後の読み直しは止めない。
+
+```mermaid
+stateDiagram-v2
+  [*] --> Free
+  Free --> Waiting: 送信（本文か添付がある）
+  Waiting --> Free: 受付
+  Waiting --> Free: 失敗・切断・期限（本文と添付を戻す）
+```
+
 ## 返信（reply_to）
 
 契約・サーバー側の図は[reply.md](../conversation/reply.md)が正本。Appleは「選んだ1行へ返信する」「引用を描く」「引用を押して元へ移る」だけを持ち、引用は`item.reply_to`の保存済みsnapshotからだけ描く（読込済みの行から組み直さない）。範囲選択の引用は同ページ「Quoting a selected part」（a273）の契約に従う。

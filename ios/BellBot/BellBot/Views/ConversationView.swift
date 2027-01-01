@@ -74,9 +74,10 @@ private struct ConversationContent: View {
     @State private var olderPagesRead = 0
     @State private var reader = ReadCoordinator()
     @State private var olderTask: Task<Void, Never>?
-    @State private var sending = false
     @State private var stoppingBotID: String?
     @State private var stopNotice: StopNotice?
+    /// The last send's failure. Separate from errorText, which a successful reload clears.
+    @State private var sendError: String?
     private var draft: String {
         get { store.draft(for: target).text }
         nonmutating set { store.draft(for: target).setTextExternally(newValue) }
@@ -651,7 +652,7 @@ private struct ConversationContent: View {
             if let replyingTo { replyBar(replyingTo) }
             ConversationInput(draft: store.draft(for: target),
                               placeholder: bot.map { String(localized: "\($0.displayName)にメッセージを入力…") } ?? String(localized: "メッセージを入力…"),
-                              sending: sending, hasAttachments: hasAttachments,
+                              sending: awaitingSendResponse, hasAttachments: hasAttachments,
                               onSend: { Task { await send() } },
                               canStop: currentBotCanStop, stopping: stoppingBotID != nil,
                               onStop: { if case .bot(let id) = target { Task { await stopBot(id, name: title) } } },
@@ -699,8 +700,8 @@ private struct ConversationContent: View {
         .overlay(alignment: .top) {
             VStack(spacing: 8) {
                 if let stopNotice { stopNoticeView(stopNotice) }
-                if let errorText {
-                    Text(errorText)
+                if let shown = sendError ?? errorText {
+                    Text(shown)
                         .font(BellTheme.messageHelperFont)
                         .foregroundStyle(BellTheme.danger)
                         .fixedSize(horizontal: false, vertical: true)
@@ -922,7 +923,7 @@ private struct ConversationContent: View {
 
     private var hasAttachments: Bool { !attachments.isEmpty || !files.isEmpty }
 
-    private var canSend: Bool { !sending && (store.draft(for: target).hasText || hasAttachments) }
+    private var canSend: Bool { !awaitingSendResponse && (store.draft(for: target).hasText || hasAttachments) }
 
     @discardableResult
     private func load() async -> ConversationLoadCallResult {
@@ -1147,8 +1148,6 @@ private struct ConversationContent: View {
     private func send() async {
         guard canSend else { return }
         BellKeyboard.dismissOnSubmit()
-        sending = true
-        defer { sending = false }
         let message = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         let sent = attachments
         let sentFiles = files
@@ -1161,6 +1160,7 @@ private struct ConversationContent: View {
         files = []
         replyingTo = nil
         errorText = nil
+        sendError = nil
         awaitingSendResponse = true
         timeline.beginSend(id: pendingID, body: message, imageCount: sent.count, fileNames: sentFiles.map(\.name), at: Date().ISO8601Format(), replyTo: reply)
         hasUnreadMessages = false
@@ -1175,8 +1175,8 @@ private struct ConversationContent: View {
         catch {
             awaitingSendResponse = false
             restoreUnconfirmedSend(id: pendingID, message: message, images: sent, files: sentFiles, reply: reply)
+            sendError = error.localizedDescription
             if appIsActive { await load() }
-            errorText = error.localizedDescription
             store.api.diagnostics.report(error, path: "/api/subscription", method: nil, observation: .read(error, retainedData: true))
             return
         }
@@ -1202,10 +1202,10 @@ private struct ConversationContent: View {
         } catch {
             awaitingSendResponse = false
             restoreUnconfirmedSend(id: pendingID, message: message, images: sent, files: sentFiles, reply: reply)
+            if !BellAPIError.isAuthenticationError(error) { sendError = BellAPIError.operationFailureMessage(error) }
             let reconcile = await SendFailureReconcileObservation.observe(error: error,
                 appActive: appIsActive) { await load() }
             if BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
-            else { errorText = BellAPIError.operationFailureMessage(error) }
             store.api.diagnostics.report(error, path: target.path + "/messages", method: "POST",
                                          observation: .write, diagnosticContext: reconcile.log)
         }
