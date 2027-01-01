@@ -24,6 +24,7 @@
 ## 移し方
 
 - 順番は turn → send → reply → login → clone-entry。
+- clone-entry は `src/gemini-web/clone-entry.machine.json` に置いた。残る定義の最後の 1 本（login）が、このファイルと `module.json` の `stateful` を消す。
 - turn の PR で README の `stateDiagram` を消した。`module.json` の `stateful` と表は 5 本目の PR まで残す（監査の条件）。各 PR は `Stateful-Contract-Rows` で扱う行を挙げる。
 - 各 PR で、表の行の試験が変えずに通ることを確かめる。
 
@@ -465,78 +466,6 @@
               "description": "loginDone, the login wait ended, or a turn worked"
             }
           }
-        }
-      }
-    }
-  }
-}
-```
-
-## clone-entry.machine.json
-
-```json
-{
-  "id": "gemini-clone-entry",
-  "version": "1",
-  "initial": "absent",
-  "states": {
-    "absent": {
-      "tags": [
-        "open-ended"
-      ],
-      "description": "No turn of this clone. Ends with run or stop.",
-      "on": {
-        "RUN": {
-          "target": "running"
-        },
-        "STOP": {
-          "target": "stopping"
-        }
-      }
-    },
-    "running": {
-      "tags": [
-        "open-ended"
-      ],
-      "description": "One turn (machine gemini-turn). Ends with the turn or a stop. A second run is refused (GEMINI_WEB_CLONE_BUSY). gw-clone-gone is thrown by the turn.",
-      "on": {
-        "TURN_ENDED": {
-          "target": "absent"
-        },
-        "STOP": {
-          "target": "stopping"
-        }
-      }
-    },
-    "stopping": {
-      "tags": [
-        "open-ended"
-      ],
-      "description": "Abort the turn, wait at most stopBoundMs, delete the record. RUN is refused (GEMINI_WEB_CLONE_BUSY). TURN_ENDED ends the wait and changes no state. REMOVED, REMOVE_FAILED and STOP_TIMEOUT count only for the latest stop.",
-      "on": {
-        "REMOVED": {
-          "target": "absent",
-          "guard": {
-            "type": "latestStop"
-          }
-        },
-        "REMOVE_FAILED": {
-          "target": "absent",
-          "description": "the record stays; execution asks again",
-          "guard": {
-            "type": "latestStop"
-          }
-        },
-        "STOP_TIMEOUT": {
-          "target": "running",
-          "description": "the turn did not end: it still counts",
-          "guard": {
-            "type": "latestStop"
-          }
-        },
-        "STOP": {
-          "target": "stopping",
-          "description": "each stop waits for the turn itself and deletes the record"
         }
       }
     }

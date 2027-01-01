@@ -10,6 +10,7 @@ import { bindRatchet } from '../src/gemini-web/assemble.mjs'
 import { GEMINI_REFUSAL_NOTICE, STEER_NOTE } from '../src/gemini-web/driver.mjs'
 import { inspectDefinition } from '../src/diagrams/definition.mjs'
 import turnMachine from '../src/gemini-web/turn.machine.json' with { type: 'json' }
+import cloneEntryMachine from '../src/gemini-web/clone-entry.machine.json' with { type: 'json' }
 import sendMachine from '../src/gemini-web/send.machine.json' with { type: 'json' }
 import { resetIso } from '../src/gemini-web/gemini-page.mjs'
 import { createMemory } from '../src/gemini-web/memory.mjs'
@@ -2146,6 +2147,10 @@ test('seat port hands files to a clone turn as it does to the seat (gw-send-atta
 
 test('the send machine the page runs is a portable definition with no findings', () => {
   assert.deepEqual(inspectDefinition(sendMachine).problems, [])
+})
+
+test('the clone-entry machine the seat port runs is a portable definition with no findings', () => {
+  assert.deepEqual(inspectDefinition(cloneEntryMachine).problems, [])
 })
 
 test('the turn machine the driver runs is a portable definition with no findings', () => {

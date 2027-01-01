@@ -208,7 +208,7 @@ Web の席には CLI のフックが無いので、gemini-web が自分で書き
 
 親の契約は [seat-clones](../seat-clones/README.md)（SC2 `runClone` / `stopClone`、SC2b）。gemini-web が持つのは「分身 1 体 = 記録 1 件 + 走っている turn が最大 1 つ」だけで、起動の台帳・順番待ち・休眠と消滅の判定は execution、分身の身分の解決と道具の可否（分身に断るのは `browser_*` だけ）は seat-mcp が持つ。遷移は下の状態遷移表の `gw-clone-*` だけが定める。
 
-流れの図は module.c4 の `gemini_web_clone`。
+流れの図は module.c4 の `gemini_web_clone`。入口の状態（走っていない／turn 中／停止中）は `src/gemini-web/clone-entry.machine.json` が持つ（seat-port がそれで動く）。
 
 **port**（`run` と `stop` の引数を足すだけ。port の鍵は増やさない）：
 - `run({ mode: 'clone', botId, sessionName, cwd, text, images, files, addendumPrompt?, signal, emit, model?, reasoningEffort? }) -> { text }`。起動（`runClone`）は `text = initialPrompt` と `addendumPrompt`、続きの配達は `addendumPrompt` なし。`resume` の旗は要らない（記録に chat URL があれば続き、無ければ空のチャット）。`envOverrides` は受け取らない。受理は今の `run` と同じ `sent` の emit。`cwd` は `<project>/work/.clones/<12hex>`（それ以外は `GEMINI_WEB_CLONE_CWD_INVALID`：記録の削除が本体の記録に届かないようにする）。
