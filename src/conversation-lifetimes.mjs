@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { confirmedSessionClosure } from './session-interruption.mjs'
 
-export const CONVERSATION_CALLBACK_KINDS = Object.freeze(['delivery.status', 'delivery.words', 'delivery.answer', 'delivery.summary', 'user.complete', 'turn.end'])
+export const CONVERSATION_CALLBACK_KINDS = Object.freeze(['delivery.status', 'delivery.words', 'delivery.answer', 'delivery.summary', 'user.complete'])
 const id = value => typeof value === 'string' && value.length > 0 && value.length <= 128 && !/[\u0000-\u0020\u007f]/u.test(value)
 const rejected = () => Object.assign(new Error('CONVERSATION_NOT_ACCEPTED'), { code: 'CONVERSATION_NOT_ACCEPTED', status: 503, outcome: 'not_accepted', effect: 'not_started' })
 const protocolError = () => Object.assign(new Error('CONVERSATION_PROTOCOL_UNCONFIRMED'), { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED', status: 503, outcome: 'outcome_unknown', effect: 'possible' })
@@ -84,8 +84,7 @@ export class ConversationLifetimes {
       || !Array.isArray(kinds) || new Set(kinds).size !== kinds.length || kinds.some(kind => !CONVERSATION_CALLBACK_KINDS.includes(kind))
       || operation.usedDeliveries.has(key)) throw this.#protocol(lease, 'register_delivery')
     const record = this.#make('delivery', lease.correlation)
-    Object.assign(record, { operation, binding: Object.freeze({ generation: lease.generation, operationId: lease.correlation, deliveryId, target }),
-      dispatch, kinds: new Set(kinds), report: false, reportUsed: false, backgroundStarted: false, reportWindow: false })
+    Object.assign(record, { operation, binding: Object.freeze({ generation: lease.generation, operationId: lease.correlation, deliveryId, target }), dispatch, kinds: new Set(kinds), backgroundStarted: false })
     operation.usedDeliveries.set(key, record.lease)
     this.trackCompletion(lease, record.done)
     return record.lease
@@ -186,13 +185,12 @@ export class ConversationLifetimes {
     this.assertCurrentLease(lease)
     this.assertDelivery(lease, { deliveryId, target })
     const record = this.#records.get(lease)
-    if (record.nativeClaimed || !['turn', 'notify', 'report'].includes(kind) || record.report !== (kind === 'report')
-      || kind === 'turn' && (record.kinds.has('delivery.answer') || record.kinds.has('turn.end'))
+    if (record.nativeClaimed || !['turn', 'notify'].includes(kind)
+      || kind === 'turn' && record.kinds.has('delivery.answer')
       || kind === 'notify' && record.kinds.has('user.complete')) throw this.#protocol(lease, 'claim_native')
     record.nativeClaimed = true
   }
   supports(lease, kind) { this.assertDelivery(lease); return this.#records.get(lease).kinds.has(kind) }
-  isReport(lease) { this.assertDelivery(lease); return this.#records.get(lease).report }
   #run(lease, operation) {
     this.assertCurrentLease(lease)
     let resolve, reject
@@ -204,10 +202,6 @@ export class ConversationLifetimes {
   invoke(lease, kind, params) {
     const binding = this.binding(lease, kind), record = this.#records.get(lease)
     if (!params || typeof params !== 'object' || Array.isArray(params)) throw this.#protocol(lease, 'invoke')
-    if (kind === 'turn.end') {
-      if (record.report || record.backgroundStarted) throw this.#protocol(lease, 'invoke')
-      record.backgroundStarted = true; record.reportWindow = true
-    }
     return this.#run(lease, async () => {
       try {
         const dispatched = record.dispatch(kind, params, binding)
@@ -216,28 +210,15 @@ export class ConversationLifetimes {
         return result
       }
       catch (error) { record.failed = true; this.#protocol(lease, 'invoke'); throw error }
-      finally { if (kind === 'turn.end') record.reportWindow = false }
     })
   }
   runBackground(lease, operation) {
     this.assertCurrentLease(lease)
     this.assertDelivery(lease)
     const record = this.#records.get(lease)
-    if (record.report || record.backgroundStarted || typeof operation !== 'function') throw this.#protocol(lease, 'run_background')
-    record.backgroundStarted = true; record.reportWindow = true
-    return this.#run(lease, async () => { try { return await operation() } catch (error) { this.#protocol(lease, 'run_background'); throw error } finally { record.reportWindow = false } })
-  }
-  deriveReport(lease, { deliveryId, reason, dispatch, kinds = ['delivery.status', 'delivery.words', 'delivery.answer'] }) {
-    this.assertCurrentLease(lease)
-    this.assertDelivery(lease)
-    const source = this.#records.get(lease)
-    if (source.report || source.reportUsed || !source.reportWindow || !['missing', 'content'].includes(reason)
-      || !Array.isArray(kinds) || kinds.some(kind => ['user.complete', 'turn.end'].includes(kind))) throw this.#protocol(lease, 'derive_report')
-    // A refused native preparation still consumes the one report right; never reissue it.
-    source.reportUsed = true
-    const child = this.registerDelivery(source.operation.lease, { deliveryId, target: source.binding.target, dispatch, kinds })
-    Object.assign(this.#records.get(child), { report: true, reason, sourceDeliveryId: source.binding.deliveryId })
-    return child
+    if (record.backgroundStarted || typeof operation !== 'function') throw this.#protocol(lease, 'run_background')
+    record.backgroundStarted = true
+    return this.#run(lease, async () => { try { return await operation() } catch (error) { this.#protocol(lease, 'run_background'); throw error } })
   }
   callbacks(lease) {
     this.assertDelivery(lease)
@@ -248,7 +229,6 @@ export class ConversationLifetimes {
       ['onInterim', 'delivery.words', words => this.invoke(lease, 'delivery.words', { words })],
       ['onAnswer', 'delivery.answer', text => this.invoke(lease, 'delivery.answer', { text })],
       ['onSummary', 'delivery.summary', text => this.invoke(lease, 'delivery.summary', { text })],
-      ['onTurnEnd', 'turn.end', ({ startedAt, endedAt }) => this.invoke(lease, 'turn.end', { startedAt, endedAt })],
       ['userComplete', 'user.complete', (reply, { stream = false } = {}) => this.invoke(lease, 'user.complete', { reply, ...(stream ? { stream: true } : {}) })],
     ]) if (this.supports(lease, kind)) result[name] = callback
     return result
@@ -307,7 +287,7 @@ export const CONVERSATION_ADMISSION_CLOSE_SOURCES = Object.freeze([
   'unknown', 'module_start', 'module_replace', 'module_close', 'module_child_exit', 'module_recovery', 'module_protocol_failure',
 ])
 const failureSources = ['assert_current_lease', 'register_delivery', 'delivery_for', 'assert_delivery',
-  'track_native_continuation', 'track_fork_continuation', 'binding', 'assert_callback', 'claim_native', 'invoke', 'run_background', 'derive_report']
+  'track_native_continuation', 'track_fork_continuation', 'binding', 'assert_callback', 'claim_native', 'invoke', 'run_background']
 const transitions = ['close', 'protocol', 'adopt', 'recover', 'recover_failed_generation', 'resume']
 const keys = ['schema', 'ticket', 'failed', 'active', 'unconfirmed', 'writerRevision', 'closedBy', 'closedAt',
   'closedWriterRevision', 'failureSource', 'failureAt', 'failureWriterRevision', 'transition', 'transitionAt', 'revision'].sort().join(',')

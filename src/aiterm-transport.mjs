@@ -2289,7 +2289,7 @@ export class AitermTransport {
     if (conversationDelivery) {
       if (!this.conversationAdmission || onStatus || onInterim || onAnswer || onSummary)
         throw Object.assign(new Error('CONVERSATION_NOT_ACCEPTED'), { code: 'CONVERSATION_NOT_ACCEPTED', status: 503, effect: 'not_started' })
-      const kind = transcript ? 'turn' : this.conversationAdmission.isReport(conversationDelivery) ? 'report' : 'notify'
+      const kind = transcript ? 'turn' : 'notify'
       this.conversationAdmission.claimNative(conversationDelivery, { deliveryId: info.groupId ?? job.id, target: bot.id, kind })
       job.conversationGeneration = conversationDelivery.generation
       job.conversationDelivery = conversationDelivery
@@ -2318,7 +2318,7 @@ export class AitermTransport {
     let endAdmission
     const admissionCompletion = new Promise(resolve => { endAdmission = resolve })
     if (membersLease) this.membersAdmission.trackCompletion(membersLease, admissionCompletion)
-    let delivery, followed = false, dispatchStarted = false, failureStatusSaved = false, originalFailure
+    let delivery, followed = false
     const completion = (async () => {
       // 差し込んだ文を取ったターンの終わりまで追ったか。追えなかった差し込みの画像は、次のターンまで残す。
       try {
@@ -2343,7 +2343,6 @@ export class AitermTransport {
         this.activity.admit(job)
         await this.requireAccess({ setupTest, botId: bot.id })
         check()
-        dispatchStarted = true
         // gw05: no Aiterm session; the callbacks, failure path and release below are the same as for any delivery.
         // Repeats only for a steer whose turn ended before anything was typed: routing and limits are judged again.
         for (;;) {
@@ -2459,7 +2458,6 @@ export class AitermTransport {
         let error = await job.failure(cause)
         if (acknowledged && !job.waitFailure && !job.stopped)
           void reportExecutionFailure(this.reportError, bot.id, 'delivery_completion', cause, { jobId: job.id, groupId: info.groupId, step: job.step })
-        originalFailure = error
         // The receipt owns the retry for this pre-input wait. A failed status would be saved before it can hold the receipt.
         // A caller holding a durable receipt (durableReceipt) owns the same retry for a seat waiting on its user (BOT_AWAITING_USER): no failed status at all.
         if (!acknowledged && !job.receipt && !job.stopped && !job.inputMayHaveStarted && error.effect === 'not_started'
@@ -2512,7 +2510,6 @@ export class AitermTransport {
           if (!job.stopped && refusedRow) { try { await onInterim?.([refusedRow]) } catch { /* the failed status below is the record */ } }
           if (job.stopped && job.stopNotice) { try { await onInterim?.([{ text: job.stopNotice, kind: 'error' }]) } catch { /* the notice is best effort; the stopped status below is the record */ } }
           await (limited ? onStatus?.('delivered') : onStatus?.(job.stopped ? 'stopped' : 'failed', statusFailure, ...tracking))
-          failureStatusSaved = true
           if (!limited && !job.stopped && !awaitingUser && !swapped && !remoteProof && error.code !== 'BOT_IMAGE_UNSUPPORTED' && error.code !== 'BOT_MEMORY_PRESSURE') await this.noticeSenderOfFailure(info, bot, stage, error)
           if (!acknowledged && !job.stopped && !awaitingUser && !swapped && error.code !== 'BOT_IMAGE_UNSUPPORTED' && error.code !== 'BOT_MEMORY_PRESSURE' && !remoteProof
             // delivery-failure-report.md: the receipt holder (direct-receipt-assembly) is the only reporter of its delivery.
@@ -2553,13 +2550,6 @@ export class AitermTransport {
       }
       const finish = () => this.conversationAdmission.finish(conversationDelivery)
       result.then(finish, finish)
-    }
-    if (conversationDelivery && this.conversationAdmission.isReport(conversationDelivery)) {
-      // Only this captured job can prove local refusal; receipt absence after dispatch proves nothing.
-      result.reportNotIssued = job.completion.then(() => false, error => !dispatchStarted
-        && error === originalFailure && failureStatusSaved && job.unsent && !job.executionFinishUnconfirmed
-        && job.conversationGeneration === this.conversationAdmission.capture().generation
-        && !this.conversationAdmission.snapshot().unconfirmed)
     }
     result.accepted = accepted
     result.admissionCompletion = admissionCompletion

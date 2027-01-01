@@ -57,7 +57,7 @@ Owner 2026-11-20 21:1x JST: the chat is drawn from the machine data by conversat
 | `user.complete` | gains `stream: true` (same condition) so conversation does not draw its saved copy of the answer |
 | turn option `onStreamReply` | the Owner's direct turn (durable receipts -> `transport.turn`, no `conversationDelivery`) has no `user.complete`. `submit` calls `onStreamReply()` once, before the completion value is handed back, when `displays(session)` (same condition). The conversation-delivery route keeps `user.complete {stream: true}` and does not call it. Listed in the dispatcher's callback keys so it gets the alive/track wrapper |
 | `execution.shown.read` | gains `stream: true` for the watch of a machine seat's self-started turn; conversation's SelfTurns then skips the answer and consumes |
-| unchanged | `delivery.status`, `turn.end`, steer receipts, `stream_send` relay, forks |
+| unchanged | `delivery.status`, steer receipts, `stream_send` relay, forks |
 
 Version skew: the flag is a key of the `seatStream` port, which an older engine rejects as an unknown key. The parent therefore passes `displayFromStream` only to an engine that exports `EXECUTION_SEAT_STREAM_DISPLAY` (loader `supportsSeatStreamDisplay`), and only from a body whose conversation understands `stream: true`. Old engine with a new body, or new engine with an old body: no flag, the words path is as it was (the chat shows both, as before). No timer, no refusal: the rule is decided turn by turn from the reader that runs.
 

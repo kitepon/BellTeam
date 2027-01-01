@@ -41,7 +41,7 @@ async function setup(t, override = () => {}, mutate = () => {}, diagnostic = asy
     trackBackground: (id, context, task) => { backgrounds.push({ id, context, task }); task.catch(() => {}) },
     effect: async (method, params, context) => {
       calls.push({ method, params, context })
-      if (['execution.turn', 'execution.notify', 'execution.fork', 'execution.report'].includes(method)) native.push({ method, params, context })
+      if (['execution.turn', 'execution.notify', 'execution.fork'].includes(method)) native.push({ method, params, context })
       const result = await override(method, params, context)
       if (result !== undefined) return result
       if (method === 'direct.log.append') { await logWriter.append(params.record); return { applied: true } }
@@ -49,7 +49,7 @@ async function setup(t, override = () => {}, mutate = () => {}, diagnostic = asy
       if (method === 'execution.assertAccess') return { allowed: true }
       if (method === 'usage.routing.read') return { enabled: false, epoch: 1, apiKey: null }
       if (method.startsWith('usage.notify.')) return { accepted: true }
-      if (['execution.turn', 'execution.notify', 'execution.report'].includes(method)) {
+      if (['execution.turn', 'execution.notify'].includes(method)) {
         return { delivery: 'running' }
       }
       if (method === 'execution.fork') return { delivery: 'running', forkId: params.forkId }

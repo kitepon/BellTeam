@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { ConversationLifetimes } from '../src/conversation-lifetimes.mjs'
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no }); return { promise, resolve, reject } }
 const tick = () => new Promise(resolve => setImmediate(resolve))
-const register = (gate, root, fields = {}) => gate.registerDelivery(root, { deliveryId: 'delivery-a', target: 'bot-a', kinds: ['delivery.status', 'delivery.words', 'delivery.answer', 'user.complete', 'turn.end'], dispatch: async () => ({ applied: true }), ...fields })
+const register = (gate, root, fields = {}) => gate.registerDelivery(root, { deliveryId: 'delivery-a', target: 'bot-a', kinds: ['delivery.status', 'delivery.words', 'delivery.answer', 'user.complete'], dispatch: async () => ({ applied: true }), ...fields })
 
 test('admission is synchronous and unlimited lifetimes do not consume the separate eight root slots', async () => {
   const gate = new ConversationLifetimes('builtin:test'), roots = Array.from({ length: 12 }, (_, n) => gate.enter(gate.capture(), `operation-${n}`))
@@ -56,32 +56,14 @@ test('callback after terminal cannot be dropped as success or revive a new gener
   assert.throws(() => gate.invoke(delivery, 'delivery.answer', { text: 'late' }), { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED' })
   gate.adopt(ticket, 'new'); assert.equal(gate.capture().generation, 'new') // the late callback cannot revive the old generation, and it does not block the new one
 })
-test('non-awaited turn.end registers background before return; one report continues under the old operation', async () => {
-  const gate = new ConversationLifetimes(), root = gate.enter(), end = deferred(), actualReport = deferred()
-  let source, report
-  source = register(gate, root, { dispatch: async (kind) => {
-    if (kind === 'turn.end') {
-      report = gate.deriveReport(source, { deliveryId: 'report-a', reason: 'missing', dispatch: async () => ({ applied: true }) })
-      gate.trackCompletion(report, actualReport.promise); gate.finish(report); await end.promise
-    }
-    return { applied: true }
-  } })
-  const background = gate.invoke(source, 'turn.end', { startedAt: 'a', endedAt: 'b' })
-  gate.finish(source); gate.finish(root); const ticket = gate.close(), waiting = gate.drain(ticket)
-  assert.equal(gate.snapshot().active, 3)
-  end.resolve(); await background; await tick(); gate.assertLease(report)
-  actualReport.resolve(); assert.deepEqual(await waiting, { status: 'drained' })
-})
-test('report rights are target-fixed, one-shot and cannot recur', async () => {
-  const gate = new ConversationLifetimes(), root = gate.enter(), source = register(gate, root)
-  let report
-  await gate.runBackground(source, async () => {
-    report = gate.deriveReport(source, { deliveryId: 'report-a', reason: 'content', dispatch: async () => ({ applied: true }) })
-    assert.equal(gate.binding(report, 'delivery.answer').target, 'bot-a')
-    assert.throws(() => gate.deriveReport(source, { deliveryId: 'report-b', reason: 'content', dispatch() {} }), { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED' })
-    assert.throws(() => gate.runBackground(report, () => Promise.resolve()), { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED' })
-  })
-  gate.finish(report); gate.finish(source); gate.finish(root); await tick()
+test('the background window opens once per delivery and holds the delivery', async () => {
+  const gate = new ConversationLifetimes(), root = gate.enter(), source = register(gate, root, { kinds: [] }), actual = deferred()
+  const background = gate.runBackground(source, () => actual.promise)
+  assert.throws(() => gate.runBackground(source, () => Promise.resolve()), { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED' })
+  gate.finish(source); gate.finish(root); await tick()
+  assert.equal(gate.snapshot().active, 2)
+  actual.resolve(); await background; await tick()
+  assert.equal(gate.snapshot().active, 0)
 })
 test('missing or malformed save ACK is local unknown and never gates new operations', async () => {
   for (const result of [undefined, { applied: false }, { applied: true, extra: true }]) {
@@ -92,7 +74,7 @@ test('missing or malformed save ACK is local unknown and never gates new operati
 })
 
 test('native callback sets match the turn or notify route before any native work', () => {
-  for (const [kind, kinds] of [['turn', ['delivery.answer']], ['turn', ['turn.end']], ['notify', ['user.complete']]]) {
+  for (const [kind, kinds] of [['turn', ['delivery.answer']], ['notify', ['user.complete']]]) {
     const gate = new ConversationLifetimes(), root = gate.enter(), delivery = register(gate, root, { kinds })
     assert.throws(() => gate.claimNative(delivery, { deliveryId: 'delivery-a', target: 'bot-a', kind }), { code: 'CONVERSATION_PROTOCOL_UNCONFIRMED' })
     gate.finish(delivery); gate.finish(root)
@@ -125,8 +107,7 @@ test('background begin acquires a real reference before ACK and end requested ca
   // The wire end ACK has no path to the parent-owned actual completion.
   const endAck = { requested: true }; assert.equal(endAck.requested, true)
   gate.assertDelivery(source)
-  const report = gate.deriveReport(source, { deliveryId: 'report-one', reason: 'missing', dispatch: async () => ({ applied: true }) })
-  gate.finish(report); actual.resolve(); await background
+  actual.resolve(); await background
   assert.deepEqual(await gate.drain(ticket), { status: 'drained' })
   assert.equal(gate.snapshot().active, 0)
 })
@@ -134,15 +115,13 @@ test('background begin acquires a real reference before ACK and end requested ca
 
 test('delivery completion waits for real work without callbacks; release ACK holds only the operation', async () => {
   const gate = new ConversationLifetimes(), root = gate.enter(), source = register(gate, root, { kinds: [] })
-  let report
-  await gate.runBackground(source, () => { report = gate.deriveReport(source, { deliveryId: 'report-empty', reason: 'missing', kinds: [], dispatch: async () => ({ applied: true }) }) })
-  const actual = deferred(), releaseAck = deferred(), done = gate.deliveryCompletion(report)
-  assert.equal(gate.deliveryCompletion(report), done)
+  const actual = deferred(), releaseAck = deferred(), done = gate.deliveryCompletion(source)
+  assert.equal(gate.deliveryCompletion(source), done)
   // Register this on the operation before delivery finishes, or done and ACK would form a cycle.
   gate.trackCompletion(root, releaseAck.promise)
-  gate.trackCompletion(report, actual.promise)
+  gate.trackCompletion(source, actual.promise)
   let settled = false; done.then(() => { settled = true })
-  gate.finish(source); gate.finish(report); gate.finish(root)
+  gate.finish(source); gate.finish(root)
   await tick(); assert.equal(settled, false)
   const ticket = gate.close()
   actual.resolve(); await done; await tick()

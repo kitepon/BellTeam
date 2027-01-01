@@ -66,7 +66,7 @@ test('observer fixture delegates later native lifetime work with the same params
   const fixture = await createConversationPreservationFixture({ root, appRoot })
   const context = Object.freeze({ rootMethod: 'user.turn', operationContext: Object.freeze({}) })
   const params = Object.freeze({ marker: 'same synthetic params' }), result = Object.freeze({ marker: 'same result' })
-  const methods = ['execution.turn', 'execution.report', 'execution.background.begin', 'execution.background.end', 'members.profiles.read']
+  const methods = ['execution.turn', 'execution.notify', 'execution.background.begin', 'execution.background.end', 'members.profiles.read']
   const seen = []
   const effect = fixture.wrapEffects((method, input, parent) => {
     assert.equal(input, params); assert.equal(parent, context); seen.push(method); return result

@@ -63,7 +63,7 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
   const invoke = async (method, params, context = current().context) => {
     validateConversationEffect(method, params, context)
     // Completing an admitted save cannot issue another native action after retirement starts.
-    if (writerSealed && ['execution.turn', 'execution.notify', 'execution.fork', 'execution.report', 'execution.reconcile', 'execution.closeLaunch'].includes(method))
+    if (writerSealed && ['execution.turn', 'execution.notify', 'execution.fork', 'execution.reconcile', 'execution.closeLaunch'].includes(method))
       throw failure('CONVERSATION_WRITER_SEALED')
     const result = await write(context, () => effect(method, params, context))
     validateConversationEffectResult(method, result, params)

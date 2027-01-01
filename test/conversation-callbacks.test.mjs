@@ -27,7 +27,6 @@ test('callback kind and params are closed, without self asserted binding/lease/r
   for (const [method, params] of [
     ['delivery.status', { delivery: 'running' }], ['delivery.words', { words: [{ text: '日本語', kind: 'answer', at: 'written' }] }],
     ['delivery.answer', { text: 'answer' }], ['delivery.summary', { text: '表示幅の修正を頼む' }], ['user.complete', { reply: 'answer' }], ['user.complete', { reply: { delivery: 'steered' } }],
-    ['turn.end', { startedAt: '2026-11-03T00:00:00Z', endedAt: '2026-11-03T00:00:01Z' }],
   ]) {
     const plain = normalizeConversationCallback(method, params)
     validateConversationCallback(method, plain)
@@ -38,7 +37,7 @@ test('callback kind and params are closed, without self asserted binding/lease/r
   for (const text of ['', 'a\nb', 'あ'.repeat(201), 7]) assert.throws(() => validateConversationCallback('delivery.summary', { text }))
   validateConversationCallback('delivery.summary', { text: 'あ'.repeat(200) })
   assert.throws(() => validateConversationCallback('arbitrary.method', {}))
-  assert.throws(() => validateConversationCallbackResult('turn.end', { applied: true, accepted: true }))
+  assert.throws(() => validateConversationCallbackResult('delivery.answer', { applied: true, accepted: true }))
 })
 
 test('accepted completion unknown remains exact and is never attached to non-failed status', () => {

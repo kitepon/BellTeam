@@ -140,7 +140,6 @@
     "test/conversation-protocol-retirement-assembly.test.mjs",
     "test/conversation-reader-contract.test.mjs",
     "test/conversation-real-boundary.test.py",
-    "test/conversation-report-admission.test.mjs",
     "test/conversation-requests.test.mjs",
     "test/conversation-restore.test.mjs",
     "test/conversation-results.test.mjs",

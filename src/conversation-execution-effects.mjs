@@ -70,12 +70,10 @@ export function createConversationExecutionEffects({ getServices, getController,
           deliveryId: params.deliveryId, target: structuredClone(params.target), value })
         return method === 'execution.reconcile' ? { recoveryId: id } : { closureId: id }
       }
-      case 'execution.notify': case 'execution.turn': case 'execution.report': {
+      case 'execution.notify': case 'execution.turn': {
         check()
         admission.assertDelivery(context.conversationDelivery, { deliveryId: params.deliveryId, target: params.target })
         admission.assertCurrentLease(context.conversationDelivery, { generation: context.generation, correlation: context.operationId })
-        // The turn-report check is gone. A conversation child from before the removal may still ask: nothing is sent. Delete one stable release later.
-        if (method === 'execution.report') return { report: 'unavailable', reason: 'not_issued' }
         const deliver = async membersContext => {
           const bot = await member(params.target, membersContext)
           let recoveredExecution
@@ -100,7 +98,7 @@ export function createConversationExecutionEffects({ getServices, getController,
           result.catch(() => {})
           return result.accepted
         }
-        // Reports keep the original conversation lifetime, but re-enter members only for fresh preparation/acceptance. So does a fork
+        // A fork
         // answer relay (fork-inquiry.md "Live relay members lease"): the fork.ask root's members lease ended with the root result.
         // a149: a room root returns once every delivery is issued (not accepted), and its members lease ends with that result,
         // so the fan-out deliveries re-enter members fresh too (N102 check 11/15).
