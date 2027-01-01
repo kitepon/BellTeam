@@ -24,8 +24,18 @@ export function createMembersFacade({ request, callback, admission, projection, 
     validateMembersResult(method, result)
     return result
   }
+  // An older members child refuses the unknown field (MEMBERS_INPUT_INVALID): that generation is asked without it.
+  let plainGeneration = null
   const readProfiles = async (context = {}) => withContext('profiles.read', context, async options => {
-    const receipt = await invoke('profiles.read', {}, options)
+    const asking = admission.capture().generation
+    // profiles.md "Unchanged snapshot": the child sends nothing while this projection still holds its last snapshot.
+    const held = plainGeneration === asking ? null : projection.held?.(asking) ?? null
+    const ask = params => invoke('profiles.read', params, options)
+    const receipt = held === null ? await ask({}) : await ask({ held }).catch(error => {
+      if (error?.code !== 'MEMBERS_INPUT_INVALID') throw error
+      plainGeneration = asking
+      return ask({})
+    })
     const view = projection.snapshot()
     // a153: a lease or pin carried across a members exchange (#1554) keeps its old generation; the roster it read is the current child's.
     const generation = admission.capture().generation

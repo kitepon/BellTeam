@@ -76,3 +76,10 @@ test('a newer snapshot-start supersedes one the child abandoned; an equal or old
   view.accept({ type: 'snapshot-start', revision: 4 }, context('a'))
   assert.throws(() => view.accept({ type: 'snapshot-start', revision: 4 }, context('a')))
 })
+test('held names the confirmed revision of the asked generation only', () => {
+  const view = createMembersProjection()
+  view.begin('a'); assert.equal(view.held('a'), null)
+  publish(view, 'a', 3, ['first']); assert.equal(view.held('a'), 3); assert.equal(view.held('b'), null)
+  view.invalidate(); assert.equal(view.held('a'), null)
+  publish(view, 'a', 4, ['first']); view.unavailable(); assert.equal(view.held('a'), null)
+})
