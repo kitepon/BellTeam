@@ -1257,8 +1257,20 @@ struct LatticeEdgesLayer: View {
 
     var body: some View {
         // The edges are drawn when the chart changes; the particles move in Core Animation (lattice-chart.md).
-        Canvas { context, _ in draw(&context) }
-            .overlay { LatticeParticles(particles: animate ? particles() : []) }
+        ZStack(alignment: .topLeading) {
+            ForEach(LatticeTile.covering(layout.size)) { tile in
+                Canvas { context, _ in
+                    context.translateBy(x: -tile.rect.minX, y: -tile.rect.minY)
+                    draw(&context, in: tile.rect)
+                }
+                .frame(width: tile.rect.width, height: tile.rect.height)
+                .offset(x: tile.rect.minX, y: tile.rect.minY)
+                .transition(.identity)
+            }
+        }
+        .frame(width: layout.size.width, height: layout.size.height, alignment: .topLeading)
+        .transaction { $0.animation = nil }
+        .overlay { LatticeParticles(particles: animate ? particles() : []) }
     }
 
     private var cards: [String: LatticeCard] { Dictionary(snapshot.cardList.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }) }
@@ -1274,12 +1286,13 @@ struct LatticeEdgesLayer: View {
         }
     }
 
-    private func draw(_ context: inout GraphicsContext) {
+    private func draw(_ context: inout GraphicsContext, in tile: CGRect) {
         let cards = cards
         // 満たされた辺を先に、前工程を待つ辺を上に描く。
         for edge in snapshot.edgeList.sorted(by: { !$0.waiting && $1.waiting }) {
             guard let from = layout.frames[edge.from], let to = layout.frames[edge.to] else { continue }
             let curve = LatticeCurve(from: from, to: to)
+            guard curve.box.intersects(tile) else { continue }
             let lit = highlighted == nil || highlighted!.contains(edge.from) || highlighted!.contains(edge.to)
             let fade = lit ? 1.0 : 0.18
             let onBranch = oldest.contains(edge.from) && oldest.contains(edge.to)
