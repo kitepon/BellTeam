@@ -239,7 +239,7 @@ function verifyTree(dir, io) {
   if (r.status === 0 || r.status !== 1) return null // timeouts and crashes cannot judge the tree: let it through
   let j = null; try { j = JSON.parse(r.stdout) } catch {}
   if (!j || j.ok !== false || j.reason === 'tree_id_unresolvable') return null // not a git tree: gh itself will fail
-  return 'bellteam: [pr-create-test-evidence] testgate verify-tree rejects this tree (' + (j.reason ?? 'no reason') + '). Run the project tests on this exact tree through testgate (testgate run -- <test command>), commit nothing after them, then retry the PR create.'
+  return 'bellteam: [pr-create-test-evidence] testgate verify-tree rejects this tree (' + (j.reason ?? 'no reason') + '). Run the project tests on this exact tree through testgate (testgate run -- <test command>), commit nothing after them, then retry the PR create. Or open it as a draft (gh pr create --draft), which skips this local check: the PR\'s CI runs on it, and gh pr ready follows once the checks are green.'
 }
 // Local-CI exit (Owner 2026-12-26): when every non-green check is a job GitHub never started (billing), a testgate pass on the PR head's tree stands in for it. Anything unreadable denies.
 const NOT_STARTED = 'The job was not started because'

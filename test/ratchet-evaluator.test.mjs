@@ -394,7 +394,7 @@ baseTest('PR gates: create needs testgate verify-tree, merge needs green CI (3 s
   // create
   let io = mk(); assert.equal(prCommandIssue('gh pr create --fill', '/r', io), null); assert.deepEqual(io.calls[0][1].slice(1), ['verify-tree', '--cwd', '/r'])
   assert.equal(prCommandIssue('cd /x && gh pr create', '/r', mk()), null); io = mk({ tg: 1, tgOut: bad })
-  assert.match(prCommandIssue('cd /x && gh pr create --fill', '/r', io), /\[pr-create-test-evidence\].*no_matching_tree_evidence.*testgate run/); assert.equal(io.calls[0][1][3], '/x')
+  assert.match(prCommandIssue('cd /x && gh pr create --fill', '/r', io), /\[pr-create-test-evidence\].*no_matching_tree_evidence.*testgate run.*gh pr create --draft.*gh pr ready/); assert.equal(io.calls[0][1][3], '/x')
   assert.match(prCommandIssue('gh -R a/b pr create', '/r', mk({ tg: 1, tgOut: bad })), /pr-create-test-evidence/)
   for (const o of [{ tg: 1, tgOut: '{"ok":false,"reason":"tree_id_unresolvable"}' }, { tg: null, tgOut: '' }, { tg: 2, tgOut: 'crash' }, { installed: false, tg: 1, tgOut: bad }]) assert.equal(prCommandIssue('gh pr create', '/r', mk(o)), null) // cannot judge / not a seat
   for (const c of ['gh pr view 1', 'echo "gh pr create"', 'git commit -m "gh pr merge 1"']) { io = mk({ tg: 1, tgOut: bad, ghStatus: 1 }); assert.equal(prCommandIssue(c, '/r', io), null, c); assert.equal(io.calls.length, 0, c) }
