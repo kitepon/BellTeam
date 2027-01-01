@@ -51,19 +51,7 @@ URLError連続5回目で診断し、429/5xxは各回診断する。404・読め�
 
 ### push登録の状態
 
-```mermaid
-stateDiagram-v2
-  [*] --> Detached: 起動（保存tokenだけが残る）
-  Detached --> Attaching: activate
-  Attaching --> Attached: 登録POST成功
-  Attaching --> Failed: 状態確認・APNs・登録POSTの失敗（reportPush）
-  Attaching --> Attaching: 権限拒否・サーバー未設定は文言だけ
-  Failed --> Attaching: 次のactivate（POSTは自動再送しない）
-  Attached --> Attaching: 次のactivate・token更新
-  Attached --> Detached: detach
-  Failed --> Detached: detach
-  Attaching --> Detached: detach（登録taskの終了を待つ）
-```
+状態の図：`apple-push-registration`（[push-registration.machine.json](../../../../ios/BellBot/BellBot/Core/push-registration.machine.json)）。失敗は`reportPush`で診断へ送り、POSTは自動で再送しない（次のactivateで試す）。権限拒否とサーバー未設定は文言だけ。detachは登録taskの終了を待つ。
 
 ## 通知アバターcache
 
