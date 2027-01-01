@@ -24,6 +24,7 @@
     "config/seat-clones-verification.json",
     ".github/workflows/publish-seat-clones.yml",
     "test/seat-clones-child.test.mjs",
-    "test/seat-clones.test.mjs"
+    "test/seat-clones.test.mjs",
+    "test/seat-clones-terminal.test.mjs"
   ]
 }

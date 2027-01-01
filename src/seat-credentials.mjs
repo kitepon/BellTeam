@@ -37,16 +37,16 @@ export function createSeatCredentials({ path }) {
     return run
   }
   return Object.freeze({
-    // kind 'fork' marks a read-only fork seat (remote-seat-ingress.md SK03); older rows without kind are main.
+    // kind 'fork' marks a read-only fork seat (remote-seat-ingress.md SK03), 'clone' a clone seat; older rows without kind are main.
     async issue({ botId, sessionName, terminalId, kind = 'main' }) {
       if (![botId, sessionName, terminalId].every(value => typeof value === 'string' && SESSION.test(value))) throw invalid()
-      if (kind !== 'main' && kind !== 'fork') throw invalid()
+      if (kind !== 'main' && kind !== 'fork' && kind !== 'clone') throw invalid()
       const token = randomBytes(32).toString('base64url')
       // The seat that already runs keeps its token (prev) until the new one is first used: a launch that never starts must not lock it out.
       await change(seats => {
         const old = seats[sessionName]
         const prev = after(old, 'ISSUE') === 'rotating' ? (old.used ? old.hash : old.prev) : undefined
-        seats[sessionName] = { hash: hash(token), ...(prev ? { prev } : {}), botId, terminalId, ...(kind === 'fork' ? { kind } : {}), issuedAt: new Date().toISOString() }
+        seats[sessionName] = { hash: hash(token), ...(prev ? { prev } : {}), botId, terminalId, ...(kind !== 'main' ? { kind } : {}), issuedAt: new Date().toISOString() }
       })
       const ref = Object.freeze({ toJSON: () => '[seat credential]', toString: () => '[seat credential]' })
       tokens.set(ref, token)

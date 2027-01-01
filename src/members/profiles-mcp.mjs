@@ -284,8 +284,9 @@ export async function callMemberTool({ name, args = {}, from, registry, botView 
   if (name === 'set_avatar') {
     const botId = args.botId ?? from
     const caller = registry.get(from)
-    // A clone's relative path names a file in its own folder, not the main project's.
-    const source = await resolveBotImagePath(clone ? { ...caller, project: clone.cloneDir } : caller, args.path)
+    // A clone's relative path names a file in its own folder, not the main project's. A terminal clone's folder is on
+    // its terminal, which this read cannot reach: it resolves as the main seat of that terminal does.
+    const source = await resolveBotImagePath(clone && !caller.terminalId ? { ...caller, project: clone.cloneDir } : caller, args.path)
     // SEC-173(c): a remote seat's own files are on its terminal; on the body it may read only inside its own project folder.
     if (caller?.terminalId) {
       const [real, root] = await Promise.all([realpath(source), realpath(caller.project)])

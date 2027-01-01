@@ -331,6 +331,11 @@ test('core.nudge: a task the main seat started on a switched-off chart allows a 
   x.cli.tokens.beta = 2
   await x.core.nudge({ projectIds: ['alpha'] }, effect)
   assert.equal(dispatched, 1)
+  // More charts than one pool turn holds: the starts still ask K2 once for all of them (the late notice is the other K2 of a tick).
+  for (let i = 0; i < 18; i++) { x.cli.charts.push(`c${i}`); x.cli.tokens[`c${i}`] = 1; x.cli.reads[`c${i}`] = readOf([]) }
+  const probes = x.count(SOURCE)
+  await x.core.nudge({ projectIds: ['alpha'] }, effect)
+  assert.deepEqual([dispatched, x.count(SOURCE) - probes], [2, 2])
 })
 
 function rig(extra = {}) {
@@ -1412,6 +1417,19 @@ test('core: a write that moves the token does not list every chart again (d0a425
   assert.deepEqual([x.count('list'), x.count(READ)], [lists, 2])
 })
 
+test('core: a read that brings no catalogue row does not list every chart for the name either, once the token moved', async () => {
+  const x = rig()
+  await x.chart()
+  const lists = x.count('list')
+  x.cli.tokens.alpha = 2
+  await x.core['tasks.state']({ taskKeys: ['alpha/p1/t1'] }, x.effect)
+  assert.deepEqual([x.count('list'), x.count(READ)], [lists, 2])
+  // A chart no list has shown yet still asks once: only a list has its name and creator.
+  x.cli.charts.push('beta'); x.cli.reads.beta = chartRead(); x.cli.tokens.beta = 1
+  await x.core['tasks.state']({ taskKeys: ['beta/p1/t1'] }, x.effect)
+  assert.equal(x.count('list'), lists + 1)
+})
+
 test('cli: code chart maintenance runs one at a time beside seat runs (d0a42588)', async t => {
   const home = await mkdtemp(join(tmpdir(), 'lattice-home-')); t.after(() => rm(home, { recursive: true, force: true }))
   const held = []
@@ -1659,6 +1677,31 @@ test('F54: a 90 s old copy is served at once and read behind; an overlapping wri
   assert.deepEqual((await cli.list()).map(row => row.source), [undefined, 'beta'], 'a read during a write leaves that row unknown')
   world.hold[0](); await write; await reread(cli)
   assert.deepEqual((await summary(cli)).map(row => row.source), ['alpha', 'beta'])
+})
+
+test('a sweep with the diagram gate active lists every chart once: the entry sync reads, the sweep and the late notice use that answer', async t => {
+  const { cli, count } = await spawnCounter(t)
+  let switches = { default: true, charts: {} }
+  const effect = async method => method === 'reminders.read' ? switches : method === 'members.list' ? { members: roster(['bot-a']) }
+    : method === 'schedules.read' ? { schedules: [] } : method === 'messages.send' ? { delivery: 'running' } : {}
+  const diagramGate = { config: () => ({ state: 'off', repos: [] }), active: () => true, apply() {}, noteShown() {}, store: () => '.' }
+  const core = createLatticeCore({ cli, diagramGate, firstNudgeMs: 0, log: () => {} })
+  assert.equal((await core.nudge({}, effect)).charts, 2)
+  assert.equal(count('charts list'), 1)
+  switches = { default: false, charts: {} }
+  await core.nudge({}, effect)
+  assert.equal(count('charts list'), 2, 'every switch OFF: still one list per tick')
+})
+
+test('tasks.state and link ask K2 once for their charts, not once per chart and again for the read', async t => {
+  const { cli, count } = await spawnCounter(t)
+  const effect = async method => method === 'members.list' ? { members: roster(['bot-a']) } : method === 'schedules.read' ? { schedules: [] } : {}
+  const core = createLatticeCore({ cli, log: () => {} })
+  assert.deepEqual(await core['tasks.state']({ taskKeys: ['alpha/p/t', 'beta/p/t', 'gone/p/t'] }, effect), { states: { 'alpha/p/t': 'unknown', 'beta/p/t': 'unknown', 'gone/p/t': 'unknown' } })
+  assert.equal(count('charts source'), 1)
+  await assert.rejects(core.link({ projectId: 'alpha', plan: 'p', taskId: 't' }, effect), { code: 'LATTICE_OWNER_TASK_REFUSED' })
+  assert.equal(count('charts source'), 2)
+  await assert.rejects(core.link({ projectId: 'gone', plan: 'p', taskId: 't' }, effect), { code: 'LATTICE_CHART_NOT_FOUND' })
 })
 
 test('F43: a sweep with {} applies the switches itself and lists once, wait alerts included', async t => {

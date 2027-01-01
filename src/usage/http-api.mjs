@@ -334,7 +334,7 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
         if (!seat?.botId) return json(response, 403, { error: 'BELLTEAM_SEAT_UNRESOLVED' })
         if (seat.fork) return json(response, 403, { error: 'FORK_PROJECT_WRITE_REFUSED' })
         const body = await readJson(request, 65536)
-        return json(response, 200, { result: await secretRequests.useValue(id, { command: body?.command, args: body?.args, botId: seat.botId, ...(seat.clone ? { cwd: seat.clone.cloneDir } : {}) }) })
+        return json(response, 200, { result: await secretRequests.useValue(id, { command: body?.command, args: body?.args, botId: seat.botId, ...(seat.clone ? { cwd: seat.clone.cloneDir, ...(seat.clone.terminalId && { terminalId: seat.clone.terminalId }) } : {}) }) })
       }
       if (internal && request.method === 'POST' && action === 'cancel') {
         const body = await readJson(request, 8192)

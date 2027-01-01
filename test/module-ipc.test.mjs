@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { EventEmitter } from 'node:events'
-import { createModuleEndpoint, MODULE_CONCURRENCY } from '../src/module-ipc.mjs'
-import { createModuleStreams, encodeModuleJson } from '../src/module-streams.mjs'
+import { createModuleEndpoint, MODULE_CONCURRENCY, moduleFrameBytes } from '../src/module-ipc.mjs'
+import { createModuleStreams, encodeModuleJson, moduleJsonBytes } from '../src/module-streams.mjs'
 
 function pair() {
   const a = new EventEmitter(), b = new EventEmitter()
@@ -115,6 +115,37 @@ test('JSONの符号化は小さな断片を枠の上限までまとめ、行数�
   const body = Buffer.concat(chunks)
   assert.deepEqual(JSON.parse(body.toString('utf8')), rows)
   assert.ok(chunks.length <= Math.ceil(body.length / (256 * 1024)) + 1, `${chunks.length} chunks`)
+})
+
+test('the one-pass JSON bytes equal the incremental encoding, and a stream, a promise in an array or a very large value is left to the incremental encoder', async () => {
+  const incremental = async value => { const chunks = []; for await (const chunk of encodeModuleJson(value)) chunks.push(chunk); return Buffer.concat(chunks) }
+  const values = [null, 0, -0, 1e21, NaN, 'a"b\\\n\u2028', '\ud800', true, [], {}, [[], {}, [null]], { a: undefined, b: null, 'k"\n': [1, 'x', { c: false }] },
+    { at: new Date(0), bytes: Buffer.from('ab'), set: new Set([1]), map: new Map([[1, 2]]), promise: Promise.resolve(1) },
+    { members: Array.from({ length: 50 }, (_, i) => ({ id: `bot-${i}`, name: `日本語${i}`, avatar: null, nested: { list: [i, `${i}`] } })) }]
+  for (const value of values) assert.deepEqual(moduleJsonBytes(value), await incremental(value), JSON.stringify(value))
+  for (const value of [undefined, [undefined], [() => {}], new Array(2)]) {
+    assert.throws(() => moduleJsonBytes(value), { code: 'CONVERSATION_JSON_INVALID' })
+    await assert.rejects(incremental(value), { code: 'CONVERSATION_JSON_INVALID' })
+  }
+  const stream = { async *[Symbol.asyncIterator]() { yield 1 } }
+  assert.equal(moduleJsonBytes(stream), null)
+  assert.equal(moduleJsonBytes({ rows: [{ page: stream }] }), null)
+  assert.equal(moduleJsonBytes([Promise.resolve(1)]), null)
+  assert.equal(moduleJsonBytes(['x'.repeat(4 * 1024 * 1024)]), null)
+})
+
+test('a call\'s params and a result\'s value are written out once per side to be measured, and the frame size is still exact', async t => {
+  const [parent, child] = pair()
+  const counted = fields => { let writes = 0; return { value: Object.defineProperty({ ...fields }, 'toJSON', { value() { writes++; return fields } }), writes: () => writes } }
+  const params = counted({ text: '日本語'.repeat(100) }), answer = counted({ rows: Array.from({ length: 50 }, (_, i) => ({ i })) })
+  const a = createModuleEndpoint(parent, { validateResult: () => true, onRequest: () => assert.fail() })
+  const b = createModuleEndpoint(child, { validateResult: () => true, onRequest: () => async () => answer.value })
+  t.after(() => { a.reaped(); b.reaped() })
+  await a.call('root', 'read', params.value, {})
+  assert.deepEqual([params.writes(), answer.writes()], [2, 2])
+  for (const [message, key] of [[{ type: 'call', kind: 'root', id: 7, method: 'read', params: { a: ['é', null] }, context: { x: 1 } }, 'params'],
+    [{ type: 'result', kind: 'root', id: 7, ok: true, value: null }, 'value'], [{ type: 'result', kind: 'effect', id: 9, ok: true, value: 'x'.repeat(70000) }, 'value']])
+    assert.equal(moduleFrameBytes(message, key, Buffer.byteLength(JSON.stringify(message[key]))), Buffer.byteLength(JSON.stringify(message)))
 })
 
 test('shared business lanes admit 64 each, root overflow waits and the others reject, and retain completion independently of control', async t => {
@@ -298,7 +329,7 @@ test('root results that do not fit wait in order; small and error replies do not
   const nested = run.answerer.call('root', 'back', {}, {}); nested.catch(() => {})
   assert.equal(run.frames.some(f => f.type === 'call' && f.kind === 'root'), false)
   await turn()
-  assert.equal(measured, 2) // the value check and the frame size once; a release never measures a waiting frame again
+  assert.equal(measured, 1) // one write serves the value check and the frame size; a release never measures a waiting frame again
   while (run.caller.counts.root) { run.flush(); await turn() }
   assert.deepEqual(run.results(), [1, 2, 3, 4, 5, 6, 7])
   assert.deepEqual((await outcome).map(r => r.status), [...Array(6).fill('fulfilled'), 'rejected'])
