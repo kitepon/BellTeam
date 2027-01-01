@@ -4,6 +4,8 @@ import { createServer } from 'node:http'
 import { constants } from 'node:os'
 import { dirname } from 'node:path'
 import { diagnosticReportContext } from './diagnostic-report-context.mjs'
+import rowMachine from './diagnostics-row.machine.json' with { type: 'json' }
+import { createRunner } from './diagrams/runner.mjs'
 import { writeAtomic } from './json-file.mjs'
 
 // 通信の失敗は、エラーの種類や回数だけでは重大度も責任のある箇所も決まらない（ServerManagerの bughub/NETWORK_REPORTING.md）。
@@ -152,6 +154,14 @@ export function validateDiagnosticReport(report) {
   }
 }
 
+// 行の open / resolved は diagnostics-row.machine.json が決める。遷移の無い出来事は状態を変えない。
+function nextRowStatus(row, event) {
+  const runner = createRunner(rowMachine, { guards: { reference: ({ reference }) => reference },
+    saved: { id: rowMachine.id, version: rowMachine.version, value: row?.status ?? 'absent', timers: [] } })
+  runner.send(event)
+  return runner.value
+}
+
 export class Diagnostics {
   constructor(file, { investigationsFile = null } = {}) {
     this.file = file
@@ -226,7 +236,7 @@ export class Diagnostics {
         category: code,
         occurrence_count: (previous?.occurrence_count ?? 0) + 1,
         last_seen: new Date().toISOString(),
-        status: severity === 'info' ? previous?.status ?? 'resolved' : 'open',
+        status: nextRowStatus(previous, { type: 'REPORT', reference: severity === 'info' }),
         ...(previous?.investigation_note ? { investigation_note: previous.investigation_note } : {}),
         ...(context ? { report_context: context.context } : {}),
         ...(version ? { app_version: version } : previous?.app_version ? { app_version: previous.app_version } : {}),
@@ -256,12 +266,13 @@ export class Diagnostics {
       if (!validateModuleRestartLimitProblem(evidence)) throw new Error('DIAGNOSTIC_INVALID')
       const fingerprint = createHash('sha256').update(`module_restart_limit:${evidence.moduleId}`).digest('hex')
       const previous = this.rows.get(fingerprint)
-      if (evidence.cleared && (!previous || previous.status === 'resolved')) return { result: previous ? structuredClone(previous) : null, unchanged: true }
-      const row = evidence.cleared ? { ...previous, status: 'resolved' } : {
+      const status = nextRowStatus(previous, { type: evidence.cleared ? 'LIMIT_CLEARED' : 'LIMIT_REACHED' })
+      if (evidence.cleared && status === (previous?.status ?? 'absent')) return { result: previous ? structuredClone(previous) : null, unchanged: true }
+      const row = evidence.cleared ? { ...previous, status } : {
         ...previous, fingerprint, severity: 'warn', module: 'server', category: 'module_restart_limit',
         message_template: 'BellTeamの部品が30分以内に5回以上再起動しました。再起動は継続しています。',
         occurrence_count: (previous?.occurrence_count ?? 0) + (previous?.status === 'open' ? 0 : 1),
-        last_seen: new Date().toISOString(), status: 'open', problem: evidence,
+        last_seen: new Date().toISOString(), status, problem: evidence,
       }
       this.rows.set(fingerprint, row)
       return {
@@ -311,7 +322,7 @@ export class Diagnostics {
       const previous = this.rows.get(fingerprint)
       if (!previous) throw new Error('DIAGNOSTIC_NOT_FOUND')
       const row = { ...previous }
-      if (status !== undefined) row.status = status
+      if (status !== undefined) row.status = nextRowStatus(previous, { type: status === 'open' ? 'REOPEN' : 'RESOLVE' })
       if (note !== undefined) row.investigation_note = {
         summary: note, updated_at: new Date().toISOString(),
         occurrence_count: row.occurrence_count, status: row.status,

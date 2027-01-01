@@ -146,17 +146,7 @@ ports.ingress.seatCredential.loadTerminalKey({terminalId, memberId: botId, ref: 
 
 - Terminal keys through the 認証仲介 module's ssh agent (Owner ruling 2026-11-28;): for the three terminals `fox-windows`, `macbook`, `rabbit-linux` no key is loaded anywhere. `createTerminalKeyHolder` (`src/terminal-key-holder.mjs`) runs ONE long-lived `auth ssh fox,macbook,rabbit -- /bin/sh -c <holder script> terminal-key-holder /tmp/bellteam-terminals/agent/module.sock` as the seat user from the operator Bot's folder (grants "sshkey fox|macbook|rabbit sign", Sakura; standing, no TTL). The module serves an agent on `/dev/shm/auth-XXXX/agent.sock` while the command runs; the script repoints the one stable symlink at it and removes it on exit while it is still its own. The port the terminals core reads is `{owns(terminalId), available(terminalId), agentSocket(terminalId)}`: `owns` is true for those three only (anything else stays on usage), `available` = the agent lists that terminal's key (`ssh-add -l` on the stable path, shared by concurrent callers, cached 15 s, 3 s while empty; never throws), `agentSocket` = the stable path (the `identity_agent` of every pinned remote call and of the forward keeper, which never re-reads a path). `loadTerminalKey` for an owned terminal loads nothing: it answers an accepted receipt (`source: 'module-agent'`) when the agent lists the key, else `CREDENTIAL_UNAVAILABLE`.
 
-```mermaid
-flowchart LR
-  Body["body start: createApplicationServices"] -->|"start(), supervise"| Holder["auth ssh fox,macbook,rabbit -- holder script&lt;br/&gt;(seat uid, operator Bot folder)"]
-  Holder --> Mod["認証仲介 module (grant, audit)"]
-  Mod -->|"agent.sock on /dev/shm"| Holder
-  Holder -->|"ln -sf, atomic"| Link["/tmp/bellteam-terminals/agent/module.sock"]
-  Terminals["terminals core"] -->|"available / agentSocket (per call)"| Port["terminal key holder port"]
-  Port -.->|"ssh-add -l on the link"| Link
-  Terminals -->|"remote.ssh.identity_agent = the link"| Aiterm["Aiterm pinned calls + keeper (forward id module-&lt;terminalId&gt;)"]
-  Aiterm -->|"ssh"| Link
-```
+Flow: view `integration_terminal_keys` of [integration](../integration/module.c4).
 
 Protects the keys: they exist only inside the module and the agent it serves; the parent, Aiterm and every file never hold one. The holder starts with the body (`createApplicationServices`), and its script first makes the link's folder (a fresh container has no `/tmp/bellteam-terminals`; found on Z238, the first start failed on `ln`). Self-exit: a holder that exits (module restart does not end it; a container restart does) is started again with a 2 s to 30 s backoff and nothing waits for a person; while it is down `available` is false and the launch is `CREDENTIAL_UNAVAILABLE` until it is back.
 - Molly #813: the parent resolves the handle through Mika (`purpose: terminal.ssh`, expected revision) and pipes the raw key to `aiterm-remote-terminal credential-load --ref R --terminal-id ID --handle UUID --revision N --purpose ssh-key` on stdin as UID1000. Execution never holds the value; it never lands on disk, argv, env, logs, MCP arguments or the PTY.

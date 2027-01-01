@@ -1,0 +1,203 @@
+{
+  "id": "approval-box-connect",
+  "version": "1",
+  "type": "parallel",
+  "states": {
+    "session": {
+      "initial": "none",
+      "states": {
+        "none": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "Not connected. Ends when a stored session is read or a claimed pairing is taken.",
+          "on": {
+            "LOADED": {
+              "target": "saved"
+            },
+            "ADOPT": {
+              "target": "unsaved"
+            }
+          }
+        },
+        "unsaved": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "Held in memory only. Every later root puts it into the secret store again.",
+          "on": {
+            "SAVED": {
+              "target": "saved"
+            },
+            "ADOPT": {
+              "target": "unsaved"
+            },
+            "STREAM_REFUSED": {
+              "target": "refused"
+            },
+            "REFUSED": {
+              "target": "expired"
+            },
+            "DISCONNECT": {
+              "target": "none"
+            }
+          }
+        },
+        "saved": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "Connected. Ends by a 401, a disconnect, or a new claim.",
+          "on": {
+            "ADOPT": {
+              "target": "unsaved"
+            },
+            "STREAM_REFUSED": {
+              "target": "refused"
+            },
+            "REFUSED": {
+              "target": "expired"
+            },
+            "DISCONNECT": {
+              "target": "none"
+            }
+          }
+        },
+        "refused": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "The event stream answered 401 or 403. The next root drops the session.",
+          "on": {
+            "REFUSED": {
+              "target": "expired"
+            },
+            "ADOPT": {
+              "target": "unsaved"
+            },
+            "DISCONNECT": {
+              "target": "none"
+            }
+          }
+        },
+        "expired": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "The server refused the session. Ends by a new pairing or a disconnect.",
+          "on": {
+            "ADOPT": {
+              "target": "unsaved"
+            },
+            "CONNECT": {
+              "target": "none"
+            },
+            "POLL_CLAIMED": {
+              "target": "none"
+            },
+            "POLL_REJECTED": {
+              "target": "none"
+            },
+            "POLL_ENDED": {
+              "target": "none"
+            },
+            "DISCONNECT": {
+              "target": "none"
+            }
+          }
+        }
+      }
+    },
+    "pairing": {
+      "initial": "idle",
+      "states": {
+        "idle": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "No pairing request. Ends when the Owner connects.",
+          "on": {
+            "CONNECT": {
+              "target": "waiting"
+            }
+          }
+        },
+        "waiting": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "The long poll runs. Ends by the server answer, the expiry of the request, a cancel, a disconnect or a release.",
+          "on": {
+            "POLL_CLAIMED": {
+              "target": "claimed"
+            },
+            "POLL_REJECTED": {
+              "target": "denied"
+            },
+            "POLL_ENDED": {
+              "target": "idle"
+            },
+            "CONNECT": {
+              "target": "waiting"
+            },
+            "CANCEL": {
+              "target": "idle"
+            },
+            "DISCONNECT": {
+              "target": "idle"
+            },
+            "RELEASE": {
+              "target": "idle"
+            }
+          }
+        },
+        "claimed": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "The one-time session is held. The next root takes it.",
+          "on": {
+            "ADOPT": {
+              "target": "idle"
+            },
+            "CONNECT": {
+              "target": "waiting"
+            },
+            "CANCEL": {
+              "target": "idle"
+            },
+            "DISCONNECT": {
+              "target": "idle"
+            },
+            "RELEASE": {
+              "target": "idle"
+            }
+          }
+        },
+        "denied": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "The request was refused. Ends by a new connect, a cancel, a disconnect or the end of the held session.",
+          "on": {
+            "CONNECT": {
+              "target": "waiting"
+            },
+            "CANCEL": {
+              "target": "idle"
+            },
+            "DISCONNECT": {
+              "target": "idle"
+            },
+            "RELEASE": {
+              "target": "idle"
+            },
+            "REFUSED": {
+              "target": "idle"
+            }
+          }
+        }
+      }
+    }
+  }
+}

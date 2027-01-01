@@ -60,6 +60,33 @@
           }
         }
       }
+    },
+    "quote": {
+      "initial": "none",
+      "states": {
+        "none": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when a message or a selected part is picked, or a failed send gives its quote back",
+          "on": {
+            "QUOTE": {
+              "target": "quoting"
+            }
+          }
+        },
+        "quoting": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when it is cancelled or the send starts; drafts are not saved, so an app restart drops it",
+          "on": {
+            "UNQUOTE": {
+              "target": "none"
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -15,7 +15,7 @@ const FAKE_WS = `window.sent = []; window.WebSocket = class {
   close() {}
 }`
 
-async function openPanel(t) {
+async function openPanel(t, extraScript = '') {
   let sessions = [{ sessionId: 's1', ownerBotId: 'bot-1' }]
   const server = createServer((req, res) => {
     const path = req.url.split('?')[0]
@@ -35,7 +35,7 @@ async function openPanel(t) {
   const { sessionId } = await ui.send('Target.attachToTarget', { targetId, flatten: true })
   const send = (method, params) => ui.send(method, params, sessionId)
   await send('Page.enable')
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: FAKE_WS })
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: FAKE_WS + extraScript })
   const run = async expression => (await send('Runtime.evaluate', { expression, returnByValue: true })).result.value
   const goto = async path => {
     await send('Page.navigate', { url: 'http://127.0.0.1:' + server.address().port + path })
@@ -124,4 +124,23 @@ test('keys, IME and paste reach the live socket from the panel', { skip: binary 
     await sleep(500)
     assert.equal(await p.run('document.activeElement.id'), 'p')
   })
+})
+
+// A peer whose offer is still pending when the view goes away: closing it rejects createOffer.
+const FAKE_PEER = `;window.peers = 0; window.RTCPeerConnection = class {
+  constructor() { window.peers++ }
+  addTransceiver() {}
+  createOffer() { return new Promise((_, reject) => { this.reject = reject }) }
+  close() { this.reject?.(new Error('closed')) }
+}`
+
+test('a peer dropped while its offer is pending does not turn WebRTC off', { skip: binary ? false : 'no chromium' }, async t => {
+  const p = await openPanel(t, FAKE_PEER)
+  await p.goto('/panel')
+  await p.run('socket.onmessage({ data: JSON.stringify({ type: "renderMode", mode: "video", webrtcAvailable: true }) })')
+  assert.equal(await p.run('window.peers'), 1)
+  await p.run('Object.defineProperty(document, "hidden", { configurable: true, value: true }); document.dispatchEvent(new Event("visibilitychange"))')
+  await sleep(100)
+  await p.run('delete document.hidden; document.dispatchEvent(new Event("visibilitychange"))')
+  assert.equal(await p.run('window.peers'), 2)
 })

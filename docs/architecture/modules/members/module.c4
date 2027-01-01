@@ -113,7 +113,9 @@ model {
   }
   members.body -[calls]-> members.child
   members.body -[calls]-> diagrams.p_runner
+  members.child -[calls]-> diagrams.p_runner
   members.child -[calls]-> members.body
+  members.child -[calls]-> diagrams.p_runner
   members.body -[calls]-> runtime.p_project_files
   members.child -[writes]-> members.profiles { metadata { caller 'src/bot-registry.mjs#BotRegistry' } }
   members.child -[writes]-> members.ownerFiles { metadata { caller 'src/user-rules.mjs#UserRules' } }

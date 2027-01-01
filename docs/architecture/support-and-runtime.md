@@ -4,23 +4,6 @@
 
 ## 記憶と知識
 
-```mermaid
-flowchart LR
-  Entry["MCP / HTTP<br/>最終botIdとscope"] --> Proxy["SeatRuntime.memory<br/>短命の席実行へ渡す"]
-  Proxy --> Child["run-seat-runtime<br/>UID・許可操作・結果の境界"]
-  Child --> Service["BellTeamMemory<br/>scopeとBotを検証"]
-  Service --> Personal["personal<br/>対象Botのproject"]
-  Service --> Shared["shared<br/>共有の記憶と知識"]
-  Personal --> DB["記憶DB・改訂履歴"]
-  Shared --> DB
-  Personal --> Knowledge["知識Markdown・索引"]
-  Shared --> Knowledge
-  DB --> Search["同じscope内で検索"]
-  Knowledge --> Search
-  Search --> Child
-  Child --> Entry
-```
-
 席実行を使わない構成では同じBellTeamMemoryを直接組み立てる。DB/知識ファイルを本体の別機能から直接読む経路は増やさない。
 
 基底のSeatRuntimeは全操作で全Botの `{id, project}` を渡していた。通常の操作で必要なのは対象scopeだけなので、現在はmemoryProfilesで次の範囲へ絞る。
@@ -38,21 +21,6 @@ MCPの `{botId: from, ...args}`、HTTP更新系の `{botId, ...body}` という�
 ビスケットが固定sourceの通常全メソッド、内部consolidate/search/rebuild、公開callerを独立確認した。通常操作が対象外Botの台帳を必要とする契約は見つからず、上の条件で足りる。元記録は担当側 `docs/memory-runtime-boundary-review-20261101.md`、照合用原本はRootの工程記録へ保存する。この確認は変更後の試験結果ではない。
 
 ## 認証・秘密入力・質問・通知
-
-```mermaid
-flowchart LR
-  Bot["Botの依頼"] --> Secret["秘密入力要求の状態"]
-  Bot --> Question["質問の状態"]
-  Secret --> Card["会話のカード"]
-  Question --> Card
-  Card --> Owner["Ownerが入力/回答"]
-  Owner -->|"秘密値"| Value["専用ファイルへ保存<br/>0600・新規作成"]
-  Value --> Secret
-  Owner -->|"選択または回答文"| Question
-  Secret -->|"場所と結果だけ"| Notify["Botへの通知"]
-  Question -->|"回答文"| Notify
-  Notify --> Talk["通常の会話配送"]
-```
 
 秘密値はSecretRequests.submitだけが受け、通常の一覧・イベント・診断・本文へ流さない。publicのOwner経路とinternalのBot作成/取下げ経路を分ける。protected操作はHTTP側の認証、接続元、JSONの検証を維持する。
 

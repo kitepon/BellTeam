@@ -33,6 +33,8 @@ test('rt-unknown-fail rt-ready-unreach rt-degraded-unreach rt-unreach-wait 3 fai
   const c = setup(); await failTimes(c, 2); assert.equal(c.monitor.state(), 'unknown')
   await failTimes(c, 1); assert.equal(c.monitor.state(), 'unreachable')
   await c.probe(); assert.equal(c.monitor.state(), 'unreachable')
+  assert.equal(c.monitor.beginUpdate(), true, 'the restart is admitted from Unreachable'); c.monitor.hint(); assert.equal(c.monitor.state(), 'updating', 'a hint does not count during the restart')
+  await c.monitor.endUpdate(); assert.equal(c.monitor.state(), 'unreachable')
   assert.equal((await c.monitor.snapshot()).probe.ok, false)
   assert.equal((await c.monitor.snapshot()).actionRequired, true, 'Unreachable offers the operator at once')
   const r = setup(); await r.probe(); await failTimes(r, 3); assert.equal(r.monitor.state(), 'unreachable')
