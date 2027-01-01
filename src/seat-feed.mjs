@@ -82,7 +82,7 @@ export class SeatFeed {
       try {
         const epoch = this.epoch, mark = this.mark(), cursor = this.cursor
         const result = await this.call({ wait_ms: this.waitMs, ...(cursor ? { cursor } : {}) },
-          { meta: this.meta, signal: abort.signal, timeoutMs: this.waitMs + CALL_SLACK_MS })
+          { meta: this.meta, signal: abort.signal, ...(cursor ? { timeoutMs: this.waitMs + CALL_SLACK_MS } : {}) })
         if (this.stopped || epoch !== this.epoch) continue
         this.#apply(result?.structuredContent)
         this.confirmed = { at: this.now(), mark }

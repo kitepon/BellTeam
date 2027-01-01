@@ -384,7 +384,8 @@ export class AitermClient {
         // agent_wait holds the request for wait_ms (up to 600 s), far past the SDK's 60 s default.
         // signal cancels the request in Aiterm, so a stopped watch leaves no 600 s call behind (quiesce waits for it).
         // A waiting pty_list ends with its signal (stop, engine exchange), like agent_wait.
-        : name === 'pty_list' && args.wait_ms !== undefined ? { timeout: timeoutMs ?? args.wait_ms + 30_000, ...(signal ? { signal } : {}) }
+        // Only a list with a cursor waits; one without is a read of every seat and keeps the SDK's limit (current-work.md "read hold").
+        : name === 'pty_list' && args.wait_ms !== undefined ? { ...(typeof args.cursor === 'string' ? { timeout: timeoutMs ?? args.wait_ms + 30_000 } : {}), ...(signal ? { signal } : {}) }
         : name === 'agent_wait' ? { timeout: (Number.isInteger(args.wait_ms) ? args.wait_ms : 30_000) + 60_000, ...(signal ? { signal } : {}) }
         : timeoutMs ? { timeout: timeoutMs } : undefined) }
       catch (error) {
