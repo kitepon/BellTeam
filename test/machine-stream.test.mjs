@@ -753,3 +753,17 @@ test('an error word keeps its code through the callback, the log and the row; ot
   const [row] = await new ConversationStore({ logPath: join(root, 'direct.jsonl') }).timeline('bot-d')
   assert.equal(row.code, 'OPENCODE_KEY_PROBLEM')
 })
+
+test('a stored line with nothing to draw notifies no app; a drawn row, a closed card and a new launch do', async t => {
+  const { ms, changes } = await service(t)
+  const told = async (...args) => { const before = changes.length; await ms.ingest(env(...args)); return changes.length - before }
+  const init = '{"type":"system","subtype":"init"}', result = '{"type":"result","subtype":"success"}'
+  assert.equal(await told([init], null, 'L1:1'), 1, 'first envelope of a launch')
+  assert.equal(await told([init], 'L1:1', 'L1:2'), 0)
+  assert.equal(await told([result], 'L1:2', 'L1:3'), 0)
+  assert.equal(await told([], 'L1:3', 'L1:4'), 0, 'cursor-only record')
+  assert.equal(await told([ask('c1', Q)], 'L1:4', 'L1:5', pending('c1')), 1)
+  assert.equal(await told([J({ type: 'control_cancel_request', request_id: 'c1' })], 'L1:5', 'L1:6', pending()), 1)
+  assert.equal(await told([J({ type: 'control_cancel_request', request_id: 'c1' })], 'L1:6', 'L1:7', pending()), 0, 'the card is already closed')
+  assert.equal(await told([init], null, 'L2:1', undefined, 'L2'), 1, 'new launch')
+})
