@@ -40,6 +40,8 @@ export function createMembersProjection({ onChange = () => {} } = {}) {
     },
     unavailable() { pending = null; available = false },
     invalidate() { available = false },
+    // The revision a members child may leave unsent (profiles.md "Unchanged snapshot"), null when this view is not that generation's confirmed one.
+    held(current) { return available && generation === current ? revision : null },
     snapshot() { return { generation, revision, available, stale: !available, profiles: [...profiles.values()].map(value => structuredClone(value)) } },
     get(id) { const value = profiles.get(id); return value ? structuredClone(value) : undefined },
     has(id) { return profiles.has(id) },

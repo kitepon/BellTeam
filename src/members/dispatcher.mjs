@@ -4,6 +4,7 @@ import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { lstat, readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
 import { BotRegistry, remoteBindingRevision, remoteProjectRoot } from '../bot-registry.mjs'
 import { OwnerProfile } from '../owner-profile.mjs'
 import { UserRules } from '../user-rules.mjs'
@@ -251,27 +252,42 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
     void task.then(() => active.delete(task), () => active.delete(task))
     return task
   }
-  const snapshot = context => {
+  // profiles.md "Unchanged snapshot": the views of the last snapshot the parent acknowledged to its end; null while a send is unfinished or failed.
+  let confirmed = null
+  const helds = new Set()
+  // held (profiles.read only): the revision the parent's projection holds, null when it holds none (that read needs a full snapshot). A root's own snapshot passes none.
+  const snapshot = (context, held) => {
+    if (held !== undefined) helds.add(held)
     // A snapshot not yet started refreshes after every caller that joins it, so they share it.
     if (queuedSnapshot) return queuedSnapshot
     const next = projecting.catch(() => {}).then(async () => {
       queuedSnapshot = null
+      const asked = [...helds]
+      helds.clear()
       await bots.refresh()
-      const current = ++revision
-      const send = async record => { validateMembersProjection(record, context); await projection(record, context) }
-      await send({ type: 'snapshot-start', revision: current })
       const roots = new Map()
       const readRoot = terminalId => {
         if (!roots.has(terminalId)) roots.set(terminalId, readWorkspaceRoot(terminalId))
         return roots.get(terminalId)
       }
       const master = await jobTitles.current()
+      const views = []
       for (const profile of await bots.listForClient()) {
         // The initial snapshot precedes the parent's Terminals Core and has no effect lease.
         const view = context.leaseId === null ? { ...profile, projectRoot: '' } : await withWorkspace(profile, readRoot)
-        await send({ type: 'profile', revision: current, bot: withoutImages(await titled(view, master)) })
+        views.push(withoutImages(await titled(view, master)))
       }
+      // The registry was just re-read: when no view differs and no asking read comes from a parent that holds nothing, nothing is sent.
+      // An available parent projection is never behind `confirmed` (a failed accept makes it unavailable, a failed send clears `confirmed`),
+      // so a read queued while the confirmed snapshot was still being sent names the revision before it and is answered all the same.
+      if (confirmed && asked.every(value => value !== null) && isDeepStrictEqual(views, confirmed.views)) return confirmed.revision
+      const current = ++revision
+      confirmed = null
+      const send = async record => { validateMembersProjection(record, context); await projection(record, context) }
+      await send({ type: 'snapshot-start', revision: current })
+      for (const bot of views) await send({ type: 'profile', revision: current, bot })
       await send({ type: 'snapshot-end', revision: current })
+      confirmed = { revision: current, views }
       return current
     })
     projecting = queuedSnapshot = next
@@ -294,7 +310,7 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
   async function execute(method, params) {
     switch (method) {
       case 'profiles.cli': await bots.refresh(); return { botIds: [...bots.keys()] }
-      case 'profiles.read': return { revision: await snapshot(contexts.getStore()) }
+      case 'profiles.read': return { revision: await snapshot(contexts.getStore(), params.held ?? null) }
       case 'profile.read': {
         await bots.refreshOne(params.botId)
         const bot = bots.get(params.botId) ?? (params.includeDeleting ? (await bots.listForClient()).find(bot => bot.id === params.botId) : undefined)
@@ -435,7 +451,8 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
       })
     }
     if (!initialized || exiting) throw failure('MEMBERS_CONTROL_INVALID')
-    if (method === 'resume') { epoch++; accepting = true; quiesced = false; return { resumed: true } }
+    // A recovery can resume this same child after the parent dropped its projection: the next snapshot is a full one.
+    if (method === 'resume') { epoch++; accepting = true; quiesced = false; confirmed = null; return { resumed: true } }
     if (method === 'quiesce') {
       accepting = false
       const current = ++epoch

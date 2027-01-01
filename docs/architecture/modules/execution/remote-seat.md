@@ -174,21 +174,7 @@ route lost outside a swap, because both rebuild the terminal's forward.
 
 Data flow: view `execution_remote_lost_route_resume` (module.c4). A failed local `pty_list` does not stop this rule: the rows of `remote` seats are read per machine and judged as usual.
 
-State, per session and route (memory of the transport):
-
-```mermaid
-stateDiagram-v2
-    [*] --> Due: a read row has route_since later than capturedAt, seat MCP not seen since
-    Due --> Resuming: seat idle (pty_close hibernate, then wake)
-    Resuming --> [*]: resumed
-    Resuming --> HeldUntilTurn: close refused for the seat itself
-    HeldUntilTurn --> Due: seat seen working
-    Resuming --> Due: close failed otherwise (AGENT_BUSY next idle poll, else 60 s)
-    Resuming --> WakeOnly: closed, wake failed
-    WakeOnly --> WakeOnly: wake failed (60 s)
-    WakeOnly --> [*]: woken, or a later launch
-    Due --> [*]: a launch or the seat MCP moves past route_since
-```
+State, per session and route (memory of the transport): [`lost-route-resume.machine.json`](../../../../src/lost-route-resume.machine.json), loaded by `resumeLostRoutes`. The retry time and `closedAt` are data beside the state.
 
 | Contact | Contract |
 | --- | --- |
