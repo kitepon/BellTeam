@@ -37,6 +37,8 @@
     "src/http-delivery-api.mjs",
     "src/delivery-tracking.mjs",
     "src/durable-message-receipts.mjs",
+    "src/receipt-wait.machine.json",
+    "src/receipt-route.machine.json",
     "src/direct-log-record.mjs",
     "src/machine-stream.mjs",
     "src/machine-stream-file.mjs",

@@ -168,6 +168,8 @@ model {
         'src/origin-reference.mjs',
         'src/conversation/send-gate.mjs',
         'src/durable-message-receipts.mjs',
+        'src/receipt-wait.machine.json',
+        'src/receipt-route.machine.json',
         'src/mcp-conversation-tools.mjs'
       ] } }
     rooms = part 'Rooms' {
@@ -243,6 +245,7 @@ model {
   conversation.http -[calls]-> conversation.messaging
   conversation.machine -[calls]-> conversation.history
   conversation.messaging -[calls]-> conversation.channel
+  conversation.messaging -[calls]-> diagrams.p_runner
   conversation.messaging -[calls]-> conversation.history
   conversation.messaging -[calls]-> conversation.rooms
   conversation.observation -[calls]-> conversation.background
