@@ -8,6 +8,8 @@ Delete this page in the change that implements it. Base: the terminals state mac
 
 ## Port (terminals' `credentials`, provided by `src/usage-assembly.mjs`)
 
+Agreed by Mika (usage, task k1p): the usage module needs no code and its diagrams do not change. The two members in `src/usage-assembly.mjs`, with the wait until `initializeServices`, are Molly's (task k1i); the terminals side is Crust's (task k1). A missing card makes `read` throw; the port catches it and answers `null`.
+
 Nothing new crosses the usage process boundary; credential events are unchanged.
 
 | Method | Contract | Source in the Body |
