@@ -70,7 +70,7 @@ export class ProcessWaitHost {
     const bot = this.registry.get(ownerId)
     if (!bot) throw fail('BOT_NOT_FOUND', 404)
     const now = this.now()
-    const record = { id: `pw-${randomUUID()}`, name, ownerId, bootId: this.bootId, startedAt: now.toISOString(), checkAfter: addMinutes(now, checkAfterMinutes), leaseCount: 1, revision: 0, connect: { ...connect }, command, pgid: null, status: 'connecting', told: false, settleAttempts: 0, lastLatticeOutcome: null, tail: '', project: bot.project, ...(own && { cloneId: clone.cloneId, cwd: clone.cloneDir }) }
+    const record = { id: `pw-${randomUUID()}`, name, ownerId, bootId: this.bootId, startedAt: now.toISOString(), checkAfter: addMinutes(now, checkAfterMinutes), leaseCount: 1, revision: 0, connect: { ...connect }, command, pgid: null, status: 'connecting', told: false, settleAttempts: 0, lastLatticeOutcome: null, tail: '', project: bot.project, ...(own && { cloneId: clone.cloneId, ...(!bot.terminalId && { cwd: clone.cloneDir }) }) }
     this.records.set(record.id, record)
     this.save()
     // A stop that arrives while the add is in flight is applied here, instead of spawning.
