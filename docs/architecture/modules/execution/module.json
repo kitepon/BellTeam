@@ -19,6 +19,7 @@
     "src/remote-seats.mjs",
     "src/remote-route.mjs",
     "src/current-work.mjs",
+    "src/machine-stream-reader.machine.json",
     "src/machine-stream-reader.mjs",
     "src/seat-view-shadow.mjs",
     "src/execution-seat-capabilities.mjs",
