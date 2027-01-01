@@ -252,7 +252,7 @@ Every `id`, `from` and `to` is a full id (`module`, `module.part`, `module.port`
 }
 ```
 
-`new_findings` holds positions in `findings`: those that touch a moved module and were not in the snapshot of `previous_commit`. `moved` says whether the module [has moved](#state-transitions) of [State transitions](#state-transitions).
+`new_findings` holds positions in `findings`: those that touch a moved module and were not in the snapshot of `previous_commit`. `moved` says whether the module [has moved](#state-transitions).
 
 ## What is guaranteed and what needs a reader
 
