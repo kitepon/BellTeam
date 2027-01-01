@@ -36,3 +36,15 @@ test('a due check reads every owner in one call; an owner the answer leaves out 
   await scheduler.runDue(new Date('2026-12-06T03:00:00Z'))
   assert.deepEqual(calls, { all: 1, one: ['bot-199'] })
 })
+
+test('an after-turn run for every Bot reads them in one call; a run for named Bots reads only those', async () => {
+  const list = bots(200), calls = { all: 0, one: [] }
+  const registry = { refresh: async () => {}, values: () => list, get: id => list.find(bot => bot.id === id),
+    listAllSchedules: async () => { calls.all++; return list.slice(0, 199).map(bot => ({ id: bot.id, schedules: [] })) },
+    listSchedules: async id => { calls.one.push(id); return [] } }
+  const scheduler = new BotScheduler({ registry, messenger: {}, transport: { currentTurn: () => ({ state: 'unknown' }) } })
+  await scheduler.runAfterTurn()
+  assert.deepEqual(calls, { all: 1, one: ['bot-199'] })
+  await scheduler.runAfterTurn(['bot-3', 'bot-7'])
+  assert.deepEqual(calls, { all: 1, one: ['bot-199', 'bot-3', 'bot-7'] })
+})
