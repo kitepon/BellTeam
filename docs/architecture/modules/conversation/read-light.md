@@ -70,11 +70,13 @@ Client rule (replaces steps 2 to 4; step 1 and the base reads stay):
 3. With `by_ids: true`: replace each held row that came back, by id. Nothing is inserted, nothing counts as a new message, and `has_more`, the older-page cursor, the scroll position and the unread mark do not change. A row that did not come back stays as held.
 4. A failed read changes nothing and shows no conversation error; the next refresh asks again.
 
+Kept from today's rule (Princess for all apps, 2027-01-02, agreed): the answer is dropped when the conversation, seat tab, server or sign-in changed while it was read, or while a send waits for its answer. Rows are replaced in the held list as it is when the answer arrives, not in a copy taken before the read (an older page may have arrived meanwhile). Each app keeps its existing unfinished test; a local echo is never asked for.
+
 Cost after: 3 reads per refresh with such rows (2 without), whatever their number up to 50.
 
 App differences:
 - A finished state of an old row arrives as fast as today.
-- Today's extra pages also insert rows the app does not hold when they happen to lie next to an unfinished row. That side effect ends. Rows enter the held list as before through `?after=`, the first page and the older pages.
+- Today's extra pages also insert rows the app does not hold when they happen to lie next to an unfinished row. That side effect ends. Rows enter the held list as before through `?after=`, the first page and the older pages. Princess: losing it is fine, because `?after=` with a known id is not capped and leaves no gap. Open question to N102, not a condition of this read: can a row be saved with an `at` older than rows already served and further back than the newest 10? If so it needs its own repair.
 - An unfinished row that the server no longer lists is asked for on every refresh and never answered; that is one id in the one read (today: up to a walk of pages).
 
 D7's tag applies to this query as to any other of the path; apps need not keep its body.
