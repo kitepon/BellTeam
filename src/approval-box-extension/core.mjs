@@ -7,7 +7,8 @@ import { setTimeout as setTimeoutAsync } from 'node:timers/promises'
 import { createApprovalBoxClient } from './client.mjs'
 import { toViewDecision, summarize, attachmentView } from './origin-view.mjs'
 import { entitlementFrom, cacheMillis } from './entitlement.mjs'
-import { nextConnect } from './connect-state.mjs'
+import { createRunner } from '../diagrams/runner.mjs'
+import connectMachine from './connect.machine.json' with { type: 'json' }
 import { createSecretMirror } from './secret-mirror.mjs'
 import { answeredAttachTarget, attachTarget, filedLabel, phaseClose, planLink, targetChart } from './link-plan.mjs'
 import { describeAction, keysOf, judgeReceipt, UNKNOWN_REISSUE_MS } from './operations.mjs'
@@ -27,9 +28,12 @@ const JST = 9 * 3_600_000
 const sameJstDay = (iso, now) => typeof iso === 'string' && Math.floor((Date.parse(iso) + JST) / 86_400_000) === Math.floor((now + JST) / 86_400_000)
 
 export function createApprovalBoxExtensionCore({ client = createApprovalBoxClient(), now = Date.now, stateDir = STATE_DIR, files = fileOps, streamBackoffMs = 1000, effectTimeoutMs = 60_000, sendTimeoutMs = 20_000, scanBudgetMs = 20_000 } = {}) {
-  let session, unsaved = false, rows = null, pairing = null, connectState = 'not_connected', entitlement = null, entitlementAt = 0, roster = null, rosterAt = 0
+  let session, rows = null, pairing = null, entitlement = null, entitlementAt = 0, roster = null, rosterAt = 0
   let lastOwnerScan = -Infinity
-  let seq = 0, ring = [], dirty = new Set(), caughtUp = false, lastCatchUp = 0, epoch = 1, fullDone = 0, stream = null, sessionInvalid = false, lastEventId = null
+  let seq = 0, ring = [], dirty = new Set(), caughtUp = false, lastCatchUp = 0, epoch = 1, fullDone = 0, stream = null, lastEventId = null
+  // connect.machine.json says where the session and the pairing request stand; `session` and `pairing` hold only their data.
+  const connectRunner = createRunner(connectMachine)
+  const send = type => connectRunner.send({ type })
   const released = new AbortController() // the child is leaving: no stream or pairing poll may keep it alive
   const rowsPath = join(stateDir, 'links.json'), bookPath = join(stateDir, 'answers.json'), opsPath = join(stateDir, 'ops.json')
   let book = null
@@ -111,28 +115,29 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     const found = await effect('session.get', {})
     try { session = found ? JSON.parse(found.value) : null } catch { session = null }
     if (session && !session.token) session = null
+    if (session) send('LOADED')
   }
   const adoptPairing = async effect => {
-    if (!pairing?.claimed) return
+    if (connectRunner.value.pairing !== 'claimed') return
     const claimed = pairing.claimed
     pairing = null
     session = { token: claimed.session, expiresAt: claimed.expires_at ?? null }
-    connectState = 'connected'; entitlement = null; entitlementAt = 0; sessionInvalid = false; oweFull()
-    unsaved = true; await saveSession(effect) // a failed put never loses the one-time session: it stays in memory and is saved again on every later root
+    entitlement = null; entitlementAt = 0; oweFull()
+    send('ADOPT'); await saveSession(effect) // a failed put never loses the one-time session: it stays in memory and is saved again on every later root
   }
   // shortcut: one extra effect per root while the store refuses, not a backoff; upgrade if the store gets slow (a198)
   const saveSession = async effect => {
-    if (!unsaved || !session) return
-    try { await effect('session.put', { value: JSON.stringify(session) }); unsaved = false } catch { /* keep unsaved, retry next root */ }
+    if (connectRunner.value.session !== 'unsaved') return
+    try { await effect('session.put', { value: JSON.stringify(session) }); send('SAVED') } catch { /* keep unsaved, retry next root */ }
   }
   const dropSession = async effect => {
     stopStream()
-    const had = session
-    session = null; unsaved = false; entitlement = null; sessionInvalid = false; oweFull()
-    connectState = nextConnect(had ? 'connected' : connectState, { type: 'unauthorized' }).state
+    session = null; entitlement = null; oweFull()
+    send('REFUSED') // also drops an old refused pairing, which must not hide how the session ended; a waiting one keeps going
+    if (connectRunner.value.pairing === 'idle') pairing = null
     await effect('session.erase', {}).catch(() => {})
   }
-  const ready = async effect => { await loadSession(effect); await adoptPairing(effect); await saveSession(effect); if (sessionInvalid) await dropSession(effect) }
+  const ready = async effect => { await loadSession(effect); await adoptPairing(effect); await saveSession(effect); if (connectRunner.value.session === 'refused') await dropSession(effect) }
 
   const abx = async (effect, method, path, options) => {
     if (!session) throw fail('APPROVALS_NOT_CONNECTED', 409)
@@ -244,7 +249,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
             if (ring.length > RING) ring.shift()
           }
           diag('stream_end', {})
-        } catch (error) { diag('stream_error', { code: error?.code ?? null, status: error?.status ?? null }); if (error?.status === 401) { sessionInvalid = true; stream = null; return } }
+        } catch (error) { diag('stream_error', { code: error?.code ?? null, status: error?.status ?? null }); if (error?.status === 401) { send('STREAM_REFUSED'); stream = null; return } }
         if (controller.signal.aborted) return
         oweFull() // a gap: read the whole list once more
         await sleep(backoff, controller.signal); backoff = Math.min(backoff * 2, 30_000)
@@ -528,42 +533,41 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
   const connection = async effect => {
     await ready(effect)
     const result = entitlement ?? entitlementFrom(null, { now: now(), credential: Boolean(session), reachable: false }) // never a network call: the exchange probe must not wait on Approval Box
-    return { state: session ? 'connected' : pairing ? pairing.status : connectState === 'connected' ? 'not_connected' : connectState, entitled: session ? result.entitled : false, entitlement: result,
+    const at = connectRunner.value
+    return { state: session ? 'connected' : at.pairing === 'waiting' || at.pairing === 'claimed' ? 'waiting' : at.pairing === 'denied' ? 'denied' : at.session === 'expired' ? 'expired' : 'not_connected', entitled: session ? result.entitled : false, entitlement: result,
       ...(session?.expiresAt ? { expiresAt: session.expiresAt } : {}) }
   }
   const pollLoop = async current => {
     let backoff = 1000
-    while (pairing === current && current.status === 'waiting' && !released.signal.aborted) {
+    while (pairing === current && connectRunner.value.pairing === 'waiting' && !released.signal.aborted) {
       try {
         const answer = await client.pollPairing(current.id, current.pollSecret, released.signal)
         backoff = 1000
         if (pairing !== current) return
-        const step = nextConnect('waiting', { type: 'poll', status: answer.status })
-        connectState = step.state
-        if (answer.status === 'claimed') { current.claimed = { session: answer.session, expires_at: answer.expires_at }; return }
-        if (step.state === 'denied') { current.status = 'denied'; return }
-        if (step.state !== 'waiting') { pairing = null; return }
-      } catch { await sleep(backoff, released.signal); backoff = Math.min(backoff * 2, 30_000); if (Date.parse(current.expiresAt) < now()) { if (pairing === current) { pairing = null; connectState = 'not_connected' } return } }
+        if (answer.status === 'claimed') { current.claimed = { session: answer.session, expires_at: answer.expires_at }; send('POLL_CLAIMED'); return }
+        if (answer.status === 'rejected') { send('POLL_REJECTED'); return }
+        if (answer.status === 'delivered' || answer.status === 'expired') { pairing = null; send('POLL_ENDED'); return }
+      } catch { await sleep(backoff, released.signal); backoff = Math.min(backoff * 2, 30_000); if (Date.parse(current.expiresAt) < now()) { if (pairing === current) { pairing = null; send('POLL_ENDED') } return } }
     }
   }
 
   return {
     // For exit and parent disconnect only: a quiesce followed by resume keeps the stream.
-    release() { released.abort(); pairing = null; stopStream() },
+    release() { released.abort(); pairing = null; send('RELEASE'); stopStream() },
     connection: (params, effect) => connection(effect),
     async connect(params, effect) {
       await ready(effect)
-      if (pairing?.status === 'waiting' && Date.parse(pairing.expiresAt) > now()) return { authorizationUrl: pairing.url, expiresAt: pairing.expiresAt }
+      if (['waiting', 'claimed'].includes(connectRunner.value.pairing) && Date.parse(pairing.expiresAt) > now()) return { authorizationUrl: pairing.url, expiresAt: pairing.expiresAt }
       const started = await client.startPairing()
-      pairing = { id: started.pairing_id, pollSecret: started.poll_secret, url: started.qr_url, expiresAt: started.expires_at, status: 'waiting', claimed: null }
-      connectState = nextConnect(connectState, { type: 'start' }).state
+      pairing = { id: started.pairing_id, pollSecret: started.poll_secret, url: started.qr_url, expiresAt: started.expires_at, claimed: null }
+      send('CONNECT')
       void pollLoop(pairing)
       return { authorizationUrl: pairing.url, expiresAt: pairing.expiresAt }
     },
-    async cancelConnect(params, effect) { pairing = null; connectState = nextConnect(connectState, { type: 'cancel' }).state; return connection(effect) },
+    async cancelConnect(params, effect) { pairing = null; send('CANCEL'); return connection(effect) },
     async disconnect(params, effect) {
       await ready(effect)
-      pairing = null; stopStream(); session = null; unsaved = false; entitlement = null; connectState = 'not_connected'; oweFull()
+      pairing = null; stopStream(); session = null; entitlement = null; send('DISCONNECT'); oweFull()
       await effect('session.erase', {})
       return connection(effect)
     },
