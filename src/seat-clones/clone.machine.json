@@ -62,6 +62,10 @@
       ],
       "description": "One clone from dispatch until its launch is known. The launch result or the 60 s sweep (cloneStatus) ends it; a launch that certainly never started removes the clone.",
       "on": {
+        "KEEP": {
+          "target": "kept",
+          "description": "the member left the terminal: the folder stays there and the lease is released"
+        },
         "LAUNCHED": {
           "target": "running",
           "description": "launch accepted, or the sweep reads the seat as alive"
@@ -90,6 +94,10 @@
       ],
       "description": "A live or hibernated seat with its tasks. Its turn ends, or the 60 s sweep, move it on.",
       "on": {
+        "KEEP": {
+          "target": "kept",
+          "description": "the member left the terminal: the folder stays there and the lease is released"
+        },
         "SETTLE": {
           "target": "settling",
           "description": "idle and every bound task ended; integrate and keep the seat"
@@ -118,6 +126,10 @@
       ],
       "description": "The same clone is relaunched in the same folder. The launch result or the 60 s sweep ends it.",
       "on": {
+        "KEEP": {
+          "target": "kept",
+          "description": "the member left the terminal: the folder stays there and the lease is released"
+        },
         "LAUNCHED": {
           "target": "running"
         },
@@ -141,6 +153,10 @@
       ],
       "description": "Immediate integration with the seat kept: capture, merge, task note, recycle. Every doubt folds. Settled again by the sweep after a restart.",
       "on": {
+        "KEEP": {
+          "target": "kept",
+          "description": "the member left the terminal: the folder stays there and the lease is released"
+        },
         "TURN_BEGAN": {
           "target": "running",
           "description": "a turn began; settle again when idle"
@@ -167,6 +183,10 @@
     "standby": {
       "description": "The finished seat waits 90 s for more tasks. The timer only asks to tear it down: an unread or working turn keeps it, and the 60 s sweep asks again.",
       "on": {
+        "MOVED": {
+          "target": "cleaned",
+          "description": "the member left the terminal: a finished seat holds no work"
+        },
         "WOKEN": {
           "target": "running",
           "description": "a confirm or a held repair gives it a task"
