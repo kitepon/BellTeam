@@ -14,27 +14,6 @@ Signal owns validation, the diagnostics intake/facade/dispatcher method, storage
 | Public projection | existing list rows -> `moduleRestartLimitProblems(rows)` -> exact safe problem array | Signal; only fingerprint/status plus validated active DTO fields; no raw diagnostic log/notes/admin key |
 | Parent/display | callback -> same facade method; safe projection -> existing GET /api/updates problems[] and update screen | Molly / Admi; existing browser/Owner auth; no new public diagnostics endpoint/store |
 
-## Data-flow diagram
-
-```mermaid
-flowchart LR
-  Attempts[Runtime: rolling attempts and last exit] --> Active[onModuleRestartLimit active DTO]
-  Healthy[Runtime: full healthy window] --> Clear[onModuleRestartLimit clear DTO]
-  Active --> Parent[Molly callback wiring]
-  Clear --> Parent
-  Parent --> Facade[recordModuleRestartLimit]
-  Facade --> Protocol[Closed method and DTO validation]
-  Protocol --> Dispatcher[Existing diagnostics dispatcher]
-  Dispatcher --> Pending[Same pending writer / per-module fingerprint]
-  Pending --> File[Existing diagnostics JSON rows]
-  File --> Restore[Existing read-only restore]
-  Restore --> List[Existing list and authenticated GET]
-  Pending --> List
-  List --> Projection[Signal moduleRestartLimitProblems: closed fields only]
-  Projection --> Snapshot[Molly GET /api/updates problems array]
-  Snapshot --> Web[Admi update screen problems display]
-```
-
 ## Exact input and output
 
 Active input has exactly `{kind:"module_restart_limit",moduleId,count,windowSeconds:1800,lastExit:{code,signal},lastReason}`. `moduleId` is one of `web-gateway`, `notifications`, `members`, `memory`, `usage`, `diagnostics`, `conversation`, `execution`, `work-graph`, `lattice`, `approval-box-extension`, `auth-mediation`, `auth-mediation-relay`. `count` is a safe integer >=5. `code` is a signed 32-bit integer or null; `signal` is a known OS signal name or null. Both null preserves absence of an observed OS exit. `lastReason` is `process_exit`, `ready_timeout`, `ready_probe_failed`, or `recovery_failed`.
