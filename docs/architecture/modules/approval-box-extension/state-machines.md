@@ -22,53 +22,6 @@ Source: main c34e005ac. Every first version does what the code does today, mista
 | 7 | `telling.machine.json` | `toldAt` / `count` of the owner-lane telling | owner-told.json |
 | 8 | `entries.machine.json` | `inflight`, `failed` of `approval-box-entries.mjs` | memory |
 
-## 3. link row
-
-```mermaid
-stateDiagram-v2
-  [*] --> new
-  new --> linked: LINKED
-  new --> answered: ANSWERED
-  linked --> answered: ANSWERED
-  linked --> deferred: DEFERRED
-  linked --> closed: CANCELLED
-  linked --> diverged: CARD_ENDED
-  deferred --> answered: ANSWERED
-  deferred --> closed: CANCELLED
-  diverged --> answered: ANSWERED
-  diverged --> deferred: DEFERRED
-  diverged --> closed: CANCELLED
-  answered --> closed: CANCELLED
-  closed --> answered: ANSWERED
-  closed --> deferred: DEFERRED
-  linked --> removed: WITHDRAWN
-  deferred --> removed: WITHDRAWN
-  diverged --> removed: WITHDRAWN
-  answered --> removed: AGED, WITHDRAWN
-  closed --> removed: AGED, WITHDRAWN
-  removed --> [*]
-```
-
-| From | Event | To |
-|---|---|---|
-| (no row) | pending / held, BellTeam origin or exact task label | linked |
-| (no row) | answered with exact label: keeps the wait, or card already ended | answered |
-| (no row) | answered and resolving, live path | answered (link, start, done in one batch) |
-| linked, diverged, deferred, closed | answered; card gone or ended, resolving, or attached and keeps-waiting | answered |
-| linked | answered; card pending / blocked, resolving | deferred |
-| deferred | answered; card still pending / blocked | deferred (nothing written) |
-| linked, deferred, diverged, answered | cancelled | closed (retire own task, or unlink an attached one) |
-| linked | pending; card ended | diverged |
-| any but diverged | amended, newer version | same (one note) |
-| answered, closed | own `approval-k-` plan, phase not closed | same, `phaseClosed` |
-| answered not attached, closed | 30 days | removed at load |
-| answered attached | 30 days and a verified read shows the task ended or gone | removed by the owner scan |
-| linked with `filed` | owner scan cancels the request | removed |
-
-- Way out: linked, deferred, diverged leave by the answer or the cancel (re-read on every catch-up; deferred also by the card becoming startable). answered, closed leave by age.
-- Failure: a Lattice step not proven keeps the row unchanged; the id stays queued. A chart that cannot be read writes nothing.
-- Restart: rows are read from links.json.
-
 ## 4. L20 step
 
 | From | Event | To |

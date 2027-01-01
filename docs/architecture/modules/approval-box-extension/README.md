@@ -118,31 +118,7 @@ A second file `owner-told.json` (same folder, same atomic write) keeps the Owner
 
 A third file `diag.json` (same folder, same atomic write, at most one write per 10 s) keeps the last 100 notable engine facts: `gate` (entitlement changes), `stream_open` / `stream_end` / `stream_error`, `catch_up`, `id_failed` (id, code, ms; once per id and code per 5 min), `owner_scan` (charts, read, deferred, ms, readMsMax, readMsAvg of the chart reads started in that scan; only when slow or deferred) and `refresh_failed`. Ids, codes, counts and times only, no text. It exists because the child's stderr does not reach the Body log; read it first when the engine looks idle.
 
-Link record state machine (self-exits are the retries):
-
-```mermaid
-stateDiagram-v2
-  [*] --> New: pending decision seen, no row
-  New --> Linked: L1/L8 task created or attached (idempotent)
-  New --> Answered: L8 live path: an exact-label answer closes the task in the same pass; recovery path: only an answer that keeps the task open is registered; catch-up: an unlinked exact-label answer inside the relay window is live again
-  New --> New: chart read fails or is unverified (retry the link next tick)
-  Linked --> Answered: answered → start + done, or note only for an answer that keeps the wait open
-  Linked --> Deferred: answered while the task cannot start (pending / blocked): one note (L2)
-  Deferred --> Answered: the task is startable → re-read the answer, start + done (L11, O7); or the task ended / is gone
-  Deferred --> Deferred: task still not startable, or chart read failed (nothing written, retry next scan)
-  Linked --> Closed: cancelled → retire (own dec-* task) or unlink the Lattice mark (attached task, L3, R8)
-  Linked --> Diverged: task ended while decision pending (L6)
-  Diverged --> Answered: decision answered
-  Diverged --> Closed: decision cancelled
-  Answered --> Answered: chart read fails (keep attachment and retry the scan)
-  Answered --> Answered: L12 own approval-k plan's phase closed (phaseClosed), retried while the CLI is unavailable
-  Closed --> Closed: L12 same close after a cancel
-  Answered --> [*]: after 30 days, a verified read confirms the attached task ended or disappeared
-  Closed --> [*]: row removed after 30 days
-  Linked --> Linked: done uncertain, reconcile while the decision stays answered
-  Linked --> [*]: filed: true rows are cancelled and dropped (O4)
-  Linked --> Closed: attached request cancelled by its filer after O6 (the task is not retired)
-```
+The link record states are [link.machine.json](../../../../src/approval-box-extension/link.machine.json). A step that is not proven, or a chart that cannot be read, leaves the row as it is and the next tick retries.
 
 ## 7. Entry points the extension uses (public only)
 

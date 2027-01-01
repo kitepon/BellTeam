@@ -11,7 +11,7 @@ import { createRunner } from '../diagrams/runner.mjs'
 import connectMachine from './connect.machine.json' with { type: 'json' }
 import streamMachine from './stream.machine.json' with { type: 'json' }
 import { createSecretMirror } from './secret-mirror.mjs'
-import { answeredAttachTarget, attachTarget, filedLabel, phaseClose, planLink, targetChart } from './link-plan.mjs'
+import { answeredAttachTarget, attachTarget, filedLabel, linkState, phaseClose, planLink, targetChart } from './link-plan.mjs'
 import { describeAction, keysOf, judgeReceipt, UNKNOWN_REISSUE_MS } from './operations.mjs'
 import { WITHDRAW_REASON, holds, isOwnerLane, cardsToTell, adderOf, tellMessage, keyOf, TELL_PER_SCAN, cardsToWithdraw, withdrawKey, withdrawMessage } from './owner-lane.mjs'
 import { planRelay, relayAccepted, RELAY_MAX_AGE_MS, RELAY_ROW_KEEP_MS, RELAY_FEATURE_START } from './answer-relay.mjs'
@@ -54,7 +54,8 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     if (rows) return rows
     const text = await files.read(rowsPath)
     const parsed = text ? JSON.parse(text) : null
-    rows = (parsed?.rows ?? []).filter(row => !(row.state === 'answered' || row.state === 'closed') || now() - Date.parse(row.updatedAt) < ROW_KEEP_MS || (row.state === 'answered' && row.attached))
+    // an old attached answer stays until the owner scan has read that its task ended
+    rows = (parsed?.rows ?? []).filter(row => linkState(row.state, 'AGED') !== 'removed' || now() - Date.parse(row.updatedAt) < ROW_KEEP_MS || (row.state === 'answered' && row.attached))
     return rows
   }
   const saveRows = () => files.write(rowsPath, `${JSON.stringify({ version: 1, rows })}\n`)
@@ -449,7 +450,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     lastOwnerScan = now()
     for (const row of (await loadRows()).filter(item => item.filed).slice(0, 10)) { // O4
       try { await effect('decisions.cancel', { decisionId: row.decisionId, reason: WITHDRAW_REASON }) } catch (error) { if (error?.code !== 'APPROVALS_EFFECT_REFUSED') { warn('withdraw', row.decisionId, error); continue } } // a failing cancel keeps its row for the next scan and never stops the telling below
-      rows = (await loadRows()).filter(item => item !== row)
+      if (linkState(row.state, 'WITHDRAWN') === 'removed') rows = (await loadRows()).filter(item => item !== row)
       await saveRows()
     }
     const record = await loadTold(), listed = await members(effect), roster = new Set(listed.map(member => member.id)), harnessOf = id => listed.find(member => member.id === id)?.harness, seen = new Set(), seenWithdraw = new Set()
@@ -457,7 +458,7 @@ export function createApprovalBoxExtensionCore({ client = createApprovalBoxClien
     const charts = await effect('lattice.charts', {})
     const scanStart = now()
     let readCount = 0, deferred = 0
-    const expired = new Set(rows.filter(row => row.state === 'answered' && row.attached && now() - Date.parse(row.updatedAt) >= ROW_KEEP_MS))
+    const expired = new Set(rows.filter(row => row.state === 'answered' && linkState(row.state, 'AGED') === 'removed' && row.attached && now() - Date.parse(row.updatedAt) >= ROW_KEEP_MS))
     const unread = new Set()
     for (const id of cardCache.keys()) if (!charts.some(chart => chart.projectId === id)) cardCache.delete(id)
     const stampOf = chart => (chart.epoch === undefined ? null : `${chart.epoch}:${chart.version}`)
