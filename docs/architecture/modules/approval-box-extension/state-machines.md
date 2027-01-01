@@ -22,51 +22,6 @@ Source: main c34e005ac. Every first version does what the code does today, mista
 | 7 | `telling.machine.json` | `toldAt` / `count` of the owner-lane telling | owner-told.json |
 | 8 | `entries.machine.json` | `inflight`, `failed` of `approval-box-entries.mjs` | memory |
 
-## 2. stream (two parallel regions)
-
-```mermaid
-stateDiagram-v2
-  state stream {
-    [*] --> closed
-    closed --> open: OPENED
-    open --> waiting: ENDED
-    open --> closed: REFUSED, STOP
-    waiting --> open: DELAY_OVER
-    waiting --> closed: STOP
-  }
-  --
-  state catchup {
-    [*] --> fullOwed
-    fullOwed --> readingFull: PASS_STARTED
-    readingFull --> fresh: PASS_COMPLETE
-    readingFull --> freshFullOwed: PASS_PARTIAL
-    readingFull --> fullOwed: PASS_FAILED, GAP
-    fresh --> due: AGED
-    fresh --> fullOwed: GAP
-    due --> readingRecent: PASS_STARTED
-    due --> fullOwed: GAP
-    freshFullOwed --> fullOwed: AGED, GAP
-    readingRecent --> fresh: PASS_COMPLETE, PASS_PARTIAL
-    readingRecent --> due: PASS_FAILED
-    readingRecent --> fullOwed: GAP
-  }
-```
-
-- `AGED` is sent by the tick that finds the last pass older than 5 minutes (no timer of its own, as today).
-
-| Region / state | Event -> next | Way out |
-|---|---|---|
-| stream.closed | entitled tick with a session -> open | open-ended: tick |
-| stream.open | event -> open (backoff back to first step); end or error -> waiting (owes a full catch-up); 401 -> closed (session flag); stop -> closed | server, or the 60 s idle watchdog |
-| stream.waiting | delay over -> open (delay doubles, 1 s to 30 s); stop -> closed | timer |
-| catchup.fullOwed | pass complete -> fresh; answered list not fully read -> fresh, full still owed; gap during the pass -> fullOwed | next entitled tick |
-| catchup.fresh | gap or session change -> fullOwed; 5 min -> due | timer |
-| catchup.due | pass done -> fresh; gap or session change -> fullOwed | next entitled tick |
-
-- "Full still owed" is a second fresh state (`freshFullOwed`, 5 min -> fullOwed).
-- A pass that throws changes nothing. Stop = session dropped, disconnect or release.
-- Restart: closed and fullOwed; the event ring and its number start at 0.
-
 ## 3. link row
 
 | From | Event | To |

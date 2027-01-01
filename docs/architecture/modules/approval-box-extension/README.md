@@ -59,14 +59,7 @@ Every catch-up reads the pending and held list and the first page of the answere
 - **Full**: every page. Owed by a new child, a new session and a stream gap. It stays owed until one pass reads the last page.
 - **Recent**: the 5-minute pass when no full read is owed. It does not follow `next_cursor` once the last item of a page has `updated_at` older than the relay window (24 h). An item without `updated_at` does not stop it. An unbooked answer inside the window is queued for the relay whichever page it is on, and one older than the window is never queued as new. Older answers (history recovery, L8) are picked up by the next full read.
 
-| State | Event | Next state |
-|---|---|---|
-| full owed | pass reads the last page | recent |
-| full owed | a page fails, or the pass throws | full owed (retried by the next pass, at most 5 minutes later) |
-| full owed | stream gap or new session during the pass | full owed |
-| recent | 5 minutes pass | recent (stops at the relay window) |
-| recent | stream gap or new session | full owed |
-| any | child restart | full owed (memory only) |
+The states are `catchup` in [stream.machine.json](../../../../src/approval-box-extension/stream.machine.json).
 
 | # | When (Approval Box says) | Chart action (through the Lattice port, actor = the Owner seat, lane `approval-box`; lane `owner` is no longer used for new tasks) | Link record |
 | --- | --- | --- | --- |
