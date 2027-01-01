@@ -4,7 +4,7 @@ import { returnedMcpError } from '../returned-mcp-error.mjs'
 import { deliveryTracking } from '../delivery-tracking.mjs'
 
 export const CONVERSATION_CALLBACK_METHODS = Object.freeze([
-  'delivery.status', 'delivery.words', 'delivery.answer', 'delivery.summary', 'user.complete', 'turn.end',
+  'delivery.status', 'delivery.words', 'delivery.answer', 'delivery.summary', 'user.complete',
 ])
 const statuses = new Set(['running', 'delivered', 'failed', 'stopped'])
 const errorCodes = new Set(['BOT_STOPPED', 'AI_GLOBAL_PAUSED', 'CONVERSATION_CALLBACK_FAILED', ...DELIVERY_ERROR_CODES])
@@ -72,12 +72,6 @@ export function validateConversationCallback(method, params) {
       object(params.reply, ['delivery'])
       if (params.reply.delivery !== 'steered') fail()
     }
-  } else if (method === 'turn.end') {
-    object(params, ['startedAt', 'endedAt'])
-    for (const at of [params.startedAt, params.endedAt]) {
-      string(at)
-      if (!Number.isFinite(Date.parse(at))) fail()
-    }
   } else fail()
 }
 
@@ -92,7 +86,7 @@ export function normalizeConversationCallback(method, params) {
         ...(typeof word.code === 'string' ? { code: word.code } : {}) })) }
       : method === 'delivery.answer' || method === 'delivery.summary' ? { text: params.text }
         : method === 'user.complete' ? { reply: typeof params.reply === 'string' ? params.reply : { delivery: params.reply?.delivery }, ...(params.stream === true ? { stream: true } : {}) }
-          : method === 'turn.end' ? { startedAt: params.startedAt, endedAt: params.endedAt } : fail()
+          : fail()
   validateConversationCallback(method, normalized)
   return normalized
 }

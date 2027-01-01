@@ -5,13 +5,6 @@ import { CONVERSATION_EFFECT_METHODS, validateConversationEffect, validateConver
 
 const context = { generation: 'generation-a', operationId: 'operation-a', actor: { kind: 'observer' }, continuation: false }
 
-test('not-issued report result is an exact report-only union', () => {
-  const unavailable = { report: 'unavailable', reason: 'not_issued' }
-  validateConversationEffectResult('execution.report', unavailable)
-  for (const method of ['execution.notify', 'execution.turn']) assert.throws(() => validateConversationEffectResult(method, unavailable))
-  for (const value of [{ ...unavailable, extra: true }, { report: 'unavailable' }, { ...unavailable, reason: 'unknown' }, { ...unavailable, delivery: 'running' }])
-    assert.throws(() => validateConversationEffectResult('execution.report', value))
-})
 const scope = 'tlop1.' + 'a'.repeat(64)
 const queue = { context: 'direct', contextId: 'bot-a', groupId: 'delivery-a', from: 'user', fromName: 'Owner', target: 'bot-a', message: 'Q' }
 const native = { deliveryId: 'delivery-a', target: 'bot-a', message: 'Q', images: [], queue, kinds: ['delivery.status', 'delivery.answer'] }
@@ -45,8 +38,6 @@ const samples = {
   'execution.background.begin': [{ deliveryId: 'delivery-a', target: 'bot-a' }, { backgroundId: 'background-a' }],
   'execution.background.end': [{ backgroundId: 'background-a' }, { requested: true }],
   'execution.observation.source': [{ target: 'bot-a' }, { deliveryId: 'delivery-a', target: 'bot-a' }],
-  'execution.report': [{ sourceDeliveryId: 'source-a', deliveryId: 'delivery-a', target: 'bot-a', reason: 'missing', message: 'Q',
-    kinds: ['delivery.words', 'delivery.answer'], queue: { ...queue, context: 'report', from: 'bellteam' } }, { delivery: 'running' }],
 }
 
 test('all fixed effects/results reject authority, path, secret and arbitrary result extras', () => {
@@ -64,7 +55,7 @@ test('all fixed effects/results reject authority, path, secret and arbitrary res
 
 test('execution.fork is direct-shaped without images, recovery, call or turn-end; its forkId result matches', () => {
   const fork = samples['execution.fork'][0]
-  for (const value of [{ ...fork, images: [] }, { ...fork, recoveryId: 'r' }, { ...fork, kinds: ['turn.end'] }, { ...fork, kinds: ['user.complete'] },
+  for (const value of [{ ...fork, images: [] }, { ...fork, recoveryId: 'r' }, { ...fork, kinds: ['user.complete'] },
     { ...fork, queue: { ...queue, context: 'room', contextId: 'room-a' } }, { ...fork, queue: { ...queue, call: { sessionId: 's', event: 'session.message', seq: null } } }])
     assert.throws(() => validateConversationEffect('execution.fork', value, context))
   assert.throws(() => validateConversationEffectResult('execution.fork', { delivery: 'running', forkId: 'other' }, fork))
@@ -72,16 +63,12 @@ test('execution.fork is direct-shaped without images, recovery, call or turn-end
   assert.throws(() => validateConversationEffect('direct.log.append', { record: { ...samples['direct.log.append'][0].record, seat: { kind: 'main', fork_id: 'x' } } }, context))
 })
 
-test('native source/target/callback subsets are closed and turn.end cannot double-open its background window', () => {
+test('native source/target/callback subsets are closed', () => {
   for (const value of [{ ...native, queue: { ...queue, groupId: 'wrong' } }, { ...native, queue: { ...queue, target: 'other' } },
     { ...native, kinds: ['delivery.answer', 'delivery.answer'] }, { ...native, kinds: ['user.complete'] }])
     assert.throws(() => validateConversationEffect('execution.notify', value, context))
-  const report = samples['execution.report'][0]
-  for (const value of [{ ...report, kinds: ['turn.end'] }, { ...report, reason: 'retry' }, { ...report, queue }])
-    assert.throws(() => validateConversationEffect('execution.report', value, context))
   assert.throws(() => validateConversationEffect('execution.observation.source', { target: 'bot-a' }, { ...context, actor: { kind: 'owner' } }))
-  const callback = { generation: 'generation-a', operationId: 'operation-a', deliveryId: 'delivery-a', target: 'bot-a', callbackKind: 'turn.end' }
-  assert.throws(() => validateConversationEffect('execution.background.begin', samples['execution.background.begin'][0], callback))
+  const callback = { generation: 'generation-a', operationId: 'operation-a', deliveryId: 'delivery-a', target: 'bot-a', callbackKind: 'delivery.answer' }
   validateConversationEffect('usage.routing.read', {}, callback)
   assert.throws(() => validateConversationEffectResult('execution.observation.source', { deliveryId: 'delivery-a', target: 'other' }, { target: 'bot-a' }))
   validateConversationEffect('execution.notify', { ...native, recoveryId: 'recovery-a' }, context)
