@@ -2,10 +2,10 @@
 const FOX = ['self-hosted', 'factory', 'fox-linux']
 const JOB = 'Unit tests and resx parity'
 
-// A Fox job takes about 375 s with all slots busy, a hosted one 590-720 s (2027-01-01): past about 280 s of waiting, hosted ends sooner.
+// A Fox job takes about 375 s with all slots busy, a hosted one 544 s (run 53125585407, 2027-01-01): past about 170 s of waiting, hosted ends sooner.
 // Nothing queued means Fox still has a free slot or an idle listener, whatever the number running is.
 // shortcut: counts this workflow's jobs only, and an offline Fox gets the first job before a queue shows it; read the runners themselves if that hurts.
-export const choose = ({ queued, running }) => queued && (queued + 1) * 375 / Math.max(running, 1) > 280 ? 'ubuntu-24.04' : FOX
+export const choose = ({ queued, running }) => queued && (queued + 1) * 375 / Math.max(running, 1) > 170 ? 'ubuntu-24.04' : FOX
 
 export async function foxJobs(get) {
   const count = { queued: 0, running: 0 }
