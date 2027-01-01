@@ -8,6 +8,8 @@ import { exact, check, contextValid, sameContext, ackValid, marker, publicationV
 
 const controls = new Set(['initialize', 'quiesce', 'resume', 'export', 'exit'])
 const system = Object.freeze({ kind: 'system', botId: null })
+// An installer runs for minutes (the parent ends it after 10): the child waits past that, or it reports a running install as failed.
+const CLI_INSTALL_EFFECT_MS = 11 * 60_000
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b }); promise.catch(() => {}); return { promise, resolve, reject } }
 const makeContext = (generation, id, kind, method, actor, mode = null, continuation = false) => Object.freeze({ generation, rootId: String(id), kind, method, mode, actor: Object.freeze({ ...actor }), continuation })
 const controlResult = (method, value) => {
@@ -177,7 +179,7 @@ export function createUsageChildChannel({ endpoint = process, versionId = proces
     if (kind === 'effect') check(usageEffectValid(method, params, context, item.params))
     else check(publicationValid(params))
     if (kind === 'projection' && params.phase === 'snapshot') return streams.write(encodeModuleJson(params), { lane: 'history', operation: Number(context.rootId) })
-    const attempt = channel.call(kind, method, params, context)
+    const attempt = channel.call(kind, method, params, context, method === 'cli.install' ? { timeout: CLI_INSTALL_EFFECT_MS } : undefined)
     active.add(attempt.completion); void attempt.completion.finally(() => active.delete(attempt.completion)).catch(() => {})
     return attempt
   }
