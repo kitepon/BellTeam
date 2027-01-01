@@ -47,28 +47,13 @@ Additive. The URL, the item fields, the body and the existing headers are unchan
 
 ## Function map
 
-```mermaid
-flowchart TD
-  Client["Web / Apple / Windows / Linux viewer (a275-a278)"] -->|"history item image_urls[i]"| Get["GET /api/message-images/owner/file[?download=1]"]
-  Get --> Api["createConversationAssetsApi<br/>CHANGED: adds Content-Disposition (inline | attachment) with the saved file name"]
-  Api --> Open["MessageAssets.open(owner, file)<br/>unchanged: bytes, mime, size, stream"]
-  Open --> Disk["owner's image directory<br/>written once by save / saveAll, original bytes"]
-  Api --> Client
-  Client --> Use["view and zoom | download | save to Photos | OS share<br/>bytes + Content-Type + file name"]
-```
+Flow: view `conversation_c_image_original` in [module.c4](module.c4).
 
 ## Data flow
 
-```mermaid
-flowchart LR
-  Sender["Owner or Bot attaches an image"] -->|"bytes"| Save["MessageAssets.save / saveAll<br/>detect type, write {id}.{ext} once"]
-  Save --> Row["conversation row: image_asset(s) {owner, file, mime}"]
-  Row -->|"webMessage: image_urls"| History["history page / export"]
-  History --> Client["client"]
-  Client -->|"GET image_urls[i]"| Serve["stream the saved file<br/>Content-Type, Content-Length, Content-Disposition"]
-  Disk["saved file"] --> Serve
-  Serve --> Client
-```
+Flow: view `conversation_c_image_original` in [module.c4](module.c4).
+
+`MessageAssets.save` / `saveAll` detect the type and write `{id}.{ext}` once; the conversation row keeps `image_asset(s) {owner, file, mime}`, and `webMessage` turns it into `image_urls` for the history page and export. The saved file is the single copy and the response is a read-only stream of it; no state is added.
 
 The saved file is the single copy; the response is a read-only stream of it. No state is added.
 

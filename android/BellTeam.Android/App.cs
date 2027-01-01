@@ -14,6 +14,7 @@ public sealed class App : Avalonia.Application
     {
         // The saved in-app language applies before the shell is built (the shell is built before MainActivity.OnCreate runs); a broken settings file leaves the OS language (the settings page shows the reason).
         try { AppLanguage.Start(new SettingsStore(SettingsStore.UserDirectory).Load().Language); } catch (Exception error) when (error is IOException or System.Text.Json.JsonException or InvalidDataException or ArgumentException) { Console.Error.WriteLine(error.Message); }
+        BellTeam.Linux.DropDownGestures.Install();
         RequestedThemeVariant = ThemeVariant.Light;
         Styles.Add(new FluentTheme());
         Styles.Add(new StyleInclude(new Uri("avares://BellTeam/")) { Source = new Uri("avares://BellTeam/Theme.axaml") });

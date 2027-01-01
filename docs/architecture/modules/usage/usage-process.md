@@ -2,21 +2,6 @@
 
 所有ミカ。[usage](README.md)/[保存順序](flows.md)が既業務契約の正本。本図は親内で動いていた残る6serviceを単独交換する接点を定める。base bf5d84bcでは親writerであり、新factoryを追加しただけでは通常assemblyや実物受入済みにはならない。
 
-```mermaid
-flowchart LR
-  HTTP[既親HTTP認証/HTTPS/入力上限] --> Authority[親method限定opaque authority]
-  MCP[既席本人確認] --> Authority
-  Authority --> Facade[安定usage facade / ACK済みprivate投影]
-  Facade --> Channel[Epi同generation channel/controller]
-  Channel --> Factory[usage factory / 閉method dispatcher]
-  Factory --> Writers[唯一6service writer / 既stateと形式]
-  Factory --> Effects[固定親effects / 実completion]
-  Effects --> Native[同native認証端末とclient]
-  Effects --> Other[同members/conversation/notifications/CLI/listener]
-  Factory --> Transfer[quiesced後volatile handoff / read-only restore]
-  Transfer --> Channel
-```
-
 ## 公開接点
 
 factory `createUsageServices` は親固定rootと既公開依存だけを受ける。初期settingsと残serviceを段階初期化する。`request(method, params, actor)` は閉methodと型付きparam、channelが検証後に注入したactorだけを受ける。URL/path/env/任意method/functionを業務requestに通さない。HTTP/MCPのroute/status/JSON/秘密専用エラー変換は既callerの契約を保つ。
@@ -73,17 +58,6 @@ settings先行initializeから始め、subscriptions/members→notifications/tra
 ## 固定親effectsの接続helper
 
 `src/usage-parent-effects.mjs:createUsageParentEffects({getServices,getFeatures,seatRuntime})`をMollyの親assemblyが呼ぶ。返却する(method,params,context)はusage channelで検証済みの検証済みの閉effectだけを同servicesへ接続する。ALS/authority/callback lifetimeは呼出元assemblyが所有し、helperはactorやleaseを生成しない。settings.changedはgetFeatures().onChangeの既apply参照を毎回取得し、未初期化ならUSAGE_EFFECT_UNAVAILABLE。settings.updateへ再入しない。
-
-```mermaid
-flowchart LR
-  Channel[usage channel 検証済みeffect] --> Assembly[Molly ALS / opaque実context]
-  Assembly --> Adapter[usage-parent-effects 閉method]
-  Adapter --> Apply[getFeatures onChange / epoch]
-  Adapter --> Registry[同bots / rooms fresh公開口]
-  Adapter --> Accounts[execution.accounts prepare / list]
-  Adapter --> Parent[同native client / messenger / notifications / transport]
-  Adapter --> Project[固定seatRuntime membersProject / projectFiles]
-```
 
 auth.callは閉auth fieldだけを既client.agent_authへ渡し、親fresh Bot情報の固定projectと同authOptionsを使う。onboardingはbot-guide、通常authは選択harnessの最初のBotを使う。親resultのcontent/log/envは返さずstructuredContent/isErrorだけ。guide作成は既setup-guide JSONと固定GUIDE_BOT_IDだけ、prepareStartupは同親project口、seatRuntime無しでは親bot.projectのAGENTS.mdへ従来通り追記する。members/roomsはid/name/harnessとid/memberIdsだけを返す。subscription.setupTestはfresh Bot存在とidleを確認し既transport.setupTestをawaitする。購読writerは子に残す。
 
@@ -151,38 +125,6 @@ Root21:55の並行分担で、closed parent/child adapterと`src/usage-entry.mjs
 
 ## 固有adapterの実接続
 
-```mermaid
-sequenceDiagram
-  participant Parent as 親opaque/同usage admission
-  participant Endpoint as runtime共通endpoint
-  participant Stream as runtime共通stream/credit
-  participant Child as usage child adapter
-  participant Factory as 既usage factory
-  Parent->>Endpoint: initialize generation/mode + private body marker
-  Parent->>Stream: 同control IDのbootstrap/handoff body
-  Stream->>Child: credit付きprivate body
-  alt initial parent startup
-    Child->>Factory: settings/subscriptions/services（既初期化）
-  else cold parent restart
-    Child->>Factory: read-only settings/subscriptions/services（handoff無し）
-  else hot swap
-    Child->>Factory: read-only restore（実handoff必須）
-  end
-  Factory->>Endpoint: seed/update projection + private ACK
-  Factory->>Stream: snapshot recordを一件ずつ
-  Stream->>Parent: onSnapshotStart→accept→commit ACK
-  Child->>Endpoint: stateCompatibility / ready
-  Parent->>Endpoint: captured actor付きroot又はlive effect callback
-  Child->>Factory: 閉methodをdispatch
-  Factory->>Endpoint: 12固定effect・実completion
-  Child->>Stream: replyを逐次転送（callback予約laneを保持）
-  Endpoint->>Parent: wire metadata後もbody/commit終端までcredit/completion保持
-  Parent->>Parent: 子OS/IPC/pipe終端を確認
-  Parent->>Endpoint: drainIncoming()
-  Endpoint-->>Parent: 親effect/commit実終端
-  Parent->>Endpoint: reaped()の後に次子
-```
-
 `createUsageParentChannel(child,{generation,admission,authorizeActor,onEffect,onProjection,onSnapshotStart,onSnapshotEnd,onSnapshotAbort,onDiagnostic})`はready/request/callback/control/drainIncoming/reaped/snapshotを公開する。optionsは`{usageLease,capturedAuthorization,usageEffect}`で、他moduleのopaqueや偽effectは拒否する。generationはruntimeの不透明文字列。初期controlはmode=settings（bootstrap/restore:false）→subscriptions→services。交換はmode=restore（bootstrap/handoff）一回で全復元を終える。controlの引数はgeneration/mode/streamed markerだけを小さい封筒へ、private bodyを同ID root streamへ送る。
 
 onProjection(row,context)のphase=seedはprojection.seed、phase=updateはfacade.accept、phase=snapshotはprojection.accept。onSnapshotStartでbegin、onSnapshotEndでcommitし、完了PromiseをACKとして返す。初期readyはsettingsのprivate seed ACK後で、Owner/Bot業務はservices後だけ。交換のreadyは全restore/snapshot commit終端後。既graphの初回先行読取を、新子の完全業務readyと混同しない。
@@ -215,25 +157,6 @@ Epi固定`00a0dd59`の`createUsageProcess`/`prepareModuleRelease`を親公開口
 
 Centiの限定handoffで`test/helpers/usage-native-business.mjs:createUsageNativeFixture({root,spawnProcess})`をusageが所有する。返却はcontroller/start/replace/verify/close/snapshot。既createUsageAssembly→実createUsageProcess/default prepareModuleReleaseを使い、署名descriptorやprovider/path/envの製品DIを追加しない。人工の閉effectだけが認証receipt/設定適用/通知受付を担当する。
 
-```mermaid
-sequenceDiagram
-  participant Outer as Centi root配置 / 固定C観測 / driver
-  participant Fixture as usage業務fixture / 安定facade
-  participant Runtime as 同controller / default reader
-  participant Child as 同source usage writer
-  Outer->>Fixture: start（settings→subscriptions→services→activate）
-  Fixture->>Child: 人工設定 / 秘密提出 / auth session
-  Outer->>Fixture: replace（署名SHA、後にbuiltin）
-  Fixture->>Child: 設定保存 / 親effectを保留
-  Fixture->>Runtime: 同controller.replace(target)
-  Runtime->>Runtime: default reader→quiescing
-  Fixture->>Child: 同lease callbackでcaptured epoch error保存
-  Fixture->>Runtime: effect / root実completion終端
-  Runtime->>Child: export→旧OS/IPC/pipe終端→restore
-  Fixture->>Fixture: 最新設定/epoch/error/秘密値/通知一回/session保持をassert
-  Outer->>Outer: root/UID1001/C/lock/readonly/親gateway保持/cleanupを検査
-```
-
 snapshot/verifyの返却は有限のassert結果・counterだけで秘密値/path/auth receiptを含めない。ローカル直接試験は実Node IPCとdefault reader未配置拒否まで。signed正例と固定C/両native受入をその試験から主張しない。外側workflow/driver/署名fetch/rootprepare/cleanupはCentiが所有する。
 
 fixtureは通常nativeと同じseatRuntime:trueでonboarding/subscriptionをstateへ保存する。各replaceの設定更新は旧世代で受付し、quiescing中に同lease error callbackまで終端する。新世代restore後に行うのは同期投影/秘密ファイルreadと人工auth.status（メモリreceiptだけ）で、追加業務保存を発行しない。外側が旧close時のregular file bytes/mode/mtimeをreplace返却直後に照合する。
@@ -241,15 +164,6 @@ fixtureは通常nativeと同じseatRuntime:trueでonboarding/subscriptionをstat
 ## 交換時の購読認可
 
 署名usageはpublic distribution profileを持つ。親は自身のprofileから得た既許可をprivate `bootstrap.subscription.developerAccessAllowed`（任意boolean）で渡せる。dispatcherは未知key/非booleanを拒否し、servicesからSubscriptionsの同名内部optionへ渡す。未指定は各版の既profileに従う。public親が環境変数だけで開発者免除を作ることや、HTTP/MCP要求からこの値を指定することはできない。runtimeは初回bootstrapのcloneを交換・cold restoreへ渡し、認可を作らない。保存形式・volatile handoff・唯一writerとread-only restoreは維持する。
-
-```mermaid
-flowchart LR
-  Parent[親自身のdistribution profile] --> Bootstrap[信頼済private bootstrap]
-  Bootstrap --> Runtime[runtime 保持済clone]
-  Runtime --> Closed[dispatcher 閉keyとboolean検査]
-  Closed --> Factory[usage services]
-  Factory --> Subscription[Subscriptions 内部許可 / 未指定は既profile]
-```
 
 a540（#2431）以後のusageは購読を確かめず、この値を読まない。ただしa540より前のusage releaseは、`accessMode: developer` を受けてこの値が無いと自分のpublic profile（false）に従い、起動を断る（`SUBSCRIPTION_DEVELOPER_ACCESS_UNAVAILABLE`）。本体はusageの行より先に入れ替わるので、親は `accessMode: developer` の時、自身のprofileの値を渡し続ける（2026-11-24 Z188：渡さない本体が本番で起動1秒後に終了し、入れ替えが2回戻された）。a540より前のusage releaseへ戻せるサーバーが無くなったら、親から外す。
 

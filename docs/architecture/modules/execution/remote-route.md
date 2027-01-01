@@ -2,43 +2,9 @@
 
 Owner: execution (Kiro). Ruling: Tronie 2026-11-23, option B: BellTeam carries `remote`; Aiterm keeps no session map for it. Stage 2 ships in the SAME body train as stage 3 ([seat-view-shadow.md](seat-view-shadow.md)), all three terminals switch in that one train with a per-terminal fallback to the old `terminal` route (no one-terminal-at-a-time rollout); Centi's lab runs on that train. Related: terminals README "Terminals on Aiterm's generic remote surface" and "Stage 3" (Crust: `target()` returns `remote` + `forward` beside `terminal`; `remoteFor(terminalId)` for the route table), [remote-seat.md](remote-seat.md), [aiterm-boundary-move.md](aiterm-boundary-move.md) row 2. Aiterm side (Elegg, 0.70.111): `agent_launch` with `remote` + `remote.ssh` takes the final `mcp_config` unchanged (no seat-URL rewrite, no D->P mapping), private values travel on the private line (`env_vars`, plain headers), the remote Aiterm must be at the harness minimum and, for post_launch, 0.70.100; there is no session map for `remote`, so every later call carries the same `remote`; `ensure_forward` is called again to keep the route; `agent_stop` takes an optional `remote` for every listed id.
 
-## Function and data flow
+## Data flow
 
-```mermaid
-flowchart LR
-  subgraph TERM["terminals (Crust)"]
-    TGT["connection.target(): terminal + (remote, forward) when switched and every condition holds"]
-    RF["connection.remoteFor(terminalId): remote, forward, revision | reason"]
-  end
-  subgraph EXE["execution (BellTeam)"]
-    PREP["RemoteSeats.prepare: ensure_forward first, seat URLs with P, args remote (else terminal)"]
-    LREC["launch record (D5) per session: target, route 'remote' | 'terminal'"]
-    TABLE["route table: session -> {remote, forward, revision}"]
-    CALL["AitermClient.call: injects remote into every call that names a session in the table"]
-    VIEW["seat view read: one pty_list for local and terminal-bound seats, plus one pty_list({remote, include}) per switched terminal"]
-    KEEP["forward keeper refresh: ensure_forward again for every terminal that has a remote seat"]
-  end
-  subgraph AT["Aiterm (stateless about routes)"]
-    ENS["ensure_forward{id, to:127.0.0.1:D} -> P, ready_at"]
-    LAUNCH["agent_launch remote + ssh + mcp_config unchanged + env_vars"]
-    TOOLS["pty_*, agent_wait, agent_configure, agent_stop, stream_*, image_read with remote; agent_goal by session only"]
-  end
-  TGT --> PREP
-  PREP -->|id = binding ref| ENS
-  ENS -->|P| PREP
-  PREP -->|explicit route for launch and collision observation| LAUNCH
-  LAUNCH -->|confirmed launch or verified reuse| LREC
-  LREC --> TABLE
-  RF -->|after a body restart or a revision change| TABLE
-  TABLE --> CALL
-  CALL --> TOOLS
-  TABLE --> VIEW
-  VIEW --> TOOLS
-  TICK["keeper timer of the engine, 5 s"] --> KEEP
-  TABLE --> KEEP
-  KEEP --> ENS
-  PREP -.->|ensure_forward failed: terminal alone, same id, same keeper, same P| LAUNCH
-```
+Data flow: views `execution_remote_route_launch`, `execution_remote_route_keeper` (module.c4).
 
 ## Rules
 

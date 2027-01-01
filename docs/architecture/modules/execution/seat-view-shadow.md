@@ -4,27 +4,7 @@ Owner: execution (Kiro). Order: Tronie 2026-11-23 (stage 3 starts now as a shado
 
 ## Function and data flow
 
-```mermaid
-flowchart LR
-  subgraph AT["Aiterm (public, generic)"]
-    PL["pty_list include [turn, own_work] (0.70.108): sessions[] rows with turn, own_work, limit_end"]
-    OLD["same call: _meta aiterm/seat_turns rows {turn, own_work, route_since}, unread  [dropped in Elegg's final release]"]
-    FS["forward_status{id}: port, ready, ready_at (step 2)"]
-  end
-  subgraph BT["BellTeam execution"]
-    POLL["SeatTurns.poll -> transport.seatTurns: ONE pty_list per tick"]
-    SHADOW["seat-view-shadow: compares sessions[] with the _meta rows of the same call"]
-    CMP["counters per field, one SEAT_VIEW_SHADOW_DIFF line per seat and field per minute"]
-    CW["CurrentWork.endRead, runningBots, resumeLostRoutes (read OLD until the switch)"]
-  end
-  POLL --> PL
-  PL --> SHADOW
-  OLD --> CW
-  OLD --> SHADOW
-  FS -.-> SHADOW
-  SHADOW --> CMP
-  CMP -->|"clean (Tronie 2026-11-26: Z205 log 0 differences)"| SWITCH["genericSeatData: CW reads sessions[] (turn, own_work, unread); route_since and Codex rows stay OLD; Aiterm may drop OLD after step 2 and stage 4"]
-```
+図: `execution_seat_view`。
 
 The shadow never changes what BellTeam does: it only reads and compares. A shadow failure (a generic read refused, a transcript unreadable) is counted as `shadow_unavailable` and never reaches the Owner or any delivery.
 

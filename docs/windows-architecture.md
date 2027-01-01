@@ -14,25 +14,19 @@
 
 Rows from a non-member and outgoing rows keep the name the row carries. A server without `assignment` sends the same value as `position`.
 
-## OpenCode choice and credit switch
+## OpenCode
 
-Contract: bot-7b140b27:docs/opencode-harness-contract.md (audited). Windows decides nothing: the server says whether the seat may use OpenCode, which models exist and why one fails.
+Contract: [opencode-seat.md](architecture/opencode-seat.md), "Ports for the apps". Windows decides nothing: the server says whether the seat may use OpenCode, which models exist and why one fails.
 
-### OpenCode state
+| Screen | What it follows |
+|---|---|
+| AI choice | OpenCode is offered when the model catalog lists it; a stored choice stays selected when it does not |
+| Feature settings (`openCodeCredit`) | the generic editor shows the server's `guide`; removing a saved `required` value sends `enabled:false` in the same save |
+| AI sign-in, here and on a terminal | `startTerms` on the row or snapshot is shown before every start, which then sends `terms_shown` |
+| Terminal page | the OpenCode login row appears when `GET /api/harness-auth` lists it |
+| Failure row | the eight codes read in the app's language (Core `TimelineMessage.Message`, also the four earlier names); any other row keeps the server's text |
 
-| State | Event | Next state |
-|---|---|---|
-| not offered | catalog lists opencode | offered in the CLI picker |
-| not offered | catalog lacks opencode, stored choice is opencode | stored choice stays selected, shown as before |
-| offered | catalog reread without opencode | not offered |
-| switch hidden | settings list has no openCodeCredit | switch hidden |
-| switch off (default) | user turns it on, PATCH succeeds | switch on; credit models listed on the next catalog read |
-| switch on | user turns it off, PATCH succeeds | switch off |
-| switch off or on | PATCH fails | unchanged, error shown |
-
-A failure row's optional `code` is read by Core (`TimelineMessage.Message`): the eight contract codes show the app's own text in its language (every app reads the row there, so copy, quote and reply use it); any other row keeps the server's text.
-
-OpenCode is never a rate-limit fallback target or a background-agent choice; remote terminals do not offer it.
+OpenCode is never a rate-limit fallback target or a background-agent choice.
 
 ## System sender names (the automatic runner and the Owner)
 

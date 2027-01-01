@@ -20,27 +20,7 @@ Facts that bind the design (Mint 1.24, via Tronie):
 
 ## 2. State diagram (one machine, all platforms)
 
-```mermaid
-stateDiagram-v2
-  [*] --> SignedOut
-  SignedOut --> SigningIn: person taps 決裁箱にサインイン (system browser, web sign-in only)
-  SigningIn --> SignedOut: cancelled / failed (reason shown, button again)
-  SigningIn --> Joining: pass received (stored in the app's own foreign store)
-  Live --> SignedOut: close 4410 (account deleted, contract 13): clear this instance's pass and device keys
-  Live --> NeedsApproval: another device removed this one from the registry (5.5): still signed in, no longer verified
-  Joining --> NotEntitled: device join answers no_entitlement / POST /pc/v1/turn 403 not_entitled
-  Joining --> NeedsApproval: registry has slots this device cannot verify (5.1, 5.7)
-  Joining --> Live: empty mirror, genesis created (5.1) or exempt account admitted
-  NeedsApproval --> Waiting: person asks for approval (code + QR from this device)
-  Waiting --> Live: a verified device admits this one (5.3)
-  Waiting --> NeedsApproval: code expired or refused (reason shown, ask again)
-  Live --> Reconnecting: relay unreachable (not signed out)
-  Reconnecting --> Live: relay back (backoff 1,2,4..30 s, no cap) or manual retry
-  Live --> SignedOut: socket closed 4401 pass_ended, a 401 from any /pc/v1 HTTP call (turn, registry), or the person signs out of Approval Box
-  NotEntitled --> SignedOut: person signs out
-  NotEntitled --> Joining: entitlement changed (manual check, or the next launch)
-  Waiting --> SignedOut: person signs out
-```
+No diagram here: a module draws only its own code, in its `module.c4`.
 
 Every state leaves by an action on the same screen or by the next launch; none waits for an operator. A device that finds slots it cannot verify never makes a genesis alone. `4401 pass_ended` is signed out, not a network drop; the server sends it on expiry but also when the person stops this device from the Approval Box phone app, signs out elsewhere, uses stop-all-others, or the pass is replaced, so the copy never claims an expiry. A 401 from any `/pc/v1` HTTP call is treated the same (a socket may not be open when the pass ends). `4403` is for connectors only; a device never receives it.
 
@@ -64,27 +44,7 @@ Rules for every screen: no raw ids, codes or paths except the approval code the 
 
 ## 4. Connections (drawn in both products' diagrams in the code PR)
 
-```mermaid
-flowchart LR
-  subgraph APP["BellTeam native app"]
-    UI["決裁箱 screen (states above)"]
-    LIB["second login library instance<br/>base https://approval-box.kitepon.dev/auth/v1<br/>foreign: own pass store, web sign-in only"]
-    DEV["pc/1 device core (v0.2 section 3)"]
-    BLOGIN["BellTeam's own sign-in (unchanged, separate)"]
-  end
-  subgraph AB["Approval Box (Nayuta)"]
-    AUTH["auth/v1 + web sign-in page"]
-    PC["/pc/v1 relay and signaling"]
-    PHONE["Approval Box phone app (store pass, approves 5.3, 1.20 handoff)"]
-  end
-  UI --> LIB -->|"web sign-in (system browser)"| AUTH
-  AUTH -->|"pass"| LIB
-  LIB -->|"pass for /pc/v1"| DEV
-  DEV <-->|"pc/1 over peer-channel"| PC
-  PC <--> PHONE
-  PHONE -. "approval of this device (5.3)" .-> DEV
-  UI -. "no flow" .- BLOGIN
-```
+No diagram here: a module draws only its own code, in its `module.c4`.
 
 Product-to-product rows with Nayuta: the app opens Approval Box's web sign-in and receives the return through the part's return mechanism (Windows/Linux: system browser and loopback; Apple: ASWebAuthenticationSession with scheme `approvalbox-websignin`; Android after 0.18.0: Auth Tab with the same scheme); the app's device approval by the phone app. Both are drawn in Approval Box's `docs/architecture` and in the app module docs.
 

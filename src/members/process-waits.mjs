@@ -4,6 +4,8 @@ import { dirname } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { validConnect } from '../schedule-definition.mjs'
 import { tokyoMaintenanceDate } from '../scheduler.mjs'
+import { createRunner } from '../diagrams/runner.mjs'
+import machine from './process-wait.machine.json' with { type: 'json' }
 
 const MAX_MINUTES = 1440
 const RETAIN_MS = 24 * 60 * 60 * 1000
@@ -15,6 +17,14 @@ const NEVER_ADDED = /NOT_FOUND|NOT_ADDED|NOT_CONNECTED/i
 const refusalText = out => [out.reason, out.value?.result?.message, out.value?.result?.detail?.reason].filter(Boolean).join(' ')
 const fail = (code, status) => Object.assign(new Error(code), { code, status })
 const tailOf = (stdout = '', stderr = '') => (stdout.trim() || stderr.trim()).split('\n').slice(-20).join('\n').slice(-4096)
+
+// record.status is the saved value of the machine; its time limits stay on the tick, so no timers here.
+const NO_TIMERS = { now: Date.now, setTimer: () => null, clearTimer: () => {} }
+function nextState(status, type) {
+  const runner = createRunner(machine, { clock: NO_TIMERS, saved: { id: machine.id, version: machine.version, value: status, timers: [] } })
+  runner.send({ type })
+  return runner.value
+}
 
 export class ProcessWaitHost {
   constructor({ file, registry, messenger, runLattice, runCommand, paused = () => false, bootId = randomUUID(), now = () => new Date(), killGroup = defaultKillGroup, log = line => process.stderr.write(line + '\n'), intervalMs = 15_000 }) {
@@ -37,8 +47,11 @@ export class ProcessWaitHost {
     renameSync(tmp, this.file)
   }
 
-  move(record, to, patch = {}) {
+  move(record, event, patch = {}) {
     const from = record.status
+    // "Listed" decides, not a changed value: EXTENDED keeps running as running.
+    if (!machine.states[from]?.on?.[event]) return
+    const to = nextState(from, event)
     Object.assign(record, patch, { status: to, revision: (record.revision ?? 0) + 1 })
     this.save()
     // One structured line per transition (A6a); never the command or its output.
@@ -72,16 +85,16 @@ export class ProcessWaitHost {
   async connectAndSpawn(record, adding, add) {
     const added = await add()
     if (added.ok && this.stopping) {
-      this.move(record, 'settling', { terminalOutcome: 'interrupted', reason: 'body_restarted', settleAction: 'remove', endedAt: this.now().toISOString() })
+      this.move(record, 'END', { terminalOutcome: 'interrupted', reason: 'body_restarted', settleAction: 'remove', endedAt: this.now().toISOString() })
       return { wait: view(record, this.now()) }
     }
     if (added.ok && adding.stop) {
-      this.move(record, 'settling', { ...adding.stop, settleAction: 'remove', endedAt: this.now().toISOString() })
+      this.move(record, 'END', { ...adding.stop, settleAction: 'remove', endedAt: this.now().toISOString() })
       if (!adding.deferSettle) await this.settle(record)
       return { wait: view(record, this.now()) }
     }
     if (added.ok) {
-      this.move(record, 'running')
+      this.move(record, 'ADDED')
       this.spawn(record)
       return { wait: view(record, this.now()) }
     }
@@ -91,7 +104,7 @@ export class ProcessWaitHost {
       throw fail('PROCESS_WAIT_CONNECT_FAILED', 409)
     }
     // Unknown: no spawn; settle by removing a target that may or may not exist (R4).
-    this.move(record, 'settling', { terminalOutcome: 'failed', reason: 'connect_unknown', settleAction: 'remove' })
+    this.move(record, 'END', { terminalOutcome: 'failed', reason: 'connect_unknown', settleAction: 'remove' })
     this.settle(record).catch(error => this.log(error.message))
     throw Object.assign(fail('PROCESS_WAIT_CONNECT_UNKNOWN', 502), { waitId: record.id })
   }
@@ -112,9 +125,9 @@ export class ProcessWaitHost {
     this.jobs.delete(record.id)
     if (!ACTIVE.includes(record.status)) return result
     const patch = { exitCode: result.code ?? null, signal: result.signal ?? null, endedAt: this.now().toISOString(), tail: tailOf(result.stdout, result.stderr) }
-    if (job.terminal) this.move(record, 'settling', { ...patch, ...job.terminal, settleAction: 'remove' })
-    else if (result.code === 0) this.move(record, 'settling', { ...patch, terminalOutcome: 'completed', settleAction: 'resolve', reason: 'exit_0' })
-    else this.move(record, 'settling', { ...patch, terminalOutcome: 'failed', settleAction: 'remove', reason: result.spawnError ? 'spawn_error' : result.signal ? `signal_${result.signal}` : `exit_${result.code}` })
+    if (job.terminal) this.move(record, 'END', { ...patch, ...job.terminal, settleAction: 'remove' })
+    else if (result.code === 0) this.move(record, 'END', { ...patch, terminalOutcome: 'completed', settleAction: 'resolve', reason: 'exit_0' })
+    else this.move(record, 'END', { ...patch, terminalOutcome: 'failed', settleAction: 'remove', reason: result.spawnError ? 'spawn_error' : result.signal ? `signal_${result.signal}` : `exit_${result.code}` })
     if (!job.deferSettle) await this.settle(record)
     return result
   }
@@ -144,7 +157,7 @@ export class ProcessWaitHost {
     const terminal = { terminalOutcome: 'cancelled', reason, told }
     const confirmed = await this.terminate(record, terminal, { deferSettle })
     if (confirmed === null && ACTIVE.includes(record.status)) {
-      this.move(record, 'settling', { ...terminal, settleAction: 'remove', endedAt: this.now().toISOString() })
+      this.move(record, 'END', { ...terminal, settleAction: 'remove', endedAt: this.now().toISOString() })
       if (!deferSettle) await this.settle(record)
       return true
     }
@@ -167,7 +180,7 @@ export class ProcessWaitHost {
     if (!Number.isInteger(checkAfterMinutes) || checkAfterMinutes < 1) throw fail('PROCESS_WAIT_INVALID', 400)
     const record = this.owned(ownerId, id)
     if (!['running', 'needs_decision'].includes(record.status) || !this.jobs.has(id)) throw fail('PROCESS_WAIT_NOT_EXTENDABLE', 409)
-    this.move(record, 'running', { checkAfter: addMinutes(this.now(), checkAfterMinutes), leaseCount: record.leaseCount + 1, decisionRequestedAt: null, decisionNotified: false })
+    this.move(record, 'EXTENDED', { checkAfter: addMinutes(this.now(), checkAfterMinutes), leaseCount: record.leaseCount + 1, decisionRequestedAt: null, decisionNotified: false })
     return { wait: view(record, this.now(), true) }
   }
 
@@ -208,7 +221,7 @@ export class ProcessWaitHost {
     const confirms = await Promise.all([...this.records.values()].filter(r => ACTIVE.includes(r.status)).map(async record => {
       const terminal = { terminalOutcome: 'interrupted', reason: 'global_pause', told: false }
       const confirmed = await this.terminate(record, terminal)
-      if (confirmed === null) this.move(record, 'settling', { ...terminal, settleAction: 'remove', endedAt: this.now().toISOString() })
+      if (confirmed === null) this.move(record, 'END', { ...terminal, settleAction: 'remove', endedAt: this.now().toISOString() })
       return confirmed !== false
     }))
     return confirms.every(Boolean)
@@ -230,7 +243,7 @@ export class ProcessWaitHost {
     for (const record of this.records.values()) {
       if (!ACTIVE.includes(record.status) || record.bootId === this.bootId) continue
       if (record.pgid) await this.killGroup(record.pgid).catch(error => this.log(error.message))
-      this.move(record, 'settling', { terminalOutcome: 'interrupted', reason: 'body_restarted', settleAction: 'remove', told: false, endedAt: this.now().toISOString() })
+      this.move(record, 'END', { terminalOutcome: 'interrupted', reason: 'body_restarted', settleAction: 'remove', told: false, endedAt: this.now().toISOString() })
     }
   }
 
@@ -266,7 +279,7 @@ export class ProcessWaitHost {
       if (this.paused() || this.stopping || record.status !== 'running' || record.leaseCount !== leaseCount || !this.jobs.has(record.id)) return
       if (['done', 'retired'].includes(shown.value?.result?.state?.status) || shown.reason === 'NOTE_TASK_NOT_FOUND') return void await this.cancelRecord(record, 'task_ended', true)
       // The process is never signalled; the connection stays open and ownerId decides (A2).
-      this.move(record, 'needs_decision', { decisionRequestedAt: this.now().toISOString(), decisionNotified: false })
+      this.move(record, 'EXPIRED', { decisionRequestedAt: this.now().toISOString(), decisionNotified: false })
       await this.sendDecisionNotice(record, leaseCount)
     })
   }
@@ -312,7 +325,7 @@ export class ProcessWaitHost {
         try { await this.messenger.sendmessage({ from: 'scheduler', target: replyTo(record), message: finalNotice(record, this.now(), natural(this.registry.get(record.ownerId))) }); record.told = true }
         catch (error) { this.log(`BellTeam process-wait notice failed: ${error.message}`) }
       } else if (!record.told) record.told = true
-      if (record.latticeDone && record.told) this.move(record, 'closed', { endedAt: record.endedAt ?? this.now().toISOString() })
+      if (record.latticeDone && record.told) this.move(record, 'SETTLED', { endedAt: record.endedAt ?? this.now().toISOString() })
       else this.save()
     } finally { this.busy.delete(record.id) }
   }

@@ -4,33 +4,6 @@
 
 Members owns the member binding fields, the launch-time instruction text and the member-scoped canonical docs interface. Execution decides when to launch and how to carry the text; terminals owns the target; Molly's ingress resolves the calling seat to `from`. Members never writes into a member's `projectRoot` or the terminal's home.
 
-## Function diagram
-
-```mermaid
-flowchart LR
-  Admin[HTTP PATCH/POST / MCP create_bot, update_bot] -->|terminalId| Registry[members registry: validate, provision, save terminalId]
-  Registry -->|terminals.workspace: terminalId and botId| Terminals[parent: terminals core]
-  Registry -->|save binding and pending source endpoints atomically| Profile[(bot.json)]
-  Facade[parent members-facade: after startup / launchContext / update succeeds] -.->|own root profile.syncPendingDocs botId, not awaited| Drain[members pending-docs drain: one per Bot]
-  Drain -->|snapshot pending sources, target, rebind count| Profile
-  Drain -->|effect terminals.docs.sync botId, from, to; 300 s; outside the profile lock| Terminals
-  Drain -->|under the profile lock: remove completed sources| Registry
-  Terminals -->|copy missing files and return receipt| Registry
-  Registry --> State[(bot.json v8: terminalId and rollback-compatible projectRoot)]
-  State --> Resolve[Resolve absolute projectRoot from current terminal configuration]
-  Terminals -->|read-only terminals.workspaceRoot lookup| Resolve
-  Resolve -->|projection snapshot and profile reads| Views[list / get_bot / get_self / execution]
-  Resolve -->|projectRoot and binding revision| Launch
-  Exec[execution wakeNow, member.terminalId set] -->|profile.launchContext botId, sessionName, shortTermMemory| Launch[members launchContext]
-  Launch -->|common template, owner, user rules| Global[renderGlobalInstructions]
-  Launch -->|profile + shortTermMemory| Body[renderBotInstructions]
-  Launch -->|project.composeInstructions, read-only| Runtime[runtime members-project: merge AGENTS.local.md]
-  Launch -->|local docs directions, text and revision| Exec
-  Seat[remote seat via LAN MCP, from = resolved botId; list/read may name another botId] -->|list/read/write_member_doc| Docs[members docs requests]
-  Docs -->|project.docs.list/read/write| Runtime
-  Runtime --> Project[(BellTeam project bots/id: docs/, AGENTS.local.md)]
-```
-
 ## C1 member binding (updated per Owner ruling 2026-12-09 19:14 JST: terminal `workspaceRoot` + derived `bots/<botId>`)
 
 **2026-12-09 19:14 JST Owner ruling:** The BellTeam remote folder (`workspaceRoot`, defaulting to macOS `/Users/<user>/BellTeam`, Linux `/home/<user>/BellTeam`, Windows `C:\Users\<user>\BellTeam`) belongs to the **terminal** registration ([terminals `workspaceRoot`](../terminals/README.md#terminal-workspace-root-and-container-mirrored-bot-layout-owner-ruling-2026-12-09-1914-jst)), not per-member input. A member selects only `terminalId` (`''` = container seat, `<terminalId>` = remote seat), and BellTeam derives `projectRoot = <terminal.workspaceRoot>/bots/<botId>` mirroring `/srv/bellteam/bots/<botId>/`.

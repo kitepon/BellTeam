@@ -39,11 +39,7 @@ Sessions live only in Body memory. Two ways out exist for the ones the idle reap
 - A handover (`handoffReason` set) has a fixed bound of 24 h without activity instead of `idleTimeoutSec`. Activity is any Bot or Owner call, a repeated handover request, or a live-ws message. A session with any subscriber is never expired, so a login in progress is not cut. Expiry is the ordinary session close, run by the same 30 s reaper and by the capacity check; early eviction for capacity still never takes a handover. A subscriber leaving also counts as activity. A Gemini slot whose login tab is closed this way is stopped by the gemini-tab reconcile. The Bot's next call gets `BROWSER_SESSION_NOT_FOUND` and it may open and hand over again.
 - An external Chrome session is bound to its `chrome-ops-mcp` transport. When the transport closes, the driver is evicted exactly like a closed sidecar CDP socket (`lf-cdp-close`), and the next `browser_open` connects again. The SSH transport sends `ServerAliveInterval=30` / `ServerAliveCountMax=3`, so a dead network closes it within about 90 s.
 
-```mermaid
-flowchart LR
-  T[reaper 30 s / capacity check] -->|no subscriber, idle 24 h| S[engine sessions]
-  C[chrome-ops-mcp transport over ssh] -->|closed| D[external driver] -->|type closed| E[evictDriver] --> S
-```
+The reaper and the capacity check close idle sessions; a closed `chrome-ops-mcp` transport evicts the external driver.
 
 ## Live view flow control (`browser-live-ws`)
 
@@ -451,12 +447,7 @@ Play Console の「読み込んでいます」が `snapshot.text` の先頭に�
 
 Applies to installs still on the TCP endpoint (and to an operator's own TCP endpoint); the standard compose now listens on loopback only (SEC-359 below). Real membership of the sidecar's network: the Compose project's default network, shared with `bellteam`, `bellteam-browser` (standard), the opt-in `run-host` / `run-host-prepare`, and anything an installer adds. TCP to 7788 is therefore reachable from all of them.
 
-```
-bellteam (Body) --TCP 7788--> launcher --allowed peer--> routes + /v1/cdp relay --> slot Chromium
-run-host / other --TCP 7788--> launcher --403 / upgrade closed (no slot, no relay)
-healthcheck (same container) --127.0.0.1--> launcher (loopback always allowed)
-launcher --DNS 127.0.0.11--> "bellteam" (the Body service name)
-```
+Allowed peers reach the routes and the `/v1/cdp` relay; any other container gets 403 or a closed upgrade. The healthcheck uses loopback, which is always allowed. The launcher resolves the Body service name `bellteam` through Docker DNS.
 
 | Item | Contract |
 |---|---|
@@ -474,11 +465,7 @@ States and events: rows `sc-peer-*` of the stateful table above.
 
 The peer check above cannot stop a seat: seats (uid 1000) run inside the `bellteam` container, so they have the Body's address. The boundary between the Body server (uid 1001) and seats is file permission, so the control port moves from TCP to the launcher's existing unix socket in a directory only the Body server user can traverse.
 
-```
-Body server (uid 1001, gid 1001) --unix /run/bellteam-browser/sidecar.sock--> launcher (uid 1002, group 1001) --> slot Chromium
-seat (uid 1000, gid 1000) --X--> directory 1002:1001 0750 (cannot traverse)
-seat / run-host / other container --X--> TCP 7788 (listens on the sidecar's loopback only, for the healthcheck)
-```
+The Body server (uid 1001, gid 1001) reaches the launcher (uid 1002, group 1001) over the unix socket `/run/bellteam-browser/sidecar.sock`. A seat (uid 1000) cannot traverse the socket directory (1002:1001, 0750), and no seat or other container reaches TCP 7788, which listens on the sidecar's loopback only, for the healthcheck.
 
 | Item | Contract |
 |---|---|
@@ -504,12 +491,7 @@ Every Bot profile slot (`seat-<botId>`, `shared`) gets the cookie `kitepon_analy
 
 Contract: `isabel-commercial-integration.md` 3.1-3.3 (distribution design, audits a1/a2). This section is how the browser module builds it; the allow list and the filter rules are that contract's 3.2, and only what differs is written here.
 
-```
-seat client --WS upgrade, internal port, X-Bellteam-Seat--> integration (resolves botId) --browser.upgradeCdp(request, socket, head, {botId})--> cdp-proxy.mjs
-cdp-proxy --engine: admit, hold the slot--> engine.mjs (drivers, sessions, capacity)
-cdp-proxy --one upstream CDP WebSocket per client connection, via /v1/cdp/<slot>--> slot Chromium
-cdp-proxy --DOM.setFileInputFiles only--> file-transfer.mjs (check) --> sidecar /v1/files/stage
-```
+A seat client upgrades to WebSocket on the internal port with `X-Bellteam-Seat`; integration resolves the Bot and calls `browser.upgradeCdp`. `cdp-proxy.mjs` admits it and holds the slot through the engine, opens one upstream CDP WebSocket per client connection via `/v1/cdp/<slot>`, and passes `DOM.setFileInputFiles` through the file check and `/v1/files/stage`. View: `browser_cdp_client` in [module.c4](module.c4).
 
 | Item | Decision |
 |---|---|
@@ -563,26 +545,9 @@ Phase 1 (this design): **t2s stays the single source of truth.** The target dige
 
 Phase 2 (only if the Owner wants runtime releases independent of Body releases): a catalog row becomes the digest source and t2s's pin read is removed in the same change by Molly, so the dual-pin conflict (`restart`/update vs the next converge) never exists. Not part of this train.
 
-### Boundaries (function diagram)
+### Boundaries
 
-```mermaid
-flowchart LR
-  Owner[Owner: update screen in the 4 native apps] -->|operation restart on browser-runtime| UC[Update Center: /api/updates, six job states]
-  Coord[Coordinator] -->|Owner Approval Box approval first, then the same operation| UC
-  UC -->|parent: holdBrowser, then host step| HU[host updater / container-updater: Docker socket, closed RPC]
-  BodySwap[Body swap job] -->|t2s: pin differs| HU
-  HU -->|recreate exact service bellteam-browser at the running Body's pin| RT[browser-runtime container: launcher, slots, watchdog]
-  subgraph Body[Body: browser module, control plane]
-    Mon[runtime-monitor: probe, state, last wedge]
-    Eng[engine, drivers, gemini-tab, MCP, live-ws]
-  end
-  Eng -->|ensure, release, files, downloads, CDP relay| RT
-  Mon -->|GET /v1/status every 15 s| RT
-  Mon -->|projection: row browser-runtime| UC
-  Mon -->|read-only: GET /api/browser/runtime, MCP browser_runtime_status| Coord
-  Eng -->|slot wedge: release and retry once| RT
-  RT -->|slot watchdog: release wedged slot, record lastWedge| RT
-```
+The Owner (update screen of the four native apps) or the coordinator (after an Approval Box approval) asks the Update Center to restart `browser-runtime`. The parent holds the browser first, then the host updater recreates exactly the `bellteam-browser` service at the running Body's pin; a Body swap does the same when the pin differs. The browser module is the control plane only: the runtime monitor probes and reports, and never restarts the container.
 
 | Owner | Part |
 | --- | --- |
@@ -628,19 +593,9 @@ The restart is a hold-first operation and never waits for long work (Owner 2026-
 
 Self-exit of the hold: release on every job end, lease expiry at 180 s (the job budget is 150 s: swapping 120 s + ready probe 30 s, so a healthy job always releases first), release at Body start for a crashed parent. A job that overruns 180 s releases the hold; a gemini-web turn started after that meets the recovering runtime and fails visibly at the browser (Kiro's row bh-lease: the accepted cost). During a Body swap that also moves the sidecar (t2s) nothing new is needed: the Body-swap hold covers it.
 
-### Data flow
+### Status flow
 
-```mermaid
-flowchart TD
-  L[launcher: slots, watchdog, boot record] -->|GET /v1/status| Mon[runtime-monitor]
-  Eng[drivers: ensure, CDP errors TIMEOUT and CLOSED] -->|wedge hint| Mon
-  UCjobs[Update Center ledger: restart job state] --> Mon
-  Mon --> Proj[projection: state, converged, slots, lastWedge, lastRecovery]
-  Proj --> API[GET /api/browser/runtime and MCP browser_runtime_status]
-  Proj --> SSE[notify stream: topic browser, after knownTopics lists it]
-  Proj --> Inv[Update Center row browser-runtime in the native apps]
-  Proj --> Err[error text of MODEL_CATALOG_UNAVAILABLE and BROWSER_SIDECAR_*: runtime state appended]
-```
+The runtime monitor merges the launcher's `GET /v1/status`, wedge hints from CDP errors and the restart job state into one projection: `GET /api/browser/runtime`, the MCP tool `browser_runtime_status`, the notify stream, the Update Center row, and the error text of `MODEL_CATALOG_UNAVAILABLE` and `BROWSER_SIDECAR_*`. View: `browser_runtime_status` in [module.c4](module.c4).
 
 Single owner of each fact: the launcher owns slot facts and the boot record; the monitor owns the Body's view (state, `lastRecovery`); the Update Center ledger owns job facts; the host owns the pin and `converged`. Nobody re-derives another's fact.
 
@@ -658,29 +613,7 @@ A slot whose SIGKILL has no effect 30 s after the release (kernel D-state) becom
 
 ### State machines
 
-Runtime state, Body's view (the monitor owns it; one value at a time). `Absent` occurs when `BELLTEAM_BROWSER_SIDECAR` is unset: a non-compose development run, tests, or the `external` engine, or an install without the component.
-
-```mermaid
-stateDiagram-v2
-  [*] --> Absent: no sidecar endpoint
-  [*] --> Unknown: Body start
-  Unknown --> Ready: first probe ok
-  Unknown --> Unreachable: 3 probes fail
-  Ready --> Degraded: slot wedged or stuck
-  Degraded --> Ready: all slots ready
-  Degraded --> Unreachable: 3 probes fail
-  Ready --> Unreachable: 3 probes fail
-  Unreachable --> Recovering: boot id changed
-  Unreachable --> Ready: probe ok
-  Recovering --> Ready: probe ok
-  Recovering --> Unreachable: 3 probes fail
-  Ready --> Updating: restart job admitted
-  Degraded --> Updating: restart job admitted
-  Unreachable --> Updating: restart job admitted
-  Updating --> Ready: job ready and digest equals the pin
-  Updating --> Degraded: job failed and slots not all ready
-  Updating --> Unreachable: job failed and probes fail
-```
+Runtime state, Body's view (the monitor owns it; one value at a time): [runtime.machine.json](../../../../src/browser/runtime.machine.json), id `browser-runtime`. `Absent` occurs when `BELLTEAM_BROWSER_SIDECAR` is unset: a non-compose development run, tests, or the `external` engine, or an install without the component.
 
 
 Slot state (the launcher owns it; reported in P1):

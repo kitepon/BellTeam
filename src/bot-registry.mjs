@@ -21,6 +21,18 @@ import { renderBotInstructions } from './members/instructions.mjs'
 import { JobTitles } from './members/job-titles.mjs'
 import { ALL_MEMBER_HARNESSES } from './members/harnesses.mjs'
 import { createProjectPort } from './members/project-port.mjs'
+import { createRunner } from './diagrams/runner.mjs'
+import deletionMachine from './members/member-deletion.machine.json' with { type: 'json' }
+import scheduleMachine from './members/schedule.machine.json' with { type: 'json' }
+
+// The saved value is what is on disk (a removal's files, a schedule's enabled); each step of it goes through the machine.
+function step(machine, state, type) {
+  const runner = createRunner(machine, { saved: { id: machine.id, version: machine.version, value: state, timers: [] } })
+  runner.send({ type })
+  return runner.value
+}
+const deletionStep = (state, type) => step(deletionMachine, state, type)
+const scheduleStep = (state, type) => step(scheduleMachine, state, type)
 
 const BOT_ID = /^[a-z0-9][a-z0-9-]{0,63}$/u
 
@@ -565,16 +577,23 @@ export class BotRegistry extends Map {
         const record = join(this.stateRoot, '.deleting', `${id}.json`)
         const resuming = !bot && (await pathExists(pending) || await pathExists(record))
         if (bot && await pathExists(pending)) throw registryError('BOT_DELETE_CONFLICT')
-        if (!resuming) {
+        if (resuming) deletionStep('pending', 'RESUME')
+        else {
           if (!bot) throw new Error(`BOT_NOT_FOUND: ${id}`)
+          let state = await pathExists(record) ? 'recorded' : 'active'
           await mkdir(join(this.stateRoot, '.deleting'), { recursive: true, mode: 0o700 })
           // Keep a separate listing receipt until both roots are fully removed.
           // Its presence alone never permits deleting an active project on recovery.
           await writeAtomic(record, { schema: 'bellteam.bot-deletion.v1', profile: bot })
+          state = deletionStep(state, 'RECORD')
           // Mark synchronously before the first retirement filesystem await.
           this.deletionIntents.add(id)
           this.delete(id)
-          try { await rename(this.statePath(id), pending) } catch (error) {
+          try {
+            await rename(this.statePath(id), pending)
+            deletionStep(state, 'RETIRE')
+          } catch (error) {
+            deletionStep(state, 'RETIRE_FAILED')
             this.deletionIntents.delete(id)
             this.set(id, bot)
             throw error
@@ -631,6 +650,7 @@ export class BotRegistry extends Map {
       await this.projectFiles.remove(this.projectPath(id))
       await rm(join(this.stateRoot, '.deleting', id), { recursive: true, force: true })
       await rm(join(this.stateRoot, '.deleting', `${id}.json`), { force: true })
+      deletionStep('pending', 'CLEANED')
       this.deletionIntents.delete(id)
     } catch {
       // Retry remove(id), or initialize a new registry to resume the same intent.
@@ -652,9 +672,10 @@ export class BotRegistry extends Map {
       if (await pathExists(this.statePath(id))) {
         if (await pathExists(join(pendingRoot, id))) throw registryError('BOT_DELETE_CONFLICT')
         // A prepared receipt whose retirement rename never committed.
-        await rm(join(pendingRoot, `${id}.json`), { force: true })
+        if (deletionStep('recorded', 'ABANDON') === 'active') await rm(join(pendingRoot, `${id}.json`), { force: true })
         continue
       }
+      deletionStep('pending', 'RESUME')
       await this.finishRemoval(id)
     }
   }
@@ -711,8 +732,14 @@ export class BotRegistry extends Map {
         && !['once', 'after_turn'].includes(input.kind) && !template && (notify === 'result' || Boolean(connect))
       const unchangedLegacyTemplateUntil = Boolean(existing?.template && template && template.until === existing.template.until)
       const unchangedLegacyUntil = Boolean(existing?.until && (keepUntil || (Object.hasOwn(input, 'until') && input.until === existing.until)))
+      // A clock schedule's next state; a new one and an after_turn one are not of this machine.
+      const next = existing && existing.kind !== 'after_turn'
+        ? scheduleStep(existing.enabled ? 'enabled' : 'disabled',
+          input.kind === 'after_turn' ? 'SAVED_AFTER_TURN' : input.enabled === false ? 'SAVED_OFF' : 'SAVED_ON')
+        : null
       const schedule = normalizeSchedule({
         ...input,
+        ...(next === 'enabled' || next === 'disabled' ? { enabled: next === 'enabled' } : {}),
         // Released editors drop unknown fields; an update without notify/connect/template/until keeps the stored values while valid.
         ...(notify !== undefined ? { notify } : {}),
         ...(connect !== undefined ? { connect } : {}),
@@ -740,6 +767,7 @@ export class BotRegistry extends Map {
     const value = await this.#mutateProfile(id, () => mutateSchedules(this, id, schedules => {
       removed = schedules.find(item => item.id === scheduleId)
       if (!removed) throw new Error(`SCHEDULE_NOT_FOUND: ${scheduleId}`)
+      if (removed.kind !== 'after_turn') scheduleStep(removed.enabled ? 'enabled' : 'disabled', 'REMOVE')
       return { schedules: schedules.filter(item => item.id !== scheduleId), value: true }
     }))
     if (removed.connect) await this.#scheduleRemoved(id, removed, removedBy)
@@ -750,21 +778,6 @@ export class BotRegistry extends Map {
     try { await this.onScheduleRemoved(id, schedule, removedBy) } catch (error) {
       process.stderr.write(`BellTeam registry error: ${error.stack ?? error.message}\n`)
     }
-  }
-
-  async markScheduleRun(id, scheduleId, ranAt, { skipped = false, expectedRevision } = {}) {
-    return this.#mutateProfile(id, () => mutateSchedules(this, id, schedules => {
-      const current = schedules.find(item => item.id === scheduleId)
-      if (expectedRevision !== undefined && (!current || scheduleRevision(current) !== expectedRevision)) return { value: current ?? null }
-      if (!current) throw new Error(`SCHEDULE_NOT_FOUND: ${scheduleId}`)
-      const timestamp = new Date(ranAt).toISOString()
-      const updated = normalizeSchedule({
-        ...current,
-        enabled: ['once', 'after_turn'].includes(current.kind) ? false : current.enabled,
-        lastRunAt: skipped ? current.lastRunAt : timestamp,
-      }, new Date(timestamp), { strictUntil: false })
-      return { schedules: schedules.map(item => item.id === scheduleId ? updated : item), value: updated }
-    }))
   }
 
   async claimAfterTurn({ botId, scheduleId, expectedRevision, expectedAfterTurn, observedTurn, ranAt }) {
@@ -809,7 +822,8 @@ export class BotRegistry extends Map {
         const current = schedules.find(item => item.id === scheduleId)
         if (!current || !current.enabled || scheduleRevision(current) !== expectedRevision
           || current.nextRunAt !== expectedNextRunAt || Date.parse(expectedNextRunAt) > Date.parse(timestamp)) return { value: null }
-        const updated = normalizeSchedule({ ...current, enabled: ['once', 'after_turn'].includes(current.kind) ? false : current.enabled,
+        // Only clock schedules have a due time.
+        const updated = normalizeSchedule({ ...current, enabled: scheduleStep('enabled', current.kind === 'once' ? 'CONSUMED' : 'CLAIMED') === 'enabled',
           lastRunAt: skipped ? current.lastRunAt : timestamp }, new Date(timestamp), { strictUntil: false })
         return { schedules: schedules.map(item => item.id === scheduleId ? updated : item), value: structuredClone(current) }
       })

@@ -2,29 +2,7 @@
 
 所有エピネル。公開受付/親ledger/DIは[integration](../integration/README.md)、正式target/catalogは[distribution](../distribution/update-catalog.md)、既Hostの同protocolは[container-update](container-update.md)。Rootの2026-11-04専用service裁定内のsource実装。本番導入/公開Docker製品受入は別結果へ結ぶ。
 
-```mermaid
-flowchart TD
-  Install[公開2file + 標準.env/Compose追加構成] --> Freeze[既installer / 全通常構成を固定]
-  Freeze --> Normal[bellteam + 既追加service / 保存先継続]
-  Freeze --> Module[既module-installer / Docker socket無し]
-  Freeze --> Model[別container-updater model / 同image固定]
-  Normal --> Socket[専用socket親volume RO / peer1001]
-  Socket --> Admission[container-updater / 閉NDJSON受付]
-  Model --> Admission
-  Admission --> Catalog[既公式catalog/verifier / 鮮度と失効]
-  Admission --> Ledger[専用root volume / 元UUID plan claim ACK result]
-  Admission --> Docker[専用serviceだけのDocker操作]
-  Docker --> Worker[同固定imageの別container / restart no / 一回claim]
-  Worker --> Installer[既execute_installer / 停止・保守・起動]
-  Installer --> Quiesce[stop直前: exact旧本体へ固定helperで一度quiesce / 300s期限]
-  Quiesce --> Stop[結果に関わらず同exact CIDをdocker stop --time 30]
-  Installer --> Verify[実CID/image/source/health・保存先照合]
-  Verify --> Ledger
-  Normal --> Get[同UUID GET / 再接続・再実行無し]
-  Get --> Admission
-  Worker --> Workspace[専用volumeをdaemonの実絶対pathにもmount]
-  Workspace --> Helpers[既保守/Cursor/metadata helper / 固定入口]
-```
+Flows: dynamic view `runtime_container_update`, `runtime_quiesce`, `runtime_body_start`, `runtime_aiterm_state`, `runtime_browser_restart`, `runtime_throughline_run` in [module.c4](module.c4).
 
 ## 公開入力と権限
 
@@ -63,30 +41,6 @@ Contract: the Body image carries `/app/scripts/browser-sidecar-service.json` = `
 
 所有エピネル。公開受付/親ledger/DIは[integration](../integration/README.md)、正式target/catalogは[distribution](../distribution/update-catalog.md)、既Hostの同protocolは[container-update](container-update.md)。Rootの2026-11-04専用service裁定内のsource実装。本番導入/公開Docker製品受入は別結果へ結ぶ。
 
-```mermaid
-flowchart TD
-  Install[公開2file + 標準.env/Compose追加構成] --> Freeze[既installer / 全通常構成を固定]
-  Freeze --> Normal[bellteam + 既追加service / 保存先継続]
-  Freeze --> Module[既module-installer / Docker socket無し]
-  Freeze --> Model[別container-updater model / 同image固定]
-  Normal --> Socket[専用socket親volume RO / peer1001]
-  Socket --> Admission[container-updater / 閉NDJSON受付]
-  Model --> Admission
-  Admission --> Catalog[既公式catalog/verifier / 鮮度と失効]
-  Admission --> Ledger[専用root volume / 元UUID plan claim ACK result]
-  Admission --> Docker[専用serviceだけのDocker操作]
-  Docker --> Worker[同固定imageの別container / restart no / 一回claim]
-  Worker --> Installer[既execute_installer / 停止・保守・起動]
-  Installer --> Quiesce[stop直前: exact旧本体へ固定helperで一度quiesce / 300s期限]
-  Quiesce --> Stop[結果に関わらず同exact CIDをdocker stop --time 30]
-  Installer --> Verify[実CID/image/source/health・保存先照合]
-  Verify --> Ledger
-  Normal --> Get[同UUID GET / 再接続・再実行無し]
-  Get --> Admission
-  Worker --> Workspace[専用volumeをdaemonの実絶対pathにもmount]
-  Workspace --> Helpers[既保守/Cursor/metadata helper / 固定入口]
-```
-
 ## 公開入力と権限
 
 既Owner認証済みGET/plan/start/get、元UUID、明示containerRestart確認、既NDJSONの64KiB/受信5秒/16接続を維持（client側の応答待ちは[update-jobs](update-jobs.md)）。任意shell/path/env/URL/image/Docker引数やDocker API proxyを公開しない。container targetは既正式catalogのOCI index/source/platform/containerUpdate1だけ。module catalog/planは専用module backendへ残す。
@@ -112,17 +66,6 @@ workerは固定image/entry/元UUIDの別Docker containerとして起動し、res
 | install or verification fails | recover | `previous-normal.json` (copied before the edit) restores the old sidecar image and limits with the old Body |
 | same pin as running | swap | no-op recreate (compose sees no change) |
 | Body endpoint is a shipped default, the target ships the socket endpoint and part of the wiring is missing (SEC-359) | swap by this updater, or converge (the same Body is planned again) | `wire_sidecar` sets the Body endpoint, Body mount, `browser-control` volume, sidecar LISTEN / tmpfs / mount in one step; an operator's own endpoint is left alone; recover restores `previous-normal.json` |
-
-```mermaid
-flowchart LR
-  Row[signed catalog container row / digest] --> Ref[target Body image]
-  Ref -->|docker run cat| Pin[service.json: sidecar image + limits]
-  Pin --> Check{valid and pulled?}
-  Check -->|no| Fail[job fails before any change]
-  Check -->|yes| Normal[input-normal.json: bellteam image + bellteam-browser image/limits]
-  Prev[previous-normal.json: old pair, copied first] -.->|recover| Install
-  Normal --> Install[install.sh --no-pull]
-```
 
 Ports: entry `execute_installer(updater, plan, directory)` (runtime owner); input the target image file above; state owner `installation/normal.json` (written only from the saved generation after verification, as before); failure codes above. Release step (Molly): after publishing the sidecar image, update `scripts/browser-sidecar-service.json` in a normal main PR before the Body that carries it is built. The file must be in `scripts/package-server.mjs` (the Body image is packaged from that allowlist; Centi 41842efe found it missing). On a bundled install the container-updater runs from the Body image, so the sidecar moves on the swap done by the NEW updater (the second swap); on a host updater the root code is installed first and the first swap moves it. The first Body with this file moves the sidecar only after the root updater code of that Body is installed (root code path), because the running updater is still the old code.
 
@@ -185,17 +128,6 @@ Recovery returns the module-installer that the forward run removed. When the sav
 
 Owner Molly. Contract: [Epinel's runtime contract](/srv/bellteam/bots/bot-0b867848/docs/z-c-runtime-quiesce-supervisor-contract-20261107.md) adopted by Trony on 2026-11-08 with two decisions: (a) the authority is a fixed helper exec'd as UID1001 into the exact validated old body, reaching a Unix socket in a UID1001-only 0700 directory, with no token, Host port or Docker access for the body; (b) budget 300 s drain + `docker stop --time 30` + 300 s body start = 630 s < the worker's 1800 s. Kiro's design: [Z-c sections 4-6](/srv/bellteam/bots/bot-09e6225c/docs/z-c-seat-survival-design-20261107.md).
 
-```mermaid
-flowchart LR
-  Checks[All nondestructive install checks / module-installer termination] --> Request[install.sh: requestId = saved generation name, exact old CID, deadline = now+300s capped by budget]
-  Request --> Exec["docker exec -i --user 1001:1001 &lt;exact CID&gt; node /app/scripts/body-quiesce-helper.mjs"]
-  Exec --> Socket[/run/bellteam-server/quiesce/quiesce.sock, dir 0700 UID1001]
-  Socket --> Handler["quiesce({requestId, deadline}) supplied at assembly; default unsupported"]
-  Handler --> Answer[one JSON line or none by the deadline]
-  Answer --> Log[installer log line quiesce=drained, deadline, unsupported or unconfirmed]
-  Log --> Stop[docker stop --time 30 exact CID, then existing stop proof]
-```
-
 | Element | Owner | Input → output |
 | --- | --- | --- |
 | `src/body-quiesce.mjs` `listenBodyQuiesce` | runtime (Molly) | `{path, quiesce}` → listening socket; per connection one line ≤ 4096 bytes `{requestId, containerId, deadline}` → one line `{...handlerResult, requestId}` or `{error:'QUIESCE_REQUEST_INVALID'}` / `{error:'QUIESCE_FAILED'}`. Exactly these three keys; requestId `[A-Za-z0-9._-]{1,128}`; containerId 64 hex; deadline integer epoch ms ≤ now + 305 s. 5 s to send the line. |
@@ -234,19 +166,6 @@ Next runtime slices, not in this one: the durable execution hold/drain that repl
 
 Owner Molly; contract sections 2 and 3 above. Runtime supplies two contacts and their order only; their content is Kiro's (execution) and N102's (conversation). Behaviour is unchanged until the execution assembly returns `lifecycle`.
 
-```mermaid
-flowchart TD
-  Create[createApplicationRuntime] --> Register[supervisor: SIGTERM/SIGINT registered]
-  Register --> Start[start: features, watch, public Unix + loopback/MCP listen, quiesce socket, gateway ready]
-  Start --> Ready["afterListenReady() once, await ≤ 60 s"]
-  Ready --> Dispatch[updateCenter notifications, scheduler, selfTurns, seatTurns, idle]
-  Dispatch --> Wait[running]
-  Wait --> Stop
-  Start -. signal .-> Stop
-  Ready -. signal ends the wait .-> Stop
-  Stop["stop: no further startup step or dispatch → onShutdownSignal({phase}) ≤ 10 s"] --> Close[existing close sequence, unchanged]
-```
-
 | Contact | Supplied by | Called | Bound and exit |
 | --- | --- | --- | --- |
 | `afterListenReady()` | `execution.lifecycle.afterListenReady` → `services.lifecycle` | once per `start()`, after both listeners and gateway readiness, before ordinary dispatch | awaited ≤ 60 s. Throw → `LIFECYCLE_CONTACT_FAILED afterListenReady`; timeout → `LIFECYCLE_CONTACT_TIMEOUT afterListenReady`; both then start dispatch, so one unavailable seat never keeps listeners or other seats down. Kiro's hold self-release rule covers anything still held. A stop during the wait → `LIFECYCLE_CONTACT_INTERRUPTED`, no dispatch. |
@@ -261,27 +180,6 @@ Owner Molly. Reader selection: Elegg `aiterm.state-compat.v1` (contract decision
 Before this slice, every installer run named a new Aiterm volume `<resolved name>-bellteam-compose.<generation>` (in `resume-install-plan.mjs`), created it, and after the stop emptied-checked and chowned it (`resume_initialize`). The old volume was retained untouched but no longer mounted, so a bundled swap left every seat's native state behind.
 
 Selection is fixed, not caller input: the bundled worker already runs `install.sh --no-pull` with `BELLTEAM_CONTAINER_UPDATE_WORKER=1` and a frozen normal whose image alone changed. `resume_prepare` tries preserve exactly when that marker is set and no `BELLTEAM_RESUME_TARGETS_FILE` is given. Owner decision 2026-11-08: preserve never blocks a body swap. Any binding check (plan, volume, mount, sole reference) that fails before the stop takes today's reset path (new generation name, create, normal initialization; the old volume stays untouched) and the installer prints `aiterm=reset reason=<code>`; success prints `aiterm=preserved`. The worker keeps both lines in its installer log. Manual/public installs, the legacy Host updater and H1 targets keep the reset or copy paths unchanged. `install-resume-state.sh` and `resume-install-plan.mjs` come from the target image, so preserve applies from the first swap *to* an image with this slice; the old body's `install.sh` already supplies `stopped_container` and `current-runtime.json`.
-
-```mermaid
-flowchart TD
-  Frozen["worker: frozen normal, image replaced"] --> Plan["resume-install-plan preserve: keep resolved name; require name = previous normal's; old CID/image valid; same HOME bind; no targets"]
-  Plan --> Exists["volume exists, local, no options, project + aiterm-state labels, never created"]
-  Exists --> Bind["old body inspect: one /srv/bellteam-aiterm mount, volume, same Name, local, RW, Source = volume Mountpoint"]
-  Bind --> Only["docker ps -a --filter volume = exactly the old CID"]
-  Only --> Compat["state-compat: old image aiterm-mcp version + state-compat.json, target state-compat.json → stores whose source format the target lists in resets"]
-  Compat --> Record[record Name Driver Mountpoint CreatedAt]
-  Record --> Stop[quiesce, stop exact CID, restart no, rm, writer check]
-  Stop --> Recheck["resume_initialize: same Name Driver Mountpoint CreatedAt, no empty check, chmod or chown"]
-  Recheck --> Aside["aiterm-state-compat apply: rename each reset store path to .bellteam-reset/stamp/path in the same volume; append the aiterm= line to .bellteam-reset/aiterm-state.log"]
-  Aside --> Up[maintenance, Cursor, compose up on the same volume]
-  Plan -->|mismatch| Reset["existing reset plan: new generation, create, initialize; print aiterm=reset reason=RESUME_PRESERVE_UNCONFIRMED"]
-  Exists -->|missing or foreign| Reset
-  Bind -->|mismatch| Reset
-  Only -->|another container| Reset
-  Record --> Preserved["print aiterm=preserved, or aiterm=preserved reset=store,… when stores reset"]
-  Reset --> Stop
-  Recheck -->|changed| Halted["RESUME_PRESERVE_UNCONFIRMED after stop, install exits non-zero, worker runs existing --recover"]
-```
 
 | Element | Input → output | Protection and exit |
 | --- | --- | --- |
@@ -374,7 +272,6 @@ stateDiagram-v2
 
 Self-exit: the rerun makes `converged` true, so the offer and the plan return to up-to-date; there is no timer and no automatic retry (the Owner or the Bot operator starts it). Limit: the first rerun needs the old updater to be running (the state seen on Rabbit .3). A reboot after the updater was recreated but before `--configure` cannot occur in the install.sh order (configure runs first) and is not covered. Test: `test/container-update-host.test.py` (converged, plan, capabilities), `test/update-host-adapter.test.mjs` (offer), and Centi kills the worker mid swap on the lab.
 
-
 ## Body stop on SIGTERM: public port last (body-stop-hang, 2026-12-04)
 
 Fact (production, every Body swap of 2026-12-04, dockerd `Container failed to exit within 30s of signal 15 - using the force`): `docker stop --time 30` always ended in SIGKILL, and the outage swung 27-60 s with when the web gateway (docker 18891 -> 4180) stopped answering. `close()` closed the gateway as the 8th of ~38 sequential steps, so the public port went down at SIGTERM and the rest of the grace was outage.
@@ -407,17 +304,6 @@ Test: `test/body-stop-order.test.mjs` (the public port answers 200 until the end
 Cause: BellTeam's server-side reads ran the bare name `throughline` on the Bot project's `PATH`, whose first entry is `<project>/.local/bin`. A Bot's own older copy (v0.24.0, DB schema 13) shadowed the server's (v0.27.3, schema 14) and every read failed with `E_OBSERVER_READ_DB_SCHEMA`.
 
 Rule: every Throughline process the server starts is the server's own binary, never a name looked up on a Bot's `PATH`.
-
-```mermaid
-flowchart LR
-  OC["observer-check"] --> H
-  OR["observer-read (self-turns)"] --> H
-  TC["handoff-context / activity (throughline-context)"] --> H
-  RS["remote-ingest / remote-handoff-context (remote-seats)"] --> H
-  GW["turn-ingest / handoff-context (gemini-web memory)"] --> H
-  H["src/throughline-runner.mjs"] -->|"captureRuntime() runtime-throughline bin"| Sel["runtime selection<br/>(builtin: /usr/local/bin/throughline)"]
-  H -->|"seat user, cwd and env anchored at the installation root, environment: base"| TL["Throughline public CLI"]
-```
 
 | Port | Contract | State owner | Failure |
 | --- | --- | --- | --- |

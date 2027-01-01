@@ -4,20 +4,7 @@ Generation recovery follows the [single module lifecycle contract](module-proces
 
 共通loader/installed readerはruntimeエピネル、generation controllerはruntime、実engine/native internalsはKiro、親ports/採用保存ACK/通常mainはMolly、bundle/署名/配置はCenti。業務transactionを共通child controllerへ移植しない。[業務host factory](../execution/host-factory.md)のexportと同じ実互換値を参照する。
 
-```mermaid
-flowchart LR
-  Update[固定builtin又はarchiveSHA / expected catalog] --> Loader[loadExecutionFactory]
-  Loader --> Builtin[固定/app/src/execution-dispatcher / 実互換export]
-  Loader --> Reader[同root receipt・manifest・完全inventory / reminder asset必須]
-  Reader --> Catalog[実source/platform/archive/P1/Node26/同互換]
-  Catalog --> Import[固定release内execution-dispatcher import]
-  Builtin --> Factory[凍結版descriptor＋createExecutionDispatcher]
-  Import --> Factory
-  Factory --> Generation[Kiro execution-generation / 旧actual0・export/retire・復元]
-  Factory --> BoundSend[Selected namespace fenced-send capability]
-  Factory --> HistoryIdentity[Selected namespace history-identity capability]
-  Ports[同親live SDK / 同opaque gate / 保存ACK] --> Generation
-```
+Flows: dynamic view `runtime_execution_loader` in [module.c4](module.c4).
 
 `loadExecutionFactory(versionId=null,{expectedRelease}={})`は`Object.freeze({versionId,sourceCommit,createExecutionDispatcher,supportsModelHandoff,supportsUpdateHold,supportsRemoteSeats})`を返す。3つの真偽値は、engineが公開するexport（`EXECUTION_METHODS.dispatch`の`administration.configureFromMcp`、`EXECUTION_UPDATE_HOLD_GATE === true`、`EXECUTION_REMOTE_SEATS === true`）だけから決める。親はこれが真の時だけ、対応する口を渡す（古いengineは知らない口のキーを拒むため）。`supportsRemoteSeats`は[遠隔席の入口](../integration/remote-seat-ingress.md)の`ports.terminals`/`ports.ingress`に当たる。nullは/appの固定builtin、他は64桁SHAだけ。任意URL/path/entryは受けない。builtin sourceCommitは/app/distribution.jsonのroot0/no-follow/regular/nlink1/no-group-other-write/4KiB/schema/sourceCommit検査で取得し、未供給を推測しない。ロードはfactory関数の取得までで、engineを生成せず親portも渡さない。
 
@@ -48,17 +35,5 @@ Owner: "大きな箱側が、部品をダウンロードして置き換えるの
 | New engine init / adopt failure | rollback to old with handoff | unchanged; with no handoff the rollback cold-starts the old factory |
 
 Guard review (guards): no new refusal. The 70 s bound exists only so a hung old module cannot block the swap; its exit is the forced path. Protection kept: the exchange mutex, the update hold and the adopt ACK. Recovery contract owned by Kiro: a cold-started engine must not resend turns that are in flight and must tolerate the unreleased predecessor in the same process finishing its accepted turns. This file is body code (`src/execution-generation.mjs`, not in the execution payload), so it reaches production with the next approved body swap. Until then, a module update succeeds only when the installed module accepts the handover. #543 code always accepts, so once #543 is installed the old-code veto does not return.
-
-```mermaid
-flowchart LR
-  Replace[replace new version] --> Handover[old quiesce+export handover, bounded 70 s]
-  Handover -->|ok| WithHandoff[new engine with live handoff]
-  Handover -->|refused / error / timeout| Forced[old retiring, never resumed; retires itself after its own work]
-  Forced --> Cold[new engine, handoff null: durable state + Aiterm recovery]
-  WithHandoff --> Init[initialize + adopt ACK]
-  Cold --> Init
-  Init -->|ok| Running[new version serving]
-  Init -->|fail| Rollback[old factory restarted with same handoff or cold]
-```
 
 Sweep (2026-11-08): `replace`/`reserve` also accept a stopped or never-ready engine (a missing old is skipped; an old that never became ready is only disconnected), and `exclusive` queues behind recovery instead of answering UPDATE_IN_PROGRESS. See [update-jobs.md sweep](../integration/update-jobs.md#update-path-guard-sweep-owner-2026-11-08-ハッシュで確認してるんだから止める必要ない).

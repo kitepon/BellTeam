@@ -2,17 +2,6 @@
 
 Owner: Belota. Why: auditors and web-model seats cannot open `/srv/bellteam/shared/tools` by file path. Design audit: audit-mcp-efficiency-20261222/t2.
 
-## Function and data flow
-
-```mermaid
-flowchart LR
-  Seat[seat-mcp, from = resolved botId] -->|list_shared_tools / read_shared_tool| Tool[profiles-mcp callMemberTool]
-  Tool --> Reader[src/member-shared-tools.mjs]
-  Reader -->|lstat each component, O_NOFOLLOW open, fstat mode| FS[(Body server root/shared/tools/**, read-only)]
-  Reader -->|names and private-key blocks| Rule[src/member-secrets.mjs]
-  Reader -->|listing / text / coded refusal| Tool
-```
-
 ## Canonical location
 
 The Body's own `<server root>/shared/tools`, passed by composition as `callMemberTool`'s `sharedToolsRoot` (default `/srv/bellteam/shared/tools`) and never taken from an argument or a Bot record. Every caller, including a remote-terminal seat, reads this canonical copy, not its terminal mirror.

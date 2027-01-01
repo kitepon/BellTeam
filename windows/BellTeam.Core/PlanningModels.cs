@@ -152,7 +152,7 @@ public sealed record OwnerResponse { public required OwnerProfile Owner { get; i
 public sealed record UserRulesResponse { public required string Text { get; init; } }
 
 // 設定値は秘密の欄だけ読み捨てる。表示用モデルへ秘密の値を持たせない。
-public sealed record FeatureField(string Key, string Label, bool Secret, string Value, bool Configured);
+public sealed record FeatureField(string Key, string Label, bool Secret, string Value, bool Configured, bool Required = false);
 public sealed class FeatureSetting
 {
     public required string Id { get; init; }
@@ -172,6 +172,6 @@ public sealed class FeatureSetting
         ApplyFailed = value.TryGetProperty("error", out var error) && error.ValueKind != JsonValueKind.Null,
         ErrorMessage = error.ValueKind == JsonValueKind.Object && error.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.String ? message.GetString()! : "",
         Guide = OnePasswordItem.ReadGuide(value), Connection = OnePasswordItem.ReadConnection(value),
-        Fields = value.GetProperty("fields").EnumerateArray().Select(field => new FeatureField(field.GetProperty("key").GetString()!, field.GetProperty("label").GetString()!, field.GetProperty("secret").GetBoolean(), field.GetProperty("secret").GetBoolean() ? "" : field.GetProperty("value").GetString()!, field.GetProperty("configured").GetBoolean())).ToArray()
+        Fields = value.GetProperty("fields").EnumerateArray().Select(field => new FeatureField(field.GetProperty("key").GetString()!, field.GetProperty("label").GetString()!, field.GetProperty("secret").GetBoolean(), field.GetProperty("secret").GetBoolean() ? "" : field.GetProperty("value").GetString()!, field.GetProperty("configured").GetBoolean(), field.TryGetProperty("required", out var required) && required.ValueKind == JsonValueKind.True)).ToArray()
     };
 }

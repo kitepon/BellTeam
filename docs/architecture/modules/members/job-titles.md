@@ -13,23 +13,6 @@ Status: members server side implemented by i02 (`src/members/job-titles.mjs`, pr
 
 ## Function diagram
 
-```mermaid
-flowchart LR
-  BotMcp["bot MCP (profiles-mcp)<br/>list_job_titles / request_job_title_change"] --> Titles
-  Client["4 clients, authenticated Owner HTTP session"] --> OwnerHttp["members/owner-http<br/>job-title routes"]
-  OwnerHttp --> Titles["members job-titles (new)<br/>master, requests, history, migration"]
-  Titles --> Master[("owner/job-titles.json<br/>job-titles-history.jsonl<br/>job-title-requests/")]
-  Titles -->|"assign / delete: per-bot profile write"| Registry["BotRegistry<br/>bot.v9 jobTitleId, assignment"]
-  Titles -->|"result message"| Messages["conversation.messages<br/>requester → user record, requester notice"]
-  Registry --> Render["renderBotInstructions(profile, jobTitle, memory)"]
-  Titles --> Render
-  Render --> Project["project.composeInstructions → bots/id/AGENTS.md<br/>(runtime project-files)"]
-  Render --> Launch["profile.launchContext (remote seats)"]
-  Global["renderGlobalInstructions<br/>common → owner → user rules"] --> Homes["global.writeInstructions → 5 CLI homes"]
-  Global --> Launch
-  Registry --> Dir["list_bots/get_bot/get_self, HTTP DTO,<br/>call directory, room routing, memberIdentity"]
-```
-
 No approval route exists on the internal port or in the owner MCP. The only writers of the master are (a) approval of a request and (b) the human direct-edit routes, both reachable only through the authenticated Owner HTTP session; the only writer of `jobTitleId` in a profile is the same two paths plus the one-time migration and the new-bot default.
 
 ## Data
@@ -72,76 +55,25 @@ Change notice: a master or request change emits the existing members `watch` cha
 
 ### Request state diagram
 
-```mermaid
-stateDiagram-v2
-  [*] --> pending: request_job_title_change (validated, requester message recorded)
-  pending --> approved: human approve, baseVersion = version, all changes applied
-  pending --> rejected: human reject
-  pending --> stale: approve attempted with baseVersion ≠ version (409)
-  approved --> [*]: one result message to requester
-  rejected --> [*]: one result message to requester
-  stale --> [*]: one result message; requester re-reads list_job_titles and files again
-```
+The state machine is [job-title-request.machine.json](../../../../src/members/job-title-request.machine.json) (`diagrams show job-title-request`). The requester gets one result message when the request leaves `pending`.
 
 Self-exit: nothing waits on a pending request; a requester that is told `stale` or `rejected` files a new request with the current `version`. Pending requests do not expire and do not block other requests or direct edits; deleting a requester bot leaves its requests readable and decidable (the result message is dropped as `BOT_NOT_FOUND`).
 
 ### Apply order (approve and direct edit share it)
 
-```mermaid
-flowchart TD
-  A["check baseVersion = version, validate changes on a copy<br/>(≤10 titles, unique names, known ids/bots)"] -->|fail| X["409/400, nothing written"]
-  A --> H["append history line"]
-  H --> M["replace job-titles.json (version+1)"]
-  M --> R["request state := approved (or direct edit done)"]
-  R --> P["per affected bot (8 at a time): write profile jobTitleId, regenerate AGENTS.md (existing per-bot serialization)"]
-  P -->|"bot write or regeneration fails"| F["reported in result.failures; master stays applied;<br/>reader treats unknown/stale id as none; reconcile retries"]
-  P -->|"not all done within 30 s (one budget per request)"| C["answer now: unfinished bots listed in result.failures as JOB_TITLE_APPLY_CONTINUING;<br/>the writes keep running in members; a late failure goes to diagnostic MEMBERS_JOB_TITLE_APPLY_FAILED"]
-  P --> N["one result message to requester"]
-```
-
-The master and the request are one atomic decision (history, master rename, request state in that order; a crash between them is repaired by replay at the next start because `approved` is derived from the history line's `requestId`). Per-bot writes are not part of that atomicity: a failure never rolls the master back and never reports success for the failed bot. The caller's wait is bounded: the per-bot stage is serial work over every holder of a title (a coordinator/general edit touches nearly every Bot, each with profile read/write, an effect read of previous-session, an effect write of AGENTS.md), so it can outlast the 60 s members IPC deadline (2026-12-10 20:14 JST, v18: 503 MEMBERS_IPC_TIMEOUT although applied). The decision is answered by the 30 s budget at the latest. A bot whose title changed, or whose title text changed, gets its `AGENTS.md` regenerated; running CLIs read it at their next instruction load, the same contract as profile and user-rules edits.
+The master and the request are one atomic decision (history, master rename, request state in that order; `approved` is derived from the history line's `requestId`, which is written before the master, so a failure between the two leaves a request that reads `approved` while the change is not applied: a known fault, plan members-state-faults-20270101). Per-bot writes are not part of that atomicity: a failure never rolls the master back and never reports success for the failed bot. The caller's wait is bounded: the per-bot stage is serial work over every holder of a title (a coordinator/general edit touches nearly every Bot, each with profile read/write, an effect read of previous-session, an effect write of AGENTS.md), so it can outlast the 60 s members IPC deadline (2026-12-10 20:14 JST, v18: 503 MEMBERS_IPC_TIMEOUT although applied). The decision is answered by the 30 s budget at the latest. A bot whose title changed, or whose title text changed, gets its `AGENTS.md` regenerated; running CLIs read it at their next instruction load, the same contract as profile and user-rules edits.
 
 ### Shown preset name
 
-```mermaid
-stateDiagram-v2
-  [*] --> untouched: preset installed
-  untouched --> untouched: read, shown in the caller's language
-  untouched --> untouched: save sends the shown default back, stored name kept
-  untouched --> renamed: save or approved request with another name
-  renamed --> renamed: read, shown as written
-  renamed --> untouched: name set to the stored preset name again
-  untouched --> [*]: deleted
-  renamed --> [*]: deleted
-```
+A preset name is `untouched` while the stored name equals the preset: it is shown in the caller's language, and saving the shown default back keeps the stored name. A save or approved request with another name is shown as written until the stored preset name is set again.
 
 ### Shown preset name data flow
-
-```mermaid
-flowchart LR
-  Store[(job-titles.json: stored name)] --> Read["members HTTP handlers in the Body<br/>profiles-http, owner-http"]
-  Lang[Accept-Language] --> Read
-  Read -->|shown name| App[apps]
-  App -->|PUT name| Write["owner-http: shown default → stored name, untouched preset only"]
-  Write --> Edit[JobTitles.edit] --> Store
-```
 
 Nothing else reads the shown name, and no state is added: a restart shows the same result.
 
 ## Composition (all harnesses)
 
 Final order: `[common] → [owner info → user rules] → [job-title rules] → [bot info → AGENTS.local.md] → [remote-seat note] → [short-term memory, last]`.
-
-```mermaid
-flowchart LR
-  subgraph Home["Global (home AGENTS.md of each CLI)"]
-    C["1 common-agents.md"] --> O["2 owner info → user rules"]
-  end
-  subgraph Proj["Project bots/id/AGENTS.md"]
-    J["3 job-title rules (only if set)"] --> B["4 bot info + 担当 → AGENTS.local.md"] --> Mem["short-term memory (last)"]
-  end
-  Home --> Proj
-```
 
 - `renderGlobalInstructions(owner, rules, common)` changes to **common → owner info → user rules**, so a user-rules edit no longer invalidates the ~22 KB common prefix. Same function writes all five CLI homes and the remote `launchContext`.
 - `renderBotInstructions(profile, shortTermMemory, jobTitle)` renders, when `jobTitle` is set, a first block `# 役職（<name>）` carrying the rules text verbatim, before `# 自分のBot情報`. The free-text section heading `## 役職` becomes `## 担当` (value `assignment`). `composeProjectInstructions` is unchanged: `AGENTS.local.md` still goes before the memory marker, so it stays in layer 4 and memory stays last. One renderer (r12s): `BotRegistry.writeInstructions` / `prepareStartupContext` (the body registry and the members child registry alike) and `launchContext` render; each resolves the title from the members `JobTitles` reader (nothing outside members reads `owner/job-titles.json`) and hands runtime only `{botId, body}` (plus `previousSession`, `split?`) through `members/project-port.mjs` → runtime `project.writeInstructions` / `project.prepareStartupContext`. `ProjectFiles` (runtime) renders nothing and imports nothing from `members/`; it composes the local source and writes the body it is given.
@@ -153,24 +85,6 @@ flowchart LR
 - Re-render: on approval, regenerate the project `AGENTS.md` of every bot holding the changed title (or the reassigned bot). The global files are unaffected by job-title edits.
 
 ## One-time migration
-
-```mermaid
-flowchart TD
-  S["first lease-bearing owner.read of the new members generation<br/>(same slot as the generation global refresh)"] --> Q{"job-titles.json exists?"}
-  Q -->|no| Preset["write presets 統括 + 一般 (Owner-supplied texts), history actor migration"]
-  Q -->|yes| Keep["keep (Owner edits never overwritten)"]
-  Preset --> Each
-  Keep --> Each["for each bot.json still v8 (no jobTitleId key)"]
-  Each --> Bk["copy bot.json → bot.json.v8 once"]
-  Bk --> Map{"legacy position"}
-  Map -->|"contains 統括"| T["jobTitleId = coordinator"]
-  Map -->|"position and role both empty"| Z["jobTitleId = ''"]
-  Map -->|otherwise| G["jobTitleId = general"]
-  T --> W["write v9: assignment = position (unchanged), no position key"]
-  Z --> W
-  G --> W
-  W --> Re["regenerate AGENTS.md (CLAUDE.md = @AGENTS.md), global refresh"]
-```
 
 Counts on 2026-12-10: 45 統括 (including Ingrid's 統括向け指導教官, Owner-accepted), 111 一般 (including the 10 audit seats, Owner-accepted), 4 なし. The Body's own registry (`bootstrap.mjs`) is built with `migrateV8: false`, so a bot.v8 file is migrated only by the members release that declares bot.v9; otherwise the new Body would rewrite the files at boot and the still-installed v8 members child would refuse them (Rabbit .3, 023055Z). The step is idempotent per bot (a v9 file is skipped), failure of one bot is reported by diagnostic `MEMBERS_JOB_TITLE_MIGRATION_FAILED` once per generation and retried at the next `owner.read`; it never stops members. Common rules that conditioned on the free-text 役職 (`roles.coordinator` and the like) switch to "job title is 統括" in the same release (Behemoth's wording), so no coordinator loses its rules at the swap.
 

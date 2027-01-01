@@ -2,16 +2,7 @@
 
 runtimeエピネル。Kiroの実engine transactionは変更せず、Mollyの初期選択/onAdoptへ同形adoption recordを提供する。業務session/pending/uncertaintyはこのfileへ保存しない。
 
-```mermaid
-flowchart LR
-  Parent[同親startup root] --> Store[createExecutionAdoptionStore]
-  Store --> Read[固定state/execution-release.json / no-follow・owner・0600]
-  Read --> Generation[Kiro currentVersionId/previousVersionId]
-  Generation --> ACK[onAdopt save / 固定2field]
-  ACK --> File[同state FD内の一時file・fsync]
-  File --> Rename[同dir rename → directory fsync]
-  Rename --> Confirm[実保存ACK後だけ新root公開]
-```
+Flows: dynamic view `runtime_execution_loader` in [module.c4](module.c4).
 
 `createExecutionAdoptionStore({root})`はread/saveだけ。rootは親startup値、filename/component/pathを保存paramsへ追加しない。readは欠測時null、それ以外は既`bellteam.execution.adoption.v1`の厳密current/previous各null又はSHA64を返す。state dirとfileは同process UID/GID、group-other write/special mode・symlink・hardlinkを拒否する。原稿/資格/手動snapshotを混ぜない。
 

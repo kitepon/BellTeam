@@ -20,39 +20,7 @@ Execution owns the BellTeam consumer. Capability belongs to the selected or resi
 
 ## Data flow
 
-```mermaid
-flowchart LR
-  Member[Member and saved seat] --> Select[Select harness from the member and launch record]
-  Select --> Native[Public Aiterm launch and observation]
-  Select -->|Antigravity member| ACP[Antigravity machine only]
-  Select -->|Grok/Cursor saved mode or confirmed fresh seat| Native
-  Select -->|Exact Cursor fixture| CUR[Cursor machine read-only Ask]
-  CUR -->|confirmed machine receipt| State
-  CUR -->|unsupported or unconfirmed| Refused
-  LocalConfig[Parent loopback port and current Call Bridge setting] --> LocalMcp[Local wake and strict resume HTTP entries]
-  LocalMcp --> AcpLaunch
-  LocalMcp --> GrokAcp[Public Grok wake and strict resume]
-  GrokConfig[Grok home TOML registration including Aiterm stdio] --> GrokAcp
-  GrokAcp --> GrokSession[ACP session receives merged MCP registrations with seat headers]
-  CursorConfig[Local Cursor MCP configuration] --> CursorAcp[Cursor ACP session]
-  ACP -->|Ordinary writable wake| Turbo[Request Turbo for the selected seat]
-  Turbo --> LaunchSchema[Actual launcher schema]
-  LaunchSchema -->|Boolean available| AcpLaunch[Public Antigravity agent_launch]
-  LaunchSchema -->|Boolean absent: omit field| AcpLaunch
-  ACP -->|Setup or strict recovery: omit field| AcpLaunch
-  AcpLaunch -->|Terminal or registered remote| AntigravityRelay[Provider version check for the launch route]
-  AcpLaunch -->|Local confirmed machine receipt| State
-  AntigravityRelay -->|Confirmed machine receipt| State
-  AntigravityRelay -->|Typed old receiver refusal| Refused
-  AcpLaunch -->|Unsupported or unconfirmed| Refused[Return the refusal]
-  Native -->|confirmed no effect on unsupported mode| Legacy[Same target and operation via TUI]
-  Native -->|accepted| Queue[Same delivery and pinned completion]
-  Native -->|unknown| Reconcile[Existing status and observation reconciliation]
-  Native -->|session and actual launch mode| State[Execution activity and launch record]
-  Native -->|stream returned launch and cursor| Relay[Execution relay]
-  State -->|matching launch identity only| Relay
-  Relay -->|unchanged lines and optional harness| Conversation[Conversation storage and projection]
-```
+Data flow: `diagrams show execution_machine_harness`.
 
 Before exposing Antigravity registration or provider changes, install the Antigravity execution source and a conversation receiver that projects ACP. An older receiver can store the raw segment but cannot display ACP words or handle pending cards. The registered live trial remains part of the five-harness adoption gate.
 

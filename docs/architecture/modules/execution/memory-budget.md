@@ -26,21 +26,7 @@ The thresholds and soft ceiling are configurable by the Owner without restarting
 
 ## Function map
 
-```mermaid
-flowchart LR
-  CG["/sys/fs/cgroup memory.max, memory.stat anon"] --> MP["memoryPressure() (2 s cache): {anon, max, ratio} | null"]
-  MB["usage settings: memoryBudget {limitGb, softPercent, holdPercent, idleMinutes}"] --> MP
-  MB --> IS
-  MB --> LG
-  MP --> IS["IdleSessions.check: hot = ratio >= soft"]
-  IS -->|"idle time 0, 15 s tick"| CI["transport.closeIdle (hibernate; busy refused by Aiterm)"]
-  MP --> LG["LaunchGate.tight(): (anon + recent x 0.75 GB) / max >= hold"]
-  DL["AitermTransport.dispatch (legacy path = production: send first, wake when there is no seat)"] -->|"wake(bot, {job})"| WK["wakeNow"]
-  WK --> RS["refuseSweepUnderPressure(job)"]
-  RS -->|"sweep prompt AND tight"| RF["throw BOT_MEMORY_PRESSURE (not_started; receipt failed)"]
-  RS -->|"anything else, or not tight"| AL["agent_launch"]
-  WK -->|"launched()"| LG
-```
+Data flow: `diagrams show execution_memory_pressure`.
 
 ## Data flow
 
@@ -114,13 +100,6 @@ The refusal is a give-up, so its exit is stated as a transition, not as a hope:
 Question it answers (Tronie, Owner): did the memory control act, and how full did the container get? Nothing recorded it: an early sleep was one stderr line, a refusal only a failed delivery, the peak nowhere. Reader: whoever asks (Tronie, the Owner, Kiro), with `sudo cat /srv/bellteam/state/memory-budget.json` like the other execution state files.
 
 The record protects nothing and blocks nothing (not a guard): a write that fails is dropped, and delivery, sleep and refusal never wait for it.
-
-```mermaid
-flowchart LR
-  IS["IdleSessions.check: reading each check; early sleep = closeIdle done while hot"] -->|"peak(ratio) / earlySleep()"| MR["MemoryBudgetRecord (memory in the process)"]
-  LG["LaunchGate.tight(): effective share; refused sweep = refuseSweepUnderPressure threw"] -->|"peak(effective) / refusal()"| MR
-  MR -->|"write only when a count changes or the peak rises 1 point or more (tmp + rename)"| F["state/memory-budget.json: bellteam.memory-budget.v1"]
-```
 
 Data: `{ schema, since, early_sleep: { count, last_at }, refusal: { count, last_at }, peak: { share, at } }`. Counts and `since` are for this body process (a restart starts a new record: `since` says when); the file holds the last record until the next change. Times are ISO UTC; read them in JST.
 

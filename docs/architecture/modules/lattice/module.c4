@@ -11,19 +11,220 @@ model {
     p_schedules_read = port 'lattice-schedules-read (rows of the schedules.read effect)' { metadata { entry 'src/lattice/schedules-read.mjs#readSchedules' } }
     p_protocol = port 'lattice-protocol (methods, effects and their checks, shared with the body and distribution)' { metadata { entry 'src/lattice-protocol.mjs' } }
     p_child = port 'lattice-child (the child process runtime loads and its channel)' { metadata { entry ['src/lattice-entry.mjs', 'src/lattice-ipc.mjs'] } }
+
+    body = part 'Body side' {
+      description 'Seat tool, app API, write gates and BellTeam-side settings in the body'
+      metadata { source ['src/lattice/http-api.mjs', 'src/lattice/mcp.mjs', 'src/lattice/add-gate.mjs', 'src/lattice/add-gate-pass.machine.json', 'src/lattice/bug-lock.mjs', 'src/lattice/reminders.mjs', 'src/lattice/schedules-read.mjs', 'src/lattice-decisions.mjs'] }
+    }
+    child = part 'Child entry' {
+      description 'Child process entry, private IPC and root dispatch'
+      metadata { source ['src/lattice-entry.mjs', 'src/lattice-ipc.mjs', 'src/lattice-dispatcher.mjs', 'src/lattice-protocol.mjs'] }
+    }
+    core = part 'Core' {
+      description 'Per-chart memo, projection, stops, Owner actor, code chart'
+      metadata { source ['src/lattice/core.mjs', 'src/lattice/projection.mjs', 'src/lattice/code-chart.mjs', 'src/lattice/blockers.mjs', 'src/lattice/owner-task.mjs', 'src/lattice/web-seats.mjs'] }
+    }
+    prompts = part 'Prompts' {
+      description 'Startable notices, sweep prompts, wait alerts, Owner-lane hand-over'
+      metadata { source ['src/lattice/notices.mjs', 'src/lattice/nudge.mjs', 'src/lattice/wait-alerts.mjs', 'src/lattice/owner-decisions.mjs', 'src/lattice/retract-hold.machine.json'] }
+    }
+    runner = part 'CLI runner' {
+      description 'Runs the bundled lattice CLI and keeps the module records'
+      metadata { source 'src/lattice/cli.mjs' }
+    }
+    diagram = part 'Diagram gate' {
+      description 'Permission entries for the Ratchet diagram gate, private fetch and the diagram snapshot'
+      metadata { source ['src/lattice/diagram-gate.mjs', 'src/lattice/diagram-snapshot.mjs'] }
+    }
+    tests = part 'Tests' {
+      metadata { source ['test/helpers/no-live-root.mjs', 'test/lattice-add-gate.test.mjs', 'test/lattice-blockers.test.mjs', 'test/lattice-code-chart.test.mjs', 'test/lattice-codegraph.test.mjs', 'test/lattice-decisions.test.mjs', 'test/lattice-ipc.test.mjs', 'test/lattice-mount.test.mjs', 'test/lattice-notices.test.mjs', 'test/lattice-nudge.test.mjs', 'test/lattice-owner-decisions.test.mjs', 'test/lattice-owner-task.test.mjs', 'test/lattice-reminders.test.mjs', 'test/lattice-bug-lock.test.mjs', 'test/lattice-diagram-gate.test.mjs', 'test/lattice-diagram-snapshot.test.mjs', 'test/lattice-clones.test.mjs', 'test/lattice-clone-prestart.test.mjs', 'test/lattice-wait-alerts.test.mjs', 'test/lattice-late-notice.test.mjs', 'test/lattice-gemini-web-natural.test.mjs', 'test/lattice-process-wait.test.mjs', 'test/lattice.test.mjs', 'test/lattice-retention.test.mjs'] }
+    }
+    records = store 'state/lattice-module records'
+    reminderSettings = store 'lattice-reminders.json'
+    bugLocks = store 'bug lock files'
+    gateEntries = store 'diagram gate entries'
+    snapshot = store 'diagram snapshot'
   }
 
-  lattice -[unclassified]-> seat-clones.p_clone_dispatch
-  lattice -[unclassified]-> seat-clones.p_clone_lease
-  lattice -[unclassified]-> members.p_registry
-  lattice -[unclassified]-> conversation.p_messages
-  lattice -[unclassified]-> approval-box-extension.p_approval_box_port_p1_approvals_decisions_file_re
-  lattice -[unclassified]-> lattice-product.p_contract_lattice_cli_only_k1_k8_a102_charts_list
+  lattice.body -[wire]-> lattice.child 'private IPC: root calls' {
+    metadata { caller 'src/lattice-ipc.mjs#createLatticeParentChannel' callee 'src/lattice-entry.mjs' }
+  }
+  lattice.child -[calls]-> lattice.core
+  lattice.child -[calls]-> lattice.runner
+  lattice.child -[calls]-> lattice.diagram
+  lattice.core -[calls]-> lattice.prompts
+  lattice.core -[calls]-> lattice.runner
+  lattice.core -[calls]-> lattice.diagram
+  lattice.core -[calls]-> lattice.body
+  lattice.body -[calls]-> lattice.child
+  lattice.prompts -[calls]-> diagrams.p_runner
+  lattice.body -[calls]-> diagrams.p_runner
+  lattice.diagram -[calls]-> lattice.core
+  lattice.prompts -[calls]-> lattice.core
+  lattice.runner -[calls]-> lattice.diagram
+  lattice.runner -[calls]-> lattice.prompts
+  lattice.runner -[calls]-> lattice.child
+  lattice.core -[calls]-> lattice.child
+  lattice.prompts -[calls]-> lattice.child
+  lattice.diagram -[calls]-> lattice.child
+
+  lattice.runner -[writes]-> lattice.records { metadata { caller 'src/lattice/cli.mjs#writeRecord' } }
+  lattice.body -[writes]-> lattice.reminderSettings { metadata { caller 'src/lattice/reminders.mjs#createLatticeReminders' } }
+  lattice.body -[writes]-> lattice.bugLocks { metadata { caller 'src/lattice/bug-lock.mjs#recordBugLock' } }
+  lattice.diagram -[writes]-> lattice.gateEntries { metadata { caller 'src/lattice/diagram-gate.mjs#apply' } }
+  lattice.diagram -[writes]-> lattice.snapshot { metadata { caller 'src/lattice/diagram-snapshot.mjs#replace' } }
+
+  lattice.runner -[wire]-> lattice-product.p_contract_lattice_cli_only_k1_k8_a102_charts_list 'lattice CLI' {
+    metadata { caller 'src/lattice/cli.mjs#createLatticeCli' }
+  }
+  lattice.diagram -[wire]-> system.p_programs 'git and diagrams snapshot' { metadata { caller 'src/lattice/diagram-snapshot.mjs' } }
+
+  lattice.child -[wire]-> members.p_registry 'IPC effect members.list' {
+    metadata { caller 'src/lattice-ipc.mjs#createLatticeChildChannel' callee 'src/bot-registry.mjs#BotRegistry.listForClient' }
+  }
+  lattice.child -[wire]-> conversation.p_messages 'IPC effect messages.send' {
+    metadata { caller 'src/lattice-ipc.mjs#createLatticeChildChannel' callee 'src/messenger.mjs#BellTeamMessenger.sendmessage' }
+  }
+  lattice.child -[wire]-> execution.p_observation 'IPC effect turns.read, turns.lastEndedAt, claude.load' {
+    metadata { caller 'src/lattice-ipc.mjs#createLatticeChildChannel' callee 'src/aiterm-transport.mjs#AitermTransport.runningState' }
+  }
+  lattice.child -[wire]-> integration.p_lattice_effect_aicontrol_read 'IPC effect aiControl.read' {
+    metadata { caller 'src/lattice-ipc.mjs#createLatticeChildChannel' callee 'src/lattice-facade.mjs#createLatticeEffects' }
+  }
+  lattice.child -[wire]-> integration.p_lattice_effect_schedules_read_extended_process_w 'IPC effect schedules.read' {
+    metadata { caller 'src/lattice-ipc.mjs#createLatticeChildChannel' callee 'src/lattice-facade.mjs#createLatticeEffects' }
+  }
+  lattice.child -[wire]-> integration.p_lattice_effect_schedules_selfremoved 'IPC effect schedules.selfRemoved' {
+    metadata { caller 'src/lattice-ipc.mjs#createLatticeChildChannel' callee 'src/lattice-facade.mjs#createLatticeEffects' }
+  }
+  lattice.child -[wire]-> members.p_process_waits 'IPC effect processWaits.taskEnded' {
+    metadata { caller 'src/lattice-ipc.mjs#createLatticeChildChannel' callee 'src/members/process-waits.mjs#taskEnded' }
+  }
+  lattice.child -[wire]-> auth-mediation.p_repo_read_parent_only_reporead_acquire_the_body_ 'IPC effect diagrams.credential' {
+    metadata { caller 'src/lattice-ipc.mjs#createLatticeChildChannel' callee 'src/auth-mediation/core.mjs#repoRead' }
+  }
+  lattice.child -[wire]-> approval-box-extension.p_open_card_read_root_opencards_o8_r9_proposed_202 'IPC effect approvals.openCards' {
+    metadata { caller 'src/lattice-ipc.mjs#createLatticeChildChannel' callee 'src/approval-box-extension-dispatcher.mjs#createApprovalsDispatcher' }
+  }
+  lattice.child -[wire]-> lattice.body 'IPC effect reminders.read' {
+    metadata { caller 'src/lattice-ipc.mjs#createLatticeChildChannel' callee 'src/lattice/reminders.mjs#createLatticeReminders' }
+  }
+  lattice.child -[wire]-> lattice.body 'IPC effect decisions.file, decisions.read, decisions.cancel' {
+    metadata { caller 'src/lattice-ipc.mjs#createLatticeChildChannel' callee 'src/lattice-decisions.mjs#createLatticeDecisions' }
+  }
+  lattice.child -[wire]-> seat-clones.p_clone_dispatch 'IPC effect clones.dispatch, clones.held' {
+    metadata { caller 'src/lattice-ipc.mjs#createLatticeChildChannel' callee 'src/seat-clones-parent.mjs#createSeatClonesFacade' }
+  }
+  lattice.child -[wire]-> seat-clones.p_clone_lease 'IPC effect clones.leaseOf, clones.bind, clones.confirm' {
+    metadata { caller 'src/lattice-ipc.mjs#createLatticeChildChannel' callee 'src/seat-clones-parent.mjs#createSeatClonesFacade' }
+  }
+
+  lattice.body -[injected]-> approval-box-extension.p_approval_box_port_p1_approvals_decisions_file_re {
+    metadata { caller 'src/lattice-decisions.mjs#createLatticeDecisions' callee 'src/approval-box-extension-protocol.mjs#validateApprovalsEffect' }
+  }
+  lattice.body -[calls]-> conversation.p_conversation_read_arm
+  lattice.body -[calls]-> integration.p_http_response
+  lattice.body -[calls]-> integration.p_json_file
+  lattice.body -[calls]-> integration.p_http_mcp
+  lattice.child -[calls]-> runtime.p_module_runner
 }
 
 views {
   view lattice_function of lattice {
     title 'Lattice工程表'
     include *, * -> lattice, lattice -> *
+  }
+
+  dynamic view lattice_seat_call {
+    title 'A seat calls the lattice tool'
+    integration -> lattice.p_lattice_seat 'project, name?, args, input?, caller Bot'
+    lattice.body -> lattice.child 'run (after the write gates)'
+    lattice.child -> lattice.core 'root call'
+    lattice.core -> lattice.runner 'seat command, name set'
+    lattice.runner -> lattice-product.p_contract_lattice_cli_only_k1_k8_a102_charts_list 'lattice CLI'
+    lattice.runner <- lattice-product.p_contract_lattice_cli_only_k1_k8_a102_charts_list 'result and notices'
+    lattice.body <- lattice.child 'exitCode, result, stdout, stderr'
+  }
+
+  dynamic view lattice_app_read {
+    title 'An app reads charts, history and stops'
+    integration -> lattice.p_lattice_chart 'GET charts, chart, history, blockers, events; unblock'
+    lattice.body -> lattice.child 'charts, chart, refresh, blockers, unblock'
+    lattice.child -> lattice.core 'root call'
+    lattice.core -> lattice.runner 'charts list and source, display read, unblock'
+    lattice.runner -> lattice-product.p_contract_lattice_cli_only_k1_k8_a102_charts_list 'lattice CLI'
+    lattice.child -> members.p_registry 'members.list'
+    lattice.body <- lattice.child 'projection (cards, edges, waits)'
+  }
+
+  dynamic view lattice_notices {
+    title 'A write releases waiting tasks'
+    lattice.core -> lattice.prompts 'notices of a write, or of the list after a new child'
+    lattice.child -> members.p_registry 'members.list'
+    lattice.child -> lattice.body 'reminders.read'
+    lattice.child -> conversation.p_messages 'messages.send to each recipient'
+    lattice.core -> lattice.runner 'notice ack per lane'
+    lattice.runner -> lattice-product.p_contract_lattice_cli_only_k1_k8_a102_charts_list 'lattice CLI'
+  }
+
+  dynamic view lattice_sweep {
+    title 'The one-minute sweep'
+    lattice.body -> lattice.child 'nudge'
+    lattice.child -> lattice.core 'root call'
+    lattice.child -> lattice.body 'reminders.read'
+    lattice.core -> lattice.prompts 'cards of the enabled charts'
+    lattice.child -> execution.p_observation 'turns.read, claude.load'
+    lattice.child -> integration.p_lattice_effect_aicontrol_read 'aiControl.read'
+    lattice.child -> seat-clones.p_clone_dispatch 'clones.held, clones.dispatch'
+    lattice.child -> conversation.p_messages 'one prompt per lane Bot'
+    lattice.core -> lattice.runner 'records: what was told, retract holds'
+    lattice.runner -> lattice.records 'saved'
+  }
+
+  dynamic view lattice_waits {
+    title 'Wait alerts and process waits'
+    lattice.core -> lattice.prompts 'cards, connections and waiters'
+    lattice.child -> integration.p_lattice_effect_schedules_read_extended_process_w 'schedules.read'
+    lattice.child -> integration.p_lattice_effect_schedules_selfremoved 'schedules.selfRemoved'
+    lattice.child -> members.p_process_waits 'processWaits.taskEnded'
+    lattice.child -> approval-box-extension.p_open_card_read_root_opencards_o8_r9_proposed_202 'approvals.openCards'
+    lattice.child -> conversation.p_messages 'alert to the lane or coordinator'
+  }
+
+  dynamic view lattice_owner_lane {
+    title 'An Owner-lane task goes to the chart creator'
+    lattice.core -> lattice.prompts 'startable Owner-lane card'
+    lattice.child -> conversation.p_messages 'hand-over, once'
+    lattice.prompts -> lattice.child 'record'
+    lattice.core -> lattice.runner 'write the record'
+    lattice.runner -> lattice.records 'owner-decisions.json'
+    lattice.child -> lattice.body 'decisions.read, decisions.cancel (old requests)'
+    lattice.body -> approval-box-extension.p_approval_box_port_p1_approvals_decisions_file_re 'approvals.decisions'
+  }
+
+  dynamic view lattice_owner_task {
+    title 'The Approval Box extension works on decision tasks'
+    approval-box-extension -> lattice.p_lattice_owner_task_facade_ownertask_facade_link_ 'ownerTask, link, unlink'
+    lattice.child -> lattice.core 'root call'
+    lattice.core -> lattice.runner 'lattice command as the Owner actor'
+    lattice.runner -> lattice-product.p_contract_lattice_cli_only_k1_k8_a102_charts_list 'lattice CLI'
+  }
+
+  dynamic view lattice_clone_tasks {
+    title 'Seat clones start, release and read tasks'
+    seat-clones -> lattice.p_lattice_clone_tasks 'tasks.start, tasks.release, tasks.state'
+    lattice.child -> lattice.core 'root call'
+    lattice.child -> seat-clones.p_clone_lease 'clones.leaseOf, clones.bind'
+    lattice.core -> lattice.runner 'todo show, start, retract, note'
+    lattice.runner -> lattice-product.p_contract_lattice_cli_only_k1_k8_a102_charts_list 'lattice CLI'
+  }
+
+  dynamic view lattice_diagram_gate {
+    title 'Diagram gate entries and snapshot'
+    lattice.core -> lattice.diagram 'held tasks of every chart'
+    lattice.diagram -> lattice.gateEntries 'one file per seat session'
+    lattice.child -> auth-mediation.p_repo_read_parent_only_reporead_acquire_the_body_ 'diagrams.credential (private repository)'
+    lattice.diagram -> system.p_programs 'git fetch, diagrams snapshot'
+    lattice.diagram -> lattice.snapshot 'snapshot.json'
   }
 }

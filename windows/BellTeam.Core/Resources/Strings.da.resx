@@ -1176,14 +1176,14 @@ Deltagere
   <data name="SettingsStatus_Title_Retention" xml:space="preserve"><value>Gamle data</value></data>
   <data name="SettingsStatus_Detail_Retention" xml:space="preserve"><value>Slet og flyt gamle data</value></data>
   <data name="Member_Scheduler" xml:space="preserve"><value>Automatisering</value></data>
-  <data name="OpenCodeFailure_TrialEnded" xml:space="preserve"><value>Prøveperioden er slut. Skift til en anden AI eller model.</value></data>
-  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Månedens prøvekvote er brugt op. Skift til en anden AI eller model.</value></data>
-  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Dit Google-login er udløbet. Log ind igen under “{0}”.</value></data>
-  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>Du er ikke logget ind på OpenCode endnu. Log ind under “{0}”.</value></data>
-  <data name="OpenCodeFailure_CreditUsed" xml:space="preserve"><value>Kreditten på 100 $ er brugt op. Skift til en anden model.</value></data>
-  <data name="OpenCodeFailure_KeyProblem" xml:space="preserve"><value>Nøglen til kreditten på 100 $ kunne ikke bruges. Tjek nøgleindstillingerne.</value></data>
-  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google har travlt og kunne ikke svare lige nu. Vent lidt, og send igen.</value></data>
-  <data name="OpenCodeFailure_CreditOff" xml:space="preserve"><value>Ikke sendt, fordi “Brug kreditten på 100 $ i OpenCode” er slået fra. Slå den til, eller skift til en prøvemodel.</value></data>
+  <data name="OpenCodeFailure_PlanNotEligible" xml:space="preserve"><value>Denne Google-konto kan ikke bruge modellerne i Ultra-prøveperioden. Du har enten ikke Google AI Ultra, eller prøveperioden er udløbet. Skift til en model med API-nøgle eller en anden AI.</value></data>
+  <data name="OpenCodeFailure_AllowanceUsed" xml:space="preserve"><value>Du har opbrugt månedens kvote for Ultra-prøveperioden. Skift til en model med API-nøgle eller en anden AI.</value></data>
+  <data name="OpenCodeFailure_SignInExpired" xml:space="preserve"><value>Dit Google-login er udløbet. Google kræver, at du logger ind hver 7. dag. Log ind igen via »{0}«.</value></data>
+  <data name="OpenCodeFailure_NotSignedIn" xml:space="preserve"><value>Du er endnu ikke logget ind på OpenCode. Log ind via »{0}«.</value></data>
+  <data name="OpenCodeFailure_ApiLimitUsed" xml:space="preserve"><value>Du har opbrugt din saldo eller nået din grænse for Gemini API. Tjek Google AI Studio, eller skift til en anden model.</value></data>
+  <data name="OpenCodeFailure_ApiKeyProblem" xml:space="preserve"><value>Gemini API-nøglen kunne ikke bruges. Tjek nøglen under »Brug Gemini API-nøgle i OpenCode« i indstillingerne.</value></data>
+  <data name="OpenCodeFailure_RateLimited" xml:space="preserve"><value>Google er overbelastet og kunne ikke svare. Vent lidt, og send igen.</value></data>
+  <data name="OpenCodeFailure_ApiKeyOff" xml:space="preserve"><value>Beskeden blev ikke sendt, fordi »Brug Gemini API-nøgle i OpenCode« er slået fra. Slå indstillingen til, eller skift til en anden model.</value></data>
   <data name="RoomSend_Separator" xml:space="preserve"><value>, </value></data>
   <data name="RoomSend_Rest" xml:space="preserve"><value>{0} +{1}</value></data>
   <data name="RoomSend_NotDelivered" xml:space="preserve"><value>Ikke leveret til: {0}</value></data>

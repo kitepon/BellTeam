@@ -5,6 +5,8 @@ import { join } from 'node:path'
 import { after, test } from 'node:test'
 import { Diagnostics, createDiagnosticsAdminServer } from '../src/diagnostics.mjs'
 import { createBellTeamServer } from '../src/http-server.mjs'
+import { attachOlrwOwnerQuestion } from '../src/olrw-management-caller.mjs'
+import { createOlrwAuthConsumer } from '../src/usage/olrw-auth-consumer.mjs'
 
 const root = await mkdtemp(join(tmpdir(), 'bellteam-diagnostics-'))
 after(() => rm(root, { recursive: true, force: true }))
@@ -41,6 +43,29 @@ test('the facade\'s LATTICE_UNAVAILABLE cause row is a registered warn report', 
   await diagnostics.initialize()
   const row = await diagnostics.record({ code: 'LATTICE_UNAVAILABLE', module: 'integration', diagnostic_log: 'CHILD_UNAVAILABLE charts' })
   assert.equal(row.severity, 'warn'); assert.equal(row.diagnostic_log, 'CHILD_UNAVAILABLE charts')
+})
+
+test('an unconfirmed OLRW run of the real caller and consumer is recorded', async t => {
+  const diagnostics = new Diagnostics(join(root, 'olrw-registry.json'))
+  await diagnostics.initialize()
+  const item = { botId: 'bot', question: 'synthetic?', options: ['yes', 'no'], allowOther: false, status: 'open' }
+  let listener
+  const caller = attachOlrwOwnerQuestion({
+    plan: { questionId: 'q', requesterBotId: 'bot', question: item.question, options: item.options, answer: 'yes' },
+    ownerQuestions: { get: () => ({ ...item }), watch: fn => { listener = fn; return () => {} } },
+    aiControl: { admit: () => () => {} }, assertAuthorized: async () => {},
+    createConsumer: ({ assertAuthorized }) => createOlrwAuthConsumer({ secretRequests: {}, runDirectory: join(root, 'olrw-run'), assertAuthorized,
+      context: { runId: 'run', requesterBotId: 'bot', toolId: 'olrw-auth', sessionId: 'session', protectedHosted: 'other', roomId: null, expiresAt: new Date(Date.now() + 60000).toISOString() },
+      auth: { start: async () => { throw new Error('secret text') }, status: async () => {}, respond: async () => {}, cleanup: async () => {} } }),
+    reportFailure: (code, diagnostic_log) => diagnostics.record({ code, module: 'integration', diagnostic_log }),
+  })
+  t.after(() => caller.close())
+  item.status = 'answered'; item.answer = 'yes'
+  listener(); await caller.result
+  const [row] = diagnostics.list()
+  assert.equal(row.category, 'OLRW_MANAGEMENT_EXECUTION_UNCONFIRMED')
+  assert.equal(row.severity, 'warn')
+  assert.equal(row.diagnostic_log, 'unknown native_unconfirmed')
 })
 
 test('診断を署名で集計し、解決後の再発を開き直す', async () => {

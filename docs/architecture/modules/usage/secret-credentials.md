@@ -43,17 +43,6 @@ Fact: until now a value entered usage only through an Owner `secrets.submit` on 
 | SecretCredentials.erase | Serialized. For every module handle of the scope: revoke if live (revision n+1, `unbound` event), then delete its value file (missing is fine). Nothing live and nothing to delete is also success, so a retry after a partial failure finishes the erase and an erase of an absent scope is a no-op. |
 | Read | Unchanged for consumers: `current(scope)` then `withResolved(handle, {terminalId, memberId:null, purpose}, consume)`. For a `module` handle `resolve` reads its value file instead of a request source; a missing or unreadable file is the fixed `SECRET_SOURCE_UNAVAILABLE` (no availability event: the module's own 401 / unavailable path erases and reconnects). |
 
-```mermaid
-flowchart LR
-  Child[module child: Approval Box extension] -->|session.put / get / erase effect| Molly[parent effects, a199b]
-  Molly -->|credentials.put / current+withResolved / erase| Cred[usageAssembly.credentials]
-  Cred -->|secrets.put / resolve / erase, system-only| Usage[usage child SecretCredentials]
-  Usage -->|temp+rename 0600| Value[(state/secret-module-values/handle)]
-  Usage -->|handle record, module:true| Handles[(state/secret-credentials)]
-  Usage -->|bound / revision / unbound: handle DTO only| Sel[parent selection index]
-  Value -->|memory only, inside consume| Molly
-```
-
 State and protection:
 
 | State / transition | Meaning and self-exit |
@@ -68,28 +57,6 @@ Protection named: secret exposure (the value lives only in a 0600 file under Bel
 State compatibility: `secretEncoding` stays `stored-or-private-reference-v2`. A usage child without this feature rejects the unknown methods (the module keeps answering unavailable, as before) and never reads a `module` record as anything it can resolve, so no earlier state is reinterpreted.
 
 ## Data flow and private storage
-
-```mermaid
-flowchart LR
-  Owner[Owner secret input] -->|stored value or private op reference| Requests[SecretRequests]
-  Requests --> Sources[(private source records / 0600)]
-  Requests --> Cards[public metadata + inputOptions]
-  Parent[authenticated parent] -->|fixed request + terminal/purpose| Credentials[SecretCredentials]
-  Credentials -->|opaque handle/revision/available| Terminal[terminals]
-  Terminal -->|handle + authorized context| Facade[private withResolved]
-  Facade --> Credentials
-  Credentials --> Sources
-  Credentials --> Stored[(legacy private value file)]
-  Credentials --> OP[server or terminal-local op provider]
-  OP -->|memory only| Credentials
-  Credentials -->|resolved value only| Consume[trusted consumer callback]
-  OP -->|availability transition| Credentials
-  Credentials -->|handle/revision/available/reason| Terminal
-  Withdraw[requesting Bot withdraw / Owner cancel of a submitted bot request] --> Requests
-  Requests -->|eraseRequest| Credentials
-  Credentials -->|revoke bound handles, delete| Sources
-  Credentials -->|delete| Stored
-```
 
 Public request JSON and private source records are separate. Existing stored files retain UTF-8 exclusive 0600 semantics. 1Password sources persist only reference/provider metadata in `state/secret-sources`; resolved values remain in memory. Handles/bindings/revisions live in `state/secret-credentials`. Public metadata, projections, conversation, notifications, diagnostics and events contain neither values nor source identity; source records remain private. Private file reads retain owner/mode/link checks and a bounded size.
 
@@ -140,20 +107,6 @@ A parent-only opaque selection index in NativeSecretCredentials is the single cu
 
 `credentials.unbind(handle,scope)` durably revokes the matching handle and clears only that selected handle. Revoked handles fail before any read; parent withResolved also checks its current-selection fence. Reason unbound removes parent recovery tracking; it is not an unavailable credential to retry. A corrected/new Owner request can bind a new handle normally. New schema interpretation is stored-or-private-reference-v2 because older children would ignore revocation/Owner scope. Existing stored/reference values are not copied or migrated.
 
-```mermaid
-flowchart LR
-  Route[terminals key route / Owner authorization] --> Create[usage requestTerminalKey / retained scope]
-  Create --> Card[Owner secret card / botId null]
-  Card --> Submit[existing public submit]
-  Submit --> Source[private stored value or op reference]
-  Source --> Bind[submitted request + exact scope bind]
-  Bind --> Select[parent opaque current selection]
-  Select --> Event[scoped handle event -> terminals registry]
-  Restart[restart current lookup] --> Select
-  Delete[Owner key delete] --> Revoke[durable revoke + selection tombstone]
-  Revoke --> Event
-```
-
 Secret input resolves handles for the trusted parent ingestion callback; execution814 carries metadata only and invokes that parent port. The private UID1000 native consumer receives OpenSSH key bytes by stdin/EOF through the existing seat process runner, never value argv/env/files/PTY/MCP arguments. Its ingestion CLI is Elegg-owned. Sudo-key is a later explicit sudo authentication secret (normally UTF-8 password); ordinary SSH launch retains only its handle and does not resolve or use it.
 
 Completion correlation: scoped events include requestId; current returns {handle,revision,available,requestId}|null. Native-origin requestId is null. Owner create/submit/delete are serialized: creating B cancels pending A in the same scope; unbind cancels pending scope cards. Terminals applies only the exact pending requestId together with its captured target revision; this prevents a deleted/replaced request from being applied late. Source binding validates the request's retained scope independently of the submit body.
@@ -194,18 +147,6 @@ Production cause: the server-side OnePasswordSource tried `/srv/bellteam/shared/
 | Usage IPC / HTTP | Owner-only `secrets.onePasswordItems {id}` → array of `{title,vault,reference}`. Owner HTTP `GET /api/secret-requests/:id/onepassword-items` → `{items}`; not served to internal (Bot) callers. Submit DTO is unchanged: `{source:'onepassword',reference}`. |
 | Web secret card | For `purpose: terminal.ssh` with 1Password connected, the reference field is a select filled from the items route (title and vault shown); other purposes keep the reference text field. The key textarea carries `data-1p-ignore` so browser autofill does not insert a public key. |
 
-```mermaid
-flowchart LR
-  Owner -->|Settings 1Password連携: token once| Settings[FeatureSettings onePassword]
-  Settings -->|0600 settings.json, never listed back| Token[(token)]
-  Token -->|private reader, per-call env| OP[op on PATH /usr/local/bin/op]
-  Card[terminal.ssh card] -->|GET items, Owner only| Requests
-  Requests -->|listSshKeys| OP
-  OP -->|title, vault, ids only| Card
-  Card -->|existing submit: source+reference| Requests
-  Requests -->|registerSource / bind| Credentials[SecretCredentials]
-```
-
 Vault scope is the Owner's ruling (Trony 2026-11-09): the existing key is imported as an SSH Key item into a vault the service account already reads; access is not widened. Token state: no token → op unavailable → stored input remains (same self-exit: saving the Settings token, or op recovering, flips availability).
 
 ### Sudo password picker and picker search (2026-11-10, Owner via Trony)
@@ -218,18 +159,6 @@ Owner: 「Sudoも同じインターフェースにしたらいいのに。」「
 | SecretRequests | `onePasswordItems(id)` picks the lister by the pending request's purpose: `terminal.sudo` -> `listPasswords()`, every other purpose -> `listSshKeys()` (unchanged). `terminal.login` stays paste-only and never reaches the picker. |
 | Usage IPC / HTTP | Unchanged method, route, Owner-only rule and result validator. |
 | Web secret card | `terminal.sudo` uses the same picker as `terminal.ssh`: choices 「1Passwordのパスワードから選ぶ」 / 「パスワードを入力して保存する」, same notes pattern, same primary 「登録して続ける」. The value field stays the one-line password input. Both pickers get a search box (`type=search`, label 「名前や保管庫で絞り込む」) above the select; typing rebuilds the options to the items whose title or vault contains the text (case-insensitive). The first option reads 「N件から選んでください」. A selection that no longer matches is cleared; no match shows 「「…」に合う…がありません」. Search text is not secret and is not sent. Full width, usable at 360 px. The secret dialog gets dark-mode colors (same values as the settings sheet tokens), since it sits outside that sheet. |
-
-```mermaid
-flowchart LR
-  Sudo[terminal.sudo card] -->|GET items, Owner only| Requests
-  SSH[terminal.ssh card] -->|GET items, Owner only| Requests
-  Requests -->|purpose terminal.sudo: listPasswords| OP[op on PATH]
-  Requests -->|other purposes: listSshKeys| OP
-  OP -->|title, vault, ids only| Filter[Web search box: title/vault contains text]
-  Filter -->|visible options| Select[select]
-  Select -->|existing submit: source+reference| Requests
-  Requests -->|registerSource / bind sudoKeyRef| Credentials[SecretCredentials]
-```
 
 Mixed versions: the Web ships independently, and an older body returns SSH Key references for every purpose. The sudo picker therefore keeps only references ending in `/password`; against an older body it lists nothing selectable (「1Passwordで読めるパスワードがありません。」) and the typed input stays available, so an SSH private-key reference never becomes `sudoKeyRef`. The SSH picker is unchanged.
 
@@ -247,19 +176,6 @@ Owner: 「1passwordを使うユーザー向けに、それを入力する欄が�
 | Web Settings | The `onePassword` header carries a badge with an icon: 連携中 green / 未連携 grey / 失敗 red (the plain error message is shown once, in the result line above the save button, also when Settings opens on a failed state). The guide sits behind 「作り方を見る」, open until connected. When connected, one line shows the readable vaults and the SSH key count (zero keys gives a next action). The token field is followed by the primary action 「保存して連携を確かめる」. While the PATCH runs (it returns after the whoami check and inventory), the button reads 「連携を確かめています…」 (disabled, aria-busy) and a result line right above it says 「1Passwordにつないで確かめています…」. The line then shows the outcome from the PATCH response `{setting}` only: connected 「連携できました。」 + the vault/SSH key line; failed 「連携できませんでした。」 + `error.message` (plain reason and next action); turned off 「連携を解除しました。」; a refused request leaves the line empty and the existing form error shows the reason. A later settings refresh re-shows a failure there and hides a failure that has cleared; it never overwrites the line while a check runs. The card has no separate top alert for onePassword. Empty error lines take no height, so the token field is followed directly by the result line and the button. Saving with a pasted token turns it on. Dark mode uses the owner-dialog tokens. |
 | Web SSH card | Plain wording: the request message is 「端末「…」で使うSSH鍵を登録してください。」, and the choices are 「1Passwordの鍵から選ぶ」 / 「鍵を貼り付けて保存する」. 1Password connected: the picker (#836). Not connected: the paste field shows a short guide (pasting an OpenSSH private key, or setting up 1Password連携 in Settings to pick from a list). |
 
-```mermaid
-flowchart LR
-  Owner[Owner / user] -->|PATCH /api/settings/onePassword {enabled,values:{token}}| FS[FeatureSettings onePassword]
-  FS -->|0600 settings.json| Store[(token)]
-  FS -->|onChange| Svc[usage services]
-  Svc -->|refreshAvailability| OP[op whoami, token in env only]
-  OP -->|available / reason| Svc
-  Svc -->|error code + plain message| FS
-  Svc -->|inventory: vault names + SSH key count| FS
-  FS -->|list: guide, status, error, connection, token empty| Screen[Settings badge 連携中/未連携/失敗]
-  OP -->|available| Cards[pending SSH cards: picker]
-```
-
 ### One-shot terminal.login password (Crust S4, 2026-11-10)
 
 Terminals self-service ([terminals README S4](../terminals/README.md)) needs the terminal's login password once to run Aiterm `authorize-key`. It reuses the Owner terminal key contract with a third purpose, `terminal.login`; no new method or route. The only added input is the optional `os` below (2026-11-11, Crust/Anis W-MAC 16c).
@@ -271,16 +187,6 @@ Terminals self-service ([terminals README S4](../terminals/README.md)) needs the
 | Submit | The value is held only in the usage child's memory, keyed by requestId. Nothing is written under `state/secret-values`; the request record has no `path`. The existing bind runs, so terminals receives the usual `credential` event `{terminalId, purpose:'terminal.login', handle, revision, available, reason:'bound', requestId}` and `current(scope)` returns it. |
 | Consume | `withResolved(handle, {terminalId, memberId:null, purpose:'terminal.login'}, consume)` first revokes the handle (event reason `unbound`), then takes the value out of memory and hands it to `consume`. A second or concurrent call gets SECRET_REQUEST_CLOSED (409) before any value. The value is gone whether `consume` succeeds or fails; a rejected password needs a new card. The parent `withResolved` hands a `terminal.login` value straight to `consume` without the native selection fence, because the child's `unbound` projection tombstones the scope before the value returns (login is never native). |
 | Restart | A usage restart loses the value. Restored `terminal.login` handles load as revoked (in memory, no write), so `current(scope)` returns null and terminals asks for a new card. |
-
-```mermaid
-flowchart LR
-  T[terminals POST keys/ssh/authorize] -->|requestTerminalKey terminal.login| R[SecretRequests]
-  R --> C[Owner card: paste only]
-  C -->|submit value| M[(child memory: requestId -> value)]
-  M --> B[bind handle] -->|credential event bound + requestId| T
-  T -->|withResolved once| W[revoke handle, take value] -->|value| P[parent consume -> Aiterm authorize-key stdin]
-  W -->|credential event unbound| T
-```
 
 Protection: secret exposure (the password is never persisted, logged or reusable). Exit: every new request or Owner submit starts a fresh one-shot; nothing sticky.
 
@@ -295,15 +201,6 @@ A Bot's `request_secret` may ask for a value that is used once (for example a Cl
 | Submit | The value is held only in the usage child's memory, keyed by requestId. Nothing is written under `state/secret-values`; the request record has no `path`. The completion notification therefore points the Bot to the approved resolver, not to a file. |
 | Consume | `resolveValue(id)` takes the value out of memory once. A second or concurrent call gets SECRET_REQUEST_CLOSED; the value is gone whether the consumer succeeds or fails. |
 | Retention | Until the first resolve, or until the usage child restarts (then the value is lost and resolve gets SECRET_REQUEST_CLOSED). Cancelling or withdrawing a pending card never held a value. |
-
-```mermaid
-flowchart LR
-  Bot[Bot request_secret oneTime:true] --> R[SecretRequests]
-  R --> C[Owner card: typed input only]
-  C -->|submit value| M[(child memory: requestId -> value)]
-  Consumer[approved resolver] -->|resolveValue once| M
-  M -->|value, then deleted| Consumer
-```
 
 Protection: secret exposure (a one-time value is never persisted or reusable). Exit: the Bot asks a new card; nothing sticky.
 

@@ -4,26 +4,7 @@
 
 ## 正本を用意してからサービスを開始する
 
-```mermaid
-flowchart TD
-  Supervisor["通常起動のlock確認"] --> Bootstrap["席窓口と台帳の準備"]
-  Bootstrap --> Setup["setupを順に実行<br/>CLI登録・指示を更新"]
-  Setup --> Services["各機能とcallbackを組む"]
-  Services --> Runtime["HTTPと内部MCPを組む"]
-  Runtime --> Signals["SIGINT/SIGTERMを先に登録<br/>以後のsignalはstopへ"]
-  Signals --> Features["任意機能を初期化<br/>履歴watchを登録"]
-  Features --> Listen["private Unix業務HTTP・内部MCP listenを確認"]
-  Listen --> Quiesce["本体quiesce socket<br/>/run/bellteam-server/quiesce 0700<br/>失敗は記録して継続"]
-  Quiesce --> Gateway["公開Web受付子を起動・readyを確認"]
-  Gateway --> Ready["afterListenReady一度<br/>上限60秒・失敗/期限は記録して継続"]
-  Ready --> Loops["予定・観測のloop開始"]
-  Loops --> Shutdown["終了signalを待つ"]
-  Shutdown --> Stop["stop: 起動step停止→onShutdownSignal<br/>上限10秒・失敗/期限は記録"]
-  Features -. 起動中signal .-> Stop
-  Ready -. 起動中signal .-> Stop
-  Stop --> Close["公開受付子を停止・回収後<br/>loop・通信口・処理を閉じる"]
-  Close --> Result["終了失敗を集めて返す"]
-```
+Flows: dynamic view `runtime_body_start`, `runtime_seat_operation`, `runtime_oom_bias`, `runtime_memory_limit`, `runtime_mounts_admission`, `runtime_throughline_run` in [module.c4](module.c4).
 
 | 段階 | 実関数 | 正本・副作用・失敗 |
 | --- | --- | --- |
@@ -44,17 +25,6 @@ flowchart TD
 `createApplicationRuntime`のfactoryをimportしただけではportは開かないが、`bootstrap`のimportは設置や設定更新を行う。二つを同じ「読取り」と扱わない。`server.listen`の呼出しと、OSのlistener準備完了を確認することも同義ではない。この図では新しい起動・停止を実行していない。
 
 ## 本体の状態と席のファイルを分ける
-
-```mermaid
-flowchart TD
-  Server["本体UID1001<br/>台帳stateを所有"] --> Request["操作と入力だけをJSONへ"]
-  Request --> Runner["固定entryをsudo -nで呼ぶ"]
-  Runner --> Entry["FD・環境を除く<br/>UID/GIDを1000へ"]
-  Entry --> Wrapper["base / configured<br/>席の環境を作る"]
-  Wrapper --> Operation["短命の席処理<br/>許可操作・入力を検証"]
-  Operation --> Project["project・記憶・指示・画像"]
-  Project --> Reply["JSON結果 / 安全なエラー<br/>画像は専用stream"]
-```
 
 | 窓口 | 主な実装 | 維持する契約 |
 | --- | --- | --- |
@@ -96,21 +66,6 @@ CLI登録・共有設定・hookの正本は[runtimeの登録図](cli-registratio
 
 Owner ruling 2026-11-04: the container is never taken down as a whole; only children are lost and restarted. Production 2026-11-10 08:45:18 JST broke it: with host RAM+swap full, the kernel OOM killer chose the body parent `node /app/src/supervisor.mjs` (UID1001, largest single RSS ~820MB, `oom_score_adj` 0). docker-init (PID1) exits with its only child, so Docker restarted the whole container and every seat lost its turn. Each seat CLI was smaller (~300MB) but there were ~40 of them at the same `oom_score_adj` 0.
 
-```mermaid
-flowchart TD
-  Init["PID1 docker-init<br/>exits when its child exits"] --> Parent["body parent supervisor.mjs UID1001<br/>oom_score_adj 0"]
-  Parent --> Modules["resident module children UID1001<br/>oom_score_adj 0<br/>parent restarts them 1s..30s"]
-  Parent --> Sudo["sudo -n (root, small)"]
-  Sudo --> SeatExec["bellteam-seat-exec (root)<br/>writes oom_score_adj=1000, then UID1000"]
-  SeatExec --> SeatTree["every seat-side process, inherited across fork/exec/daemonize:<br/>tmux, claude/codex/grok/cursor CLIs,<br/>their tools (rg, tar, chrome), setup.sh, short seat operations"]
-  SeatExec --> BodyAiterm["the parent's own Aiterm execution server (AitermClient launch marked BELLTEAM_OOM_BIAS=0):<br/>run-seat-command.mjs (already UID1000) writes oom_score_adj 0 before it starts the server"]
-  Pressure["host RAM+swap exhausted"] --> Pick{"kernel OOM badness heuristic<br/>(oom_score_adj adjusts it, no fixed order)"}
-  Pick -->|"biased toward: seat-side processes (adj 1000)"| SeatTree
-  Pick -.->|"not immune: still possible"| Parent
-  SeatTree -->|"CLI killed"| SeatRecover["seat turn lost; existing failed-seat wake relaunches on next delivery"]
-  SeatTree -->|"Aiterm server killed"| AitermRecover["MCP stdio client onclose; next call respawns it through seat-exec"]
-```
-
 | Item | Contract |
 | --- | --- |
 | Where | One point: `seat-exec.c`, before dropping root. Every UID1000 process the body starts goes through it (`seatCommandSpec`). Children inherit the value across fork/exec/daemonize. Docker drops `CAP_SYS_RESOURCE`, so a seat process could write it back down to 0 itself; no BellTeam, Aiterm or CLI code does that (checked 2026-11-10 with the compiled entry: seat reads 1000). |
@@ -129,19 +84,6 @@ Two defects of the first version, read on production 2026-12-31 07:00 JST, shape
 
 1. **The whole fleet is one seat.** The one tmux server that holds every seat's pane carried `new-session ... -s <one seat's session>` in its command line, so the command-line match counted it, and every pane under it, as that seat. All 74 panes on that server were at 500; that seat's turns moved the whole fleet between 500 and 1000.
 2. **Commands inherit the protection.** It lowered all descendants, and a command forks from a CLI already at 500, so a render or a build of a working seat outlived quiet seats and helpers (kernel log above).
-
-```mermaid
-flowchart TD
-  Activity["SeatActivity (main seats)<br/>CloneSeats live turns (clones)"] -->|"working session names"| Pass["one /proc pass, seat user"]
-  Pass --> Tmux["tmux server holding a working pane: 500"]
-  Tmux --> Pane
-  subgraph Pane["seat session = the pane's POSIX session: working 500, every other pane 1000"]
-    Sh["pane leader<br/>env AITERM_SESSION_ID"] --> Cli["machine host / CLI"] --> Mcp["MCP servers"]
-  end
-  Cli --> Cmd["command in a session of its own and all below: always 1000"]
-  Launcher["run-seat-aiterm-launch<br/>writes 500 to itself"] --> Once["one-shot Aiterm: 500"] --> Tmux
-  Pressure["memcg OOM: size + adj"] --> First["first: 1000 (quiet seats, forks, every command), largest first"] --> Then["then: 500 (working seats, tmux server, launcher)"] --> Last["last: 0 (body, parent Aiterm, key holder, auth relay)"]
-```
 
 | Contract | Value |
 | --- | --- |
@@ -175,15 +117,6 @@ flowchart TD
 Problem: under memory pressure on 2026-12-31 the kernel log shows 100 memcg OOM kills 06:46:47-06:48:22 JST (40 GiB box). Every victim until the last moment had adj 1000, down to `sleep`, `cat` and `sh`; the 2.4 GB renderers of a working seat at 500 went last. Two process waits ended by SIGKILL. The terminal key holder (`src/terminal-key-holder.mjs`, one long-lived command per body) ran at 1000 too and was killed, taking the ssh keys of every remote seat with it.
 
 Ruling (Molly, on Kiro's proposal): process waits and command schedules stay at 1000. With every seat command at 1000 (previous subsection), large jobs are taken before a small waiting `sh`, because the kernel takes the largest first within one class. A 500 class would let a large build started as a process wait outlive every quiet seat.
-
-```mermaid
-flowchart LR
-  Sched["scheduler.runShellCommand (members)<br/>process wait / command schedule"] -->|"seat runner: sh -c COMMAND (unchanged)"| Entry["seat-exec: adj 1000"]
-  Entry --> Cmd["command tree stays 1000"]
-  Holder["terminal-key-holder supervise (integration)"] -->|"seat runner: /usr/bin/env BELLTEAM_OOM_BIAS=0 auth ssh KEYS -- holder script"| Entry
-  Relay["auth-mediation relay launch (runtime)"] -->|"seat runner: /usr/bin/env BELLTEAM_OOM_BIAS=0 python3 relay.py"| Entry
-  Entry --> Wrapper["run-seat-command (runtime)<br/>writes 0 to itself"] --> Keys["holder and relay trees inherit 0, like the parent's Aiterm"]
-```
 
 | Contract | Value |
 | --- | --- |
@@ -232,23 +165,6 @@ The order is a bias of the kernel, not a guarantee: a waiting `sh` is still kill
 
 Production 2026-11-09..11 (Trony, Emma's host assessment r20): the host OOM killer fired 30 times in 48 h. The body container had no memory bound (`HostConfig.Memory` 0, cgroup `memory.max` max), so one runaway seat-side process (a `node` at 5.4-8.0 GB anon killed 7 times on 11-09 14:15-14:18 JST; a `grep` at 3.8 GB on 11-10 10:46) plus the other seats pushed the whole host into global OOM. The kernel then also chose processes outside BellTeam (the nightly backup `tar`, spotter, dbus, systemd). The seat bias above only biases victim selection; it never stops BellTeam's demand from reaching the host.
 
-```mermaid
-flowchart TD
-  Override["new install: install dir compose.override.yaml<br/>services.bellteam.mem_limit + memswap_limit"] --> Install["sh install.sh (manual/public install)<br/>docker compose config; Aiterm reset/copy path"]
-  Install --> Normal["updater private installation/normal.json<br/>(bellteam service incl. mem_limit)"]
-  Existing["existing install: one-time edit of normal.json<br/>(backup, add mem_limit/memswap_limit)"] --> Normal
-  Normal --> AppUpdate["app Update body swap<br/>input-normal.json = normal with only image replaced"]
-  AppUpdate --> Normal
-  Normal --> Box["bellteam container cgroup<br/>memory.max = mem_limit, swap = memswap_limit - mem_limit"]
-  Box --> Charge["charged inside the box: body, modules, every seat tree,<br/>their tools, box /tmp tmpfs (shmem)"]
-  Charge -->|"reaches memory.max"| Reclaim["kernel reclaims the box's own page cache first"]
-  Reclaim -->|"still over"| MemcgOOM{"memcg OOM: candidates are tasks in the box only"}
-  MemcgOOM -->|"biased toward seat side (adj 1000): usually the runaway tool"| SeatTree["seat-side process killed;<br/>recovery as in the section above"]
-  MemcgOOM -.->|"not immune"| Parent["body parent"]
-  Box -.->|"not candidates of this box's memcg OOM"| Host["host processes and other products"]
-  HostPressure["host-wide pressure from outside the box"] -.->|"global OOM still possible; box tasks can be chosen"| Box
-```
-
 | Item | Contract |
 | --- | --- |
 | Carrier | The bound is installation configuration, not image content. Its home is the bundled updater's private `installation/normal.json`. A new install gets it from the install directory's `compose.override.yaml` (the documented place in `distribution/server/README.md`) through `sh install.sh`. Do not re-run `sh install.sh` on an existing install only to add the bound: manual/public installs take the Aiterm reset/copy path, and only the bundled worker preserves Aiterm ([container-update-bundled](container-update-bundled.md)). An existing install adds the two keys to `normal.json` once (backup first, root 0600, string byte values as `docker compose config` renders them), and the next app Update applies them. `docker update --memory/--memory-swap` gives the same bound live until that swap. App Update replaces only `services.bellteam.image` in that model; `module-update-compose.mjs` and `container-update-compose.mjs` add their mounts in place and keep every other key, so the bound survives every later body swap. A new image's `compose.yaml` never changes it. |
@@ -261,18 +177,6 @@ flowchart TD
 
 Request: Emma (host owner) for Sora's optional Plaud OAuth vault adapter (K-XQ4SMA, caller `bot-565a9f93/docs/plaud-oauth-writeback-design.md`): a read-only runtime credential and a private writable scratch, both on host ramfs, never in container env, argv or persistent disk. Every existing bind of the body container is `rprivate`, so a host mount made after the container starts is never visible inside. One parent bind with `rslave` propagation fixes that once; after it, the host adds and removes submounts live.
 
-```mermaid
-flowchart TD
-  HostUnit["host owner (Emma): ramfs submounts under<br/>/run/bellteam-host-credentials/&lt;bot-id&gt;/{credential,relogin}"] --> HostRoot["host /run/bellteam-host-credentials<br/>(host /run tmpfs, shared propagation; root 0755)"]
-  Normal["updater private installation/normal.json<br/>services.bellteam.volumes += parent bind"] --> Check{"verify_model_mounts at admission: existing mounts match,<br/>new bind overlaps no running mount"}
-  Check -->|"overlaps a running mount, or updater older than the rule"| Refused["HOST_UPDATE_STORAGE_BINDING<br/>(nothing stopped)"]
-  Check -->|"new bind, no overlap (admission only)"| AppUpdate["app Update body swap (recreate)"]
-  AppUpdate --> Box["bellteam container: /run/bellteam-host-credentials<br/>bind, propagation rslave, create_host_path true"]
-  HostRoot -->|"mount / umount propagate host -> box (rslave)"| Box
-  Box --> Consumer["consumer Bot tool (uid 1000) reads credential (ro),<br/>writes only its relogin ramfs (rw)"]
-  Box -.->|"never: box -> host propagation"| HostRoot
-```
-
 | Item | Contract |
 | --- | --- |
 | Carrier | Installation configuration, like the memory bound above: one entry in `installation/normal.json` `services.bellteam.volumes`: `{type: bind, source: /run/bellteam-host-credentials, target: /run/bellteam-host-credentials, bind: {propagation: rslave, create_host_path: true}}`. Not in the public `compose.yaml` (no distributed default). |
@@ -283,16 +187,6 @@ flowchart TD
 | Not a guard | Nothing is refused or stopped: an empty parent only means the credential is absent, which the consumer reports as its own unavailable state. |
 
 ## 設定保存へ管理済みstateだけを渡す
-
-```mermaid
-flowchart LR
-  Normal[既normal entry / FD3共有保守lock・FD4排他state lock] --> Anchor[runtime: acquireConfigurationStateAnchor]
-  Mount[独立state RW mount / root所有control RO mount] --> Anchor
-  Anchor --> Identity[正準path・owner・権限・control/state同一inode]
-  Identity --> Assembly[integration: application-services]
-  Assembly --> Store[execution: ConfigurationIntents trustedAnchor]
-  Store --> Validate[毎回anchor identity再検査 / 配下0700・0600]
-```
 
 `acquireConfigurationStateAnchor(root)`は既`lifecycle`窓口の固定state条件を公開する。`root === /srv/bellteam`の通常本体だけ、実効/実UID・GID1001、FD3/4のinodeと本人PIDのFLOCK、root0:1001/0750の保守root、state1001:1001/非group-other write、全固定pathのrealpath一致、保守root内stateと固定stateの同一dev/ino、実mountinfoのcontrol RO/state RWを確認し、frozen `{path,uid,dev,ino}`を返す。上位`/`・`/srv`・`/run`はroot所有かつ非group-other write、`/srv/bellteam`は既1000:1000/0711のまま。独立mountのleafは席所有の親からrenameできず、controlのroot所有親とnormal/maintenance lockが管理済み実体を束縛する。実装は[configuration-state-anchor.mjs](../../../../src/configuration-state-anchor.mjs)。
 
@@ -306,15 +200,6 @@ N102のconsumer差分と同時に採用する。runtimeの旧SeatRuntime.through
 
 CLI登録は既`configureHarnesses → throughline install`を使う。通常のCodex `post-tool-use`失敗では、Throughlineが元例外/stack/event/stage/取得済みsession/transcript参照を私有ログへ先行保存し、既公開runtime-errorsへfingerprint/count/unknown影響を記録してexit1を保持する。診断の保存・収集設定・DBはThroughlineが所有し、BellTeamは私有DBを読まず、実席の収集設定を変更しない。正式供給の隔離CLI確認と、同source image/本番への実反映は別工程。元container例外の原因・利用者影響はunknown、repair_success=falseであり、この版更新を修理成功へ補完しない。
 
-```mermaid
-flowchart LR
-  Consumer[conversation: pending先行 / bot・token編成 / 同巡除外] -->|JSON文字列 + options.signal| Runner[runtime: createSeatProcessRunner root base]
-  Runner -->|席UID1000 / stdin EOF| CLI[Throughline: observer-check --json]
-  CLI -->|完全stdout / stderr / exit| Runner
-  Runner -->|stdio close後Promise settle| Consumer
-  Consumer -->|各project既read + signal| Read[Throughline公開read]
-```
-
 consumerは既createSeatProcessRunner(root,{environment:'base'})を直接使う。inputはUTF8 1MiB以内、stdout/stderr合計は既16MiB、input+EOF/close/取消時の子回収は既runnerの契約のまま。非0終了はacceptNonzeroで受け、閉じた符号に分類してthrowする（[observation](../conversation/observation.md#closed-reason-and-target)）。signalをJSONへ入れずoptionsへ渡す。結果schema/両上限での編成・分割/pending/消費cursor/tokenの保存はruntimeへ移さない。ThroughlineのDB/WAL fallbackや新しいruntime業務handler、daemonは加えない。
 
 runtimeの限定確認は旧method非公開と旧dispatch拒否、残存callerの責任確認だけ。conversation-services/self-turnsの旧callerはN102のconsumer差分で外すため、runtime単独では採用しない。既runner人工8case/製品試験/実DB/席/Host/本番は再走しない。
@@ -322,20 +207,6 @@ runtimeの限定確認は旧method非公開と旧dispatch拒否、残存caller�
 ## Throughline storage through its contract: THROUGHLINE_HOME (Molly, 2026-11-14)
 
 Contract: Throughline [ADR 0073](https://github.com/kitepon/Throughline/blob/main/docs/adr/0073-storage-location-and-export-contract.md) (0.19.0). BellTeam chooses placement only with `THROUGHLINE_HOME`, asks `throughline storage locate --json` where the roots are, and backs them up with `throughline storage export --to <empty dir> --json`. It never reads or writes inside Throughline's roots by its own knowledge (product boundary). No version pin: the image installs `throughline@latest`; the runtime package accepts any version >= 0.19.0.
-
-```mermaid
-flowchart TD
-  Image["Dockerfile ENV THROUGHLINE_HOME=/srv/bellteam/shared/throughline<br/>(host runtime/data/shared/throughline, the existing DB)"] --> Body["body (UID1001): server-start.c keeps image ENV"]
-  Body --> RE["runtimeEnvironment (spreads inherited env)"]
-  RE --> BodyCalls["body's own throughline calls<br/>(harness install, self-turns, room-context, remote seats)"]
-  Body --> SeatExec["seat-exec.c clearenv, then fixed list<br/>incl. THROUGHLINE_HOME (same value)"]
-  SeatExec --> SeatCmd["run-seat-command → baseBotEnvironment → runtimeEnvironment"]
-  SeatCmd --> Seats["seats: Aiterm-launched CLIs and their Throughline hooks"]
-  SeatCmd --> Sched["command schedules, setup.sh, env.sh (configured env)"]
-  SeatCmd --> SeatRT["run-seat-runtime short operations<br/>(incl. boot migration below)"]
-  Seats --> MCP["Codex/Cursor MCP servers: only names in AITERM_SEAT_ENV_VARS<br/>(THROUGHLINE_HOME listed)"]
-  Restore["save-deploy-restore-point → seat-exec → archive-live-volume.py"] --> SeatExec
-```
 
 | Item | Contract |
 | --- | --- |

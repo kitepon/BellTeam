@@ -2,24 +2,9 @@
 
 Owner: Kiro (execution). Cross-module contract: [seat-clones](../seat-clones/README.md) §3 and §7, audited; this page is execution's side only. Consumers: `seat-clones` (Blue), `conversation` (N102). Neighbors used: runtime clone launch ([s2](../seat-clones/README.md) §9), gemini-web clone mode (SC2b, Freesia), Aiterm `agent_launch` / `pty_send` / `pty_close` / `pty_observe`.
 
-## Function and data flow
+## Data flow
 
-```mermaid
-flowchart LR
-  SC[seat-clones] -->|"runClone / sendClone / stopClone / cloneStatus / mainState"| T[AitermTransport facade]
-  CV[conversation] -->|"notify(bot, envelope, {clone, ...})"| T
-  Stop[Bot stop / global stop: interruptMany; Bot removal: stop allSessions] --> T
-  Hold[Body or browser update stop] --> T
-  Idle[existing idle sweep: closeIdle] --> T
-  T -->|clone calls only| CS["CloneSeats (src/clone-seats.mjs)"]
-  CS <--> R[(clone registry: persisted file + activity.clones)]
-  CS -->|memory gate, sweep only| LG[LaunchGate]
-  CS -->|home or usable fallback step| AC[accounts / fallback, read only]
-  CS -->|"agent_launch(cwd=cloneDir, cloneEnv), pty_send, pty_close, pty_observe"| A[Aiterm]
-  CS -->|gemini-web Bot| GW[gemini-web clone mode]
-  CS -->|"onCloneTurn; onCloneWords"| SC
-  CS -->|cloneLoad| L[lattice claude.load]
-```
+Data flow: views `execution_clone_launch`, `execution_clone_input`, `execution_clone_stop` and `execution_clone_load`.
 
 Separation: a clone is never in `sessions`, `jobs`, `active`, `watches`, the runtime launch record of a main seat, or the main stop maps, so main `isIdle`, `runningState`, queue items, idle close, restart and account moves do not see it. `AitermTransport` only forwards; `CloneSeats` owns the registry, the per-clone input lane and the turn following.
 

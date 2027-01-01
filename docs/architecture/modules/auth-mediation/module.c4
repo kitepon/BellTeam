@@ -21,20 +21,260 @@ model {
     p_protocol = port 'protocol (constants and validators of the parent-child contract, for the modules that run or package the child)' { metadata { entry 'src/auth-mediation-protocol.mjs' } }
     p_child = port 'child (the files of the child process and its IPC channel, loaded by runtime)' { metadata { entry ['src/auth-mediation-entry.mjs', 'src/auth-mediation-ipc.mjs'] } }
     p_assembly = port 'assembly (caller sockets, put together by integration at start)' { metadata { entry 'src/auth-mediation-caller-sockets.mjs' } }
+    childproc = part 'Child process' {
+      description 'Child process: entry, private IPC, admission'
+      metadata { source ['src/auth-mediation-entry.mjs', 'src/auth-mediation-ipc.mjs', 'src/auth-mediation-dispatcher.mjs', 'src/auth-mediation-protocol.mjs'] }
+    }
+    core = part 'Core' {
+      description 'Core: identify, authorize, items, operations, audit'
+      metadata { source ['src/auth-mediation/core.mjs', 'src/auth-mediation/audit-log.mjs', 'src/auth-mediation/policy.mjs', 'src/auth-mediation/items.mjs', 'src/auth-mediation/env.mjs', 'src/auth-mediation/redact.mjs', 'src/auth-mediation/repo-read.mjs', 'src/auth-mediation/identity.mjs', 'src/auth-mediation/service.mjs', 'src/auth-mediation/keyuse.mjs', 'src/auth-mediation/sshkey.mjs', 'src/auth-mediation/gmail.mjs', 'src/auth-mediation/run.mjs', 'src/auth-mediation/httpstream.mjs', 'src/auth-mediation/mail.mjs', 'src/auth-mediation/direct-entry.mjs', 'src/auth-mediation/browser-login.mjs', 'src/auth-mediation/imap.mjs', 'src/auth-mediation/http.mjs', 'src/auth-mediation/runhost-client.mjs', 'src/auth-mediation/vendor-client.mjs', 'src/auth-mediation/vendor.mjs'] }
+    }
+    contract = part 'Vendor wire contract, shared by core, vendor host and the parent facade' {
+      description 'Vendor wire contract, shared by core, vendor host and the parent facade'
+      metadata { source ['src/auth-mediation/vendor-contract.mjs'] }
+    }
+    tools = part 'MCP tool definitions (auth_exec, auth_direct_entry)' {
+      description 'MCP tool definitions (auth_exec, auth_direct_entry)'
+      metadata { source ['src/auth-mediation/mcp.mjs'] }
+    }
+    sockets = part 'Body-hosted caller sockets' {
+      description 'Body-hosted caller sockets'
+      metadata { source ['src/auth-mediation-caller-sockets.mjs'] }
+    }
+    runhost = part 'Run host (own container)' {
+      description 'Run host (own container): survive runs'
+      metadata { source ['src/auth-mediation-runhost.mjs'] }
+    }
+    vendorhost = part 'Vendor host (own container)' {
+      description 'Vendor host (own container): vendor calls and LAN frames'
+      metadata { source ['src/auth-mediation-vendorhost.mjs'] }
+    }
+    clients = part 'Clients and the relay script installed outside the module artifact' {
+      description 'Clients and the relay script installed outside the module artifact'
+      metadata { source ['scripts/auth-mediation/relay.py', 'scripts/auth-mediation/auth', 'scripts/auth-mediation/grant', 'scripts/auth-mediation/opend-unlock.mjs', 'scripts/auth-mediation/auth-admin'] }
+    }
+    tests = part 'Tests' {
+      description 'Tests'
+      metadata { source ['test/auth-mediation-repo-read.test.mjs', 'test/auth-mediation-gemini-key.test.mjs', 'test/auth-mediation-audit-tail.test.mjs', 'test/auth-mediation-audit-bounded.test.mjs', 'test/auth-mediation-audit-log.test.mjs', 'test/auth-mediation-audit-retention.test.mjs', 'test/auth-mediation-browser-login.test.mjs', 'test/auth-mediation-caller-sockets.test.mjs', 'test/auth-mediation-clients.test.mjs', 'test/auth-mediation-gmail.test.mjs', 'test/auth-mediation-grant-entry.test.mjs', 'test/auth-mediation-http-basic-refresh.test.mjs', 'test/auth-mediation-http-stream.test.mjs', 'test/auth-mediation-http.test.mjs', 'test/auth-mediation-image-caps.test.mjs', 'test/auth-mediation-imap.test.mjs', 'test/auth-mediation-item-read.test.mjs', 'test/auth-mediation-ipc.test.mjs', 'test/auth-mediation-keyuse-request-id.test.mjs', 'test/auth-mediation-keyuse.test.mjs', 'test/auth-mediation-lab-issuer.test.mjs', 'test/auth-mediation-owner-file.test.mjs', 'test/auth-mediation-mail.test.mjs', 'test/auth-mediation-opend-unlock.test.mjs', 'test/auth-mediation-parent.test.mjs', 'test/auth-mediation-relay-endpoint.test.mjs', 'test/auth-mediation-run-host.test.mjs', 'test/auth-mediation-run.test.mjs', 'test/auth-mediation-sign.test.mjs', 'test/auth-mediation-sort.test.mjs', 'test/auth-mediation-provider-ingress.test.mjs', 'test/auth-mediation-direct-entry.test.mjs', 'test/auth-mediation-ssh.test.mjs', 'test/auth-mediation-vendor.test.mjs', 'test/auth-mediation-starttls.test.mjs', 'test/auth-mediation.test.mjs', 'test/fixtures/opend-sdk-oracle.py'] }
+    }
+    policy = store 'policy.json'
+    audit_files = store 'audit/'
+    token_state = store 'http-tokens.json'
   }
 
-  auth-mediation -[unclassified]-> members.p_registry
-  auth-mediation -[unclassified]-> runtime.p_seat_process
-  auth-mediation -[unclassified]-> runtime.p_lifecycle
-  auth-mediation -[unclassified]-> runtime.p_cli_registration
-  auth-mediation -[unclassified]-> usage.p_secrets
-  auth-mediation -[unclassified]-> integration.p_http_mcp
-  auth-mediation -[unclassified]-> integration.p_diagnostics
+  auth-mediation.childproc -[calls]-> auth-mediation.core
+  auth-mediation.core -[calls]-> auth-mediation.childproc
+  auth-mediation.core -[calls]-> auth-mediation.contract
+  auth-mediation.core -[calls]-> auth-mediation.runhost
+  auth-mediation.runhost -[calls]-> auth-mediation.core
+  auth-mediation.vendorhost -[calls]-> auth-mediation.contract
+  auth-mediation.childproc -[calls]-> runtime.p_module_runner
+  auth-mediation.sockets -[calls]-> runtime.p_auth_mediation_relay
+  auth-mediation.sockets -[calls]-> auth-mediation.childproc
+  auth-mediation.childproc -[wire]-> members.p_registry 'IPC effect members.roots' {
+    metadata { caller 'src/auth-mediation-ipc.mjs#createAuthMediationChildChannel' callee 'src/bot-registry.mjs#BotRegistry.listForClient' }
+  }
+  auth-mediation.childproc -[wire]-> integration.p_auth_mediation_provider 'IPC effect provider.frame' {
+    metadata { caller 'src/auth-mediation-ipc.mjs#createAuthMediationChildChannel' callee 'src/auth-mediation-provider-ingress.mjs#createProviderIngress' }
+  }
+  auth-mediation.childproc -[wire]-> usage.p_secrets 'IPC effect secret.get, secret.put, secret.erase' {
+    metadata { caller 'src/auth-mediation-ipc.mjs#createAuthMediationChildChannel' callee 'src/usage/secret-credentials.mjs#SecretCredentials.withResolved' }
+  }
+  auth-mediation.childproc -[wire]-> runtime.p_seat_process 'IPC effect seat.run' {
+    metadata { caller 'src/auth-mediation-ipc.mjs#createAuthMediationChildChannel' callee 'src/seat-process.mjs#createSeatProcessRunner' }
+  }
+  auth-mediation.core -[wire]-> auth-mediation.childproc 'effect frames of the running call' {
+    metadata { caller 'src/auth-mediation/service.mjs#createAuthMediationService' callee 'src/auth-mediation-ipc.mjs#createAuthMediationChildChannel' }
+  }
+  auth-mediation.core -[wire]-> system.p_programs 'op item get' {
+    metadata { caller 'src/auth-mediation/items.mjs#opRunner' }
+  }
+  auth-mediation.core -[wire]-> system.p_programs 'run: fixed command, ssh-agent, ssh-add' {
+    metadata { caller 'src/auth-mediation/run.mjs#startRun' }
+  }
+  auth-mediation.core -[wire]-> system.p_internet 'HTTPS with the credential added' {
+    metadata { caller 'src/auth-mediation/http.mjs#callHttp' }
+  }
+  auth-mediation.core -[wire]-> system.p_internet 'Gmail API' {
+    metadata { caller 'src/auth-mediation/gmail.mjs#callGmail' }
+  }
+  auth-mediation.core -[wire]-> system.p_internet 'SMTP send' {
+    metadata { caller 'src/auth-mediation/mail.mjs#defaultConnect' }
+  }
+  auth-mediation.core -[wire]-> system.p_internet 'IMAP read and sort' {
+    metadata { caller 'src/auth-mediation/imap.mjs' }
+  }
+  auth-mediation.core -[wire]-> auth-mediation.sockets 'per-run stream: http-stream answer' {
+    metadata { caller 'src/auth-mediation/httpstream.mjs#pipeHttpStream' callee 'src/auth-mediation-caller-sockets.mjs#createAuthMediationCallerSockets' }
+  }
+  auth-mediation.sockets -[wire]-> auth-mediation.core 'per-run stream socket opened for run and http-stream' {
+    metadata { caller 'src/auth-mediation-caller-sockets.mjs#createAuthMediationCallerSockets' callee 'src/auth-mediation/httpstream.mjs#pipeHttpStream' }
+  }
+  auth-mediation.core -[wire]-> auth-mediation.runhost 'control socket: hello, run, stop, list, drain' {
+    metadata { caller 'src/auth-mediation/runhost-client.mjs#createRunHostClient' callee 'src/auth-mediation-runhost.mjs' }
+  }
+  auth-mediation.runhost -[wire]-> auth-mediation.core 'control socket answers' {
+    metadata { caller 'src/auth-mediation-runhost.mjs' callee 'src/auth-mediation/runhost-client.mjs#createRunHostClient' }
+  }
+  auth-mediation.core -[wire]-> auth-mediation.vendorhost 'vendor socket' {
+    metadata { caller 'src/auth-mediation/vendor-client.mjs#createVendorHostClient' callee 'src/auth-mediation-vendorhost.mjs' }
+  }
+  auth-mediation.vendorhost -[wire]-> system.p_internet 'vendor cloud HTTPS and Tuya LAN frames' {
+    metadata { caller 'src/auth-mediation-vendorhost.mjs' }
+  }
+  auth-mediation.clients -[wire]-> runtime.p_auth_mediation_relay 'unix sockets: request line, run stream, ssh agent' {
+    metadata { caller 'scripts/auth-mediation/relay.py#serve_line' callee 'src/auth-mediation-relay.mjs#createAuthMediationRelay' }
+  }
+  auth-mediation.clients -[wire]-> system.p_programs 'OpenD socket: unlock trade' {
+    metadata { caller 'scripts/auth-mediation/opend-unlock.mjs' }
+  }
+  auth-mediation.core -[writes]-> auth-mediation.policy {
+    metadata { caller 'src/auth-mediation/policy.mjs#createPolicyStore' }
+  }
+  auth-mediation.core -[writes]-> auth-mediation.audit_files {
+    metadata { caller 'src/auth-mediation/audit-log.mjs#createAuditLog' }
+  }
+  auth-mediation.core -[writes]-> auth-mediation.token_state {
+    metadata { caller 'src/auth-mediation/http.mjs#createTokenState' }
+  }
 }
 
 views {
   view auth_mediation_function of auth-mediation {
     title '認証仲介'
     include *, * -> auth-mediation, auth-mediation -> *
+  }
+
+  dynamic view auth_mediation_exec {
+    title 'auth_exec and auth exec: identify, grant, item, deliver'
+    auth-mediation.childproc -> auth-mediation.core 'resolve: words, args, cwd, transport identity'
+    auth-mediation.core -> auth-mediation.childproc 'effect members.roots'
+    auth-mediation.childproc -> members.p_registry 'registered Bot roots'
+    auth-mediation.core -> auth-mediation.policy 'grant and stop check, before any read'
+    auth-mediation.core -> auth-mediation.childproc 'effect secret.get'
+    auth-mediation.childproc -> usage.p_secrets 'read token'
+    auth-mediation.core -> system.p_programs 'one op item get on a cache miss'
+    auth-mediation.core -> auth-mediation.childproc 'effect seat.run, MCP path only'
+    auth-mediation.childproc -> runtime.p_seat_process 'fixed command with env, output redacted'
+    auth-mediation.core -> auth-mediation.audit_files 'one line, no values'
+    auth-mediation.childproc <- auth-mediation.core 'env on a socket, redacted result on MCP'
+  }
+
+  dynamic view auth_mediation_caller_socket {
+    title 'A caller socket request: line admission, then key use or http'
+    auth-mediation.sockets -> runtime.p_auth_mediation_relay 'line reader and per-caller budget of the relay path'
+    auth-mediation.sockets -> auth-mediation.childproc 'one admitted line, unit = the socket'
+    auth-mediation.childproc -> auth-mediation.core 'keyuse or http'
+    auth-mediation.core -> auth-mediation.policy 'grant and stop check, before any read'
+    auth-mediation.core -> auth-mediation.childproc 'effect secret.get'
+    auth-mediation.childproc -> usage.p_secrets 'read token'
+    auth-mediation.core -> system.p_programs 'one op item get on a cache miss'
+    auth-mediation.core -> auth-mediation.audit_files 'one line, no values'
+    auth-mediation.childproc <- auth-mediation.core 'result only: signature, wrapped data or response'
+  }
+
+  dynamic view auth_mediation_admin {
+    title 'Admin and grant entry: policy changes'
+    auth-mediation.clients -> runtime.p_auth_mediation_relay 'admin request with the peer program'
+    auth-mediation.childproc -> auth-mediation.core 'admin verb, decision record'
+    auth-mediation.core -> auth-mediation.policy 'check admin and entry gate, rewrite atomically'
+    auth-mediation.core -> auth-mediation.audit_files 'one line, no values'
+    auth-mediation.childproc <- auth-mediation.core 'ok, denied or error'
+  }
+
+  dynamic view auth_mediation_http {
+    title 'http: the module makes the request with the credential added'
+    auth-mediation.childproc -> auth-mediation.core 'http name, method, path'
+    auth-mediation.core -> auth-mediation.policy 'grant and stop check, before any read'
+    auth-mediation.core -> auth-mediation.childproc 'effect secret.get'
+    auth-mediation.childproc -> usage.p_secrets 'read token'
+    auth-mediation.core -> system.p_programs 'one op item get on a cache miss'
+    auth-mediation.core -> auth-mediation.token_state 'read or rotate a kept token'
+    auth-mediation.core -> system.p_internet 'HTTPS to the item base, credential added'
+    auth-mediation.core -> auth-mediation.audit_files 'one line, no values'
+    auth-mediation.childproc <- auth-mediation.core 'status, few headers, body with secrets replaced'
+  }
+
+  dynamic view auth_mediation_mail {
+    title 'mail and gmail: only the result leaves'
+    auth-mediation.childproc -> auth-mediation.core 'mail or gmail request'
+    auth-mediation.core -> auth-mediation.policy 'grant and stop check, before any read'
+    auth-mediation.core -> auth-mediation.childproc 'effect secret.get'
+    auth-mediation.childproc -> usage.p_secrets 'read token'
+    auth-mediation.core -> system.p_programs 'one op item get on a cache miss'
+    auth-mediation.core -> system.p_internet 'SMTP, IMAP or Gmail API with the item secrets'
+    auth-mediation.core -> auth-mediation.audit_files 'one line, no values'
+    auth-mediation.childproc <- auth-mediation.core 'result'
+  }
+
+  dynamic view auth_mediation_run {
+    title 'run and http-stream: a fixed command and its per-run stream'
+    auth-mediation.sockets -> auth-mediation.core 'stream socket, armed before the call'
+    auth-mediation.childproc -> auth-mediation.core 'run name'
+    auth-mediation.core -> auth-mediation.policy 'grant and stop check, before any read'
+    auth-mediation.core -> auth-mediation.childproc 'effect secret.get'
+    auth-mediation.childproc -> usage.p_secrets 'read token'
+    auth-mediation.core -> system.p_programs 'one op item get on a cache miss'
+    auth-mediation.core -> system.p_programs 'spawn the item command'
+    auth-mediation.core -> auth-mediation.sockets 'frames out, bytes in'
+    auth-mediation.core -> auth-mediation.audit_files 'one line, no values'
+    auth-mediation.childproc <- auth-mediation.core 'granted or refused, before the stream'
+  }
+
+  dynamic view auth_mediation_run_survive {
+    title 'A survive run goes to the run host'
+    auth-mediation.childproc -> auth-mediation.core 'run name of a survive item'
+    auth-mediation.core -> auth-mediation.policy 'grant and stop check, before any read'
+    auth-mediation.core -> auth-mediation.childproc 'effect secret.get'
+    auth-mediation.childproc -> usage.p_secrets 'read token'
+    auth-mediation.core -> system.p_programs 'one op item get on a cache miss'
+    auth-mediation.core -> auth-mediation.runhost 'hello, run with run_ fields only'
+    auth-mediation.runhost -> auth-mediation.core 'plans the run again, spawns, reports'
+    auth-mediation.core -> auth-mediation.audit_files 'one line, no values'
+    auth-mediation.childproc <- auth-mediation.core 'started, attached or refused'
+  }
+
+  dynamic view auth_mediation_internal_secret {
+    title 'Parent-only answers: browser login, repo read, Gemini key'
+    auth-mediation.childproc -> auth-mediation.core 'browserLogin, repoRead or geminiKey acquire'
+    auth-mediation.core -> auth-mediation.policy 'grant and stop check, before any read'
+    auth-mediation.core -> auth-mediation.childproc 'effect secret.get'
+    auth-mediation.childproc -> usage.p_secrets 'read token'
+    auth-mediation.core -> system.p_programs 'one op item get on a cache miss'
+    auth-mediation.core -> auth-mediation.audit_files 'one line, no values'
+    auth-mediation.childproc <- auth-mediation.core 'the value or code on the private IPC only, or the outcome'
+  }
+
+  dynamic view auth_mediation_direct_entry {
+    title 'Direct entry: the seat gets a status, the provider session gets the secret'
+    auth-mediation.childproc -> auth-mediation.core 'direct-entry device, account, field'
+    auth-mediation.core -> auth-mediation.policy 'grant and stop check, before any read'
+    auth-mediation.core -> auth-mediation.childproc 'effect provider.frame, encrypted records'
+    auth-mediation.childproc -> integration.p_auth_mediation_provider 'one record to the provider session'
+    auth-mediation.core -> auth-mediation.childproc 'effect secret.get'
+    auth-mediation.childproc -> usage.p_secrets 'read token'
+    auth-mediation.core -> system.p_programs 'one op item get on a cache miss'
+    auth-mediation.core -> auth-mediation.audit_files 'one line, no values'
+    auth-mediation.childproc <- auth-mediation.core 'status only'
+  }
+
+  dynamic view auth_mediation_vendor {
+    title 'vendor: seal keys, fixed vendor calls and LAN frames'
+    auth-mediation.childproc -> auth-mediation.core 'vendor action'
+    auth-mediation.core -> auth-mediation.policy 'grant and stop check, before any read'
+    auth-mediation.core -> auth-mediation.childproc 'effect secret.get'
+    auth-mediation.childproc -> usage.p_secrets 'read token'
+    auth-mediation.core -> system.p_programs 'one op item get on a cache miss'
+    auth-mediation.core -> auth-mediation.vendorhost 'one vendor request'
+    auth-mediation.vendorhost -> system.p_internet 'vendor cloud or LAN frame'
+    auth-mediation.core -> auth-mediation.audit_files 'one line, no values'
+    auth-mediation.childproc <- auth-mediation.core 'projected result, no opened value'
+  }
+
+  dynamic view auth_mediation_audit_files {
+    title 'Audit read, pruning and the retention archive port'
+    auth-mediation.childproc -> auth-mediation.core 'admin audit, retention.list, retention.read, retention.archived'
+    auth-mediation.core -> auth-mediation.audit_files 'read newest first, mark copied items'
+    auth-mediation.childproc <- auth-mediation.core 'lines or item bytes'
   }
 }

@@ -23,8 +23,28 @@ function reachable(root) {
   return seen
 }
 
+// Shell and Python have no runner: they read only states[state].on[event].target, so nothing else may be there to pass over.
+function notFlat(definition) {
+  const problems = []
+  const bad = (state, detail, write) => problems.push({ code: 'machine_not_flat', state, detail: `${detail}, and the shell or Python code that loads this file does not read that`, write })
+  const only = (value, allowed, state, where) => { for (const key of Object.keys(value)) if (!allowed.includes(key)) bad(state, `${where} has "${key}"`, 'let the program do it and send an event, or load the machine with a runner') }
+  only(definition, ['id', 'version', 'initial', 'states', 'tags', 'description'], '', 'the machine')
+  for (const [name, state] of Object.entries(definition.states)) {
+    only(state, ['on', 'type', 'tags', 'description'], name, `state "${name}"`)
+    if (state.type === 'parallel') bad(name, `state "${name}" is parallel`, 'write one machine for each part')
+    for (const [event, way] of Object.entries(state.on ?? {})) {
+      const where = `"${event}" in state "${name}"`
+      if (event.includes('*')) bad(name, `${where} stands for several events`, 'write each event by its name')
+      if (Array.isArray(way)) { bad(name, `${where} is a list`, 'write one transition; two results are two events'); continue }
+      only(way, ['target', 'description'], name, where)
+      if (!Object.hasOwn(definition.states, way.target)) bad(name, `${where} has no state of this file as its target`, 'write the plain name of a state as target')
+    }
+  }
+  return problems
+}
+
 /** @returns {{id: string|null, machine: object|null, problems: {code: string, state: string, detail: string, write: string}[]}} */
-export function readMachine(text) {
+export function readMachine(text, withoutRunner = false) {
   let definition
   try { definition = JSON.parse(text) } catch (error) { return { id: null, machine: null, problems: [{ code: 'machine_invalid', state: '', detail: `not JSON: ${error.message}`, write: 'correct the JSON' }] } }
   const id = typeof definition?.id === 'string' ? definition.id : null
@@ -46,5 +66,6 @@ export function readMachine(text) {
       code: 'machine_no_exit', state, detail: `state "${state}" can last for ever`, write: 'add "after" to it or a parent, or the tag "open-ended" with a "description" that says what ends it' })
   }
   visit(machine.root)
+  if (withoutRunner) problems.push(...notFlat(definition))
   return { id, machine, problems }
 }

@@ -7,19 +7,151 @@ model {
     p_approval_box_port_p1_approvals_decisions_file_re = port 'approval-box-port (P1 approvals.decisions: file / read / cancel; decision-port.md)' { metadata { entry 'src/approval-box-extension-protocol.mjs#validateApprovalsEffect' } }
     p_seat_entries_p5_services_seatentries_harness_ent = port 'seat-entries (P5 services.seatEntries: harness-entries.json file, failure(), publish({wait}); decision-port.md)' { metadata { entry 'src/approval-box-entries.mjs#createSeatEntryPublisher' } }
     p_child = port 'child process files (parent side of the IPC, state compatibility)' { metadata { entry ['src/approval-box-extension-ipc.mjs', 'src/approval-box-extension-protocol.mjs'] } }
+
+    api = part 'App contract' {
+      description '/api/approvals の薄い受け口。Body に常駐する'
+      metadata { source 'src/approval-box-extension/http-api.mjs' }
+    }
+    child = part 'Child process' {
+      description '子プロセスの入口・IPC・呼び出しの検査'
+      metadata { source ['src/approval-box-extension-entry.mjs', 'src/approval-box-extension-dispatcher.mjs', 'src/approval-box-extension-ipc.mjs', 'src/approval-box-extension-locks.mjs', 'src/approval-box-extension-protocol.mjs'] }
+    }
+    engine = part 'Engine' {
+      description '決裁の読み書き、工程との結び付け、答えの中継、秘密入力の写し'
+      metadata { source ['src/approval-box-extension/answer-relay.mjs', 'src/approval-box-extension/client.mjs', 'src/approval-box-extension/connect.machine.json', 'src/approval-box-extension/core.mjs', 'src/approval-box-extension/entitlement.mjs', 'src/approval-box-extension/link-plan.mjs', 'src/approval-box-extension/operations.mjs', 'src/approval-box-extension/origin-view.mjs', 'src/approval-box-extension/owner-lane.mjs', 'src/approval-box-extension/secret-mirror.mjs'] }
+    }
+    entries = part 'Seat entries' {
+      description '席が使う MCP と hook の入口をファイルに書き出す'
+      metadata { source 'src/approval-box-entries.mjs' }
+    }
+    tests = part 'Tests' {
+      metadata { source ['test/approval-box-entries.test.mjs', 'test/approval-box-extension-child.test.mjs', 'test/approval-box-extension-release.test.mjs', 'test/approval-box-extension-core.test.mjs', 'test/approval-box-extension-idle.test.mjs', 'test/approval-box-extension-relay.test.mjs', 'test/approval-box-extension-l20.test.mjs', 'test/approval-box-extension-secret-mirror.test.mjs', 'test/approval-box-extension-stream-idle.test.mjs', 'test/approval-box-extension-gemini-web-natural.test.mjs', 'test/helpers/l20-fake.mjs'] }
+    }
+    links = store 'links.json'
+    answers = store 'answers.json'
+    operations = store 'ops.json'
+    told = store 'owner-told.json'
+    secretRows = store 'secret-mirror.json'
+    diagRows = store 'diag.json'
+    harnessEntries = store 'harness-entries.json'
   }
 
-  approval-box-extension -[unclassified]-> approval-box.p_bellteam_client_client_session_on_v1_decisions_a
-  approval-box-extension -[unclassified]-> lattice.p_lattice_owner_task_facade_ownertask_facade_link_
-  approval-box-extension -[unclassified]-> usage.p_secrets
-  approval-box-extension -[unclassified]-> usage.p_secretrequests_lifecycle_watchlifecycle_pending_
-  approval-box-extension -[unclassified]-> members.p_registry
-  approval-box-extension -[unclassified]-> conversation.p_messages
+  approval-box-extension.api -[wire]-> approval-box-extension.child 'IPC root calls, passed on by the parent facade' {
+    metadata { caller 'src/approval-box-extension/http-api.mjs#createApprovalsApi' callee 'src/approval-box-extension-dispatcher.mjs#createApprovalsDispatcher' }
+  }
+  approval-box-extension.api -[calls]-> approval-box-extension.child
+  approval-box-extension.child -[calls]-> approval-box-extension.engine
+  approval-box-extension.engine -[calls]-> approval-box-extension.child
+  approval-box-extension.api -[calls]-> integration.p_http_response
+  approval-box-extension.child -[calls]-> runtime.p_module_runner
+  approval-box-extension.engine -[calls]-> diagrams.p_runner
+
+  approval-box-extension.engine -[wire]-> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'HTTPS /v1 and pairing' {
+    metadata { caller 'src/approval-box-extension/client.mjs#createApprovalBoxClient' }
+  }
+  approval-box-extension.engine -[wire]-> lattice.p_lattice_owner_task_facade_ownertask_facade_link_ 'IPC effects lattice.*' {
+    metadata { caller 'src/approval-box-extension/core.mjs#createApprovalBoxExtensionCore' callee 'src/lattice/core.mjs#createLatticeCore' }
+  }
+  approval-box-extension.engine -[wire]-> usage.p_secrets 'IPC effects session.get/put/erase' {
+    metadata { caller 'src/approval-box-extension/core.mjs#createApprovalBoxExtensionCore' callee 'src/usage/secret-credentials.mjs#SecretCredentials' }
+  }
+  approval-box-extension.engine -[wire]-> usage.p_secretrequests_lifecycle_watchlifecycle_pending_ 'IPC effects secrets.sync/submit/cancel' {
+    metadata { caller 'src/approval-box-extension/secret-mirror.mjs#createSecretMirror' callee 'src/usage/facade.mjs#createUsageFacade' }
+  }
+  approval-box-extension.engine -[wire]-> members.p_registry 'IPC effect members.list' {
+    metadata { caller 'src/approval-box-extension/core.mjs#createApprovalBoxExtensionCore' callee 'src/bot-registry.mjs#BotRegistry' }
+  }
+  approval-box-extension.engine -[wire]-> conversation.p_messages 'IPC effect seat.message' {
+    metadata { caller 'src/approval-box-extension/core.mjs#createApprovalBoxExtensionCore' callee 'src/messenger.mjs#BellTeamMessenger' }
+  }
+  approval-box-extension.engine -[wire]-> execution.p_assembly 'IPC effect decisions.cancel' {
+    metadata { caller 'src/approval-box-extension/core.mjs#createApprovalBoxExtensionCore' callee 'src/approval-box-client.mjs#createApprovalBoxClientPort' }
+  }
+
+  approval-box-extension.entries -[injected]-> runtime.p_process_wait_host {
+    metadata { caller 'src/approval-box-entries.mjs#createSeatEntryPublisher' callee 'src/seat-process.mjs#createSeatProcessRunner' }
+  }
+  approval-box-extension.entries -[wire]-> approval-box.p_harness_entries_approval_box 'harness-entries --json as the seat user' {
+    metadata { caller 'src/approval-box-entries.mjs#createSeatEntryPublisher' }
+  }
+
+  approval-box-extension.engine -[writes]-> approval-box-extension.links { metadata { caller 'src/approval-box-extension/core.mjs#createApprovalBoxExtensionCore' } }
+  approval-box-extension.engine -[writes]-> approval-box-extension.answers { metadata { caller 'src/approval-box-extension/core.mjs#createApprovalBoxExtensionCore' } }
+  approval-box-extension.engine -[writes]-> approval-box-extension.operations { metadata { caller 'src/approval-box-extension/core.mjs#createApprovalBoxExtensionCore' } }
+  approval-box-extension.engine -[writes]-> approval-box-extension.told { metadata { caller 'src/approval-box-extension/core.mjs#createApprovalBoxExtensionCore' } }
+  approval-box-extension.engine -[writes]-> approval-box-extension.diagRows { metadata { caller 'src/approval-box-extension/core.mjs#createApprovalBoxExtensionCore' } }
+  approval-box-extension.engine -[writes]-> approval-box-extension.secretRows { metadata { caller 'src/approval-box-extension/secret-mirror.mjs#createSecretMirror' } }
+  approval-box-extension.entries -[writes]-> approval-box-extension.harnessEntries { metadata { caller 'src/approval-box-entries.mjs#createSeatEntryPublisher' } }
 }
 
 views {
   view approval_box_extension_function of approval-box-extension {
     title '決裁箱拡張'
     include *, * -> approval-box-extension, approval-box-extension -> *
+  }
+
+  dynamic view approval_box_extension_screen {
+    title 'The Owner reads and answers on the BellTeam screen'
+    approval-box-extension.api -> approval-box-extension.child 'list, get, answer, hold'
+    approval-box-extension.child -> approval-box-extension.engine 'validated root call'
+    approval-box-extension.engine -> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'read, or answer with version and Idempotency-Key'
+    approval-box-extension.engine <- approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'decision, or conflict'
+    approval-box-extension.engine -> lattice.p_lattice_owner_task_facade_ownertask_facade_link_ 'task state of the linked card'
+    approval-box-extension.engine -> members.p_registry 'requester name'
+    approval-box-extension.child <- approval-box-extension.engine 'view model'
+    approval-box-extension.api <- approval-box-extension.child 'JSON'
+  }
+
+  dynamic view approval_box_extension_link {
+    title 'A decision event becomes a task action'
+    approval-box-extension.engine -> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'events (SSE), catch-up list, one decision'
+    approval-box-extension.engine -> approval-box-extension.links 'link rows'
+    approval-box-extension.engine -> approval-box-extension.operations 'operation ids, before the send'
+    approval-box-extension.engine -> lattice.p_lattice_owner_task_facade_ownertask_facade_link_ 'owner task, link, unlink, receipt'
+    approval-box-extension.engine -> approval-box-extension.links 'row after every step is proven'
+  }
+
+  dynamic view approval_box_extension_relay {
+    title 'An answer reaches the Bot that asked'
+    approval-box-extension.engine -> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'claim'
+    approval-box-extension.engine -> approval-box-extension.answers 'claimed, before the send'
+    approval-box-extension.engine -> conversation.p_messages 'one message'
+    approval-box-extension.engine -> approval-box-extension.answers 'delivery word and report'
+    approval-box-extension.engine -> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'report delivered or failed'
+  }
+
+  dynamic view approval_box_extension_telling {
+    title 'The Bot that added an Owner-lane card is told to file the request'
+    approval-box-extension.engine -> lattice.p_lattice_owner_task_facade_ownertask_facade_link_ 'charts and cards'
+    approval-box-extension.engine -> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'still open (withdrawal only)'
+    approval-box-extension.engine -> lattice.p_lattice_owner_task_facade_ownertask_facade_link_ 'link the card'
+    approval-box-extension.engine -> conversation.p_messages 'file the request'
+    approval-box-extension.engine -> approval-box-extension.told 'told record'
+    approval-box-extension.engine -> execution.p_assembly 'cancel a machine-written request of the first version'
+  }
+
+  dynamic view approval_box_extension_secret {
+    title 'A secret request is answered in Approval Box'
+    approval-box-extension.engine -> usage.p_secretrequests_lifecycle_watchlifecycle_pending_ 'pending and settled requests'
+    approval-box-extension.engine -> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'secret card, without the value'
+    approval-box-extension.engine -> approval-box-extension.secretRows 'request and decision ids'
+    approval-box-extension.engine -> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'take the value once'
+    approval-box-extension.engine -> usage.p_secretrequests_lifecycle_watchlifecycle_pending_ 'submit or cancel'
+  }
+
+  dynamic view approval_box_extension_connect {
+    title 'The Owner connects Approval Box'
+    approval-box-extension.api -> approval-box-extension.child 'connect'
+    approval-box-extension.child -> approval-box-extension.engine 'connect'
+    approval-box-extension.engine -> approval-box.p_bellteam_client_client_session_on_v1_decisions_a 'start pairing, long poll'
+    approval-box-extension.engine -> usage.p_secrets 'keep the session'
+    approval-box-extension.api <- approval-box-extension.child 'authorization URL'
+  }
+
+  dynamic view approval_box_extension_entries {
+    title 'Seats learn the Approval Box entries'
+    approval-box-extension.entries -> approval-box.p_harness_entries_approval_box 'every minute'
+    approval-box-extension.entries <- approval-box.p_harness_entries_approval_box 'entries'
+    approval-box-extension.entries -> approval-box-extension.harnessEntries 'written when changed'
   }
 }

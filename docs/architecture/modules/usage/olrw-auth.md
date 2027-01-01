@@ -2,25 +2,6 @@
 
 未配布候補。Root7a7a5a7から参照注入されるusageの追加窓口。native50588a9専用の合成受入であり、実認証/本番の許可ではない。
 
-```mermaid
-flowchart TD
-  Root[Root: Owner原本/停止epoch/固定adapter] --> Execute[execute signal・一回入場]
-  Execute --> Lock[資格設定dir単位の永続排他・run新規作成]
-  Lock --> Reserve[session名の永久予約・wx/fsync・親directory同期]
-  Reserve --> Intent[許可確認・予算・送信前intent同期]
-  Intent --> Native[固定auth start/status/respond/cleanup・await prepare]
-  Native --> Gate[実SDK発行直前・同期usage gate]
-  Gate --> SDK[guardedClientへ発行]
-  SDK --> Check[typed失敗・世代・正規transition検証]
-  Check --> Request[SecretRequests正規create・runへID保存]
-  Request --> Wait[watch・10分以内の提出待ち]
-  Wait --> Fresh[5秒間隔・fresh status照合]
-  Fresh --> Claim[secret消費intent同期・正規path直接読取]
-  Claim --> Intent
-  Check --> Stop[unknown/期限/choice/中断で送信停止]
-  Check --> Guide[ownerSecretGuide: Owner projectionだけURL返却]
-```
-
 正本はrunDirectory（管理root/state/olrw-auth、管理UID1001/0700）。全runに一つのtarget.lock、runId.jsonl（0600）をusageだけが所有。journal各行をfsync、作成は親directoryも同期する。失敗/unknown/中断はlockを残し、再起動・別runも自動続行しない。成功cleanupと完了記録の同期後だけlock解除。同runのjournalは新規作成専用で再実行しない。保存先/期限を過ぎた記録の削除は自動化せず、統括の独立照合後に管理側で保持見直し。秘密値正本を削除/複製しない。
 
 session名は同target排他内のsession-<sessionId>.reserved（0600、内容runId）へwxで永久予約し、fileと親directoryの同期後にだけstart intentへ進む。成功後もこの予約を削除せず、別run・再起動・失敗・unknown・中断の全場合で同名再使用を拒否。予約保存失敗はstart0。保持見直しでこの予約を期限切れ削除しない。RootのMCP initialize/名札出力/実測evidence待受も固定auth.startの内側へ置き、usageの予約・claim・start intentを先行させる。Rootに第二のrun/名前台帳は作らない。

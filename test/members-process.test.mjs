@@ -11,7 +11,7 @@ import { createModuleExchangeMutex } from '../src/module-exchange-mutex.mjs'
 import { MODULE_CONCURRENCY } from '../src/module-ipc.mjs'
 
 const a = 'a'.repeat(64), bad = 'b'.repeat(64), hang = 'c'.repeat(64)
-async function setup(t, { mode = '', prepare = async () => {}, membersAdmission, exchangeMutex, onGeneration = () => {}, onEffect } = {}) {
+async function setup(t, { mode = '', prepare = async () => {}, membersAdmission, exchangeMutex, onGeneration = () => {}, onEffect, onState } = {}) {
   const root = await mkdtemp(join(process.cwd(), '.members-controller-')), children = [], generations = []
   await mkdir(join(root, 'state/bots'), { recursive: true }); await mkdir(join(root, 'owner'))
   await writeFile(join(root, 'state/bots/.initialized'), '')
@@ -31,7 +31,7 @@ async function setup(t, { mode = '', prepare = async () => {}, membersAdmission,
     children.push(child); return child
   })
   syncBuiltinESMExports()
-  const controller = createMembersProcess({ root, membersAdmission, exchangeMutex, onEffect, onGeneration: value => { generations.push(value); onGeneration(value) },
+  const controller = createMembersProcess({ root, membersAdmission, exchangeMutex, onEffect, onState, onGeneration: value => { generations.push(value); onGeneration(value) },
     prepareRelease: async (versionId, options) => { await prepare(versionId, options); return { versionId,
       appRoot: `/run/bellteam-maintenance/members/releases/${versionId}/payload`, protocolVersion: 1,
       stateCompatibility: MEMBERS_STATE_COMPATIBILITY, sourceCommit: 'e'.repeat(40), platform: { os: 'linux', arch: 'amd64' } } } })
@@ -210,11 +210,14 @@ test('only a quiesced old child can be killed at the five-second exit deadline',
 })
 
 
-test('automatic recovery of the adopted child preserves state without parent recreation', async t => {
-  const x = await setup(t); await x.controller.start()
+test('automatic recovery of the adopted child preserves state without parent recreation', { timeout: 60000 }, async t => {
+  let recovered = () => {}
+  const x = await setup(t, { onState: state => { if (state.available) recovered() } }); await x.controller.start()
   const before = x.controller.snapshot()
+  // Wait for the recovery itself: the respawn delay plus a child start has no fixed bound under load.
+  const recovery = new Promise(resolve => { recovered = resolve })
   x.children[0].kill('SIGKILL')
-  await new Promise(resolve => setTimeout(resolve, 1400))
+  await recovery
   assert.equal(x.children.length, 2)
   assert.equal(x.controller.snapshot().available, true)
   assert.equal(x.controller.snapshot().currentVersionId, before.currentVersionId)

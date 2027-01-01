@@ -264,6 +264,8 @@ internal static class AppStrings
     public static string HarnessAuthenticationWindow_Apply_2 => Get("HarnessAuthenticationWindow_Apply_2");
     public static string HarnessAuthenticationWindow_Apply_3 => Get("HarnessAuthenticationWindow_Apply_3");
     public static string HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1 => Get("HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1");
+    public static string HarnessAuthentication_TermsTitle => Get("HarnessAuthentication_TermsTitle");
+    public static string HarnessAuthentication_TermsAgree => Get("HarnessAuthentication_TermsAgree");
     public static string HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3 => Get("HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3");
     public static string HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4 => Get("HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4");
     public static string HarnessAuthenticationWindow_Render_1(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("HarnessAuthenticationWindow_Render_1"), a0);

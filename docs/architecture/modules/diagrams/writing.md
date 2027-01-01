@@ -148,7 +148,29 @@ runner.send({ type: 'START', job, count })
 - **A store that was written without a machine** can stay as it is. Build `saved` from its fields: `{ id, version, value, timers: [{ state, delay, dueAt }] }`, with `id` and `version` of the definition, `value` the name of the state, `state` in a timer `<machine id>.<state name>`, and `dueAt` in milliseconds since 1970. No `migrate` is needed. Test a restart from a file of the old format, with every state and a timer that is half over.
 - **Raise `version`** when a saved state of the old definition no longer fits, and pass `migrate(saved)`, which returns `{ value, timers }`. Without it such a save is rejected and the machine starts at `initial`.
 - A module has states when what it does next depends on what happened before, saved or only in memory: a job that runs or ends, a connection that is open or lost, a retry, a timer. A cache or a counter is not a state. The start, resume, quiesce and exit that every module child answers belong to the module controller of `runtime`, so they are not a state of yours. A module without states writes `metadata { stateless 'the reason' }` in its `module` element.
+- **A state kept by a shell script or a Python program** is a state too, for example a mark file that the next run looks at. The program loads the machine file itself; see [below](#a-state-machine-in-shell-or-python).
 - **The first machine in a module**: `xstate` is in the root `package.json`. If the module is packaged on its own, its payload also needs `src/diagrams/` and the machine file. Molly (distribution) owns those lists. `npm test` and `diagrams check` stay green without the entries; `python3 test/business-artifact.test.py`, which the pull request runs too, names a missing file for each module it calls `assert_relative_imports_listed` with, so yours must be among them. The server image with the new list ships before the first release of the module that needs it.
+
+### A state machine in shell or Python
+
+No runner is needed: the program looks the next state up in the same file. The machine must be flat ([what that allows](README.md#public-contract)): events with one `target` each, no guard, no action, no timer. Two results of one check are two events, not a guard. A time limit is an event that the program sends; the state has the tag `open-ended` and says so in its `description`. A state in which the work has ended for good has `"type": "final"`.
+
+```sh
+# next <state> <event>: the state after it as job.machine.json says, or nothing; an unknown state fails
+next() { node -p 'const [file, state, event] = process.argv.slice(1); require(file).states[state].on?.[event]?.target ?? ""' "$here/job.machine.json" "$1" "$2"; }
+```
+
+```python
+machine = json.loads(Path(__file__).with_name('job.machine.json').read_text())
+def next_state(state, event): return machine['states'][state].get('on', {}).get(event, {}).get('target')
+```
+
+- **Nothing came back**: do what the code does today. It ignores the event (`new=$(next "$state" DONE)`, then `[ -z "$new" ] || state=$new`), or it refuses it (`if new is None: raise ...`). A refusal that gets lost here is a change of behaviour that `check` cannot see.
+- The shell script needs `set -e`, and the call stands alone in an assignment, as above. Otherwise an unknown state leaves the variable empty and the script goes on.
+- `$here` is the absolute directory of the script. Install the machine file wherever the script is installed, and add it to that list or copy command.
+- The store stays as it is. A mark file can stand for a state: read it into the name of a state at the start, and set or remove it after each step.
+- Send an event only when the thing has happened: `DONE` after the work, not before. A run that breaks off then leaves the old state, and the next run tries again.
+- Where a program has neither `node` nor Python, ask Red.
 
 ## Move a module from the old diagrams
 

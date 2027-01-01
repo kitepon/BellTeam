@@ -30,108 +30,13 @@ Rules inherited from the Owner: the diagrams are the contract; no raw ids, codes
 
 ## 3. Function diagram
 
-```mermaid
-flowchart LR
-  subgraph AB["Approval Box product (Nayuta) — unchanged"]
-    ABAPI["public API<br/>list / get / answer / hold / unhold / events (SSE)"]
-    ABDEL["answer delivery to the AI<br/>(Steer / MCP, Approval Box's own;<br/>leaves out answers held for BellTeam, section 13)"]
-  end
-  subgraph EXT["決裁箱拡張 (Delta) — this module, own child process"]
-    F1["F1 Decision reader<br/>list + one + events"]
-    F2["F2 Answer writer<br/>answer / hold / unhold<br/>(version + Idempotency-Key)"]
-    F3["F3 Link engine<br/>decision event → task action<br/>(rules in section 5)"]
-    F4["F4 Link record<br/>decisionId ↔ project/plan/task + handled version<br/>(ids and state only)"]
-    F5["F5 App contract /api/approvals/*<br/>summary, list, one, answer, hold, events, by-task"]
-    F6["F6 Entitlement gate (contract R4, Bready)<br/>in-process: Approval Box /me through F7 → {entitled,state,validUntil,…}<br/>gate reads only entitled; plan active without expires_at (billing-exempt account) = paid; unknown = keep last known, never lock; cache 5 min"]
-    F7["F7 Connection holder<br/>device-authorization connect (no redirect to the user's server): request code → hosted consent page → child polls → scoped session, 90 days<br/>(kept as usage secret, R7: usage `secrets.put/erase` not shipped yet, task a199; until then it lives in this process only, and a refused put is retried on every later root; never in logs)"]
-    F8["F8 Answer relay (2026-11-27)<br/>answered decision of a BellTeam seat → claim → one message to that seat → report<br/>(ledger answers.json: ids + delivery and report words, no answer text)"]
-    F10["F10 Open-card read (2026-12-14, O8/R9)<br/>chart tasks → open | deferred | none | unknown<br/>reads link rows + Approval Box; writes nothing"]
-    F11["F11 Secret mirror (2026-12-16, section 14)<br/>every BellTeam secret request → one Approval Box secret card; the Owner's entry or cancel there → BellTeam; settled in chat → card cancelled<br/>holds ids only, never a value"]
-    F9["F9 Owner-lane telling (2026-11-28)<br/>an Owner-lane task that can start and has no linked request: the Bot that added it is told to file it itself (Owner's language), every 60 min until a request is linked (including answered requests whose tasks are still open);<br/>the module writes no card; a request its first version filed is cancelled (作り直します). Section 5b"]
-  end
-  subgraph LAT["Lattice module (Flora) — unchanged contract + R3"]
-    LPORT["public port<br/>owner-task: add / start / done / retire / note / find / phase close-unaudited (own approval-k plans only)"]
-    LCHART["charts (Snow White's store)"]
-  end
-  subgraph MSG["BellTeam message delivery (Kiro, execution) — unchanged"]
-    SEND["messenger.sendmessage — the public send path, as the sendmessage tool and Lattice notices use it"]
-    SEAT["the asking seat: inserted into a running turn, wakes a stopped seat, every harness, local or Mac route"]
-  end
-  subgraph APPS["Apps (Rapi / Anis / Neon / Web)"]
-    SB["left menu entry + badge"]
-    SCR["決裁箱 screen"]
-    LATSCR["工程表 詳細: 「決裁を開く」"]
-  end
-  F7 --> F1 & F2
-  F1 -->|"HTTP (R1)"| ABAPI
-  F2 -->|"HTTP (R1)"| ABAPI
-  ABAPI -->|"events"| F1
-  ABAPI -.->|"after an answer: delivers to the AI"| ABDEL
-  F1 --> F3
-  F3 <--> F4
-  F3 -->|"task actions"| LPORT --> LCHART
-  F3 --> F5
-  F1 --> F5
-  F2 <-- "answer, then link update" --> F3
-  F6 -->|"/me (R1)"| ABAPI
-  F7 --> F6
-  F6 -.->|"gate"| F1 & F2 & F3 & F5
-  F5 -->|"JSON + SSE"| SB & SCR
-  F5 -->|"link lookup: link, 404 for no link, 503 if temporarily unavailable"| LATSCR
-  F1 --> F8
-  F8 -->|"POST /v1/decisions/{id}/carry: claim, delivered, failed"| ABAPI
-  F8 -->|"effect seat.message (parent, from scheduler)"| SEND --> SEAT
-  F8 -.->|"delivery word → view: 'delivered'"| F5
-  LCHART -->|"facade.charts / facade.chart: Owner-lane cards that can start, with addedBy (read)"| F9
-  F9 <--> F4
-  F9 -->|"facade.link (L18 then skips the card)"| LPORT
-  F3 -->|"L3 attached cancel: facade.unlink (R8)"| LPORT
-  F9 -->|"O7: a deferred row's card is startable → F3 runs L11"| F3
-  F10 --> F4
-  F11 -->|"POST /v1/decisions {input_mode:'secret'} · cancel · secret/take (R10)"| ABAPI
-  SECP["usage secret requests (Mika): facade.secretRequests<br/>watchLifecycle / pending / submit / cancel"] -->|"parent effects secrets.sync / submit / cancel (R11, Molly)"| F11
-  F10 -->|"HTTP read (R1)"| ABAPI
-  LWA["Lattice module wait-alerts (Flora, L28)"] -->|"R9: root openCards {tasks}"| F10
-  F9 -->|"parent effect seat.message → messenger.sendmessage (from scheduler) to the adder Bot"| SEND
-  F9 -->|"parent effect decisions.cancel (P1): first-version requests only"| P1["P1 Decision port (body, decision-port.md)<br/>backend: the host's public Approval Box client (Kiro)"]
-```
+The function view is `approval_box_extension_function` in [module.c4](module.c4) (`diagrams show`).
 
 Connections that must also appear in the other products' diagrams (same diff as the code): Approval Box `docs/architecture` (a new reader: the extension, via the public API row of R1, including `/me` for the entitlement); Lattice module `docs/architecture/modules/lattice/` (a new caller of the owner-task facade, R3, and the apps' `by-task` lookup); usage/billing docs (state that the extension entitlement is Approval Box's own subscription and is not in the BellTeam subscription verdict, R4); the Apple/Windows/Linux/Web module docs (new screen and entry).
 
 ## 4. Data-flow diagram
 
-```mermaid
-flowchart TD
-  AI["AI (requester Bot)"] -- "D1 request_decision (existing path, unchanged)" --> ABS[("Approval Box store<br/>(Nayuta; decisions live here only)")]
-  ABS -- "D2 decision.created / updated / deleted (SSE)" --> RD["F1 reader"]
-  RD -- "D3 decision (read on demand, not stored)" --> LE["F3 link engine"]
-  LE -- "D4 find/create/start/done/retire/note, then close the own plan's phase (ids + short Japanese text)" --> LP["Lattice module port → chart"]
-  LE <-- "D5 link rows (ids, state, handled version)" --> LR[("F4 link record<br/>/srv/bellteam/state/approval-box-extension/")]
-  OWN["Owner on an app"] -- "D6 answer / hold / 指示" --> AC["F5 app contract"]
-  AC -- "D7 answer {option_id?, text?, attachment_ids?, version}, Idempotency-Key" --> WR["F2 answer writer"]
-  WR -- "D8 POST /decisions/{id}/answer" --> ABS
-  ABS -- "D9 delivery to the AI (Approval Box's own; not while the answer is held for BellTeam)" --> AI
-  WR -- "D10 answered" --> LE
-  RD -- "D11 list/one (view model: decision + link + task state)" --> AC
-  LP -- "D12 task state of the linked task (read)" --> AC
-  AC -- "D13 summary (pending, urgent, held) + list + SSE" --> APP["menu badge, 決裁箱 screen, 工程表 詳細"]
-  CARD["Lattice charts: Owner-lane cards that can start (ready / in-progress), addedBy"] -- "D15 verified chart: plan/task, title, state, addedBy; failed read: retry on the next scan" --> OL["F9 telling"]
-  OL -- "D16 one message to the adder Bot: file the request yourself, in the Owner's language (seat.message)" --> SEATBOT["the adder Bot's seat"]
-  SEATBOT -- "D17 request_decision with session_label 'Lattice <project> <plan>/<task>' (the Bot's own Approval Box)" --> ABS
-  OL <-- "D18 told record (owner-told.json: ids, time, count) and link rows, including answered requests and filed:true rows to cancel" --> LR
-  LE -- "D19 L3 attached cancel: unlink {project, plan, task} (ids only)" --> LP
-  LR -- "D20 deferred row (ids; the answer is NOT stored)" --> LE
-  ABS -- "D21 the answered decision re-read when L11 closes the task" --> LE
-  WA["Lattice wait-alerts (Flora)"] -- "D22 openCards {tasks:[{projectId,plan,taskId}]} → {results:{"<projectId>/<plan>/<taskId>": open|deferred|none|unknown}}" --> OC["F10 open-card read"]
-  OC <-- "D23 link rows + one decision read each" --> LR
-  SRQ["usage secret requests (Mika)"] -- "D24 secrets.sync {after} → pending requests + settled events (id, label, message, status; never a value)" --> MIR["F11 secret mirror"]
-  MIR -- "D25 POST /v1/decisions {input_mode:'secret', title, context, source} (no secret)" --> ABS
-  ABS -- "D26 decision.updated: answered, secret_submitted:true (SSE, no secret)" --> MIR
-  MIR -- "D27 POST /v1/decisions/{id}/secret/take → {secret} once (memory only, never stored or logged)" --> ABS
-  MIR -- "D28 secrets.submit {id, value} / secrets.cancel {id} (Owner act)" --> SRQ
-  MIR <-- "D29 secret-mirror.json: requestId ↔ decisionId + state (ids only)" --> LR
-  ABAPI2["Approval Box /me (via F7)"] -- "D14 plan state → entitled yes/no (F6, R4)" --> AC
-```
+The flows are the dynamic views of [module.c4](module.c4) (`diagrams show`).
 
 What is stored where (the answer to "does the extension copy decisions": no):
 
@@ -296,7 +201,7 @@ Parent side (process, effects, mount, update): [runtime/approval-box-extension-c
 | `src/approval-box-extension/answer-relay.mjs` | F8 (section 13): the pure plan (who, whether, which message) and the ledger shape; the effect `seat.message` is in the protocol |
 | `src/approval-box-extension/client.mjs` | the child's own HTTPS to approval-box.kitepon.dev (pairing, long poll, `/v1/*`, SSE parse); the session is never logged |
 | `src/approval-box-extension/http-api.mjs` | the body-resident handler for `/api/approvals/*` (Owner only, JSON writes only, Idempotency-Key on answers, SSE framing); errors become the contract's bodies |
-| `origin-view.mjs`, `entitlement.mjs`, `connect-state.mjs`, `link-plan.mjs`, `operations.mjs` | the pure parts (step 1; `operations.mjs` is L20: action identity and receipt judgement) |
+| `origin-view.mjs`, `entitlement.mjs`, `connect.machine.json`, `link-plan.mjs`, `operations.mjs` | the pure parts (step 1; `operations.mjs` is L20: action identity and receipt judgement) |
 
 Rules that the tests pin: `connection {}` never makes a network call (it is the exchange ready probe); an answer goes to Approval Box first and the task follows on the next tick; an external decision never causes a Lattice write; a decision makes its own plan by one final-only plan draft (`todo add` is retired in Lattice 0.119.0); free text that starts with `--` is stripped before it reaches the owner-task allowlist; every failed effect keeps the decision id for the next tick (nothing is given up); an effect the parent never answers fails after 60 s (`effectTimeoutMs`) like any other failed effect, so one silent effect cannot hold the refresh and the child's write lane behind it (2026-12-05 stall).
 Shortcuts named in the code: a Lattice duplicate is recognised by the code's name (`EXIST|ALREADY|UNCHANGED`); attachments travel base64 over the channel (Approval Box caps a file at 20 MiB); the plan-create input shape is Lattice's `plan_create_input.v5` and must be confirmed once against a real chart at the integration test.
@@ -311,18 +216,7 @@ One answer, one delivery (2026-12-31: one answer woke a seat twice, once by F8 a
 
 Data (D15-D17, drawn in the data-flow diagram below):
 
-```mermaid
-flowchart TD
-  ABS2[("Approval Box store")] -- "D2 decision.updated (answered), or catch-up list status=answered" --> RD2["F1 reader"]
-  RD2 -- "D15 decision (answered, requester_bot_id = a roster Bot)" --> RL["F8 relay: once per decision"]
-  RL <-- "D16 ledger rows {decisionId, delivery, deliveryId?, report?, at}; since = first start" --> LG[("answers.json (same state dir)")]
-  RL -- "D30 carry {state: claim | delivered | failed}" --> ABS2
-  ABS2 -- "D31 200 | 409 claimed / not_available | 403 (no port) | 404 (request gone)" --> RL
-  RL -- "D17 effect seat.message {target botId, message}" --> PAR["parent effects → messenger.sendmessage(from scheduler)"]
-  PAR -- "normal delivery: steer into a running turn / wake" --> SEAT2["asking seat"]
-  PAR -- "{delivery, deliveryId} or {refused, code}" --> RL
-  RL -- "delivery accepted → ViewDecision.delivery = 'delivered'" --> AC2["F5 app contract"]
-```
+Drawn as `approval_box_extension_relay` in [module.c4](module.c4).
 
 Rules (R-prefixed so the tests can name them):
 

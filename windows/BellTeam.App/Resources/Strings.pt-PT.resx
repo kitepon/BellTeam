@@ -263,6 +263,8 @@ Também não foi possível concluir a desativação das notificações. {0}</val
   <data name="HarnessAuthenticationWindow_Apply_2" xml:space="preserve"><value>Foi recebido o estado de autenticação de outra conta.</value></data>
   <data name="HarnessAuthenticationWindow_Apply_3" xml:space="preserve"><value>Foi devolvido o estado de autenticação de outro dispositivo.</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_1" xml:space="preserve"><value>Repetir a autenticação da IA?</value></data>
+  <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Verifique antes de começar</value></data>
+  <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Aceitar e começar</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_3" xml:space="preserve"><value>Cancelar</value></data>
   <data name="HarnessAuthenticationWindow_AuthenticationConfirmationWindow_4" xml:space="preserve"><value>Terminar sessão e começar</value></data>
   <data name="HarnessAuthenticationWindow_Render_1" xml:space="preserve"><value>{0}.</value></data>

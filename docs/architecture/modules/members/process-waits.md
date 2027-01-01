@@ -1,46 +1,14 @@
 # Process waits (lease-based background command wait)
 
-[Owner of record](README.md). Canonical spec: `bot-7b140b27/docs/process-wait-design-draft.md` v2 (Owner direction 2026-12-16 20:05 JST; Endless review R1-R7, A1-A6). Diagrams and ports only; no code is written before this page and the runtime/lattice pages agree (R7). Stored apart from `bellteam.schedule.v1`, so released clients reading `GET /api/schedules` never see a process wait.
+[Owner of record](README.md). Canonical spec: `bot-7b140b27/docs/process-wait-design-draft.md` v2 (Owner direction 2026-12-16 20:05 JST; Endless review R1-R7, A1-A6). Stored apart from `bellteam.schedule.v1`, so released clients reading `GET /api/schedules` never see a process wait.
 
 Hosting (pinned with [runtime/process-wait-hosting.md](../runtime/process-wait-hosting.md)): the service and its record file live in the Body parent beside `BotScheduler` (sources `src/members/process-waits.mjs` and `process-waits-mcp.mjs` are in the parent-loaded set like `src/scheduler.mjs`), so a members module exchange never ends a wait. The tool handlers call it through the fixed parent port `processWaits.*`.
 
 Scope: a Bot starts one shell command in its own project on main-server (Body container) and is told when it ends; if it is still alive at the lease `checkAfter` the Bot decides `extend` or `cancel`. The command is never killed on expiry, never re-run, and never inspected for "hung" signs.
 
-## Function diagram
-
-```mermaid
-flowchart TD
-  Seat["Bot seat (container, not fork)"] -->|"start / list / extend / cancel (4 tools, no botId arg)"| Mcp["members.process-waits-mcp<br/>validate, ownerId = from, SEC-173(a) fork refusal"]
-  Mcp --> Svc["members.process-waits (service)<br/>state machine + tick"]
-  Svc --> Store["process-waits.json<br/>(members-owned, outside schedule.v1)"]
-  Svc -->|"connect add / resolve / remove as ownerId"| Lat["lattice-schedule-connect (facade.run)"]
-  Svc -->|"spawn sh -c in owner.project, pgid, cancel by signal"| Run["runtime.runShellCommand"]
-  Svc -->|"exit, lease, settle notices (told flag)"| Msg["conversation.messages (sendmessage)"]
-  Pause["AiControl pause"] -->|"scheduler.interruptCommands() also awaits service.interruptAll()"| Svc
-  LatticeEff["lattice child effect processWaits.taskEnded {ids}"] -->|"cancel group, reason task_ended"| Svc
-  Del["BotRegistry.remove"] -->|"cancel all waits of ownerId"| Svc
-  Boot["Body start"] -->|"reconcile bootId mismatch"| Svc
-  Svc -->|"read model: active + settling waits"| Read["schedules.read effect (runtime to lattice)"]
-  Fix["scheduler notify=result failure"] -->|"target bot.id only"| Msg
-```
-
 ## State transitions
 
-```mermaid
-stateDiagram-v2
-  [*] --> connecting: start_process_wait (record + pw-uuid persisted)
-  connecting --> running: condition add ok (spawn, pgid persisted)
-  connecting --> [*]: condition add not_accepted (record removed, PROCESS_WAIT_CONNECT_FAILED)
-  connecting --> settling: condition add unknown (no spawn, settleAction=remove, reason connect_unknown)
-  running --> needs_decision: now >= checkAfter and process alive (connection kept open)
-  needs_decision --> running: extend_process_wait (leaseCount+1, new checkAfter)
-  running --> settling: exit 0 (resolve) / non-0, signal, spawn error (remove)
-  needs_decision --> settling: exit, cancel, task ended, bot deleted, AI pause, boot mismatch
-  running --> settling: cancel, task ended at lease check, bot deleted, AI pause, boot mismatch
-  settling --> settling: tick retry while Lattice not settled or told=false
-  settling --> closed: Lattice ok / unchanged / target never added AND told=true
-  closed --> [*]: pruned 03:00 JST after 24h, only when settled and told
-```
+The state machine is [process-wait.machine.json](../../../../src/members/process-wait.machine.json) (`diagrams show process-wait`). The table below adds the rules of each transition.
 
 | Transition | Rule |
 | --- | --- |
@@ -88,16 +56,6 @@ Parent wiring, the `schedules.read` extension, interruptCommands wiring and MCP 
 ## Seat-clone waits
 
 Contract: [seat-clones §3 Members](../seat-clones/README.md). Handlers get the trusted `clone {cloneId, sessionName, taskKeys[], cloneDir}` (a clone holds one or more tasks; Owner ruling 2026-12-28) from the integration entrance, never from tool arguments. No `clone` = the main seat, unchanged.
-
-```mermaid
-flowchart LR
-  Clone["clone seat + trusted clone"] -->|"start: any connect"| Svc["ProcessWaitHost"]
-  Svc -->|"own task: cloneId, cwd = cloneDir; else saved as a main-seat wait; project = bot.project"| Store["process-waits.json"]
-  Svc -->|"runCommand {command, cwd, project}"| Run["runtime command runner"]
-  Svc -->|"both notices: botId#cloneId (own-task waits), else botId"| Msg["conversation"]
-  SC["seat-clones"] -->|"cancelClone {ownerId, cloneId} -> {stopConfirmed}"| Svc
-  Svc -->|"readSchedules row: cloneId (clone waits only)"| Read["lattice SC1b openWait"]
-```
 
 | Caller / event | Rule |
 | --- | --- |

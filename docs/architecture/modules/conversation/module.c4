@@ -122,26 +122,955 @@ model {
         'src/http-seat-request-api.mjs#createSeatRequestApi'
       ] }
     }
+
+    process = part 'Process entry and dispatcher' {
+      metadata { source [
+        'src/conversation-entry.mjs',
+        'src/conversation/dispatcher.mjs',
+        'src/conversation/state-compatibility.mjs',
+        'src/loop-stall-log.mjs'
+      ] } }
+    channel = part 'Child channel contract' {
+      metadata { source [
+        'src/conversation-channel.mjs',
+        'src/conversation-streams.mjs',
+        'src/conversation-input.mjs',
+        'src/conversation/requests.mjs',
+        'src/conversation/results.mjs',
+        'src/conversation/callbacks.mjs',
+        'src/conversation/native.mjs',
+        'src/conversation/effects.mjs',
+        'src/conversation/authority.mjs',
+        'src/conversation-background-ipc.mjs',
+        'src/conversation-delivery-release.mjs',
+        'src/conversation/probe-fixture.json'
+      ] } }
+    background = part 'Background work in the child' {
+      metadata { source [
+        'src/conversation/background.mjs',
+        'src/conversation/observer.mjs',
+        'src/conversation/restore.mjs',
+        'src/conversation/routing.mjs'
+      ] } }
+    parent = part 'Parts the body holds' {
+      metadata { source [
+        'src/conversation-parent-effects.mjs',
+        'src/conversation-services.mjs',
+        'src/conversation/observer-parent.mjs'
+      ] } }
+    messaging = part 'Direct messages and receipts' {
+      metadata { source [
+        'src/messenger.mjs',
+        'src/conversation-writer.mjs',
+        'src/delivery-tracking.mjs',
+        'src/direct-log-record.mjs',
+        'src/reply-reference.mjs',
+        'src/origin-reference.mjs',
+        'src/conversation/send-gate.mjs',
+        'src/durable-message-receipts.mjs',
+        'src/mcp-conversation-tools.mjs'
+      ] } }
+    rooms = part 'Rooms' {
+      metadata { source [
+        'src/room-messenger.mjs',
+        'src/room-registry.mjs',
+        'src/room-routing.mjs',
+        'src/room-timeline.mjs',
+        'src/room-fan-in.mjs',
+        'src/room-access.mjs'
+      ] } }
+    history = part 'History, images and words' {
+      metadata { source [
+        'src/conversation-store.mjs',
+        'src/conversation-index-checkpoint.mjs',
+        'src/timeline-index.mjs',
+        'src/message-assets.mjs',
+        'src/bot-image-path.mjs',
+        'src/working-words.mjs',
+        'src/working-words.json'
+      ] } }
+    machine = part 'Machine seat stream' {
+      metadata { source [
+        'src/machine-stream.mjs',
+        'src/machine-stream-file.mjs',
+        'src/machine-display-rules.json',
+        'scripts/restore-machine-stream.mjs'
+      ] } }
+    http = part 'HTTP API and SSE' {
+      metadata { source [
+        'src/http-room-api.mjs',
+        'src/http-conversation-api.mjs',
+        'src/http-delivery-api.mjs',
+        'src/http-messages.mjs',
+        'src/http-events.mjs',
+        'src/http-seat-request-api.mjs',
+        'scripts/benchmark-history-http.mjs'
+      ] } }
+    observation = part 'Self-started answers and reports' {
+      metadata { source [
+        'src/self-turns.mjs',
+        'src/observer-check.mjs',
+        'src/turn-reports.mjs'
+      ] } }
+    calls = part 'Call bridge intake' {
+      metadata { source [
+        'src/call-bridge-server.mjs'
+      ] } }
+    retention = part 'Retention of past conversation' {
+      metadata { source [
+        'src/chat-retention.mjs'
+      ] } }
+    direct_log = store 'logs/direct-messages.jsonl'
+    receipts = store 'message receipts'
+    rooms_json = store 'rooms/*.json'
+    room_log = store 'room logs'
+    assets = store 'saved images and files'
+    machine_log = store 'state/machine-stream/*.jsonl'
+    checkpoint = store 'index checkpoints'
+    self_turns = store 'logs/self-turns.json'
   }
 
-  conversation -[unclassified]-> seat-clones.p_clone_route
-  conversation -[unclassified]-> runtime.p_throughline_runner
-  conversation -[unclassified]-> execution.p_turn
-  conversation -[unclassified]-> members.p_registry
-  conversation -[unclassified]-> usage.p_notify
-  conversation -[unclassified]-> members.p_schedules
-  conversation -[unclassified]-> runtime.p_seat_process
-  conversation -[unclassified]-> usage.p_settings
-  conversation -[unclassified]-> usage.p_auth
-  conversation -[unclassified]-> execution.p_observation
-  conversation -[unclassified]-> execution.p_fork
-  conversation -[unclassified]-> throughline.p_context_cli
-  conversation -[unclassified]-> aiterm.p_exports_child_result
+  conversation.background -[calls]-> conversation.channel
+  conversation.background -[calls]-> conversation.history
+  conversation.background -[calls]-> conversation.rooms
+  conversation.channel -[calls]-> conversation.background
+  conversation.channel -[calls]-> conversation.history
+  conversation.channel -[calls]-> conversation.messaging
+  conversation.channel -[calls]-> conversation.observation
+  conversation.channel -[calls]-> conversation.process
+  conversation.history -[calls]-> conversation.messaging
+  conversation.http -[calls]-> conversation.history
+  conversation.http -[calls]-> conversation.messaging
+  conversation.machine -[calls]-> conversation.history
+  conversation.messaging -[calls]-> conversation.channel
+  conversation.messaging -[calls]-> conversation.history
+  conversation.messaging -[calls]-> conversation.rooms
+  conversation.observation -[calls]-> conversation.background
+  conversation.parent -[calls]-> conversation.background
+  conversation.parent -[calls]-> conversation.channel
+  conversation.parent -[calls]-> conversation.history
+  conversation.parent -[calls]-> conversation.messaging
+  conversation.parent -[calls]-> conversation.observation
+  conversation.parent -[calls]-> conversation.rooms
+  conversation.process -[calls]-> conversation.background
+  conversation.process -[calls]-> conversation.channel
+  conversation.process -[calls]-> conversation.history
+  conversation.process -[calls]-> conversation.messaging
+  conversation.process -[calls]-> conversation.observation
+  conversation.process -[calls]-> conversation.rooms
+  conversation.retention -[calls]-> conversation.machine
+  conversation.retention -[calls]-> conversation.rooms
+  conversation.rooms -[calls]-> conversation.history
+  conversation.rooms -[calls]-> conversation.machine
+  conversation.rooms -[calls]-> conversation.messaging
+  conversation.channel -[calls]-> runtime.p_module_runner
+  conversation.history -[calls]-> runtime.p_runtime_home
+  conversation.http -[calls]-> integration.p_current_work
+  conversation.http -[calls]-> integration.p_http_mcp
+  conversation.http -[calls]-> integration.p_http_response
+  conversation.http -[calls]-> integration.p_members_facade
+  conversation.http -[calls]-> integration.p_update_messages
+  conversation.http -[calls]-> members.p_registry
+  conversation.messaging -[calls]-> execution.p_errors
+  conversation.messaging -[calls]-> execution.p_turn
+  conversation.messaging -[calls]-> integration.p_http_mcp
+  conversation.messaging -[calls]-> members.p_registry
+  conversation.observation -[calls]-> runtime.p_lifecycle
+  conversation.observation -[calls]-> runtime.p_throughline_runner
+  conversation.parent -[calls]-> execution.p_remote_seats
+  conversation.parent -[calls]-> execution.p_turn
+  conversation.process -[calls]-> runtime.p_module_runner
+  conversation.rooms -[calls]-> integration.p_json_file
+  conversation.rooms -[calls]-> members.p_registry
+  conversation.rooms -[calls]-> members.p_schedules
+  conversation.http -[injected]-> rooms {
+    metadata { caller 'src/http-room-api.mjs#createRoomApi' callee 'src/room-messenger.mjs#RoomMessenger.sendroommessage' }
+  }
+  conversation.calls -[injected]-> messaging {
+    metadata { caller 'src/call-bridge-server.mjs#createCallBridgeServer' callee 'src/durable-message-receipts.mjs#DurableMessageReceipts.receiveCallBridge' }
+  }
+  conversation.http -[injected]-> machine {
+    metadata { caller 'src/http-messages.mjs#createMessageViews' callee 'src/machine-stream.mjs#MachineStream.page' }
+  }
+  conversation.http -[injected]-> usage.p_assembly {
+    metadata { caller 'src/http-messages.mjs#createMessageViews' callee 'src/usage/olrw-auth-consumer.mjs#createOlrwAuthConsumer' }
+  }
+  conversation.http -[injected]-> runtime.p_assembly {
+    metadata { caller 'src/http-conversation-api.mjs#createConversationAssetsApi' callee 'src/conversation-assets.mjs#createConversationAssetReader' }
+  }
+  conversation.observation -[injected]-> messaging {
+    metadata { caller 'src/self-turns.mjs#SelfTurns.accept' callee 'src/messenger.mjs#BellTeamMessenger' }
+  }
+  conversation.observation -[injected]-> history {
+    metadata { caller 'src/turn-reports.mjs#TurnReports.check' callee 'src/conversation-store.mjs#ConversationStore.turnEntries' }
+  }
+  conversation.observation -[injected]-> channel {
+    metadata { caller 'src/turn-reports.mjs#TurnReports.requestReport' callee 'src/conversation/native.mjs#ConversationNative.report' }
+  }
+  conversation.observation -[injected]-> execution.p_turn {
+    metadata { caller 'src/turn-reports.mjs#TurnReports.requestReport' callee 'src/aiterm-transport.mjs#AitermTransport.notify' }
+  }
+  conversation.messaging -[injected]-> process {
+    metadata { caller 'src/messenger.mjs#BellTeamMessenger.finishUserTurn' callee 'src/conversation/dispatcher.mjs#createConversationDispatcher' }
+  }
+  conversation.messaging -[injected]-> observation {
+    metadata { caller 'src/durable-message-receipts.mjs#DurableMessageReceipts.runSaved' callee 'src/turn-reports.mjs#TurnReports.afterTurn' }
+  }
+  conversation.background -[reads]-> self_turns {
+    metadata { caller 'src/conversation/restore.mjs#readSelfTurnsState' }
+  }
+  conversation.rooms -[reads]-> rooms_json {
+    metadata { caller 'src/room-registry.mjs#RoomRegistry.restore' }
+  }
+  conversation.history -[reads]-> assets {
+    metadata { caller 'src/message-assets.mjs#MessageAssets.open' }
+  }
+  conversation.machine -[injected]-> usage.p_settings {
+    metadata { caller 'src/machine-stream.mjs#MachineStream.thinkingShown' callee 'src/usage/application-features.mjs' }
+  }
+  conversation.machine -[injected]-> usage.p_notify {
+    metadata { caller 'src/machine-stream.mjs#MachineStream.ingestOne' callee 'src/usage/notifications.mjs' }
+  }
+  conversation.machine -[injected]-> execution.p_turn {
+    metadata { caller 'src/machine-stream.mjs#MachineStream.answer' callee 'src/aiterm-transport.mjs#AitermTransport.streamSend' }
+  }
+  conversation.http -[injected]-> machine {
+    metadata { caller 'src/http-seat-request-api.mjs#createSeatRequestApi' callee 'src/machine-stream.mjs#MachineStream.answer' }
+  }
+  conversation.http -[injected]-> machine {
+    metadata { caller 'src/http-events.mjs#createMessageEvents' callee 'src/machine-stream.mjs#MachineStream.watch' }
+  }
+  conversation.http -[injected]-> execution.p_observation {
+    metadata { caller 'src/http-conversation-api.mjs#createBotConversationApi' callee 'src/aiterm-transport.mjs#AitermTransport.queueItems' }
+  }
+  conversation.history -[injected]-> machine {
+    metadata { caller 'src/conversation-store.mjs#ConversationStore.quoteSource' callee 'src/machine-stream.mjs#MachineStream.rowSource' }
+  }
+  conversation.messaging -[injected]-> observation {
+    metadata { caller 'src/messenger.mjs#BellTeamMessenger.finishUserTurn' callee 'src/turn-reports.mjs#TurnReports.afterTurn' }
+  }
+  conversation.observation -[injected]-> machine {
+    metadata { caller 'src/turn-reports.mjs#TurnReports.check' callee 'src/machine-stream.mjs#MachineStream.timeline' }
+  }
+  conversation.observation -[injected]-> messaging {
+    metadata { caller 'src/turn-reports.mjs#TurnReports.requestReport' callee 'src/conversation-writer.mjs#ConversationWriter.appendInterimWords' }
+  }
+  conversation.messaging -[wire]-> process 'history.page room-list' {
+    metadata { caller 'src/mcp-conversation-tools.mjs#callConversationTool' callee 'src/conversation/dispatcher.mjs#createConversationDispatcher' }
+  }
+  conversation.http -[wire]-> process 'history.page' {
+    metadata { caller 'src/http-messages.mjs#createMessageViews' callee 'src/conversation/dispatcher.mjs#createConversationDispatcher' }
+  }
+  conversation.retention -[writes]-> room_log {
+    metadata { caller 'src/chat-retention.mjs#rewrite' }
+  }
+  conversation.calls -[injected]-> members.p_registry {
+    metadata { caller 'src/call-bridge-server.mjs#createCallBridgeServer' callee 'src/bot-registry.mjs#BotRegistry' }
+  }
+  conversation.channel -[injected]-> runtime.p_module_runner {
+    metadata { caller 'src/conversation-channel.mjs#createConversationPeer' callee 'src/conversation-ipc.mjs#createConversationParentChannel' }
+  }
+  conversation.parent -[injected]-> members.p_registry {
+    metadata { caller 'src/conversation-parent-effects.mjs#createConversationParentEffects' callee 'src/bot-registry.mjs#BotRegistry' }
+  }
+  conversation.parent -[injected]-> usage.p_assembly {
+    metadata { caller 'src/conversation-parent-effects.mjs#createConversationParentEffects' callee 'src/usage/conversation-effects.mjs#createConversationUsage' }
+  }
+  conversation.parent -[injected]-> execution.p_turn {
+    metadata { caller 'src/conversation-parent-effects.mjs#createConversationParentEffects' callee 'src/aiterm-transport.mjs#AitermTransport.turn' }
+  }
+  conversation.parent -[injected]-> execution.p_fork {
+    metadata { caller 'src/conversation-parent-effects.mjs#createConversationParentEffects' callee 'src/aiterm-transport.mjs#AitermTransport.forkInquiry' }
+  }
+  conversation.parent -[injected]-> execution.p_observation {
+    metadata { caller 'src/conversation-parent-effects.mjs#createConversationParentEffects' callee 'src/aiterm-transport.mjs#AitermTransport.shownInSelfTurn' }
+  }
+  conversation.parent -[injected]-> runtime.p_assembly {
+    metadata { caller 'src/conversation-parent-effects.mjs#createConversationParentEffects' callee 'src/conversation-assets.mjs#createConversationAssetGate' }
+  }
+  conversation.parent -[injected]-> runtime.p_seat_process {
+    metadata { caller 'src/conversation-parent-effects.mjs#createConversationParentEffects' callee 'src/seat-runtime.mjs#SeatRuntime.readImage' }
+  }
+  conversation.messaging -[injected]-> seat-clones.p_clone_route {
+    metadata { caller 'src/durable-message-receipts.mjs#DurableMessageReceipts' callee 'src/seat-clones-parent.mjs#createSeatClonesFacade' }
+  }
+  conversation.parent -[injected]-> messaging {
+    metadata { caller 'src/conversation-parent-effects.mjs#createConversationParentEffects' callee 'src/durable-message-receipts.mjs#DurableMessageReceipts.appendFromChild' }
+  }
+  conversation.parent -[injected]-> machine {
+    metadata { caller 'src/conversation-parent-effects.mjs#createConversationParentEffects' callee 'src/machine-stream.mjs#MachineStream.rowSource' }
+  }
+  conversation.parent -[injected]-> usage.p_settings {
+    metadata { caller 'src/conversation-services.mjs#createConversationServices' callee 'src/usage/application-features.mjs' }
+  }
+  conversation.parent -[injected]-> usage.p_notify {
+    metadata { caller 'src/conversation-services.mjs#createConversationServices' callee 'src/usage/notifications.mjs' }
+  }
+  conversation.channel -[wire]-> parent 'IPC effects' {
+    metadata { caller 'src/conversation-channel.mjs#createConversationPeer' callee 'src/conversation-parent-effects.mjs#createConversationParentEffects' }
+  }
+  conversation.observation -[wire]-> throughline.p_context_cli 'Throughline observer CLI' {
+    metadata { caller 'src/self-turns.mjs#readObserverTurns' }
+  }
+  conversation.observation -[wire]-> system.p_internet 'judge a missing Owner report' {
+    metadata { caller 'src/turn-reports.mjs#judgeOwnerReport' }
+  }
+  conversation.rooms -[wire]-> system.p_internet 'choose the room recipient' {
+    metadata { caller 'src/room-routing.mjs#chooseRoomMember' }
+  }
+  conversation.observation -[injected]-> aiterm.p_exports_child_result {
+    metadata { caller 'src/self-turns.mjs#readChildResultPreface' }
+  }
+  conversation.calls -[wire]-> system.p_programs 'HTTP over a UNIX socket, listening' {
+    metadata { caller 'src/call-bridge-server.mjs#createCallBridgeServer' }
+  }
+  conversation.http -[wire]-> system.p_programs 'HTTP to a synthetic server (benchmark)' {
+    metadata { caller 'scripts/benchmark-history-http.mjs' }
+  }
+  conversation.messaging -[writes]-> direct_log {
+    metadata { caller 'src/conversation-writer.mjs#ConversationWriter.append' }
+  }
+  conversation.history -[reads]-> direct_log {
+    metadata { caller 'src/conversation-store.mjs#ConversationStore' }
+  }
+  conversation.messaging -[writes]-> receipts {
+    metadata { caller 'src/durable-message-receipts.mjs#DurableMessageReceipts' }
+  }
+  conversation.rooms -[writes]-> rooms_json {
+    metadata { caller 'src/room-registry.mjs#RoomRegistry.create' }
+  }
+  conversation.rooms -[writes]-> room_log {
+    metadata { caller 'src/room-timeline.mjs#RoomTimeline' }
+  }
+  conversation.history -[writes]-> assets {
+    metadata { caller 'src/message-assets.mjs#MessageAssets.saveFiles' }
+  }
+  conversation.machine -[writes]-> machine_log {
+    metadata { caller 'src/machine-stream.mjs#MachineStream.write' }
+  }
+  conversation.retention -[writes]-> machine_log {
+    metadata { caller 'src/chat-retention.mjs#createChatRetention' }
+  }
+  conversation.history -[writes]-> checkpoint {
+    metadata { caller 'src/conversation-index-checkpoint.mjs#saveCheckpoint' }
+  }
+  conversation.observation -[writes]-> self_turns {
+    metadata { caller 'src/self-turns.mjs#SelfTurns.write' }
+  }
+  conversation.channel -[calls]-> execution.p_errors
 }
 
 views {
   view conversation_function of conversation {
     title '会話・履歴'
     include *, * -> conversation, conversation -> *
+  }
+
+  dynamic view conversation_a_user_send {
+    title '人がBotへ送る: 耐久受領してから配送'
+    conversation.http -> conversation.messaging '本文・宛先・画像 (enqueueUserTurn)'
+    conversation.messaging -> members.p_registry '宛先の確認'
+    conversation.messaging -> conversation.history '添付の保存'
+    conversation.history -> conversation.assets '保存画像とファイル'
+    conversation.messaging -> conversation.direct_log 'delivery=queued をfsync'
+    conversation.http <- conversation.messaging '受領 {delivery: queued, delivery_id}'
+    conversation.messaging -> conversation.direct_log 'dispatching'
+    conversation.messaging -> execution.p_turn '本文・画像とcallback'
+    conversation.messaging <- execution.p_turn 'running / steered / delivered、途中経過、回答'
+    conversation.messaging -> conversation.direct_log '状態・途中経過・回答を追記'
+  }
+
+  dynamic view conversation_a_dispatch_retry {
+    title '受領済み配送の投入し直し・分身宛て・起動前の締め'
+    conversation.messaging -> conversation.direct_log 'queuedを読む (宛先ごとに保存順)'
+    conversation.messaging -> seat-clones.p_clone_route '分身宛ての道筋を確認'
+    conversation.messaging -> execution.p_turn '同じIDで投入'
+    conversation.messaging <- execution.p_turn '未投入の断り (not_started)'
+    conversation.messaging -> conversation.direct_log '同じIDをqueuedへ戻す'
+    conversation.messaging -> execution.p_turn '席の空き・待ち時間の終了で再投入'
+    conversation.messaging -> conversation.direct_log 'AI再開前: queuedのrepeatable行をstopped'
+  }
+
+  dynamic view conversation_a_child_append {
+    title '会話子の直接記録は親のwriterで追記'
+    conversation.process -> conversation.channel 'direct.log.append'
+    conversation.channel -> conversation.parent 'effect (IPC)'
+    conversation.parent -> conversation.messaging 'appendFromChild'
+    conversation.messaging -> conversation.direct_log '同じqueueで追記'
+    conversation.channel <- conversation.parent '保存ACK'
+    conversation.process <- conversation.channel '保存ACK'
+  }
+
+  dynamic view conversation_a_save_results {
+    title '実行結果の保存と部屋の統合ログ'
+    conversation.channel -> conversation.messaging 'status / 途中経過 / 回答 / 要約のcallback'
+    conversation.messaging -> conversation.direct_log '許可した項目だけを追記'
+    conversation.process -> conversation.rooms '保存した記録 (RoomFanIn)'
+    conversation.rooms -> conversation.history '記録の表示行'
+    conversation.rooms -> conversation.room_log '送り主・宛先が属する部屋へ追記'
+    conversation.process -> conversation.channel '変更topicと対象ID'
+    conversation.channel -> conversation.parent 'event (IPC)'
+  }
+
+  dynamic view conversation_a_call_bridge {
+    title '通話の受信'
+    conversation.calls -> conversation.messaging 'session / event / seqと本文'
+    conversation.messaging -> members.p_registry '宛先の確認'
+    conversation.messaging -> conversation.direct_log '通話のmetadata付きで保存'
+    conversation.calls <- conversation.messaging '受領'
+    conversation.messaging -> execution.p_turn '通話の封筒でnotify'
+  }
+
+  dynamic view conversation_a_resume_delivery {
+    title '保存済み配送の再開と起動の締め'
+    conversation.http -> conversation.messaging '配送IDと対象の起動 (resume / close-launch)'
+    conversation.messaging -> conversation.history 'failed / unknownの原本'
+    conversation.history -> conversation.direct_log '同じIDの行を読む'
+    conversation.messaging -> conversation.history '再開だけ: 保存画像のbytes'
+    conversation.history -> conversation.assets '読む'
+    conversation.messaging -> execution.p_turn 'reconcileLaunch または closeLaunch'
+    conversation.messaging -> execution.p_turn '再開だけ: 同じIDでnotify'
+    conversation.messaging -> conversation.direct_log '状態を追記'
+  }
+
+  dynamic view conversation_a_restart_sweep {
+    title '再起動で切れた配送の終端'
+    conversation.channel -> conversation.process 'fork.sweep'
+    conversation.process -> conversation.messaging 'sweepForkNotices (初回走査)'
+    conversation.messaging -> conversation.history 'このprocessより前のrunning / steered'
+    conversation.history -> conversation.direct_log '読む'
+    conversation.messaging -> conversation.direct_log 'failed + 受付済み・完了不明'
+  }
+
+  dynamic view conversation_a_room_post {
+    title 'Ownerの部屋投稿: 宛先を選び直接送信'
+    conversation.http -> conversation.rooms '部屋投稿 (mode default / member / all / auto)'
+    conversation.rooms -> conversation.rooms_json '部屋とメンバー'
+    conversation.rooms -> members.p_registry 'メンバーの確認'
+    conversation.rooms -> system.p_internet 'autoだけ: Jevで宛先を選ぶ'
+    conversation.http <- conversation.rooms '宛先とroutedBy'
+    conversation.http -> conversation.messaging '宛先ごとに耐久受領'
+    conversation.messaging -> conversation.direct_log 'queuedを保存 (2件以上は同じroomSend)'
+    conversation.messaging -> execution.p_turn '宛先ごとに投入'
+  }
+
+  dynamic view conversation_a_room_schedule {
+    title '予定の部屋投稿'
+    conversation.channel -> conversation.process 'room.post (from=scheduler)'
+    conversation.process -> conversation.rooms '宛先を決める'
+    conversation.rooms -> conversation.messaging '宛先ごとにsendmessage'
+    conversation.messaging -> conversation.channel 'execution.notify'
+    conversation.channel -> conversation.parent 'effect (IPC)'
+    conversation.parent -> execution.p_turn 'notify'
+  }
+
+  dynamic view conversation_a_history_page {
+    title '履歴を画面へ戻す'
+    conversation.channel -> conversation.process 'history.page'
+    conversation.process -> conversation.history '直接会話のtimeline'
+    conversation.history -> conversation.direct_log 'LF確定行を検証して索引 (不正行は診断)'
+    conversation.process -> conversation.rooms '部屋のtimeline'
+    conversation.rooms -> conversation.room_log '統合ログを読む'
+    conversation.channel <- conversation.process '選んだ行とカード位置'
+    conversation.http -> conversation.history 'ページを組む'
+    conversation.http -> conversation.machine '機械席の行'
+    conversation.http -> usage.p_assembly 'Owner向けだけ: 秘密カードの案内URL'
+  }
+
+  dynamic view conversation_a_export {
+    title '書き出し: チャット列と席の記録列を併合'
+    conversation.http -> conversation.history 'messagePage(machine: false)で最古まで'
+    conversation.history -> conversation.direct_log '読む'
+    conversation.http -> conversation.machine 'exportRows'
+    conversation.machine -> conversation.machine_log '先頭から開始時の末尾まで1回'
+    conversation.http <- conversation.machine '表示行を記録順に'
+  }
+
+  dynamic view conversation_a_change_notice {
+    title '変更通知 (SSE) と再取得'
+    conversation.http -> conversation.history '直接会話の変更を監視'
+    conversation.history -> conversation.direct_log '増分を読む'
+    conversation.http <- conversation.history '変更topicと対象ID'
+    conversation.process -> conversation.channel '会話子の変更event'
+    conversation.channel -> conversation.parent 'event (IPC)'
+  }
+
+  dynamic view conversation_a_image_get {
+    title '保存画像のGET'
+    conversation.http -> runtime.p_assembly 'owner / fileを検証して開く'
+    conversation.http <- runtime.p_assembly 'mime / size / stream'
+  }
+
+  dynamic view conversation_a_image_save {
+    title '会話子の画像保存は削除境界の保存leaseを取る'
+    conversation.process -> conversation.channel 'assets.beginSave(owner)'
+    conversation.channel -> conversation.parent 'effect (IPC)'
+    conversation.parent -> runtime.p_assembly '対象ownerの保存lease'
+    conversation.process -> conversation.history '画像を検証して保存'
+    conversation.history -> conversation.assets '0600 / wx'
+    conversation.process -> conversation.channel 'assets.endSave'
+  }
+
+  dynamic view conversation_a_seat_image {
+    title '席が送る画像の読取り (ローカル / 遠隔席)'
+    conversation.messaging -> conversation.history '画像pathを解決 (Grokはprojectに無ければ~/.grok/sessions)'
+    conversation.process -> conversation.channel 'runtime.image.read'
+    conversation.channel -> conversation.parent 'effect (IPC)'
+    conversation.parent -> runtime.p_seat_process 'ローカル席: 画像を読む'
+    conversation.parent -> execution.p_turn '遠隔席: 端末側のfileを読む (readSeatImage)'
+    conversation.history -> conversation.assets '種類と大きさを確かめて保存'
+  }
+
+  dynamic view conversation_a_self_turn {
+    title '自主ターンの観測'
+    conversation.channel -> conversation.process 'observation.poll'
+    conversation.process -> conversation.observation 'poll'
+    conversation.observation -> throughline.p_context_cli '新しいターン'
+    conversation.observation -> aiterm.p_exports_child_result '子の結果の頭 (promptのターンの時)'
+    conversation.process -> conversation.messaging '回答を追記'
+    conversation.messaging -> conversation.direct_log 'interim-word(kind=answer)'
+    conversation.observation -> conversation.self_turns 'cursor / seen / pending'
+  }
+
+dynamic view conversation_b_restore {
+  title '会話子の読み取り専用の復元'
+  conversation.process -> conversation.rooms 'restore'
+  conversation.rooms -> conversation.rooms_json 'room.json と schedule.json を読む'
+  conversation.process -> conversation.background 'readSelfTurnsState'
+  conversation.background -> conversation.self_turns 'cursor と seen を読む'
+  conversation.channel <- conversation.process 'ready（stateCompatibility だけ。書込み・effect 0）'
+}
+
+dynamic view conversation_b_user_turn {
+  title '親からのOwnerの一往復（子dispatcher・native・保存）'
+  conversation.channel -> conversation.process 'user.turn（閉rootと親捕捉context）'
+  conversation.process -> conversation.messaging 'userTurn'
+  conversation.messaging -> conversation.channel 'direct.log.append effect'
+  conversation.channel -> conversation.parent 'direct.log.append'
+  conversation.parent -> conversation.messaging 'appendFromChild'
+  conversation.messaging -> conversation.direct_log 'Owner行'
+  conversation.messaging -> conversation.channel 'execution.turn effect（deliveryを子に登録）'
+  conversation.channel -> conversation.parent 'execution.turn'
+  conversation.parent -> execution.p_turn 'native turn'
+  conversation.channel <- conversation.parent 'accepted（callerは60秒。native実待ちの間は期限を再開）'
+  conversation.channel -> conversation.process '登録済み delivery callback と user.complete'
+  conversation.process -> conversation.messaging '回答と状態を保存'
+  conversation.messaging -> conversation.direct_log '回答行'
+  conversation.messaging -> conversation.process 'onTurnEnd（背景の報告確認を登録）'
+  conversation.channel <- conversation.process 'callback ACK（保存と背景beginの後）'
+  conversation.channel -> conversation.process 'delivery release'
+}
+
+dynamic view conversation_b_channel_reply {
+  title '子channelの返値と本文stream'
+  conversation.channel -> conversation.process '検証済みの要求'
+  conversation.channel <- conversation.process '実処理の完了'
+  conversation.channel -> runtime.p_module_runner 'result metadata の後、result-ready を待って本文stream（期限なし）'
+}
+
+dynamic view conversation_b_delivery_status {
+  title '配送の失敗と delivery.status の保存'
+  conversation.channel -> conversation.parent 'reverse effect'
+  conversation.channel <- conversation.parent 'error（code, outcome, status だけ。channelは続く）'
+  conversation.channel -> conversation.process 'delivery.status callback'
+  conversation.process -> conversation.messaging 'onStatus'
+  conversation.messaging -> conversation.channel 'direct.log.append effect'
+  conversation.channel -> conversation.parent 'direct.log.append'
+  conversation.parent -> conversation.messaging 'appendFromChild'
+  conversation.messaging -> conversation.direct_log '同じIDの状態行'
+  conversation.channel <- conversation.process '保存の実終端後にACK'
+}
+
+dynamic view conversation_b_history_stream {
+  title '履歴の読み取りと専用history stream'
+  conversation.channel -> conversation.process 'history.listMessages / history.page / history.recent'
+  conversation.process -> conversation.history '同じ時点のsnapshot'
+  conversation.history -> conversation.direct_log '確定行を読む'
+  conversation.process <- conversation.history 'AsyncIterable'
+  conversation.channel <- conversation.process '専用history stream（終端か return まで実pending）'
+}
+
+dynamic view conversation_b_delivery_anchor {
+  title '元deliveryの保存原本一件照合'
+  conversation.channel -> conversation.process 'history.deliveryAnchor（bot本人だけ）'
+  conversation.process -> conversation.history 'deliveryAnchor'
+  conversation.history -> conversation.direct_log 'byDelivery の一件'
+  conversation.channel <- conversation.process '同じ4field又はnull（本文なし）'
+}
+
+dynamic view conversation_b_work_input {
+  title '背景要約の一件限定入力'
+  conversation.channel -> conversation.process 'history.workInput'
+  conversation.process -> conversation.history 'workInput'
+  conversation.history -> conversation.direct_log 'byDelivery の一件と途中発言'
+  conversation.process -> conversation.channel 'machine.recentRows effect'
+  conversation.channel -> conversation.parent 'machine.recentRows'
+  conversation.parent -> conversation.machine 'recentRows'
+  conversation.channel <- conversation.process '同じ7keyと text / progress 又はnull'
+}
+
+dynamic view conversation_b_image_save {
+  title '画像保存と親のasset gate・画像読取り'
+  conversation.channel -> conversation.process 'assets.save / assets.saveAll'
+  conversation.process -> conversation.history 'MessageAssets'
+  conversation.process -> conversation.channel 'assets.beginSave effect'
+  conversation.channel -> conversation.parent 'assets.beginSave'
+  conversation.parent -> runtime.p_assembly 'gate.beginSave と実completionの追跡'
+  conversation.process -> conversation.channel 'runtime.image.read 又は assets.read effect'
+  conversation.channel -> conversation.parent '同じRPCの wire leaseId で読取り'
+  conversation.parent -> runtime.p_seat_process 'readImage（上限100MiB）'
+  conversation.parent -> conversation.history 'assets.read の保存画像（上限100MiB）'
+  conversation.history -> conversation.assets '保存'
+  conversation.process -> conversation.channel 'assets.endSave effect'
+  conversation.channel <- conversation.parent 'requested（gateは実completionと実read終端後に解放）'
+}
+
+dynamic view conversation_b_display_words {
+  title '親が観測した途中の言葉の保存'
+  conversation.channel -> conversation.process 'display.words（observerの専用callback lane）'
+  conversation.process -> conversation.messaging 'appendInterimWords'
+  conversation.messaging -> conversation.channel 'direct.log.append effect'
+  conversation.channel -> conversation.parent 'direct.log.append'
+  conversation.parent -> conversation.messaging 'appendFromChild'
+  conversation.messaging -> conversation.direct_log 'interim-word'
+  conversation.channel <- conversation.process '保存と親eventの終端後にapplied'
+}
+
+dynamic view conversation_b_self_turns {
+  title '自主ターンの観測と回答の保存'
+  conversation.channel -> conversation.process 'observation.poll'
+  conversation.process -> conversation.observation 'SelfTurns.poll'
+  conversation.process -> conversation.channel 'runtime.observer.snapshot / check / read effect'
+  conversation.channel -> conversation.parent '同じpollの捕捉context'
+  conversation.parent -> conversation.observation 'checkObserverProjects / readObserverTurns'
+  conversation.observation -> throughline.p_context_cli 'observer-check / observer-read'
+  conversation.observation -> aiterm.p_exports_child_result '子の結果で始まったターンの判別'
+  conversation.process -> conversation.channel 'execution.shown.read'
+  conversation.channel -> conversation.parent 'execution.shown.read'
+  conversation.parent -> execution.p_observation '表示済みの言葉'
+  conversation.observation -> conversation.messaging '回答をappend（表示済みの先頭を除く）'
+  conversation.process -> conversation.channel 'execution.shown.consume'
+  conversation.observation -> conversation.self_turns 'seen と、全page後の cursor・token'
+}
+
+dynamic view conversation_b_turn_report {
+  title '会話子の報告漏れ確認と報告依頼'
+  conversation.process -> conversation.background 'turn.end の後に背景を登録'
+  conversation.background -> conversation.channel 'execution.background.begin / end'
+  conversation.channel -> conversation.parent 'execution.background'
+  conversation.process -> conversation.observation 'TurnReports.afterTurn'
+  conversation.observation -> conversation.history '時間内の会話記録'
+  conversation.observation -> system.p_internet 'Jev判定（他Bot宛てがある時）'
+  conversation.observation -> conversation.channel '足りなければ execution.report'
+  conversation.channel -> conversation.parent 'execution.report'
+  conversation.parent -> execution.p_turn '報告依頼のturn'
+  conversation.channel <- conversation.parent 'running / steered 又は report unavailable not_issued'
+}
+
+dynamic view conversation_b_owner_report {
+  title 'Ownerターンの報告は回答行の保存後'
+  conversation.messaging -> execution.p_turn 'turn と onTurnEnd（待たない）'
+  conversation.messaging -> conversation.direct_log '回答行'
+  conversation.messaging -> conversation.observation '保存後に afterTurn（endedAt は現在）'
+  conversation.observation -> conversation.history '時間内の会話記録'
+  conversation.observation -> system.p_internet 'Jev判定（他Bot宛てがある時）'
+  conversation.observation -> execution.p_turn '足りなければ通常の通知'
+}
+
+dynamic view conversation_b_writer_seal {
+  title '交換時の会話writerの封鎖と退出'
+  conversation.channel -> conversation.process 'quiesceWriter'
+  conversation.process -> conversation.messaging '受付済みの保存を実終端まで待つ'
+  conversation.process -> conversation.background '受付済みの背景を追跡'
+  conversation.channel <- conversation.process 'writerQuiesced'
+  conversation.channel -> conversation.process 'exitWriter'
+  conversation.channel <- conversation.process 'writerClosed（ACK送信後にIPCを閉じる）'
+}
+
+dynamic view conversation_b_child_exit {
+  title '子の実終了後のcallback終端'
+  conversation.channel -> conversation.parent '発行済みcallbackの reverse effect / event の実終端を待つ'
+  conversation.channel <- conversation.parent '終端（保存成功にはしない。callbackは CHILD_EXITED unknown）'
+}
+
+dynamic view conversation_c_room_fan_in {
+  title '部屋の統合ログ: メンバーの会話の行を書く'
+  conversation.process -> conversation.messaging '会話の子が行を保存する（本体の持久受付も同じ形で保存する）'
+  conversation.messaging -> conversation.direct_log '直接・Bot間の行と配送状態・依頼の要約'
+  conversation.process -> conversation.rooms 'RoomFanIn.record: 本人が入っている部屋ごと。両者が部屋にいるpeer行は送信側だけ'
+  conversation.rooms -> conversation.history 'rowsOf: そのBotの画面と同じ行'
+  conversation.rooms -> conversation.rooms_json '部屋とメンバー'
+  conversation.rooms -> conversation.room_log 'item.idは<botId>:<行ID>。一行ずつ追記（書込みロック、末尾がLFでなければ先にLF）'
+}
+dynamic view conversation_c_room_cards {
+  title '部屋の統合ログ: 機械席の行とOwnerカード（本体が書く）'
+  conversation.machine -> conversation.machine_log '取り込み・期限切れ・回答。画面が描く行（omitと考え中を除く）を本体のRoomRowFanInへ渡す'
+  conversation.rooms -> conversation.room_log '本体: 機械席の行と、描画行が変わったOwnerカードを、子と同じファイル・同じ書込みロックで追記'
+}
+dynamic view conversation_c_room_post {
+  title '部屋への投稿: 宛先を選び、宛先ごとの直接送信にする'
+  conversation.http -> conversation.rooms 'POST rooms/{id}/messages: mode, targetBotId/targets, reply_to, forward/share, files'
+  conversation.rooms -> conversation.rooms_json '部屋・defaultBotId・メンバー'
+  conversation.rooms -> system.p_internet 'mode=autoだけ: Jevが一人を選ぶ（不確かならdefaultBotId）'
+  conversation.rooms -> conversation.messaging '宛先ごとに直接送信（Ownerは本体の耐久受領enqueueUserTurn、2件以上ならroom_send。予定はsendmessage）'
+  conversation.messaging -> conversation.direct_log '宛先ごとの直接行'
+  conversation.messaging -> conversation.rooms '保存した行を部屋へ（conversation_c_room_fan_in）'
+  conversation.rooms -> conversation.room_log '一部だけ断られた送信: 断られた宛先の記録行 send:<uuid>'
+  conversation.http <- conversation.rooms 'id, deliveries, failed。全員が断られたら最初の拒否のエラー'
+}
+dynamic view conversation_c_room_read {
+  title '部屋を読む: 索引、控え、一送信一行、壊れた行'
+  conversation.http -> conversation.rooms '部屋の履歴・一覧の最新行・export'
+  conversation.rooms -> conversation.history 'offset 0なら控えを読んで照合'
+  conversation.history -> conversation.checkpoint 'rooms/<id>/timeline.index.json'
+  conversation.rooms -> conversation.room_log '追記分を8 MiBずつ読む。壊れた行は飛ばして診断。表示行は読まれた時にoff/lenから読む'
+  conversation.rooms -> conversation.history '保存の時期なら控えを裏で書き直す'
+  conversation.history -> conversation.checkpoint '一時ファイル、fsync、rename'
+  conversation.http <- conversation.rooms '同じ行IDは後勝ち、同じroom_sendは一行（deliveries）'
+}
+dynamic view conversation_c_room_schedule_claim {
+  title '部屋予定の消化保存 claimDue / skipDue'
+  conversation.process -> conversation.rooms 'room.schedules.claimDue / skipDue（members schedulerから）'
+  conversation.rooms -> conversation.rooms_json 'enabled・due・revision・nextRunAtが一致した時だけschedule.jsonを原子保存'
+  conversation.process <- conversation.rooms '消化直前のschedule。不一致はnull、保存失敗は例外'
+}
+dynamic view conversation_c_reply {
+  title '返信と一部引用: 受付で写しを保存し、Botと画面へ渡す'
+  conversation.http -> conversation.messaging 'reply_to, reply_quote（形だけ検査、400）'
+  conversation.messaging -> conversation.history 'quoteSource: 同じ会話の元の行'
+  conversation.history -> conversation.direct_log '元の行を読む'
+  conversation.messaging -> conversation.direct_log 'reply_toの写し（text<=300、part、range、使えなければavailable:false）を持つ行'
+  conversation.messaging -> execution.p_turn 'replyNoticeの段落 + 本文を一つの文字列で渡す'
+  conversation.http -> conversation.history '履歴を読む。reply_to.textはwebMessageがplainQuoteTextにして返す'
+}
+dynamic view conversation_c_forward_share {
+  title '転送と他アプリからの共有'
+  conversation.http -> conversation.messaging 'forward{source, message_id} または share{app,text,urls} + images + コメント'
+  conversation.messaging -> conversation.history '転送だけ: forwardSourceで元の行を読む（直接）'
+  conversation.messaging -> conversation.rooms '転送元が部屋の時: forwardSource'
+  conversation.messaging -> conversation.history 'copyAll / saveAll: 宛先の行の新しい画像'
+  conversation.channel -> conversation.parent '会話の子で写す時だけ assets.read で元の画像を読む'
+  conversation.history -> conversation.assets '画像の写し・共有の画像'
+  conversation.messaging -> conversation.direct_log 'messageとoriginを持つ行'
+  conversation.messaging -> execution.p_turn 'originNoticeの段落 + 本文、画像'
+  conversation.http -> conversation.history '履歴はoriginをそのまま返す'
+}
+dynamic view conversation_c_message_files {
+  title '添付ファイル（画像以外）の保存と取得'
+  conversation.http -> conversation.messaging 'files[{name,mime,data}]: 1つ20MiB、5つまで'
+  conversation.messaging -> conversation.history 'saveFiles'
+  conversation.history -> conversation.assets '{id}-d-{n}.dat'
+  conversation.messaging -> conversation.direct_log 'file_assetsを持つ行'
+  conversation.messaging -> execution.p_turn 'files[{name,mime,data}]'
+  conversation.http -> conversation.history 'GET /api/message-files: 常にattachment'
+  conversation.history -> conversation.assets '保存した中身を読む'
+}
+dynamic view conversation_c_image_original {
+  title '会話の画像を原寸で取得する'
+  conversation.messaging -> conversation.history 'saveAll: 中身から型を判定'
+  conversation.history -> conversation.assets '{id}.{ext}を元のbytesのまま一度だけ書く'
+  conversation.http -> conversation.history '履歴のimage_urls、GET /api/message-images/{owner}/{file}[?download=1]'
+  conversation.history -> conversation.assets '読むだけのstream'
+  conversation.http <- conversation.history 'bytes, Content-Type, Content-Length, Content-Disposition'
+}
+
+  dynamic view conversation_d_machine_ingest {
+    title '機械の席の出力を会話の行にする'
+    execution -> conversation.p_seatstream_cursor_ingest 'cursor(botId) と ingest(envelope): raw の行・state・harness'
+    conversation.machine -> conversation.machine_log 'raw の行と cursor を1回で追記'
+    conversation.machine -> conversation.history 'window の行を TimelineIndex へ(tool の束・bubble・要求)'
+    conversation.machine -> usage.p_notify 'Owner を待つカードだけ push'
+    conversation.http -> conversation.machine 'watch: timeline の変更'
+    conversation.http <- conversation.machine 'topics timeline, botIds (SSE)'
+  }
+
+  dynamic view conversation_d_seat_answer {
+    title 'Owner がカードに答える'
+    conversation.http -> conversation.machine 'POST /api/seat-requests/:request_id/answer'
+    conversation.machine -> execution.p_turn 'streamSend / streamSendBound(答えの行)'
+    conversation.machine <- execution.p_turn '受理・拒否・結果不明'
+    conversation.machine -> conversation.machine_log 'answered / expired / 提出の記録'
+    conversation.http <- conversation.machine 'request の状態'
+  }
+
+  dynamic view conversation_d_history_page {
+    title '会話の1ページを読む'
+    conversation.http -> conversation.machine 'page(limit, before, after, hint)'
+    conversation.machine -> usage.p_settings 'thinkingDisplay を読む(off は thinking の行を出さない)'
+    conversation.machine -> conversation.machine_log 'window より古い行: index が無ければ末尾から必要な分だけ読み、index は裏で作る'
+    conversation.http <- conversation.machine 'rows と skipped(omit の行は無い)'
+    conversation.http -> conversation.process 'history.page: 各源の最大 limit 枚の card と skipped'
+    conversation.process -> conversation.history 'timelinePage'
+    conversation.history -> conversation.direct_log '返す行の本文だけ読む'
+    conversation.http <- conversation.process 'items, has_more, remaining_before'
+  }
+
+  dynamic view conversation_d_history_index {
+    title '直接会話の index と checkpoint'
+    conversation.history -> conversation.checkpoint '最初の読取りで照合して復元(合わなければ全読み)'
+    conversation.history -> conversation.direct_log 'offset より後を 8 MB ずつ読み index にする'
+    conversation.history -> conversation.checkpoint '閾値を超えたら裏で書き直す'
+  }
+
+  dynamic view conversation_d_room_read {
+    title '部屋の1ページと転送元を child の中で読む'
+    conversation.messaging -> conversation.process 'history.page room-list(membership 確認・peer 名を id へ)'
+    conversation.process -> conversation.rooms '部屋の認可と refresh'
+    conversation.rooms -> conversation.history '部屋の index(off, len, at, id, peer)'
+    conversation.rooms -> conversation.room_log '返す行だけ読む'
+    conversation.messaging <- conversation.process '最大1ページ / 1行'
+  }
+
+  dynamic view conversation_d_log_append {
+    title '直接会話ログへの追記'
+    conversation.process -> conversation.channel 'child の記録: effect direct.log.append'
+    conversation.channel -> conversation.parent 'IPC effects'
+    conversation.parent -> conversation.messaging 'appendFromChild(record)'
+    conversation.messaging -> conversation.direct_log '直列に: 末尾1byte確認, 必要なら LF, 1行追記, fsync, close'
+  }
+
+  dynamic view conversation_d_quote_machine_row {
+    title '機械の席の行を引用・転送する'
+    conversation.messaging -> conversation.history 'quoteSource / forwardSource(me-seq-part)'
+    conversation.history -> conversation.machine '本体の受領側: rowSource'
+    conversation.process -> conversation.channel 'child 側: effect machine.rowSource'
+    conversation.channel -> conversation.parent 'IPC effects'
+    conversation.parent -> conversation.machine 'rowSource(botId, rowId)'
+    conversation.machine -> conversation.machine_log 'window より古ければ file から読む'
+    conversation.history <- conversation.machine 'sender, at, text(新しい行へ snapshot 保存)'
+  }
+
+  dynamic view conversation_d_machine_reply_record {
+    title '機械の席の回答の記録(画面には出さない)'
+    conversation.process -> conversation.messaging 'user.complete {stream: true}'
+    conversation.messaging -> conversation.direct_log '回答の行に stream: true(ページと全 timeline は描かない)'
+    conversation.process -> conversation.observation '自分で始めたターン: shown.stream なら回答を書かない'
+  }
+
+  dynamic view conversation_d_turn_report {
+    title 'ターン終了の報告確認'
+    conversation.messaging -> conversation.observation 'afterTurn(turn)'
+    conversation.observation -> conversation.history 'turnEntries: ターン内の保存記録'
+    conversation.observation -> conversation.machine '本体側の確認だけ: 席の stream の行(bubble が最終回答)'
+    conversation.observation -> system.p_internet '中身の判定'
+    conversation.observation -> conversation.messaging '依頼したターンの返事を interim words に保存'
+  }
+
+  dynamic view conversation_d_history_restore {
+    title '機械の席のログの書き戻し(restore CLI)'
+    conversation.machine -> conversation.machine_log '書き手: Bot ごとの write lock の中で1 batch 追記'
+    conversation.machine -> conversation.machine_log 'restore --apply: 同じ lock で照合し直し, archive の前半と live の後半を書いて atomic rename'
+  }
+
+  dynamic view conversation_d_chat_retention {
+    title '保存期間を過ぎた会話の削除'
+    conversation.retention -> conversation.machine 'list / export / remove の対象(残す record を除く)'
+    conversation.retention -> conversation.machine_log '対象の日の record を読む'
+    conversation.retention -> conversation.room_log '先に部屋ログから該当行を除いて書き直す'
+    conversation.retention -> conversation.machine_log '次に Bot のログを書き直す'
+    conversation.retention -> conversation.machine 'forget(botId, seqs, roomIds): memory と timeline SSE'
+  }
+
+  dynamic view conversation_d_working_word {
+    title '作業中の語を queue の行に付ける'
+    conversation.http -> execution.p_observation 'queueItems'
+    conversation.http <- execution.p_observation 'rows, status, groupId'
+    conversation.http -> conversation.history 'withWorkingWord: running の行に1語'
+  }
+
+  dynamic view conversation_d_loop_stall {
+    title 'event loop の停止を1行で記録する'
+    integration -> conversation.p_loop_stall_log 'watchLoopStalls / noteOperation'
+    runtime -> conversation.p_loop_stall_log 'timeOperation(seat.spawn)'
+    diagnostics -> conversation.p_loop_stall_log 'watchLoopStalls'
+  }
+
+  dynamic view conversation_e_fork_inquiry {
+    title 'ask_readonly: a read-only fork answers, the answer is relayed or returned'
+    integration -> conversation.p_messages 'ask_readonly {from, target, message, askerSeat?}'
+    conversation.messaging -> members.p_registry 'sender, target and access'
+    conversation.messaging -> conversation.channel 'inquiry row, seat fork'
+    conversation.channel -> conversation.parent 'effect direct.log.append'
+    conversation.parent -> conversation.messaging 'appendFromChild'
+    conversation.messaging -> conversation.direct_log 'saved'
+    conversation.messaging -> conversation.channel 'forkInquiry(bot, inquiry envelope)'
+    conversation.channel -> conversation.parent 'effect execution.fork'
+    conversation.parent -> execution.p_fork 'read-only fork of the main session, no main queue'
+    integration <- conversation.p_messages 'main asker: receipt running, delivery_id, fork_id'
+    conversation.parent <- execution.p_fork 'status, words, answer'
+    conversation.parent -> conversation.channel 'delivery callbacks'
+    conversation.channel -> conversation.messaging 'words and answer rows, seat fork'
+    conversation.messaging -> conversation.channel 'main asker: relay row (in_reply_to), then notify the asker'
+    conversation.channel -> conversation.parent 'effect execution.notify'
+    conversation.parent -> execution.p_turn 'answer or FORK_FAILED to the asker'
+    integration <- conversation.p_messages 'fork or clone asker: the answer is the tool result'
+  }
+
+  dynamic view conversation_e_fork_wait {
+    title 'A fork or clone asker keeps fork.ask open past the IPC deadline'
+    integration -> conversation.p_messages 'ask_readonly of a fork or clone seat, POST without client deadline'
+    conversation.channel -> runtime.p_module_runner 'getNativeContinuation when 240 s pass without progress'
+    conversation.channel <- runtime.p_module_runner 'fork still running: wait, then 240 s again. null: CONVERSATION_IPC_TIMEOUT'
+    integration <- conversation.p_messages 'answer or FORK_FAILED'
+  }
+
+  dynamic view conversation_e_fork_owed_notice {
+    title 'An owed fork notice is relayed once by the sweep'
+    integration -> conversation.p_messages 'fork.sweep on the 5 s tick'
+    conversation.messaging -> conversation.history 'first sweep: inquiry rows without a relay row'
+    conversation.history -> conversation.direct_log 'read'
+    conversation.messaging -> conversation.channel 'settle rows left running, then relay each owed notice'
+    conversation.channel -> conversation.parent 'effects direct.log.append and execution.notify'
+    conversation.parent -> conversation.messaging 'appendFromChild'
+    conversation.messaging -> conversation.direct_log 'status and relay rows'
+    conversation.parent -> execution.p_turn 'notice to the asker'
+  }
+
+  dynamic view conversation_e_send_gate {
+    title 'sendmessage: two-step owner check and read-to-arm'
+    integration -> members.p_registry 'get_bot / list_bots by a Bot seat'
+    integration <- members.p_registry 'the rows shown'
+    integration -> conversation.p_conversation_read_arm 'armRead(from, botIds): pair open for 30 minutes'
+    integration -> conversation.p_messages 'sendmessage {target, message, image?}'
+    conversation.messaging -> members.p_registry 'resolve the target, its name and role'
+    conversation.messaging -> conversation.history 'replyOwed: newest row between the two'
+    integration <- conversation.p_messages 'pair not armed: SENDMESSAGE_OWNER_CHECK_REQUIRED, nothing stored'
+    integration -> conversation.p_messages 'the same target again'
+    conversation.messaging -> conversation.direct_log 'sender text saved, then the pass is spent'
+    integration -> execution.p_turn 'notify with directEnvelope: header, receiver line, text'
+  }
+
+  dynamic view conversation_e_clone_route {
+    title 'A message addressed to a clone'
+    integration -> conversation.p_messages 'target botId#cloneId or cloneId, askerSeat fork or clone'
+    conversation.messaging -> seat-clones.p_clone_route 'listActive: clone number'
+    conversation.messaging -> conversation.direct_log 'queued row with to_seat, fsynced'
+    conversation.messaging -> seat-clones.p_clone_route 'resolveTarget, lane target#cloneId'
+    conversation.messaging <- seat-clones.p_clone_route 'clone, wait, or main with a banner'
+    integration -> execution.p_turn 'clone: notify the clone seat. main: main seat, active clones listed'
+    conversation.messaging -> conversation.direct_log 'delivery status'
+    seat-clones.body -> conversation.p_clone_delivery 'releaseCloneDeliveries: ask the route again'
+  }
+
+  dynamic view conversation_e_clone_chat {
+    title 'Words and answers of a clone turn reach the chat'
+    seat-clones.body -> conversation.p_clone_delivery 'recordCloneTurn(botId, cloneId, turnId, kind, seq, text, at)'
+    conversation.messaging -> conversation.history 'is this row id saved already'
+    conversation.messaging -> conversation.direct_log 'interim row with from_seat clone, fsynced'
+    seat-clones.body <- conversation.p_clone_delivery '{accepted, id}'
+    conversation.messaging -> conversation.rooms 'RoomFanIn: rooms of that Bot'
+    conversation.http -> conversation.history 'messages page, seat = main or cloneId'
+    conversation.history -> conversation.direct_log 'read'
+  }
+
+  dynamic view conversation_e_call_intake {
+    title 'Call bridge: directory and delivery to a Bot'
+    bridge -> conversation.p_call_bridge_delivery_v0_directory_v0_deliver 'GET /v0/directory, POST /v0/deliver'
+    conversation.calls -> members.p_registry 'directory: refresh and list members'
+    conversation.calls -> conversation.messaging 'receiveCallBridge(delivery)'
+    conversation.messaging -> members.p_registry 'target exists, access'
+    conversation.messaging -> conversation.direct_log 'queued call row, fsynced'
+    bridge <- conversation.p_call_bridge_delivery_v0_directory_v0_deliver '{delivery: queued, delivery_id, target}'
+    integration -> execution.p_turn 'drain: notify with the call envelope'
   }
 }

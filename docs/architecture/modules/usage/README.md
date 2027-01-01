@@ -49,21 +49,7 @@ Rabbit認証consumerの未配布候補は[認証runとOwner案内の契約](olrw
 
 [通知の独立process化](notification-process.md)に基準03c952bfの全caller・writer/停止境界、固定契約v1の公開factoryと実装・直接結合を置く。単独交換と固定資材の実物受入は継続中である。
 
-```mermaid
-flowchart TD
-  HTTP["共通HTTP受付・認証・失敗変換"] --> API["usage.createUsageApi<br/>route・入力上限・公開JSON"]
-  MCP["共通MCP<br/>引数key・席本人・台帳確認"] --> Tools["usageTools / usageToolHandlers<br/>説明・schema・呼出元を付与"]
-  Tools --> Internal["既存の内部HTTP接続"]
-  Internal --> API
-  API --> Services["Onboarding / HarnessAuth / FeatureSettings<br/>SecretRequests / OwnerQuestions<br/>PushNotifications / Subscriptions"]
-  Services --> State["usageの設定・カード・値・端末・購読状態"]
-  Settings["FeatureSettings.onChange"] --> Apply["usage.createApplicationFeatures<br/>設定適用・機能別診断内容"]
-  Apply --> Runtime["runtime.cli-registration"]
-  Apply --> Execution["execution.configuration<br/>既存ターン後の反映"]
-  Services --> Native["aiterm.native / agent_auth"]
-  Services --> Talk["conversation.messages<br/>会話受付"]
-  Apply --> Diagnostics["integration.diagnostics<br/>共通writer"]
-```
+流れの図は [module.c4](module.c4) の `usage_*` view（秘密入力・質問・サインイン・初期設定・設定適用・通知・CLI導入・アカウント・接続試験・端末サインイン）。
 
 ## 公開入出力
 

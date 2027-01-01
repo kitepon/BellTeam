@@ -1,0 +1,77 @@
+{
+  "id": "windows-lattice-stops",
+  "version": "1",
+  "initial": "loading",
+  "description": "what the block list page shows; a read's answer moves it from any state",
+  "on": {
+    "READY": {
+      "target": ".ready"
+    },
+    "UNREADABLE": {
+      "target": ".retry"
+    },
+    "OLD": {
+      "target": ".old"
+    },
+    "LOGIN": {
+      "target": ".login"
+    }
+  },
+  "states": {
+    "loading": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the first read answers"
+    },
+    "ready": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the list is shown; ends when a later read answers otherwise"
+    },
+    "retry": {
+      "initial": "waiting",
+      "states": {
+        "waiting": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the backoff has passed, another read starts or the page stops",
+          "entry": {
+            "type": "wait"
+          },
+          "exit": {
+            "type": "cancel"
+          },
+          "on": {
+            "DUE": {
+              "target": "over"
+            },
+            "CANCEL": {
+              "target": "over"
+            }
+          }
+        },
+        "over": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "the wait is over; ends when a read answers"
+        }
+      }
+    },
+    "old": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "this server has no block list; ends when the page is asked to read again and gets another answer"
+    },
+    "login": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the sign-in is lost; ends when a later read answers"
+    }
+  }
+}

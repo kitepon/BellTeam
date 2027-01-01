@@ -10,34 +10,11 @@ Per-connection MCP paths and handoff imports remain immutable. Codex/Cursor pass
 
 ## Clone seat launch (seat-clones s2)
 
-```mermaid
-flowchart LR
-  Exec["execution: AitermClient.call<br/>launchProject + cloneEnv"] -->|stdin: launch.cwd, cloneEnv| Launcher["run-seat-aiterm-launch (seat user)<br/>env loaded from the Bot project"]
-  Launcher -->|cwd = project/work/.clones/cloneId<br/>env_vars include THROUGHLINE_*| Aiterm["Aiterm agent_launch"]
-  Launcher -->|anything else| Refused["SEAT_LAUNCH_ARGUMENTS, not_started"]
-```
+Flows: dynamic view `runtime_cli_registration`, `runtime_cli_entries`, `runtime_clone_launch` in [module.c4](module.c4).
 
 `cloneEnv` is exactly `THROUGHLINE_SESSION_KIND=clone`, `THROUGHLINE_CLONE_ID` (12 hex) and `THROUGHLINE_PROJECT_PATH` (the Bot project); resume passes the same names. The clone folder and `cloneEnv` are accepted only together (`cloneLaunchCwd` in `seat-command.mjs`); terminal and remote launches have no clone form. Bot projects are git repositories, so Codex finds the project `AGENTS.md` from the clone folder (checked with codex 0.177.3); Claude reads parent folders.
 
 ## writerの所有と完了
-
-```mermaid
-flowchart TD
-  Registry["members: onChange(bots) / 初期登録"] --> Owner["bootstrapの同一SeatRuntime"]
-  Feature["usage: 通話設定の初期化 / 変更"] -->|"application-runtimeの登録callback"| Owner
-  Owner --> Serial["configureHarnesses / writeHarnessConfigを順に実行"]
-  Serial --> Current["開始時の台帳からid/projectを投影"]
-  Current --> Child["短命の席processを一つ実行"]
-  Child --> Read["現在設定を読取 / 管理節をmerge"]
-  Read --> JSON["Claude/Cursor JSON: writeAtomicで完成fileをrename"]
-  Read --> TOML["Codex/Grok: 既存の管理節更新<br/>Codexは裸キーと引用キーを同じMCP名として置換"]
-  Read --> AGY["Antigravity global JSON: Aiterm stdio only"]
-  AGY -->|Success or redacted diagnostic| Hooks
-  JSON --> Hooks["configure時だけ公開install / hook登録"]
-  TOML --> Hooks
-  Hooks --> Done["子の完了 / 元の例外を呼出元へ"]
-  Done --> Serial
-```
 
 `SeatRuntime.configureHarnesses(bots, aiterm, callBridge)`はMCPとhookまで、`writeHarnessConfig`はMCP設定まで。両者は同じ本体実体のPromiseで順番を持ち、子の完了前に次の設定用子processを開始しない。メンバーの構造や記憶操作はこの順番へ入れない。先行失敗は呼出元へrejectし、その失敗で後続要求を止めない。待機中の台帳変更を古いproject一覧で上書きしないため、id/projectの投影は子の開始時に行う。
 
@@ -57,18 +34,6 @@ flowchart TD
 
 ## CLIごとの違いは登録箇所へ閉じ込める
 
-```mermaid
-flowchart TD
-  Profiles["現在のBot project一覧"] --> Config["writeHarnessConfig"]
-  Registration["Aitermの公開登録<br/>callBridge有効設定"] --> Config
-  Config --> Direct["BellTeam / 通話<br/>内部HTTPと席header"]
-  Config --> Native["Aiterm<br/>同梱native入口とmcp-lazy"]
-  Direct --> Files["CLIごとのTOML / JSON<br/>管理節だけ更新<br/>Grok trusted_folders.tomlは足すだけ"]
-  Native --> Files
-  Files --> Hooks["configureHarnesses<br/>Throughlineと既存hook登録"]
-  Hooks --> Use["次のCLI起動・道具の呼出し"]
-```
-
 | 段階 | 関数 | 差分と保持範囲 |
 | --- | --- | --- |
 | 起動準備 | `restoreBotEnvironmentsInBackground/restoreBotEnvironments/removeSeatClaudeCopies` | CLI写しの除去後、setupを背景で各Bot順に一回ずつ実行（bootstrapは待たず、先にlistenして/healthzへ答える）。一席の失敗・例外は報告して続行。`environment/setup.sh`の無いBotのready gateは順番の走査の前に開き、前のBotのsetupを待たない（2026-11-15 a149d、Z30試験で無setupの席が44秒待った）。読めない場合は従来どおり走査で開く。除くCLI写しは既知packageとそれを指す入口に限定 |
@@ -86,16 +51,6 @@ flowchart TD
 
 ## OpenCodeの席の登録（opencode-seat.md）
 
-```mermaid
-flowchart LR
-  Config["writeHarnessConfig"] -->|"aiterm。bellteam・call-bridgeは外す"| File[("~/.config/opencode/opencode.json の mcp.servers")]
-  Entries["configureHarnessEntries"] -->|"各製品のclaude項目（mcp-lazy包み込み後）と個人MCP"| File
-  Members["members: global.writeInstructions"] -->|"共通規範の全文"| Rules[("~/.config/opencode/AGENTS.md")]
-  Launch["execution: 席の起動"] -->|"bellteam・call-bridge（席header）"| Seat["opencode acp"]
-  File --> Seat
-  Rules --> Seat
-```
-
 | 窓口 | 内容 |
 | --- | --- |
 | 形 | `mcp.servers.<名前>` = `{type:'local', command:[...], environment}` か `{type:'remote', url, headers}`（OpenCode 2.7.0の`opencode mcp add --global`で確認） |
@@ -108,32 +63,11 @@ flowchart LR
 
 ## hookは所有する登録項目だけを更新する
 
-```mermaid
-flowchart TD
-  Config["configureHarnesses"] --> Throughline["Throughline公開install --own-files<br/>自分のファイルだけ"]
-  Throughline --> Cursor["Cursor instructions hook"]
-  Cursor --> Products["製品のE1（E2順。RTK/testgateを含む）<br/>harness-entries.mjs"]
-  Products --> Merge["既存hookの同じ位置へ登録<br/>他の項目を保持"]
-  Merge --> Trust["Codexだけ公式App Serverで<br/>対象handlerのhashを信頼"]
-  Config --> Vars["native登録の値<br/>scope・provider・Codex本体"]
-  Vars --> Products
-  Products --> AitermE1["E2の最後 aiterm<br/>aiterm-setup harness-entries（同じnative scopeとprovider）"]
-  Config --> Legacy["旧登録（--execution-interrupt無し）だけ<br/>Aiterm同梱の公開登録関数"]
-```
-
 hookのファイルは、製品のE1を適用する`harness-entries.mjs`が一つの書き手として更新する（下のbd14）。RTK/testgateの項目はRTKのE1（E2の`rtk`）だけが運び、BellTeam自身のRTK writer（`configureRtk`）は退役した。`trustCodexHook`はhooks/listのsourcePath/key/currentHashに一致したhandlerだけをconfig/batchWriteし読戻す。`codexAppServer`は設定用stdio接続をfinallyで終了し、thread/turnを作らない（どちらも`rtk-hooks.mjs`に残る）。接続の状態は`open -> dead(理由)`：要求ごとの期限30秒（`CODEX_APP_SERVER_TIMEOUT`、childを`SIGKILL`）、childの`error`（起動失敗の`ENOENT`はそのまま）、`exit`（`CODEX_APP_SERVER_EXITED: <code>`）で`dead`になり、待ち中の要求を全部失敗にする。`dead`の後の要求はその場で同じ理由で失敗する。stdinのerrorは理由にしない（本当の理由は`error`/`exit`が運ぶ）。自己復帰は次の呼び出しが新しいchildを起こすことで、再試行はしない。
 
 ## Testgate PreToolUse registration (bd13)
 
 BellTeam's registration follows the [testgate registration contract v1, release 0.3.32](https://github.com/kitepon/testgate/blob/v0.3.32/docs/registration-contract.md). Testgate owns hook behavior and its release lifecycle; Epinel owns the BellTeam container registration. Since the bd14 second switch the item reaches the seat through RTK's E1 (`rtk` in E2), which always names the testgate entry: BellTeam no longer chooses between testgate and `rtk hook H`, so the unreadable-path fallback below is retired with `configureRtk`. Terminal registration belongs to Drilly and uses the terminal's own installation root. This section documents only the BellTeam side of the boundary.
-
-```mermaid
-flowchart TD
-  Contract["testgate registration contract v1<br/>release 0.3.32"] --> Select
-  Path["RTK harness-entries.json (E1, owner Drilly)<br/>names node .../testgate.mjs hook H"] --> Select["harness-entries.mjs<br/>owned item = E1 command or owns.commandIncludes"]
-  Select --> Same["replace the existing RTK item<br/>at the same position"]
-  Same --> Harnesses["Claude / Codex / Cursor / Grok"]
-```
 
 | From → to | Data and rule | Owner |
 | --- | --- | --- |
@@ -147,52 +81,11 @@ flowchart TD
 
 Antigravity reads its documented global MCP file at `~/.gemini/config/mcp_config.json`. The seat runtime replaces its managed `aiterm` stdio entry with the existing Aiterm setup registration and preserves the other entries and document keys. A read, parse, or write failure leaves the existing file in place, reports through the redacted registration diagnostic, and lets startup and the other registrations continue. The companion Execution launch port supplies the local seat-bound `bellteam` and enabled `call-bridge` HTTP connections through the public launch request. Aiterm resolves the seat and launch headers for each launch. Those connections are outside the shared home writer.
 
-```mermaid
-flowchart LR
-  Members[Active Members renders owner profile + user rules + common text] -->|global.writeInstructions| Writer[Runtime writes the shared effective HOME]
-  Writer --> Main[.gemini/AGENTS.md]
-  Writer --> Parts[.gemini/config/rules/bellteam-global-N.md]
-  Main --> ACP[Antigravity ACP global instruction loading]
-  Parts --> ACP
-  ACP --> Normal[Normal local seat]
-  ACP --> Temporary[Temporary local fallback seat]
-```
-
-```mermaid
-flowchart LR
-  Module[Selected execution module] -->|EXECUTION_LOCAL_SEAT_MCP| Loader[Runtime execution loader]
-  Loader --> Parent[Parent assembly]
-  Internal[Configured internal loopback port] --> Parent
-  Settings[Current Call Bridge settings] --> Parent
-  Parent -->|localSeatMcp when supported| Dispatcher[Execution dispatcher]
-  Dispatcher -->|local Antigravity launch MCP| Aiterm
-```
-
 The Runtime loader reads `EXECUTION_LOCAL_SEAT_MCP === true` from the selected execution factory. Integration then passes `ports.localSeatMcp = { internalPort, callBridgeEnabled() }` at dispatcher creation. The port comes from the same environment and default as the internal listener. An ephemeral listener setting does not advertise a fixed local MCP endpoint. The bundled direct transport receives the same settings when a fixed port is configured. The callback reads the current configuration at use time. Selecting an older engine, including during rollback, omits the port.
 
 ## One writer per CLI file: product harness entries (bd14, Trony GO 2026-11-14)
 
 Owner rule diagrams.product-boundary. The writer inventory (2026-11-14) found seven seat CLI files with four or more writers each: BellTeam, Throughline install, Approval Box setup, the Aiterm steer setup, typesafe/xarticle register-mcp, Caveat and its maintainer, the mcp-lazy wrap, and Peertable. They do unlocked read-modify-writes, several of them at container start in parallel with `configure(bots)`. Target:
-
-```mermaid
-flowchart TD
-  subgraph Products["Other products (each lead owns its side)"]
-    PE["<product> harness-entries --json<br/>or /srv/bellteam/shared/tools/<id>/harness-entries.json"]
-  end
-  Reg["config/harness-products.json<br/>(BellTeam: which products, in which order)"] --> Collect
-  Ratchet["Ratchet's read-only E1<br/>ratchet/current/harness-entries.json"] --> Collect
-  TLVersion["Throughline --version"] -->|"0.23.0 or newer: request --antigravity"| Collect
-  PE -->|"bellteam.harness-entries.v1"| Collect["CLI registration: collect + validate<br/>(seat runtime chain, one pass)"]
-  Own["BellTeam's own entries<br/>(bellteam, call-bridge, aiterm, cursor instructions)"] --> Collect
-  Collect --> CLIcmd["CLI-rewritten files: only the CLI's public command/API<br/>claude mcp add-json/remove --scope user (~/.claude.json)<br/>codex app-server config/batchWrite (~/.codex/config.toml)<br/>grok mcp add/remove --scope user (~/.grok/config.toml MCP)"]
-  Collect --> Files["CLI registration files: ONE BellTeam writer, atomic, ordered by registry<br/>~/.claude/settings.json hooks, ~/.codex/hooks.json, ~/.cursor/hooks.json,<br/>~/.cursor/mcp.json, ~/.cursor/cli-config.json permissions.allow, ~/.gemini/config/mcp_config.json, ~/.gemini/config/hooks.json"]
-  Files -->|"effective HOME: .gemini/config/hooks.json"| AgHook["Antigravity ACP runs the product's named hook group"]
-  AgHook -->|"Stop stdin, workspacePaths, inherited THROUGHLINE_HOME"| TLStore["Throughline capture and storage"]
-  TLStore -->|"same workspace and store"| TLReader["throughline handoff-context --project WORKSPACE --sessions recent"]
-  Files --> Trust["Codex: hooks.state trust re-issued for every moved position, same pass"]
-  Files -->|Claude, Codex, Cursor PreToolUse| RatchetHook["Ratchet advisory hook in the tool call's working directory"]
-  Members["members module (Belota)"] --> Rules["AGENTS.md / CLAUDE.md in CLI homes: ONE writer"]
-```
 
 | Step | From → to | Data | Owner |
 | --- | --- | --- | --- |
@@ -262,7 +155,6 @@ Seventh switch (Lattice code graph, 2026-11-16, a230; contract from Snow White a
 | applied.json (hooks) | `<harness>:hooks:<event>` per applied event (`grok:hooks` for the grok file) under the product. Ownership of existing items is decided by the rule above, not by this record. |
 | transform (`wrapEntry`) | For an E2 item with `wrap: 'mcp-lazy'` and a truthy `relay` (`configureHarnesses` passes `await relay()`: `aitermRelay`, the executable `/usr/local/bin/mcp-lazy` or `null`), each parsed MCP entry is replaced by the stdout of `<relay> wrap-entry --json --relay <relay> --env MCP_LAZY_CACHE_DIR=<home>/.cache/mcp-lazy/<product>-<harness> --env MCP_LAZY_IDLE_STOP=<the E2 item's optional `idleStop`, a Go duration such as `10m`; default `0`, never stop>` run through the injectable `run` (argv only, no shell; stdin = the raw entry JSON, written through the child's stdin and also given to an injected `run` as `options.input`, because `execFile` has no stdin option). A failed or non-object transform is reported with `safeMessage` (program and exit code, never the entry) and that entry is skipped: the seat keeps its current entry and the record omits it. No `relay`: the raw entry. A `wrap` value other than `mcp-lazy` makes the product's E1 unusable. The program part of an E2 `command` also takes `{home}`. |
 | cursor permissions (`appendCursorAllow`) | `~/.cursor/cli-config.json` `permissions.allow`: each E1 item the seat lacks is appended in E1 order; other items, `deny`, every other key and key order stay. Written through `writeAtomic` (2-space JSON + newline, the same format the file holds today) only when an item is added; `deny: []` is added when absent and the file is created as `{ "permissions": { "allow": [...], "deny": [] } }`, the shape Approval Box's own setup wrote. A non-array `allow` is reported and the file stays. `cursor:permissions` is recorded in `applied.json` under the product. Nothing is removed. |
-
 
 ## Generic Aiterm entry (a532b2 stage 5, 2026-11-23)
 

@@ -258,7 +258,7 @@ struct LatticeChartScreen: View {
     }
 
     private var centerPicker: some View {
-        Picker("表示", selection: $center) {
+        Picker(String(localized: "settings.display.title", defaultValue: "表示"), selection: $center) {
             ForEach(LatticeCenter.allCases, id: \.self) { Text($0 == .history ? "\($0.title) \(LatticeHistory.count(model.snapshot))" : $0.title).tag($0) }
         }
         .pickerStyle(.segmented)
