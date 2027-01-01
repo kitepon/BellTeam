@@ -8,7 +8,7 @@ const rejected = () => Object.assign(new Error('MEMBERS_NOT_ACCEPTED'), {
 // The bound is the wait's self-exit when no resume comes (members closed for good): then the existing refusal.
 export const MEMBERS_EXCHANGE_HOLD_MS = 60000
 
-export const MEMBERS_READ_PIN_METHODS = Object.freeze(['profiles.read', 'profile.read', 'removals.read', 'owner.read', 'rules.read', 'schedules.list'])
+export const MEMBERS_READ_PIN_METHODS = Object.freeze(['profiles.read', 'profile.read', 'removals.read', 'owner.read', 'rules.read', 'schedules.list', 'schedules.listAll'])
 
 // Parent-owned leases survive admission closure, never a generation change.
 export class MembersAdmission {

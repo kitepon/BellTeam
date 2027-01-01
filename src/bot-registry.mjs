@@ -721,6 +721,12 @@ export class BotRegistry extends Map {
     return document.schedules
   }
 
+  // Every Bot's schedules in one read. A Bot whose file cannot be read is left out: the caller's per-Bot listSchedules reports its error.
+  async listAllSchedules() {
+    const read = async id => { try { return { id, schedules: (await this.readScheduleDocument(id)).schedules } } catch { return null } }
+    return (await Promise.all([...this.keys()].map(read))).filter(Boolean)
+  }
+
   async setSchedule(id, input) {
     await this.refresh()
     if (!this.has(id)) throw new Error(`BOT_NOT_FOUND: ${id}`)
