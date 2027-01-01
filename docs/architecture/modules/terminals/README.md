@@ -4,12 +4,11 @@ Owner: Crust (bot-9741b319). Assigned by the Owner on 2026-11-09 at 13:44 JST.
 
 **P0 contracts adopted by Trony; P1 implemented on the ONE launch path** (registry + launch target + reachability + C8 maintenance, see [P1 implementation](#p1-implementation-2026-11-09-one-launch-path)). Aiterm launches every seat, local or terminal; terminals hands execution the terminal target. Terminals are macOS, Windows and Linux ([Windows and Linux terminals](#windows-and-linux-terminals)), each with the four harnesses `claude-code`, `codex-cli`, `grok-cli`, `cursor-cli` (Owner via Root, 2026-11-10; Antigravity removed 2026-11-17, a353; C8 below).
 
-Canonical connections: [module.json](module.json), [overall function map](../diagrams/README.md), [overall data flow](../../data-flow.md), [ownership rules](../../module-ownership.md). Request: Trony's `remote-seat-plan-20261109.md`, F-SEAT-HOST. This module owns terminal registration, SSH/sudo secret references, host trust records, reachability, sudo-use receipts, C8 terminal CLI upkeep (every harness) and the **terminal target execution passes to Aiterm**. Execution owns the seat lifecycle and delivery; Aiterm owns the SSH connection and native PTY transport. A transport carries data; it is never a relay AI seat.
+Canonical connections: [module.json](module.json), [overall data flow](../../data-flow.md), [ownership rules](../../module-ownership.md). Request: Trony's `remote-seat-plan-20261109.md`, F-SEAT-HOST. This module owns terminal registration, SSH/sudo secret references, host trust records, reachability, sudo-use receipts, C8 terminal CLI upkeep (every harness) and the **terminal target execution passes to Aiterm**. Execution owns the seat lifecycle and delivery; Aiterm owns the SSH connection and native PTY transport. A transport carries data; it is never a relay AI seat.
 
 ## Diagrams
 
-Functions, connections and data flows: [module.c4](module.c4) (`node diagrams/bin/diagrams.mjs show terminals_function`, flows `terminals_*`). The state drawings below stay until their state machines replace them.
-
+Functions, connections and data flows: [module.c4](module.c4) (`node diagrams/bin/diagrams.mjs show terminals_function`, flows `terminals_*`).
 ## Owned state and public projections
 
 Proposed durable store: `<stateRoot>/terminals.json`, one terminals-owned writer, with ordinary atomic-save behavior. A failed save returns its real error and preserves the prior registry; it is never reported as successful. This is a new terminal store, not a second member registry.
@@ -62,7 +61,7 @@ Resolved values exist only during the private consumer operation, never in argv,
 
 ## State and required protections
 
-Lasting states are [host-trust.machine.json](../../../../src/terminals/host-trust.machine.json) (derived from the record; a changed host key never moves it by itself) and [observer.machine.json](../../../../src/terminals/observer.machine.json) (an unreachable terminal).
+States: [host-trust.machine.json](../../../../src/terminals/host-trust.machine.json) (derived from the record; a changed host key never moves it by itself), [key.machine.json](../../../../src/terminals/key.machine.json) (SSH and sudo key setting, derived from the record), [login.machine.json](../../../../src/terminals/login.machine.json) (one-time password authorization), [observer.machine.json](../../../../src/terminals/observer.machine.json) (an unreachable terminal), [self-check.machine.json](../../../../src/terminals/self-check.machine.json) (the background check) and [products.machine.json](../../../../src/terminals/products.machine.json) (product upkeep).
 
 | Protection | Explicit protected asset and scope | Automatic exit; no sticky manual unlock |
 | --- | --- | --- |
