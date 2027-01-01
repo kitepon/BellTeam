@@ -18,6 +18,7 @@
 - [部屋定義と履歴](rooms.md)
 - [自主回答と報告](observation.md)
 - [通話の本体受付](calls.md)
+- [会話の読み取りと5秒ごとの確認を軽くする設計 read-light](read-light.md)（body-waste d3。未実装）
 - [機械席のstream-jsonをチャットの記録にする machine-stream](machine-stream.md)（契約と図。a471。AskUserQuestionのカードと答えを含む）
 - [保存期間を過ぎた会話の一覧・書き出し・削除 chat-retention](chat-retention.md)（保存期間の実行は[runtime](../runtime/data-retention.md)）
 - [sendmessageの二段構えと受け手への一行](send-gate.md)（Owner 2026-11-28。トロニー裁定済み・実装済み。Gemini Web席は2026-12-17から自然文のみ）
