@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import test from 'node:test'
 import { FeatureSettings } from '../src/feature-settings.mjs'
-import { HarnessAuth } from '../src/harness-auth.mjs'
+import { HarnessAuth, harnessAuthStateKeyValid } from '../src/harness-auth.mjs'
 import { usageEffectValid } from '../src/usage/channel-protocol.mjs'
 import { createUsageApi } from '../src/usage/http-api.mjs'
 import { validateUsageRequest } from '../src/usage/process-schema.mjs'
+import { usageResultValid } from '../src/usage/process-results.mjs'
+import { usageConfigurationValid, usageSettingValid } from '../src/usage/projection.mjs'
 
-// docs/architecture/opencode-seat.md, usage's side: the switch, the install and sign-in row, and their developer gate.
+// docs/architecture/opencode-seat.md, usage's side: the setting and its key, the install and sign-in row, in every distribution.
 const owner = { kind: 'owner', botId: null }
 
 async function http(api, method, path, body) {
@@ -21,35 +23,81 @@ async function http(api, method, path, body) {
   return response
 }
 
-test('openCodeCredit is off by default and is on disk only while on, so an older server can read the file', async t => {
+const dir = async t => {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-opencode-'))
   t.after(() => rm(root, { recursive: true, force: true }))
-  const stored = async () => JSON.parse(await readFile(join(root, 'shared/tools/bellteam-settings/settings.json'), 'utf8'))
+  return { root, stored: async name => JSON.parse(await readFile(join(root, 'shared/tools/bellteam-settings', name), 'utf8')) }
+}
+
+test('the key has its own file with a new revision at every save; settings.json holds the switch only while on', async t => {
+  const { root, stored } = await dir(t)
   const settings = new FeatureSettings({ root, environment: {} })
   await settings.initialize()
-  assert.deepEqual(settings.configuration('openCodeCredit'), { enabled: false })
-  assert.equal(Object.hasOwn(await stored(), 'openCodeCredit'), false)
-  await settings.update('openCodeCredit', { enabled: true })
-  const reread = new FeatureSettings({ root, environment: {} })
-  await reread.initialize()
-  assert.equal(reread.configuration('openCodeCredit').enabled, true)
-  await reread.update('openCodeCredit', { enabled: false })
-  assert.equal(Object.hasOwn(await stored(), 'openCodeCredit'), false)
+  assert.deepEqual(settings.configuration('openCodeCredit'), { enabled: false, apiKey: '', revision: '' })
+  await assert.rejects(settings.update('openCodeCredit', { enabled: true }), { code: 'FEATURE_UNCONFIGURED' })
+  const save = input => settings.update('openCodeCredit', input, { allowSecretValues: true })
+  for (const apiKey of ['has space', 'キー', 'x'.repeat(513)]) await assert.rejects(save({ values: { apiKey } }), { code: 'FEATURE_VALUE_INVALID' })
+  const saved = await save({ enabled: true, values: { apiKey: ' AIzaFixtureKey\n' } })
+  assert.equal(saved.status, 'enabled')
+  assert.equal(saved.guide.steps.length, 4)
+  assert.equal(JSON.stringify(saved).includes('AIzaFixtureKey'), false)
+  assert.deepEqual((await stored('settings.json')).openCodeCredit, { enabled: true })
+  const first = await stored('opencode-key.json')
+  assert.equal(first.apiKey, 'AIzaFixtureKey')
+  assert.equal((await stat(join(root, 'shared/tools/bellteam-settings/opencode-key.json'))).mode & 0o777, 0o600)
+  await save({ values: { apiKey: 'AIzaFixtureKey' } })
+  assert.notEqual((await stored('opencode-key.json')).revision, first.revision)
+  // A failed settings.json write puts the old key file back.
+  const before = await stored('opencode-key.json')
+  const write = settings.save
+  settings.save = async () => { throw new Error('DISK') }
+  await assert.rejects(save({ values: { apiKey: 'AIzaOther' } }), /DISK/u)
+  settings.save = write
+  assert.deepEqual(await stored('opencode-key.json'), before)
+  await save({ enabled: false })
+  assert.equal(Object.hasOwn(await stored('settings.json'), 'openCodeCredit'), false)
+  assert.equal(settings.configuration('openCodeCredit').apiKey, 'AIzaFixtureKey')
+  await save({ enabled: true })
+  await assert.rejects(save({ values: { apiKey: '' } }), { code: 'FEATURE_UNCONFIGURED' })
+  await save({ enabled: false, values: { apiKey: '' } })
+  await assert.rejects(stored('opencode-key.json'), { code: 'ENOENT' })
 })
 
-test('only the Owner of the developer distribution sees and changes the switch', async () => {
+test('on without a key reads as off; an unreadable key file is no key plus the setting error', async t => {
+  const { root } = await dir(t)
+  const first = new FeatureSettings({ root, environment: {} })
+  await first.initialize()
+  await first.update('openCodeCredit', { enabled: true, values: { apiKey: 'AIzaFixtureKey' } }, { allowSecretValues: true })
+  const path = join(root, 'shared/tools/bellteam-settings/opencode-key.json')
+  for (const [text, error] of [[null, false], ['{', true]]) {
+    if (text === null) await rm(path); else await writeFile(path, text)
+    const reread = new FeatureSettings({ root, environment: {} })
+    const row = (await reread.initialize()).find(item => item.id === 'openCodeCredit')
+    assert.deepEqual([row.enabled, row.status, Boolean(row.error)], [false, 'unconfigured', error])
+  }
+})
+
+test('every list the parent accepts: openCodeCredit without a field (older child) and with apiKey', async t => {
+  const { root } = await dir(t)
+  const settings = new FeatureSettings({ root, environment: {} })
+  await settings.initialize()
+  const row = settings.list().find(item => item.id === 'openCodeCredit')
+  assert.equal(usageSettingValid(row), true)
+  const { guide, ...older } = row
+  assert.equal(usageSettingValid({ ...older, fields: [] }), true)
+  assert.equal(usageConfigurationValid('openCodeCredit', { enabled: false }), true)
+  assert.equal(usageConfigurationValid('openCodeCredit', settings.configuration('openCodeCredit')), true)
+})
+
+test('every distribution sees the setting and only the Owner changes it', async () => {
   const updates = []
-  const settings = { list: () => [{ id: 'openCodeCredit' }, { id: 'routing' }], update: async id => { updates.push(id); return { id } } }
-  const api = (developerAccessAllowed, internal = false) => createUsageApi({ settings, internal, developerAccessAllowed })
-  const ids = async value => (await http(api(value), 'GET', '/api/settings')).body.settings.map(item => item.id)
-  assert.deepEqual(await ids(true), ['openCodeCredit', 'routing'])
-  assert.deepEqual(await ids(false), ['routing'])
-  const patch = async (...args) => (await http(api(...args), 'PATCH', '/api/settings/openCodeCredit', { enabled: true })).status
-  assert.equal(await patch(false), 404)
-  assert.equal(await patch(true, true), 403)
+  const settings = { list: () => [{ id: 'openCodeCredit' }], update: async id => { updates.push(id); return { id } } }
+  const api = internal => createUsageApi({ settings, internal, developerAccessAllowed: false })
+  assert.deepEqual((await http(api(false), 'GET', '/api/settings')).body.settings.map(item => item.id), ['openCodeCredit'])
+  const patch = async internal => (await http(api(internal), 'PATCH', '/api/settings/openCodeCredit', { enabled: true })).status
+  assert.equal(await patch(true), 403)
   assert.deepEqual(updates, [])
-  assert.equal(await patch(true), 200)
-  assert.deepEqual(updates, ['openCodeCredit'])
+  assert.equal(await patch(false), 200)
 })
 
 test('the OpenCode row signs in through opencode-machine with the trial provider only, on this server only', async () => {
@@ -66,7 +114,6 @@ test('the OpenCode row signs in through opencode-machine with the trial provider
   const auth = new HarnessAuth({ bots, client, cli })
   const row = auth.list().harnesses.find(item => item.id === 'opencode')
   assert.deepEqual([row.name, row.members], ['OpenCode', 1])
-  await assert.rejects(auth.start('opencode', { terminalId: 't1' }), { code: 'HARNESS_AUTH_HARNESS_INVALID' })
   const started = await auth.start('opencode')
   assert.equal(calls.at(-1).harness, 'opencode-machine')
   assert.deepEqual(calls.at(-1).allowed_providers, ['google-ai-plan'])
@@ -79,12 +126,29 @@ test('the OpenCode row signs in through opencode-machine with the trial provider
   assert.equal(usageEffectValid('auth.call', { ...effect, allowed_providers: ['google'] }, context, { harness: 'opencode' }), false)
   assert.equal(usageEffectValid('auth.call', { ...effect, harness: 'codex-cli' }, context, { harness: 'codex' }), false)
 
-  for (const developerAccessAllowed of [true, false]) {
-    const api = createUsageApi({ harnessAuth: auth, bots, developerAccessAllowed })
-    const listed = (await http(api, 'GET', '/api/harness-auth')).body.harnesses.some(item => item.id === 'opencode')
-    assert.equal(listed, developerAccessAllowed)
-  }
-  await assert.rejects(http(createUsageApi({ harnessAuth: auth, bots, developerAccessAllowed: false }), 'POST', '/api/harness-auth/opencode/start'), { code: 'HARNESS_AUTH_HARNESS_INVALID' })
+  assert.match(started.startTerms, /Google AI Ultra/u)
+  assert.deepEqual([row.removable, Boolean(row.startTerms)], [false, true])
+  await assert.rejects(auth.remove('opencode'), { code: 'HARNESS_AUTH_LOGOUT_UNSUPPORTED' })
+
+  // A terminal signs in by itself, with the extra sentence in its terms.
+  const remote = await auth.start('opencode', { terminalId: 't1' })
+  assert.equal(calls.at(-1).terminalId, 't1')
+  assert.match(remote.startTerms, /サーバー側の「AIの認証」でもログインが必要です。$/u)
+  assert.equal(usageResultValid('auth.start', remote, { harness: 'opencode', terminalId: 't1' }), true)
+  assert.equal(usageEffectValid('auth.call', { ...effect, terminalId: 't1' }, context, { harness: 'opencode', terminalId: 't1' }), true)
+  assert.equal(harnessAuthStateKeyValid('opencode@t1'), true)
+
+  const api = createUsageApi({ harnessAuth: auth, bots, developerAccessAllowed: false })
+  assert.equal((await http(api, 'GET', '/api/harness-auth')).body.harnesses.find(item => item.id === 'opencode').members, 1)
+  const terminal = (await http(api, 'GET', '/api/harness-auth?terminalId=t1')).body.harnesses.find(item => item.id === 'opencode')
+  assert.deepEqual([terminal.members, terminal.removable], [1, false])
+  assert.match(terminal.startTerms, /サーバー側/u)
+  // No terms_shown, no start.
+  const before = calls.length
+  for (const path of ['/api/harness-auth/opencode/start', '/api/harness-auth/opencode/start?terminalId=t1']) for (const body of [undefined, { terms_shown: 'true' }])
+    await assert.rejects(http(api, 'POST', path, body), { code: 'HARNESS_AUTH_TERMS_REQUIRED', status: 409 })
+  assert.equal(calls.length, before)
+  assert.equal((await http(api, 'POST', '/api/harness-auth/opencode/start', { terms_shown: true })).status, 200)
 })
 
 test('the OpenCode row is corrected on the Antigravity relogin list too', async () => {
@@ -92,7 +156,6 @@ test('the OpenCode row is corrected on the Antigravity relogin list too', async 
   const list = () => ({ harnesses: [{ id: 'antigravity' }, { id: 'opencode', members: 0 }] })
   const harnessAuth = { list, listWithAntigravityRelogin: async () => list() }
   const transport = { client: { connect: async () => {}, sdk: { getServerVersion: () => ({ name: 'aiterm', version: '0.70.183' }) } } }
-  const rows = async developerAccessAllowed => (await http(createUsageApi({ harnessAuth, bots, transport, developerAccessAllowed }), 'GET', '/api/harness-auth')).body.harnesses
-  assert.equal((await rows(true)).find(row => row.id === 'opencode').members, 1)
-  assert.deepEqual((await rows(false)).map(row => row.id), ['antigravity'])
+  const rows = (await http(createUsageApi({ harnessAuth, bots, transport }), 'GET', '/api/harness-auth')).body.harnesses
+  assert.equal(rows.find(row => row.id === 'opencode').members, 1)
 })
