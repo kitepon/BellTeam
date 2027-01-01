@@ -11,6 +11,8 @@ import { readImageBytes } from './message-assets.mjs'
 import { jst, replyNotice, requireReplyQuote, requireReplyTo, snapshotReply } from './reply-reference.mjs'
 import { originNotice, requireFiles, resolveOrigin } from './origin-reference.mjs'
 import { receiverLine, receiverTail } from './conversation/send-gate.mjs'
+import { createRunner } from './diagrams/runner.mjs'
+import forkSweepMachine from './fork-sweep.machine.json' with { type: 'json' }
 
 export function directEnvelope(from, message, { fork = false, cloneNumber, replyAddress = null, replyTo = null, origin = null, answer = false, to = null } = {}) {
   const identity = typeof from === 'string' ? { id: from, name: from, position: '', role: '' } : from
@@ -56,7 +58,8 @@ export class BellTeamMessenger extends ConversationWriter {
     this.store = store
     // fork-inquiry.md "Owed notice": inquiries whose ONE notice this process holds (live) or still owes (owed).
     // refused: pre-accept refusals whose terminal status write failed; each sweep retries them and they stay live until it succeeds.
-    this.forkNotices = { live: new Set(), owed: new Map(), refused: new Map(), scanned: false }
+    this.forkNotices = { live: new Set(), owed: new Map(), refused: new Map() }
+    this.forkSweep = createRunner(forkSweepMachine)
     this.startedAt = now()
   }
 
@@ -223,7 +226,7 @@ export class BellTeamMessenger extends ConversationWriter {
       if (!notices.refused.delete(deliveryId)) continue // claimed, like an owed notice
       try { await this.settleForkRefusal(refusal) } catch { notices.refused.set(deliveryId, refusal) }
     }
-    if (!notices.scanned) {
+    if (this.forkSweep.value === 'unscanned') {
       const entries = await this.store.forkEntries()
       for (const notice of owedForkNotices(entries))
         if (!notices.live.has(notice.deliveryId) && !notices.owed.has(notice.deliveryId)) notices.owed.set(notice.deliveryId, notice)
@@ -233,7 +236,7 @@ export class BellTeamMessenger extends ConversationWriter {
       // Any other row an earlier process left running/steered has lost its callbacks: end it as accepted, completion unknown (never delivered).
       for (const deliveryId of await this.store.unsettledBefore(this.startedAt)) if (!notices.live.has(deliveryId))
         await this.appendDeliveryStatus(deliveryId, 'failed', null, { schema: 'bellteam.delivery-tracking.v1', admission: 'accepted', completion: 'unknown' })
-      notices.scanned = true
+      this.forkSweep.send({ type: 'SCANNED' })
     }
     let relayed = 0
     for (const [deliveryId, notice] of [...notices.owed]) {

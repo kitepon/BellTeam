@@ -245,6 +245,7 @@ model {
   conversation.messaging -[calls]-> conversation.channel
   conversation.messaging -[calls]-> conversation.history
   conversation.messaging -[calls]-> conversation.rooms
+  conversation.messaging -[calls]-> diagrams.p_runner
   conversation.observation -[calls]-> conversation.background
   conversation.parent -[calls]-> conversation.background
   conversation.parent -[calls]-> conversation.channel

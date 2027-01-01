@@ -4,6 +4,7 @@
   "external": false,
   "source": [
     "src/messenger.mjs",
+    "src/fork-sweep.machine.json",
     "src/reply-reference.mjs",
     "src/origin-reference.mjs",
     "src/room-messenger.mjs",
