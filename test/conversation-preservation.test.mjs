@@ -132,8 +132,8 @@ test('business helper uses the default parent runtime across builtin, substitute
   await fixture.exercise({ runtime, label: 'restored', versionId: 'builtin' })
   assert.deepEqual(fixture.receipts.map(row => [row.historyRows, row.cursor]), [[4, 'fixture-cursor-1'], [6, 'fixture-cursor-2'], [8, 'fixture-cursor-3'], [10, 'fixture-cursor-4']])
   assert.equal(process.pid, parentPid); assert.equal(children.length, 3)
-  // The startup retention run reads the seat list (delete is the default); nothing else may reach aiterm.
-  assert.deepEqual(nativeCalls.filter(([name, args]) => !(name === 'pty_list' && args?.include?.includes('vanished'))), [])
+  // Reading the seat list is allowed (startup retention; the 03:00 JST restart check when a run crosses it); nothing else may reach aiterm.
+  assert.deepEqual(nativeCalls.filter(([name]) => name !== 'pty_list'), [])
   assert(fixture.counts().backgroundPolls >= 2)
   const counts = fixture.counts()
   await appendFile(join(root, 'logs/self-turns.json'), ' ')

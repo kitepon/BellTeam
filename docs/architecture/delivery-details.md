@@ -96,12 +96,12 @@ Size over 200,000 starts fresh whatever the turns, before and after 60 min (Tron
 
 Scope: local `claude-code` / `claude-machine` main seats, the same seats as before, fallback steps included. Remote seats, other harnesses, clones ([clone-seats.md](modules/execution/clone-seats.md)) and a wake pinned to a given session never get a verdict. No setting and no screen.
 
-The verdict is taken at both places that resume a hibernated record, with one predicate:
+A hibernated Claude main seat of the container is never sent to: `pty_send` cannot resume it (the launch's private values are not saved; 13 of 13 local refusals on 2027-01-01, each 1-7 s before the wake). The verdict is taken at both places on the way to that resume, with one predicate:
 
 The order is: observe (only a hibernated record goes on), read `age`, `turns` and `size`, then, before a close, observe again as the last step. Anything but `hibernated` then means no close and the ordinary path, because `pty_close` has no "only if hibernated" condition. The close also checks the stop version, the members lease and the admission.
 
-- `dispatch`, before the first `pty_send`, beside `hibernatedOtherHarness`, with the exclusions of `wakeNow` (setup test, bound execution, fallback session without a live plan, remote): `pty_send` can resume a hibernated record inside the call, so `wakeNow` alone is not on every wake's path. "fresh" raises the same not-started refusal, which takes `wake_hibernated` into `wakeNow`.
-- `wakeNow`, before `agent_launch` (`discardStaleHibernated`): restart, configuration and recovery wakes.
+- `dispatch`, before the first `pty_send`, beside `hibernatedOtherHarness`, with the exclusions of `wakeNow` (setup test, bound execution, fallback session without a live plan, remote): `pty_send` can resume a hibernated record inside the call, so `wakeNow` alone is not on every wake's path. Any hibernated record, "fresh" or "resume", raises the same not-started refusal, which takes `wake_hibernated` into `wakeNow` without a send.
+- `wakeNow`, before `agent_launch` (`discardStaleHibernated`): restart, configuration and recovery wakes. It reuses the observation the recovery just took.
 
 The restart resume of a turn that was running (`resumePreviouslyActive`) is not a wake of a resting seat and takes no verdict.
 

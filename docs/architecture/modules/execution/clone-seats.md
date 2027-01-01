@@ -15,7 +15,7 @@ Separation: a clone is never in `sessions`, `jobs`, `active`, `watches`, the run
 | `runClone({bot, cloneId, sessionName, project, cwd, resume, origin, envOverrides, addendumPrompt, initialPrompt})` | `{accepted:true, sessionName}` once the seat is launched and `initialPrompt` is sent. `cwd` must be `<bot.project>/work/.clones/<cloneId>` and `sessionName` must end in `-clone-<cloneId>` within 64 characters (`seat-clones` shortens long Bot ids; else `CLONE_LAUNCH_FAILED`, permanent). `addendumPrompt` is `append_system_prompt`. Execution builds the three `THROUGHLINE_*` values itself; `envOverrides` is not forwarded. `prepareStartup` is never called. `resume:true` adds `require_existing_resume`; an answered, definitive resume refusal (the session cannot be resumed) is `CLONE_RESUME_UNAVAILABLE`. A sweep-origin wake of a hibernated clone passes the same memory gate. A resume that meets a live seat of this name sends nothing and is accepted |
 | Launch arguments | The harness, machine mode, model, effort, account login and seat MCP config of a first wake of this Bot, with the clone's name and folder; approval modes are applied before the first input |
 | `sendClone(sessionName, message, {origin})` | Wakes a hibernated clone from its record, then sends. `CLONE_GONE` when positively absent |
-| `notify(bot, envelope, {clone:{cloneId, sessionName}, queue, images, files, durableReceipt, onStatus, conversationDelivery, membersLease, admissionCheck})` | Routed to `CloneSeats` before any main-seat logic. Delivery claim and lifetime as for `forkInquiry`. One input at a time per clone; a working clone takes it as a steer. Only `onStatus` is reported. Absent: `CLONE_GONE` (`not_started`). Held, `AI_STOPPED`, `CLONE_STATUS_UNKNOWN`, `BOT_UPDATE_HOLD`, `BOT_RATE_LIMIT_WAIT`: `not_started`, so the receipt stays queued (same for `sendClone`). A limit hit during a turn answers later input `BOT_RATE_LIMIT_WAIT` for one hour. Never a fresh launch |
+| `notify(bot, envelope, {clone:{cloneId, sessionName}, queue, images, files, durableReceipt, onStatus, conversationDelivery, membersLease, admissionCheck})` | Routed to `CloneSeats` before any main-seat logic. Delivery claim and lifetime as for `forkInquiry`. One input at a time per clone; a working clone takes it as a steer. Only `onStatus` is reported. Absent: `CLONE_GONE` (`not_started`). Held, `AI_STOPPED`, `CLONE_STATUS_UNKNOWN`, `BOT_UPDATE_HOLD`, `BOT_RATE_LIMIT_WAIT`: `not_started`, so the receipt stays queued (same for `sendClone`). A limit hit during a turn answers later input `BOT_RATE_LIMIT_WAIT` until the reset read from it (one hour when none) and is recorded on the account the clone ran on ([Usage limit](#usage-limit)). Never a fresh launch |
 | `cloneStatus({bot, cloneId, sessionName})` | `{state, turn}` from the row and one `pty_observe` of the name, also when there is no row (a lost registry never proves absence). Process alive: `live`. Resumable record (hibernated): `hibernated`. Missing, dead, `agent_failed` or vanished without a resumable record, or a row marked not resumable: `absent`. Stopping, resuming, unreadable, or a launch request that has not ended: `unknown` |
 | `stopClone({bot, cloneId, sessionName}, {force})` | Cancels an in-flight launch, then `pty_close` of the name without hibernate, also with no row; "no such seat" counts as closed. `absent` (row removed) / `busy` (working and not `force`) / `unknown` (close not answered; record kept) |
 | `onCloneTurn(listener)` | `{sessionName, cloneId, turnId, outcome, answer, at}` once per finished turn; `turnId` is the identity of the input that opened it, also when inputs were steered in |
@@ -23,7 +23,19 @@ Separation: a clone is never in `sessions`, `jobs`, `active`, `watches`, the run
 | `cloneLoad()` | `[{sessionName, botId, harness, turn}]` from the registry, no I/O |
 | `mainState(botId)` | `{running: runningState === 'working', lastTurnEndAt: lastTurnEndedAt}`; `'unknown'` when `runningState` is `'unknown'`. Not `isIdle`, which only says there is no BellTeam job |
 
-A terminal-bound Bot answers `CLONE_UNSUPPORTED` (the clone folder is on the server). A harness or Aiterm that cannot launch in the clone folder answers the same.
+A harness or Aiterm that cannot launch in the clone folder answers `CLONE_UNSUPPORTED`.
+
+### Terminal members ([seat-clones](../seat-clones/README.md) §10)
+
+`project` is the member's `projectRoot` and `cwd` is `<projectRoot>/work/.clones/<cloneId>` in the terminal's path form. OpenCode and gemini-web members with a `terminalId` answer `CLONE_UNSUPPORTED`.
+
+| Point | What execution does |
+| --- | --- |
+| Launch | `RemoteSeats.prepare({kind:'clone'})`: the main seat's terminal target, login, seat MCP, private env and route under the clone's name and folder, `addendumPrompt` composed into the launch context, a `clone` seat credential. No CLI check, server launch options, local MCP or memory gate; no main-seat rules file, queue or notice |
+| Resume | Aiterm cannot require an existing record on another machine: a plain launch with the saved settings, only after `hibernated` was observed. `absent` answers `CLONE_RESUME_UNAVAILABLE`, `unknown` `CLONE_LAUNCH_UNKNOWN` |
+| Lookups | `clone-seats.json` rows keep terminal, folder, route, launch id and MCP names; seat and route lookups and the warm-up after a restart read them |
+| Hibernate | Keeps the route and the credential |
+| Transcript | After each turn and before `stopClone`: `throughline remote-ingest --clone`. The main seat's forward skips clone sessions |
 
 The facade lists `runClone`, `sendClone`, `stopClone`, `cloneStatus`, `onCloneTurn` and `onCloneWords` as dispatch methods, `cloneLoad` and `mainState` as projections. `transport.runClone` and `transport.sendClone` join `INPUT_METHODS` (update hold); stop and status stay open.
 
@@ -70,6 +82,10 @@ The registry row runs from [`clone-seat.machine.json`](../../../../src/clone-sea
 | `stopClone` or a Bot or global stop during a launch or resume | It is cancelled and the seat closed |
 | A close is not answered | The row stays, `unknown`; a Bot or global stop lists the Bot in `unconfirmedBotIds` |
 | Aiterm reports an open seat missing | The row is kept, `absent`; `runClone(resume:false)` relaunches the same name |
+
+## Usage limit
+
+A clone turn that ends on a limit (`transport.recordCloneLimit`) is recorded on the account the clone ran on, under the evidence a main turn needs ([harness-accounts.md](harness-accounts.md)), so `accountFallback` and `knownLimit` of the next launch see it. Claude: the slot of the clone's last launch (`row.slot`); a fallback step of another home only with a named reset time. A shared provider: only with bound quota evidence on the same session, and no input steered into the turn. A row saved without a slot records nothing. The clone itself is held until the read reset time, one hour when none was read; `seat-clones` gives its task back on that refusal.
 
 ## Guards
 

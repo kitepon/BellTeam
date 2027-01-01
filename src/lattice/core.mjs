@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { SEAT_COMMANDS, checkSeatArgs } from './cli.mjs'
+import { SEAT_COMMANDS, asCaller, checkSeatArgs } from './cli.mjs'
 import { CLONE_HELD_STATES, isPlanList, latticeCliCode, latticeError, latticeItem, latticeRunReads, NOTE_REFUSALS } from '../lattice-protocol.mjs'
 import { todoStartTarget, todoRetractTarget } from './add-gate.mjs'
 import { laneResolver, projectChart, projectHistory } from './projection.mjs'
@@ -124,7 +124,11 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
   // K2 tokens; a failed probe or no chart is null (the caller reads again).
   const sourcesOf = ids => cli.sources(ids).catch(() => new Map())
   const othersOf = memo => [...new Set((memo.projection?.externals ?? []).map(item => item.projectId))].sort()
-  const viewOf = (memo, rosterBad) => JSON.stringify([rosterBad, roster, coordinator, othersOf(memo).map(other => memos.get(other)?.version ?? null)])
+  // What a projection was made from besides the read. The roster and coordinator are written out once per roster read and stand in the key as a number:
+  // writing them out per chart was 215 x 2 whole-roster strings per list, and one copy kept in every memo.
+  let viewBase, viewNo = 0
+  const noteRoster = () => { const base = JSON.stringify([roster, coordinator]); if (base !== viewBase) { viewBase = base; viewNo++ } }
+  const viewOf = (memo, rosterBad) => JSON.stringify([rosterBad, viewNo, othersOf(memo).map(other => memos.get(other)?.version ?? null)])
   // Own source (from K1 when the caller has it) + each external predecessor chart's source (README L4): no time ceiling.
   // byId = tokens the caller already holds (one K1 list or K2 call for the round); only an external chart missing from it costs a process.
   // A complete byId (a K1 list) knows every chart: an id missing from it is gone. Own and missing tokens come in one K2 process.
@@ -256,7 +260,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     const previousRead = memo.read
     let began = now()
     try {
-      ;[read, meta] = await Promise.all([displayRead(id, current, signal ?? limit, at => { began = at }), metaOf(id, row)])
+      // A caller without a row (tasks.state, link, plan list, the clone starts, a permission write's entry sync) has just taken `current` from K2: the same rule as a row that answered K2.
+      ;[read, meta] = await Promise.all([displayRead(id, current, signal ?? limit, at => { began = at }), metaOf(id, row ?? { source: current })])
       if (signal?.aborted) return memo
       // Another holder of the same read has already applied it: nothing to project again.
       if (memo.read === read && memo.token === current && memo.state === 'fresh' && memo.view === viewKey) return memo
@@ -305,11 +310,19 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     const older = next => error => { if (error?.code !== 'LATTICE_INVALID') throw error; return next() }
     const titled = () => effect('members.list', { jobTitle: true }).catch(older(() => effect('members.list', {})))
     const list = () => diagramGate.active() ? effect('members.list', { jobTitle: true, sessions: true }).catch(older(titled)) : titled()
-    return () => pending ??= readCoordinator().then(list).then(value => { roster = value.members; return false }, () => true)
+    return () => pending ??= readCoordinator().then(list).then(value => { roster = value.members; return false }, () => true).then(bad => { noteRoster(); return bad })
   }
   async function syncAll(ids, effect, rows = new Map(), byId, live = false, limit) {
     const members = rosterReader(effect)
     return pool(ids, id => sync(id, members, rows.get(id), byId, live, undefined, limit))
+  }
+  // A caller without a list asks K2 once for its charts and their known external charts (as L32 and the chart read do), not once per chart or pool turn.
+  // `rows` gives names when the caller has a list; `existing` leaves out a chart the probe did not find (a failed probe finds none). Answers id -> memo.
+  async function syncProbed(ids, effect, { rows, existing = false } = {}) {
+    const sources = await sourcesOf([...new Set(ids.flatMap(id => [id, ...othersOf(memos.get(id) ?? {})]))])
+    const wanted = existing ? ids.filter(id => sources.get(id) != null) : ids
+    const synced = await syncAll(wanted, effect, new Map(wanted.map(id => [id, { ...rows?.get(id), id, source: sources.get(id) ?? null }])), sources)
+    return new Map(wanted.map((id, i) => [id, synced[i]]))
   }
   const sessionOf = botId => roster.find(member => member.id === botId)?.session
   const rowsOf = (id, memo) => chartRows(id, memo.content, memo.projection, sessionOf)
@@ -368,16 +381,19 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       else log(`lattice-diagram-fetch ${owned[0].split('/')[0]} ${outcome}`)
     }))
   }
-  // Every entry from every chart, whatever its reminder switch says.
+  // Every entry from every chart, whatever its reminder switch says. True = K1 answered in this call.
   async function syncEntries(effect) {
-    if (!diagramGate.active()) return
+    if (!diagramGate.active()) return false
     const { state, repos } = diagramGate.config()
     if (state === 'on') await fetchListed(repos, effect)
+    let read = false
     try {
       const { ids, rows } = await listed()
+      read = true
       const synced = await syncAll(ids, effect, rows, tokensOf(rows))
       diagramGate.apply(new Map(ids.map((id, i) => [id, rowsOf(id, synced[i])])), { complete: true })
     } catch (error) { log(`lattice-diagram-gate ${error?.code ?? 'FAILED'}`) }
+    return read
   }
   async function fetchListed(repos, effect) {
     const fresh = repos.filter(repo => !stored.has(repo) && !existsSync(diagramGate.store(repo)))
@@ -428,10 +444,17 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
   // Memory, once loaded, is the authority over the record's `late:` entries, so a failed write repeats nothing.
   let lateTold = null
   const lateEntries = record => Object.fromEntries(Object.entries(record).filter(([key]) => key.startsWith('late:')))
-  async function lateNotice(effect, known) {
+  async function lateNotice(effect, known, list = listed) {
     try {
-      const rows = known ?? (await listed()).rows, ids = [...rows.keys()]
-      const sources = await cli.sources(ids)
+      const rows = known ?? (await list()).rows, ids = [...rows.keys()]
+      // Charts and their known external charts: a token already held costs no process, the rest share one K2 (README L4d).
+      const sources = new Map(), missing = []
+      for (const id of new Set(ids.flatMap(id => [id, ...othersOf(memos.get(id) ?? {})]))) {
+        const held = cli.held?.([id])
+        if (held) sources.set(id, held.get(id))
+        else missing.push(id)
+      }
+      if (missing.length) for (const [id, source] of await asCaller('late-notice', () => cli.sources(missing))) sources.set(id, source)
       const present = ids.filter(id => sources.get(id) !== null)
       const synced = await syncAll(present, effect, new Map(present.map(id => [id, { ...rows.get(id), source: sources.get(id) }])), sources)
       const schedules = await effect('schedules.read', {}).then(value => Array.isArray(value?.schedules) ? value.schedules : [], () => [])
@@ -451,7 +474,9 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
   }
   async function readChart(projectId, effect, limit) {
     // One K2 probe answers both the existence check and the read's change token.
-    const sources = await cli.sources([projectId, ...othersOf(memos.get(projectId) ?? {})]).catch(() => null) // the chart and its external predecessors in one process, as the round does
+    const wanted = [projectId, ...othersOf(memos.get(projectId) ?? {})]
+    // Held tokens need no process (README L4d); otherwise the chart and its external predecessors in one, as the round does.
+    const sources = cli.held?.(wanted) ?? await cli.sources(wanted).catch(() => null)
     if (!sources) await mustExist(projectId) // a failed probe: the existence check reports it as before
     else if (sources.get(projectId) == null) throw latticeError('LATTICE_CHART_NOT_FOUND', 404)
     const [memo] = sources ? await syncAll([projectId], effect, new Map([[projectId, { id: projectId, source: sources.get(projectId) }]]), sources, false, limit) : await syncAll([projectId], effect, undefined, undefined, false, limit)
@@ -628,7 +653,9 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     // Every minute (README L13-L15): the facade passes enabled project IDs.
     async nudge({ projectIds }, effect) {
       const empty = { charts: 0, prompted: 0, skipped: 0, failed: 0, filed: 0, routed: 0 }
-      if (diagramGate.active() && !(await aiControl(effect))?.paused) await syncEntries(effect)
+      // One K1 per tick (215 charts, 3.5-8 s each): after the entry sync has listed, the sweep takes the kept copy of that answer, which this child's own writes keep current (L6a).
+      const entriesListed = diagramGate.active() && !(await aiControl(effect))?.paused && await syncEntries(effect)
+      const tickList = () => listed(entriesListed ? { forSummary: true } : undefined)
       void snapshots?.refresh()
       if (!tagged(warmupMachine, now() - startedAt < firstNudgeMs ? 'warming' : 'sweeping', 'sweeps')) return empty
       const control = await aiControl(effect)
@@ -642,8 +669,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       // No projectIds (L13): the switches are applied here, to the same list the sweep uses. All OFF and no wait = no reminder sweep (L30); the late-task notice still reads every chart (L32).
       const switches = projectIds === undefined ? await effect('reminders.read', {}) : null
       const anyOn = switches ? switches.default || Object.values(switches.charts).includes(true) : projectIds.length > 0
-      if (!anyOn && !waits.length) { await lateNotice(effect); return empty }
-      const { rows, alerts: listAlerts } = await listed()
+      if (!anyOn && !waits.length) { await lateNotice(effect, undefined, tickList); return empty }
+      const { rows, alerts: listAlerts } = await tickList()
       for (const id of memos.keys()) if (!rows.has(id)) memos.delete(id)
       const ids = switches ? [...rows.keys()].filter(id => switches.charts[id] ?? switches.default) : projectIds.filter(projectId => rows.has(projectId))
       if (!ids.length && !waits.length) { await lateNotice(effect, rows); return empty }
@@ -678,7 +705,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       }
       const independence = (projectId, plan) => lattice(projectId, ['todo', 'independence', '--plan', plan, '--json'])
       // Whether the main seat has started is read from every chart, a switched-off one too (README "Sweep" step 0).
-      const starts = async () => (await syncAll([...rows.keys()], effect)).map(memo => ({ cards: memo.content.cards, holders: memo.projection?.holders, sessions: memo.projection?.sessions,
+      const starts = async () => [...(await syncProbed([...rows.keys()], effect, { rows })).values()].map(memo => ({ cards: memo.content.cards, holders: memo.projection?.holders, sessions: memo.projection?.sessions,
         verified: memo.content.state === 'verified' && !memo.content.degraded?.length }))
       const holds = await retractHolds()
       const out = await nudgeSweep(charts, { starts, retractHeld: key => liveHold(holds[key], now()), waits, laneOf, log, effect, warned, promptedAt, again, fresh, unjudged, independence, clock: now, stoppable: control !== null, news: { read: () => cli.readNewsRecord(), write: value => cli.writeNewsRecord(value) } })
@@ -714,9 +741,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     // SC1b (README "Seat clones"): what seat-clones needs to know about the tasks it leases. Unknown is never guessed.
     async 'tasks.state'({ taskKeys }, effect) {
       const parts = taskKeys.map(key => key.split('/')), ids = [...new Set(parts.map(([projectId]) => projectId))]
-      const present = []
-      for (const id of ids) if (await cli.exists(id).catch(() => false)) present.push(id)
-      const memoOf = new Map((await syncAll(present, effect)).map((memo, i) => [present[i], memo]))
+      // One probe says which charts exist and gives the read its tokens; a failed probe finds no chart, so every state is unknown.
+      const memoOf = await syncProbed(ids, effect, { existing: true })
       const rows = await effect('schedules.read', {}).then(value => Array.isArray(value?.schedules) ? value.schedules : null, () => null)
       const states = {}
       await Promise.all(parts.map(async ([projectId, plan, task], i) => {
@@ -845,8 +871,10 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     // Marks a card decision-driven (L20): the Owner-lane hand-over skips it. A card that is not a decision task must exist in lane owner.
     link: async ({ projectId, plan, taskId }, effect) => {
       if (!decisionTask(plan, taskId)) {
-        await mustExist(projectId)
-        const [memo] = await syncAll([projectId], effect)
+        // One K2 answers the existence check and the read's token (as the chart read does); a failed probe throws as before.
+        const sources = await cli.sources([projectId, ...othersOf(memos.get(projectId) ?? {})])
+        if (sources.get(projectId) === null) throw latticeError('LATTICE_CHART_NOT_FOUND', 404)
+        const [memo] = await syncAll([projectId], effect, new Map([[projectId, { id: projectId, source: sources.get(projectId) }]]), sources)
         const card = memo.content.cards.find(item => item.plan === plan && item.taskId === taskId)
         if (!card || laneResolver(roster)(card.lane) !== 'owner') throw latticeError('LATTICE_OWNER_TASK_REFUSED', 403)
       }
@@ -889,7 +917,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     }
     const holderSession = card.state === 'in-progress' ? projection.sessions?.get(id) ?? null : null
     const unmet = content.edges.some(edge => edge.to === id && !finished(content.cards.find(item => item.id === edge.from)?.state))
-    let openWait = unmet || projection.news?.some(item => item.cardId === id && item.state === 'gone') ? 'other_wait' : 'none'
+    // A gone pw- entry is a finished process wait (failed or cancelled), often already replaced: it holds nothing.
+    let openWait = unmet || projection.news?.some(item => item.cardId === id && item.state === 'gone' && !(item.kind === 'schedule' && item.ref.startsWith('pw-'))) ? 'other_wait' : 'none'
     for (const item of card.connections ?? []) {
       if (item.kind === 'priority' || openWait === 'other_wait') continue
       if (item.kind !== 'schedule' || !item.ref.startsWith('pw-')) { openWait = 'other_wait'; continue }

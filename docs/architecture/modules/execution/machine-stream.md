@@ -52,7 +52,7 @@ Owner 2026-11-20 21:1x JST: the chat is drawn from the machine data by conversat
 | Function | Rule |
 | --- | --- |
 | `MachineStreamReaders.displays(session)` | true only when the conversation port says `displayFromStream: true` AND a reader of this session runs. A fork, a seat the old way, a seat whose reader ended (`STREAM_UNSUPPORTED`, exited) is false: its words go on as before. The stream file is durable, so a reader in backoff loses nothing |
-| `followInterim` | when `displays(session)`: only words of kind `error` go to `delivery.words` (the limit recording of a self-started turn depends on them); `interim` and `answer` are read but not relayed |
+| `followInterim` | every seat: words come from `stream_read {session_id, max_lines:1}` with the same `_meta`, which observes no seat. An answer without the words key, `STREAM_UNSUPPORTED` or `REMOTE_AITERM_TOO_OLD` makes that follower read `pty_observe` in the same read and stay on it; any other error ends the follower. When `displays(session)`: only words of kind `error` go to `delivery.words` (the limit recording of a self-started turn depends on them); `interim` and `answer` are read but not relayed |
 | `submit` answer step | when `displays(session)` the display answer (`onAnswer` of a turn nobody asked an answer of) is not read or relayed. The `transcript` answer returned to an asking Bot, fork or room is mechanics and stays |
 | `user.complete` | gains `stream: true` (same condition) so conversation does not draw its saved copy of the answer |
 | turn option `onStreamReply` | the Owner's direct turn (durable receipts -> `transport.turn`, no `conversationDelivery`) has no `user.complete`. `submit` calls `onStreamReply()` once, before the completion value is handed back, when `displays(session)` (same condition). The conversation-delivery route keeps `user.complete {stream: true}` and does not call it. Listed in the dispatcher's callback keys so it gets the alive/track wrapper |
@@ -60,6 +60,30 @@ Owner 2026-11-20 21:1x JST: the chat is drawn from the machine data by conversat
 | unchanged | `delivery.status`, `turn.end`, steer receipts, `stream_send` relay, forks |
 
 Version skew: the flag is a key of the `seatStream` port, which an older engine rejects as an unknown key. The parent therefore passes `displayFromStream` only to an engine that exports `EXECUTION_SEAT_STREAM_DISPLAY` (loader `supportsSeatStreamDisplay`), and only from a body whose conversation understands `stream: true`. Old engine with a new body, or new engine with an old body: no flag, the words path is as it was (the chat shows both, as before). No timer, no refusal: the rule is decided turn by turn from the reader that runs.
+
+## A stored line with nothing to draw
+
+Code owner: conversation (N102), `MachineStream.ingestOne` in `src/machine-stream.mjs`. Nothing in the reader, the stored file or the cursor changes.
+
+**Before** (a1988444d): every envelope that stored a record sent `{topics:["timeline"], botIds:[botId]}`, also when no drawn row changed (a normal hook, system or result line; ACP chunks before a boundary; a cursor-only record), because `changed` also holds the omitted entries, and the apps re-read the member list and the open chat.
+
+**Rule:** `ingestOne` notifies only when at least one is true:
+
+1. an entry of `changed` is in the index the apps read (`rows`, or `quiet` while thinking is hidden);
+2. a `local` record was written, or a card's status changed (`control_cancel_request`; a line for an already closed card does not count): a card older than the memory window changes status without an entry in `changed`;
+3. the envelope stores a record and its `launch_id` differs from the stored cursor's (first envelope of a launch): the member list is read again as the seat comes up.
+
+`answer`, `expire`, `forget`, the thinking switch and the room fan-in notify as today.
+
+**Seen by apps and other modules:** fewer SSE events. No field, route or contract changes; chat rows, cards and the list preview are the same. The working mark and the other seat facts keep their own `queue` / `bots` notices (iOS/Mac `AppStore.applyTargetedEvent` and the .NET `Workspace` re-read the member list on `queue`). The SSE line is in conversation [machine-stream.md](../conversation/machine-stream.md).
+
+**The configuration notice** (agreed with the apps' owner, Princess, d2a): `configurationApplication` settles after the save has answered, and without its own notice the open member editor (iOS/Mac, Windows, Linux) would lean on a silent line to leave "pending". `BotAdministration` (`src/bot-administration.mjs`, Kilo's part) sends one `{topics:["bots"], botIds:[botId]}` notice through `transport.activity.emitChange` when the application becomes `accepted` or `failed`, or is removed (deferred apply, designed launch wait), after the fast mode restore, and when `reconcile` clears the fence. No app change. Not checked by Princess: the Web client and the seat account slot (rule 3 covers a new launch).
+
+**How late:** what is drawn, not later than today. A member-list value computed at read time that has no notice of its own is no longer re-read by a silent line; it appears at the next notice of any kind, or the app's next own read.
+
+**Figure before** (production, 2027-01-02 00:25 JST, local Bell): 7.8 reads/s; messages 3.1/s at 47 ms, bots 2.0/s at 52 ms, rooms 1.3/s at 80 ms. The share caused by silent lines is not measured.
+
+**Checked by:** in `test/machine-stream.test.mjs`, a hook-only and a normal-result-only envelope of a known launch notify nothing; a card, a card closed by a line and a new launch notify. In `test/bot-administration.test.mjs`, accepted, deferred and failed applies each send that one `bots` notice.
 
 ## Data flow and ownership
 

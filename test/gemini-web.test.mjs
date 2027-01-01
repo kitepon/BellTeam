@@ -444,21 +444,23 @@ test('gw10h: a saved chat that opens as a blank /app is started like a new chat,
 
 test('gw10k/gw10n/gw10p: send() pastes once, submits with Enter in the composer (live-proven), falls back to the send button, and fails with a diagnostic when nothing submits', async () => {
   const { runInNewContext } = await import('node:vm')
-  const run = ({ inputAfter = 0, sendAfter = 0, paste = true, enterSubmits = true, buttonSubmits = false, inputThrows = false, buttons } = {}) => {
-    const log = { inputLooks: 0, pastes: 0, typed: [], polls: 0, mouse: [], keys: [], front: 0, synthClicks: 0, order: [] }
+  const run = ({ renamed = false, inputAfter = 0, sendAfter = 0, paste = true, enterSubmits = true, buttonSubmits = false, inputThrows = false, buttons, spinning = 0, chips = Infinity, cdpCut = false } = {}) => {
+    const log = { spinLooks: 0, reloads: 0, inputLooks: 0, pastes: 0, typed: [], polls: 0, mouse: [], keys: [], front: 0, synthClicks: 0, order: [] }
     const state = { focus: null }
-    const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 10, top: 200, width: 200, height: 40 }), dispatchEvent(ev) { log.pastes++; if (paste) input.innerText += ev.clipboardData.text; return true } }
+    const input = { innerText: '', focus() {}, getBoundingClientRect: () => ({ left: 10, top: 200, width: 200, height: 40 }), dispatchEvent(ev) { log.pastes++; state.files = ev.clipboardData.files; if (paste) input.innerText += ev.clipboardData.text; return true } }
     const mk = (over = {}) => ({ disabled: false, className: 'send-button', offsetParent: {}, getAttribute: k => (k === 'aria-label' ? 'Send message' : null), getBoundingClientRect: () => ({ left: 90, top: 40, width: 20, height: 20 }), click() { log.synthClicks++ }, ...over })
     const list = buttons ?? [mk()]
     const sandbox = { document: { execCommand: (c, _u, v) => { if (c !== 'insertText') return true; log.typed.push(v); input.innerText = v; return true }, elementFromPoint: () => ({ outerHTML: '<div class="overlay">covering</div>' }), body: { innerText: 'page text tail' },
-      querySelectorAll: s => (s === SEL.send ? (++log.polls > sendAfter && input.innerText ? list : []) : []),
-      querySelector: s => (s.includes('ql-editor') ? (++log.inputLooks > inputAfter ? input : null) : s === SEL.send ? (log.polls > sendAfter && input.innerText ? list[0] : null) : null) },
+      querySelectorAll: s => (s === SEL.send ? (++log.polls > sendAfter && input.innerText ? list : []) : s === '[aria-label]' ? (state.files ?? []).slice(0, chips).map(f => ({ getAttribute: () => (renamed ? f.name.replace('.png', '.jpg') : f.name) })) : []),
+      querySelector: s => (s === SEL.uploading ? (++log.spinLooks > spinning ? null : {}) : s.includes('ql-editor') ? (++log.inputLooks > inputAfter ? input : null) : s === SEL.send ? (log.polls > sendAfter && input.innerText ? list[0] : null) : null) },
       atob, setTimeout: f => f(), DataTransfer: class { constructor() { this.files = []; this.items = { add: f => this.files.push(f) } } setData(_, v) { this.text = v } },
-      File: class {}, ClipboardEvent: class { constructor(type, o) { this.type = type; this.clipboardData = o.clipboardData } } }
+      File: class { constructor(_, name) { this.name = name } }, ClipboardEvent: class { constructor(type, o) { this.type = type; this.clipboardData = o.clipboardData } } }
     const cdp = { send: async (m, p) => {
+      if (m === 'Runtime.evaluate' && cdpCut && p.expression.includes('__btBefore?.has')) throw new Error('Chromium did not answer Runtime.evaluate within 20s')
       if (m === 'Runtime.evaluate') return { result: { value: await runInNewContext(p.expression, sandbox) } }
       if (inputThrows) throw new Error('no Input domain')
       if (m === 'Page.bringToFront') { log.front++; log.order.push('front') }
+      if (m === 'Page.reload') log.reloads++
       if (m === 'Input.dispatchMouseEvent') {
         log.mouse.push([p.type, p.x, p.y]); log.order.push('mouse')
         if (p.type === 'mousePressed') state.focus = p.x === 110 && p.y === 220 ? 'editor' : 'button'
@@ -472,7 +474,7 @@ test('gw10k/gw10n/gw10p: send() pastes once, submits with Enter in the composer 
       }
       return {}
     } }
-    return { log, send: text => createGeminiPage({ cdp }).send(text) }
+    return { log, send: (text, images) => createGeminiPage({ cdp, pollMs: 1 }).send(text, images) }
   }
   const late = run({ sendAfter: 3 }); await late.send('hello')
   assert.equal(late.log.pastes, 1); assert.deepEqual(late.log.typed, [], 'a paste that landed is not typed again')
@@ -481,10 +483,23 @@ test('gw10k/gw10n/gw10p: send() pastes once, submits with Enter in the composer 
   assert.deepEqual(late.log.mouse, [['mouseMoved', 110, 220], ['mousePressed', 110, 220], ['mouseReleased', 110, 220]], 'the composer centre, not the button')
   assert.deepEqual(late.log.keys, [['keyDown', 'Enter', '\r', 13, 13], ['keyUp', 'Enter', undefined, 13, 13]])
   assert.equal(late.log.synthClicks, 0, 'the synthetic click() is not used (isTrusted false)')
+  // Send is enabled while pictures upload: nothing is submitted until each has its chip and no tile spins.
+  const pics = [{ data: 'QQ==', mime: 'image/png' }, { data: 'QQ==', mime: 'image/png' }]
+  const slow = run({ spinning: 4 }); await slow.send('hello', pics)
+  assert.ok(slow.log.spinLooks > 4 && slow.log.keys.length === 2, 'Enter only after the uploads: ' + slow.log.spinLooks)
+  await assert.rejects(run({ spinning: 1e9 }).send('hello', pics), { code: 'GEMINI_WEB_SELECTOR_BROKEN', failedStep: 'pictures_not_uploaded' })
+  await assert.rejects(run({ chips: 1 }).send('hello', pics), { failedStep: 'pictures_not_uploaded' })
+  // A CDP call is cut at 20 s, so the wait is made of short calls; any way out of a send with pictures empties the composer.
+  const jpg = run({ renamed: true }); await jpg.send('hello', pics); assert.equal(jpg.log.keys.length, 2, 'a picture Gemini renamed to .jpg still counts')
+  const waiting = run({ spinning: 100 }); await waiting.send('hello', Array(10).fill(pics[0]))
+  assert.ok(waiting.log.spinLooks > 100 && waiting.log.reloads === 0, 'many short looks, no reload after a good send')
+  const stuck = run({ spinning: 1e9 }); await assert.rejects(stuck.send('hello', pics)); assert.equal(stuck.log.reloads, 1)
+  const thrown = run({ cdpCut: true }); await assert.rejects(thrown.send('hello', pics), /did not answer/u); assert.equal(thrown.log.reloads, 1)
   // Enter does nothing: a hidden, disabled or disabled-class match is skipped and the visible enabled button is clicked at its centre
   const bad = [{ disabled: false, className: 'send-button', offsetParent: null, getAttribute: () => null, getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), click() {} }, { disabled: true, className: 'send-button', offsetParent: {}, getAttribute: () => null, getBoundingClientRect: () => ({ left: 1, top: 1, width: 9, height: 9 }), click() {} }, { disabled: false, className: 'send-button mat-mdc-button-disabled', offsetParent: {}, getAttribute: () => null, getBoundingClientRect: () => ({ left: 2, top: 2, width: 9, height: 9 }), click() {} }, { disabled: false, className: 'send-button', offsetParent: {}, getAttribute: () => null, getBoundingClientRect: () => ({ left: 300, top: 100, width: 40, height: 20 }), click() {} }]
   const second = run({ enterSubmits: false, buttonSubmits: true, buttons: bad }); await second.send('hello')
-  assert.deepEqual(second.log.mouse.slice(3), [['mouseMoved', 320, 110], ['mousePressed', 320, 110], ['mouseReleased', 320, 110]], 'the second try clicks the visible enabled button at its centre')
+  assert.deepEqual(second.log.mouse.slice(3), [['mouseMoved', 110, 220], ['mousePressed', 110, 220], ['mouseReleased', 110, 220], ['mouseMoved', 320, 110], ['mousePressed', 320, 110], ['mouseReleased', 320, 110]], 'the second try is Enter in the composer again, then the visible enabled button at its centre')
+  assert.equal(second.log.keys.length, 4)
   // no Input domain on the handle: the page click is all that is left, and here it does nothing, so it fails with the diagnostic
   const noInput = run({ inputThrows: true }), w0 = [], realWarn = console.warn; console.warn = (...a) => w0.push(a.join(' '))
   try { await assert.rejects(noInput.send('hello'), /send not submitted/u) } finally { console.warn = realWarn }
@@ -1554,7 +1569,7 @@ test('gw15: send, configure and listModels of different tabs never interleave th
   const bad = [] // collected, not thrown: the page code would swallow an assertion raised inside its CDP call
   const seen = (tab, m) => { log.push([tab, m]); if (!win) bad.push(tab + ' ' + m + ' ran outside a foreground window'); else { win.tab ??= tab; if (win.tab !== tab) bad.push(tab + ' ' + m + ' ran inside the window of ' + win.tab) } }
   const sendPage = tab => createGeminiPage({ foreground, pollMs: 1, cdp: { send: async (m, p) => {
-    if (m === 'Runtime.evaluate') return { result: { value: p.expression.includes('DataTransfer') ? { x: 1, y: 1, ex: 2, ey: 2, inputLenBefore: 0, sendAria: '', sendClass: '' } : 0 } }
+    if (m === 'Runtime.evaluate') return { result: { value: p.expression.includes('const input') ? { x: 1, y: 1, ex: 2, ey: 2, inputLenBefore: 0, sendAria: '', sendClass: '' } : 0 } }
     seen(tab, m); await new Promise(r => setTimeout(r, 1)); return {}
   } } })
   const a = await pickerPage({ tab: 'cfg', foreground, late: 2, onCdp: seen }), b = await pickerPage({ tab: 'models', foreground, onCdp: seen })
@@ -1786,12 +1801,14 @@ test('gw70-ja-model-names: the live ja picker items (2026-12-20 17:01 JST) read 
 
 test('gw71-multi-image-paste: every pasted image has its own name, the base64 is decoded into a pre-sized array, and the Send poll grows with the image count', async () => {
   const exprs = []
-  const cdp = { send: async (m, p) => { if (m === 'Runtime.evaluate') exprs.push(p.expression); return { result: { value: 'send' } } } }
+  const cdp = { send: async (m, p) => { if (m === 'Runtime.evaluate') exprs.push(p.expression); return { result: { value: p?.expression?.includes('__btBefore?.has') ? 'send' : {} } } } }
   const page = createGeminiPage({ cdp, pollMs: 1, replyTimeoutMs: 1, settleMs: 1 })
   const ten = Array.from({ length: 10 }, () => ({ data: 'QUJD', mime: 'image/png' }))
-  await page.send('t', ten).catch(() => {}); await page.send('t', [ten[0]]).catch(() => {})
+  const looks = () => exprs.filter(e => e.includes('__btBefore?.has')).length
+  await page.send('t', ten).catch(() => {}); assert.equal(looks(), 300)
+  await page.send('t', [ten[0]]).catch(() => {}); assert.equal(looks(), 350)
   const paste = exprs.filter(e => e.includes('ClipboardEvent'))
-  assert.match(paste[0], /"name":"image-10\.png"/u); assert.match(paste[0], /i < 300;/u); assert.match(paste[1], /i < 50;/u)
+  assert.match(paste[0], /"name":"image-10\.png"/u)
   assert.match(paste[0], /new Uint8Array\(raw\.length\)/u); assert.doesNotMatch(paste[0], /Uint8Array\.from\(atob/u)
 })
 
@@ -1980,11 +1997,36 @@ test('a send failure after onReady rejects the steer with the turn error (gw80-s
   const boom = Object.assign(new Error('boom'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' })
   const s = steerPage(['one'], { onSend: (text, onReady) => { if (text.endsWith('more')) { onReady(); throw boom } } })
   const driver = await steerDriver(s.page)
-  const turn = assert.rejects(driver.run({ botId: 'b', text: 'first' }), boom)
+  const turn = driver.run({ botId: 'b', text: 'first' })
   await s.started
   const a = assert.rejects(driver.steer('b', { text: 'more' }), boom)
   s.release()
-  await a; await turn
+  await a
+  assert.deepEqual(await turn, { state: 'done', text: 'one' }, 'the answered turn stays successful: only the steered message fails')
+})
+
+test('a steer that fails before anything is typed stays queued and the answered turn is delivered', async () => {
+  const s = steerPage(['one'], { onSend: text => { if (text.endsWith('more')) throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }) } })
+  const driver = await steerDriver(s.page)
+  const turn = driver.run({ botId: 'b', text: 'first' })
+  await s.started
+  const a = assert.rejects(driver.steer('b', { text: 'more' }), { code: 'GEMINI_WEB_NOT_STEERABLE' })
+  s.release()
+  await a
+  assert.deepEqual(await turn, { state: 'done', text: 'one' })
+})
+
+test('steered messages never put more than 10 pictures into one send: the rest goes in the next round', async () => {
+  const s = steerPage(['one', 'two', 'three', 'four'], { flowing: false })
+  const driver = await steerDriver(s.page)
+  const turn = driver.run({ botId: 'b', text: 'first' })
+  await s.started
+  const pictures = n => Array.from({ length: n }, () => ({ data: 'A', mime: 'image/png' }))
+  const sent = [10, 10, 4].map((n, i) => driver.steer('b', { text: 'batch ' + i, images: pictures(n) }))
+  s.release()
+  await Promise.all(sent)
+  assert.equal((await turn).state, 'done')
+  assert.deepEqual(s.page.sent.slice(1).map(m => m.images.length), [10, 10, 4])
 })
 
 // The real awaitReply over a scripted page state: what decides the Stop press.

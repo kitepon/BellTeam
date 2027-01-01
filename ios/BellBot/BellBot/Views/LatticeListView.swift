@@ -104,17 +104,27 @@ enum LatticePalette {
 // MARK: Atoms
 
 /// 担当の顔。名簿にあればアプリの画像、無ければ頭文字、名簿にないメンバーは「?」。
+/// The pictures the chart shows, written only when a picture changes. An avatar that read `AppStore` was rebuilt for every change of any field of the store, and a large chart holds thousands of them.
+@MainActor
+final class LatticePictures: ObservableObject {
+    static let shared = LatticePictures()
+    @Published private(set) var bots: [String: String] = [:]
+    @Published private(set) var owner = ""
+    func set(bots next: [String: String]) { if bots != next { bots = next } }
+    func set(owner next: String) { if owner != next { owner = next } }
+}
+
 struct LatticeAvatar: View {
-    @EnvironmentObject private var store: AppStore
+    @ObservedObject private var faces = LatticePictures.shared
     let person: LatticePerson?
     let size: CGFloat
 
     var body: some View {
         if let person, person.isOwner {
             // The Owner's own profile photo (initial while it has none).
-            AvatarView(name: person.name, avatar: store.owner?.avatar ?? "", color: LatticePalette.accent(person), size: size)
+            AvatarView(name: person.name, avatar: faces.owner, color: LatticePalette.accent(person), size: size)
         } else if let person, person.known {
-            AvatarView(name: person.name, avatar: store.bots.first { $0.id == person.botId }?.avatar ?? "",
+            AvatarView(name: person.name, avatar: faces.bots[person.botId] ?? "",
                        color: LatticePalette.accent(person), size: size)
         } else {
             ZStack {

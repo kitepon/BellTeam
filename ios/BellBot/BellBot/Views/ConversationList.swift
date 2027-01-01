@@ -41,6 +41,8 @@ enum ConversationOpening: String, CaseIterable {
 /// `contentOffset` alone holds the reading position; "following" is derived from it, never stored.
 struct ConversationList<RowContent: View>: UIViewRepresentable {
     let messages: [TimelineMessage]
+    /// `ConversationTimelineState.revision` of `messages`.
+    let messagesRevision: UUID
     var isRoom = false
     let queue: [QueueItem]
     let rowContext: [ConversationRowContext]
@@ -56,11 +58,6 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
     let onRefresh: () async -> Void
     let onAtBottomChange: (Bool) -> Void
     @ViewBuilder let content: (ConversationRow) -> RowContent
-
-    /// Newest first: queue, then messages from the newest.
-    private var rows: [ConversationRow] {
-        (queue.isEmpty ? [] : [.queue]) + messages.reversed().map { .message($0.id) }
-    }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -107,7 +104,7 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
         }
         // Flipped: the content inset's top is the visual bottom.
         if view.contentInset.top != bottomInset { view.contentInset.top = bottomInset }
-        coordinator.present(rows: rows, messages: messages, queue: queue, rowContext: rowContext,
+        coordinator.present(messages: messages, revision: messagesRevision, queue: queue, rowContext: rowContext,
                             environment: context.environment)
         coordinator.prefetchIfLow(moving: view.isDragging || view.isDecelerating)
         if coordinator.scrollToBottomRevision != scrollToBottomRevision {
@@ -151,8 +148,10 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
         private var prepared: Set<String> = []
         var isRoom = false
         private var preparing = false
-        private var latest: (rows: [ConversationRow], messages: [TimelineMessage], queue: [QueueItem],
+        private var latest: (messages: [TimelineMessage], revision: UUID, queue: [QueueItem],
                              rowContext: [ConversationRowContext])?
+        /// What `apply` last took; with `queue` and `rowContext` it says whether a pass brings anything new.
+        private var applied: (revision: UUID, isRoom: Bool)?
         #if targetEnvironment(macCatalyst)
         private var wheel: WheelScrollSmoother?
         #endif
@@ -207,13 +206,15 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
         }
 
         /// 本文の素材が揃ってから行を入れる。組み立て中に届いた更新は、最新の状態だけを次に渡す。
-        func present(rows: [ConversationRow], messages: [TimelineMessage], queue: [QueueItem],
+        /// `revision` names the content of `messages`. A pass with the revision, `isRoom`, the queue and the members as last applied reads no row.
+        func present(messages: [TimelineMessage], revision: UUID, queue: [QueueItem],
                      rowContext: [ConversationRowContext], environment: EnvironmentValues) {
-            latest = (rows, messages, queue, rowContext)
+            latest = (messages, revision, queue, rowContext)
             guard !preparing else { return }
+            if applied?.revision == revision, applied?.isRoom == isRoom, self.queue == queue, self.rowContext == rowContext { return }
             let sources = Array(Set(messages.flatMap { $0.bodySources(isRoom: isRoom) }).subtracting(prepared))
             if sources.isEmpty {
-                apply(rows: rows, messages: messages, queue: queue, rowContext: rowContext)
+                apply(messages: messages, revision: revision, queue: queue, rowContext: rowContext)
                 return
             }
             preparing = true
@@ -223,16 +224,19 @@ struct ConversationList<RowContent: View>: UIViewRepresentable {
                 preparing = false
                 prepared.formUnion(sources)
                 if let latest {
-                    present(rows: latest.rows, messages: latest.messages, queue: latest.queue,
+                    present(messages: latest.messages, revision: latest.revision, queue: latest.queue,
                             rowContext: latest.rowContext, environment: environment)
                 }
             }
         }
 
         /// 作り直すのは中身の変わった行だけ。読んでいる時は、残る行のうち最新の端に一番近い行の見た目の上端を同じ画面の線に保つ。
-        private func apply(rows: [ConversationRow], messages: [TimelineMessage], queue: [QueueItem],
+        private func apply(messages: [TimelineMessage], revision: UUID, queue: [QueueItem],
                            rowContext: [ConversationRowContext]) {
             guard let view, let layout, let dataSource else { return }
+            applied = (revision, isRoom)
+            // Newest first: queue, then messages from the newest.
+            let rows: [ConversationRow] = (queue.isEmpty ? [] : [.queue]) + messages.reversed().map { .message($0.id) }
             // 行が変わらない・束ねられるだけの更新でも、描かれた量を見て先読みを続けるかを必ず判定する。
             defer { DispatchQueue.main.async { [weak self] in self?.prefetchIfLow() } }
             let previous = dataSource.snapshot().itemIdentifiers

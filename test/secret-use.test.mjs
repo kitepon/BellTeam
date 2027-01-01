@@ -66,4 +66,12 @@ test('use_secret for a Bot with a terminalId runs on its terminal with the value
   assert.deepEqual(local, [['/srv/bots/bot-l', 'true', 'tok-9\n']]); assert.equal(calls.length, 1)
   await assert.rejects(make(null)('mine', { botId: 'bot-r', command: 'adb' }), { code: 'SECRET_USE_UNAVAILABLE', status: 503 })
   assert.equal(local.length, 1)
+
+  // A terminal clone runs in its own folder; once the member left that terminal it is refused, never run elsewhere.
+  const cwd = '/home/k/BellTeam/r/work/.clones/0123456789ab'
+  await use('mine', { botId: 'bot-r', command: 'adb', cwd, terminalId: 'rabbit' })
+  assert.deepEqual([calls.at(-1).terminalId, calls.at(-1).cwd], ['rabbit', cwd])
+  await assert.rejects(use('mine', { botId: 'bot-r', command: 'adb', cwd, terminalId: 'fox' }), { code: 'TERMINAL_NOT_REGISTERED', status: 409 })
+  await assert.rejects(use('loc', { botId: 'bot-l', command: 'adb', cwd, terminalId: 'fox' }), { code: 'TERMINAL_NOT_REGISTERED', status: 409 })
+  assert.deepEqual([calls.length, local.length], [2, 1])
 })

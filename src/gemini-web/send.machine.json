@@ -143,7 +143,7 @@
       "tags": [
         "open-ended"
       ],
-      "description": "One page call looks again, marks old replies and pastes.",
+      "description": "One page call looks again, marks old replies, pastes and pastes; then short looks wait until the pictures have uploaded. A failed send with pictures or files reloads the page.",
       "on": {
         "CARD": {
           "target": "allowing"
@@ -153,7 +153,7 @@
         },
         "BROKEN": {
           "target": "failed",
-          "description": "GEMINI_WEB_SELECTOR_BROKEN: no input or no send button"
+          "description": "GEMINI_WEB_SELECTOR_BROKEN: no input, no send button, or pictures not uploaded"
         },
         "PASTED": {
           "target": "entering"
@@ -178,7 +178,7 @@
       "tags": [
         "open-ended"
       ],
-      "description": "Second try: press the send button.",
+      "description": "Second try: Enter again, then the send button, at their current places.",
       "on": {
         "EMPTIED": {
           "target": "sent"

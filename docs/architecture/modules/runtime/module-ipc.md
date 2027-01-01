@@ -37,6 +37,8 @@ rootの最後のframe（成功の結果もerror replyも）は、予算に入ら
 抜ける道: 予算を持つのは未送信frame（送信callbackで返る）とdispatch待ちの受信frame（`operation()`の直後に返る）だけで、どちらも待っている結果に依存しない。相手が読まなくなった場合は断線で抜ける。
 限界: 待つ結果は返す側のメモリに残る。上限はendpointあたり 64 × payloadLimit（16MiBの部品で1GiB、auth-mediationは約12.4GB = 64 × 193,054,496）と送信中のframe。auth-mediationの呼び出し元ごとの受付予算は要求のbyteを数えるので、これを抑えない。上限は置かない（相手が生きていればpipeが列を流す。http応答の上限はRaiの別の設計）。受け側の予算が結果で埋まっている間は、大きい受信rootを`not_accepted`で断り得る（何も実行していない）。呼び手側の文言（auth-mediationの「動いていない」）は各facadeが持つ。
 
+大きさの計測（2027-01-02）: frameの大きさは `JSON.stringify` した時のbyte数で、業務の中身（callの`params`、成功結果の`value`）は送る側で1回、受ける側で1回だけ書き出して測る。frame全体の大きさは、中身を除いた封筒の大きさに中身のbyte数と`"params":`／`"value":`の分を足して求める（`moduleFrameBytes`。全体を書き出した時のbyte数と一致する）。変更前は、上限の確認・予算の確保・送信のたびに同じ中身を書き出しており、1回の呼び出しと結果で11回だった。上限と予算の値、拒否する条件は変わらない。
+
 Owner PR319により親子root/effect/callback（会話event含む）はMODULE_CONCURRENCY=64を共有する。親admissionのleaseは件数を数えない（a505b）。projection1/control・diagnostic16とstream通常4/全8は別の予約予算。業務buffer64MiBは未送信・dispatch待ちframeの予算であり、稼働中64処理の総RSS上限ではない。
 
 ## Body stall: no acknowledgement timer

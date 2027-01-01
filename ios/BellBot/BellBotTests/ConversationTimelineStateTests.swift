@@ -129,6 +129,91 @@ final class ConversationTimelineStateTests: XCTestCase {
         XCTAssertEqual(state.receivedMessages.map(\.id), ["u", "t"])
     }
 
+    func testRevisionMovesOnlyWhenARowChangesAndTheFoldIsKeptUntilThen() throws {
+        let first = try message("first", text: "依頼")
+        let second = try message("second", text: "回答", delivery: "delivered")
+        var state = ConversationTimelineState()
+        state.replaceReceived([first, second])
+        let revision = state.revision
+        let folded = FoldedRows()
+        let rows = folded(state, inRoom: false)
+
+        XCTAssertEqual(state.mergeRefresh(latest: [first, second], after: []), 0)
+        XCTAssertFalse(state.upsert([first], before: "second"))
+        state.replaceReceived([first, second])
+        state.rejectSend(id: "absent")
+        XCTAssertEqual(state.revision, revision)
+        let again = folded(state, inRoom: false)
+        XCTAssertTrue(rows.withUnsafeBufferPointer { held in again.withUnsafeBufferPointer { held.baseAddress == $0.baseAddress } })
+
+        XCTAssertFalse(state.upsert([try message("first", text: "依頼", delivery: "delivered")], before: "second"))
+        XCTAssertNotEqual(state.revision, revision)
+        XCTAssertEqual(folded(state, inRoom: false).first?.delivery, "delivered")
+        let sent = state.revision
+        state.beginSend(id: "local", body: "次", imageCount: 0, at: "2026-10-23T00:00:02Z")
+        XCTAssertNotEqual(state.revision, sent)
+        XCTAssertEqual(folded(state, inRoom: false).map(\.id), ["first", "second", "local"])
+
+        // A seat tab starts a new state: written as often as the one it replaces, it still draws its own rows.
+        var other = ConversationTimelineState()
+        other.replaceReceived([second])
+        XCTAssertEqual(folded(other, inRoom: false).map(\.id), ["second"])
+        var third = ConversationTimelineState()
+        third.replaceReceived([first])
+        XCTAssertEqual(folded(third, inRoom: false).map(\.id), ["first"])
+    }
+
+    /// machine-stream.md "One read by id": however many held rows are unfinished, they come in one read of at most 50 ids.
+    @MainActor
+    func testUnfinishedRowsComeInOneReadByIDAndOnlyHeldRowsAreReplaced() async throws {
+        let held = try (1...120).map { try message("u\($0)", text: "依頼") }
+        let tail = try (1...10).map { try message("t\($0)", text: "行", delivery: "delivered") }
+        var state = ConversationTimelineState()
+        state.replaceReceived(held + tail)
+        let ids = state.unfinishedIDs(excluding: Set(tail.map(\.id)))
+        XCTAssertEqual(ids, held.map(\.id))
+
+        var asked: [[String]] = []
+        let rows = await readUnfinishedRows(ids: ids + ["u120"]) { chunk in
+            asked.append(chunk)
+            // u7 is gone on the server, and the server adds a row the app does not hold.
+            let found = try chunk.filter { $0 != "u7" }.map { try self.message($0, text: "依頼", delivery: "delivered") }
+            return RowsByIDResponse(items: found + [try self.message("unheld-\(asked.count)", text: "他", delivery: "delivered")], byIds: true)
+        }
+        XCTAssertEqual(asked.map(\.count), [50, 50, 20])
+        XCTAssertEqual(asked.flatMap { $0 }, held.map(\.id).reversed())
+
+        let before = state.receivedMessages.map(\.id)
+        XCTAssertEqual(state.mergeRefresh(latest: try XCTUnwrap(rows), after: []), 0)
+        XCTAssertEqual(state.receivedMessages.map(\.id), before)
+        XCTAssertEqual(state.unfinishedIDs(excluding: []), ["u7"])
+    }
+
+    @MainActor
+    func testAnAnswerWithoutByIDsMeansAnOlderServerAndAFailedReadChangesNothing() async throws {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let newestPage = try decoder.decode(RowsByIDResponse.self, from: Data(#"{"items":[],"has_more":false,"remaining_before":0}"#.utf8))
+        XCTAssertNil(newestPage.byIds)
+        XCTAssertEqual(try decoder.decode(RowsByIDResponse.self, from: Data(#"{"items":[],"by_ids":true}"#.utf8)).byIds, true)
+
+        var reads = 0
+        let older = await readUnfinishedRows(ids: (1...60).map { "u\($0)" }) { _ in reads += 1; return newestPage }
+        XCTAssertNil(older)
+        XCTAssertEqual(reads, 1)
+
+        let done = try message("u60", text: "依頼", delivery: "delivered")
+        reads = 0
+        let partial = await readUnfinishedRows(ids: (1...60).map { "u\($0)" }) { _ in
+            reads += 1
+            if reads == 2 { throw URLError(.timedOut) }
+            return RowsByIDResponse(items: [done], byIds: true)
+        }
+        XCTAssertEqual(partial?.map(\.id), ["u60"])
+        let none = await readUnfinishedRows(ids: ["u1"]) { _ in throw URLError(.timedOut) }
+        XCTAssertEqual(none?.count, 0)
+    }
+
     private func message(_ id: String, text: String, delivery: String = "running") throws -> TimelineMessage {
         let data = try JSONSerialization.data(withJSONObject: [
             "id": id, "kind": "message", "direction": "outgoing", "at": "2026-10-23T00:00:00Z",

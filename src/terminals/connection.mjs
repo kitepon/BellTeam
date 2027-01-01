@@ -42,6 +42,8 @@ const ACTIONS = {
 // (revision restarts at 1) never accepts the old pin.
 const workspacePin = (record, generation) => createHash('sha256').update(JSON.stringify([record.terminalId, record.revision, workspaceRootOf(record), generation, record.host, record.user, record.port, record.os])).digest('hex').slice(0, 16)
 const BOT_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/
+const CLONE_ID = /^[0-9a-f]{12}$/
+const validCloneId = cloneId => cloneId === undefined || (typeof cloneId === 'string' && CLONE_ID.test(cloneId))
 const FOLDER_ACTIONS = {
   FOLDER_MISSING: os => message('folder.missing', { os: label(os) }),
   FOLDER_NOT_DIRECTORY: () => message('folder.notDirectory'),
@@ -240,7 +242,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   }
 
   // a532b4 stage 2: copy Aiterm's public host trust once per terminal and registry generation, in the background of the open that saw a
-  // revision the copy does not have. Never awaited by a launch, never vetoes it; a failure leaves Aiterm's store live and the next open retries.
+  // revision the copy does not have. Never vetoes a launch; a failure leaves Aiterm's store live and the next open retries.
   function copyTrustOnce(target, ref, trust) {
     const revision = target.hostTrust?.revision
     if (typeof native.exportBinding !== 'function' || typeof registry.setTrustCopy !== 'function' || !revision) return
@@ -258,7 +260,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     Object.assign(trust, { revision, outcome: 'copying' })
     run.then(() => Object.assign(trust, { outcome: 'copied' }),
       error => Object.assign(trust, { outcome: 'failed', ...(typeof error?.code === 'string' && CODE.test(error.code) ? { reason: error.code } : {}) }))
-    return run // only harness auth waits for it; a launch never does
+    return run // awaited by harness auth and by a launch that has no current copy yet
   }
 
   // The conditions that do not depend on a launch: the copy, the key in the agent, the known_hosts file. {fields} or {reason}.
@@ -284,16 +286,19 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     }, revision: `${record.revision}:${copy.revision}` }
   }
 
-  // a532b4 stage 3: for a terminal whose launchInput is 'remote', the generic remote input of Aiterm (remote.ssh + a forward id) beside
-  // `terminal`; any unmet condition leaves `terminal` alone (the fallback) and says which in the evidence. Returns the extra target fields.
+  // a532b4 stage 3: the generic remote input of Aiterm (remote.ssh + a forward id) beside `terminal`, unless the terminal was switched back
+  // (launchInput 'terminal'); any unmet condition leaves `terminal` alone (the fallback) and says which in the evidence. Returns the extra target fields.
   async function remoteInput(record, binding, aiterm, evidence) {
-    if (record.launchInput !== 'remote') return {}
+    if (record.launchInput === 'terminal') return {}
     const stay = reason => { if (evidence) evidence.input = { outcome: 'terminal', reason }; return {} }
     // Execution's route over the remote input (transcript read over the pinned ssh, the wait, the launch) needs 0.70.113 on the terminal's
     // Aiterm and the container's, for every OS (Kiro's #2429, remote-route.md; Epinel). The surface itself began in 0.70.101.
     const minimum = REMOTE_ROUTE_MINIMUM
     if (!atLeast(aiterm?.before, minimum) || !atLeast(containerVersions.get(aiterm), minimum)) return stay(typeof native.trustFile === 'function' ? 'AITERM_TOO_OLD' : 'UNSUPPORTED')
-    const built = await assembleRemote(record, binding)
+    // A new terminal has no trust copy at its first launch: that launch waits for it (C8's copy is joined), or it would start on `terminal`.
+    const latest = async () => await registry.target(record.terminalId).catch(() => null) ?? record
+    try { await copyTrustOnce(await latest(), binding.ref, {}) } catch { return stay('TRUST_COPY_MISSING') }
+    const built = await assembleRemote(await latest(), binding)
     if (!built.fields) return stay(built.reason)
     if (evidence) evidence.input = { outcome: 'remote' }
     return built.fields
@@ -332,7 +337,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     let record = await registry.target(terminalId).catch(() => null)
     if (!current()) return { reason: 'TERMINAL_UNAVAILABLE' }
     if (!record) return { reason: 'TERMINAL_NOT_FOUND' }
-    if (!direct && record.launchInput !== 'remote') return { reason: 'NOT_SWITCHED' }
+    if (!direct && record.launchInput === 'terminal') return { reason: 'NOT_SWITCHED' }
     let binding
     try { binding = await resolveBinding(record, null) } catch (error) { return { reason: typeof error?.code === 'string' && CODE.test(error.code) ? error.code : 'TERMINAL_UNAVAILABLE' } }
     if (!current()) return { reason: 'TERMINAL_UNAVAILABLE' }
@@ -443,10 +448,15 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   // caller's; the value is the stdin of one pinned ssh (README "Run on the Bot's own terminal"). Errors carry fixed codes only.
   const RUN_MAX_MS = 10 * 60 * 1000
   const runError = code => Object.assign(new Error(code), { code, effect: 'not_started' })
+  // A clone folder of that Bot, <projectRoot>/work/.clones/<12hex> in the terminal's form.
+  const cloneFolder = (root, cwd) => {
+    const sep = root.includes('\\') ? '\\' : '/', head = [root, 'work', '.clones', ''].join(sep)
+    return cwd.startsWith(head) && CLONE_ID.test(cwd.slice(head.length))
+  }
   // The one guard of both run ports: the terminal and folder must be members' record of that Bot, then the pinned remote. `refuse` sees the record first.
-  const onBotTerminal = async ({ botId, terminalId, cwd }, run, refuse) => {
+  const onBotTerminal = async ({ botId, terminalId, cwd }, run, refuse, allows) => {
     const own = typeof botId === 'string' && typeof memberTerminal === 'function' ? await Promise.resolve(memberTerminal(botId)).catch(() => null) : null
-    if (!own?.terminalId || own.terminalId !== terminalId || own.projectRoot !== cwd) throw runError('TERMINAL_NOT_REGISTERED')
+    if (!own?.terminalId || own.terminalId !== terminalId || (own.projectRoot !== cwd && !allows?.(own.projectRoot, cwd))) throw runError('TERMINAL_NOT_REGISTERED')
     if (disposed || typeof native.runRemote !== 'function') throw runError('TERMINAL_UNAVAILABLE')
     const record = await registry.target(terminalId).catch(() => null)
     if (!record) throw runError('TERMINAL_NOT_REGISTERED')
@@ -461,10 +471,10 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       || typeof cwd !== 'string' || cwd.includes('\0') || typeof stdin !== 'string' || !Number.isSafeInteger(timeoutMs) || timeoutMs < 1) throw runError('COMMAND_INVALID')
     return onBotTerminal({ botId, terminalId, cwd },
       remote => native.runRemote({ remote, cwd, command, args, input: stdin, timeoutMs: Math.min(timeoutMs, RUN_MAX_MS) }),
-      record => { if (record.os === 'windows') throw runError('TERMINAL_OS_UNSUPPORTED') })
+      record => { if (record.os === 'windows') throw runError('TERMINAL_OS_UNSUPPORTED') }, cloneFolder)
   })
   // w1: workspace's file operations (README "runNodeOnTerminal"). The program travels on stdin of `node -`, so no shell reads it on any OS.
-  const NODE_PROGRAM_MAX = 16 * 1024 * 1024, NODE_ANSWER_MAX = 24 * 1024 * 1024
+  const NODE_PROGRAM_MAX = 24 * 1024 * 1024, NODE_ANSWER_MAX = 24 * 1024 * 1024
   const within = (value, max) => Number.isSafeInteger(value) && value >= 1 && value <= max
   const runNodeOnTerminal = request => track(async () => {
     const { botId, terminalId, cwd, program, timeoutMs = 20_000, maxBuffer = 1024 * 1024 } = request ?? {}
@@ -752,7 +762,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     let parsed = null
     try { parsed = JSON.parse(String(answer.stdout).trim().split('\n').at(-1)) } catch {}
     if (mode === 'export' && !await docsPinned(place.record.terminalId, place)) return { reason: 'TERMINAL_TARGET_CHANGED' } // a stale source is never imported
-    return parsed?.ok ? { ok: parsed.ok } : { reason: typeof parsed?.error === 'string' && /^DOCS_[A-Z_]+$/.test(parsed.error) ? parsed.error : 'DOCS_IO_FAILED' }
+    return parsed?.ok ? { ok: parsed.ok } : { reason: typeof parsed?.error === 'string' && /^(DOCS_[A-Z_]+|FOLDER_MISSING)$/.test(parsed.error) ? parsed.error : 'DOCS_IO_FAILED' }
   }
   const docsSync = request => track(async () => {
     const { botId, from, to } = request ?? {}
@@ -858,16 +868,18 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   // terminals.project.writeClaudeHooks: merges ONLY the `hooks` key into <workspaceRoot>/bots/<botId>/.claude/settings.json (project scope; the host user's ~/.claude is never touched),
   // through the same layout, Git-repo guard, pinned target and node transport as writeInstructions. Reasons, never throws.
   const writeClaudeHooks = request => track(async () => {
-    const { terminalId, botId, hooks } = request ?? {}
-    if (typeof terminalId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(terminalId) || typeof botId !== 'string' || !BOT_ID.test(botId) || hooks === null || typeof hooks !== 'object' || Array.isArray(hooks))
+    const { terminalId, botId, hooks, cloneId } = request ?? {}
+    if (typeof terminalId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(terminalId) || typeof botId !== 'string' || !BOT_ID.test(botId) || hooks === null || typeof hooks !== 'object' || Array.isArray(hooks) || !validCloneId(cloneId))
       throw Object.assign(new Error('writeClaudeHooks needs a terminal id, a botId and a hooks object'), { code: 'INVALID_PROJECT_HOOKS', status: 400 })
     const result = { terminalId, botId, observedAt: now().toISOString(), reason: null }
-    const data = Buffer.from(JSON.stringify(hooks))
+    const data = Buffer.from(JSON.stringify(cloneId === undefined ? hooks : { harness: 'claude', hooks, cloneId }))
     if (data.length > LIMITS.file) return { ...result, reason: 'DOCS_TOO_LARGE' }
     try {
       const { botPath, failed, ...at } = await writePlace(terminalId, botId)
       if (failed) return { ...result, ...failed }
-      const written = await docsRun({ ...at, dir: childPath(at.record.os, childPath(at.record.os, botPath, '.claude'), 'settings.json') }, 'hooks', data)
+      const written = cloneId === undefined
+        ? await docsRun({ ...at, dir: childPath(at.record.os, childPath(at.record.os, botPath, '.claude'), 'settings.json') }, 'hooks', data)
+        : await docsRun({ ...at, dir: botPath }, 'harness-hooks', data)
       if (written.reason && !NO_REMOTE_IO.has(written.reason)) remembered.delete(folderKey(terminalId, botId))
       return written.reason ? { ...result, reason: written.reason } : { ...result, ...written.ok }
     } catch (error) {
@@ -878,12 +890,12 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
 
   // terminals.project.writeHarnessHooks: the same guard and transport for the other harnesses' hook files; the terminal resolves the file (its home, or the Bot folder). Reasons, never throws.
   const writeHarnessHooks = request => track(async () => {
-    const { terminalId, botId, harness, hooks } = request ?? {}
+    const { terminalId, botId, harness, hooks, cloneId } = request ?? {}
     if (typeof terminalId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(terminalId) || typeof botId !== 'string' || !BOT_ID.test(botId) || !['codex', 'cursor', 'grok', 'antigravity'].includes(harness)
-      || hooks === null || typeof hooks !== 'object' || Array.isArray(hooks))
+      || hooks === null || typeof hooks !== 'object' || Array.isArray(hooks) || !validCloneId(cloneId))
       throw Object.assign(new Error('writeHarnessHooks needs a terminal id, a botId, a harness (codex, cursor, grok or antigravity) and a hooks object'), { code: 'INVALID_PROJECT_HOOKS', status: 400 })
     const result = { terminalId, botId, harness, observedAt: now().toISOString(), reason: null }
-    const data = Buffer.from(JSON.stringify({ harness, hooks }))
+    const data = Buffer.from(JSON.stringify({ harness, hooks, cloneId }))
     if (data.length > LIMITS.file) return { ...result, reason: 'DOCS_TOO_LARGE' }
     try {
       const { botPath, failed, ...at } = await writePlace(terminalId, botId)

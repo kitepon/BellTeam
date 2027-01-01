@@ -54,7 +54,11 @@ export const EXECUTION_RATE_LIMIT_FALLBACK = true
 export const EXECUTION_MEMORY_BUDGET = true
 // opencode-seat.md: this engine accepts ports.openCode ({ creditEnabled, key }, usage's switch and key).
 export const EXECUTION_OPENCODE = true
+// and its `language` (the Owner's, for the row of an unknown failure).
+export const EXECUTION_OPENCODE_LANGUAGE = true
 export const EXECUTION_SEAT_CLONES = true
+// seat-clones §10: clones of terminal members. The Body reads it from the current generation at every probe.
+export const EXECUTION_REMOTE_CLONES = true
 const COMPATIBILITY = EXECUTION_STATE_COMPATIBILITY
 const failure = code => Object.assign(new Error(code), { code, effect: 'not_started', status: 503 })
 const asyncMethods = {
@@ -105,7 +109,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     observer: ['appendInterimWords', 'emitQueue', 'report'], diagnostics: ['record', 'goalError'],
     continuation: ['models', 'harnessAuth', 'messenger', 'rateLimitFallback'],
     terminals: ['connection', 'watch', 'registry'], ingress: ['seatCredential', 'seatMcp', 'userTools'], harnessCli: ['installed', 'watch', 'recheck'], geminiWebSeat: ['ready', 'watch', 'run', 'stop', 'steer'], geminiWebImageTray: ['beginTurn', 'flushTurn', 'discardTurn', 'forget'], seatStream: ['cursor', 'ingest', 'displayFromStream', 'harnessIdentity'],
-    localSeatMcp: ['internalPort', 'callBridgeEnabled'], openCode: ['creditEnabled', 'key'], seatClones: ['stopBot', 'abortBotRemoval', 'removeBot'],
+    localSeatMcp: ['internalPort', 'callBridgeEnabled'], openCode: ['creditEnabled', 'key', 'language'], seatClones: ['stopBot', 'abortBotRemoval', 'removeBot'],
   }
   for (const [name, allowed] of Object.entries(groups))
     if (ports[name] && Object.keys(ports[name]).some(key => !allowed.includes(key))) throw failure('EXECUTION_PORTS_INVALID')
@@ -145,10 +149,13 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   // stream_read / stream_send: the machine seat reader and the Owner's answer (machine-stream.md); without them the reader's first read is refused and nothing is stored.
   // ensure_forward: the remote route's seat forward (remote-route.md); refused here it fell every launch back to `terminal` (a532b2s2f).
   const nativeMethods = EXECUTION_NATIVE_METHODS
+  // A list with a cursor waits in Aiterm for a change (seat-feed.mjs) and is open as long as the observer runs: counted as work
+  // in flight it would keep every drain waiting, and the drain's observer.stop() is what ends it.
+  const trackedCall = (name, args, value) => name === 'pty_list' && typeof args[0]?.cursor === 'string' ? value : track(value)
   native.call = (name, ...args) => {
     alive()
     if (!nativeMethods.has(name)) throw failure('EXECUTION_REQUEST_INVALID')
-    return track(ports.native.call(name, ...args))
+    return trackedCall(name, args, ports.native.call(name, ...args))
   }
   // remote-route.md "Keeper": the forward keeper's call, outside `pending`.
   native.untracked = (name, ...args) => {
@@ -166,7 +173,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       call: { value: (name, ...args) => {
         alive()
         if (!nativeMethods.has(name)) throw failure('EXECUTION_REQUEST_INVALID')
-        return track(pinned.call(name, ...args))
+        return trackedCall(name, args, pinned.call(name, ...args))
       } },
       connect: { value: (...args) => { alive(); return track(pinned.connect(...args)) } },
       ...(typeof pinned.readToolSchemas === 'function' ? {
@@ -190,7 +197,8 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       // No botIds: a change naming the Bot drains it, which would relaunch at once on the same failure.
       notify: () => transport.activity.emitChange({ all: false, topics: ['bots'], botIds: [], roomIds: [] }),
       seatCommand: ports.seat?.waitProcess ?? null,
-      recorded: async session => (await transport.readRuntimeLaunches())[session] ?? null }) : null
+      // Terminal clones are read from their own rows (clone-seats), never written into the main launch records.
+      recorded: async session => (await transport.readRuntimeLaunches())[session] ?? transport.cloneSeats.record(session) }) : null
   const memoryRecord = new MemoryBudgetRecord({ path: join(dirname(root), 'memory-budget.json') })
   const readMemoryBudget = () => {
     try { return ports.memoryBudget?.() ?? null } catch { return null }
@@ -489,7 +497,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
         // Fresh body and engine handover: warm() maps every recorded remote session before its first await, so the first
         // seat-turn read sees them (the routes are not exported), and reloads the app-set terminal keys (remote-seat.md R13).
         const launches = remoteSeats ? await transport.readRuntimeLaunches().catch(() => null) : null
-        if (launches) track(remoteSeats.warm(launches)).catch(() => {})
+        if (launches) track(remoteSeats.warm({ ...launches, ...transport.cloneSeats.records() })).catch(() => {})
         if (!handoff) {
           for (const reference of await transport.workState.takeRestartActivity()) {
             const bot = ports.bots.get(reference.botId)

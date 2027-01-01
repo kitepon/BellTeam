@@ -413,6 +413,7 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/opencode-fuel.mjs',
     'src/aiterm-native.mjs',
     'src/aiterm-transport.mjs',
+    'src/seat-feed.mjs',
     'src/aiterm-wait-process.mjs',
     'src/automatic-configuration-application.mjs',
     'src/bot-administration.mjs',

@@ -394,9 +394,9 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
       put, remove: terminalId => serial(terminalId, () => registry.remove(terminalId))
     },
     reachability: { check },
-    // a532b4 stage 3: which input a terminal's launches use. 'remote' = Aiterm's generic remote input when its conditions hold (else `terminal`); null = `terminal`.
+    // a532b4 stage 3: which input a terminal's launches use. 'remote' (the default, also when unset) = Aiterm's generic remote input when its conditions hold (else `terminal`); 'terminal' = `terminal`.
     // scope 'maintenance' (a532b4 stage 5): the same for the check, C8 and folder commands (maintainInput).
-    launchInput: { set: (terminalId, input, scope = 'launch') => serial(terminalId, () => registry.update(terminalId, { [scope === 'maintenance' ? 'maintainInput' : 'launchInput']: input === 'remote' ? 'remote' : null })) },
+    launchInput: { set: (terminalId, input, scope = 'launch') => serial(terminalId, () => registry.update(terminalId, scope === 'maintenance' ? { maintainInput: input === 'remote' ? 'remote' : null } : { launchInput: input })) },
     keys: { request: requestKey, remove: removeKey, authorize: authorizeKey },
     folder: request => connection.folder(request),
     workspace: request => connection.workspace(request),

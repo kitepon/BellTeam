@@ -127,7 +127,7 @@ export class CurrentWork {
     if (!this.records.has(botId)) this.records.set(botId, {
       botId, sessionId: null, launchId: null, turnId: null, startedAt: null, revision: randomUUID(), state: 'unknown',
       observedAt: null, observedMono: null, summary: null, summaryStatus: 'missing', summaryUpdatedAt: null,
-      summaryMono: null, lastRead: 0, barrier: 0, completed: null, settledSeq: 0, absentMono: null, listed: null, live: null, own: null, ownMono: null,
+      summaryMono: null, lastRead: 0, barrier: 0, reset: 0, completed: null, settledSeq: 0, absentMono: null, listed: null, live: null, own: null, ownMono: null,
     })
     return this.records.get(botId)
   }
@@ -153,9 +153,16 @@ export class CurrentWork {
     if (changed) this.changed(record)
     if (left) this.ended(record.botId)
   }
-  // True once a read newer than the last invalidation (stop, new session) was taken, even an unread one: the unknown is then "not read", not a leftover of the reset.
-  readAfterReset(botId) { const record = this.records.get(botId); return Boolean(record) && record.lastRead > record.barrier }
-  invalidate(botId) { this.finishedActivity(botId, this.restartActivity.get(botId)); this.unknown(this.record(botId)); this.schedule() }
+  // False only while a stop or a finished turn is newer than the last read (even an unread one): a held delivery then does not
+  // show the seat working. Our own launch raises the read barrier too, but is not a reset: the delivery it starts is held.
+  readAfterReset(botId) { const record = this.records.get(botId); return !record || record.lastRead >= (record.reset ?? 0) } // no reset: a record handed over by an older engine
+  invalidate(botId, { launch = false } = {}) {
+    this.finishedActivity(botId, this.restartActivity.get(botId))
+    const record = this.record(botId)
+    this.unknown(record)
+    if (!launch) record.reset = record.barrier
+    this.schedule()
+  }
   sync(botId, sessionId, available = true) {
     const record = this.record(botId)
     if (record.sessionId !== sessionId) { this.unknown(record); record.sessionId = sessionId; record.absent = false; record.settledSeq = 0; record.listed = null; record.live = null }
@@ -215,6 +222,8 @@ export class CurrentWork {
   endRead(read, data) {
     this.reads.delete(read.seq)
     if (this.closed) return
+    // Rows held from a waiting pty_list are confirmed only as of data.asOf, the start of its last answered call.
+    const asOf = Number.isInteger(data?.asOf) ? Math.min(data.asOf, read.seq) : read.seq
     const valid = data?.schema === 'aiterm.seat-turns.v1' && !Object.hasOwn(data, 'error') && Array.isArray(data.seats)
     const rows = valid ? data.seats : []
     // Aiterm >= 0.70.7: terminal-bound seats whose terminal was not read this time (current-work.md "unread").
@@ -235,7 +244,7 @@ export class CurrentWork {
       // A valid read without this seat proves no turn can run (after_turn reads it as idle; the DTO stays unknown).
       const absent = valid && matches.length === 0
       if (record.absent !== absent) { record.absent = absent; try { this.notify(record.botId) } catch {} }
-      if (absent) record.settledSeq = read.seq
+      if (absent) record.settledSeq = asOf
       const row = matches.length === 1 ? matches[0] : null, turn = row?.turn
       const running = turn?.state === 'running' && text(turn.turn_id) && (baseHarness(row.harness) === 'codex-cli'
         || keys(turn, ['state', 'turn_id', 'started_at', 'event_cursor', 'interim_from', 'wait_process'])
@@ -252,14 +261,15 @@ export class CurrentWork {
         if (absent) { record.observedAt = this.now(); record.absentMono = this.monotonic() }
         continue
       }
-      const next = { sessionId: target.sessionId, launchId: row.launch_id, turnId: running ? turn.turn_id : null }
-      if (running && record.completed === point(next)) { this.unknown(record, false, true); continue }
-      const state = running ? 'working' : 'idle'
-      if (!running) record.settledSeq = read.seq
+      // A row that still shows a turn completedTurn() ended leaves the seat idle (a held row stays until the next change).
+      const live = running && record.completed !== point({ sessionId: target.sessionId, launchId: row.launch_id, turnId: turn.turn_id })
+      const next = { sessionId: target.sessionId, launchId: row.launch_id, turnId: live ? turn.turn_id : null }
+      const state = live ? 'working' : 'idle'
+      if (!live) record.settledSeq = asOf
       const changed = record.state !== state || record.launchId !== next.launchId || record.turnId !== next.turnId
-      const left = !running && (record.state === 'working' || Boolean(record.own))
+      const left = !live && (record.state === 'working' || Boolean(record.own))
       if (changed) {
-        const started = running && typeof turn.started_at === 'string' && Number.isFinite(Date.parse(turn.started_at))
+        const started = live && typeof turn.started_at === 'string' && Number.isFinite(Date.parse(turn.started_at))
         this.clearSummary(record); Object.assign(record, next, { state, startedAt: started ? new Date(turn.started_at).toISOString() : null })
       }
       record.observedAt = this.now(); record.observedMono = this.monotonic()
@@ -268,7 +278,7 @@ export class CurrentWork {
       record.ownMono = this.monotonic()
       if (JSON.stringify(own) !== JSON.stringify(record.own)) { record.own = own; if (!changed) try { this.notify(record.botId) } catch {} }
       const active = this.restartActivity.get(target.botId)
-      if (running) {
+      if (live) {
         if (active?.sessionId === target.sessionId && active.launchId === row.launch_id) {
           active.observedAt = record.observedAt; void this.saveActivity().catch(() => {})
         } else this.startedActivity(target.botId, kind, target.sessionId, { session_id: target.sessionId, launch_id: row.launch_id })
@@ -277,7 +287,7 @@ export class CurrentWork {
       if (left) this.ended(record.botId)
       this.expire(record)
       const pending = this.pending.get(target.botId)
-      if (pending && read.seq > pending.seq) this.commit(pending, record)
+      if (pending && asOf > pending.seq) this.commit(pending, record)
     }
     this.observed()
     this.schedule()
@@ -304,7 +314,7 @@ export class CurrentWork {
     // Aiterm's done for this exact turn is a native observation: idle now (not unknown until the next read, which for a
     // Mac seat is 10-20 s away); reads begun before it are fenced, and a later read showing this turn running is unknown.
     for (const record of this.records.values()) if (record.state === 'working' && point(record) === done) {
-      record.completed = done; record.barrier = ++this.seq; this.clearSummary(record)
+      record.completed = done; record.reset = record.barrier = ++this.seq; this.clearSummary(record)
       Object.assign(record, { state: 'idle', turnId: null, startedAt: null, observedAt: this.now(), observedMono: this.monotonic() })
       record.settledSeq = record.barrier
       if (this.pending.has(record.botId)) this.finish(this.pending.get(record.botId), failure('UNAVAILABLE', 503))

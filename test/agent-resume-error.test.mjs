@@ -30,6 +30,7 @@ for (const code of ['AGENT_RESUME_UNCONFIRMED', 'AGENT_RESUME_FAILED']) {
         if (name === 'agent_launch') return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: 'bot-a', startup: { status: 'ready' }, initial_prompt: { status: 'not_requested' } } }
         if (name === 'pty_send') return { structuredContent: { mode: 'agent_dispatch', event_cursor: 1, wait_process: { executable: '/node', args: ['wait'] } } }
         if (name === 'pty_read') return { structuredContent: { schema: 'aiterm.pty-read-result.v1', mode: 'agent_transcript', text: '復旧しました' } }
+        if (name === 'stream_read') return { content: [], _meta: { 'aiterm/interim_words': { schema: 'aiterm.interim-words.v1', event_cursor: 1, words: [] } } }
         throw new Error(`unexpected ${name}`)
       },
     }
@@ -48,7 +49,7 @@ for (const code of ['AGENT_RESUME_UNCONFIRMED', 'AGENT_RESUME_FAILED']) {
     })
     assert.equal(response.status, 200)
     await transport.idle(bot.id)
-    assert.deepEqual(calls.map(([name]) => name), ['pty_send', 'pty_observe', 'pty_close', 'pty_observe', 'agent_launch', 'pty_send', 'pty_observe', 'pty_read'])
+    assert.deepEqual(calls.map(([name]) => name), ['pty_send', 'pty_observe', 'pty_close', 'pty_observe', 'agent_launch', 'pty_send', 'stream_read', 'pty_read'])
     assert.deepEqual(calls[2][1], { session_id: 'bot-a' })
     // idle() releases the delivery slot before the reply row is appended.
     let records

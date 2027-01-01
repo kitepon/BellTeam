@@ -544,3 +544,11 @@ test('ask_ownerは呼び出したBotのIDを付けて選択肢のカードを頼
   const tool = bellTeamTools.find(item => item.name === 'ask_owner')
   assert.deepEqual(tool.inputSchema.required, ['question', 'options'])
 })
+
+test('a terminal clone image path resolves inside its folder in the terminal form', async () => {
+  const { terminalCloneImagePath } = await import('../src/mcp-tools.mjs')
+  assert.equal(terminalCloneImagePath('/h/p/work/.clones/0123456789ab', 'out/a.png'), '/h/p/work/.clones/0123456789ab/out/a.png')
+  assert.equal(terminalCloneImagePath('C:\\p\\work\\.clones\\0123456789ab', 'out/a.png'), 'C:\\p\\work\\.clones\\0123456789ab\\out\\a.png')
+  assert.equal(terminalCloneImagePath('C:\\p', 'D:\\x.png'), 'D:\\x.png')
+  assert.throws(() => terminalCloneImagePath('/h/p', '../a.png'), /IMAGE_PATH_INVALID/)
+})

@@ -7,6 +7,7 @@ import { returnedExecutionError, returnedExecutionFailure } from './execution-er
 import { returnedMcpError } from './returned-mcp-error.mjs'
 import { readMemberSummary } from './members-facade.mjs'
 import { aitermFailureCause } from './agent-launch-error.mjs'
+import { failedSendStep } from './execution-failure-report.mjs'
 import { createRunner } from './diagrams/runner.mjs'
 import lifecycleMachine from './direct-receipt.machine.json' with { type: 'json' }
 
@@ -57,6 +58,7 @@ export function directFailureReport(error, context) {
     outcome: request?.outcome ?? null,
     // BugHub 7681ba25 b740c850 3beb1932 95f155b7: the cause was null for every delivery stage; the Aiterm error captureMcpError already cleaned (no inputs, no secrets) names it.
     mcp_error: returnedMcpError(error),
+    ...failedSendStep(context),
     ...(executionFailure ? { execution_failure: executionFailure } : {}),
     // BugHub 8c23f7cd: an agent_launch whose answer was lost has no text (private tool); its error type and known-cause tokens name the kind.
     failure: thrown?.failure ?? diagnosticFailureDetails(error),
@@ -142,6 +144,8 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
       reported = true
       // The harness ended a turn the transport followed to its end (wait-contract "Turn-end failure"): not a tracking failure.
       if (error?.turnCompleted === true) return
+      // opencode-seat.md: a refusal the user was told in words how to solve (a switch off, a sign-in, a key) is not a fault; only its thrown error carries the row.
+      if (evidence?.openCodeRow) return
       // A deliberate stop (explicit restart/stop, Owner pause of all AI) is recorded by the 'stopped' status, not a tracking failure (BugHub 95f155b7, 19f8721f).
       if (error?.code === 'BOT_STOPPED' || error?.code === 'AI_GLOBAL_PAUSED') return
       // update-hold.md H2: refused before any input, so it stays queued; also covers an Owner turn's completion rejection.
@@ -170,7 +174,7 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
       const thrown = stage === 'status' && !accepted && evidence !== error
         ? { ...aitermFailureCause(evidence), returned: typeof evidence?.aitermResponseReturned === 'boolean' ? evidence.aitermResponseReturned : null,
           code: evidence?.code, failure: diagnosticFailureDetails(evidence) } : null
-      report(unknown ? evidence : error, { ...(thrown ? { thrown_cause: thrown } : {}), delivery_id: record.delivery_id, target: record.target, stage, accepted, ...(unknown ? { outcome: 'unknown' } : {}),
+      report(unknown ? evidence : error, { ...(thrown ? { thrown_cause: thrown } : {}), ...failedSendStep(evidence), delivery_id: record.delivery_id, target: record.target, stage, accepted, ...(unknown ? { outcome: 'unknown' } : {}),
         evidence: evidence === error ? 'same' : 'thrown', evidence_code: evidence?.code, evidence_effect: evidence?.effect, remote_proof: Boolean(evidence?.remoteSeatNotStarted) })
     }
     try {

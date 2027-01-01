@@ -56,7 +56,7 @@ The global default (Owner 2026-12-05, R4) is a card on 設定 > 通知 (`Lattice
 | 一覧を工程表の上へ積んだか・ブロック一覧と、そこから開いた工程表（`.stops`・`.card`。別の工程表の工程へ移動する接続の行もここへ`.card`を積む） | `LatticeHomeView`の`path`（`LatticeRoute`の列） | 入口の画面がある間 |
 | 会話の右から開く工程表（まだ開いていない要求） | `AppStore.latticeOpenRequest`（`String?`）。`openLatticeChart`が置き、`LatticeHomeView`が受けて消す | 受け取られるまで |
 | ブロック一覧のブロック・読み取りの状態・確認中の行・送信中の行・行の下の知らせ | `LatticeStopsModel`（`LatticeStopsView`の`@StateObject`） | ブロック一覧を開いている間。背景へ回ると止め、戻ると読み直す |
-| 担当の顔 | `AppStore.bots`の画像（`LatticeAvatar`）。名簿にないBotは「?」、担当なしは「–」 | アプリの名簿に従う |
+| 担当の顔 | `AppStore.bots`と`owner`の画像を写した`LatticePictures`（`LatticeAvatar`が読む。画像が変わった時だけ書かれ、storeの他の変化では顔を作り直さない）。名簿にないBotは「?」、担当なしは「–」 | アプリの名簿に従う |
 
 ## 過去ログ
 

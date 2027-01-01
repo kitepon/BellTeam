@@ -728,6 +728,16 @@ test('opencode-machine: live chunks, tool steps and the 429 retry wait are shown
   assert.equal(rows[1].text, 'Rate limit exceeded\n次の再試行 21:00:05 (JST)')
 })
 
+test('a failed OpenCode turn adds no stream row; other ACP harnesses keep theirs', async t => {
+  const failed = J({ aiterm: 'prompt_completed', stop_reason: 'error', is_error: true, error: { message: 'Provider is unavailable' } })
+  for (const [harness, shown] of [['opencode-machine', []], ['grok-machine', ['Provider is unavailable']]]) {
+    const launch = 'f'.repeat(32), { ms } = await service(t)
+    await ms.ingest({ ...env([opened, failed], null, 'f:1', pending(), launch), harness, current_launch_id: launch })
+    assert.deepEqual(ms.timeline({ botId: 'bot-d' }).map(row => row.machine_event.text), shown, harness)
+    assert.equal((await ms.line('bot-d', 2)).line, failed)
+  }
+})
+
 test('an error word keeps its code through the callback, the log and the row; other kinds drop it', async t => {
   const word = { text: '鍵', kind: 'error', code: 'OPENCODE_KEY_PROBLEM' }
   assert.deepEqual(normalizeConversationCallback('delivery.words', { words: [word] }), { words: [word] })
@@ -742,4 +752,18 @@ test('an error word keeps its code through the callback, the log and the row; ot
   await writeFile(join(root, 'direct.jsonl'), J(written[0]) + '\n')
   const [row] = await new ConversationStore({ logPath: join(root, 'direct.jsonl') }).timeline('bot-d')
   assert.equal(row.code, 'OPENCODE_KEY_PROBLEM')
+})
+
+test('a stored line with nothing to draw notifies no app; a drawn row, a closed card and a new launch do', async t => {
+  const { ms, changes } = await service(t)
+  const told = async (...args) => { const before = changes.length; await ms.ingest(env(...args)); return changes.length - before }
+  const init = '{"type":"system","subtype":"init"}', result = '{"type":"result","subtype":"success"}'
+  assert.equal(await told([init], null, 'L1:1'), 1, 'first envelope of a launch')
+  assert.equal(await told([init], 'L1:1', 'L1:2'), 0)
+  assert.equal(await told([result], 'L1:2', 'L1:3'), 0)
+  assert.equal(await told([], 'L1:3', 'L1:4'), 0, 'cursor-only record')
+  assert.equal(await told([ask('c1', Q)], 'L1:4', 'L1:5', pending('c1')), 1)
+  assert.equal(await told([J({ type: 'control_cancel_request', request_id: 'c1' })], 'L1:5', 'L1:6', pending()), 1)
+  assert.equal(await told([J({ type: 'control_cancel_request', request_id: 'c1' })], 'L1:6', 'L1:7', pending()), 0, 'the card is already closed')
+  assert.equal(await told([init], null, 'L2:1', undefined, 'L2'), 1, 'new launch')
 })

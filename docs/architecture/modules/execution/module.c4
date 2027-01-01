@@ -82,7 +82,8 @@ model {
       'src/returned-mcp-error.mjs#returnedMcpError',
       'src/execution-error.mjs#returnedExecutionError',
       'src/execution-error.mjs#returnedExecutionFailure',
-      'src/execution-failure-report.mjs#goalFailureCause'
+      'src/execution-failure-report.mjs#goalFailureCause',
+      'src/execution-failure-report.mjs#failedSendStep'
     ] } }
     p_state_compat = port 'state-compatibility' { metadata { entry [
       'src/execution-dispatcher.mjs#createExecutionDispatcher',
@@ -96,7 +97,7 @@ model {
     ] } }
 
     engine = part 'Assembly and engine exchange' { metadata { source ['src/execution-assembly.mjs', 'src/execution-facade.mjs', 'src/execution-generation.mjs', 'src/execution-dispatcher.mjs', 'src/execution-engine.machine.json', 'src/execution-bridge.mjs', 'src/members-admission.mjs', 'src/update-hold.mjs'] } }
-    turns = part 'Turn delivery and watch' { metadata { source ['src/fork-launch.machine.json', 'src/aiterm-transport.mjs', 'src/lost-wait.machine.json', 'src/seat-exit.machine.json', 'src/limit-wait.machine.json', 'src/execution-transport.mjs', 'src/delivery-job.mjs', 'src/seat-activity.mjs', 'src/seat-turns.mjs', 'src/bot-session-state.mjs'] } }
+    turns = part 'Turn delivery and watch' { metadata { source ['src/fork-launch.machine.json', 'src/aiterm-transport.mjs', 'src/lost-wait.machine.json', 'src/seat-exit.machine.json', 'src/limit-wait.machine.json', 'src/execution-transport.mjs', 'src/delivery-job.mjs', 'src/seat-activity.mjs', 'src/seat-turns.mjs', 'src/seat-feed.mjs', 'src/bot-session-state.mjs'] } }
     client = part 'Aiterm client and typed failures' { metadata { source ['src/aiterm-client.mjs', 'src/aiterm-wait-process.mjs', 'src/mcp-request-context.mjs', 'src/agent-launch-error.mjs', 'src/returned-mcp-error.mjs', 'src/execution-error.mjs', 'src/execution-failure-report.mjs', 'src/stop-failure-report.mjs', 'src/bot-execution-errors.mjs'] } }
     configuration = part 'Model and configuration application' { metadata { source ['src/configuration-request.mjs', 'src/configuration-intents.mjs', 'src/configuration-lock.mjs', 'src/configuration-requests.mjs', 'src/configuration-apply.machine.json', 'src/model-handoff.mjs', 'src/automatic-configuration-application.mjs', 'src/bot-administration.mjs', 'src/capacity-continuation.mjs', 'src/model-catalog.mjs', 'src/model-label-fill.machine.json', 'src/antigravity-model-id.mjs', 'src/cursor-models.mjs', 'scripts/update-models.mjs'] } }
     accounts = part 'Harness accounts, limits and fuel' { metadata { source ['src/harness-accounts.mjs', 'src/account-limit.machine.json', 'src/limit-continuation.machine.json', 'src/claude-limit-text.mjs', 'src/opencode-fuel.mjs'] } }
@@ -220,6 +221,7 @@ model {
   execution.client -[calls]-> execution.configuration
   execution.clones -[calls]-> execution.resources
   execution.clones -[calls]-> execution.turns
+  execution.clones -[calls]-> execution.remote
   execution.accounts -[calls]-> diagrams.p_runner
     execution.configuration -[calls]-> execution.accounts
   execution.configuration -[calls]-> execution.client
@@ -828,11 +830,11 @@ views {
 
   dynamic view execution_seat_view {
     title '席の一覧読取から今のターンと自分の作業まで (after_turnを含む)'
-    execution.turns -> execution.observation 'SeatTurns tick: beginRead、readRunningExclusions'
+    execution.turns -> execution.observation 'SeatTurns: 5秒の判定と行の変化で beginRead、readRunningExclusions'
     execution.observation -> execution.running_exclusions '承認済み除外一覧を読む'
-    execution.turns -> execution.client 'pty_list include turn, own_work (除外一覧を_metaに添える)'
-    execution.client -> aiterm.p_mcp_tools_stdio 'pty_list'
-    execution.client <- aiterm.p_mcp_tools_stdio 'sessions[] と _meta aiterm/seat_turns'
+    execution.turns -> execution.client 'SeatFeed: 端末ごとに一つ、pty_list include turn, own_work, cursor, wait_ms (除外一覧を_metaに添える)。判定は手元の表を読む'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_list (変化まで待つ)'
+    execution.client <- aiterm.p_mcp_tools_stdio '変わった行と gone、cursor (cursorを返さないAitermは判定のたびに読む)'
     execution.turns -> execution.observation 'genericSeatData: sessions[] を席の行にする'
     execution.turns -> execution.remote 'routes.views: remote席の行を足す'
     execution.turns -> execution.observation 'endRead: working / idle / unknown と own_work、次にshadowの比較'
@@ -926,6 +928,8 @@ views {
   dynamic view execution_machine_stream_display {
     title 'machine席の表示元はstreamだけ'
     execution.turns -> execution.observation 'displays(session): readerが動いているか'
+    execution.turns -> execution.client 'followInterim: 合間の言葉をstream_readで読む。付かない席と古いAitermはpty_observe'
+    execution.client -> aiterm.p_mcp_tools_stdio 'stream_read、または pty_observe'
     execution.turns -> execution.lifetimes 'followInterim: 動いていればerrorの言葉だけ、無ければ全部'
     execution.lifetimes -> runtime.p_module_runner 'delivery.words'
     execution.turns -> execution.lifetimes 'user.complete {stream: true}: 回答の控えは描かない'
@@ -1030,7 +1034,7 @@ views {
   dynamic view execution_generation_pin {
     title 'One operation stays on one Aiterm generation'
     execution.turns -> execution.client 'pin the generation at the start of the operation'
-    execution.client -> aiterm.p_mcp_tools_stdio 'pty_send, wait, pty_observe and pty_read of the chain on that generation'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_send, wait, interim stream_read or pty_observe, and pty_read of the chain on that generation'
     execution.client <- aiterm.p_mcp_tools_stdio 'receipt, cursor and answer of the same generation'
     execution.turns -> execution.client 'release when the job or watch really ends'
   }

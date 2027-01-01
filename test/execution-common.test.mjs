@@ -90,7 +90,7 @@ test('normal parent callers and durable Update use one execution engine without 
   t.after(() => runtime.close())
   assert.equal(runtime.services.execution, assembly)
   assert.equal(runtime.services.transport, assembly.transport); assert.equal(runtime.services.administration, assembly.administration)
-  assert.equal(runtime.services.goals, assembly.goals); assert.ok(runtime.services.transport.client instanceof AitermGenerationClient); assert.equal(runtime.services.transport.client.current.client, client)
+  assert.equal(runtime.services.goals.source, assembly.goals); assert.ok(runtime.services.transport.client instanceof AitermGenerationClient); assert.equal(runtime.services.transport.client.current.client, client)
   assert.equal(runtime.services.idleSessions, null); assert.equal(runtime.services.seatTurns, null)
   const originalSend = runtime.services.messenger.sendmessage
   const message = { from: 'scheduler', target: 'bot-fixture', message: 'synthetic pointer only' }, options = { admissionCheck() {} }

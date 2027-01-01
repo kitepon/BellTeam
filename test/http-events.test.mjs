@@ -145,3 +145,15 @@ test('job-titles topic (members change notice) reaches a subscriber as a global 
   events.stopWatching()
   handlers.close()
 })
+
+test('a notice that names what changed stays partial; one that does not is a full reread', () => {
+  const events = createMessageEvents({ eventKeepalive: 60000 })
+  const written = []
+  let closed
+  events.connect({ headers: {}, on: (name, listener) => { closed = listener } }, { writeHead() {}, write: text => written.push(text) })
+  events.notify({ all: false, topics: ['bots'], botIds: ['bot-a'], roomIds: [] })
+  events.notify({ type: 'bots' })
+  closed()
+  const sent = written.join('').split('\n').filter(line => line.startsWith('data: {"')).map(line => JSON.parse(line.slice(6)))
+  assert.deepEqual(sent.map(data => data.all), [false, true])
+})

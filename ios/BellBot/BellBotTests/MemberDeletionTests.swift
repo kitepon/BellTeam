@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import WebKit
 import XCTest
@@ -27,6 +28,24 @@ final class MemberDeletionTests: XCTestCase {
         XCTAssertEqual(removedDraft.text, "")
         XCTAssertFalse(removedDraft === store.draft(for: .bot("bot-one")))
         XCTAssertEqual(store.draft(for: .bot("bot-two")).text, "残す入力")
+    }
+
+    func testAnUnchangedMemberListWritesNothingAndTheChartFacesFollowTheList() {
+        let store = makeStore()
+        store.chatPath = [.bot("bot-one")]
+        var writes = 0
+        let watching = store.objectWillChange.sink { writes += 1 }
+        defer { watching.cancel() }
+
+        store.applyFetchedBots(store.bots)
+        XCTAssertEqual(writes, 0, "a write to a published field, also of the same value, rebuilds every screen that reads the store")
+        XCTAssertEqual(store.chatPath, [.bot("bot-one")])
+        XCTAssertEqual(Set(LatticePictures.shared.bots.keys), ["bot-one", "bot-two", "bot-three"])
+
+        store.applyFetchedBots(store.bots.filter { $0.id != "bot-one" })
+        XCTAssertGreaterThan(writes, 0)
+        XCTAssertTrue(store.chatPath.isEmpty)
+        XCTAssertEqual(Set(LatticePictures.shared.bots.keys), ["bot-two", "bot-three"])
     }
 
     func testRejectedDeletionKeepsMemberSelectionAndDraft() async {

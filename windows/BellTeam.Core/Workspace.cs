@@ -461,6 +461,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
             try
             {
                 using var streamCts = CancellationTokenSource.CreateLinkedTokenSource(token); refreshFault = null;
+                var connected = false;
                 await foreach (var item in current.EventsAsync(streamCts.Token))
                 {
                     var hadError = ConnectionError is not null; var recovered = reconnecting is not null;
@@ -468,13 +469,14 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
                     reconnecting = null;
                     ConnectionStatus = CoreStrings.Workspace_ListenAsync_1;
                     stream.Send("RECEIVED");
+                    if (!connected) { connected = true; readsById = true; } // a swapped server is met here
                     var typeName = item.TryGetProperty("type", out var type) && type.ValueKind == System.Text.Json.JsonValueKind.String ? type.GetString() : null;
                     if (JobTitles.IsNotice(item)) JobTitlesChanged?.Invoke();
                     if (typeName == "updates") UpdatesChanged?.Invoke();
                     else if (typeName == "browser_session_opened") { if (Core.BrowserSessionOpened.From(item) is { } opened) BrowserSessionOpened?.Invoke(opened); }
                     else if (typeName is not null && (typeName.StartsWith("login.") || typeName.StartsWith("session."))) LoginEvent?.Invoke();
                     // Events may have been missed while the stream was down, so the first event after a reconnect reads everything again.
-                    if (recovered || item.EnumerateObject().Any()) { if (GoalEvents.ShouldReload(item, hadError)) GoalEvent?.Invoke(); RequestRefresh(current, token, streamCts, recovered ? EventLists.All : EventListRule.For(item)); }
+                    if (recovered || item.EnumerateObject().Any()) { if (GoalEvents.ShouldReload(item, hadError)) GoalEvent?.Invoke(); RequestRefresh(current, token, streamCts, recovered ? EventLists.All : EventListRule.For(item), recovered ? null : EventListRule.ChatsFor(item)); }
                 }
                 stream.Send("ENDED");
             }
@@ -510,9 +512,12 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     private CancellationTokenRegistration spacingCancel;
     // The lists the events since the last read asked for. A read takes them; events during it add theirs to the next read.
     private EventLists refreshLists;
-    private void RequestRefresh(BellApi current, CancellationToken token, CancellationTokenSource stream, EventLists lists)
+    // The conversations they named, kept the same way; owedAll: the open one whatever it is.
+    private bool owedAll; private readonly HashSet<ChatTarget> owedChats = [];
+    private void Owe(ChatTarget[]? chats) { if (chats is null) owedAll = true; else owedChats.UnionWith(chats); }
+    private void RequestRefresh(BellApi current, CancellationToken token, CancellationTokenSource stream, EventLists lists, ChatTarget[]? chats)
     {
-        refreshLists |= lists;
+        refreshLists |= lists; Owe(chats);
         refresh ??= new(StateMachines.Load("refresh"), new()
         {
             Clock = new ContextClock(),
@@ -531,7 +536,8 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     {
         var (current, token, stream) = refreshFlight;
         var lists = refreshLists; refreshLists = EventLists.None;
-        try { await RefreshAsync(current, token, notify: true, lists); ServerChanged?.Invoke(); }
+        ChatTarget[]? chats = owedAll ? null : [.. owedChats]; owedAll = false; owedChats.Clear();
+        try { await RefreshAsync(current, token, notify: true, lists, chats); ServerChanged?.Invoke(); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { refresh!.Send("CANCELLED"); return; }
         catch (Exception error)
         {
@@ -553,7 +559,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
 
     // The last answers of the two lists the rows are built from: a read that an event limited to other lists rebuilds the rows from these.
     private BotsResponse? heldBots; private RoomsResponse? heldRooms;
-    private async Task RefreshAsync(BellApi current, CancellationToken token, bool notify = false, EventLists lists = EventLists.All)
+    private async Task RefreshAsync(BellApi current, CancellationToken token, bool notify = false, EventLists lists = EventLists.All, ChatTarget[]? chats = null)
     {
         await refreshLock.WaitAsync(token);
         try
@@ -607,12 +613,12 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
             if (active is not null)
             {
                 Changed(nameof(Selected)); Changed(nameof(HasSelection)); Changed(nameof(EditLabel)); Changed(nameof(CanShowScreen)); Changed(nameof(IsRoom)); Changed(nameof(Title)); Changed(nameof(Profile)); Changed(nameof(ReplyTargetLabel));
-                if (selected is not null) { if (!await ReconcileSeatsAsync()) await RefreshMessagesAsync(current, selected.Target, token); }
+                if (selected is not null) { if (!await ReconcileSeatsAsync() && (chats?.Contains(selected.Target) ?? true)) await RefreshMessagesAsync(current, selected.Target, token); }
                 else { ReturnToProfile(); selection?.Cancel(); Messages.Clear(); ReplyMembers.Clear(); HasMore = false; DraftChanged(); }
             }
         }
         // The lists of a failed read are still owed, and several callers do not show or retry it (resume, a seat answer): the next event reads them too.
-        catch (Exception) when (!token.IsCancellationRequested) { refreshLists |= lists; throw; }
+        catch (Exception) when (!token.IsCancellationRequested) { refreshLists |= lists; Owe(chats); throw; }
         finally { refreshLock.Release(); }
     }
 
@@ -753,6 +759,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         var page = await current.GetAsync<MessagePage>(HistoryPath(target, "limit=10"), token);
         var after = last is null ? Array.Empty<TimelineMessage>()
             : (await current.GetAsync<MessagePage>(HistoryPath(target, "after=" + Uri.EscapeDataString(last)), token)).Items;
+        if (Loading && selected?.Target == target) owedChats.Add(target); // the first page on its way may be older than this change
         if (selected?.Target != target || Loading || api != current || selection != activeSelection) return;
         var merged = Timeline.Merge(Received(), page.Items.Concat(after));
         ShowMessages(merged);
@@ -764,45 +771,95 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     // machine-stream.md "Held unfinished rows are re-read": delivery changes in place, so an unfinished row the base reads did not return is read again with the page that ends just before its successor.
     private async Task RereadUnfinishedAsync(BellApi current, ChatTarget target, CancellationTokenSource? activeSelection, HashSet<string> baseIds, CancellationToken token)
     {
+        if (readsById)
+        {
+            var ids = Received().Where(message => Timeline.IsUnfinished(message) && !baseIds.Contains(message.Id)).Select(message => message.Id).Distinct().Reverse().ToArray();
+            if (ids.Length == 0 || await ReadByIdAsync(current, target, activeSelection, ids, token)) return;
+            readsById = false;
+        }
         var read = new HashSet<string>(baseIds);
-        foreach (var id in Received().Where(message => Timeline.IsUnfinished(message) && !baseIds.Contains(message.Id)).Select(message => message.Id).ToArray())
+        var pages = new List<(TimelineMessage[] Items, string Before)>(); // reach the list in one write after the last read
+        // The list's rows with the pages read so far put in.
+        List<TimelineMessage> Walk()
         {
             var rows = Received().ToList();
+            foreach (var (items, successor) in pages)
+            {
+                var fresh = new List<TimelineMessage>();
+                foreach (var item in items)
+                {
+                    var at = rows.FindIndex(message => message.Id == item.Id);
+                    if (at >= 0) rows[at] = item; else fresh.Add(item);
+                }
+                var before = rows.FindIndex(message => message.Id == successor);
+                if (before >= 0) rows.InsertRange(before, fresh);
+            }
+            return rows;
+        }
+        var failed = false;
+        foreach (var id in Received().Where(message => Timeline.IsUnfinished(message) && !baseIds.Contains(message.Id)).Select(message => message.Id).ToArray())
+        {
+            if (failed) break;
+            var rows = Walk();
             var cursor = rows.FindIndex(message => message.Id == id) + 1;
             while (!read.Contains(id) && cursor > 0 && cursor < rows.Count)
             {
                 var successor = rows[cursor];
                 MessagePage older;
                 try { older = await current.GetAsync<MessagePage>(HistoryPath(target, "limit=10&before=" + Uri.EscapeDataString(successor.Id) + "&before_at=" + HistoryPaging.BeforeAt(successor.At)), token); }
-                catch (Exception) when (!token.IsCancellationRequested) { return; } // the base reads stay; the next refresh asks again
+                catch (Exception) when (!token.IsCancellationRequested) { failed = true; break; } // what was read stays; the next refresh asks again
                 if (selected?.Target != target || Loading || api != current || selection != activeSelection) return;
-                rows = Received().ToList();
-                var fresh = new List<TimelineMessage>();
-                foreach (var item in older.Items)
-                {
-                    read.Add(item.Id);
-                    var at = rows.FindIndex(message => message.Id == item.Id);
-                    if (at >= 0) rows[at] = item; else fresh.Add(item);
-                }
+                rows = Walk();
+                if (rows.All(message => message.Id != successor.Id)) break;
+                var known = rows.Select(message => message.Id).ToHashSet();
+                var fresh = older.Items.Count(item => !known.Contains(item.Id));
+                read.UnionWith(older.Items.Select(item => item.Id));
+                pages.Add((older.Items, successor.Id));
+                rows = Walk();
                 var before = rows.FindIndex(message => message.Id == successor.Id);
-                if (before < 0) break;
-                rows.InsertRange(before, fresh);
-                ShowMessages([.. rows]);
                 // New rows: ask again before the row now after it. None: move on, until the cursor was already among the base reads.
-                if (fresh.Count != 0) cursor = rows.FindIndex(message => message.Id == id) + 1;
+                if (fresh != 0) cursor = rows.FindIndex(message => message.Id == id) + 1;
                 else if (baseIds.Contains(successor.Id)) break;
                 else cursor = before + 1;
             }
         }
+        if (pages.Count == 0 || selected?.Target != target || Loading || api != current || selection != activeSelection) return;
+        var walked = Walk();
+        if (!MessageItem.SameRows(walked, Received())) ShowMessages([.. walked]);
+    }
+
+    // read-light.md D7b: one read for the held unfinished rows. False once a server answered without by_ids, until the event stream connects anew.
+    private bool readsById = true;
+    // False: the server does not know the read.
+    private async Task<bool> ReadByIdAsync(BellApi current, ChatTarget target, CancellationTokenSource? activeSelection, string[] ids, CancellationToken token)
+    {
+        bool Late() => selected?.Target != target || Loading || api != current || selection != activeSelection || Draft?.Sending == true;
+        var found = new Dictionary<string, TimelineMessage>();
+        foreach (var chunk in ids.Chunk(50))
+        {
+            RowsByIdResponse answer;
+            try { answer = await current.GetAsync<RowsByIdResponse>(HistoryPath(target, string.Join('&', chunk.Select(id => "ids=" + Uri.EscapeDataString(id)))), token); }
+            catch (Exception) when (!token.IsCancellationRequested) { break; } // what was read stays; the next refresh asks again
+            if (Late()) return true;
+            if (!answer.ByIds) return false;
+            foreach (var row in answer.Items) found[row.Id] = row;
+        }
+        if (Late()) return true;
+        var rows = Received();
+        var replaced = rows.Select(message => found.GetValueOrDefault(message.Id) ?? message).ToArray();
+        if (!MessageItem.SameRows(replaced, rows)) ShowMessages(replaced);
+        return true;
     }
 
     // The server history as the list holds it: everything except the local echoes.
     private TimelineMessage[] Received() => Timeline.Expand(Messages.Select(item => item.Message)).Where(message => !PendingSend.IsLocal(message.Id)).ToArray();
 
     // Mac visibleMessages: puts the list to "received history, then the echoes the history does not have yet", keeping the rows (and their loaded images) that stay.
+    internal int ListWrites { get; private set; } // measured by the tests
     private void ShowMessages(TimelineMessage[] received)
     {
         if (selected is not { } entry) return;
+        ListWrites++;
         var key = (Server, entry.Target);
         var pending = PendingSend.Reconcile(pendingSends.GetValueOrDefault(key) ?? [], received);
         if (pending.Count == 0) pendingSends.Remove(key); else pendingSends[key] = pending;
@@ -1203,5 +1260,15 @@ public static class EventListRule
                 default: return EventLists.All;
             }
         return lists;
+    }
+
+    /// <summary>The conversations an event changed (AppStore.applyTargetedEvent). Null: any of them may have.</summary>
+    public static ChatTarget[]? ChatsFor(JsonElement item)
+    {
+        if (For(item) == EventLists.All) return null;
+        if (!item.GetProperty("topics").EnumerateArray().Any(topic => topic.ValueKind == JsonValueKind.String && topic.GetString() is "timeline" or "queue" or "requests" or "questions")) return [];
+        IEnumerable<ChatTarget> Named(string name, bool room) => item.TryGetProperty(name, out var ids) && ids.ValueKind == JsonValueKind.Array
+            ? ids.EnumerateArray().Where(id => id.ValueKind == JsonValueKind.String).Select(id => new ChatTarget(id.GetString()!, room)) : [];
+        return [.. Named("botIds", false), .. Named("roomIds", true)];
     }
 }

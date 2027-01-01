@@ -103,6 +103,11 @@ export class BotAdministration {
     catch (error) { try { this.writeLog(`BellTeam configuration lock error: ${error?.code ?? 'failed'}\n`) } catch {} }
   }
 
+  // configurationApplication settles after the save has answered: without this notice an open editor keeps showing "pending".
+  announceApplication(botId) {
+    this.transport.activity?.emitChange({ all: false, topics: ['bots'], botIds: [botId], roomIds: [] })
+  }
+
   apply(current, candidate, { fastModeChanged, reapply, admissionCheck, handoffIngress }) {
     const application = { state: 'pending', fields: reapply ? [...this.applications.get(current.id).fields]
       : ['harness', 'model', 'reasoningEffort', 'fastMode'].filter(key => candidate[key] !== current[key]), requested: {
@@ -191,6 +196,7 @@ export class BotAdministration {
         if (fastModeChanged && notStarted && this.bots.get(current.id)?.fastMode === candidate.fastMode) await this.bots.update(current.id, { fastMode: current.fastMode })
       })
       .catch(error => this.writeLog(`BellTeam fast mode restore error: ${error.stack ?? error.message}\n`))
+      .then(() => this.announceApplication(current.id))
     this.applicationCompletions.set(current.id, pending)
     const clear = () => { if (this.applicationCompletions.get(current.id) === pending) this.applicationCompletions.delete(current.id) }
     pending.then(clear, clear)
@@ -231,6 +237,7 @@ export class BotAdministration {
         application.effect = application.outcome === 'not_applied' ? 'not_started' : 'possible'
         application.message = '元要求からの後発作用を除外しました。現在の動作設定は未確認です。'
       }
+      this.announceApplication(botId)
     }
     return result
   }
@@ -242,7 +249,8 @@ export class BotAdministration {
       if (result?.botId !== bot.id || !(result.status === 'stop_sent' || result.status === 'interrupted' && result.sessionPreserved === true))
         throw new Error('BOT_STOP_UNCONFIRMED')
       // seat-clones SC7: execution stopped the sessions; the child records it and stops clone commands. It never fails the Bot stop.
-      await this.seatClones?.stopBot(bot.id).catch(error => this.writeLog(`BellTeam stop: seat-clones error: ${bot.id}: ${error.message}\n`))
+      // Not awaited: it queues behind the sweep of every member's clones.
+      if (this.seatClones) this.trackCompletion(this.seatClones.stopBot(bot.id).catch(error => this.writeLog(`BellTeam stop: seat-clones error: ${bot.id}: ${error.message}\n`)))
       return result
     } catch (error) {
       try { this.writeLog(`BellTeam stop failure: ${JSON.stringify(stopFailureReport(bot.id, error))}\n`) }

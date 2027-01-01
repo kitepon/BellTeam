@@ -917,6 +917,7 @@ function interimClient({ observe, calls = [] }) {
           wait_process: { executable: '/node', args: ['aiterm-wait', '--session', 'bot-a', '--cursor', '40'] },
         },
       }
+      if (name === 'stream_read') return {} // 言葉が付かない席はpty_observeで読む
       if (name === 'pty_observe') return { structuredContent: { state: 'busy' }, ...observe(options.meta['aiterm/interim_after']) }
       if (name === 'pty_read') return {
         structuredContent: { schema: 'aiterm.pty-read-result.v1', mode: 'agent_transcript', text: '直したよ', session_id: 'bot-a' },
@@ -1078,6 +1079,7 @@ test('BellTeamが始めていないターンへの差し込みは、その文を
     client: { async call(name, args, options) {
       calls.push([name, args, options])
       if (name === 'pty_send') return steerReceipt()
+      if (name === 'stream_read') return {}
       if (name === 'pty_observe')
         return { structuredContent: { state: 'busy' }, ...interimWords(40, written.filter(word => word.seq > options.meta['aiterm/interim_after'])) }
       throw new Error(`unexpected ${name}`)
@@ -1237,6 +1239,7 @@ test('BellTeamが始めていないターンを見つけたら、終わるまで
     client: { async call(name, args, options) {
       calls.push([name, args, options])
       if (name === 'pty_list') return seatTurns(runningTurn('turn-x'))
+      if (name === 'stream_read') return {}
       if (name === 'pty_observe')
         return { structuredContent: { state: 'busy' }, ...interimWords(900, written.filter(word => word.seq > options.meta['aiterm/interim_after'])) }
       throw new Error(`unexpected ${name}`)
@@ -1562,7 +1565,8 @@ test('fresh-wake-after-cache: 休止記録は、200K超か、1時間超かつ20�
     const bot = { id: 'bot-a', session: 's1', project: '/p', harness: 'claude' }
     await transport.discardStaleHibernated(bot, transport.captureStopVersion(bot))
     assert.equal(closed.length, closes ? 1 : 0, JSON.stringify([state, activity, contextTokens]))
-    assert.equal(await transport.hibernatedPastResume(bot, 's1'), closes)
+    // Every hibernated record is woken rather than sent to; the verdict only decides whether it starts fresh.
+    assert.equal(await transport.hibernatedClaude(bot, 's1'), [state].flat().at(-1) === 'hibernated')
   }
 })
 

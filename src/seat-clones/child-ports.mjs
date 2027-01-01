@@ -20,13 +20,15 @@ export function createChildPorts(effect) {
     },
     workspace: {
       META, hasArtifacts, retained,
-      createWorkspace: (cloneDir, taskText) => effect('workspace.createWorkspace', { cloneDir, taskText }),
-      capture: cloneDir => effect('workspace.capture', { cloneDir }),
-      integrate: (cloneDir, options) => effect('workspace.integrate', { cloneDir, options }),
-      cleanup: (cloneDir, options) => effect('workspace.cleanup', { cloneDir, options }),
-      captureReadOnly: cloneDir => effect('workspace.captureReadOnly', { cloneDir }),
-      recycle: (cloneDir, options) => effect('workspace.recycle', { cloneDir, options }),
-      remove: cloneDir => effect('workspace.remove', { cloneDir }),
+      // `at` (botId, terminalId, projectRoot) only for a folder on a terminal.
+      createWorkspace: (cloneDir, taskText, at) => effect('workspace.createWorkspace', { cloneDir, taskText, ...(at && { at }) }),
+      capture: (cloneDir, at) => effect('workspace.capture', { cloneDir, ...(at && { at }) }),
+      integrate: (cloneDir, options, at) => effect('workspace.integrate', { cloneDir, options, ...(at && { at }) }),
+      cleanup: (cloneDir, options, at) => effect('workspace.cleanup', { cloneDir, options, ...(at && { at }) }),
+      captureReadOnly: (cloneDir, at) => effect('workspace.captureReadOnly', { cloneDir, ...(at && { at }) }),
+      recycle: (cloneDir, options, at) => effect('workspace.recycle', { cloneDir, options, ...(at && { at }) }),
+      remove: (cloneDir, at) => effect('workspace.remove', { cloneDir, ...(at && { at }) }),
+      probe: ({ botId }) => effect('workspace.probe', { botId }),
     },
   }
 }

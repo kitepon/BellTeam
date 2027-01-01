@@ -1,5 +1,7 @@
 // Body side of the seat-clones child (docs/architecture/modules/seat-clones/README.md §1 "Child hosting", SC7).
+import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+import { SEAT_BYTES } from './memory-pressure.mjs'
 import * as workspaces from './seat-clones/workspace.mjs'
 
 const WORKSPACE_CLI = fileURLToPath(new URL('./seat-clones/workspace-cli.mjs', import.meta.url))
@@ -7,11 +9,78 @@ const CLONE_DIR = /^(.+)\/work\/\.clones\/[0-9a-f]{12}$/u
 export const SWEEP_MS = 60_000
 const fail = (code, status = 503) => Object.assign(new Error(code), { code, status })
 
+// A terminal runs the server's own workspace modules, so nothing is installed there and program and manifest always match.
+const BIN = ['scripts/bellteam-clone-worktree.mjs', 'src/seat-clones/workspace.mjs', 'src/json-file.mjs']
+const dataUrl = source => `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`
+let shipped = null
+const ship = () => shipped ??= Promise.all(BIN.map(name => readFile(new URL(`../${name}`, import.meta.url), 'utf8'))).then(sources => {
+  const bin = Object.fromEntries(BIN.map((name, index) => [name, sources[index]]))
+  const module = bin['src/seat-clones/workspace.mjs'].replace("'../json-file.mjs'", `'${dataUrl(bin['src/json-file.mjs'])}'`)
+  return { bin, url: dataUrl(module) }
+})
+const answerLine = stdout => { try { return JSON.parse(String(stdout).trim().split('\n').at(-1)) } catch { return null } }
+const terminalProgram = (url, op, cloneDir, input) => `;(async () => {
+  const { runOperation } = await import(${JSON.stringify(url)})
+  process.stdout.write(JSON.stringify(await runOperation(${JSON.stringify(op)}, ${JSON.stringify(cloneDir)}, ${JSON.stringify(input)})) + '\\n')
+})()`
+// README §10.3: what a clone needs there, and the OS's own reading of its memory (a reading that fails holds nothing).
+const PROBE_PROGRAM = `;(() => {
+  const { execSync } = require('node:child_process')
+  const run = command => { try { return execSync(command, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 8000 }) } catch { return null } }
+  const version = text => /(\\d+)\\.(\\d+)/.exec(text || '')?.slice(1).map(Number)
+  const below = (found, major, minor) => found[0] < major || found[0] === major && found[1] < minor
+  const git = version(run('git --version')), throughline = version(run('throughline --version'))
+  let held = false
+  try {
+    if (process.platform === 'darwin') held = Number(run('sysctl -n kern.memorystatus_vm_pressure_level')) >= 2
+    else if (process.platform === 'linux') held = Number(/^MemAvailable:\\s+(\\d+)/m.exec(require('node:fs').readFileSync('/proc/meminfo', 'utf8'))[1]) * 1024 < ${SEAT_BYTES}
+    else if (process.platform === 'win32') held = require('node:os').freemem() < ${SEAT_BYTES}
+  } catch {}
+  const reason = !git || below(git, 2, 38) || throughline && below(throughline, 0, 28) ? 'tools' : held ? 'memory' : null
+  process.stdout.write(JSON.stringify(reason ? { ready: false, reason } : { ready: true }) + '\\n')
+})()`
+// Failures that say the program itself was wrong would repeat on every sweep: every other one is the terminal not being reached.
+const NOT_TRANSPORT = new Set(['OUTPUT_TOO_LARGE', 'COMMAND_INVALID'])
+const TERMINAL_MAX_MS = 10 * 60_000, TERMINAL_ANSWER_MAX = 24 * 1024 * 1024
+const QUICK = new Set(['createWorkspace', 'remove'])
+
 // Workspace operations run as the seat user in the Bot project; without a seat runtime (dev, tests) they run here.
-export function createCloneWorkspacePort({ bots, runnerFor = null }) {
+export function createCloneWorkspacePort({ bots, runnerFor = null, connection = null, supportsRemoteClones = null }) {
   // One operation per clone folder at a time: an effect timeout or child restart does not stop the seat command.
   const tails = new Map()
+  // The folder's own terminal, never the member's current one; terminals checks it is still the member's.
+  const onTerminal = async (op, cloneDir, { at, ...input }) => {
+    const { botId, terminalId, projectRoot } = at
+    const id = String(cloneDir).slice(-12)
+    // Named protection: wrong target. Only a clone folder under that project root is ever written or removed.
+    if (!/^[0-9a-f]{12}$/u.test(id) || typeof projectRoot !== 'string' || !projectRoot || cloneDir !== workspaces.terminalJoin(projectRoot, 'work', '.clones', id))
+      throw fail('CLONE_WORKSPACE_INVALID', 400)
+    if (!connection) throw fail('WORKSPACE_UNREACHABLE')
+    const { bin, url } = await ship()
+    let result
+    try {
+      result = await connection().runNodeOnTerminal({ botId, terminalId, cwd: projectRoot, maxBuffer: TERMINAL_ANSWER_MAX,
+        ...(!QUICK.has(op) && { timeoutMs: TERMINAL_MAX_MS }),
+        program: terminalProgram(url, op, cloneDir, op === 'createWorkspace' ? { ...input, bin } : input) })
+    } catch (error) {
+      if (NOT_TRANSPORT.has(error?.code)) throw error
+      throw fail('WORKSPACE_UNREACHABLE')
+    }
+    const answer = answerLine(result.stdout)
+    if (!answer) throw fail('CLONE_WORKSPACE_FAILED')
+    if (!answer.ok) throw Object.assign(new Error(answer.message), { code: answer.code, status: 503 })
+    return answer.value
+  }
+  const probe = async botId => {
+    const bot = bots.get(botId)
+    if (!bot?.terminalId || !connection || !await supportsRemoteClones?.()) return { ready: false, reason: 'unsupported' }
+    try {
+      const { stdout } = await connection().runNodeOnTerminal({ botId, terminalId: bot.terminalId, cwd: bot.projectRoot, program: PROBE_PROGRAM })
+      return answerLine(stdout) ?? { ready: false, reason: 'tools' }
+    } catch { return { ready: false, reason: 'unreachable' } }
+  }
   const run = async (op, cloneDir, input = {}) => {
+    if (input.at) return onTerminal(op, cloneDir, input)
     const project = CLONE_DIR.exec(cloneDir ?? '')?.[1]
     // Named protection: wrong target. Only a clone folder of a registered Bot is ever written or removed.
     if (!project || ![...bots.values()].some(bot => bot.project === project)) throw fail('CLONE_WORKSPACE_INVALID', 400)
@@ -24,15 +93,17 @@ export function createCloneWorkspacePort({ bots, runnerFor = null }) {
     if (!answer.ok) throw Object.assign(new Error(answer.message), { code: answer.code, status: 503 })
     return answer.value
   }
-  return (op, cloneDir, input = {}) => {
-    const key = JSON.stringify([op, input]), last = tails.get(cloneDir)
+  const port = (op, cloneDir, input = {}) => {
+    const folder = `${input.at?.terminalId ?? ''}\0${cloneDir}`
+    const key = JSON.stringify([op, input]), last = tails.get(folder)
     if (last?.key === key) return last.done // the same call again joins the running one
     const entry = { key, done: (last?.done.catch(() => {}) ?? Promise.resolve()).then(() => run(op, cloneDir, input)) }
-    tails.set(cloneDir, entry)
-    const drop = () => { if (tails.get(cloneDir) === entry) tails.delete(cloneDir) }
+    tails.set(folder, entry)
+    const drop = () => { if (tails.get(folder) === entry) tails.delete(folder) }
     entry.done.then(drop, drop)
     return entry.done
   }
+  return Object.assign(port, { probe })
 }
 
 // SC6: the last counts the child published, display only. A child restart keeps them until the new child publishes.
@@ -78,13 +149,14 @@ export function createSeatClonesEffects({ bots, transport, lattice, processWaits
     'execution.cloneStatus': async ({ target }) => transport.cloneStatus(await current(target)),
     'execution.stopClone': async ({ target, options }) => transport.stopClone(await current(target), options),
     'conversation.releaseCloneDeliveries': ({ botId, cloneId }) => conversation.releaseCloneDeliveries(botId, cloneId),
-    'workspace.createWorkspace': ({ cloneDir, taskText }) => workspace('createWorkspace', cloneDir, { taskText }),
-    'workspace.capture': ({ cloneDir }) => workspace('capture', cloneDir),
-    'workspace.integrate': ({ cloneDir, options }) => workspace('integrate', cloneDir, { options }),
-    'workspace.cleanup': ({ cloneDir, options }) => workspace('cleanup', cloneDir, { options }),
-    'workspace.remove': ({ cloneDir }) => workspace('remove', cloneDir),
-    'workspace.captureReadOnly': ({ cloneDir }) => workspace('captureReadOnly', cloneDir),
-    'workspace.recycle': ({ cloneDir, options }) => workspace('recycle', cloneDir, { options }),
+    'workspace.createWorkspace': ({ cloneDir, taskText, at }) => workspace('createWorkspace', cloneDir, { taskText, at }),
+    'workspace.capture': ({ cloneDir, at }) => workspace('capture', cloneDir, { at }),
+    'workspace.integrate': ({ cloneDir, options, at }) => workspace('integrate', cloneDir, { options, at }),
+    'workspace.cleanup': ({ cloneDir, options, at }) => workspace('cleanup', cloneDir, { options, at }),
+    'workspace.remove': ({ cloneDir, at }) => workspace('remove', cloneDir, { at }),
+    'workspace.captureReadOnly': ({ cloneDir, at }) => workspace('captureReadOnly', cloneDir, { at }),
+    'workspace.recycle': ({ cloneDir, options, at }) => workspace('recycle', cloneDir, { options, at }),
+    'workspace.probe': ({ botId }) => workspace.probe(botId),
   }
   return async (method, params) => effects[method](params)
 }

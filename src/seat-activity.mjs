@@ -56,7 +56,14 @@ export class SeatActivity {
     this.emit(job)
   }
 
+  // The room queue lists the failed row, so the notice of its removal names that row's room.
+  clearFailure(botId) {
+    const row = this.failed.get(botId)
+    if (row && this.failed.delete(botId)) this.emit({ bot: { id: botId }, info: row })
+  }
+
   recordFailure(job, code) {
+    this.clearFailure(job.bot.id)
     this.failed.set(job.bot.id, { ...queueItem(job), status: 'failed', delivery_error: { code } })
     this.emit(job)
   }

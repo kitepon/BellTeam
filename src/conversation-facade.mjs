@@ -103,7 +103,7 @@ export function createConversationFacade({ getController, context, memberScoped 
     messagePage: (input, options) => {
       const attempt = history('history.page', input, options)
       return inherit(attempt.then(async rows => {
-        const page = validateConversationPageRows(rows, input.cards)
+        const page = validateConversationPageRows(rows, input.cards, Array.isArray(input.query?.ids))
         await attempt.completion
         return page
       }), attempt)

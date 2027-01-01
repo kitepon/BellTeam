@@ -49,11 +49,11 @@ test('normal stop acceptance invalidates synchronously and sent is not idle', as
   assert.equal(transport.currentWork(bot).state, 'unknown'); assert.equal(transport.currentWork(bot).summary, null)
   assert.equal((await stopping).status, 'stop_sent'); assert.equal(transport.currentWork(bot).state, 'unknown')
 })
-test('existing matching wait done reads idle at once (2bc28412); a later read still showing that turn running is unknown', async t => {
+test('existing matching wait done reads idle at once (2bc28412); a later row still showing that turn running leaves it idle', async t => {
   const { transport } = fixture(t, { waitProcess: async () => ({ schema: 'aiterm.agent-wait-result.v1', outcome: 'done', session_id: bot.id, launch_id: launchId, turn_id: 'turn-a' }) })
   await transport.seatTurns([bot]); assert.equal(transport.currentWork(bot).state, 'working')
   await transport.waitUntilDone({ wait_process: {} }); assert.equal(transport.currentWork(bot).state, 'idle')
-  await transport.seatTurns([bot]); assert.equal(transport.currentWork(bot).state, 'unknown')
+  await transport.seatTurns([bot]); assert.equal(transport.currentWork(bot).state, 'idle')
 })
 test('an old in-flight observer cannot restore status after stop or a new launch', async t => {
   let release, started
@@ -88,4 +88,20 @@ test('one judgment: currentWork working/idle is runningState; a turn BellTeam ru
   transport.isIdle = () => false
   const work = transport.currentWork(bot), { validateCurrentWork } = await import('../src/current-work-contract.mjs')
   assert.ok(Number.isFinite(Date.parse(work.observedAt))); assert.equal(validateCurrentWork(work).valid, true)
+})
+
+test('a held delivery reads working while our own launch is in progress, and after it before any read', async t => {
+  let finish
+  const { transport } = fixture(t, { client: { async call(name) {
+    if (name === 'pty_list') return response()
+    return new Promise(resolve => { finish = resolve })
+  } } })
+  await transport.seatTurns([bot])
+  transport.isIdle = () => false
+  const launching = transport.changeSession(bot, 'agent_launch', { session_name: bot.id })
+  assert.equal(transport.currentWork(bot).state, 'working')
+  await transport.seatTurns([bot]); assert.equal(transport.currentWork(bot).state, 'working')
+  await new Promise(done => setImmediate(done))
+  finish({ structuredContent: {} }); await launching
+  assert.equal(transport.currentWork(bot).state, 'working'); assert.equal(transport.runningState(bot.id), 'working')
 })

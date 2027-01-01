@@ -30,7 +30,7 @@ model {
       metadata { source ['src/seat-mcp.mjs', 'src/seat-mcp-session.machine.json', 'src/mcp-tools.mjs', 'src/mcp-schema.mjs', 'src/mcp-show-image.mjs', 'src/seat-image-tray.mjs', 'src/seat-name.mjs', 'src/terminals-mcp.mjs', 'src/seat-credentials.mjs', 'src/seat-credential.machine.json', 'src/remote-seat-port.mjs', 'src/remote-user-tools.mjs', 'src/remote-user-tool-host.machine.json'] }
     }
     assembly = part 'Assembly and startup' {
-      metadata { source ['src/application-services.mjs', 'src/application-runtime.mjs', 'src/application-features.mjs', 'src/conversation-assembly.mjs', 'src/members-assembly.mjs', 'src/usage-assembly.mjs', 'src/background-summary-assembly.mjs', 'src/direct-receipt-assembly.mjs', 'src/direct-receipt.machine.json', 'src/module-child-exit-reporter.mjs', 'src/server-source.mjs', 'src/terminal-key-holder.mjs', 'src/terminal-key-holder.machine.json', 'src/container-memory-control.mjs', 'src/secret-credential-refresh.mjs'] }
+      metadata { source ['src/application-services.mjs', 'src/goal-notice.mjs', 'src/observer-timer.mjs', 'src/application-runtime.mjs', 'src/application-features.mjs', 'src/conversation-assembly.mjs', 'src/members-assembly.mjs', 'src/usage-assembly.mjs', 'src/background-summary-assembly.mjs', 'src/direct-receipt-assembly.mjs', 'src/direct-receipt.machine.json', 'src/module-child-exit-reporter.mjs', 'src/server-source.mjs', 'src/terminal-key-holder.mjs', 'src/terminal-key-holder.machine.json', 'src/container-memory-control.mjs', 'src/secret-credential-refresh.mjs'] }
     }
     facades = part 'Parent facades and policy' {
       metadata { source ['src/conversation-facade.mjs', 'src/conversation-authority.mjs', 'src/members-facade.mjs', 'src/members-owner-proxy.mjs', 'src/members-owner-authorization.mjs', 'src/members-projection.mjs', 'src/work-graph-facade.mjs', 'src/lattice-facade.mjs', 'src/auth-mediation-facade.mjs', 'src/auth-mediation-provider-ingress.mjs', 'src/approval-box-parent-facade.mjs', 'src/diagnostics-facade.mjs', 'src/room-row-fan-in.mjs', 'src/owner-room-post.mjs', 'src/current-work-contract.mjs', 'src/limit-wait-release.mjs', 'src/bughub-security.mjs', 'src/source-history.mjs', 'src/vendor/login-billing-home-guard.mjs'] }
@@ -456,7 +456,7 @@ views {
     title 'A seat on another terminal calls in'
     integration.assembly -> execution 'hands in seatCredential, terminals connection and watch, seatMcp.seen'
     execution -> terminals 'connection target of the member'
-    integration.assembly <- execution 'calls in: seatCredential.issue with bot, session, terminal and kind main or fork'
+    integration.assembly <- execution 'calls in: seatCredential.issue with bot, session, terminal and kind main, fork or clone'
     integration.assembly -> integration.seat 'session name must match the bot, else SEAT_CREDENTIAL_INVALID'
     integration.assembly -> terminals 'terminal must be registered, else TERMINAL_NOT_FOUND'
     integration.assembly -> integration.seat 'ensure the loopback listener, then issue a token stored as sha256'
@@ -638,6 +638,13 @@ views {
     integration.updates <- runtime 'fence, validated and saved; a failure keeps the claim'
     integration.updates -> runtime 'repeated close of an open claim: only read the fence'
     integration.http <- integration.updates 'projection, or 400/403/404/409/503 refusal'
+  }
+
+  dynamic view integration_goal_notice {
+    title 'A turn end says that a watched goal changed'
+    integration.http -> integration.assembly 'goal inspect, list and mutate; an active goal is remembered'
+    integration.assembly -> execution 'current turn changes; at the end of a remembered turn, one goal inspect'
+    integration.http <- integration.assembly 'goals notice when availability or goal differs'
   }
 
   dynamic view integration_update_notify {

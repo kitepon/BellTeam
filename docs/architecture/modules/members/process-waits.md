@@ -59,7 +59,7 @@ Contract: [seat-clones §3 Members](../seat-clones/README.md). Handlers get the 
 
 | Caller / event | Rule |
 | --- | --- |
-| clone start with `connect` in its `taskKeys` | the clone's wait: `cloneId`, `cwd=cloneDir` |
+| clone start with `connect` in its `taskKeys` | the clone's wait: `cloneId`, `cwd=cloneDir`. A [terminal member](../seat-clones/README.md)'s clone folder is on its terminal, so its wait keeps `cloneId` and runs in `bot.project` |
 | clone start on any other task | saved exactly as a main-seat wait (no `cloneId`, `cwd=bot.project`, notices to the main seat); survives the clone. A command that needs the clone's files is connected to the clone's own task |
 | clone list / extend / cancel | every wait of the Bot, as the main seat |
 | notice while the conversation registry is unavailable | send throws; the existing settle / decision retry sends it later |

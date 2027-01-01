@@ -9,6 +9,7 @@ import { createTerminalConnection } from '../src/terminals/connection.mjs'
 import { createCredentialAgent, socketPath, AGENT_ROOT } from '../src/terminals/credential-agent.mjs'
 import { createTrustFile, trustFilePath } from '../src/terminals/trust-file.mjs'
 import { EXPORT_SCHEMA, parseExport } from '../src/terminals/trust-copy.mjs'
+import { RemoteSeats } from '../src/remote-seats.mjs'
 import { until, fakeNative, fakeSecrets, fastClock } from './helpers/terminals-native-double.mjs'
 
 const sshKeyRef = 'a1b2c3d4-1234-4234-8234-123456789abc'
@@ -59,12 +60,13 @@ test('registry: the copy is derived data (no revision bump, no change event), hi
   assert.match(await readFile(join(root, 'terminals.json'), 'utf8'), /"terminals"/)
 })
 
-test('C8 copies the host trust once in the background, joins concurrent launches, and a launch never waits for it', async t => {
+test('C8 copies the host trust once in the background, joins concurrent launches, and a launch on the terminal input never waits for it', async t => {
   const native = fakeNative(); native.localVersion = native.remoteVersion = '0.70.113'
   const gate = Promise.withResolvers()
   let exports = 0
   native.exportBinding = async ({ ref }) => { exports++; assert.equal(ref, REF); await gate.promise; return exported() }
   const { registry, connection } = await setup(t, { native })
+  await registry.update('owner-macbook', { launchInput: 'terminal' })
   const [a, b] = await Promise.all([connection.target(request), connection.target({ ...request, harness: 'codex-cli' })])
   assert.ok(a.terminal && b.terminal, 'launches went on while the export was still running')
   assert.equal(exports, 1)
@@ -261,7 +263,7 @@ test('a switched terminal gets remote + ssh + forward beside terminal; every unm
     ['AITERM_TOO_OLD', { native: switched(), mutate: native => { native.localVersion = '0.70.100' } }],
     ['AGENT_EMPTY', { native: switched({ async agentHeld() { return false } }) }],
     ['TRUST_FILE_FAILED', { native: switched({ async trustFile() { throw new Error('x') } }) }],
-    ['TRUST_COPY_MISSING', { native: switched(), trustCopy: false }],
+    ['TRUST_COPY_MISSING', { native: switched({ async exportBinding() { throw new Error('no export') } }), trustCopy: false }],
     ['UNSUPPORTED', { native: (() => { const native = fakeNative(); native.localVersion = native.remoteVersion = '0.70.113'; return native })() }]
   ]
   for (const [reason, { native, mutate, trustCopy }] of cases) {
@@ -272,9 +274,19 @@ test('a switched terminal gets remote + ssh + forward beside terminal; every unm
     assert.equal('remote' in result || 'forward' in result, false, reason)
     assert.deepEqual(other.maintenance.last('owner-macbook', 'claude-code').input, { outcome: 'terminal', reason })
   }
-  const { connection: off } = await switchedSetup(t, { native: switched(), launchInput: null })
-  assert.equal('remote' in (await off.target(request)), false, 'a terminal that is not switched never gets the new input')
+  const { connection: off } = await switchedSetup(t, { native: switched(), launchInput: 'terminal' })
+  assert.equal('remote' in (await off.target(request)), false, 'a terminal switched back never gets the new input')
   assert.equal('input' in off.maintenance.last('owner-macbook', 'claude-code'), false)
+})
+
+test('a newly registered terminal (no launchInput, no trust copy): its first launch takes the remote input and the seat URL carries the forward port', async t => {
+  const { registry, connection } = await switchedSetup(t, { native: switched(), launchInput: null, trustCopy: false })
+  assert.equal('launchInput' in (await registry.target('owner-macbook')), false)
+  const { remote, forward } = await connection.target(request)
+  const seats = new RemoteSeats({ terminals: { connection }, ingress: {}, launchContext: async () => '' })
+  seats.routes.client = { async call() { return { structuredContent: { port: 51000 } } } }
+  const route = await seats.ensureRoute({ id: 'bot-1' }, { remote, forward, url: 'http://127.0.0.1:4183/api/seat-mcp' })
+  assert.equal(route?.url, 'http://127.0.0.1:51000/api/seat-mcp')
 })
 
 test('the production core forwards the stage 2-3 native methods and the launchInput switch writes the registry', async t => {
@@ -325,7 +337,7 @@ test('remoteFor: the remote input of a switched terminal by id, no launch, no C8
   assert.match(result.revision, /^\d+:sha256:[0-9a-f]{64}$/)
   assert.equal(native.calls.some(call => call.op === 'open' || call.op === 'command'), false, 'no C8, no launch')
   assert.deepEqual(await connection.remoteFor('nope'), { reason: 'TERMINAL_NOT_FOUND' })
-  const { connection: off } = await switchedSetup(t, { native: switched(), launchInput: null })
+  const { connection: off } = await switchedSetup(t, { native: switched(), launchInput: 'terminal' })
   assert.deepEqual(await off.remoteFor('owner-macbook'), { reason: 'NOT_SWITCHED' })
   const { connection: bare } = await switchedSetup(t, { native: switched(), trustCopy: false })
   assert.deepEqual(await bare.remoteFor('owner-macbook'), { reason: 'TRUST_COPY_MISSING' })
@@ -433,7 +445,7 @@ test('resolveAuthTarget: pinned remote + os + accountOwner + version for a switc
   assert.deepEqual(await connection.resolveAuthTarget({}), { reason: 'TERMINAL_UNAVAILABLE' })
 })
 
-test('resolveAuthTarget: a newly registered terminal (no launch switch, no trust copy) signs in; concurrent calls share one run', async t => {
+test('resolveAuthTarget: a newly registered terminal (no trust copy) signs in; concurrent calls share one run', async t => {
   let exports = 0, probes = 0
   const native = switched({
     async exportBinding({ ref }) { exports++; return exported({ ref }) },
@@ -444,7 +456,7 @@ test('resolveAuthTarget: a newly registered terminal (no launch switch, no trust
   const answers = await Promise.all([1, 2, 3].map(() => connection.resolveAuthTarget({ terminalId: 'owner-macbook' })))
   assert.ok(answers.every(answer => answer.remote && answer === answers[0]))
   assert.deepEqual([exports, probes, Boolean((await registry.target('owner-macbook')).trustCopy)], [1, 1, true])
-  assert.deepEqual(await connection.remoteFor('owner-macbook'), { reason: 'NOT_SWITCHED' }, 'the seat route still needs the switch')
+  assert.ok((await connection.remoteFor('owner-macbook')).remote, 'the seat route needs no switch')
 })
 
 test('resolveAuthTarget: an absent or older remote Aiterm is updated in the background over the pinned remote', async t => {
@@ -489,7 +501,9 @@ test('runOnTerminalStdin: the value is the ssh stdin only, on the Bot\'s own ter
   for (const bad of [{ botId: 'bot-2' }, { terminalId: 'other' }, { cwd: '/etc' }, { botId: undefined }]) await assert.rejects(ask(bad), { code: 'TERMINAL_NOT_REGISTERED' })
   for (const bad of [{ command: '' }, { args: [1] }, { stdin: 1 }, { timeoutMs: 0 }, { command: 'a\0b' }]) await assert.rejects(ask(bad), { code: 'COMMAND_INVALID' })
   assert.equal(runs.length, 1, 'refusals never reach ssh')
-  const { connection: off } = await switchedSetup(t, { native, launchInput: null, memberTerminal: async () => own })
+  assert.equal((await ask({ cwd: `${own.projectRoot}/work/.clones/0123456789ab` })).exitCode, 0, 'a clone folder of that Bot')
+  for (const tail of ['work/.clones/0123456789AB', 'work/.clones/0123456789ab/x', 'work/.clones/..', 'work/other']) await assert.rejects(ask({ cwd: `${own.projectRoot}/${tail}` }), { code: 'TERMINAL_NOT_REGISTERED' })
+  const { connection: off } = await switchedSetup(t, { native, launchInput: 'terminal', memberTerminal: async () => own })
   assert.equal((await off.runOnTerminalStdin({ botId: 'bot-1', terminalId: 'owner-macbook', cwd: own.projectRoot, command: 'x', stdin: 's' })).exitCode, 0, 'the launch switch does not gate it')
 })
 
@@ -507,7 +521,7 @@ test('runNodeOnTerminal: node - with the program on stdin on every OS, behind th
   assert.deepEqual(line, { os: 'windows', cwd: '/', command: 'node', args: ['-'], timeoutMs: 20_000, maxBuffer: 1024 * 1024, connectTimeout: 10 })
   assert.equal(input, `(function () { process.chdir(${JSON.stringify(own.projectRoot)});\nprocess.stdout.write("{}")\n})()\n`)
   for (const bad of [{ botId: 'bot-2' }, { terminalId: 'other' }, { cwd: '/etc' }]) await assert.rejects(ask(bad), { code: 'TERMINAL_NOT_REGISTERED', effect: 'not_started' })
-  for (const bad of [{ program: '' }, { program: 'x'.repeat(16 * 1024 * 1024 + 1) }, { timeoutMs: 10 * 60 * 1000 + 1 }, { maxBuffer: 24 * 1024 * 1024 + 1 }]) await assert.rejects(ask(bad), { code: 'COMMAND_INVALID', effect: 'not_started' })
+  for (const bad of [{ program: '' }, { program: 'x'.repeat(24 * 1024 * 1024 + 1) }, { timeoutMs: 10 * 60 * 1000 + 1 }, { maxBuffer: 24 * 1024 * 1024 + 1 }]) await assert.rejects(ask(bad), { code: 'COMMAND_INVALID', effect: 'not_started' })
   assert.equal(runs.length, 1, 'refusals never reach ssh')
   for (const code of ['TERMINAL_TIMEOUT', 'OUTPUT_TOO_LARGE', 'TERMINAL_UNAVAILABLE']) { fail = code; await assert.rejects(ask(), { code, effect: 'unknown' }) }
   assert.equal(runs.length, 4, 'never repeated')
@@ -516,14 +530,14 @@ test('runNodeOnTerminal: node - with the program on stdin on every OS, behind th
   for (let end = 1; end < whole.lastIndexOf('()'); end++) assert.equal(spawnSync(process.execPath, ['-'], { input: whole.slice(0, end), encoding: 'utf8' }).stdout, '', whole.slice(0, end))
 })
 
-test('an unswitched terminal without a trust copy: file writes, hooks and codex-home use the pinned ssh; the seat route stays gated; a native key answers KEY_NOT_IN_AGENT', async t => {
+test('a switched-back terminal without a trust copy: file writes, hooks and codex-home use the pinned ssh; the seat route stays gated; a native key answers KEY_NOT_IN_AGENT', async t => {
   const modes = []
   const native = switched({
     async runRemote(request) { modes.push(request.args[2]); return { exitCode: 0, stderr: '', stdout: request.args[2] === 'codex-home' ? '{"ok":{"codexHome":"/h"}}\n' : request.args[2] === 'layout' ? '{"ok":{"dirs":9}}\n' : '{"ok":{}}\n' } },
     async exportBinding({ ref }) { return exported({ ref }) }
   })
   native.pathResult = (op, { path }) => ({ exists: !path.endsWith('/.git'), directory: true, writable: true })
-  const { registry, connection } = await switchedSetup(t, { native, launchInput: null, trustCopy: false })
+  const { registry, connection } = await switchedSetup(t, { native, launchInput: 'terminal', trustCopy: false })
   const at = { terminalId: 'owner-macbook', botId: 'bot-1' }
   assert.equal((await connection.writeInstructions({ ...at, body: 'x' })).reason, null)
   assert.equal((await connection.writeClaudeHooks({ ...at, hooks: {} })).reason, null)
@@ -531,10 +545,18 @@ test('an unswitched terminal without a trust copy: file writes, hooks and codex-
   assert.equal((await connection.removeInstructions({ ...at, containing: 'mark' })).reason, null)
   await assert.rejects(connection.removeInstructions({ ...at, containing: '' }), { code: 'INVALID_PROJECT_INSTRUCTIONS' })
   assert.deepEqual(modes, ['layout', 'write', 'hooks', 'harness-hooks', 'remove'])
+  const cloneId = '0123456789ab'
+  assert.equal((await connection.writeClaudeHooks({ ...at, hooks: {}, cloneId })).reason, null)
+  assert.equal((await connection.writeHarnessHooks({ ...at, harness: 'codex', hooks: {}, cloneId })).reason, null)
+  assert.deepEqual(modes.slice(5), ['harness-hooks', 'harness-hooks'])
+  for (const bad of ['0123456789AB', '../x', '', null]) {
+    await assert.rejects(connection.writeClaudeHooks({ ...at, hooks: {}, cloneId: bad }), { code: 'INVALID_PROJECT_HOOKS', status: 400 })
+    await assert.rejects(connection.writeHarnessHooks({ ...at, harness: 'codex', hooks: {}, cloneId: bad }), { code: 'INVALID_PROJECT_HOOKS', status: 400 })
+  }
   const target = await connection.target({ ...request, harness: 'codex-cli' })
   assert.deepEqual([target.codexHome, 'remote' in target], ['/h', false])
   assert.deepEqual(await connection.remoteFor('owner-macbook'), { reason: 'NOT_SWITCHED' })
-  const own = await switchedSetup(t, { native, launchInput: null, resolved: { nativeKeyRef: sshKeyRef, revision: 1 } })
+  const own = await switchedSetup(t, { native, launchInput: 'terminal', resolved: { nativeKeyRef: sshKeyRef, revision: 1 } })
   await own.registry.update('owner-macbook', { keySource: 'terminal-native' })
   assert.equal((await own.connection.writeInstructions({ ...at, body: 'x' })).reason, 'KEY_NOT_IN_AGENT')
 })

@@ -142,9 +142,11 @@ History row (what apps read in `items` of the Bot page and the full timeline):
 | | replayed user messages (`words` titled `input`: they duplicate a bubble BellTeam already shows) |
 | | unknown kinds (the kind name is the title) |
 
+OpenCode (`opencode-machine`): a failed `prompt_completed` is not an error row here. Execution writes the turn's one failure row ([opencode-seat.md "Failures"](../../opencode-seat.md#failures)). A turn that fails while nothing follows the seat (Body restart) gets no row; the delivery status on the sent message is what shows.
+
 Messages sent to the seat (Owner, Bots, schedules) are already shown by the existing bubbles; the stream's replay of them is the folded `input` line. Folded entries carry `fold_group` (the group the table gives their `view`; default the view itself): an app **may** merge consecutive folded entries of the same `fold_group` into one line (for example `hooks ×4`); opening that line opens its members. Entries with a different `fold_group`, and every `show` entry, break a group. **Background rows share one group**: the default table gives `hook`, `rate_limit`, `system`, `control`, `result` and `unknown` the one group `background`, so the hook lines of a tool use (`hook_started`, `hook_response`) and the `rate_limit` / `control` lines that arrive between them are one run, one closed line "background ×n" the Owner can open; at the end of a turn the folded `result` (`done: 2.5s`), an unknown kind such as `command_lifecycle` (its raw JSON stays inside the fold) and the `Stop` hook join the same run instead of leaving three lines (Owner 2026-11-21 01:43 JST via Tronie, a471-tune-tail; Owner 2026-11-21 01:14 JST: 「Hook の表示は畳んでくれ」; before, each `rate_limit` line cut the run of `hook` lines into several). The grouping is made here, by the table, so the four apps draw it the same way and no app changes; a `show` entry (a card, words, an error) still breaks the run. Thinking text: Claude Code's `-p` stream carries it empty by default; Aiterm's host sends `set_max_thinking_tokens {thinking_display:"summarized"}` after initialize, so the stream carries the vendor's first-person summary (1-3 sentences), not raw thinking (Elegg, measured 2026-11-20, Opus 5.5 / Sonnet 5.5 / Fable 5.2). The row `text` is cut at 20000 characters (`truncated: true`); the raw line is always available by `seq`.
 - Cards: one entry per request; its `request.status` changes in place (the entry keeps its `id`/`seq` and `at`), so apps redraw from the page they re-read. The Bot page `items` use the existing paging (`before`/`after`); machine events are one more source merged by `at`.
-- SSE: `/api/events` change event `{topics:["timeline"], botIds:[botId], roomIds:[]}` per stored envelope and per request status change, no body. A card that waits for the Owner (and only that) pushes through `notifications.question`; a request the seat answers itself never pushes.
+- SSE: `/api/events` change event `{topics:["timeline"], botIds:[botId], roomIds:[]}` per stored envelope that changes a drawn row, writes a `local` record, changes a card's status or starts a new launch (execution [machine-stream.md](../execution/machine-stream.md) "A stored line with nothing to draw"), and per request status change, no body. A card that waits for the Owner (and only that) pushes through `notifications.question`; a request the seat answers itself never pushes.
 - Machine events and cards belong to the Bot's direct log (`roomId` null), also when the turn started from a room.
 
 - History page compatibility: the machine entries are one more card source of the Bot page (`history.page` `cards` is 2 or 3 long), added only when the Bot has machine entries, so a body with an older conversation module keeps working until a machine seat exists.
@@ -321,7 +323,7 @@ A sent row's `delivery` (and each `deliveries[].delivery` of a room post) change
 
 **Unfinished** = `delivery`, or any `deliveries[].delivery`, is `queued`, `dispatching`, `running`, `steered` or `unknown` (an unconfirmed send can still be reported `running` or `delivered` later, so a row that stays `unknown` for good costs one bounded page per refresh). Every other value (and a row without one) is finished.
 
-On every refresh of a conversation (change event, reconnect, return to the app), after the existing `?limit=10` and `?after=<last held id>` reads:
+On every refresh of a conversation (change event, reconnect, return to the app), after the existing `?limit=10` and `?after=<last held id>` reads (an app that reads by id, read-light.md D7b, does step 1 and then one `?ids=` read for all those rows instead of steps 2 to 4; it keeps steps 2 to 4 for a server that answers without `by_ids`):
 
 1. After merging the existing reads, take each held server row (not a local echo) that is unfinished and that neither read returned.
 2. `S` is the held server row right after it in the merged list. Read `<conversation>/messages?limit=10&before=<S.id>&before_at=<S.at>`. The page ends just before `S`, so it holds the unfinished row. A row already returned by such a page in this refresh needs no read of its own.
@@ -329,6 +331,23 @@ On every refresh of a conversation (change event, reconnect, return to the app),
 4. If the page does not hold the row, repeat in the same refresh: with the new successor when the page brought a row that was not held, otherwise with the next held row after `S`. Stop when the row is returned or the cursor reaches the rows of the base reads. Each step adds a row or moves the cursor forward, so it ends.
 
 A failed extra page does not discard the merged base reads and shows no conversation error.
+
+### One read by id (`ids`)
+
+The rule above costs one page per unfinished row on every refresh (Owner's server 2027-01-02: 5 peer rows `running` 47 to 567 rows back in one room, 2 + 5 reads per refresh, 6.0 message reads a second). The server answers all of them in one read; an app that uses it replaces steps 2 to 4 (design: read-light.md D7b).
+
+| | |
+| --- | --- |
+| Request | `GET /api/rooms/:id/messages?ids=<id>&ids=<id>...` and `GET /api/bots/:id/messages?ids=...`: the parameter repeated, 1 to 50 ids, each 1 to 200 characters. `seat` keeps its meaning for a Bot. |
+| Refused | `400 {"error":"CONVERSATION_REQUEST_INVALID"}`: more than 50 ids, an empty or longer id, or `ids` beside `limit`, `before`, `after`, `before_at` or `after_at`. Nothing is cut silently. |
+| Answer | `200 {"items":[...],"by_ids":true}`: each found row once, in the item shape of the page, oldest first. No `has_more`, no `remaining_before`. |
+| Absent | An id that is not a saved message row of the conversation the path names: gone, of another conversation, a card, a machine row. No error and no marker per id. |
+| Access | The check of the page for the same path (`history.page`: the Bot exists; the room exists and a Bot actor is its member). |
+| Work | One `history.page` call with `query.ids` and `cards: []`; the child takes the rows from the index the page uses (`rowsByIds`: position by id). No page is cut and no card source or machine stream is read. |
+| Older server | It ignores `ids` and answers the newest page, which has no `by_ids`. An app uses rows for this purpose only from an answer with `by_ids: true`. |
+| Older conversation child | It refuses `query.ids`. The Body then answers the newest page without `by_ids`, as an older server does. Release order: the child first or with the Body; rollback the Body first. |
+
+Apple: the pages of one refresh reach the screen in one write after the last read, and a refresh that changed no row writes nothing (each write draws the whole conversation again).
 
 | When a held row is | What a refresh does |
 | --- | --- |

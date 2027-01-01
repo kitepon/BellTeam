@@ -127,3 +127,21 @@ test('removal stops clones before the folder goes, halts on an unconfirmed sessi
   assert.deepEqual(down.order, ['transport.stop', 'stopBot', 'bots.remove', 'removeBot'])
   assert.match(down.logs.join(''), /SEAT_CLONES_UNAVAILABLE/)
 })
+
+test('a terminal clone keeps its cloneId and runs in the Bot project; set_avatar reads the server project, not cloneDir', async () => {
+  const s = setup()
+  s.host.registry = { get: () => ({ id: 'bot-a', project: '/proj', terminalId: 'mac' }) }
+  await s.start({ clone: { ...clone, cloneDir: '/Users/x/bots/bot-a/work/.clones/aaaaaaaaaaaa' } })
+  await tick()
+  assert.equal(s.runs[0].cwd, '/proj')
+  assert.equal(s.host.readSchedules()[0].cloneId, clone.cloneId)
+  s.runs[0].finish(); await tick(); await tick()
+  assert.equal(s.sent.at(-1).target, 'bot-a#' + clone.cloneId)
+
+  const project = mkdtempSync(join(tmpdir(), 'terminal-bot-'))
+  writeFileSync(join(project, 'a.png'), 'png')
+  let saved
+  const registry = { get: () => ({ id: 'bot-a', project, terminalId: 'mac' }), update: async (_, changes) => { saved = changes; return { id: 'bot-a' } } }
+  await callMemberTool({ name: 'set_avatar', args: { path: 'a.png' }, from: 'bot-a', registry, clone: { ...clone, cloneDir: '/Users/x/nowhere' } })
+  assert.match(saved.avatar, /^data:image\/png;base64,/)
+})

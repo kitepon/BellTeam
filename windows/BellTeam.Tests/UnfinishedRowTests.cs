@@ -8,12 +8,14 @@ namespace BellTeam.Tests;
 // machine-stream.md "Held unfinished rows are re-read": delivery changes in place, so an unfinished row older than the newest 10 is read again.
 public sealed class UnfinishedRowTests
 {
-    private sealed record Row(string Id, int Second, string? Delivery = null);
+    private sealed record Row(string Id, int Second, string? Delivery = null, bool Tool = false, string Text = "");
     private sealed class Server
     {
         public List<Row> History { get; } = [];
         public List<string> Before { get; } = [];
         public bool FailBefore;
+        public bool ReadsById; // read-light.md D7b: false is a server from before the ids read
+        public List<string[]> ById { get; } = [];
         public HttpResponseMessage Answer(HttpRequestMessage request)
         {
             var path = request.RequestUri!.AbsolutePath; var query = request.RequestUri.Query;
@@ -21,13 +23,18 @@ public sealed class UnfinishedRowTests
             {
                 string Value(string name) => query.TrimStart('?').Split('&').Select(part => part.Split('=')).Where(part => part[0] == name).Select(part => Uri.UnescapeDataString(part[1])).FirstOrDefault() ?? "";
                 var rows = History.OrderBy(row => row.Second).ToList();
-                if (Value("after") is { Length: > 0 } after) rows = rows.Skip(rows.FindIndex(row => row.Id == after) + 1).ToList();
+                var asked = query.TrimStart('?').Split('&').Where(part => part.StartsWith("ids=")).Select(part => Uri.UnescapeDataString(part[4..])).ToArray();
+                if (asked.Length != 0) ById.Add(asked);
+                if (asked.Length != 0 && ReadsById) rows = rows.Where(row => asked.Contains(row.Id)).ToList();
+                else if (Value("after") is { Length: > 0 } after) rows = rows.Skip(rows.FindIndex(row => row.Id == after) + 1).ToList();
                 else
                 {
                     if (Value("before") is { Length: > 0 } before) { Before.Add(before); if (FailBefore) return new(System.Net.HttpStatusCode.InternalServerError); rows = rows.Take(rows.FindIndex(row => row.Id == before)).ToList(); }
-                    rows = rows.TakeLast(int.Parse(Value("limit"))).ToList();
+                    rows = rows.TakeLast(int.Parse(Value("limit") is { Length: > 0 } limit ? limit : "10")).ToList(); // an older server answers ids with its newest page
                 }
-                return StubHandler.Json(JsonSerializer.Serialize(new { items = rows.Select(row => new { id = row.Id, kind = "message", direction = "outgoing", at = DateTimeOffset.UnixEpoch.AddSeconds(row.Second), message = row.Id, delivery = row.Delivery }), has_more = false }));
+                return StubHandler.Json(JsonSerializer.Serialize(new { items = rows.Select(row => new { id = row.Id, kind = row.Tool ? "machine_event" : "message", direction = "outgoing", at = DateTimeOffset.UnixEpoch.AddSeconds(row.Second), message = row.Id, delivery = row.Delivery,
+                    delivery_tracking = new { state = row.Delivery ?? "none" }, image_urls = new[] { "/i/" + row.Id },
+                    machine_event = row.Tool ? new { view = "tool_use", display = "fold", fold_group = "tool", text = row.Text } : null }), has_more = false, by_ids = asked.Length != 0 && ReadsById }));
             }
             return StubHandler.Json(path switch { "/api/session" => """{"authenticated":true,"authMode":"local"}""", "/api/bots" => ApiTests.Bots, "/api/owner" => ApiTests.Owner, "/api/queue" => ApiTests.EmptyQueue, "/api/rooms" => ApiTests.Rooms, "/api/settings" => """{"settings":[{"id":"routing","status":"enabled"}]}""", _ => "{}" });
         }
@@ -77,6 +84,50 @@ public sealed class UnfinishedRowTests
         Finish(server); server.History.AddRange(Rows("gap", 101, 10)); await workspace.RefreshAsync();
         Assert.Equal("delivered", Delivery(workspace, "u")); Assert.Equal(["r200", "gap101"], server.Before);
         Assert.Equal(server.History.OrderBy(row => row.Second).Select(row => row.Id), workspace.Messages.Select(item => item.Message.Id));
+    }
+
+    [Fact]
+    public async Task OneReadByIdReturnsEveryUnfinishedRow()
+    {
+        var server = new Server { ReadsById = true };
+        server.History.AddRange(Enumerable.Range(1, 60).Select(second => new Row("u" + second, second, "running")));
+        server.History.AddRange(Rows("r", 100, 12));
+        using var workspace = await OpenAsync(server);
+        var held = workspace.Messages.Where(item => item.Message.Delivery == "running").Select(item => item.Message.Id).ToArray();
+        server.History[server.History.FindIndex(row => row.Id == held[0])] = new(held[0], int.Parse(held[0][1..]), "delivered");
+        await workspace.RefreshAsync();
+        Assert.Equal(held.Reverse().Chunk(50), server.ById); // newest first, at most 50 a request
+        Assert.Equal(2, server.ById.Count);
+        Assert.Empty(server.Before);
+        Assert.Equal("delivered", Delivery(workspace, held[0]));
+    }
+
+    [Fact]
+    public async Task AServerWithoutTheReadByIdIsAskedOnce()
+    {
+        var server = new Server(); server.History.Add(new("u", 100, "running")); server.History.AddRange(Rows("r", 101, 12));
+        using var workspace = await OpenAsync(server);
+        await workspace.RefreshAsync();
+        await workspace.RefreshAsync();
+        Assert.Single(server.ById);
+        Assert.Equal(["r101", "r101"], server.Before);
+    }
+
+    // A refresh that brings nothing new announces no row and writes the list once, also with a folded line, arrays, JSON values and a held unfinished row.
+    [Fact]
+    public async Task AnUnchangedRefreshDrawsNothingAgain()
+    {
+        var server = new Server(); server.History.Add(new("u", 100, "running")); server.History.AddRange(Rows("old", 101, 15));
+        server.History.AddRange([new("t1", 200, Tool: true), new("t2", 201, Tool: true), new("last", 202)]);
+        using var workspace = await OpenAsync(server);
+        var announced = new List<string>();
+        foreach (var item in workspace.Messages) item.PropertyChanged += (_, _) => announced.Add(item.Message.Id);
+        var writes = workspace.ListWrites;
+        await workspace.RefreshAsync();
+        Assert.Equal((0, 1), (announced.Count, workspace.ListWrites - writes));
+        server.History[server.History.FindIndex(row => row.Id == "t2")] = new("t2", 201, Tool: true, Text: "changed");
+        await workspace.RefreshAsync();
+        Assert.Equal(["t1"], announced); // the folded line, by its head row
     }
 
     [Fact]

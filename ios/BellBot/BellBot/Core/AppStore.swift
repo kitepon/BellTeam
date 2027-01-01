@@ -128,17 +128,24 @@ final class AppStore: ObservableObject {
     var routingEnabled: Bool { featureSettings.first { $0.id == "routing" }?.status == "enabled" }
     var notificationsEnabled: Bool { featureSettings.first { $0.id == "notifications" }?.status == "enabled" }
     @Published var bots: [Bot] = [] {
-        didSet { LatticePalette.roster = Dictionary(bots.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }) }
+        didSet {
+            LatticePalette.roster = Dictionary(bots.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            LatticePictures.shared.set(bots: LatticePalette.roster.mapValues(\.avatar))
+        }
     }
     /// a480: why the last pin/unpin failed; the lists show it in an alert.
     @Published var pinError: String?
     @Published private(set) var pendingBotDeletionIDs: Set<String> = []
     @Published var rooms: [Room] = []
-    @Published var owner: Owner?
+    @Published var owner: Owner? { didSet { LatticePictures.shared.set(owner: owner?.avatar ?? "") } }
     @Published var eventRevision = 0
     /// Latest browser_session_opened event (no reload); the desktop workspace decides whether to show it.
     @Published var browserSessionOpened: BrowserSessionOpened?
     @Published private(set) var eventConnectionRevision = 0
+    /// machine-stream.md "One read by id": the event connection on which this server answered an `ids` read without `by_ids`.
+    /// It is a server from before that read, and is not asked again until the stream connects anew (a swapped server is met then).
+    var rowsByIDUnansweredOn: Int?
+    var answersRowsByID: Bool { rowsByIDUnansweredOn != eventConnectionRevision }
     let conversationChanges = PassthroughSubject<ChatTarget, Never>()
     let scheduleChanges = PassthroughSubject<Set<ChatTarget>, Never>()
     /// A job-title master or request change (topic "job-titles"), or a reconnect where anything may have changed.
@@ -854,10 +861,14 @@ final class AppStore: ObservableObject {
         let currentIDs = Set(fetched.map(\.id))
         let removedIDs = Set(bots.map(\.id)).subtracting(currentIDs)
         if bots != fetched { bots = fetched }
-        pendingBotDeletionIDs.formIntersection(currentIDs)
-        chatPath.removeAll { target in
-            if case .bot(let id) = target { return removedIDs.contains(id) }
-            return false
+        // An unchanged list writes nothing: a write to a published field, also of the same value, rebuilds every screen that reads the store.
+        let pending = pendingBotDeletionIDs.intersection(currentIDs)
+        if pending != pendingBotDeletionIDs { pendingBotDeletionIDs = pending }
+        if !removedIDs.isEmpty {
+            chatPath.removeAll { target in
+                if case .bot(let id) = target { return removedIDs.contains(id) }
+                return false
+            }
         }
         for id in removedIDs {
             removeDraft(for: .bot(id))

@@ -136,3 +136,32 @@ test('AGENT_RESUME_REQUIRED は休止席への適用を保留にし、失敗を�
   assert.equal(logs.some(line => line.includes('SERVER_MODEL_CONFIGURATION_FAILED')), false)
   assert.equal(admin.applications.size, 0)
 })
+
+test('停止は分身の停止を待たずに返り、後の失敗はログに残る', async () => {
+  let fail
+  const logged = [], tracked = []
+  const admin = new BotAdministration({
+    bots: new Map(), rooms: {}, writeLog: line => logged.push(line), trackCompletion: promise => tracked.push(promise),
+    transport: { async interrupt() { return { botId: 'bot-a', status: 'stop_sent' } } },
+    seatClones: { stopBot: () => new Promise((_, reject) => { fail = reject }) },
+  })
+  assert.deepEqual(await admin.stop({ id: 'bot-a' }), { botId: 'bot-a', status: 'stop_sent' })
+  fail(new Error('down'))
+  await Promise.all(tracked)
+  assert.match(logged.join(''), /seat-clones error: bot-a: down/)
+})
+
+test('設定の反映が終わるか取り下げられたら、その Bot の bots の知らせを一回送る', async () => {
+  const { bots } = registry({ id: 'bot-a', harness: 'claude', model: 'opus' })
+  const notices = []
+  const results = [async () => {}, async () => ({ mode: 'deferred' }), async () => { throw new Error('x') }]
+  const admin = new BotAdministration({ bots, rooms: {}, writeLog: () => {}, transport: {
+    async isRunning() { return true }, reconfigure: () => results.shift()(), activity: { emitChange: change => notices.push(change) },
+  } })
+  for (const model of ['sonnet', 'haiku', 'opus']) {
+    notices.length = 0
+    await admin.update('bot-a', { model }, { waitForApplication: true }).catch(() => {})
+    await tick()
+    assert.deepEqual(notices, [{ all: false, topics: ['bots'], botIds: ['bot-a'], roomIds: [] }], model)
+  }
+})

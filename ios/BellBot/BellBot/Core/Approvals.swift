@@ -350,21 +350,32 @@ final class ApprovalsModel: ObservableObject {
         }
     }
 
-    /// One lookup per decision that is open or recent: a found link is read again each round (the chart moves), a 404 is asked again after \(Int(linkRetry)) s (the engine links at its own cadence).
+    /// One lookup per decision that is open or recent: the engine is asked each round, the chart only when its answer changed (ApprovalLinkResolver.readsChart); a 404 is asked again after \(Int(linkRetry)) s (the engine links at its own cadence).
     func refreshLinks(api: BellAPI) async {
         let wanted = records.filter { $0.canAnswer || Date().timeIntervalSince($0.updatedAt) < 3600 }.prefix(60)
         var changed = false
         for r in wanted {
-            let known = links[r.id]
-            if let known, known.link == nil, Date().timeIntervalSince(known.at) < Self.linkRetry { continue }
-            switch await resolver.lookup(r.id, api: api) {
-            case .linked(let l): if known?.link != l { changed = true }; links[r.id] = (l, Date())
-            case .notLinked: if known == nil || known?.link != nil { changed = true }; links[r.id] = (nil, Date())
-            case .unknown: break
-            }
+            if let known = links[r.id], known.link == nil, Date().timeIntervalSince(known.at) < Self.linkRetry { continue }
+            if take(await resolver.lookup(r.id, api: api), for: r.id) { changed = true }
             if Task.isCancelled { return }
         }
         if changed { rebuild() }
+    }
+
+    /// The Owner opened this decision: its card is drawn from the chart as it is now.
+    func refreshLink(_ id: String, api: BellAPI) async {
+        guard records.contains(where: { $0.id == id }) else { return }
+        if take(await resolver.lookup(id, api: api, opened: true), for: id) { rebuild() }
+    }
+
+    /// Keeps the lookup's answer; true when what the screen draws changed.
+    private func take(_ outcome: ApprovalLinkResolver.Outcome, for id: String) -> Bool {
+        let known = links[id]
+        switch outcome {
+        case .linked(let l): links[id] = (l, Date()); return known?.link != l
+        case .notLinked: links[id] = (nil, Date()); return known == nil || known?.link != nil
+        case .unknown: return false
+        }
     }
 
     // MARK: Local state

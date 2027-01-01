@@ -49,8 +49,9 @@ function validate(record, stored = false) {
   if (record.sudoKeyRef !== undefined) checkRef('sudoKeyRef', record.sudoKeyRef, 'sudo password')
   for (const field of ['keySource', 'sudoKeySource']) if (record[field] !== undefined && !SOURCES.includes(record[field])) throw invalid(`${field} must be terminal-native or secret`)
   for (const field of ['bindingRef', 'sshKeyRequest', 'sudoKeyRequest']) if (record[field] !== undefined && (typeof record[field] !== 'string' || !uuid.test(record[field]))) throw invalid(`${field} must be a UUID`)
-  // launchInput (a532b4 stage 3): 'remote' = this terminal's launches use Aiterm's generic remote input when its conditions hold; absent = `terminal`.
-  if (record.launchInput !== undefined && record.launchInput !== 'remote') throw invalid('launchInput must be "remote" or absent')
+  // launchInput (a532b4 stage 3): this terminal's launches use Aiterm's generic remote input when its conditions hold (absent = 'remote');
+  // 'terminal' = switched back to the `terminal` input.
+  if (![undefined, 'remote', 'terminal'].includes(record.launchInput)) throw invalid('launchInput must be "remote", "terminal" or absent')
   // maintainInput (a532b4 stage 5): 'remote' = this terminal's check, C8 and folder commands use Aiterm's one-shot CLIs on the pinned ssh when their conditions hold.
   if (record.maintainInput !== undefined && record.maintainInput !== 'remote') throw invalid('maintainInput must be "remote" or absent')
   // trustCopy (a532b4 stage 2): the public host trust as Aiterm's export said it; set only by setTrustCopy, never by a caller.

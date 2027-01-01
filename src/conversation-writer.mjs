@@ -32,6 +32,11 @@ export function forwardConversationWriter(writer, forward) {
   return { ready }
 }
 
+// log-append.md: a received message, a delivery status and an answer or error word are on disk before they are shown.
+// A plain interim word or a summary is not worth an fsync each; the CLI's own record still holds the words.
+const needsSync = record => record.schema !== 'bellteam.delivery-summary.v1'
+  && (record.schema !== 'bellteam.interim-word.v1' || Boolean(record.kind))
+
 export class ConversationWriter {
   constructor({ logPath, now, id, onMessage, failureFields = deliveryFailureFields }) {
     this.logPath = logPath
@@ -42,7 +47,7 @@ export class ConversationWriter {
     this.appendQueue = Promise.resolve()
   }
 
-  async append(record) {
+  async append(record, { sync = needsSync(record) } = {}) {
     const line = `${JSON.stringify(record)}\n`
     const saved = this.appendQueue.then(async () => {
       await mkdir(dirname(this.logPath), { recursive: true })
@@ -58,7 +63,7 @@ export class ConversationWriter {
           if (tail[0] !== 0x0a) separator = '\n'
         }
         await file.writeFile(separator + line)
-        await file.sync()
+        if (sync) await file.sync()
       } finally { await file.close() }
     })
     this.appendQueue = saved.catch(() => {})

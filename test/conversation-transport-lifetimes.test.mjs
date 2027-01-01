@@ -13,6 +13,7 @@ function fixture(t, { kinds = ['delivery.status'], dispatch = async () => ({ app
     client: { async call(name) {
       calls.push(name)
       if (name === 'pty_send') { native++; assert.ok(gate.snapshot().active >= 2); return { structuredContent: { mode: 'agent_dispatch', session_id: bot.id, launch_id: launch, event_cursor: 10, wait_process: { executable: 'fake', args: [] } } } }
+      if (name === 'stream_read') return {}
       if (name === 'pty_observe') return { _meta: { 'aiterm/interim_words': { schema: 'aiterm.interim-words.v1', event_cursor: 10, words: interim } } }
       if (name === 'pty_read') return { structuredContent: { schema: 'aiterm.pty-read-result.v1', mode: 'agent_transcript', turn_id: 'turn-a', text: 'reply' } }
       if (name === 'pty_list') return { _meta: { 'aiterm/seat_turns': { schema: 'aiterm.seat-turns.v1', seats: [{ session_id: bot.id, launch_id: launch, harness: 'codex-cli', turn: { state: 'running', turn_id: 'turn-a', event_cursor: 10, wait_process: { executable: 'fake', args: [] } } }] } } }

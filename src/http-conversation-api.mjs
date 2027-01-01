@@ -1,6 +1,6 @@
 import { pipeline, Readable } from 'node:stream'
 import { CLONE_ID } from './direct-log-record.mjs'
-import { json, readJson } from './http-response.mjs'
+import { json, newestPage, readJson, sendList } from './http-response.mjs'
 import { withWorkingWord } from './working-words.mjs'
 import { webMessage, messageImages, MESSAGE_MAX_BYTES } from './http-messages.mjs'
 import { validReplyQuote, validReplyTo } from './reply-reference.mjs'
@@ -59,7 +59,7 @@ export function createBotConversationApi({ bots, transport, messagePage, messeng
       if (request.method === 'GET') {
         const seat = url.searchParams.get('seat')
         if (seat !== null && seat !== 'main' && !CLONE_ID.test(seat)) return json(response, 400, { error: 'SEAT_INVALID' })
-        return json(response, 200, await messagePage('bots', botId, url))
+        return sendList(request, response, await messagePage('bots', botId, url), { keep: newestPage(url) })
       }
       if (request.method === 'POST') {
         // The client closed before the whole body arrived: nothing was read, saved or accepted and no one can read an answer (BugHub 6c6db2ae).

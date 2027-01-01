@@ -94,9 +94,19 @@ export class BotScheduler {
     return this.withOperationContext(async options => {
       await this.refreshRoster(options)
       const bots = botIds ? botIds.map(id => this.registry.get(id)).filter(Boolean) : [...this.registry.values()]
+      // A run for every Bot (any roster change names none) reads them in one call, as the due check does; a Bot the answer leaves out is read alone.
+      // A row changed since this read is refused by the claim's expectedRevision, and its own change starts the next run.
+      let listed = new Map()
+      if (!botIds) {
+        try { listed = new Map((await this.registry.listAllSchedules?.(options) ?? []).map(item => [item.id, item.schedules])) }
+        catch (error) {
+          if (STOPPED.includes(error.code) || error.code === 'MEMBERS_NOT_ACCEPTED') return
+          reportError(error)
+        }
+      }
       for (const bot of bots) {
         try {
-          for (const schedule of await this.registry.listSchedules(bot.id, options)) {
+          for (const schedule of listed.get(bot.id) ?? await this.registry.listSchedules(bot.id, options)) {
             if (schedule.kind !== 'after_turn' || !schedule.enabled) continue
             const observedTurn = this.transport.currentTurn(bot.id)
             if (observedTurn.state === 'unknown') continue

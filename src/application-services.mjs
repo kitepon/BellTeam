@@ -27,6 +27,8 @@ import { RoomRowFanIn } from './room-row-fan-in.mjs'
 import { CapacityContinuation } from './capacity-continuation.mjs'
 import { createSecretUse } from './secret-use.mjs'
 import { BotGoals } from './bot-goals.mjs'
+import { watchGoals } from './goal-notice.mjs'
+import { createObserverDue, OBSERVER_TICK_MS } from './observer-timer.mjs'
 import { AitermClient } from './aiterm-client.mjs'
 import { AitermGenerationClient } from './aiterm-generation-client.mjs'
 import { ConfigurationIntents } from './configuration-intents.mjs'
@@ -279,6 +281,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const membersAdmission = new MembersAdmission()
   // seat-clones SC7: null facade = module absent. Neighbors hold these ports from the start; the child is built further down.
   let seatClones = null, seatClonesModule = null, reportCloneError = () => {}
+  let goalWatch = null
   // The selected execution engine that can run clones (its generation), or null. An older release rejects the clone methods.
   const cloneEngine = () => {
     if (!execution) return 'builtin'
@@ -292,6 +295,12 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const executionHandoffSupport = new Map()
   const executionBoundStreamSupport = new Map()
   const executionCloneSupport = new Map()
+  const executionRemoteCloneSupport = new Map()
+  // Terminal members get clones only from an engine that declares it; asked again at every probe.
+  const supportsRemoteClones = () => {
+    const current = execution?.controller.snapshot()
+    return Boolean(current?.available && executionRemoteCloneSupport.get(current.currentVersionId) === true)
+  }
   const modelHandoffGeneration = () => {
     const current = execution?.controller.snapshot()
     return current?.available && executionHandoffSupport.get(current.currentVersionId) === true ? current.generation : null
@@ -376,7 +385,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     },
     conversation: () => conversationAssembly, enabled: () => !aiControl.paused,
     // a room row's subtitle is its members' newest summary (http-room-api roomSummary), so rooms refresh with the member list.
-    notify: () => notify?.({ type: 'bots', topics: ['bots', 'rooms'] }) })
+    // No `type`: the apps read the two lists, not everything (change-notices.md).
+    notify: botId => notify?.({ all: false, topics: ['bots', 'rooms'], botIds: botId ? [botId] : [], roomIds: [] }) })
   // Stable native port: one generation until the updater publishes an activated candidate.
   const initialClient = client ?? new AitermClient({ ...aiterm, ...(seatRuntime ? { seatProject: root } : {}), environmentReady: botEnvironments?.ready })
   executionClient = new AitermGenerationClient({ client: initialClient, runtimeCapture: null })
@@ -474,7 +484,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const bindSeatMcpCallCount = read => { seatMcpCallCount = read }
   const seatCredential = Object.freeze({
     async issue({ botId, sessionName, terminalId, kind = 'main' }) {
-      if (!await seatCredentialMatches({ botId, sessionName, kind }, name => transport.forkSeat?.(name)))
+      if (!await seatCredentialMatches({ botId, sessionName, kind }, name => transport.forkSeat?.(name), name => seatClones?.resolveSession({ sessionName: name })))
         throw Object.assign(new Error('SEAT_CREDENTIAL_INVALID'), { code: 'SEAT_CREDENTIAL_INVALID', status: 400 })
       if (!terminals) throw TERMINALS_UNAVAILABLE()
       const terminal = await terminals.registry.get(terminalId)
@@ -548,6 +558,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       executionHandoffSupport.set(factory.versionId, supported)
       executionBoundStreamSupport.set(factory.versionId, factory.supportsSeatStreamFencedSend === true)
       executionCloneSupport.set(factory.versionId, factory.supportsSeatClones === true)
+      executionRemoteCloneSupport.set(factory.versionId, factory.supportsRemoteClones === true)
       // Older engines reject unknown port keys; remote-seat ports go only to engines that declare them.
       const cli = usageAssembly?.harnessCli
       const harnessPort = factory.supportsHarnessCli === true && cli && typeof cli.installed === 'function' && typeof cli.watch === 'function'
@@ -577,7 +588,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
           ...(factory.supportsSeatMcpSeen === true ? { seatMcp: { seen: name => seatMcpSeen(name) } } : {}),
           ...(factory.supportsRemoteUserTools === true ? { userTools: { list: listUserToolsFor, callerReplace: aitermCallerReplaceSupported() } } : {}) } } : {}
       return Object.freeze({ ...factory, createExecutionDispatcher: input => {
-        input = { ...input, ports: { ...input.ports, ...remote, ...harnessPort, ...geminiWebMount, ...imageTrayMount, ...streamPort, ...localMcpPort, ...clonePort, ...(factory.supportsOpenCode === true ? { openCode: openCodePort({ settings: () => settings }) } : {}), ...(memoryBudget ? { memoryBudget } : {}) } }
+        input = { ...input, ports: { ...input.ports, ...remote, ...harnessPort, ...geminiWebMount, ...imageTrayMount, ...streamPort, ...localMcpPort, ...clonePort, ...(factory.supportsOpenCode === true ? { openCode: openCodePort({ settings: () => settings, ...(factory.supportsOpenCodeLanguage === true ? { userLanguage: async () => (await ownerProfile.get()).language } : {}) }) } : {}), ...(memoryBudget ? { memoryBudget } : {}) } }
         if (rateLimitFallback) input.ports.continuation = { ...input.ports.continuation, rateLimitFallback }
         if (factory.supportsRemoteSeats !== true) input.ports.native = refuseRemoteSeatLaunch({ native: input.ports.native, bots,
           botsRoot: join(root, 'bots'), versionId: factory.versionId, record: report => diagnostics.record(report) })
@@ -594,13 +605,15 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const transport = execution?.transport ?? createManagedTransport({ backgroundSummary, membersAdmission, client: executionClient, harnessCli: usageAssembly?.harnessCli ?? null,
     configurationRequests: new ConfigurationRequests({ client: executionClient, intents: new ConfigurationIntents(join(root, 'state/configuration-intents'),
       { trustedAnchor }) }),
-    reportError: report => diagnostics.record(report), localSeatMcp, openCode: openCodePort({ settings: () => settings }), ...seatPorts, ...storagePorts,
+    reportError: report => diagnostics.record(report), localSeatMcp, openCode: openCodePort({ settings: () => settings, userLanguage: async () => (await ownerProfile.get()).language }), ...seatPorts, ...storagePorts,
     assertWorkAllowed: () => aiControl.assertEnabled(), requireMember })
   scheduleTurns = transport
   if (!members) bots.currentTurn = botId => transport.currentTurn(botId)
   const idleSessions = execution ? null : new IdleSessions({ bots, transport, pressure: memoryPressure({ limitBytes: () => positive(readMemoryBudget()?.limitGb, 2 ** 30) }),
     soft: () => positive(readMemoryBudget()?.softPercent, 0.01), idleMs: () => positive(readMemoryBudget()?.idleMinutes, 60_000) })
-  const goals = execution?.goals ?? new BotGoals({ transport, admitWork: () => aiControl.admit(), reportError: goalError })
+  goalWatch = watchGoals({ goals: execution?.goals ?? new BotGoals({ transport, admitWork: () => aiControl.admit(), reportError: goalError }),
+    transport, bots, notify: change => notify?.(change), reportError: goalError })
+  const goals = goalWatch
   conversationPorts.transport = transport
   // profiles.md "Model pill display label": a changed label redraws only the Bots that show that harness.
   models.watchLabels?.(harness => {
@@ -674,7 +687,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   // limit-wait.md: so does a member's saved harness, model or effort (that member) and a saved fallback list (everyone).
   releaseHeldOnSave({ bots, settings: usage?.settings, receipts: directMessages.receipts, reviewCutTurns: botIds => transport.reviewCutTurns?.(botIds) })
   const harnessAuth = usage?.harnessAuth ?? new HarnessAuth({ bots, client: transport.client, accounts })
-  let pollTimer = null, pollWork = null
+  let pollTimer = null, pollWork = null, observer = null
   const pollConversation = () => {
     if (!pollWork) {
       const result = conversationAssembly.run({ kind: 'observer' }, () => conversationAssembly.facade.selfTurns.poll())
@@ -684,10 +697,10 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     return pollWork
   }
   const sweepForks = conversationAssembly ? createForkSweepTick(() => conversationAssembly.run({ kind: 'observer' }, () => conversationAssembly.facade.sweepForks())) : null
-  const tick = () => { void pollConversation().catch(() => {}); void sweepForks() }
+  const tick = () => { if (observer.due()) void pollConversation().catch(() => {}); void sweepForks() }
   const conversationServices = conversationAssembly ? { rooms: conversation.rooms, roomMessenger: conversation.roomMessenger,
-    seatTurns: null, selfTurns: { start() { if (!pollTimer) { tick(); pollTimer = setInterval(tick, 5000) } },
-      async stop() { clearInterval(pollTimer); pollTimer = null; await Promise.all([pollWork, sweepForks.inFlight()]) } } } : await conversation.initialize()
+    seatTurns: null, selfTurns: { start() { if (!pollTimer) { observer = createObserverDue({ transport }); tick(); pollTimer = setInterval(tick, OBSERVER_TICK_MS) } },
+      async stop() { clearInterval(pollTimer); pollTimer = null; observer?.close(); observer = null; await Promise.all([pollWork, sweepForks.inFlight()]) } } } : await conversation.initialize()
   rooms = conversationServices.rooms
   const { selfTurns, seatTurns } = conversationServices
   // Eternity RP-01: the Owner's room posts are saved by the durable direct messenger, not the child's user.post.
@@ -843,7 +856,8 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     const effects = createSeatClonesEffects({ bots, transport, lattice: () => lattice, processWaits: () => processWaits, activeCounts,
       conversation: { recordCloneTurn: (botId, input) => asScheduler(() => directMessages.recordCloneTurn(botId, input)),
         releaseCloneDeliveries: (botId, cloneId) => directMessages.releaseCloneDeliveries(botId, cloneId) },
-      workspace: createCloneWorkspacePort({ bots, runnerFor: seatRuntime ? project => seatRunner(project, { environment: 'base' }) : null }) })
+      workspace: createCloneWorkspacePort({ bots, runnerFor: seatRuntime ? project => seatRunner(project, { environment: 'base' }) : null,
+        connection: () => terminals?.connection ?? null, supportsRemoteClones }) })
     seatClonesModule = seatClonesFactory({ root, exchangeMutex, prepareRelease: prepareSeatClones, onEffect: effects,
       startValues: () => ({ paused: aiControl.paused }),
       onModuleChildExit: moduleChildExitReporter.observe, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit, onState: () => updateCenter?.notify() })
@@ -911,7 +925,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   }
   } catch (error) {
     const failures = []
-    for (const close of [() => seatClones?.close(), () => seatClonesModule?.close(), () => cookieExport?.stop(), () => browser?.close(), () => terminalKeyLoader?.stop(), () => credentialRefresh?.stop(), () => terminals?.close?.(), () => directMessages?.close(), () => backgroundSummary?.close(), () => moduleChildExitReporter.close(), () => updateCenter?.close(), () => seatRuntime?.memoryModule?.close(),
+    for (const close of [() => seatClones?.close(), () => seatClonesModule?.close(), () => cookieExport?.stop(), () => browser?.close(), () => terminalKeyLoader?.stop(), () => credentialRefresh?.stop(), () => terminals?.close?.(), () => directMessages?.close(), () => backgroundSummary?.close(), () => goalWatch?.close(), () => moduleChildExitReporter.close(), () => updateCenter?.close(), () => seatRuntime?.memoryModule?.close(),
       () => conversationAssembly?.close(), () => execution?.controller.close(), () => execution && executionClient?.close(),
       () => members?.close(), () => usageAssembly?.close(), () => diagnosticsModule?.close(), () => workGraphModule?.close(), () => approvals?.close(), () => approvalsModule?.close(), () => authMediationRelay?.close(), () => authMediationCallerSockets?.close(), () => authMediationModule?.close(), () => latticeModule?.close()]) {
       try { await close() } catch (cleanupError) { failures.push(cleanupError) }

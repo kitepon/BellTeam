@@ -98,17 +98,19 @@ test('todo start: main is refused a leased task; a clone binds before the start 
 
 test('tasks.state: own process wait, other wait, holder session; an unmatched pw wait and an unknown chart are unknown', async () => {
   const task = (id, extra = {}) => ({ task_id: id, title: id, lane: 'bot-a', ...extra })
-  const read = { state: 'verified', next_ready: [], store: { members: [{ plan: { plan_key: 'p', tasks: [task('t1'), task('t2'), task('t3')], hard_dependencies: [{ from: { plan_key: 'p', task_id: 't1' }, to: { plan_key: 'p', task_id: 't2' } }], joins: [] },
-    tasks: [{ task_id: 't1', status: 'in_progress' }, { task_id: 't2', status: 'pending' }, { task_id: 't3', status: 'in_progress' }],
+  const read = { state: 'verified', next_ready: [], store: { members: [{ plan: { plan_key: 'p', tasks: [task('t1'), task('t2'), task('t3'), task('t4')], hard_dependencies: [{ from: { plan_key: 'p', task_id: 't1' }, to: { plan_key: 'p', task_id: 't2' } }], joins: [] },
+    tasks: [{ task_id: 't1', status: 'in_progress' }, { task_id: 't2', status: 'pending' }, { task_id: 't3', status: 'in_progress' }, { task_id: 't4', status: 'in_progress' }],
     activity: { first: null, last_at: null, tasks: [{ task_id: 't1', started: { at: '2026-12-28T00:00:00Z', agent: 'bot-a', session } }] } }] },
-    connections: [{ plan_key: 'p', task_id: 't1', connections: [{ kind: 'schedule', ref: 'pw-1', state: 'open' }] }, { plan_key: 'p', task_id: 't3', connections: [{ kind: 'schedule', ref: 'pw-2', state: 'open' }] }] }
+    connections: [{ plan_key: 'p', task_id: 't1', connections: [{ kind: 'schedule', ref: 'pw-0', state: 'gone', state_reason: 'schedule_removed' }, { kind: 'schedule', ref: 'pw-1', state: 'open' }] }, { plan_key: 'p', task_id: 't3', connections: [{ kind: 'schedule', ref: 'pw-2', state: 'open' }] },
+      { plan_key: 'p', task_id: 't4', connections: [{ kind: 'schedule', ref: 'nightly', state: 'gone', state_reason: 'schedule_removed' }] }] }
   const core = createLatticeCore({ log: () => {}, cli: { coordinator: async () => ({ state: 'absent' }), exists: async id => id === 'alpha', sources: async ids => new Map(ids.map(id => [id, 'tok'])),
     list: async () => [{ id: 'alpha', name: 'A', createdBy: 'bot-a', source: 'tok' }], run: async () => ({ exitCode: 0, stdout: JSON.stringify(read), stderr: '' }) } })
   const effect = async method => method === 'schedules.read' ? { schedules: [{ id: 'pw-1', cloneId: '0123456789ab' }] } : { members: [] }
-  const value = await core['tasks.state']({ taskKeys: ['alpha/p/t1', 'alpha/p/t2', 'alpha/p/t3', 'beta/p/t1'] }, effect)
+  const value = await core['tasks.state']({ taskKeys: ['alpha/p/t1', 'alpha/p/t2', 'alpha/p/t3', 'alpha/p/t4', 'beta/p/t1'] }, effect)
   validateLatticeResult('tasks.state', value)
   assert.deepEqual(value.states['alpha/p/t1'], { status: 'in-progress', openWait: 'process_wait_own', holderSession: session, evidence: null })
   assert.equal(value.states['alpha/p/t2'].openWait, 'other_wait')
+  assert.equal(value.states['alpha/p/t4'].openWait, 'other_wait') // t1's gone pw- is a finished wait and holds nothing; any other gone 接続 still does
   assert.equal(value.states['alpha/p/t3'], 'unknown'); assert.equal(value.states['beta/p/t1'], 'unknown')
 })
 

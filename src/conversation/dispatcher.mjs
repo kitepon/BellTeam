@@ -14,7 +14,7 @@ import { RoomFanIn } from '../room-fan-in.mjs'
 import { ConversationNative } from './native.mjs'
 import { ConversationBackground } from './background.mjs'
 import { ConversationRouting } from './routing.mjs'
-import { conversationHistoryPage, newestPage, roomRowPeer, recentTimeline, roomPreviewRow } from '../timeline-index.mjs'
+import { conversationHistoryPage, rowsByIds, newestPage, roomRowPeer, recentTimeline, roomPreviewRow } from '../timeline-index.mjs'
 import { readSelfTurnsState } from './restore.mjs'
 import { CONVERSATION_STATE_COMPATIBILITY } from './state-compatibility.mjs'
 import { validateConversationRequest, validateConversationControl } from './requests.mjs'
@@ -238,7 +238,8 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
           if (!bots.has(params.id)) throw new Error(`BOT_NOT_FOUND: ${params.id}`)
           base = store.timelineView(params.id, params.query.seat ?? undefined)
         }
-        return base.then(index => history([conversationHistoryPage(index, params)]))
+        return base.then(index => history([params.query.ids
+          ? { items: rowsByIds(index, params.query.ids).map(item => ({ source: 0, item })), by_ids: true } : conversationHistoryPage(index, params)]))
       }
       case 'history.recentBatch': {
         for (const botId of params.botIds) if (!bots.has(botId)) throw new Error(`BOT_NOT_FOUND: ${botId}`)

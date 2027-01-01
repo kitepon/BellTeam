@@ -22,9 +22,10 @@ import seatExitMachine from './seat-exit.machine.json' with { type: 'json' }
 import limitWaitMachine from './limit-wait.machine.json' with { type: 'json' }
 import lostRouteMachine from './lost-route-resume.machine.json' with { type: 'json' }
 import { BotSessionState } from './bot-session-state.mjs'
+import { SeatFeed } from './seat-feed.mjs'
 import { DeliveryJob } from './delivery-job.mjs'
 import { SeatActivity, SeatTurnWatch } from './seat-activity.mjs'
-import { executionFailureReport, reportExecutionFailure, statusExecutionFailure } from './execution-failure-report.mjs'
+import { executionFailureReport, failedSendStep, reportExecutionFailure, statusExecutionFailure } from './execution-failure-report.mjs'
 import { continuationKeyOf, recoverableTurnFailure } from './capacity-continuation.mjs'
 import { isLimitText } from './claude-limit-text.mjs'
 import { ACCOUNT_SLOTS, ACCOUNT_HARNESSES, antigravityThirdPartyModel, bareModel } from './harness-accounts.mjs'
@@ -36,13 +37,13 @@ import { memoryPressure } from './memory-pressure.mjs'
 import { stoppedError } from './bot-execution-errors.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
 import { antigravityModelId } from './antigravity-model-id.mjs'
-import { OPENCODE_MACHINE, providerOf, fuelOf, openCodeFuel, openCodeCreditOn, openCodeKeyRevision, joinPrivateEnv, openCodeFailureRow, openCodeLaunchRow, openCodeQuotaFailure } from './opencode-fuel.mjs'
+import { OPENCODE_MACHINE, providerOf, fuelOf, openCodeFuel, openCodeCreditOn, openCodeKeyRevision, joinPrivateEnv, openCodeFailureRow, openCodeLaunchRow, openCodeQuotaFailure, openCodeUnknownRow } from './opencode-fuel.mjs'
 import { aitermFailureCause, authenticationPreflightFailure, baseHarness, isMachineHarness, launchRefusal } from './agent-launch-error.mjs'
 import { harnessCliWait, harnessCliRefusal, HARNESS_NOT_INSTALLED } from './harness-cli-wait.mjs'
 import { GeminiWebSeats, REROUTE, rateLimitWait } from './gemini-web-seat.mjs'
 import { captureRuntime as captureSelectedRuntime } from './runtime-selection.mjs'
 import { normalizeSeatCapabilities, OBSERVE_RESULT_SCHEMA } from './execution-seat-capabilities.mjs'
-import { MachineStreamReaders } from './machine-stream-reader.mjs'
+import { codeOf, MachineStreamReaders } from './machine-stream-reader.mjs'
 import { writeAtomic } from './json-file.mjs'
 import { readRunningExclusions, exclusionsMeta } from './running-exclusions.mjs'
 import { genericSeatData, SeatViewShadow } from './seat-view-shadow.mjs'
@@ -118,6 +119,8 @@ const hopLost = error => error?.code === 'AITERM_WAIT_INVALID' && error.waitLaye
 const SEAT_EXIT_CHECK_MS = 30_000
 // The held list of local seats (localSessions) lives three patrol intervals (seat-turns.mjs), so a running patrol always renews it first.
 const SESSIONS_HELD_MS = 15_000
+// Aiterm looks at its seats every 2 s (seat-changes.md): a fed table confirmed sooner after our own launch or close may predate it.
+const SEAT_LOOK_MS = 3000
 // A limit of its own: a slow terminal is still judged, only later.
 const SEAT_EXIT_READ_MS = 60_000
 const cliExitedTurn = () => Object.assign(new Error('AITERM_TURN_CLI_EXITED'), { waitOutcome: 'closed', turnCompleted: true })
@@ -416,6 +419,8 @@ export class AitermTransport {
     this.sessionsHeldMs = sessionsHeldMs
     this.heldSessions = null // { all, live, at }: localSessions
     this.sessionsVersion = 0
+    this.sessionsDroppedAt = 0
+    this.seatFeed = null // SeatFeed of this machine while the observer runs (startSeatFeed)
     this.killedWaitDelays = killedWaitDelays
     this.seatExitCheckMs = seatExitCheckMs
     this.seatExitReadMs = seatExitReadMs
@@ -489,7 +494,7 @@ export class AitermTransport {
       emitChange: () => this.activity.emitChange({ all: false, topics: ['bots'], botIds: [], roomIds: [] }),
       imageFiles: (images, files) => this.imageFiles(images, files), removeImages: files => this.removeTemporaryImages(files),
       jobsOf: botId => [...this.activity.jobs].filter(job => job.bot.id === botId),
-      onWork: id => { this.activity.emit({ bot: { id } }); this.#stampEnded(id) },
+      onWork: (id, row) => { this.activity.emit({ bot: { id }, info: row }); this.#stampEnded(id) },
       limits: { current: bot => this.accounts ? this.providerLimit(bot) : null, record: (bot, error) => this.recordGeminiWebLimit(bot, error) } })
     // t29 (remote-seat.md "Resume after the route came back"): SM10 last seat-MCP request (ms) and refusals per (session, route).
     this.seatMcpSeen = seatMcpSeen; this.routeResumes = new Map(); this.routeWakes = new Map(); this.routeReported = new Set()
@@ -536,7 +541,11 @@ export class AitermTransport {
       assertWorkAllowed: () => this.assertWorkAllowed(),
       call: (name, args, options) => this.client.call(name, args, options),
       invalidateRunning: () => this.dropSessions(),
-      invalidateWork: id => { this.workState.invalidate(id); this.backgroundSummary?.invalidate(id) },
+      seatChange: session => {
+        const settle = [this.seatFeed?.setAside(session), ...(this.remoteSeats?.routes?.setAside?.(session) ?? [])].filter(Boolean)
+        return (ok, launchId) => { for (const done of settle) done(ok, launchId) }
+      },
+      invalidateWork: (id, options) => { this.workState.invalidate(id, options); this.backgroundSummary?.invalidate(id) },
       activity: {
         configuration: id => this.activity.configurationChanges.has(id),
         waking: id => this.activity.waking.has(id),
@@ -625,6 +634,22 @@ export class AitermTransport {
   dropSessions() {
     this.runningSnapshot = this.heldSessions = null
     this.sessionsVersion++
+    this.sessionsDroppedAt = Date.now()
+  }
+
+  // While the observer runs, seat rows come from a waiting pty_list per machine, not from a timed read. onChange = rows changed.
+  startSeatFeed(onChange) {
+    const feed = (base, held = false) => new SeatFeed({ mark: () => ++this.workState.seq, onChange, held,
+      call: async (args, { meta, ...options }) => this.client.call('pty_list', { ...await base(), include: ['turn', 'own_work'], ...args },
+        { meta: meta ?? CALLER_META, ...options }) })
+    this.seatFeed = feed(() => ({}))
+    this.remoteSeats?.routes?.startFeeds?.(route => feed(async () => ({ remote: (await route()).remote }), true))
+  }
+
+  async stopSeatFeed() {
+    const feed = this.seatFeed
+    this.seatFeed = null
+    await Promise.all([feed?.stop(), this.remoteSeats?.routes?.stopFeeds?.()])
   }
 
   // 履歴表示もscreen captureを使い、配送の共有読取位置を進めない。
@@ -717,9 +742,10 @@ export class AitermTransport {
   }
 
   // remote-seat.md "Reading an image the remote seat saved" (a521): one image file on the seat's terminal, chunked, no wake and no relaunch.
+  // A path in a terminal clone's folder is read through that clone's seat (the main one may not be launched).
   async readSeatImage(bot, path, maxBytes) {
     const fail = code => Object.assign(new Error(code), { code })
-    const session = this.session(bot)
+    const session = this.cloneSeats.sessionAt(bot.id, path) ?? this.session(bot)
     if (!session) throw fail('IMAGE_REMOTE_READ_UNAVAILABLE')
     if (typeof path !== 'string' || !path || !(maxBytes > 0)) throw fail('IMAGE_FILE_INVALID')
     const parts = []
@@ -856,7 +882,8 @@ export class AitermTransport {
   async applySavedModes(bot, session_id, harness, { turbo = true } = {}) {
     for (let modes = this.savedModes(bot); ;) {
       if (modes.interactionMode === 'plan' || modes.runtimeMode === 'supervised') await this.applyModesOrClose(bot, session_id, harness, modes)
-      else if (turbo && ASKING_ACP.has(harness)) await within(applyModes(this.client, session_id, harness, modes), TURBO_CONTROL_LIMIT_MS).catch(turboFailed(bot))
+      // A terminal's own Codex config may ask for approvals that nobody answers; the server's says never (harness-config.mjs).
+      else if (turbo && (ASKING_ACP.has(harness) || harness === 'codex-machine' && isRemoteBot(bot))) await within(applyModes(this.client, session_id, harness, modes), TURBO_CONTROL_LIMIT_MS).catch(turboFailed(bot))
       else return
       const now = this.savedModes(bot)
       if (now.interactionMode === modes.interactionMode && now.runtimeMode === modes.runtimeMode) return
@@ -946,7 +973,7 @@ export class AitermTransport {
     const staleSeen = !boundSession && !crossedProvider && harness === 'claude-code' ? await this.discardStaleHibernated(bot, version, () => {
       this.membersAdmission.assertLease(membersLease)
       admissionCheck?.()
-    }) : undefined
+    }, priorObservation) : undefined
     const runtime = await this.captureLaunchRuntime()
     // Protects the wrong target: a terminal-bound member never starts in the server folder. Exit: an engine with the
     // terminals ports (next body start) drains the same queued ID.
@@ -1233,11 +1260,11 @@ export class AitermTransport {
 
   // delivery-details.md "Stale verdict": why the hibernated record should not be resumed ('size' / 'age'). Every unknown resumes, so
   // nothing here can keep a seat from waking. `seen` is the observation taken, for the launch to reuse.
-  async staleSeat(bot) {
+  async staleSeat(bot, observed = null) {
     if (isRemoteBot(bot) || !this.seatActivity) return {}
     let seen
     try {
-      seen = await this.observe(bot)
+      seen = observed ?? await this.observe(bot)
       if (seen?.state !== 'hibernated') return { seen }
       const { turns, lastCompletedAt } = await this.seatActivity(bot.project)
       if (!Number.isFinite(lastCompletedAt)) return { seen }
@@ -1248,8 +1275,8 @@ export class AitermTransport {
   }
 
   // Closes (discards) the hibernated record so the launch below starts fresh.
-  async discardStaleHibernated(bot, version, admit = () => {}) {
-    const { seen, reason } = await this.staleSeat(bot)
+  async discardStaleHibernated(bot, version, admit = () => {}, observed = null) {
+    const { seen, reason } = await this.staleSeat(bot, observed)
     if (!reason) return seen
     // Observed again directly before the close: pty_close has no "only if hibernated".
     const latest = await this.observe(bot).catch(() => null)
@@ -1260,12 +1287,13 @@ export class AitermTransport {
     await this.changeSession(bot, 'pty_close', { session_id: this.session(bot) })
   }
 
-  // The same verdict before the first send: pty_send would resume the record without passing wakeNow.
-  async hibernatedPastResume(bot, session) {
+  // Before the first send: a hibernated Claude seat of the container is woken, not sent to. Its launch carries private values Aiterm
+  // does not save, so pty_send only answers AGENT_RESUME_SECRETS_REQUIRED, and a resume inside pty_send would skip wakeNow's verdict.
+  async hibernatedClaude(bot, session) {
     const fallback = fallbackSession(bot.id, session) ? await this.currentFallback(bot, session) : null
     if (fallbackSession(bot.id, session) && !fallback) return false
     if (HARNESS.get((fallback ? fallbackBot(bot, fallback) : bot).harness) !== 'claude-code') return false
-    return Boolean((await this.staleSeat(bot)).reason)
+    return (await this.staleSeat(bot)).seen?.state === 'hibernated'
   }
 
   // The size a resume would re-read, asked of the live seat before the idle sweep hibernates it. No answer in time removes it.
@@ -2107,12 +2135,13 @@ export class AitermTransport {
     let stopped = false
     let broken = false
     let wake = null
+    const route = { stream: true }
     const seen = { error: false }
     const leaving = this.leaving.signal // a leaving engine reads no more: a read after client.close() would start Aiterm again
     const read = async () => {
       if (broken || leaving.aborted) return
       try {
-        const data = await this.readInterim(session, after, from, client)
+        const data = await this.readInterim(session, after, from, client, route)
         if (leaving.aborted || !data || data.event_cursor !== receipt.event_cursor) return
         const fresh = data.words.filter(word => word.seq > after)
         if (!fresh.length) return
@@ -2149,11 +2178,20 @@ export class AitermTransport {
     }
   }
 
-  // Aitermはpty_observeの_metaに"aiterm/caller": "BellTeam"がある時だけ、結果の_metaへ合間の言葉を付ける（Aiterm ADR 0071）。
-  async readInterim(session, after, from = null, client = this.client) {
-    const result = await client.call('pty_observe', { session_id: session }, {
-      meta: { ...CALLER_META, 'aiterm/interim_after': after, ...(from ? { 'aiterm/interim_from': from } : {}) },
-    })
+  // Aitermは_metaに"aiterm/caller": "BellTeam"がある時だけ、結果の_metaへ合間の言葉を付ける（Aiterm ADR 0071）。
+  // stream_readは席を点検しないので先に使う。言葉が付かない（古いAiterm）・断られる（画面の席、閉じた席）followerは、同じ読みでpty_observeへ移って戻らない。
+  async readInterim(session, after, from = null, client = this.client, route = { stream: true }) {
+    const options = { meta: { ...CALLER_META, 'aiterm/interim_after': after, ...(from ? { 'aiterm/interim_from': from } : {}) } }
+    let result
+    if (route.stream) {
+      try { result = await client.call('stream_read', { session_id: session, max_lines: 1 }, options) }
+      catch (error) { if (!['STREAM_UNSUPPORTED', 'REMOTE_AITERM_TOO_OLD'].includes(codeOf(error))) throw error }
+      route.stream = Boolean(result?._meta?.['aiterm/interim_words'])
+    }
+    if (!route.stream) {
+      if (this.leaving.signal.aborted) return null // see followInterim: a call after client.close() would start Aiterm again
+      result = await client.call('pty_observe', { session_id: session }, options)
+    }
     const data = result?._meta?.['aiterm/interim_words']
     if (!data) return null
     if (data.schema !== 'aiterm.interim-words.v1' || data.error || !Array.isArray(data.words))
@@ -2303,7 +2341,7 @@ export class AitermTransport {
           }
           const webInputFrom = this.accountMember(bot) ? new Date(this.accounts.now?.() ?? Date.now()).toISOString() : null
           const answer = await this.geminiWebSeats.turn(job, message, { check, images, files, onStatus, onAnswer, transcript,
-            accepted: (value = { delivery: 'running' }) => { acknowledged = true; this.activity.failed.delete(bot.id); this.clearLimitWait(bot.id); if (webInputFrom) void this.accounts.recordInput?.(bot.id, webInputFrom).catch(() => {}); accept(value); endAdmission() } })
+            accepted: (value = { delivery: 'running' }) => { acknowledged = true; this.activity.clearFailure(bot.id); this.clearLimitWait(bot.id); if (webInputFrom) void this.accounts.recordInput?.(bot.id, webInputFrom).catch(() => {}); accept(value); endAdmission() } })
           if (answer !== REROUTE) return answer
         }
         // harness-accounts.md "later turn, durable": taken before the input is typed, so this turn's own limit end is after it.
@@ -2358,7 +2396,7 @@ export class AitermTransport {
         job.step = 'completion'
         await job.checkpoint()
         acknowledged = true
-        this.activity.failed.delete(bot.id)
+        this.activity.clearFailure(bot.id)
         this.clearLimitWait(bot.id)
         accept({ delivery: steered ? 'steered' : 'running' })
         endAdmission()
@@ -2463,7 +2501,7 @@ export class AitermTransport {
           if (!limited && !job.stopped && !awaitingUser && !swapped && !remoteProof && error.code !== 'BOT_IMAGE_UNSUPPORTED' && error.code !== 'BOT_MEMORY_PRESSURE') await this.noticeSenderOfFailure(info, bot, stage, error)
           if (!acknowledged && !job.stopped && !awaitingUser && !swapped && error.code !== 'BOT_IMAGE_UNSUPPORTED' && error.code !== 'BOT_MEMORY_PRESSURE' && !remoteProof
             // delivery-failure-report.md: the receipt holder (direct-receipt-assembly) is the only reporter of its delivery.
-            && !durableReceipt && !seatEnded) await this.recordDeliveryFailure(bot.id, info.groupId ?? job.id, stage, aitermFailureCause(error),
+            && !durableReceipt && !seatEnded && !refusedRow) await this.recordDeliveryFailure(bot.id, info.groupId ?? job.id, stage, { ...aitermFailureCause(error), ...failedSendStep(error) },
               { accepted: tracking.length > 0, outcomeUnknown: sendOutcomeUnknown(error) })
         } catch (callbackError) { if (!conversationDelivery) throw callbackError }
         finally { if (!acknowledged) rejectAcceptance(error) }
@@ -2621,11 +2659,12 @@ export class AitermTransport {
         throw stoppedError()
       }
       // 記録にエラーの知らせが無い時（Grok・Cursor、記録に残らない利用上限）は、Aitermが返した理由を代わりに出す。
-      const failed = opencode ? openCodeFailureRow((await this.runningBot(job.bot, delivery.session)).model, error.failureReason) : null
+      const model = opencode ? (await this.runningBot(job.bot, delivery.session)).model : null
+      const failed = opencode ? openCodeFailureRow(model, error.failureReason) : null
       // opencode-seat.md: a refused key closes the process, so the next message takes the key saved by then.
       if (failed?.code === 'OPENCODE_API_KEY_PROBLEM') await this.patchRuntimeLaunch(delivery.session, { keyRevision: null })
       if ((opencode ? onInterim : interim && !seen.error) && String(error.message).startsWith('AITERM_TURN_'))
-        await onInterim([failed || { text: turnFailureWords(error.message), kind: 'error' }])
+        await onInterim([failed || (opencode && await openCodeUnknownRow(model, error, this.openCode)) || { text: turnFailureWords(error.message), kind: 'error' }])
       throw error
     }
     await interim?.stop()
@@ -2738,7 +2777,7 @@ export class AitermTransport {
     return observation?.exists === true && observation.harness === harness ? { harness, observation } : null
   }
 
-  async #seatTurns(bots, client) {
+  async #seatTurns(bots, client, feed = null) {
     await this.readRuntimeLaunches()
     const read = this.workState.beginRead(bots.map(bot => {
       const session = this.session(bot), version = this.stopVersions.get(bot.id), harness = this.seatHarness(bot)
@@ -2755,15 +2794,21 @@ export class AitermTransport {
     read.digest = sent?.digest ?? null
     const readAt = this.machineStreams.beginRead()
     const meta = sent ? { ...CALLER_META, 'aiterm/own_work_exclusions': sent } : null
-    let result, extra = null
-    const sessionsVersion = this.sessionsVersion, listedAt = Date.now()
-    try { result = await client.call('pty_list', { include: ['turn', 'own_work'] }, { meta: meta ?? CALLER_META })
+    let result, fed = null, extra = null
+    let sessionsVersion = this.sessionsVersion
+    const listedAt = Date.now()
+    try {
+      if (feed) {
+        fed = await feed.list(meta ?? CALLER_META)
+        sessionsVersion = this.sessionsVersion
+        result = fed.result ?? { structuredContent: { sessions: fed.sessions } }
+      } else result = await client.call('pty_list', { include: ['turn', 'own_work'] }, { meta: meta ?? CALLER_META })
     } catch (error) {
       // Seats on `remote` are read per machine, so a failed local list must not skip their rows or their lost-route resume.
-      const remote = await this.remoteSeats?.routes.views(meta).catch(() => null)
+      const remote = await this.remoteSeats?.routes.views(meta, Boolean(feed)).catch(() => null)
       const answered = new Set([...(remote?.rows.map(row => row.session_id) ?? []), ...(remote?.unread ?? [])])
       this.workState.endRead({ seq: read.seq, targets: read.targets.filter(target => answered.has(target.sessionId)) },
-        { schema: 'aiterm.seat-turns.v1', seats: remote?.rows, unread: remote?.unread })
+        { schema: 'aiterm.seat-turns.v1', seats: remote?.rows, unread: remote?.unread, asOf: remote?.mark })
       this.workState.endRead({ seq: read.seq, targets: read.targets.filter(target => !answered.has(target.sessionId)) }, null)
       if (this.seatMcpSeen) this.resumeLostRoutes(bots, remote?.rows ?? [])
       throw error
@@ -2772,13 +2817,20 @@ export class AitermTransport {
     let data = genericSeatData(aiterm, result?.structuredContent?.sessions)
     // remote-route.md: seats launched on `remote` are not in this relayed list; one pty_list per machine adds their rows (same shape).
     if (data && Array.isArray(data.seats) && this.remoteSeats) {
-      extra = await this.remoteSeats.routes.views(meta).catch(() => null)
+      extra = await this.remoteSeats.routes.views(meta, Boolean(feed)).catch(() => null)
       if (extra) data = { ...data, seats: [...data.seats, ...extra.rows], unread: [...(Array.isArray(data.unread) ? data.unread : []), ...extra.unread] }
     }
+    // A held row is confirmed as of the start of the last answered call: settledAfter and a pending summary judge by that.
+    const held = fed && !fed.result ? fed : null, marks = [held?.mark, extra?.mark].filter(Number.isInteger)
+    if (data && marks.length) data = { ...data, unread: [...(Array.isArray(data.unread) ? data.unread : []), ...(held?.unread ?? [])],
+      asOf: Math.min(...marks) }
     // machine-stream.md "Readers after a body restart": listed rows (with or without a turn) offer their stream reader; never breaks the seat view.
     const listed = result?.structuredContent?.sessions
     // The same rows as a plain pty_list (hibernated and vanished seats included): they renew the held list (localSessions).
-    if (Array.isArray(listed)) this.holdSessions(listed, sessionsVersion, listedAt)
+    if (!fed || fed.result) { if (Array.isArray(listed)) this.holdSessions(listed, sessionsVersion, listedAt) }
+    // Held from the merged table, never from the changed rows; a table that may predate our own launch or close is not held.
+    else if (fed.all && fed.at >= this.sessionsDroppedAt + SEAT_LOOK_MS && fed.at > (this.heldSessions?.at ?? 0))
+      this.holdSessions(fed.all, sessionsVersion, fed.at)
     await this.#offerMachineStreams([...(Array.isArray(listed) ? listed : []), ...(extra?.listed ?? [])], readAt)
       .catch(error => process.stderr.write(`BellTeam machine stream resume: ${error?.message}\n`))
     // A dead CLI leaves its turn record open (Codex rollout): the launch that ended here is idle and not live.
@@ -2913,7 +2965,7 @@ export class AitermTransport {
   }
 
   async #watchSeatTurns(bots, versions, lease, { onInterim, groupId, allowNew }) {
-    const turns = await this.#seatTurns(bots, lease.client)
+    const turns = await this.#seatTurns(bots, lease.client, this.seatFeed)
     if (!turns) return false
     for (const bot of bots) {
       if (versions.get(bot.id) !== this.stopVersions.get(bot.id) || this.accountRecoveries.has(bot.id)) continue
@@ -3154,7 +3206,7 @@ export class AitermTransport {
             if (conversationDelivery) this.conversationAdmission.trackCompletion(conversationDelivery, background)
             background.then(finishDelivery, finishDelivery)
           } })
-        this.activity.emit({ bot })
+        this.activity.emit({ bot, info: row })
         return result
       } catch (error) { finishDelivery(); throw error }
     }
@@ -3171,7 +3223,7 @@ export class AitermTransport {
       native.release()
       if (remote) await this.remoteSeats.revoke(sessionName)
       this.activity.forks.delete(sessionName)
-      this.activity.emit({ bot })
+      this.activity.emit({ bot, info: row })
     }
     try {
       const runtime = await this.captureLaunchRuntime()
@@ -3302,7 +3354,7 @@ export class AitermTransport {
       this.conversationAdmission.trackCompletion(conversationDelivery, background)
       background.then(finishDelivery, finishDelivery)
     }
-    this.activity.emit({ bot })
+    this.activity.emit({ bot, info: row })
     return { delivery: 'running', forkId }
   }
 
@@ -3499,7 +3551,7 @@ export class AitermTransport {
         // pty_send would resume an OpenCode record with its saved set and no fuel check, so BellTeam wakes it.
         if (opencode && (await this.observeForDispatch(bot, check))?.state === 'hibernated'
           || await this.hibernatedOtherHarness(bot, session) || await this.hibernatedStaleSettings(bot, session)
-          || !setupTest && !executionJob?.execution && await this.hibernatedPastResume(bot, session)) throw Object.assign(new Error('AGENT_SESSION_REQUIRED: hibernated seat of another harness or settings'),
+          || !setupTest && !executionJob?.execution && await this.hibernatedClaude(bot, session)) throw Object.assign(new Error('AGENT_SESSION_REQUIRED: hibernated seat of another harness or settings'),
           { code: 'AGENT_SESSION_REQUIRED', aitermResponseReturned: true, effect: 'not_started' })
         if (!setupTest) { await this.keepTurbo(bot, session, { beforeSend: true }); check() }
         result = await this.sendToSession(session, message, imageFiles, check, executionJob?.native?.client, executionJob)
@@ -3875,7 +3927,7 @@ export class AitermTransport {
     const exit = this.#watchSeatExit(receipt.launch_id, session, client)
     const abandon = new AbortController() // ends the running wait once the CLI is proven gone
     const waitSignal = signal ? AbortSignal.any([signal, abandon.signal]) : abandon.signal
-    const exited = exit.seen.then(() => { abandon.abort(); if (job) this.workState.invalidate(job.bot.id); throw cliExitedTurn() })
+    const exited = exit.seen.then(() => { abandon.abort(); if (job && !job.clone) this.workState.invalidate(job.bot.id); throw cliExitedTurn() })
     exited.catch(() => {})
     try { while (!signal?.aborted) {
       let result
@@ -4195,14 +4247,32 @@ export class AitermTransport {
   }
 
   // A seat's own limit signal -> registry entry for the slot it runs on. Returns {slot, recorded} or null.
-  recordAccountLimit(bot, error) {
+  recordAccountLimit(bot, error, ran = null) {
     if (!this.claudeAccountBot(bot) || !(error?.waitOutcome === 'rate_limited' || error?.failureCategory === 'rate_limited'
       || error?.recoveryFailure?.category === 'rate_limited')) return null
-    const slot = this.accounts.seatSlot(bot.id) ?? '1st'
+    const slot = ran ?? this.accounts.seatSlot(bot.id) ?? '1st'
     const mark = () => this.accounts.recordLimit({ harness: 'claude', slot, model: bot.model, text: error.limitText ?? error.message })
     const recorded = isRemoteBot(bot) ? this.ownerAccountDomain(bot).then(owner => owner ? mark() : null) : mark()
     recorded.catch(() => {})
     return { slot, recorded }
+  }
+
+  // clone-seats.md "Usage limit": a clone turn's limit goes to the account it ran on, on the evidence a main turn needs.
+  // Resolves null for another failure, else { resetAt } (ISO, null = unknown).
+  async recordCloneLimit(bot, row, error) {
+    const failure = error?.recoveryFailure
+    if (![error?.waitOutcome, error?.failureCategory, failure?.category].includes('rate_limited')) return null
+    const use = { ...bot, harness: row.harness, model: row.model }, claude = this.claudeAccountBot(use)
+    const read = claude ? parseLimitText(error.limitText ?? '', { now: this.accounts.now?.() ?? Date.now(), timeZone: this.accounts.timeZone }).resetAt
+      : failure?.quotaResetAt ?? null
+    let recorded = null
+    // A Claude fallback step of another home needs a named reset time (recordFallbackClaudeLimit). A row without a slot is not guessed.
+    if (claude) {
+      if (row.slot && (read || this.claudeAccountBot(bot))) recorded = await this.recordAccountLimit(use, error, row.slot).recorded
+    } else if (failure?.quotaExceeded && this.homeAccountBot(use) && failure.vendor === use.harness && await this.ownerAccountDomain(use, use.harness)) {
+      recorded = await this.recordSharedQuota(use, failure)
+    }
+    return { resetAt: recorded?.resetAt ?? read }
   }
 
   // E6: the seat's login failed. Marks the slot signed out (or only this seat, when it ran an older token) and continues

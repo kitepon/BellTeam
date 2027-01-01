@@ -336,6 +336,19 @@ test('202 deletion keeps the engine live until background cleanup and its final 
   await f.engine.disconnect(); assert.equal(f.closes(), 0)
 })
 
+test('a seat list that waits in Aiterm is not work in flight: the engine drains, and the drain ends the call', async t => {
+  let waiting = 0, ended = 0
+  const f = await fixture(t, (name, args, options) => {
+    if (name !== 'pty_list' || !args?.include) return undefined
+    if (!args.cursor) return { structuredContent: { sessions: [], cursor: 'c1', full: true } }
+    waiting++
+    return new Promise((_, reject) => options.signal.addEventListener('abort', () => { ended++; reject(new Error('cancelled')) }))
+  })
+  while (!waiting) await new Promise(resolve => setTimeout(resolve, 1))
+  assert.deepEqual(await f.engine.control('quiesce', { timeoutMs: 1000 }), { quiesced: true })
+  assert.equal(ended, 1)
+})
+
 test('an observer admitted before quiesce cannot create a new watch after its native await', async t => {
   const observed = deferred(), read = deferred()
   let waits = 0

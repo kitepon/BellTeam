@@ -9,6 +9,7 @@ import { botScheduleTools, scheduleToolHandlers } from './members/schedules-mcp.
 import { processWaitTools, processWaitToolHandlers } from './members/process-waits-mcp.mjs'
 import { memberReadTools, memberWriteTools, callMemberTool } from './members/profiles-mcp.mjs'
 
+import { posix, win32 } from 'node:path'
 import { resolveBotImagePath } from './bot-image-path.mjs'
 export { resolveBotImagePath }
 import { deleteBotTool, runDeleteBotTool } from './members/deletion.mjs'
@@ -182,6 +183,16 @@ function armRoleReaders({ sendGate = defaultSendGate, addGate = defaultAddGate }
   addGate.armRead?.(from, botIds)
 }
 
+// A terminal clone's folder is in the terminal's path form (Windows or posix); the file is read there, never on the Body.
+export function terminalCloneImagePath(cloneDir, input) {
+  const path = /^[A-Za-z]:/u.test(cloneDir) ? win32 : posix
+  if (typeof input !== 'string' || !input) throw new Error('IMAGE_PATH_INVALID')
+  if (path.isAbsolute(input)) return input
+  const relative = path.normalize(input)
+  if (relative === '..' || relative.startsWith(`..${path.sep}`)) throw new Error('IMAGE_PATH_INVALID')
+  return path.join(cloneDir, relative)
+}
+
 async function runBellTeamTool(context) {
   const { name, arguments: args = {}, from, registry, botView = bot => bot, bugHubSecurity, messenger, store, rooms, memory, ownerProfile, userRules, scheduledMessage, deliverMessage, deliverForkInquiry, listQueued, restart, remove, configure, getModels } = context
   const clone = context.clone ?? null
@@ -240,10 +251,10 @@ async function runBellTeamTool(context) {
     return latticeToolHandlers[name]({ lattice: context.lattice, from, args, registry, fork: Boolean(context.fork), ...(clone && { clone }), ...(context.addGate && { addGate: context.addGate }), ...(context.signal && { signal: context.signal }) })
   }
   if (conversationTools.some(tool => tool.name === name)) {
-    // A clone's relative image path names a file in its own folder, not the main project's (a remote seat's terminal judges its own path).
+    // A clone's relative image path names a file in its own folder, not the main project's.
     const bot = registry.get(from)
-    const image = clone && name === 'sendmessage' && args.image && !(bot.terminalId && bot.projectRoot)
-      ? await resolveBotImagePath({ ...bot, project: clone.cloneDir }, args.image) : null
+    const image = clone && name === 'sendmessage' && args.image
+      ? bot.terminalId && bot.projectRoot ? terminalCloneImagePath(clone.cloneDir, args.image) : await resolveBotImagePath({ ...bot, project: clone.cloneDir }, args.image) : null
     return callConversationTool({ name, args: image ? { ...args, image } : args, from, registry, messenger, store, rooms, deliverMessage, deliverForkInquiry, listQueued, sendGate: context.sendGate })
   }
   if (name === 'remember') return withMemoryLengthNotice(await memory.remember({ botId: from, ...args, sourceRef: 'mcp' }), args.content)

@@ -82,6 +82,10 @@
       ],
       "description": "page.send of a part that only asks for OK (machine gemini-send).",
       "on": {
+        "STEER_FAILED": {
+          "target": "recording",
+          "description": "a steered message could not be sent: it fails alone, the answers already given are delivered"
+        },
         "SENT": {
           "target": "awaiting_ack"
         },
@@ -97,6 +101,10 @@
       ],
       "description": "page.awaitReply of the OK (machine gemini-reply). A signed-out page answers an empty text: the turn ends there.",
       "on": {
+        "STEER_FAILED": {
+          "target": "recording",
+          "description": "a steered message could not be sent: it fails alone, the answers already given are delivered"
+        },
         "SIGNED_OUT": {
           "target": "awaiting_login"
         },
@@ -119,6 +127,10 @@
       ],
       "description": "page.send of the message that is answered. A sent steer resolves when this ends.",
       "on": {
+        "STEER_FAILED": {
+          "target": "recording",
+          "description": "a steered message could not be sent: it fails alone, the answers already given are delivered"
+        },
         "SENT": {
           "target": "waiting"
         },

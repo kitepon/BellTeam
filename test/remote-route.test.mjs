@@ -46,7 +46,8 @@ test('ensure_forward failing, or a terminal not switched, launches on terminal e
     const prepared = await f.seats.prepare(bot, args, { slot: null, harness: 'claude-code' })
     assert.deepEqual(prepared.args.terminal, terminal)
     assert.equal('remote' in prepared.args, false)
-    assert.equal(prepared.args.mcp_config.mcpServers.bellteam.url, 'http://127.0.0.1:4183/api/seat-mcp')
+    // The binding's forward port names the seat URL; with ensure_forward down the launch goes on with the URL as issued.
+    assert.equal(prepared.args.mcp_config.mcpServers.bellteam.url, `http://127.0.0.1:${ruleUrl.length ? 41999 : 4183}/api/seat-mcp`)
     assert.deepEqual(prepared.privateEnv.names, ['BELLTEAM_MCP_TOKEN', ...GIT_NAMES, ...ruleUrl])
   }
 })

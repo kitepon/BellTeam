@@ -86,7 +86,9 @@ export function createAitermCallCounts({ intervalMs = CALL_COUNT_INTERVAL_MS, wr
   return {
     // pty_list with `include` is the heavy variant (Aiterm reads each seat's turn and own work), so it is counted apart.
     note(name, args, site) {
-      const key = name === 'pty_list' && Array.isArray(args?.include) && args.include.length ? `pty_list+${[...args.include].sort().join('+')}` : name
+      // A pty_list that waits for changes (seat-changes.md) is no timed read: its own name.
+      const heavy = name === 'pty_list' && Array.isArray(args?.include) && args.include.length ? `pty_list+${[...args.include].sort().join('+')}` : name
+      const key = name === 'pty_list' && args?.cursor !== undefined ? `${heavy}+wait` : heavy
       counts.set(key, (counts.get(key) ?? 0) + 1)
       if (site) sites.set(`${key}@${site}`, (sites.get(`${key}@${site}`) ?? 0) + 1)
       if (!timer) { timer = setTimeout(flush, intervalMs); timer.unref?.() }
@@ -381,6 +383,9 @@ export class AitermClient {
         : name === 'agent_launch' ? { timeout: SEND_TIMEOUT_MS }
         // agent_wait holds the request for wait_ms (up to 600 s), far past the SDK's 60 s default.
         // signal cancels the request in Aiterm, so a stopped watch leaves no 600 s call behind (quiesce waits for it).
+        // A waiting pty_list ends with its signal (stop, engine exchange), like agent_wait.
+        // Only a list with a cursor waits; one without is a read of every seat and keeps the SDK's limit (current-work.md "read hold").
+        : name === 'pty_list' && args.wait_ms !== undefined ? { ...(typeof args.cursor === 'string' ? { timeout: timeoutMs ?? args.wait_ms + 30_000 } : {}), ...(signal ? { signal } : {}) }
         : name === 'agent_wait' ? { timeout: (Number.isInteger(args.wait_ms) ? args.wait_ms : 30_000) + 60_000, ...(signal ? { signal } : {}) }
         : timeoutMs ? { timeout: timeoutMs } : undefined) }
       catch (error) {

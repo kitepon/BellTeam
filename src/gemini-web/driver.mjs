@@ -12,6 +12,7 @@ export const MAX_PASTE_CHARS = 15_000 // shortcut: guessed composer paste limit 
 export const GEMINI_WEB_AUTH_REQUIRED = 'GEMINI_WEB_AUTH_REQUIRED'
 // Owner order 2026-12-25: every send re-reads the chat, so a long one spends quota (README gw-turn-rollover).
 export const MAX_CHAT_TURNS = 20
+export const MAX_SEND_IMAGES = 10 // one Gemini message takes at most this many pictures
 const BLANK = { chatUrl: null, chars: 0, chatTurns: 0, rules: null } // what every move to a blank chat resets
 // Gemini Web ends a turn after a cap of tool calls (measured 2026-12-18: 11 on 4-neon, 22 on 4-carbon) and the page shows nothing; only the seat's call count can hint at it.
 // shortcut: the threshold is the smallest measured cap, and the count is a lower bound (aggregator calls that bypass seat-mcp and Google search are not counted); re-measure per model and replace.
@@ -45,6 +46,7 @@ export function splitMessage(text, max = MAX_PASTE_CHARS) {
   return parts
 }
 
+const STEER_SENDING = ['sending_part', 'awaiting_ack', 'sending'] // turn.machine.json states that carry STEER_FAILED
 const NEW = /(^|\n)\/new(?=\s|$)[ \t]*/u
 const output = result => (typeof result === 'string' ? result : result?.text ?? JSON.stringify(result))
 
@@ -290,7 +292,9 @@ export function createDriver({ acquire, acquireFork = null, cloneStoreFor = null
               }
               capRound = !steering
               if (steering) {
-                batch = stop.steers.splice(0); steered = true
+                let take = 0, count = 0 // the steers that do not fit wait for the round after this one
+                while (take < stop.steers.length && (!take || count + stop.steers[take].images.length <= MAX_SEND_IMAGES)) count += stop.steers[take++].images.length
+                batch = stop.steers.splice(0, take); steered = true
                 prompt = [interrupted ? STEER_NOTE : '', ...batch.map(s => s.text)].filter(Boolean).join('\n\n')
                 sendImages = batch.flatMap(s => s.images)
               } else { prompt = CAP_CONTINUE; sendImages = [] }
@@ -301,6 +305,14 @@ export function createDriver({ acquire, acquireFork = null, cloneStoreFor = null
           },
           async recording() {
             stop.open = false // the turn is ending: a later steer stays queued
+            if ('steerFailed' in round) {
+              log('[gemini-web] turn end', JSON.stringify({ botId, followUps, steerFailed: round.steerFailed }))
+              await record(given.join('\n\n'), page.url?.() ?? url)
+              // a stuck chat is dropped here too, as for a turn that fails on it (gw62/gw69)
+              if (round.steerFailed === GEMINI_WEB_REPLY_TIMEOUT || round.steerFailed === GEMINI_WEB_CONNECTOR_CONSENT) { try { await page.stop?.() } catch { /* best effort */ } await save(botId, { ...session, ...BLANK }) }
+              result = { state: 'done', text: given.join('\n\n') }
+              return 'RECORDED'
+            }
             if ('notContinued' in round) {
               log('[gemini-web] turn end', JSON.stringify({ botId, followUps, notContinued: round.notContinued }))
               await record(given.join('\n\n'), page.url?.() ?? url)
@@ -322,7 +334,14 @@ export function createDriver({ acquire, acquireFork = null, cloneStoreFor = null
           const state = machine.value
           if (state === 'done') return result
           if (state === 'stopped' || state === 'awaiting_login') return { state }
-          const ended = await steps[state]()
+          let ended
+          try { ended = await steps[state]() } catch (e) {
+            // A steered message that could not be sent fails alone: the answers already given are still delivered.
+            if (!batch.length || !given.length || stop.stopped || !STEER_SENDING.includes(state)) throw e
+            for (const s of batch.splice(0)) s.reject(s.ready ? e : fail(GEMINI_WEB_NOT_STEERABLE))
+            round = { steerFailed: e?.code }
+            ended = 'STEER_FAILED'
+          }
           machine.send(typeof ended === 'string' ? { type: ended } : ended)
           if (machine.value === state) throw new Error(`gemini-turn: no way out of ${state}`)
         }
