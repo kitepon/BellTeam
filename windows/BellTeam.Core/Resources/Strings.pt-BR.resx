@@ -1163,6 +1163,8 @@ Membros participantes
   <data name="SettingsStatus_Detail_Memory" xml:space="preserve"><value>Define a memória dos postos e o limite de memória do contêiner.</value></data>
   <data name="AccountLimit_AllModels" xml:space="preserve"><value>Todos os modelos</value></data>
   <data name="AccountLimit_ThirdPartyModels" xml:space="preserve"><value>Modelos de terceiros</value></data>
+  <data name="AccountLimit_Trial" xml:space="preserve"><value>Teste Ultra</value></data>
+  <data name="AccountLimit_ApiKey" xml:space="preserve"><value>Chave de API</value></data>
   <data name="SettingsStatus_Title_JobTitles" xml:space="preserve"><value>Cargos</value></data>
   <data name="SettingsStatus_Detail_JobTitles" xml:space="preserve"><value>Regras por cargo e pedidos de mudança</value></data>
   <data name="SettingsStatus_Detail_Mcp" xml:space="preserve"><value>Listar MCPs e adicionar pessoais</value></data>
