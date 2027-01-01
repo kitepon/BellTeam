@@ -180,7 +180,8 @@ export function createDriver({ acquire, acquireFork = null, cloneStoreFor = null
           },
           // Rollover: a new chat that carries the start context and a Throughline summary.
           async rolling_over() {
-            await openBlank(); await configure() // the old chat is left first: a first-send failure below must not count it as a resumed chat
+            await openBlank() // the old chat is left first: a first-send failure below must not count it as a resumed chat
+            if (await page.loginRequired() || await signedOutOnConfigure()) return 'SIGNED_OUT'
             if (prompt === bridged) { prompt = text; bridge = null } // the new chat's preamble carries the memory: never twice
             prompt = `${await preamble()}\n\n${prompt}`
             sentParts = 0
@@ -191,6 +192,7 @@ export function createDriver({ acquire, acquireFork = null, cloneStoreFor = null
           async awaiting_ack() {
             await page.awaitReply()
             if (stop.stopped) return 'STOP_SEEN'
+            if (await page.loginRequired()) return 'SIGNED_OUT'
             sentParts++
             return 'ACKED'
           },
