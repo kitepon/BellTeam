@@ -14,7 +14,7 @@ Run the command inside your clone: `node /srv/bellteam/shared/tools/diagrams/bin
 
 `module.json` lists every file of the module in `source`, a new machine file too.
 
-Every fact stands in one of them. Do not draw a second picture in a README: `diagrams show` prints one from the files.
+Every fact stands in one of them. Do not draw a second picture in a README, `diagrams check` refuses it as `drawing_in_page`: `diagrams show` prints one from the files.
 
 ## Change a diagram together with the code
 
