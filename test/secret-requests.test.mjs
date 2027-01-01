@@ -345,3 +345,30 @@ test('端末の鍵の保存に失敗した値は、依頼を取り消すと残�
   await service.revokeTerminalRequests(scope)
   assert.deepEqual(await readdir(join(root, 'state/secret-values/terminal-key/secrets')), [])
 })
+
+test('secret-request: every row of the machine, seen through what the cards answer', async t => {
+  const { service } = await fixture(t)
+  const closed = run => assert.rejects(run, /SECRET_REQUEST_CLOSED/)
+  const a = await service.create(input)
+  const both = await Promise.allSettled([service.submit(a.id, 'v'), service.cancel(a.id)]) // saving: a second operation is refused
+  assert.deepEqual(both.map(item => item.status), ['fulfilled', 'rejected'])
+  assert.deepEqual([service.get(a.id).status, service.get(a.id).notification], ['submitted', 'sent'])
+  await closed(service.submit(a.id, 'w'))
+  assert.equal((await service.cancel(a.id)).status, 'cancelled') // submitted bot card: erased
+  await closed(service.cancel(a.id)); await closed(service.submit(a.id, 'w'))
+  const b = await service.create(input)
+  assert.deepEqual([(await service.cancel(b.id)).status, service.get(b.id).notification], ['cancelled', 'sent'])
+  const c = await service.create(input)
+  assert.deepEqual([(await service.withdraw(c.id, 'bot-a')).status, service.get(c.id).notification], ['cancelled', 'not_needed'])
+  const d = await service.create(input)
+  await assert.rejects(service.finish(d.id, 'SUBMIT', async () => { throw new Error('disk') }), /disk/)
+  assert.equal((await service.submit(d.id, 'v')).status, 'submitted') // a failed update leaves pending
+  const card = async () => (await service.requestTerminalKey({ terminalId: 'mac', purpose: 'terminal.login', label: 'login' })).secretRequest
+  const e = await card(), f = await card() // pending, superseded
+  assert.deepEqual([service.get(e.id).status, service.get(e.id).notification], ['cancelled', 'not_needed'])
+  await service.submit(f.id, 'pw')
+  assert.equal((await service.submit(f.id, 'pw')).status, 'submitted') // bound again
+  await card() // submitted, then superseded; cancelled stays cancelled
+  assert.equal(service.get(f.id).status, 'submitted'); await closed(service.submit(f.id, 'pw'))
+  assert.equal(service.get(e.id).status, 'cancelled')
+})

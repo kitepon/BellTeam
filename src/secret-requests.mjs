@@ -5,8 +5,11 @@ import { EventEmitter } from 'node:events'
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { SecretCredentials, normalizeCredentialScope } from './usage/secret-credentials.mjs'
+import cardMachine from './secret-request.machine.json' with { type: 'json' }
 
 const LOGIN = 'terminal.login'
+// secret-request.machine.json: where an event takes a region of a card, or nothing when it is refused there.
+const next = (region, from, type) => cardMachine.states[region].states[from].on?.[type]?.target
 
 // 秘密の値はこのクラスのsubmitだけが受け取り、一覧・通知・イベントへ渡さない。
 // Without os (older terminals callers) the card keeps the Mac text.
@@ -115,8 +118,8 @@ export class SecretRequests {
     for (const item of this.items.values()) if (item.botId === null && item.terminalId === scope.terminalId && item.purpose === scope.purpose && !item.terminalSuperseded) {
       this.loginValues.delete(item.id)
       if (item.status === 'pending') await this.#discardValue(item)
-      await this.save({ ...item, terminalSuperseded: true,
-        ...(item.status === 'pending' ? { status: 'cancelled', notification: 'not_needed' } : {}) })
+      await this.save({ ...item, terminalSuperseded: true, status: next('card', item.status, 'SUPERSEDE'),
+        ...(item.status === 'pending' ? { notification: next('notification', 'none', 'SKIP') } : {}) })
     }
   }
 
@@ -154,7 +157,7 @@ export class SecretRequests {
   }
 
   async submit(id, value, _context, locale) {
-    if (this.get(id).botId === null && this.get(id).status === 'submitted') return this.terminalKeyOperation(async () => {
+    if (this.get(id).botId === null && next('card', this.get(id).status, 'BIND_AGAIN')) return this.terminalKeyOperation(async () => {
       const item = this.getPrivate(id)
       if (item.terminalSuperseded) throw new Error('SECRET_REQUEST_CLOSED')
       await this.bindCredential(id, { terminalId: item.terminalId, purpose: item.purpose })
@@ -168,26 +171,26 @@ export class SecretRequests {
     if (typeof value !== 'string' || value.length === 0 || Buffer.byteLength(value) > 16384 || value.includes('\0')) {
       throw new Error('SECRET_VALUE_INVALID')
     }
-    if (login) return this.finish(id, async item => {
+    if (login) return this.finish(id, 'SUBMIT', async item => {
       this.loginValues.set(item.id, value)
-      return { ...item, status: 'submitted' }
+      return item
     }, { locale }).catch(failure => { if (this.getPrivate(id).status !== 'submitted') this.loginValues.delete(id); throw failure })
-    return this.finish(id, async item => {
+    return this.finish(id, 'SUBMIT', async item => {
       const directory = join(this.toolsDirectory, item.toolId, 'secrets')
       await mkdir(directory, { recursive: true, mode: 0o700 })
       const path = this.#valuePath(item)
       await this.#discardValue(item)
       // 再送や中断後の再操作で、登録済みのファイルを上書きしない。
       await writeFile(path, value, { mode: 0o600, flag: 'wx' })
-      return { ...item, status: 'submitted', path }
+      return { ...item, path }
     }, { locale })
   }
 
   // Only a trusted composition can register a fixed provider capability.
   async submitProvider(id, providerId) {
-    return this.finish(id, async item => {
+    return this.finish(id, 'SUBMIT', async item => {
       await this.credentials.registerSource(id, { source: 'provider', providerId })
-      return { ...item, status: 'submitted' }
+      return item
     })
   }
 
@@ -210,7 +213,7 @@ export class SecretRequests {
 
   async cancel(id, _context, locale) {
     if (this.#submittedBotRequest(id)) return this.erase(id, {}, { locale })
-    return this.finish(id, async item => { await this.#discardValue(item); return { ...item, status: 'cancelled' } }, { locale })
+    return this.finish(id, 'CANCEL', async item => { await this.#discardValue(item); return item }, { locale })
   }
 
   // 依頼したBotが、未入力の自分の依頼を取り下げる。画面のカードはオーナーの取消と同じ「取消」になる。
@@ -218,44 +221,45 @@ export class SecretRequests {
   async withdraw(id, botId) {
     if (this.get(id).botId !== botId) throw new Error('SECRET_REQUEST_NOT_FOUND')
     if (this.#submittedBotRequest(id)) return this.erase(id, { withdrawn: true }, { notify: false })
-    return this.finish(id, async item => { await this.#discardValue(item); return { ...item, status: 'cancelled', withdrawn: true } }, { notify: false })
+    return this.finish(id, 'CANCEL', async item => { await this.#discardValue(item); return { ...item, withdrawn: true } }, { notify: false })
   }
 
-  #submittedBotRequest(id) { const item = this.get(id); return item.botId !== null && item.status === 'submitted' }
+  #submittedBotRequest(id) { const item = this.get(id); return item.botId !== null && Boolean(next('card', item.status, 'ERASE')) }
 
   // A submitted bot request is closed by erasing its value (secret exposure). Terminal-key requests never come here.
   erase(id, extra = {}, options) {
-    return this.finishRequest(id, async ({ path, ...item }) => {
+    return this.finishRequest(id, 'ERASE', async ({ path, ...item }) => {
       this.loginValues.delete(id)
       await this.credentials.eraseRequest(item)
-      return { ...item, ...extra, status: 'cancelled' }
-    }, { ...options, from: 'submitted' })
+      return { ...item, ...extra }
+    }, options)
   }
 
-  async finish(id, update, { notify = true, locale } = {}) {
-    if (this.get(id).botId === null) return this.terminalKeyOperation(() => this.finishRequest(id, update, { notify: false }))
-    return this.finishRequest(id, update, { notify, locale })
+  async finish(id, type, update, { notify = true, locale } = {}) {
+    if (this.get(id).botId === null) return this.terminalKeyOperation(() => this.finishRequest(id, type, update, { notify: false }))
+    return this.finishRequest(id, type, update, { notify, locale })
   }
 
-  async finishRequest(id, update, { notify = true, from = 'pending', locale } = {}) {
-    const item = this.get(id)
-    if (item.status !== from || this.busy.has(id)) throw new Error('SECRET_REQUEST_CLOSED')
+  async finishRequest(id, type, update, { notify = true, locale } = {}) {
+    const item = this.get(id), status = next('card', item.status, type)
+    if (!status || !next('operation', this.busy.has(id) ? 'saving' : 'idle', 'TAKE')) throw new Error('SECRET_REQUEST_CLOSED')
     this.busy.add(id)
     try {
-      const result = { ...await update(item), ...(locale ? { locale } : {}) }
+      const result = { ...await update(item), status, ...(locale ? { locale } : {}) }
       if (!notify) {
-        await this.save({ ...result, notification: 'not_needed' })
+        await this.save({ ...result, notification: next('notification', 'none', 'SKIP') })
         if (result.botId === null && result.status === 'submitted') await this.bindCredential(id, { terminalId: result.terminalId, purpose: result.purpose })
         return this.get(id)
       }
-      await this.save({ ...result, notification: 'pending' })
+      const pending = next('notification', 'none', 'NOTIFY')
+      await this.save({ ...result, notification: pending })
       // 保存先だけを通常の配送経路へ渡す。秘密の値はコールバックに渡さない。
       let notification
       try {
         await this.notify({ ...result })
-        notification = 'sent'
+        notification = next('notification', pending, 'SENT')
       } catch {
-        notification = 'failed'
+        notification = next('notification', pending, 'SEND_FAILED')
       }
       await this.save({ ...result, notification })
       return this.get(id)
