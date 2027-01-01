@@ -336,30 +336,7 @@ With `R` = 7.2 s (slowest seen) the sum is 99 s. It stays within 120 s while `R`
 
 ### CLI exit: state
 
-```mermaid
-stateDiagram-v2
-  [*] --> Waiting
-  [*] --> SeenDead: launch already in exitedLaunches
-  Waiting --> Waiting: 30 s after the last answer, observe anything else, call failed or no answer in 60 s
-  Waiting --> SeenDead: 30 s after the last answer, observe dead (own launch)
-  SeenDead --> Waiting: 30 s later, observe anything else, call failed or no answer in 60 s
-  SeenDead --> Exited: 30 s later, observe dead again
-  Waiting --> Pausing: reader killed or hop lost
-  SeenDead --> Pausing: reader killed or hop lost
-  Pausing --> Waiting: next read starts, count 0
-  Pausing --> Aborted: caller's stop or restart
-  Pausing --> Parked: engine leaving
-  Waiting --> Ended: wait returns the turn's end
-  SeenDead --> Ended: wait returns the turn's end
-  Waiting --> Aborted: caller's stop or restart
-  SeenDead --> Aborted: caller's stop or restart
-  Waiting --> Parked: engine leaving
-  SeenDead --> Parked: engine leaving
-  Exited --> [*]
-  Ended --> [*]
-  Aborted --> [*]
-  Parked --> [*]
-```
+State: [`src/seat-exit.machine.json`](../../../../src/seat-exit.machine.json) (the dead reads of one followed turn). The loop ends the check when the wait returns the turn's end, on the caller's stop or restart, and when the engine leaves.
 
 The count lives in the loop's memory; a Body restart starts it at 0 on the resumed wait. The check's timer ends with the loop. Ports: none added.
 

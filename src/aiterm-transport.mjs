@@ -17,6 +17,7 @@ import { latestThroughlineHandoffContext, NIGHTLY_RESTART_TURNS } from './throug
 import { runWaitProcess } from './aiterm-wait-process.mjs'
 import { createRunner } from './diagrams/runner.mjs'
 import lostWaitMachine from './lost-wait.machine.json' with { type: 'json' }
+import seatExitMachine from './seat-exit.machine.json' with { type: 'json' }
 import { BotSessionState } from './bot-session-state.mjs'
 import { DeliveryJob } from './delivery-job.mjs'
 import { SeatActivity, SeatTurnWatch } from './seat-activity.mjs'
@@ -3736,8 +3737,10 @@ export class AitermTransport {
   #watchSeatExit(launchId, session, client) {
     const stopped = new AbortController()
     const end = AbortSignal.any([stopped.signal, this.leaving.signal])
+    const reads = createRunner(seatExitMachine)
     // An exit of this launch already ended a turn here: one more dead read is enough.
-    let timer = null, run = 0, dead = Boolean(launchId) && this.exitedLaunches.get(session) === launchId ? 1 : 0, resolve
+    if (Boolean(launchId) && this.exitedLaunches.get(session) === launchId) reads.send({ type: 'DEAD_READ' })
+    let timer = null, run = 0, resolve
     const seen = new Promise(done => { resolve = done })
     const next = () => {
       if (end.aborted) return
@@ -3747,8 +3750,8 @@ export class AitermTransport {
         const limit = AbortSignal.any([end, AbortSignal.timeout(this.seatExitReadMs)])
         try { seat = (await abortable((client ?? this.client).call('pty_observe', { session_id: session }, { signal: limit }), limit)).structuredContent } catch { /* unproven */ }
         if (end.aborted || armed !== run) return
-        dead = deadSeatOf(seat, launchId) ? dead + 1 : 0
-        if (dead < 2) return next()
+        reads.send({ type: deadSeatOf(seat, launchId) ? 'DEAD_READ' : 'NOT_PROVEN' })
+        if (reads.value !== 'exited') return next()
         this.exitedLaunches.set(session, seat.launch_id)
         process.stderr.write(`BellTeam Aiterm: turn ended, the CLI exited (${seat.reason ?? 'no reason'}): ${session}\n`)
         resolve()
@@ -3757,7 +3760,7 @@ export class AitermTransport {
     }
     end.addEventListener('abort', () => clearTimeout(timer), { once: true })
     next()
-    return { seen, stop: () => stopped.abort(), pause: () => { run++; clearTimeout(timer); dead = 0 }, resume: next }
+    return { seen, stop: () => stopped.abort(), pause: () => { run++; clearTimeout(timer); reads.send({ type: 'NOT_PROVEN' }) }, resume: next }
   }
 
   // Parks when the engine leaves; 'there', { state, reason, launch_id } when the seat is gone, or null = nothing proven.
