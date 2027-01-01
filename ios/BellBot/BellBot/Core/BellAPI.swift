@@ -465,11 +465,12 @@ final class BellAPI {
     /// Failures that mean the pooled connection is dead, so one retry on a new connection can succeed.
     /// - timedOut before the request's own timer: the shared connection died (its requests fail at the same instant).
     /// - timedOut on a reused connection: the app kept waiting on a connection nobody answers.
+    /// - cannotConnectToHost on a reused connection: the pooled connection died. On a new one the server is really unreachable.
     /// - secureConnectionFailed on a reused connection: it already passed the handshake and dropped mid-body (b043a77c). On a new one it is a real TLS failure.
     static func isDeadConnection(_ code: URLError.Code, reused: Bool, beforeTimeout: Bool) -> Bool {
         code == .networkConnectionLost
             || code == .timedOut && (beforeTimeout || reused)
-            || code == .secureConnectionFailed && reused
+            || (code == .secureConnectionFailed || code == .cannotConnectToHost) && reused
     }
 
     private func load(_ request: URLRequest, callerContext: String? = nil) async throws -> (Data, URLResponse, BellRequestTrace) {

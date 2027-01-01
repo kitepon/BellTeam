@@ -83,7 +83,7 @@ views {
     apple.core <- integration.p_http_sse 'event with its topic and ids'
     apple.screens <- apple.core 'targeted messages: the open conversation, schedules or job titles page reads its own data again'
     apple.core -> integration.p_http_sse 'ready, bots, untargeted or unknown events: the common lists, merged and at most once per second; a resource that failed stays in the next read'
-    apple.core -> integration.p_http_sse 'settings, setup, ai-control, updates, seat approvals: one side read at a time, one more waits; login and session events: the sessions list'
+    apple.core -> integration.p_http_sse 'settings, setup, ai-control, updates, seat approvals (all again after ready): one side read at a time, one more waits; login and session events: the sessions list'
     apple.screens <- apple.core 'new lists; the reconnect reason is shown while the stream is lost'
   }
 
