@@ -2,7 +2,7 @@ import { connect as netConnect } from 'node:net'
 import { VENDOR_PROTOCOL, VENDOR_SOCKET, MAX_REPLY } from './vendor-contract.mjs'
 
 // The module child's side of the vendor host. One connection per call. The error says whether the request left: before = nothing happened, after = not known.
-export function createVendorHostClient({ path = VENDOR_SOCKET, connect = netConnect, report = reason => process.stderr.write(JSON.stringify({ component: 'auth-mediation', event: 'VENDOR_HOST_UNAVAILABLE', reason }) + '\n') } = {}) {
+export function createVendorHostClient({ path = VENDOR_SOCKET, connect = netConnect, report = reason => process.stderr.write(`auth-mediation VENDOR_HOST_UNAVAILABLE reason ${reason}\n`) } = {}) {
   return (request, timeoutMs) => new Promise((resolve, reject) => {
     const socket = connect({ path }); let buffer = '', sent = false, done = false
     const end = (settle, value) => { if (done) return; done = true; clearTimeout(timer); socket.destroy(); settle(value) }

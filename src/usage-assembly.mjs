@@ -64,7 +64,21 @@ export function createUsageAssembly({ root, exchangeMutex, environment = {}, sea
     return context?.usageEffect && USAGE_CALLBACK_METHODS.includes(method)
       ? { usageLease: context.usageLease, usageEffect: context.usageEffect, capturedAuthorization } : capturedAuthorization
   }
+  // Terminals is built before initializeServices; requestStatus answers only once the usage services are up.
+  let settleServices
+  const servicesReady = new Promise(resolve => { settleServices = resolve })
   const credentials = {
+    // Only terminal cards (botId null) cross this port (terminals' watch of cancelled cards).
+    watchCancelled: listener => facade.secretRequests.watchLifecycle(({ event, item }) => {
+      if (event === 'cancelled' && item.botId === null) listener({ terminalId: item.terminalId, purpose: item.purpose, requestId: item.id })
+    }),
+    async requestStatus(requestId) {
+      if (!await servicesReady) return null
+      try {
+        const item = await facade.secretRequests.read(requestId, systemContext('secrets.get'))
+        return item?.botId === null ? item.status : null
+      } catch { return null }
+    },
     requestTerminalKey: input => facade.secretRequests.requestTerminalKey(input, systemContext('secrets.requestTerminalKey')),
     bind: (id, target) => facade.secretRequests.bindCredential(id, target, systemContext('secrets.bind')),
     async current(target) {
@@ -210,7 +224,10 @@ export function createUsageAssembly({ root, exchangeMutex, environment = {}, sea
     },
     initializeSettings: () => controller.start(),
     initializeSubscriptions: () => controller.initialize('subscriptions'),
-    async initializeServices() { await controller.initialize('services'); await controller.activate() },
-    close: () => { nativeCredentials.close(); return controller.close() },
+    async initializeServices() {
+      try { await controller.initialize('services'); await controller.activate() } catch (error) { settleServices(false); throw error }
+      settleServices(true)
+    },
+    close: () => { settleServices(false); nativeCredentials.close(); return controller.close() },
   }
 }

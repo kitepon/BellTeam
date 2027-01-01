@@ -47,7 +47,7 @@
       "tags": [
         "open-ended"
       ],
-      "description": "the secret card is open; ends when its key arrives, is removed, or the target or key is changed",
+      "description": "the secret card is open; ends when its key arrives, is removed, the card is cancelled, or the target or key is changed",
       "on": {
         "REQUESTED": {
           "target": "pending",
@@ -62,6 +62,17 @@
           "actions": [
             {
               "type": "bindCard"
+            }
+          ],
+          "guard": {
+            "type": "matches"
+          }
+        },
+        "CANCELLED": {
+          "target": "none",
+          "actions": [
+            {
+              "type": "dropRequest"
             }
           ],
           "guard": {
@@ -160,7 +171,7 @@
       "tags": [
         "open-ended"
       ],
-      "description": "a key is set and the card for a new one is open; the old key stays until the new one arrives",
+      "description": "a key is set and the card for a new one is open; the old key stays until the new one arrives or the card is cancelled",
       "on": {
         "REQUESTED": {
           "target": "replacing",
@@ -175,6 +186,17 @@
           "actions": [
             {
               "type": "bindCard"
+            }
+          ],
+          "guard": {
+            "type": "matches"
+          }
+        },
+        "CANCELLED": {
+          "target": "configured",
+          "actions": [
+            {
+              "type": "dropRequest"
             }
           ],
           "guard": {
