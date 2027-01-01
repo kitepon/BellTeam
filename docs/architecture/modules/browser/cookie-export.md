@@ -1,6 +1,6 @@
 # browser-cookie-export
 
-Owner: Ink (`bot-16925e6c`), module `browser`. Code: `src/browser/cookie-export.mjs`; tests: `test/browser-cookie-export.test.mjs` (`ce-*`); state table: README `CookieExport.*` rows. Tasks: `bellteam/notebooklm-mcp-20261220/t2b` (design), `t3a` (this implementation, Eternity `t2c` CONDITIONAL_PASS items NLM-R1, R3, R4 folded). Consumer: a shared tool's `sync-auth.sh` (Soldier F.A., `bot-8e3cbaec`).
+Owner: Ink (`bot-16925e6c`), module `browser`. Code: `src/browser/cookie-export.mjs`; tests: `test/browser-cookie-export.test.mjs` (`ce-*`); rules: README `CookieExport.*` rows. Tasks: `bellteam/notebooklm-mcp-20261220/t2b` (design), `t3a` (this implementation, Eternity `t2c` CONDITIONAL_PASS items NLM-R1, R3, R4 folded). Consumer: a shared tool's `sync-auth.sh` (Soldier F.A., `bot-8e3cbaec`).
 
 Owner decision: a consumer tool takes its Google login automatically from the signed-in built-in browser, no manual cookie copy. Developer builds only (`developerAccessAllowed === true`); commercial containers have no path to it. The module names no consumer: the inbox directory is generic.
 
@@ -38,27 +38,13 @@ Diagrams: [module.c4](module.c4) (`browser_function`, `browser_cookie_export`).
 - Sign-in of the reserved profile is the existing gemini-web `requestOwnerLogin`; this module never raises a handoff.
 - Cookie values stay in Body memory for one export, then go by child stdin to `google-session.json` (0600, user-place uid) until the consumer deletes it. `last-export.json` carries no secret.
 
-## 5. State-transition diagram (state × event → next state)
+## 5. States
 
-States and transitions: [cookie-export.machine.json](../../../../src/browser/cookie-export.machine.json) (id `browser-cookie-export`). The table adds effects and exits; `status().state` reads `Exporting` while the machine is `stopping`. Rows with Test IDs are in README (`CookieExport.*`).
+[cookie-export.machine.json](../../../../src/browser/cookie-export.machine.json) (id `browser-cookie-export`); `status().state` reads `Exporting` while the machine is `stopping`. Rules with Test IDs are in README (`CookieExport.*`).
 
-| State | Event | Next state | Effect / exit |
-|---|---|---|---|
-| (factory) | not `developerAccessAllowed`, or no geminiTab / sourceBotId / seatRun / inboxDir | Disabled | no timer, no CDP, no runner call, no file |
-| (factory) | enabled | Idle | `start()` arms the poll timer |
-| Idle | tick, no marker (or inbox absent or symlinked) | Idle | nothing |
-| Idle | tick, marker present | Exporting | marker deleted, requestId read, one fork |
-| Exporting | tick or call during the flight | Exporting | joins |
-| Exporting | `acquireFork` rejects | Idle | `slot_unavailable` in `last-export.json`; the consumer's wait times out and it writes a new marker |
-| Exporting | `Network.getCookies` rejects | Idle | fork closed; `cdp_failed` |
-| Exporting | a required cookie missing, empty or expired | Idle | fork closed; `login_required`; no cookie file; the Owner signs in through gemini-web's handoff, then the consumer asks again |
-| Exporting | cookies complete | Idle | cookie file, then result file; fork closed |
-| Exporting | cookie write fails | Idle | fork closed; `write_failed`; temps removed |
-| Idle / Exporting | `stop()` | Stopped | timer cleared; a flight finishes and closes its fork |
-| Disabled / Stopped | any call | same | `{ ok:false, reason:'disabled' }` |
-| any | Body restart | factory | a marker left meanwhile is served on the first tick; nothing else persists |
-
-Self-exit: every failure returns to `Idle`; recovery is a new marker. Named protections only: secret exposure (no public surface, allowlist, no value in logs or results, stdin only, symlink refusal), wrong target (reserved profile, generic fixed inbox, never the consumer's profile), overwriting state (temp + rename).
+- A failed export is not retried: the consumer asks again with a new marker. After `login_required` the Owner first signs in through gemini-web's handoff.
+- Nothing persists across a Body restart; a marker left meanwhile is served on the first tick.
+- Named protections only: secret exposure (no public surface, allowlist, no value in logs or results, stdin only, symlink refusal), wrong target (reserved profile, generic fixed inbox, never the consumer's profile), overwriting state (temp + rename).
 
 ## 6. Open items
 
@@ -85,7 +71,7 @@ Delta (all optional-by-input, so the file name, format and requestId handshake o
 1. **Allowlist**: also keep cookies whose `domain` is exactly `accounts.google.com` (host cookies incl. `__Host-`). `urls` already lists that host.
 2. **Warm-up host (consumer-named)**: `export-request` may carry a second line `host=<name>`. The Body accepts it only if it matches `^[a-z0-9-]+(\.[a-z0-9-]+)*\.google\.com$` (lower case, no port, no path), then in the fork: `Page.navigate https://<host>/`, wait until `document.readyState === 'complete'` (poll, 15 s limit), read `location.hostname`, add `https://<host>/` to the `urls`, and also keep cookies whose domain is exactly `<host>` or `.<host>`. The consumer chooses the host, so no consumer name is in the code. Invalid line → ignored (plain export as before). Final hostname `accounts.google.com` means Google sent the profile to sign-in: `login_required` (no cookie file). No other navigation, no page script beyond the hostname read.
 3. **Names-only diagnostics** in `last-export.json`: `cookies: [{ name, domain }]` (never values, sorted) and, when a host was named, `finalHost`. Lets the consumer and Owner see which cookies exist without reading the cookie file.
-4. State table: `Exporting` gains one transient step `Warming` (navigate, wait); every failure there returns to `Idle` as `slot_unavailable` / `cdp_failed` / `login_required`, fork closed (same exits as today). No new guard: navigation limit 15 s is the existing time-out class, not a protection.
+4. `Exporting` gains one transient step (navigate, wait); every failure there ends the export as `slot_unavailable` / `cdp_failed` / `login_required`, fork closed (same exits as today). No new guard: navigation limit 15 s is the existing time-out class, not a protection.
 5. Not changed: file names, requestId, uid-1000 writes, marker-only trigger, no route.
 
 Protection check: secret exposure (diagnostics carry names only; accounts host cookies go only into the same 0600 file), wrong target (host regex confines navigation to Google-owned names, in the reserved profile's fork tab, never the main tab). Risk to name: navigating the reserved profile to a Google service host adds a normal user-like visit to `quolu@kitepon.dev`'s session; the `gemini-web-models` tab already does that on Gemini.
