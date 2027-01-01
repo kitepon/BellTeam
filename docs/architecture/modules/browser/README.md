@@ -613,29 +613,7 @@ A slot whose SIGKILL has no effect 30 s after the release (kernel D-state) becom
 
 ### State machines
 
-Runtime state, Body's view (the monitor owns it; one value at a time). `Absent` occurs when `BELLTEAM_BROWSER_SIDECAR` is unset: a non-compose development run, tests, or the `external` engine, or an install without the component.
-
-```mermaid
-stateDiagram-v2
-  [*] --> Absent: no sidecar endpoint
-  [*] --> Unknown: Body start
-  Unknown --> Ready: first probe ok
-  Unknown --> Unreachable: 3 probes fail
-  Ready --> Degraded: slot wedged or stuck
-  Degraded --> Ready: all slots ready
-  Degraded --> Unreachable: 3 probes fail
-  Ready --> Unreachable: 3 probes fail
-  Unreachable --> Recovering: boot id changed
-  Unreachable --> Ready: probe ok
-  Recovering --> Ready: probe ok
-  Recovering --> Unreachable: 3 probes fail
-  Ready --> Updating: restart job admitted
-  Degraded --> Updating: restart job admitted
-  Unreachable --> Updating: restart job admitted
-  Updating --> Ready: job ready and digest equals the pin
-  Updating --> Degraded: job failed and slots not all ready
-  Updating --> Unreachable: job failed and probes fail
-```
+Runtime state, Body's view (the monitor owns it; one value at a time): [runtime.machine.json](../../../../src/browser/runtime.machine.json), id `browser-runtime`. `Absent` occurs when `BELLTEAM_BROWSER_SIDECAR` is unset: a non-compose development run, tests, or the `external` engine, or an install without the component.
 
 
 Slot state (the launcher owns it; reported in P1):
