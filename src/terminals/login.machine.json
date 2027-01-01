@@ -34,7 +34,7 @@
       "tags": [
         "open-ended"
       ],
-      "description": "the secret card is open; ends when its password arrives or a newer request replaces it",
+      "description": "the secret card is open; ends when its password arrives, the card is cancelled, or a newer request replaces it",
       "on": {
         "REQUESTED": {
           "target": "awaiting"
@@ -60,6 +60,17 @@
             ]
           }
         ],
+        "CANCELLED": {
+          "target": "idle",
+          "guard": {
+            "type": "sameRequest"
+          },
+          "actions": [
+            {
+              "type": "forget"
+            }
+          ]
+        },
         "DONE": {
           "target": "awaiting",
           "actions": [

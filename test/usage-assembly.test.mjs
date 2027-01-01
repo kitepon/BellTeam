@@ -7,6 +7,45 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+test('terminal credentials port reports cancelled terminal cards and answers their status once services are up (k1i)', async () => {
+  let fail = false, ports
+  const make = () => createUsageAssembly({ root: '/unused', getServices: () => ({ bots: new Map() }), onEffect() {},
+    createProcess(value) {
+      ports = value
+      return { async initialize() { if (fail) throw new Error('INIT_FAILED') }, async activate() {}, close() {},
+        request(method, { id }, context) {
+          assert.equal(method, 'secrets.get')
+          assert.equal(value.authorizeActor(method, context.capturedAuthorization).kind, 'system')
+          const result = id === 'missing' ? Promise.reject(new Error('SECRET_REQUEST_NOT_FOUND'))
+            : Promise.resolve({ id, botId: id === 'bot-card' ? 'bot-1' : null, status: 'cancelled' })
+          Object.defineProperty(result, 'completion', { value: result }); return result
+        } }
+    } })
+  const assembly = make(), seen = []
+  const stop = assembly.credentials.watchCancelled(card => seen.push(card))
+  const card = (id, botId, status) => ({ type: 'secret', revision: 1, value: { id, botId, roomId: null, toolId: 'terminal-key', label: 'l', message: 'm',
+    at: '2027-01-01T00:00:00.000Z', status, ...(botId === null ? { terminalId: 't1', purpose: 'terminal.ssh' } : {}) } })
+  ports.onSnapshotStart({ generation: 1 })
+  assembly.facade.accept(card('a', null, 'cancelled'), 1)
+  assembly.facade.accept(card('b', 'bot-1', 'cancelled'), 1)
+  assembly.facade.accept(card('c', null, 'pending'), 1)
+  assert.deepEqual(seen, [{ terminalId: 't1', purpose: 'terminal.ssh', requestId: 'a' }])
+  stop(); assembly.facade.accept(card('c', null, 'cancelled'), 1); assert.equal(seen.length, 1)
+  let answered = false
+  const early = assembly.credentials.requestStatus('a').then(value => { answered = true; return value })
+  await new Promise(resolve => setImmediate(resolve)); assert.equal(answered, false)
+  await assembly.initializeServices()
+  assert.equal(await early, 'cancelled')
+  assert.equal(await assembly.credentials.requestStatus('bot-card'), null)
+  assert.equal(await assembly.credentials.requestStatus('missing'), null)
+  const closed = make(), waiting = closed.credentials.requestStatus('a')
+  closed.close(); assert.equal(await waiting, null)
+  fail = true
+  const broken = make(), pending = broken.credentials.requestStatus('a')
+  await assert.rejects(broken.initializeServices(), /INIT_FAILED/)
+  assert.equal(await pending, null)
+})
+
 test('usage assembly retains captured authority and admission until actual completion after caller failure', async () => {
   let ports, options, finish, currentMethod
   const completion = new Promise(resolve => { finish = resolve })
