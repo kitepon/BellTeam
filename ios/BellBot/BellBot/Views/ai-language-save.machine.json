@@ -1,0 +1,30 @@
+{
+  "id": "apple-ai-language-save",
+  "version": "1",
+  "initial": "showing",
+  "description": "saving the language the AIs speak; the picker shows the chosen value meanwhile",
+  "states": {
+    "showing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person picks another language",
+      "on": {
+        "CHOSEN": {
+          "target": "saving"
+        }
+      }
+    },
+    "saving": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the server has answered or the save failed; a second choice is not taken",
+      "on": {
+        "ANSWERED": {
+          "target": "showing"
+        }
+      }
+    }
+  }
+}

@@ -32,6 +32,7 @@
 		097BC2376E3C25FEBD28641E /* BotSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 219D6D25E6BA0B32D27F3918 /* BotSettings.swift */; };
 		09AA374DA8E6242762BF33A0 /* GoalsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 235EF35980A7AB4299594E9F /* GoalsUITests.swift */; };
 		09E5928438AD9304FCE9EA85 /* BotProfileOpenUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7D3E83FA295109E00CBBB80 /* BotProfileOpenUITests.swift */; };
+		0C55E5CBF2551BF693F6A3B7 /* approval-send.machine.json in Resources */ = {isa = PBXBuildFile; fileRef = 8E37CA87B4373E28B4E8B8E1 /* approval-send.machine.json */; };
 		0D4A7550D7A1CB322AF04B68 /* ConversationAppearanceUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D91477F755E7B3FFAC049315 /* ConversationAppearanceUITests.swift */; };
 		0DA0846A254F191FEEF8FE19 /* StateMachineDefinition.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB11FF0A780B86A23FA805B0 /* StateMachineDefinition.swift */; };
 		0DA1D18D904869960DA78C0B /* ConversationTimelineStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 111BABF39834B4AAC46442D0 /* ConversationTimelineStateTests.swift */; };
@@ -78,6 +79,7 @@
 		304A7DC6BEF79E723AA6A0B9 /* ConversationList.swift in Sources */ = {isa = PBXBuildFile; fileRef = C891FA7AF2CB7B9EA62A7815 /* ConversationList.swift */; };
 		32AD929CCD1343444987CFE1 /* StoreAccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB6C3A43320220B41AE46E08 /* StoreAccountView.swift */; };
 		334DFE117ABC77075ACAE42C /* harness-login.machine.json in Resources */ = {isa = PBXBuildFile; fileRef = 9F51DBDD6CAD12366084FB39 /* harness-login.machine.json */; };
+		335F60D45A32775BBB2D0361 /* retention-write.machine.json in Resources */ = {isa = PBXBuildFile; fileRef = 37AB761908907847598F0780 /* retention-write.machine.json */; };
 		3391D0836BD773E3AEB65F67 /* UpdateModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABF09858FAA98BE09EEF4582 /* UpdateModels.swift */; };
 		3407CA16D240A34096B066DF /* RateLimitFallbackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDC5E5F78B8FBCEA297CFAFE /* RateLimitFallbackTests.swift */; };
 		34365A7DB1D5F80135AF03A3 /* BotStopUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4AF8080EA273CDB10D9D3F3 /* BotStopUITests.swift */; };
@@ -129,6 +131,7 @@
 		6573A20C94F32027FD985FA7 /* ConversationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75B87E22433703F49BF8DB76 /* ConversationView.swift */; };
 		663AEF3FE905E9D3C582E94E /* workspace-panel.machine.json in Resources */ = {isa = PBXBuildFile; fileRef = A17334E4BD94E88130A6C381 /* workspace-panel.machine.json */; };
 		66B5AD528D7B5A21566CD326 /* BackgroundMessageSendTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE1FA71AEBBE1E4EF674E584 /* BackgroundMessageSendTests.swift */; };
+		674654E95CEA2BCD979E5E21 /* approval-answer-form.machine.json in Resources */ = {isa = PBXBuildFile; fileRef = 07567060FF80363A40941802 /* approval-answer-form.machine.json */; };
 		6754D0FF2EBD21B6F4699F17 /* BellTeamMonthly.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 1AC9DE69D9AA70D53EE0364D /* BellTeamMonthly.storekit */; };
 		67C076EDA84BC9E653993332 /* AppStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D505AA366C00647C21E6CE8 /* AppStore.swift */; };
 		69E9BC12563E9EB63A76D270 /* ConversationScrollUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3261621AD9FBA22C17AA737C /* ConversationScrollUITests.swift */; };
@@ -264,6 +267,7 @@
 		E24F300F397D25A1FFAAAA9D /* WorkspacePanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A44A0B67CB69C955011FF375 /* WorkspacePanelView.swift */; };
 		E2F4CBC5D736E3B577BC6BB3 /* CLIInstall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AA61C706892EF1E3090C7E6 /* CLIInstall.swift */; };
 		E34F71C9EC0D69A9746DD925 /* RunningExclusionsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44A1C06CB19FF2B63144F176 /* RunningExclusionsPage.swift */; };
+		E3E78C4FA6144627966B370D /* composer-send.machine.json in Resources */ = {isa = PBXBuildFile; fileRef = 6FAD8546402302B3E855928B /* composer-send.machine.json */; };
 		E3F7138C0627831254AEACDC /* MemoryKnowledgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F728A7015A79BCBDB3264B6 /* MemoryKnowledgeTests.swift */; };
 		E418E88290AAD63C35E3A034 /* ManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECCD1040205415978F63373C /* ManagementView.swift */; };
 		E622638566142F3843466A17 /* EnrichedMarkdown-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 02A2B4BCE78F123FC85C4D97 /* EnrichedMarkdown-LICENSE.txt */; };
@@ -292,6 +296,7 @@
 		F881BBA7B8EFE8193A6F06C2 /* PeerDecisionRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = A605C887D02BB877D614167B /* PeerDecisionRecord.swift */; };
 		F8CEC404D66D5C0D890F7698 /* TabletWorkspaceUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58852297683AC8B45153D2EB /* TabletWorkspaceUITests.swift */; };
 		F939675A3724EE3DF6C2FB67 /* StoreKitTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 847040873E4AA72CFA437663 /* StoreKitTest.framework */; };
+		F9B23A4E2FA3CB9E92B0DFB3 /* ai-language-save.machine.json in Resources */ = {isa = PBXBuildFile; fileRef = 6D21452070D19843B3F530C8 /* ai-language-save.machine.json */; };
 		FACFE485AB400338555C8F49 /* traces.json in Resources */ = {isa = PBXBuildFile; fileRef = C667887529829B8D8B6651B7 /* traces.json */; };
 		FAF52C084A69782F82E1EEAA /* LocalAccount.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5689C1E57653207CA82A7EC3 /* LocalAccount.swift */; };
 		FB51090B3C666789FD722B3A /* ApprovalsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2875588A7AB24B89B700CB74 /* ApprovalsUITests.swift */; };
@@ -365,6 +370,7 @@
 		02A2B4BCE78F123FC85C4D97 /* EnrichedMarkdown-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "EnrichedMarkdown-LICENSE.txt"; sourceTree = "<group>"; };
 		02B85957CECD08FCF63A1B45 /* MemoryKnowledge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryKnowledge.swift; sourceTree = "<group>"; };
 		030F067D3D413D9BEEE3D07E /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
+		07567060FF80363A40941802 /* approval-answer-form.machine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "approval-answer-form.machine.json"; sourceTree = "<group>"; };
 		080C7F785DCA15175F1637C4 /* AppLanguageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguageTests.swift; sourceTree = "<group>"; };
 		0946B14F79A2C2B67E8B8E26 /* McpInventoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = McpInventoryTests.swift; sourceTree = "<group>"; };
 		0A434D3B6DCF9DE44A26B9FF /* DataRetention.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataRetention.swift; sourceTree = "<group>"; };
@@ -420,6 +426,7 @@
 		33D8AE71ED13C8400B4016C5 /* UpdateStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateStore.swift; sourceTree = "<group>"; };
 		34159608724106BC6A8BD90F /* RoomRecipientUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomRecipientUITests.swift; sourceTree = "<group>"; };
 		3501344025EE9B87993700A4 /* TerminalsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalsTests.swift; sourceTree = "<group>"; };
+		37AB761908907847598F0780 /* retention-write.machine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "retention-write.machine.json"; sourceTree = "<group>"; };
 		37AF152E2DF0BD72789A33E8 /* OnboardingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingTests.swift; sourceTree = "<group>"; };
 		3899063BEB68B3C806D39EC8 /* ConversationDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationDetailView.swift; sourceTree = "<group>"; };
 		399FEB43DD8465010B0A69C7 /* TerminalsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalsUITests.swift; sourceTree = "<group>"; };
@@ -477,7 +484,9 @@
 		6A2F000635CD2024008345A3 /* ServerInstallationGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerInstallationGuide.swift; sourceTree = "<group>"; };
 		6BF2159F5902850520F32BCE /* SecretTransportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecretTransportTests.swift; sourceTree = "<group>"; };
 		6CCAEDB62892A74233BDFCB0 /* BellAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BellAPI.swift; sourceTree = "<group>"; };
+		6D21452070D19843B3F530C8 /* ai-language-save.machine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "ai-language-save.machine.json"; sourceTree = "<group>"; };
 		6F534994C08A9E308AA01725 /* DataRetentionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataRetentionTests.swift; sourceTree = "<group>"; };
+		6FAD8546402302B3E855928B /* composer-send.machine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "composer-send.machine.json"; sourceTree = "<group>"; };
 		70E6B86A44AFB7053F2260B5 /* BotScreenKeyBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BotScreenKeyBar.swift; sourceTree = "<group>"; };
 		71785B41220656576156BBC5 /* HarnessAuthenticationUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessAuthenticationUITests.swift; sourceTree = "<group>"; };
 		73B3DAD7C7070F8BE9BD30E7 /* ShareExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -511,6 +520,7 @@
 		8A46AC41E8C3B106A493DE9E /* ConversationImageViewerUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationImageViewerUITests.swift; sourceTree = "<group>"; };
 		8A5B19A4A793753D01338A80 /* ActiveFallbackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveFallbackTests.swift; sourceTree = "<group>"; };
 		8AADF3A874E03D87F1757240 /* PrimeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrimeTests.swift; sourceTree = "<group>"; };
+		8E37CA87B4373E28B4E8B8E1 /* approval-send.machine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "approval-send.machine.json"; sourceTree = "<group>"; };
 		8E8B1C9740021D3456A6BDC2 /* one-password-check.machine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "one-password-check.machine.json"; sourceTree = "<group>"; };
 		8F389F929181AEFB9BC90ACE /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		901DA3FF96F6B4E50A86DD51 /* push-registration.machine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "push-registration.machine.json"; sourceTree = "<group>"; };
@@ -801,6 +811,8 @@
 			children = (
 				A3A5DBE2BD6954188D3C587C /* ai-stop.machine.json */,
 				030F067D3D413D9BEEE3D07E /* AppLanguage.swift */,
+				07567060FF80363A40941802 /* approval-answer-form.machine.json */,
+				8E37CA87B4373E28B4E8B8E1 /* approval-send.machine.json */,
 				9B97F8421A396D42F5D9493F /* Approvals.swift */,
 				9D505AA366C00647C21E6CE8 /* AppStore.swift */,
 				7B0E5A8B0B797AF624E5874E /* AppStore+Terminals.swift */,
@@ -921,6 +933,7 @@
 			isa = PBXGroup;
 			children = (
 				45F42B91EEA4C9BBD70E4EFB /* account-limit-reset.machine.json */,
+				6D21452070D19843B3F530C8 /* ai-language-save.machine.json */,
 				1944A57E482DF484C82340C9 /* ApprovalsView.swift */,
 				E18B998FC06A5BE8997CC48B /* AuthenticationInstructions.swift */,
 				2C512C78604434ECBCA355CF /* AuthenticationTerminalPanel.swift */,
@@ -931,6 +944,7 @@
 				70E6B86A44AFB7053F2260B5 /* BotScreenKeyBar.swift */,
 				1A349EE234D1444D7643C961 /* BotScreenView.swift */,
 				FB55F191076F5EBAB5EF9084 /* CLIInstallSection.swift */,
+				6FAD8546402302B3E855928B /* composer-send.machine.json */,
 				3899063BEB68B3C806D39EC8 /* ConversationDetailView.swift */,
 				5AE9528CE84E51C21E27CB68 /* ConversationImages.swift */,
 				EB8A31AFAE33F71271A4D65C /* ConversationInput.swift */,
@@ -964,6 +978,7 @@
 				3ED75510982B1EB782A05617 /* quote-jump.machine.json */,
 				006FCA03232BF0CD219A259F /* RatchetRulesView.swift */,
 				B3BB9A32AD60ACCAE62DCCDA /* RateLimitFallbackView.swift */,
+				37AB761908907847598F0780 /* retention-write.machine.json */,
 				44A1C06CB19FF2B63144F176 /* RunningExclusionsPage.swift */,
 				AA28AC7BFD35A51CF55B3E60 /* SchedulesView.swift */,
 				FA367D54D9014A613EE32150 /* SeatApprovalCard.swift */,
@@ -1359,7 +1374,11 @@
 				F7A76AA0BC0FB04964858F52 /* InfoPlist.xcstrings in Resources */,
 				12606CF476EED868D02A7131 /* Localizable.xcstrings in Resources */,
 				8F2F5F14099453A68BEB7BB1 /* account-limit-reset.machine.json in Resources */,
+				F9B23A4E2FA3CB9E92B0DFB3 /* ai-language-save.machine.json in Resources */,
 				6A6327F95C013CFEC28CA92D /* ai-stop.machine.json in Resources */,
+				674654E95CEA2BCD979E5E21 /* approval-answer-form.machine.json in Resources */,
+				0C55E5CBF2551BF693F6A3B7 /* approval-send.machine.json in Resources */,
+				E3E78C4FA6144627966B370D /* composer-send.machine.json in Resources */,
 				266B27C955177E6F730960BD /* exclusion-removal.machine.json in Resources */,
 				F44ACCCD3E78EB0E4383C18E /* goal-change.machine.json in Resources */,
 				334DFE117ABC77075ACAE42C /* harness-login.machine.json in Resources */,
@@ -1372,6 +1391,7 @@
 				8A4CD7FCF2F3447788E04C5A /* profile-save.machine.json in Resources */,
 				816C50C9F172E115A2F03147 /* push-registration.machine.json in Resources */,
 				E965ED37418D13FB0F22F4C1 /* quote-jump.machine.json in Resources */,
+				335F60D45A32775BBB2D0361 /* retention-write.machine.json in Resources */,
 				1B2AF8B8F88B3AB4ACFDBA17 /* seat-approval.machine.json in Resources */,
 				7B634FDD47404E3AD5EAB926 /* server-installation.en.md in Resources */,
 				BC19A6B5DD7F3EEC8B91E04F /* server-installation.md in Resources */,

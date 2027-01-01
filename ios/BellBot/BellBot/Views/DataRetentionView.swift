@@ -14,7 +14,8 @@ struct DataRetentionPage: View {
     @State private var folder = ""
     @State private var user = ""
     @State private var password = ""
-    @State private var busy = false
+    @StateObject private var writing = StateMachineRunner("retention-write.machine.json")
+    private var busy: Bool { writing.isIn("writing") }
     @State private var errorText: String?
     @State private var savedNotice = false
 
@@ -255,8 +256,8 @@ struct DataRetentionPage: View {
 
     /// One write at a time; afterwards the saved state is read again. The returned text is the server's refusal.
     private func write(_ path: String, method: String, _ operation: () async throws -> String?) async {
-        busy = true
-        defer { busy = false }
+        writing.take("WRITE")
+        defer { writing.take("FINISHED") }
         errorText = nil
         savedNotice = false
         do { errorText = try await operation() }
