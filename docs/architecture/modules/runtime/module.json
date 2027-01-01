@@ -165,6 +165,7 @@
     "src/throughline-runner.mjs",
     "test/throughline-runner.test.mjs",
     "src/aiterm-generation-client.mjs",
+    "src/aiterm-generation.machine.json",
     "scripts/verify-runtime.py",
     "scripts/runtime-exec.mjs",
     "scripts/work-graph-start.c",

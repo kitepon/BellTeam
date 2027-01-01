@@ -85,24 +85,16 @@ The child runs the writes of one lane one at a time, the lanes beside each other
 
 Clone writes (`tasks.note`, `tasks.start`, `tasks.release`) are seat writes whose caller is seat-clones, not a seat: nobody reads their error, and seat-clones or the next nudge asks again. The 50 s queue wait bound applies to all three (an expired job is certainly not sent), and an expiry is **not filed**. They are not in `NO_AGE_EXPIRY`: the sweep holds its lock while it waits, and `tasks.start` runs inside the 120 s `clones.dispatch` effect. A sent `tasks.note` whose IPC call fails `LATTICE_IPC_TIMEOUT` is not answered: the facade waits for the call's `completion` and returns the child's real answer, because a retry would write the note twice (the effect budget of the seat-clones child is 10 min). A hung child must still be seen: if `completion` has not settled `NOTE_HUNG_MS` (150 s) after the deadline, one `CHILD_IPC_TIMEOUT tasks.note` row is filed and the lane stays held until the child answers or exits. A sent `tasks.start` / `tasks.release` answers `{unknown: true}` when its IPC deadline passes or the child cannot tell; seat-clones settles a start by reading the chart and sends a release again (the child answers `TASK_NOT_HELD_BY_SESSION` once it is done). A `tasks.note` refusal (`{refused}`) is permanent for seat-clones and not filed.
 
-```mermaid
-stateDiagram-v2
-    [*] --> Queued: tasks.note / tasks.start / tasks.release
-    Queued --> Sent: lane free within 50 s
-    Queued --> NotSent: lane free after 50 s (QUEUE_WAIT_EXPIRED, not filed)
-    [*] --> NotSent: Body close sealed the facade (FACADE_CLOSING, new writes only, queued ones drain)
-    Sent --> Done: child answers
-    Sent --> Failed: child refuses or fails (real failures are filed)
-    Sent --> AwaitingChild: tasks.note, IPC deadline passes
-    AwaitingChild --> AwaitingChild: 150 s later still unanswered (filed once)
-    AwaitingChild --> Done: completion, child answers
-    AwaitingChild --> Failed: completion, child fails or exits (filed)
-    Sent --> Unknown: tasks.start or tasks.release, IPC deadline passes (filed)
-    NotSent --> [*]: note and release asked again next sweep, start at a later nudge
-    Done --> [*]
-    Failed --> [*]: note asked again next sweep
-    Unknown --> [*]: a start is settled by the next sweep reading the chart, a release is sent again
-```
+One queued write moves through [lattice-write.machine.json](../../../../src/lattice-write.machine.json). How it ends:
+
+| Call | Outcome | What follows |
+| --- | --- | --- |
+| `tasks.note` / `tasks.start` / `tasks.release`, lane free after 50 s | not sent (`QUEUE_WAIT_EXPIRED`, not filed) | note and release are asked again next sweep, a start at a later nudge |
+| new write after the Body close sealed the facade (queued ones drain) | not sent (`FACADE_CLOSING`) | as above |
+| sent, child answers | done | - |
+| sent, child refuses or fails (real failures are filed) | failed | a note is asked again next sweep |
+| `tasks.note`, IPC deadline passes | waits for the child's completion; filed once if still unanswered 150 s later | the child's answer, or its failure or exit (filed) |
+| `tasks.start` or `tasks.release`, IPC deadline passes (filed) | unknown | a start is settled by the next sweep reading the chart, a release is sent again |
 
 Limits: under a backlog that stays over 50 s a note is delayed until the lane drains (never lost: seat-clones keeps it as not noted). A note whose write lands but whose answer is lost (child or seat-clones restart, Lattice CLI timeout) can be written twice; there is no request id. The same for task 1 of a clone with two or more tasks when task 2's note fails while the clone folds: seat-clones starts the notes over. `reserve()` asks for candidates one after another, so three starts behind one busy lane take over the 120 s of `clones.dispatch`. A start still queued behind the chart lock after its IPC deadline can be read as not started by the sweep and land afterwards, leaving a lease with no clone (both are seat-clones behaviour).
 
