@@ -1,3 +1,4 @@
+import { message } from '../src/usage/messages.mjs'
 import assert from 'node:assert/strict'
 import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -171,4 +172,22 @@ test('OpenCode is not offered for removal: Aiterm has no logout for it, and remo
   assert.equal((await auth.status('opencode')).removable, false)
   await assert.rejects(auth.remove('opencode'), { code: 'HARNESS_AUTH_LOGOUT_UNSUPPORTED', status: 409 })
   assert.deepEqual(calls, ['status'])
+})
+
+test('OpenCode: a refused address is told in auth.message and auth_ui.message; before that the instruction stays', async () => {
+  let text = 'Open the sign-in address. If the browser then stops at an address it cannot open, paste that whole address here.'
+  const binding = { session_id: 'auth-1', launch_id: null, metadata_identity: 'm', native_id: 'n', pane_id: 'p', server_pid: 1, server_started: 's', pane_pid: 2, pane_started: 's' }
+  const client = { async call() {
+    return { structuredContent: { schema: 'aiterm.agent-auth-result.v1', status: 'blocked', session_id: 'auth-1', url: 'https://accounts.google.com/o', user_code: null, input_required: true, message: text,
+      auth_ui: { schema: 'aiterm.auth-ui.v1', binding, stage: 'paste_code', title: 'OpenCode sign-in address', message: text, url: 'https://accounts.google.com/o', user_code: null, input: 'authorization_code', prompt_digest: 'a'.repeat(64), choices: [] } } }
+  } }
+  const auth = new HarnessAuth({ bots: new Map(), client, cli: { view: () => ({ state: 'installed' }), absent: () => false } })
+  const first = await auth.start('opencode')
+  assert.equal(first.auth.message, message('auth.openCode.signIn'))
+  assert.equal(first.auth.auth_ui.message, text)
+  text = 'OpenCode: This URL belongs to a different sign-in. ' + text
+  const refused = await auth.status('opencode')
+  assert.equal(refused.auth.message, message('auth.openCode.addressRefused'))
+  assert.equal(refused.auth.auth_ui.message, message('auth.openCode.addressRefused'))
+  assert.equal(refused.auth.auth_ui.stage, 'paste_code')
 })

@@ -30,6 +30,9 @@ const CLAUDE_AUTHENTICATED_MESSAGE = message('auth.claudeAuthenticated')
 // OpenCode (opencode-seat.md) signs in here but is no first-setup AI, so it is not in HARNESS_KIND. The sign-in is bound to the machine that starts it.
 const AUTH_KIND = { ...HARNESS_KIND, opencode: 'opencode-machine' }
 const OPENCODE_SIGN_IN_MESSAGE = message('auth.openCode.signIn')
+const OPENCODE_ADDRESS_REFUSED_MESSAGE = message('auth.openCode.addressRefused')
+// Aiterm names OpenCode's own refusal of a pasted address before its instruction: "OpenCode: <reason>. Open the sign-in address...".
+const OPENCODE_REFUSAL = /^OpenCode: .*Open the sign-in address/su
 // Google's data terms of the trial, on the row and every snapshot; apps show them before each start.
 const OPENCODE_TERMS = message('auth.openCode.startTerms'), OPENCODE_TERMINAL_TERMS = message('auth.openCode.startTermsTerminal')
 
@@ -327,7 +330,9 @@ export class HarnessAuth {
   // message は、公式認証が進行中ならAitermの案内をそのまま、状態を見ただけなら利用者向けの文にする。
   snapshot(harness, receipt, slot = '1st') {
     const key = harnessAuthKey(harness, slot)
-    const message = this.sessions.has(key) ? (harness === 'opencode' && receipt.url ? OPENCODE_SIGN_IN_MESSAGE : receipt.message ?? null)
+    const signingIn = harness === 'opencode' && receipt.url && this.sessions.has(key)
+    const refused = signingIn && OPENCODE_REFUSAL.test(receipt.message ?? '')
+    const message = this.sessions.has(key) ? (refused ? OPENCODE_ADDRESS_REFUSED_MESSAGE : signingIn ? OPENCODE_SIGN_IN_MESSAGE : receipt.message ?? null)
       : receipt.status === 'authenticated' ? (harness === 'claude' ? CLAUDE_AUTHENTICATED_MESSAGE : null)
         : STATUS_MESSAGE[receipt.status] ?? receipt.message ?? null
     return { harness, ...identity(harness, slot, receipt.account_label ?? null),
@@ -336,7 +341,7 @@ export class HarnessAuth {
       status: receipt.status, url: receipt.url ?? null, user_code: receipt.user_code ?? null,
       input_required: receipt.input_required === true, message,
       session_id: this.sessions.get(key) ?? null,
-      auth_ui: authUi({ ...receipt, message }, this.sessions.get(key) ?? receipt.session_id),
+      auth_ui: authUi({ ...receipt, message, ...(refused && receipt.auth_ui ? { auth_ui: { ...receipt.auth_ui, message } } : {}) }, this.sessions.get(key) ?? receipt.session_id),
       // The live screen (redacted by Aiterm). Volatile: never in a handoff, never persisted.
       ...(receipt.terminal ? { terminal: receipt.terminal } : {}),
     } }
