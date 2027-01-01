@@ -726,13 +726,14 @@ export class AitermTransport {
     return { key, outcome: 'accepted' }
   }
 
-  async screenApproval(bot, { action, decision, promptDigest } = {}) {
+  // running: the seat-approvals tick read the seat as listed in its one list for the tick (N watched Bots were N pty_list per tick).
+  async screenApproval(bot, { action, decision, promptDigest, running = false } = {}) {
     this.screenReads.clear()
     const tool = { claude: 'claude_approval', codex: 'agent_approval' }[bot.harness]
     const digest = value => typeof value === 'string' && /^sha256:[0-9a-f]{64}$/u.test(value)
     if (action === 'respond' && (!['approve_once', 'deny'].includes(decision) || !digest(promptDigest))) throw screenFailure('SCREEN_APPROVAL_INVALID', 400)
     if (!['inspect', 'respond'].includes(action)) throw screenFailure('SCREEN_APPROVAL_INVALID', 400)
-    if (!await this.isRunning(bot)) throw screenFailure('SCREEN_SEAT_ABSENT', 409)
+    if (!(action === 'inspect' && running === true) && !await this.isRunning(bot)) throw screenFailure('SCREEN_SEAT_ABSENT', 409)
     if (!tool) {
       if (action === 'inspect') return { status: 'none' }
       throw screenFailure('SCREEN_APPROVAL_UNSUPPORTED', 422)
