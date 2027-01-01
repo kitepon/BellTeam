@@ -24,15 +24,12 @@
 
 ## 操作引き継ぎの完了（`POST /api/browser/sessions/:id/handoff-complete`）
 
-状態と移り方：[handover.machine.json](../../../../src/browser/handover.machine.json)（id `browser-handover`）。次の表は完了操作の結果と応答。
+状態と移り方：[handover.machine.json](../../../../src/browser/handover.machine.json)（id `browser-handover`）。完了操作の応答は次のとおり。
 
-Bot への通知が受け付けられてから状態を移す。セッションに `ownerBotId` が無ければ通知せず完了する（200）。
-
-| 状態 | 事象 | 次の状態 |
-| --- | --- | --- |
-| 引き継ぎ待ち（`handoffReason` あり） | 完了操作・通知の受付成功 | 完了（`handoffReason` を消して状態配信、認証ページは再読込。200） |
-| 引き継ぎ待ち | 完了操作・通知が例外／`failed`／`refused`（502）、または送信口なし（503） | 引き継ぎ待ちのまま（`BROWSER_HANDOFF_NOTIFY_FAILED`、`message` は利用者向けの短文、原因は stderr）。出口は押し直しかセッション終了 |
-| 通知待ちの間にセッション終了、または Bot が次の引き継ぎを依頼 | 通知の受付成功 | 何も消さず 200 |
+- Bot への通知が受け付けられてから状態を移す。受け付けられたら `handoffReason` を消して状態を配信し、認証ページを再読込する（200）。
+- セッションに `ownerBotId` が無ければ通知せず完了する（200）。
+- 通知が例外／`failed`／`refused` なら 502、送信口が無ければ 503。引き継ぎ待ちのまま `BROWSER_HANDOFF_NOTIFY_FAILED` を返す（`message` は利用者向けの短文、原因は stderr）。出口は押し直しかセッション終了。
+- 通知待ちの間にセッションが終了するか Bot が次の引き継ぎを依頼した場合は、通知が受け付けられても何も消さず 200。
 
 通知待ちの状態は保存しない（本体再起動でセッションごと消える）。
 
