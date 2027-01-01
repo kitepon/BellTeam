@@ -114,6 +114,7 @@ A mismatch already on main never stops somebody else's change, and nobody keeps 
 | `anchor_not_found`, `anchor_wrong_owner` | the port or connection, and the anchor text |
 | `boundary_not_drawn` | the file |
 | our own rules, on model, flows and machines | the rule and the element, connection, view or state it is about |
+| `state_table` | the page, and the number of the table among its state tables |
 | `model_invalid` (LikeC4 refuses the text, or a `module.json` is not JSON) | the file and the message |
 
 With an invalid model nothing can be compared. When main itself is invalid (two merges that define the same thing), a change is judged only by the errors it adds, so the repair and everybody else's work can still merge.
@@ -131,30 +132,26 @@ The refusal exists because the Owner asked for it (a diagram that differs from t
 
 ## State transitions
 
-The commands keep no state. Two things have states: a module's move, which is derived from its files at each run and never recorded, and a runner.
+The commands keep no state. Whether a module has moved is worked out from its files at each run and never recorded. The states a runner goes through are those of its definition.
 
-| State | Event | Next state | Exit |
-|---|---|---|---|
-| Listed | conversion script merged (once, all modules) | Converted | - |
-| Converted | owner's change removes some of the module's findings | Converted | fewer findings in `check --all` |
-| Converted | the module has a function view, a data-flow view, and a machine or a `stateless` reason; none of its connections is `unclassified`; its old diagrams are gone, from its own directory and from every other page its `module.json` lists. Copies of outside documents below `rag/` and the README files at the root do not count | Moved | - |
-| Moved | a change adds a finding | Moved | refused before main; the author corrects code or diagram |
-| Moved | main gets a mismatch anyway (two merges that disagree, or a better rule or index) | Moved, with an open finding | the owners at both ends are told once, and every `todo start` on the module shows it until it is gone; other changes are not stopped |
-| Moved | a diagram is removed or an old one comes back | Converted | the missing item is in `check --all` |
+**A module has moved** when it has a function view, a data-flow view, and a machine or a `stateless` reason; none of its connections is `unclassified`; and its old diagrams are gone, from its own directory and from every other page its `module.json` lists. Copies of outside documents below `rag/` and the README files at the root do not count. Until then `check --all` names what is missing; when one of these is undone later, the module counts as not moved again.
+
+**A finding on a moved module** that a change adds is refused before main, and the author corrects the code or the diagram. When main gets one anyway (two merges that disagree, or a better rule or index), the owners at both ends are told once, and every `todo start` on the module shows it until it is gone; other changes are not stopped.
+
+**A table of states and events** in a page is such a finding, `state_table`: it is a state diagram that no code runs, so nothing notices when it is no longer true. Only the header is read: one cell names an event, and the same or another cell a state or what comes next. It counts on the pages of a moved module and on pages that no module owns, not on those of a module that has not moved. A pull request that changes only text skips the check, so a table can reach main that way; its owner is then told like for any other finding.
 
 A product whose code is elsewhere (its `module.json` lists no code file, tests aside) has only ports here, needs no `entry` on them and no `caller` on its connections, and counts as moved when none of its connections is `unclassified`.
 
 "Moved" says that the diagrams exist, not that they have no finding. Otherwise one mismatch on main would take a module out of the group whose owners are told, and `todo start` would stop recording its diagrams for everybody. The move of all modules is finished when every module is Moved **and** `check --all` is empty.
 
-| Runner state | Event | Next |
-|---|---|---|
-| - | start, no saved state | Resting, or Armed when the first state has `after` |
-| - | start, saved timers | Armed with the remaining time; an overdue timer fires at once |
-| - | start, saved state rejected | as without a saved state; `onSaveRejected` gets the save and the reason |
-| Resting | an event enters a state with `after` | Armed |
-| Armed | an event leaves that state | Resting, the timer is cancelled |
-| Armed | the timer fires | the state it leads to |
-| Resting, Armed | `stop()` | ended; the module holds the last save |
+| When | What the runner does |
+|---|---|
+| it starts without a saved state | enters the initial state and starts its `after` timers |
+| it starts with saved timers | goes on with the remaining time; an overdue timer fires at once |
+| it starts with a saved state that is rejected | as without one; `onSaveRejected` gets the save and the reason |
+| a state with `after` is entered or left | starts or cancels its timers |
+| a timer fires | goes to the state it leads to |
+| `stop()` is called | ends; the module holds the last save |
 
 A saved state is rejected when its id differs, its version differs and the module gives no `migrate(saved)`, its value names a state that no longer exists, or it holds a timer its state does not have. After `migrate`, a timer that is new in this version is armed with its full time. The runner then starts at the initial state and hands the rejected save to the module, which looks at what is really running and sends the matching event. It never refuses to start.
 
@@ -255,7 +252,7 @@ Every `id`, `from` and `to` is a full id (`module`, `module.part`, `module.port`
 }
 ```
 
-`new_findings` holds positions in `findings`: those that touch a moved module and were not in the snapshot of `previous_commit`. `moved` is the state Moved of [State transitions](#state-transitions).
+`new_findings` holds positions in `findings`: those that touch a moved module and were not in the snapshot of `previous_commit`. `moved` says whether the module [has moved](#state-transitions) of [State transitions](#state-transitions).
 
 ## What is guaranteed and what needs a reader
 
@@ -283,7 +280,7 @@ Every `id`, `from` and `to` is a full id (`module`, `module.part`, `module.port`
 
 - **One state machine per pull request.** Its first version reproduces today's behaviour, wrong parts included; a behaviour fix is a separate change.
 - **An old diagram is deleted in the pull request that replaces it.** A state diagram with no running machine behind it either becomes one or is deleted. `data-flow.md` loses each section when its last module moves, and the file goes with the last section.
-- Prose, rulings and port tables in a README stay. Only drawings move.
+- Prose, rulings and port tables in a README stay. Drawings and [state tables](#state-transitions) go.
 
 Files that change with step 0, as agreed with their owners. Each builder hands branch and commit to Epinel (i1), who opens the one pull request; Red runs the conversion script again on that branch just before it, since main moves about 55 times a day.
 

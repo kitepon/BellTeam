@@ -180,9 +180,21 @@ def next_state(state, event): return machine['states'][state].get('on', {}).get(
 2. Draw the connections it lists as not drawn. Add parts if the module is large.
 3. Write one dynamic view for each data flow that the module's README, or a page it links to, describes today.
 4. Write each state machine in its own pull request. The first version does what the code does today, mistakes included; a repair is a separate change. Or write `stateless`.
-5. Delete the old drawings in the pull request that replaces them. Text, rulings and tables stay. A drawing of another module's code goes to that module's owner; if that module already draws it, delete it.
+5. Delete the old drawings in the pull request that replaces them. Text, rulings and other tables stay; [state tables](#state-tables-in-a-page) go. A drawing of another module's code goes to that module's owner; if that module already draws it, delete it.
 
 The module is finished when the first line says `moved` and `0 mismatches`. `moved` alone says that all three diagrams exist.
+
+### State tables in a page
+
+A table with a column for an event and one for a state or what comes next is a state diagram that no code runs. `diagrams check` reports it as `state_table`, by its header alone. For each one:
+
+| What it describes | What to do |
+|---|---|
+| what a machine file already says | delete it |
+| something the code really keeps: a field, flag, timer or saved record decides what happens next | make it a machine with today's behaviour, and delete the table |
+| nothing that is kept: the answer to one request, a value worked out on each read, a rule at start | build no machine. Keep it only if it says something the code does not, as a plain table of rules ("When", "What happens"); otherwise delete it |
+
+Do not rename the columns of a state that the code keeps: the check is silent then, and the table is as unproven as before.
 
 ## Messages
 
