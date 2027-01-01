@@ -4,6 +4,9 @@
   "external": false,
   "source": [
     "scripts/package-server.mjs",
+    "scripts/developer_channel.py",
+    ".github/workflows/developer-channel.yml",
+    "test/developer-channel.test.py",
     "THIRD_PARTY_NOTICES.md",
     "scripts/test.mjs",
     "scripts/promote-server-image.mjs",
@@ -42,6 +45,8 @@
     "config/update-catalog-verification.json",
     ".github/workflows/publish-update-catalog.yml",
     "scripts/check-update-catalog-publication.py",
+    "scripts/promote-update-catalog.py",
+    ".github/workflows/promote-update-catalog.yml",
     ".github/workflows/verify-container-updater-systemd.yml",
     "scripts/package-members.py",
     "scripts/verify-members.py",
@@ -150,6 +155,7 @@
     "test/sce-headers-installer.py",
     "test/sce-headers-installer.test.mjs",
     "test/server-aiterm-checkpoint-compose.test.mjs",
+    "test/promote-update-catalog.test.py",
     "test/update-catalog.test.py",
     "test/workflow-action-pins.test.mjs"
   ]

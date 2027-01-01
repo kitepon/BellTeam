@@ -1,6 +1,11 @@
 name: 一般配布サーバーのDocker候補作成
 
 on:
+  workflow_call:
+    inputs:
+      rabbit_cursor_aiterm:
+        default: false
+        type: boolean
   workflow_dispatch:
     inputs:
       rabbit_cursor_aiterm:
