@@ -305,7 +305,7 @@ test('full transport acceptance starts a shared summary for Claude and completio
   const job = [...transport.jobs][0]
   await f.worker.draining
   assert.equal(transport.currentWork(bot).summary, '修理を確認中')
-  assert.equal(transport.currentWork(bot).state, 'unknown')
+  assert.equal(transport.currentWork(bot).state, 'working') // a held delivery, before any read
   assert.equal(transport.currentWork(bot).source, 'background_agent')
   done.resolve({ turn_id: 'main-turn' }); await job.completion
   assert.equal(transport.currentWork(bot).summaryStatus, 'missing')
