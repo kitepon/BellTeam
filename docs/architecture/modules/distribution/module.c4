@@ -49,6 +49,9 @@ model {
     review_wipe = part 'Wipe of the Apple review server' {
       metadata { source ['scripts/apple-review-wipe.mjs', 'distribution/apple-review/'] }
     }
+    preswap = part 'Check before an internal production swap' {
+      metadata { source ['scripts/preswap-check.py'] }
+    }
     review_marks = store 'review-seen and last-wipe.json on the review server'
     review_data = store 'data and home of the Apple review server'
   }
@@ -72,6 +75,12 @@ model {
   }
   distribution.image -[wire]-> usage.p_homelogin_api_home_bellteam_console 'console unix socket' {
     metadata { caller 'scripts/bellteam-console.mjs' callee 'src/usage/home-login.mjs' }
+  }
+  distribution.preswap -[wire]-> system.p_programs 'docker, install.sh and emergency-body.sh of a test install' {
+    metadata { caller 'scripts/preswap-check.py#docker' }
+  }
+  distribution.preswap -[wire]-> integration.p_http_sse 'test install: /api/updates, /api/setup, /api/bots' {
+    metadata { caller 'scripts/preswap-check.py#Install.call' callee 'src/http-server.mjs#createBellTeamServer' }
   }
   distribution.promotion -[wire]-> system.p_internet 'read index, manifests and configs of GHCR' {
     metadata { caller 'scripts/promote-server-image.mjs#verifyCandidate' }
@@ -250,6 +259,16 @@ views {
     distribution.image -> system.p_internet 'push per arch, then one index'
     distribution.promotion -> system.p_internet 'accepted digest: read index, manifests, source labels'
     distribution.promotion -> system.p_programs 'no rebuild: tag latest and preview, or candidate; read the tags back'
+  }
+
+  dynamic view distribution_preswap_check {
+    title 'Check before an internal production swap'
+    distribution.preswap -> system.p_programs 'export on production: adoption records and the releases they name; load them into the test install'
+    distribution.preswap -> integration.p_http_sse 'seat, one message, wait for its reply'
+    distribution.preswap -> system.p_programs 'install.sh with the new image: only the Body changes'
+    distribution.preswap -> integration.p_http_sse 'GET /api/updates: all available, each running production release; swap every offered module'
+    distribution.preswap -> system.p_programs 'emergency-body.sh of the new image with the old digest'
+    distribution.preswap -> integration.p_http_sse 'rollback of the swapped modules, then one more reply'
   }
 
   dynamic view distribution_module_artifact {

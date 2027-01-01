@@ -109,6 +109,8 @@
     "scripts/apple-review-wipe.mjs",
     "scripts/bellteam-console.mjs",
     "scripts/deploy-image.sh",
+    "scripts/preswap-check.py",
+    "test/preswap-check.test.py",
     "scripts/emergency-body.py",
     "scripts/install-sce-headers.py",
     "scripts/lattice-sensor-init",
