@@ -168,7 +168,7 @@ test('notify=result failure goes to the owning Bot only; the default still tells
   for (const [notify, targets] of [['result', ['bot-a']], [undefined, ['bot-a', 'user']]]) {
     const sent = []
     const scheduler = new BotScheduler({ registry: {}, messenger: { sendmessage: async m => sent.push(m) }, runCommand: async () => ({ code: 2, signal: null, stdout: '', stderr: 'boom' }) })
-    await scheduler.performCommandSchedule({ id: 'bot-a', project: '/p' }, { id: 's', name: 'n', command: 'x', kind: 'once', ...(notify && { notify }) }, { controller: new AbortController() })
+    await scheduler.runCommandSchedule({ id: 'bot-a', project: '/p' }, { id: 's', name: 'n', command: 'x', kind: 'once', ...(notify && { notify }) })
     assert.deepEqual(sent.map(m => m.target), targets)
   }
 })
