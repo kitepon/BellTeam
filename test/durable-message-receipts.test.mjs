@@ -262,3 +262,20 @@ test('settleRepeatable closes only queued repeatable rows, also against an attem
   for (const { delivery_id } of [inFlight, waiting]) assert.equal((await receipts.store.durableOf(delivery_id))[0].delivery, 'stopped')
   assert.deepEqual(await receipts.settleRepeatable(), [])
 })
+
+test('a target lane sends the Owner rows first, each group in saved order', async t => {
+  const hold = Promise.withResolvers(), order = []
+  const f = await fixture(t, { dispatch: async ({ record, callbacks }) => {
+    order.push(record.message)
+    if (record.message === 'm1') await hold.promise
+    await callbacks.onStatus('running')
+    return { delivery: 'running' }
+  } })
+  await f.service.receive({ from: 'bot-a', target: 'bot-b', message: 'm1' })
+  const draining = f.service.drain()
+  await until(() => order.includes('m1'))
+  for (const [from, message] of [['bot-a', 'm2'], ['scheduler', 's1'], ['user', 'o1'], ['user', 'o2']]) await f.service.receive({ from, target: 'bot-b', message })
+  hold.resolve()
+  await draining
+  assert.deepEqual(order, ['m1', 'o1', 'o2', 'm2', 's1'])
+})
