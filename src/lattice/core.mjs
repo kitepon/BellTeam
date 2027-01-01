@@ -124,7 +124,11 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
   // K2 tokens; a failed probe or no chart is null (the caller reads again).
   const sourcesOf = ids => cli.sources(ids).catch(() => new Map())
   const othersOf = memo => [...new Set((memo.projection?.externals ?? []).map(item => item.projectId))].sort()
-  const viewOf = (memo, rosterBad) => JSON.stringify([rosterBad, roster, coordinator, othersOf(memo).map(other => memos.get(other)?.version ?? null)])
+  // What a projection was made from besides the read. The roster and coordinator are written out once per roster read and stand in the key as a number:
+  // writing them out per chart was 215 x 2 whole-roster strings per list, and one copy kept in every memo.
+  let viewBase, viewNo = 0
+  const noteRoster = () => { const base = JSON.stringify([roster, coordinator]); if (base !== viewBase) { viewBase = base; viewNo++ } }
+  const viewOf = (memo, rosterBad) => JSON.stringify([rosterBad, viewNo, othersOf(memo).map(other => memos.get(other)?.version ?? null)])
   // Own source (from K1 when the caller has it) + each external predecessor chart's source (README L4): no time ceiling.
   // byId = tokens the caller already holds (one K1 list or K2 call for the round); only an external chart missing from it costs a process.
   // A complete byId (a K1 list) knows every chart: an id missing from it is gone. Own and missing tokens come in one K2 process.
@@ -306,7 +310,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     const older = next => error => { if (error?.code !== 'LATTICE_INVALID') throw error; return next() }
     const titled = () => effect('members.list', { jobTitle: true }).catch(older(() => effect('members.list', {})))
     const list = () => diagramGate.active() ? effect('members.list', { jobTitle: true, sessions: true }).catch(older(titled)) : titled()
-    return () => pending ??= readCoordinator().then(list).then(value => { roster = value.members; return false }, () => true)
+    return () => pending ??= readCoordinator().then(list).then(value => { roster = value.members; return false }, () => true).then(bad => { noteRoster(); return bad })
   }
   async function syncAll(ids, effect, rows = new Map(), byId, live = false, limit) {
     const members = rosterReader(effect)
