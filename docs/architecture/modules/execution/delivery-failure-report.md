@@ -4,14 +4,7 @@ Owner: execution. Scope: `AitermTransport.recordDeliveryFailure` (callers: resta
 
 One failure has one reporter, and `SERVER_TURN_TRACKING_FAILED` means "the input was accepted and its end was then lost".
 
-```mermaid
-flowchart LR
-  Fail[delivery failure in execution] --> Holder{durableReceipt caller?}
-  Holder -->|yes| Parent[direct-receipt-assembly files it: module conversation]
-  Holder -->|no| Accepted{input accepted? tracking present}
-  Accepted -->|yes| Tracking[SERVER_TURN_TRACKING_FAILED, module queue]
-  Accepted -->|no| Stage[SERVER_DELIVERY_*, module queue]
-```
+Data flow: view `execution_delivery_failure_report`.
 
 | Caller | Accepted | Condition, first match | Code (module `queue`) |
 | --- | --- | --- | --- |
