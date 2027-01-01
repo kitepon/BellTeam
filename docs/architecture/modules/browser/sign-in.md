@@ -71,13 +71,18 @@ A page with user name and password together must hold them in one form and gets 
 | Reading | page origin not `https:` | Handoff | `unknown_page` |
 | Reading | sign-up or change-password form, or name and password in different forms | Handoff | `unknown_page` |
 | Reading | field to fill | Asking | |
+| Reading | not the top document, or 4 submits already made | Handoff | `unknown_page` |
+| Reading | the only fields left were already typed | Handoff | `rejected` |
 | Asking | module absent or rejects the method | Handoff | `unavailable` |
 | Asking | `denied` / `stopped` / `not-registered` / `origin-mismatch` / `error` | End | that status, tab closed |
 | Asking | code field and `totpCode` is null | Handoff | `totp_required` |
 | Asking | values | Typing | |
+| Asking | user name or password empty | Handoff | `failed` |
+| Typing | value set, another field on the page still to fill | Asking | |
 | Typing | origin or top check false, element or context gone | Handoff | `unknown_page` (nothing written) |
 | Typing | value set, `Enter` sent | Submitted | |
 | Submitted | next field kind appears | Reading | |
+| Submitted | CAPTCHA | Handoff | `captcha_or_human_required` |
 | Submitted | same field stays or comes back, or is marked invalid | Handoff | `rejected` |
 | Submitted | password was submitted; no known field, no CAPTCHA | Done | `form_passed` |
 | Submitted | password not yet submitted; no known field | Handoff | `unknown_page` |
@@ -85,6 +90,7 @@ A page with user name and password together must hold them in one form and gets 
 | Done | URL holds a typed secret | Handoff | `failed` |
 | Done | a document that received a value is still loaded | Reloading | |
 | Reloading | page loads without a login field | Done | |
+| Reloading | CAPTCHA, or a typed secret in the URL | Handoff | `failed`, not adopted |
 | Reloading | a login field comes back, or no settle | Handoff | `failed` / `timeout`, not adopted |
 | Done | handoff was opened on the session meanwhile | End | `waiting_for_owner`, tab closed |
 | Done | session still there | End | `form_passed`, new tab adopted |

@@ -1,6 +1,6 @@
 # Built-in browser: moving the states into the diagram system (design for audit)
 
-Task `bellteam diagram-system-20270101/br2-delta-states`. This file is a plan: it is deleted with the last step. Code read at `c34e005ac`.
+Task `bellteam diagram-system-20270101/br2-delta-states`. This file is a plan: it is deleted with the last step. Code read at `c34e005ac`. Eternity audit: CONDITIONAL_PASS on `7c9ea6b97`; conditions B1-B10 are in the tables below.
 
 Rules used ([writing.md](../diagrams/writing.md)): a module has states when what it does next depends on what happened before; a cache or a counter is not a state; the first version of a machine does what the code does today, repairs are separate changes; drawings are deleted, text, rulings and tables stay. The `stateful` key of [module.json](module.json) leaves with the last machine; the rows of the README table stay as a table.
 
@@ -10,6 +10,7 @@ Rules used ([writing.md](../diagrams/writing.md)): a module has states when what
 | --- | --- | --- | --- | --- |
 | 1 | `runtime.machine.json` | Body | `runtime-monitor.mjs` `state` | `rt-*` |
 | 2 | `render-mode.machine.json` | session | `engine.mjs` `pinned`, `renderMode` | `rm-*`, README "表示方式" |
+| 2b | `dom-picture.machine.json` | session | `domTimer`, `domBusy`, `domDirty` | `rm-*` |
 | 3 | `handover.machine.json` | session | `session.handoffReason` | `ho-*`, README "操作引き継ぎの完了" |
 | 4 | `live-subscriber.machine.json` | viewer socket | `views` `paused` | `lf-pause*`, `lf-resume`, `lf-gone-active/paused` |
 | 5 | `cookie-export.machine.json` | Body | `cookie-export.mjs` `status.state`, `flight`, `stopped` | `ce-*` |
@@ -44,20 +45,31 @@ Initial `absent` without a sidecar endpoint, else `unknown`. "bad" = a slot wedg
 
 ### 2. render-mode
 
-| State | SET video | SET dom | SET auto | FALLBACK (signal, size, error, login page, client) | NAVIGATED to another non-login URL |
-| --- | --- | --- | --- | --- | --- |
-| video (pinned, initial) | video | dom | auto.dom | - | - |
-| dom (pinned) | video | dom | auto.dom | - | - |
-| auto.dom | video | dom | auto.dom | auto.video | - |
-| auto.video | video | dom | auto.dom | - | auto.dom |
+| State | SET video | SET dom | SET auto | FALLBACK (signal, size, login page, client) | RENDER_ERROR (`dom_render_error`) | NAVIGATED to another non-login URL |
+| --- | --- | --- | --- | --- | --- | --- |
+| video (pinned, initial) | video | dom | auto.dom | - | - | - |
+| dom (pinned) | video | dom | auto.dom | - | - | - |
+| auto.dom | video | dom | auto.dom | auto.video (sets `fallbackUrl`) | auto.video (no `fallbackUrl`) | - |
+| auto.video | video | dom | auto.dom | - | - | `fallbackUrl` set: auto.dom; else - |
 
-SET dom and SET auto are refused before the machine when the driver cannot mirror the DOM.
+SET dom and SET auto are refused before the machine when the driver cannot mirror the DOM. SET of the mode already held still sends the mode message (the action stays on the self transition).
+
+### 2b. dom-picture
+
+REQUEST counts only while the session is in DOM mode, has an active viewer and an active tab (guard, as today).
+
+| State | REQUEST | TIMER (debounce) | CAPTURED (also failed or dropped) | STREAMS_STOPPED |
+| --- | --- | --- | --- | --- |
+| idle (initial) | scheduled | - | - | - |
+| scheduled | - | capturing; a login page in auto or a secret tab: idle | - | idle |
+| capturing | capturing-dirty | - | idle | capturing |
+| capturing-dirty | - | - | scheduled | capturing-dirty |
 
 ### 3. handover
 
 | State | HAND_OVER (Bot, sign-in, Gemini login) | COMPLETE (notice accepted, same reason) | SESSION_END |
 | --- | --- | --- | --- |
-| none | waiting | - | end |
+| none | waiting | none (still notifies the Bot, broadcasts, reloads a login page, as today) | end |
 | waiting | waiting (new reason, notify again) | none | end |
 
 A failed or superseded notice sends no COMPLETE.
@@ -76,19 +88,20 @@ Whether the session streams is computed from all its subscribers, as today.
 | State | REQUEST | FINISHED (any result) | STOP |
 | --- | --- | --- | --- |
 | disabled (commercial build, no runner or inbox) | - | - | disabled |
+| stopped | - (answers `disabled`) | - | stopped |
 | idle | exporting | - | stopped |
 | exporting | - (the caller joins the flight) | idle | stopping |
-| stopping | - | stopped | - |
+| stopping (the public status keeps reading `Exporting`) | - | stopped | - |
 
 ### 6. gemini-tab
 
-| State | ACQUIRED | TAB_LOST (destroyed, dead, driver replaced) | OWNER_LOGIN | IDLE | STOP (release, seat gone) | STOPPED |
-| --- | --- | --- | --- | --- | --- | --- |
-| absent | held | - | - | - | stopping | - |
-| slot-only (no tab, slot running) | held | - | - | stopping | stopping | - |
-| held | held | slot-only | owner-login | stopping | stopping | - |
-| owner-login | owner-login | slot-only | owner-login | - | stopping | - |
-| stopping | waits for STOPPED, then held | - | - | - | stopping | absent |
+| State | ACQUIRE_STARTED, FORK_ACQUIRED | ACQUIRED | TAB_LOST (destroyed, dead, driver replaced) | OWNER_LOGIN | IDLE | LAST_FORK_CLOSED (no main tab) | STOP (release, seat gone) | STOPPED |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| absent | slot-only | held | - | - | - | - | stopping | - |
+| slot-only (no tab, slot running) | - | held | - | - | stopping | stopping | stopping | - |
+| held | - | held | slot-only | owner-login | stopping | - | stopping | - |
+| owner-login | - | owner-login | slot-only | owner-login | - | - | stopping | - |
+| stopping | waits for STOPPED, then slot-only | waits | - | - | - | - | stopping | absent |
 
 An open fork blocks IDLE (guard on the fork set). A fork page is a member of that set, open until closed: no machine.
 
@@ -101,16 +114,20 @@ An open fork blocks IDLE (guard on the fork set). A fork page is a member of tha
 
 ### 8. driver
 
-| State | GET | CONNECTED | CONNECT_FAILED | CLOSED (socket or transport) | RELEASE (last user gone) | RELEASED |
-| --- | --- | --- | --- | --- | --- | --- |
-| absent (initial) | connecting | - | - | - | - | - |
-| connecting | - (shares the promise) | ready | absent | absent | releasing | - |
-| ready | - | - | - | absent (sessions on it are closed) | releasing | - |
-| releasing | waits for RELEASED, then connecting | - | - | - | - | absent |
+| State | GET | CONNECTED | CONNECT_FAILED | CLOSED (names its driver instance) | UPDATING (runtime restart, service close) | RELEASE (no session, opening or P-CDP hold) | SLOT_DROPPED (gemini slot release) | RELEASED |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| absent (initial) | connecting | - | - | - | - | - | - | - |
+| connecting | - (shares the promise) | ready | absent | current instance: absent; old one: - | absent (drivers closed) | releasing | absent | - |
+| ready | - | - | - | current instance: absent; old one: - | absent (drivers closed) | releasing | absent | - |
+| releasing | waits for RELEASED, then connecting | - | - | - | - | - | - | absent |
+
+Closing the sessions of a closed driver stays outside the machine: it happens in every state, also absent and releasing.
 
 The exact rows are checked against `getDriver` and the gemini slot release when the step is coded; a difference is corrected in this table first.
 
 ### 9. slot (launcher)
+
+RELEASE deletes the slot's upload and download folders before the machine is looked at, in every state. EXITED counts only for the current entry.
 
 | State | ENSURE | STARTED | START_FAILED | MISSED_LIMIT | RELEASE (request, idle, eviction) | EXITED | KILL_TIMEOUT |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -124,11 +141,28 @@ Observed while reading, kept by the first version: the launcher has no guard aga
 
 ### 10. google-login
 
-The rows are the `gl-*` rows of the README, which stay the canonical state x event list. States: start, transient, field, submitting, chooser, another, selection; final done, failed, stopped, awaiting-login. Events: PAGE with the class of the settled page, SETTLE_TIMEOUT, ERROR. "Each action once" is a guard on the set in the call.
+Every settled page is classified the same way, so the `gl-*` rows alone are not the full list. "Each action once" is a guard on the set in the call.
+
+| State | PAGE done (left Google) | PAGE terminal (CAPTCHA, other challenge) | PAGE field / selection / chooser / another | SETTLE_TIMEOUT | ERROR, 12-step limit |
+| --- | --- | --- | --- | --- | --- |
+| start (initial) | done | stopped | that state | failed | failed |
+| transient | done | stopped | that state | failed | failed |
+| submitting | done | stopped | that state | failed | failed |
+
+start also: a Google page with no sign-in link is done; one with a link navigates and goes to transient; another origin that is not https Google is failed.
+
+| State | NO_CREDENTIALS | ACTED | REFUSED | ERROR |
+| --- | --- | --- | --- | --- |
+| field | awaiting-login | submitting | no totp code: awaiting-login; same field again or not typed: failed | failed |
+| chooser | awaiting-login | transient | failed | failed |
+| another | awaiting-login | transient | stopped | failed |
+| selection | awaiting-login | transient | option absent or no totp code: stopped; repeated: failed | failed |
+
+done, failed, stopped and awaiting-login are final.
 
 ### 11. sign-in
 
-The rows are the table in [sign-in.md](sign-in.md) "Page states", which stays. States: accepted, loading, reading, asking, typing, submitted, reloading, handoff; final end.
+The rows are the table in [sign-in.md](sign-in.md) "Page states", which stays and now lists every event the code acts on. States: accepted, loading, reading, asking, typing, submitted, reloading, handoff; final end.
 
 ## No machine
 
@@ -142,6 +176,7 @@ The rows are the table in [sign-in.md](sign-in.md) "Page states", which stays. S
 | Launcher self-exit (`l3-*`) | table stays | One decision from uptime and the saved last exit |
 | Egress rules (`eg-*`, `entrypoint.sh`) | table stays | Straight-line shell at container start |
 | Sign-in once per tab, reaper, capacity | - | A set and timers |
+| P-CDP slot hold (`pc-slot-kept`, `pc-keeper-close`, `pc-slot-release`) | table stays | A set of connections per slot; it is in the guard of driver RELEASE |
 
 ## Drawings deleted
 
