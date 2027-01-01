@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { gunzipSync } from 'node:zlib'
-import { sendList } from '../src/members/profiles-http.mjs'
+import { newestPage, sendList } from '../src/http-response.mjs'
 
 const reply = async (headers, text = 'x') => {
   const out = { chunks: [] }
@@ -29,6 +29,18 @@ test('reads of an unchanged list share one gzip, also when they arrive together;
   assert.notEqual(changed.headers.etag, first.headers.etag)
   assert.match(gunzipSync(changed.chunks[0]).toString(), /yyyy/u)
   // Only the last few bodies are kept.
-  for (const text of ['a', 'b', 'c', 'd']) await reply(accept, text)
+  for (let i = 0; i < 16; i++) await reply(accept, `t${i}`)
   assert.notEqual((await reply(accept)).chunks[0], first.chunks[0])
+})
+
+test('only a newest-page body is kept, and only under the size limit', async () => {
+  const once = async (value, options) => {
+    const out = {}
+    await sendList({ headers: { 'accept-encoding': 'gzip' } }, { writeHead: () => {}, end: chunk => { out.body = chunk } }, value, options)
+    return out.body
+  }
+  assert.notEqual(await once({ page: 'older' }, { keep: false }), await once({ page: 'older' }, { keep: false }))
+  assert.notEqual(await once({ big: 'x'.repeat(600 * 1024) }), await once({ big: 'x'.repeat(600 * 1024) }))
+  assert.equal(newestPage(new URL('http://x/api/rooms/r/messages?limit=10')), true)
+  for (const query of ['before=a', 'after=a', 'ids=a']) assert.equal(newestPage(new URL(`http://x/?${query}`)), false)
 })
