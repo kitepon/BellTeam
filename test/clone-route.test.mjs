@@ -15,7 +15,7 @@ import { postResult } from '../src/room-messenger.mjs'
 
 const CLONE = '0123456789ab'
 const members = () => new Map([['bot-a', { id: 'bot-a', name: 'A' }], ['bot-b', { id: 'bot-b', name: 'B' }]])
-const settled = async predicate => { for (let n = 0; n < 1000; n++) { if (predicate()) return; await new Promise(resolve => setTimeout(resolve, 2)) }; assert.fail('did not settle') }
+const settled = async predicate => { while (!predicate()) await new Promise(resolve => setTimeout(resolve, 2)) }
 const to = (message, target = `bot-b#${CLONE}`) => ({ from: 'bot-a', target, message })
 
 async function fixture(t, overrides = {}) {

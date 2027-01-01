@@ -160,7 +160,7 @@ test('actual dispatcher sends direct append through the parent writer and emits 
   assert.deepEqual(events.filter(event => event.roomIds.length).map(event => event.roomIds), [['room-conversation-probe']])
 })
 
-const until = async predicate => { for (let n = 0; n < 2000 && !await predicate(); n++) await new Promise(resolve => setTimeout(resolve, 1)); assert.ok(await predicate(), 'did not settle') }
+const until = async predicate => { while (!await predicate()) await new Promise(resolve => setTimeout(resolve, 1)) }
 
 test('one target\'s pending acceptance never delays another target; same-target order holds and a late record joins its lane', async t => {
   const hold = Promise.withResolvers(), order = []

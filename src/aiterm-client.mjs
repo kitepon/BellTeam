@@ -58,6 +58,31 @@ export function seatConnectionEnvironment(generation, claudeConfigRoots) {
 // Per connection: how the child process ended (7b37d734: SDK close errors carried no cause).
 const childEnds = new WeakMap()
 
+// How often BellTeam calls each Aiterm tool: one stderr line a minute while there were calls. Nobody counted them, so which
+// caller loads Aiterm was a guess (load survey 2027-01-01). Aiterm's own stall lines show only the calls open during a stall.
+const CALL_COUNT_INTERVAL_MS = 60_000
+
+export function createAitermCallCounts({ intervalMs = CALL_COUNT_INTERVAL_MS, write = line => process.stderr.write(line) } = {}) {
+  const counts = new Map()
+  let timer = null
+  const flush = () => {
+    timer = null
+    const parts = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([key, count]) => `${key}=${count}`)
+    counts.clear()
+    write(`BellTeam aiterm calls ${Math.round(intervalMs / 1000)}s pid=${process.pid}: ${parts.join(' ')}\n`)
+  }
+  return {
+    // pty_list with `include` is the heavy variant (Aiterm reads each seat's turn and own work), so it is counted apart.
+    note(name, args) {
+      const key = name === 'pty_list' && Array.isArray(args?.include) && args.include.length ? `pty_list+${[...args.include].sort().join('+')}` : name
+      counts.set(key, (counts.get(key) ?? 0) + 1)
+      if (!timer) { timer = setTimeout(flush, intervalMs); timer.unref?.() }
+    },
+  }
+}
+
+const aitermCallCounts = createAitermCallCounts()
+
 export class AitermClient {
   constructor(options = {}) {
     const { command = 'aiterm-mcp', args = [], env = runtimeEnvironment() } = options
@@ -332,6 +357,7 @@ export class AitermClient {
     }
     admissionCheck?.()
     const issue = async () => {
+      aitermCallCounts.note(name, args)
       try { return await callClient.callTool({ name, arguments: args, ...(meta ? { _meta: meta } : {}) }, undefined, name === 'pty_send' ? { timeout: SEND_TIMEOUT_MS }
         : name === 'agent_launch' && args.require_existing_resume === true ? { timeout: RESUME_LAUNCH_TIMEOUT_MS }
         // A cold launch on a loaded remote machine passed the SDK's 60 s default (fork.ask -> CONVERSATION_IPC_TIMEOUT, bug-95bbb8b629ab): same budget as the send that follows it.

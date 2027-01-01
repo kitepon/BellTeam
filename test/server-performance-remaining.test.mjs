@@ -31,7 +31,6 @@ async function http(t, options) {
 async function events(t, server, base) {
  await server.startMessageWatch()
  const abort=new AbortController();t.after(()=>abort.abort())
- const deadline=setTimeout(()=>abort.abort(new Error('SSE_EVENT_NOT_RECEIVED')),1000);t.after(()=>clearTimeout(deadline))
  const response=await fetch(base+'/api/events',{signal:abort.signal}), reader=response.body.getReader()
  let buffer=''
  const next=async()=>{while(!buffer.includes('\n\n')){const {value,done}=await reader.read();if(done)throw Error('SSE_ENDED');buffer+=new TextDecoder().decode(value)}const end=buffer.indexOf('\n\n');const raw=buffer.slice(0,end);buffer=buffer.slice(end+2);return raw}

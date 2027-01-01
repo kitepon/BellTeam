@@ -48,15 +48,15 @@ test('seed and six-file fingerprint work as UID1001 below a UID1000 mode0711 man
       }
       const before = await stat(root, { bigint: true })
       const output = execFileSync(process.execPath, ['--input-type=module', '-e', child, root, appRoot, helper],
-        { uid: 1001, gid: 1001, encoding: 'utf8', timeout: 10000 })
+        { uid: 1001, gid: 1001, encoding: 'utf8' })
       const after = await stat(root, { bigint: true })
       assert.deepEqual([after.uid, after.gid, after.mode & 0o777n, after.mtimeNs], [1000n, 1000n, 0o711n, before.mtimeNs])
       process.stdout.write(output)
     } finally { await rm(root, { recursive: true, force: true }) }
   `
   const args = ['--input-type=module', '-e', managed, root, appRoot, new URL('./helpers/conversation-preservation.mjs', import.meta.url).href, child]
-  const output = process.getuid() === 0 ? execFileSync(process.execPath, args, { encoding: 'utf8', timeout: 15000 })
-    : execFileSync('sudo', ['-n', process.execPath, ...args], { encoding: 'utf8', timeout: 15000 })
+  const output = process.getuid() === 0 ? execFileSync(process.execPath, args, { encoding: 'utf8' })
+    : execFileSync('sudo', ['-n', process.execPath, ...args], { encoding: 'utf8' })
   assert.deepEqual(JSON.parse(output), { uid: 1001, fingerprintFiles: 6, seedMode: 0o600 })
 })
 
@@ -76,7 +76,7 @@ test('observer fixture delegates later native lifetime work with the same params
   assert.equal(fixture.counts().native, 3)
 })
 
-test('business helper uses the default parent runtime across builtin, substituted SHA and builtin without restoring old state', { timeout: 15000 }, async t => {
+test('business helper uses the default parent runtime across builtin, substituted SHA and builtin without restoring old state', async t => {
   const root = await mkdtemp(join(tmpdir(), 'conversation-preservation-')), children = [], nativeCalls = []
   const backgroundHeld = Promise.withResolvers(), releaseBackground = Promise.withResolvers()
   let holdBackground = false, heldContext = null

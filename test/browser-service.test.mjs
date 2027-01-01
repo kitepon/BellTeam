@@ -194,26 +194,29 @@ test('sharedプロファイルでのBot間タブ所有権分離・OAuthポップ
   })
   const received = []
   wsClient.on('message', text => received.push(JSON.parse(text)))
-  await new Promise(r => setTimeout(r, 80))
+  // Messages cross a real WebSocket: wait for what is asserted; a hang ends at the suite's limit.
+  const until = async done => { while (!done()) { t.signal.throwIfAborted(); await new Promise(r => setTimeout(r, 10)) } }
+  const lastState = () => received.filter(m => m.type === 'state').at(-1)
+  await until(() => received.some(m => m.type === 'state' && m.activeTargetId === alphaOpen.activeTargetId))
   assert.ok(received.some(m => m.type === 'state' && m.activeTargetId === alphaOpen.activeTargetId))
 
   // 5. Option A OAuth popup auto-follow & auto-return on close + live insertText input!
   const alphaDriver = driversBySlot.get('builtin:seat-bot-alpha')
   const popupId = alphaDriver.emitPopup(alphaOpen.activeTargetId, 'https://accounts.google.com/o/oauth2/v2/auth')
-  await new Promise(r => setTimeout(r, 60))
+  await until(() => lastState()?.activeTargetId === popupId)
   const popupState = received.filter(m => m.type === 'state').at(-1)
   assert.equal(popupState.activeTargetId, popupId)
   assert.equal(popupState.tabs.length, 2)
 
   wsClient.send({ type: 'insertText', text: 'quolu@kitepon.dev' })
   alphaDriver.emitFrame(popupId, 'ZmFrZWpwZWc=')
-  await new Promise(r => setTimeout(r, 60))
+  await until(() => alphaDriver.inputs.some(i => i.targetId === popupId && i.text === 'quolu@kitepon.dev') && received.some(m => m.type === 'frame' && m.data === 'ZmFrZWpwZWc='))
   assert.ok(alphaDriver.inputs.some(i => i.targetId === popupId && i.text === 'quolu@kitepon.dev'))
   assert.ok(received.some(m => m.type === 'frame' && m.data === 'ZmFrZWpwZWc='))
 
   // Popup closes after OAuth -> automatically switches back to opener tab!
   alphaDriver.closePopup(popupId)
-  await new Promise(r => setTimeout(r, 60))
+  await until(() => lastState()?.activeTargetId === alphaOpen.activeTargetId)
   const returnedState = received.filter(m => m.type === 'state').at(-1)
   assert.equal(returnedState.activeTargetId, alphaOpen.activeTargetId)
   assert.equal(returnedState.tabs.length, 1)

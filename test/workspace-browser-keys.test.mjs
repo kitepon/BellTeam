@@ -9,6 +9,13 @@ import { connectClient, findChromium, startChromium } from './fixtures/browser/c
 // The real panel in a real browser; only its server and the live WebSocket are stand-ins.
 const binary = findChromium()
 const sleep = ms => new Promise(r => setTimeout(r, ms))
+// No deadline: a slow host is not a failure, and the runner's --test-timeout ends a hang.
+const until = async check => { for (;;) { const found = await check(); if (found) return found; await sleep(25) } }
+// The panel's 400 ms height check and 3000 ms ICE timeout wait until the test expires them, so the host's speed decides neither.
+const HELD_TIMERS = `;{ const real = setTimeout.bind(window), clear = clearTimeout.bind(window), held = new Map()
+  window.setTimeout = (run, ms, ...args) => { const name = ms === 400 ? 'height' : ms > 2800 && ms <= 3000 ? 'ice' : ''; if (!name) return real(run, ms, ...args); const id = real(() => {}); held.set(id, [name, run]); return id }
+  window.clearTimeout = id => { held.delete(id); clear(id) }
+  window.expire = name => { let ran = 0; for (const [id, [kind, run]] of held) if (kind === name) { held.delete(id); run(); ran++ } return ran } }`
 const FAKE_WS = `window.sent = []; window.WebSocket = class {
   static OPEN = 1
   constructor(url) { this.url = url; this.readyState = 1; window.socket = this; setTimeout(() => { this.onopen?.(); this.onmessage?.({ data: '{"type":"renderMode","mode":"video"}' }) }) }
@@ -39,12 +46,15 @@ async function openPanel(t, extraScript = '') {
   const { sessionId } = await ui.send('Target.attachToTarget', { targetId, flatten: true })
   const send = (method, params) => ui.send(method, params, sessionId)
   await send('Page.enable')
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: FAKE_WS + extraScript })
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: FAKE_WS + HELD_TIMERS + extraScript })
   const run = async expression => (await send('Runtime.evaluate', { expression, returnByValue: true })).result.value
+  // Runs after every zero-delay timer the page has already queued.
+  const settle = () => send('Runtime.evaluate', { expression: 'new Promise(r => setTimeout(r))', awaitPromise: true })
   const goto = async path => {
     await send('Page.navigate', { url: 'http://127.0.0.1:' + server.address().port + path })
-    await ui.until(() => run(path === '/panel' ? 'Boolean(window.socket)' : 'Boolean(document.querySelector("iframe")?.contentWindow.socket)'), 'panel socket')
-    await sleep(300)
+    // Loaded: the panel has connected and given its keyboard sink the focus; in a frame it leaves the focus to the parent.
+    await until(() => run(path === '/panel' ? 'Boolean(window.socket) && document.activeElement?.id === "browserKeys"' : 'Boolean(document.querySelector("iframe")?.contentWindow.socket)'))
+    await settle()
     await run('if (document.getElementById("browserEmptyHint")) browserEmptyHint.style.display = "none"') // no picture is faked, so the hint would cover it
   }
   const key = async (name, code, extra = {}) => {
@@ -54,17 +64,17 @@ async function openPanel(t, extraScript = '') {
   const click = async selector => {
     const { x, y } = await run(`(() => { const r = document.querySelector('${selector}').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
     for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1, pointerType: 'mouse' })
-    await sleep(50)
+    await settle()
   }
   const type = async text => { for (const c of text) await key(c, c.toUpperCase().charCodeAt(0), { text: c }) }
   const compose = text => send('Input.imeSetComposition', { text, selectionStart: text.length, selectionEnd: text.length })
   const commit = text => send('Input.insertText', { text })
   const paste = () => key('v', 86, { modifiers: 2, commands: ['paste'] })
-  const take = async () => { await sleep(100); return run('window.sent.splice(0)') }
+  const take = async () => { await settle(); return run('window.sent.splice(0)') }
   const copy = async text => {
     await run(`(() => { const a = document.createElement('textarea'); document.body.append(a); a.value = ${JSON.stringify(text)}; a.select(); document.execCommand('copy'); a.remove() })()`)
   }
-  return { goto, run, click, type, key, compose, commit, paste, take, copy, list: next => { sessions = next } }
+  return { goto, run, settle, click, type, key, compose, commit, paste, take, copy, list: next => { sessions = next } }
 }
 
 test('keys, IME and paste reach the live socket from the panel', { skip: binary ? false : 'no chromium' }, async t => {
@@ -118,14 +128,14 @@ test('keys, IME and paste reach the live socket from the panel', { skip: binary 
     await p.click('#browserCanvas'); await p.take()
     await p.compose('ひみつ')
     p.list([{ sessionId: 's2', ownerBotId: 'bot-1' }])
-    await sleep(5600) // the 5 s list
+    await until(() => p.run('socket.url.includes("/s2/")')) // the 5 s list
+    await p.settle()
     await p.type('q')
     assert.deepEqual(await p.take(), [])
   })
 
   await t.test('a panel loading in a frame does not take the parent field keyboard', async () => {
     await p.goto('/parent')
-    await sleep(500)
     assert.equal(await p.run('document.activeElement.id'), 'p')
   })
 })
@@ -144,7 +154,7 @@ test('a peer dropped while its offer is pending does not turn WebRTC off', { ski
   await p.run('socket.onmessage({ data: JSON.stringify({ type: "renderMode", mode: "video", webrtcAvailable: true }) })')
   assert.equal(await p.run('window.peers'), 1)
   await p.run('Object.defineProperty(document, "hidden", { configurable: true, value: true }); document.dispatchEvent(new Event("visibilitychange"))')
-  await sleep(100)
+  await p.settle()
   await p.run('delete document.hidden; document.dispatchEvent(new Event("visibilitychange"))')
   assert.equal(await p.run('window.peers'), 2)
 })
@@ -165,7 +175,7 @@ test('the WebRTC peer follows rtc.machine.json', { skip: binary ? false : 'no ch
   const server = msg => p.run(`socket.onmessage({ data: JSON.stringify(${JSON.stringify(msg)}) })`)
   const mode = mode => server({ type: 'renderMode', mode, webrtcAvailable: true })
   await p.run('socket.send = (send => function (text) { window.lastPeer = JSON.parse(text).peerId || window.lastPeer; send.call(this, text) })(socket.send); 0')
-  const sent = async () => { await sleep(100); return p.run('(window.rtc || []).splice(0)') }
+  const sent = async () => { await p.settle(); return p.run('(window.rtc || []).splice(0)') }
   const picture = () => p.run('document.querySelector(".browser-stage").classList.contains("rtc-on")')
   const count = () => p.run('window.peers.length')
   const close = async reason => server({ type: 'webrtc_close', peerId: await p.run('window.lastPeer'), reason })
@@ -184,7 +194,7 @@ test('the WebRTC peer follows rtc.machine.json', { skip: binary ? false : 'no ch
   await mode('dom'); await mode('video')
   assert.equal(await count(), 5)
   await sent()
-  await sleep(3100)
+  assert.equal(await p.run('expire("ice")'), 1)
   assert.deepEqual(await sent(), ['webrtc_fallback ice_timeout'])
   await mode('video')
   assert.equal(await count(), 5, 'failed stays until the mode changes')
@@ -197,8 +207,11 @@ test('the WebRTC peer follows rtc.machine.json', { skip: binary ? false : 'no ch
 test('the render mode follows render-mode.machine.json: client fallback only under auto', { skip: binary ? false : 'no chromium' }, async t => {
   const p = await openPanel(t)
   await p.goto('/panel')
-  const server = async msg => { await p.run(`socket.onmessage({ data: JSON.stringify(${JSON.stringify(msg)}) })`); await sleep(700) } // the height check runs 400 ms after a snapshot
-  const snapshot = n => server({ type: 'dom_snapshot', targetId: 't' + n, baseUrl: 'https://x/', html: '<p>a</p>', docHeight: 5000 })
+  const server = async msg => { await p.run(`socket.onmessage({ data: JSON.stringify(${JSON.stringify(msg)}) })`); await p.settle() }
+  const snapshot = async n => {
+    await server({ type: 'dom_snapshot', targetId: 't' + n, baseUrl: 'https://x/', html: '<p>a</p>', docHeight: 5000 })
+    await until(() => p.run('expire("height")')) // set once the frame has loaded
+  }
   const look = () => p.run('({ sent: (window.rtc || []).splice(0), dom: document.querySelector(".browser-stage").classList.contains("dom-on"), active: document.querySelector("[data-rm].active")?.dataset.rm ?? null })')
 
   await server({ type: 'renderMode', mode: 'dom', pinned: 'dom' })
@@ -218,7 +231,7 @@ test('the render mode follows render-mode.machine.json: client fallback only und
 test('the panel view follows view.machine.json: Home stays through a close, a pick leaves it', { skip: binary ? false : 'no chromium' }, async t => {
   const p = await openPanel(t)
   await p.goto('/panel')
-  const act = async expression => { await p.run(expression); await sleep(100) }
+  const act = async expression => { await p.run(expression); await p.settle() }
   const look = () => p.run('({ empty: document.querySelector(".app").classList.contains("is-empty"), chips: [...document.querySelectorAll(".tab-chip")].map(c => c.classList.contains("active")) })')
   const add = kind => act(`document.querySelector('[data-add="${kind}"]').click()`)
 
