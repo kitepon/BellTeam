@@ -3,6 +3,8 @@
 import { resolveBotUploadFile } from './file-transfer.mjs'
 import { assertSafeNavigationUrl } from './settings.mjs'
 import { acceptWebSocketUpgrade } from './ws-protocol.mjs'
+import { createRunner } from '../diagrams/runner.mjs'
+import cdpClientMachine from './cdp-client.machine.json' with { type: 'json' }
 
 const MAX_MESSAGE_BYTES = 64 * 1024 * 1024
 const INTERNAL_TIMEOUT_MS = 20_000
@@ -41,7 +43,7 @@ export function createCdpProxy({ bots, hold, connect, stageFile, allowInternalPr
     socket.end(`HTTP/1.1 ${err?.status ?? err?.statusCode ?? 502} Refused\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: ${Buffer.byteLength(body)}\r\n\r\n${body}`)
   }
 
-  function serve({ botId, client, upstream, conn }) {
+  function serve({ botId, client, upstream, conn, link }) {
     const owned = conn.owned // target ids this connection created, and their children; never removed (ids are unique)
     const foreignTabs = new Set()
     const sessions = new Map() // own CDP session id -> { browser }: a browser-level session confers no ownership
@@ -160,14 +162,17 @@ export function createCdpProxy({ bots, hold, connect, stageFile, allowInternalPr
       await Promise.all(targetInfos.filter(info => info.type === 'page' && owned.has(info.targetId)).map(info => call('Target.closeTarget', { targetId: info.targetId })))
     }
 
-    function end(reason = '', { closeTargets = true } = {}) {
-      ended ??= (async () => {
+    const teardown = ({ reason, closeTargets }) => {
+      ended = (async () => {
         clearTimeout(idleTimer)
         if (closeTargets) await closeOwned()
         client.close(reason ? 1011 : 1000, reason)
         upstream.close()
         await conn.release()
       })().catch(err => console.warn('[browser] cdp close:', err?.code ?? err?.message))
+    }
+    function end(reason = '', { closeTargets = true } = {}) {
+      link.send({ type: 'END', reason, closeTargets })
       return ended
     }
 
@@ -217,7 +222,7 @@ export function createCdpProxy({ bots, hold, connect, stageFile, allowInternalPr
       } catch (err) {
         return refuse(`${method}: ${err?.code ?? 'failed'}`)
       }
-      if (ended) return
+      if (link.value !== 'open') return
       const create = method === 'Target.createTarget'
       if (create) creating++
       forward(method, params, sessionId, async ({ result, error }) => {
@@ -241,7 +246,7 @@ export function createCdpProxy({ bots, hold, connect, stageFile, allowInternalPr
       try { message = JSON.parse(text) } catch { return }
       if (!isRecord(message) || typeof message.method !== 'string' || (message.params !== undefined && !isRecord(message.params))) return
       if (message.method !== 'Page.screencastFrameAck') { conn.lastActiveAt = conn.now(); armIdle() }
-      commands = commands.then(() => ended ? undefined : run({ ...message, params: message.params ?? {} }))
+      commands = commands.then(() => link.value !== 'open' ? undefined : run({ ...message, params: message.params ?? {} }))
         .catch(err => console.warn('[browser] cdp command:', err?.code ?? err?.message))
     })
     client.on('close', () => void end())
@@ -249,11 +254,15 @@ export function createCdpProxy({ bots, hold, connect, stageFile, allowInternalPr
     upstream.on('close', () => void end('BROWSER_CDP_CLOSED', { closeTargets: false }))
     conn.end = end
     armIdle()
+    return teardown
   }
 
   return async function upgrade(request, socket, head, { botId = null } = {}) {
     socket.on('error', () => socket.destroy())
     let conn = null, upstream = null
+    // Where this connection stands is cdp-client.machine.json; serve() starts it and hands back how it is torn down.
+    let teardown = null
+    const link = createRunner(cdpClientMachine, { actions: { serve: event => { teardown = serve(event) }, teardown: event => teardown(event) } })
     try {
       if (typeof botId !== 'string' || !botId.trim()) throw Object.assign(new Error('no seat'), { code: 'BELLTEAM_SEAT_UNRESOLVED', status: 403 })
       conn = await hold(botId)
@@ -262,8 +271,9 @@ export function createCdpProxy({ bots, hold, connect, stageFile, allowInternalPr
       if (socket.destroyed) throw new Error('client gone')
       const client = acceptWebSocketUpgrade(request, socket, head, { maxPayload: MAX_MESSAGE_BYTES })
       if (!client) throw new Error('not a WebSocket upgrade')
-      serve({ botId, client, upstream, conn })
+      link.send({ type: 'SERVING', botId, client, upstream, conn, link })
     } catch (err) {
+      link.send({ type: 'END' })
       upstream?.close()
       await conn?.release()
       if (!socket.destroyed && socket.writable) refuseUpgrade(socket, err)

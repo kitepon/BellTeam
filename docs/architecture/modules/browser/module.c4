@@ -14,7 +14,7 @@ model {
 
     surface = part 'Public surfaces' {
       description 'Bot MCP tools, Owner HTTP and live WebSocket, and the WebSocket frames'
-      metadata { source ['src/browser/mcp.mjs', 'src/browser/http-api.mjs', 'src/browser/ws-protocol.mjs', 'src/browser/cdp-proxy.mjs'] }
+      metadata { source ['src/browser/mcp.mjs', 'src/browser/http-api.mjs', 'src/browser/ws-protocol.mjs', 'src/browser/cdp-proxy.mjs', 'src/browser/cdp-client.machine.json'] }
     }
     service = part 'Browser service' {
       description 'Sessions, tabs, the live view, sign-in, files and settings'
@@ -44,6 +44,7 @@ model {
   browser.service -[calls]-> browser.surface
   browser.service -[calls]-> browser.drivers
   browser.service -[calls]-> diagrams.p_runner
+  browser.surface -[calls]-> diagrams.p_runner
   browser.facades -[calls]-> browser.drivers
   browser.facades -[calls]-> browser.service
   browser.drivers -[calls]-> browser.service
