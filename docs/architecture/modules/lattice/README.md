@@ -475,20 +475,7 @@ Read-to-Arm, one key (`plan|from|laneBot`), state x event -> next state:
 
 A write naming several lane Bots is refused if any lane key is Open or expired, names only those Bots, and arms all of its keys with no expiry (as today).
 
-```mermaid
-stateDiagram-v2
-  [*] --> Open
-  Open --> ReadArmed: matching read
-  ReadArmed --> Open: accepted write, or 30 min passed
-  ReadArmed --> ReadArmed: refused write, or read again
-  Open --> Armed: first plan write (plan|from|laneBot)<br/>not run, check error returns, key stored
-  Armed --> Open: second call with same key<br/>runs, key deleted when accepted (exit 0 or LATTICE_WRITE_PENDING)
-  Armed --> Armed: call refused by Lattice<br/>(pass kept for retry)
-  Armed --> Open: body restart (memory only)
-  Open --> Open: target or follow-up read failed, no write. Recheck on next call
-  Open --> Open: kind='bug' todo done lacking concrete 原因: or (止血: + open kind='bug' 根治工程:)<br/>not run, TODO_DONE_ROOT_CAUSE_REQUIRED returns (stateless)
-  Open --> Open: kind='bug' todo done with valid 原因: / verified 止血:+根治工程:, or non-bug command -> runs
-```
+The states of the pass are [add-gate-pass.machine.json](../../../../src/lattice/add-gate-pass.machine.json), which the code runs (`diagrams show lattice-add-gate-pass`).
 
 ## Public contract (apps)
 
@@ -718,42 +705,17 @@ Effects: `schedules.selfRemoved {}` -> `{ids: [string]}` (connected schedules th
 | Per-chart reminder switch and global default | Body state `/srv/bellteam/state/lattice-reminders.json`: `{schema: 'bellteam.lattice-reminders-store.v2', default: boolean, charts: {<id>: boolean}}`; absent file = default ON, no charts; the first shape (array of enabled IDs) reads as default ON with those IDs ON | Body facade via `lattice/reminders.mjs` (serialized read-modify-write, atomic rename) | Owner reminder API and facade sweep dispatch |
 | Nudge gate `startedAt` (when this child's core was made; a509) | child memory | child at start | child `nudge`: before `startedAt + 3 min` the tick returns the empty result (L13) |
 
-Nudge gate (`core.mjs` `nudge`, a509; L13). The diagram shows the cadence with the automatic timer enabled:
+Nudge gate (`core.mjs` `nudge`, a509; L13). After the warm-up every 60 s tick runs the L14-L15 sweep and the L18 hand-over for enabled charts.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Waiting: child starts (startedAt)
-  Waiting --> Waiting: nudge tick before startedAt + 3 min: empty result, nothing read or sent
-  Waiting --> Sweeping: first nudge tick at or after startedAt + 3 min
-  Sweeping --> Sweeping: every 60 s tick: L14-L15 sweep and L18 hand-over for enabled charts
-  Sweeping --> [*]: child exits (the next child waits again)
-```
+The states are [sweep-warmup.machine.json](../../../../src/lattice/sweep-warmup.machine.json), which the code runs (`diagrams show lattice-sweep-warmup`).
 
 Connection news (L26; the record `connection-news.json`, 2026-11-28):
 
-```mermaid
-stateDiagram-v2
-  [*] --> Recorded: first sight of the entry in a sweep read: recorded, nothing sent
-  Recorded --> Recorded: same state and same content digest
-  Recorded --> Pending: Lattice re-judged it (state differs: open -> settled / gone, settled -> open) or the target's content digest differs, at a sweep read
-  Pending --> Pending: tick skipped (chart's 催促 off, warm-up, lane Bot working, send not accepted): record not advanced
-  Pending --> Recorded: ONE line in the lane's sweep message accepted (or lane is `owner`): record advanced and written
-  Recorded --> [*]: entry gone from a verified read: key deleted
-```
+The states are [connection-news.machine.json](../../../../src/lattice/connection-news.machine.json), which the code runs (`diagrams show lattice-connection-news`).
 
 Missing Approval Box card (L28b; ids `abx:<hash>` in `wait-alerts.json`):
 
-```mermaid
-stateDiagram-v2
-  [*] --> NotCandidate
-  NotCandidate --> Seen: Owner-lane card ready/in-progress and openCards none at a check (T = first time)
-  Seen --> Seen: openCards none again before T + 15 min, or unknown (state kept, never advanced)
-  Seen --> NotCandidate: openCards open/deferred, or the card done/retired/not startable/gone
-  Seen --> Told: check ran, none, T + 15 min passed: ONE message per recipient accepted, id recorded
-  Told --> Told: still orphaned, or the check did not run (record kept; nobody told twice)
-  Told --> NotCandidate: a successful check finds no orphan (card open, answered, ended): id deleted; orphaned again later = told again
-  NotCandidate --> [*]: child exits (memory T lost: the alert is only delayed, the record keeps who was told)
-```
+The states are [orphan-card.machine.json](../../../../src/lattice/orphan-card.machine.json), which the code runs (`diagrams show lattice-orphan-card`).
 
 Late-task notice (L32; entries `late:` in `wait-alerts.json`):
 
@@ -787,14 +749,7 @@ States of one item: **None** (no entry) and **Told(n)** (entry). "Due" is `now >
 
 Every state leaves by itself; no manual step. A module older than L32 removes `late:` entries (its L28 clear step); after moving forward again each late item is told once more.
 
-```mermaid
-stateDiagram-v2
-  [*] --> None
-  None --> None: not late yet, or send not accepted
-  None --> Told: 1 h passed, send accepted
-  Told --> Told: wait only, next gap (1, 2, 4 ... 24 h) passed, send accepted
-  Told --> None: task or 接続 ended, new start, chart gone
-```
+The states are [late-task.machine.json](../../../../src/lattice/late-task.machine.json), which the code runs (`diagrams show lattice-late-task`).
 
 Memo per chart (`core.mjs` `sync`, every `charts` / `chart` / `refresh` / `nudge`; task a95):
 

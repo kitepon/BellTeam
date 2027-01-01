@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createTerminalsCore } from '../src/terminals/core.mjs'
-import { fakeNative } from './helpers/terminals-native-double.mjs'
+import { until, fakeNative } from './helpers/terminals-native-double.mjs'
 
 // Self-service step 3 (terminals README "Self-service registration and assignment"): check evidence reasons,
 // provisioning, folder inspect/create and the one-time login password -> authorize-key.
@@ -205,7 +205,7 @@ test('authorize: no password before trust; one consume to authorize-key; stale o
   // An event for another request is dropped (Mika value unbound), the pending one is consumed once.
   credentials.emit({ terminalId: 'owner-macbook', purpose: 'terminal.login', handle: 'h-other', revision: 1, available: true, requestId: 'other' })
   credentials.emit({ terminalId: 'owner-macbook', purpose: 'terminal.login', handle: 'h-login', revision: 1, available: true, requestId: secretRequest.id })
-  await settle()
+  await until(async () => !(await core.registry.get('owner-macbook')).keyAuthorizationPending)
   assert.deepEqual(credentials.calls.filter(c => c.op === 'unbind').map(c => c.ref), ['h-other'])
   assert.deepEqual(native.calls.filter(c => c.op === 'authorizeKey'), [{ op: 'authorizeKey', ref: 'native-binding', passwordLength: 13 }])
   const after = await core.registry.get('owner-macbook')
@@ -217,13 +217,13 @@ test('authorize: no password before trust; one consume to authorize-key; stale o
   native.authorizeKey = async () => { throw Object.assign(new Error('x'), { code: 'PASSWORD_REJECTED' }) }
   const second = await core.keys.authorize('owner-macbook')
   credentials.emit({ terminalId: 'owner-macbook', purpose: 'terminal.login', handle: 'h2', revision: 1, available: true, requestId: second.secretRequest.id })
-  await settle()
+  await until(async () => !(await core.registry.get('owner-macbook')).keyAuthorizationPending)
   assert.equal((await core.registry.get('owner-macbook')).keyAuthorization.outcome, 'PASSWORD_REJECTED')
 
   const third = await core.keys.authorize('owner-macbook')
   await core.registry.put({ terminalId: 'owner-macbook', user: 'kite2' })
   credentials.emit({ terminalId: 'owner-macbook', purpose: 'terminal.login', handle: 'h3', revision: 1, available: true, requestId: third.secretRequest.id })
-  await settle()
+  await until(async () => !(await core.registry.get('owner-macbook')).keyAuthorizationPending)
   assert.equal((await core.registry.get('owner-macbook')).keyAuthorization.outcome, 'TERMINAL_CHANGED')
   assert.equal(credentials.calls.some(c => c.op === 'consume' && c.ref === 'h3'), false)
   assert.ok(credentials.calls.some(c => c.op === 'unbind' && c.ref === 'h3'))
@@ -319,11 +319,12 @@ test('authorize: pending stays true until the outcome is readable', async t => {
   const { secretRequest } = await core.keys.authorize('owner-macbook')
   credentials.emit({ terminalId: 'owner-macbook', purpose: 'terminal.login', handle: 'h1', revision: 1, available: true, requestId: secretRequest.id })
   credentials.emit({ terminalId: 'owner-macbook', purpose: 'terminal.login', handle: 'h1', revision: 1, available: true, requestId: secretRequest.id })
+  await until(() => release)
   await settle()
   const during = await core.registry.get('owner-macbook')
   assert.deepEqual([during.keyAuthorizationPending, during.keyAuthorization], [true, null])
   release()
-  await settle()
+  await until(async () => !(await core.registry.get('owner-macbook')).keyAuthorizationPending)
   const after = await core.registry.get('owner-macbook')
   assert.deepEqual([after.keyAuthorizationPending, after.keyAuthorization.outcome], [false, 'ALREADY_AUTHORIZED'])
   assert.equal(credentials.calls.filter(c => c.op === 'consume').length, 1, 'a repeated event is not consumed twice')
@@ -338,7 +339,7 @@ test('authorize: success only from a valid receipt for this binding', async t =>
     native.authorizeKey = async () => receipt
     const { secretRequest } = await core.keys.authorize('owner-macbook')
     credentials.emit({ terminalId: 'owner-macbook', purpose: 'terminal.login', handle: `h${index}`, revision: 1, available: true, requestId: secretRequest.id })
-    await settle()
+    await until(async () => !(await core.registry.get('owner-macbook')).keyAuthorizationPending)
     assert.equal((await core.registry.get('owner-macbook')).keyAuthorization.outcome, 'AUTHORIZATION_UNCONFIRMED', JSON.stringify(receipt))
   }
 })

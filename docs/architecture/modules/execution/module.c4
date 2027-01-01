@@ -96,7 +96,7 @@ model {
     ] } }
 
     engine = part 'Assembly and engine exchange' { metadata { source ['src/execution-assembly.mjs', 'src/execution-facade.mjs', 'src/execution-generation.mjs', 'src/execution-dispatcher.mjs', 'src/execution-engine.machine.json', 'src/execution-bridge.mjs', 'src/members-admission.mjs', 'src/update-hold.mjs'] } }
-    turns = part 'Turn delivery and watch' { metadata { source ['src/fork-launch.machine.json', 'src/aiterm-transport.mjs', 'src/lost-wait.machine.json', 'src/execution-transport.mjs', 'src/delivery-job.mjs', 'src/seat-activity.mjs', 'src/seat-turns.mjs', 'src/bot-session-state.mjs'] } }
+    turns = part 'Turn delivery and watch' { metadata { source ['src/fork-launch.machine.json', 'src/aiterm-transport.mjs', 'src/lost-wait.machine.json', 'src/seat-exit.machine.json', 'src/execution-transport.mjs', 'src/delivery-job.mjs', 'src/seat-activity.mjs', 'src/seat-turns.mjs', 'src/bot-session-state.mjs'] } }
     client = part 'Aiterm client and typed failures' { metadata { source ['src/aiterm-client.mjs', 'src/aiterm-wait-process.mjs', 'src/mcp-request-context.mjs', 'src/agent-launch-error.mjs', 'src/returned-mcp-error.mjs', 'src/execution-error.mjs', 'src/execution-failure-report.mjs', 'src/stop-failure-report.mjs', 'src/bot-execution-errors.mjs'] } }
     configuration = part 'Model and configuration application' { metadata { source ['src/configuration-request.mjs', 'src/configuration-intents.mjs', 'src/configuration-lock.mjs', 'src/configuration-requests.mjs', 'src/configuration-apply.machine.json', 'src/model-handoff.mjs', 'src/automatic-configuration-application.mjs', 'src/bot-administration.mjs', 'src/capacity-continuation.mjs', 'src/model-catalog.mjs', 'src/antigravity-model-id.mjs', 'src/cursor-models.mjs', 'scripts/update-models.mjs'] } }
     accounts = part 'Harness accounts, limits and fuel' { metadata { source ['src/harness-accounts.mjs', 'src/account-limit.machine.json', 'src/claude-limit-text.mjs', 'src/opencode-fuel.mjs'] } }
@@ -1038,7 +1038,7 @@ views {
     execution.turns -> execution.client 'observe the seat when there is no record'
     execution.turns -> execution.client 'launch in the chosen harness, with local seat MCP entries for ACP seats'
     execution.client -> aiterm.p_mcp_tools_stdio 'agent_launch'
-    execution.client <- aiterm.p_mcp_tools_stdio 'ready or typed refusal (a proved no-effect refusal may fall back to the TUI once)'
+    execution.client <- aiterm.p_mcp_tools_stdio 'ready or typed refusal (a proved no-effect refusal may fall back to the TUI once; a Code Mode refusal retries once without it)'
     execution.turns -> execution.runtime_launches 'record session, launch and actual mode'
     execution.turns -> conversation.p_seatstream_cursor_ingest 'stream lines, with the harness when the launch identity matches'
   }
@@ -1277,7 +1277,7 @@ views {
 
   dynamic view execution_idle_close {
     title '静かな席を休止する'
-    execution.resources -> execution.turns '2分ごとに観測 (observeChain)。無ければ計測を捨てる'
+    execution.resources -> execution.turns '2分ごとに、一覧1回 (runningBots) で動いているローカル席とリモート席だけを観測 (observeChain)。無ければ計測を捨てる'
     execution.turns -> execution.client 'pty_observe'
     execution.client -> aiterm.p_mcp_tools_stdio 'pty_observe'
     execution.resources <- execution.turns '入力待ち・子配送0・画面変化なし。10分 (メモリ逼迫時は即) で閉じる候補。答え待ちの申請がある席は閉じない'
@@ -1309,9 +1309,9 @@ views {
   dynamic view execution_seat_approval_open {
     title '席の道具の承認待ちがOwnerに届く'
     execution.approvals -> conversation.p_seatstream_cursor_ingest '機械の席: pendingApprovals'
-    execution.approvals -> execution.turns 'TUIのClaude / Codex: screenApproval inspect'
+    execution.approvals -> execution.turns 'TUIのClaude / Codex: tickに1回のrunningBotsでいる席を調べ、いる席だけscreenApproval inspect'
     execution.turns -> execution.client '画面の承認を調べる'
-    execution.client -> aiterm.p_mcp_tools_stdio 'claude_approval / agent_approval'
+    execution.client -> aiterm.p_mcp_tools_stdio 'pty_list (tickに1回)、claude_approval / agent_approval (席ごと)'
     execution.approvals -> execution.seat_approvals '1回の問いにつき1件 (秘密は伏せる)'
     execution.approvals -> approval-box.p_connector_v1_http 'approval-box mcp: list_my_decisions、request_decision (session_labelで一度)'
     execution.approvals -> usage.p_notify 'カードが出せない時だけpush'

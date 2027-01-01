@@ -149,7 +149,7 @@ export function createSeatApprovals({ path, bots, transport, machineStream = nul
   }
 
   // The prompt as Aiterm shows it now: the open record keeps its digest, a new digest is a new occurrence.
-  async function watchBot(bot) {
+  async function watchBot(bot, running) {
     const current = records.find(record => record.botId === bot.id && record.status === 'open')
     // Any machine seat, bound or not, whatever the profile's harness says: the pending row is the prompt (seat-approvals.md Rules).
     const [row] = machineStream?.pendingApprovals?.(bot.id) ?? []
@@ -163,7 +163,8 @@ export function createSeatApprovals({ path, bots, transport, machineStream = nul
       return current && close(current, 'gone', null, '席の権限の確認が、もうありません。')
     }
     // A seat that no longer exists has no prompt (live 11/28: a closed seat kept its card open, the stream still listed the request as pending); any other failure is "Aiterm did not answer".
-    const inspected = await transport.screenApproval(bot, { action: 'inspect' }).catch(error => error?.code === 'SCREEN_SEAT_ABSENT' ? { status: 'none' } : null)
+    const inspected = !running ? null : !running.has(bot.id) ? { status: 'none' }
+      : await transport.screenApproval(bot, { action: 'inspect', running: true }).catch(error => error?.code === 'SCREEN_SEAT_ABSENT' ? { status: 'none' } : null)
     if (!inspected) return // Aiterm did not answer: the record stays as it is, the next tick looks again
     if (inspected.status !== 'approval_required') return current && close(current, 'gone', null, '席の権限の確認が、もうありません。')
     if (current?.digest === inspected.promptDigest) return refreshCurrent(current, bot)
@@ -214,7 +215,11 @@ export function createSeatApprovals({ path, bots, transport, machineStream = nul
     const candidates = [...bots.values()].filter(bot => stalled(bot) || (HARNESSES.has(bot.harness) && watched(bot)))
     // A Bot no longer watched keeps no open record (its seat stopped): close it so the card is withdrawn.
     for (const record of records) if (record.status === 'open' && !candidates.some(bot => bot.id === record.botId)) await close(record, 'gone', null, '席が止まりました。')
-    for (const bot of candidates) await watchBot(bot).catch(() => {})
+    // One list answers "is the seat there" for the whole tick: asked per Bot it was one pty_list each, one after another (load survey 2027-01-01).
+    // null = Aiterm did not answer; the screen seats are looked at again on the next tick.
+    const screened = candidates.filter(bot => SCREEN_APPROVAL_HARNESSES.has(bot.harness))
+    const running = screened.length ? await transport.runningBots(screened, { refreshRemote: true }).catch(() => null) : new Set()
+    for (const bot of candidates) await watchBot(bot, running).catch(() => {})
   }
 
   return {

@@ -331,7 +331,7 @@ test('assembly: seat-mcp gets the seat header, login wait ends by itself when th
   assert.deepEqual(made.map(m => m.headers), [{ 'X-Bellteam-Seat': 'b' }, { 'X-Call-Bridge-Caller-Id': 'b', 'X-Bellteam-Seat': 'b' }]) // seat-mcp refuses /mcp/call-bridge without the seat header (BELLTEAM_SEAT_UNRESOLVED)
   assert.ok(made.every(m => m.closed))
   host = 'gemini.google.com'
-  await new Promise(resolve => setTimeout(resolve, 60))
+  while (events.at(-1) !== 'ready') await new Promise(resolve => setTimeout(resolve, 5)) // a wait that never ends is left to the suite's own limit
   assert.deepEqual(events, ['login_required', 'ready'])
 })
 
@@ -592,16 +592,17 @@ test('gw10i: a stop of the turn still aborts bash and is not reported as a timeo
   await assert.rejects(fs.call('bash', { command: 'sleep 9' }), { code: 'ABORT_ERR' })
 })
 
-test('gw10m: awaitReply sees a new reply by the stop button when no unmarked node shows yet, and traces a silent wait', async () => {
+test('gw10m: awaitReply sees a new reply by the stop button when no unmarked node shows yet, and traces a silent wait', async t => {
   const mk = (frames, opts = {}) => {
+    const { tick, ...pageOpts } = opts
     const cdp = { send: async (m, p) => {
       if (m !== 'Runtime.evaluate') return {}
       const e = p.expression
       if (e.includes('const input')) return { result: { value: { x: 5, y: 5, inputLenBefore: 1, sendAria: 'Send', sendClass: 'b' } } }
-      if (e.includes('querySelectorAll')) return { result: { value: frames.length > 1 ? frames.shift() : frames[0] } }
+      if (e.includes('querySelectorAll')) { tick?.(5); return { result: { value: frames.length > 1 ? frames.shift() : frames[0] } } }
       return { result: { value: 'complete' } }
     } }
-    return createGeminiPage({ cdp, pollMs: 1, settleMs: 5, ...opts })
+    return createGeminiPage({ cdp, pollMs: 1, settleMs: 5, ...pageOpts })
   }
   // no unmarked node yet, then generation starts and the new node's text becomes the reply
   const frames = [{ count: 0, text: '', busy: false, href: 'h' }, { count: 0, text: '', busy: true, href: 'h' }, { count: 1, text: 'new reply', busy: true, href: 'h' }, { count: 1, text: 'new reply', busy: false, href: 'h' }]
@@ -611,11 +612,14 @@ test('gw10m: awaitReply sees a new reply by the stop button when no unmarked nod
   const warns = [], realWarn = console.warn
   console.warn = (...a) => warns.push(a.join(' '))
   try {
-    const silent = mk([{ count: 0, text: 'old', busy: false, href: 'https://gemini.google.com/app/abc' }], { replyTimeoutMs: 60, warnAfterMs: 20 }); await silent.send('x')
+    const silent = mk([{ count: 0, text: 'old', busy: false, href: 'https://gemini.google.com/app/abc' }], { replyTimeoutMs: 60, warnAfterMs: 20, tick: fakeClock(t) }); await silent.send('x')
     await assert.rejects(silent.awaitReply(), err => err.code === 'GEMINI_WEB_REPLY_TIMEOUT' && /reply timeout .*"count":0,"busy":false.*"lastTextLen":3/u.test(err.message))
   } finally { console.warn = realWarn }
   assert.equal(warns.length, 1); assert.match(warns[0], /no new reply yet .*"count":0/u)
 })
+
+// Time limits of the page are counted on a clock only the fake page moves, so a slow host cannot spend them.
+const fakeClock = t => { let now = Date.now(); t.mock.method(Date, 'now', () => now); return (ms = 1) => { now += ms } }
 
 // gw20: reply settle (E1-E4) and mcp_call parsing (D1-D2)
 const awaitPage = (frames, opts = {}, seen = []) => {
@@ -630,7 +634,7 @@ const awaitPage = (frames, opts = {}, seen = []) => {
     const stamp = e.match(/setAttribute\('data-bt-allow-clicks', '(\d+)'\)/u); if (stamp) { clicks = Number(stamp[1]); return { result: { value: null } } }
     if (e.includes('isConnected')) return { result: { value: false } }
     if (e.includes('return r.width > 0 && r.height > 0 ? {')) return { result: { value: { x: 1, y: 1 } } }
-    if (e.includes('querySelectorAll')) return { result: { value: frames.length > 1 ? frames.shift() : frames[0] } }
+    if (e.includes('querySelectorAll')) { opts.onRead?.(); return { result: { value: frames.length > 1 ? frames.shift() : frames[0] } } }
     return { result: { value: 'complete' } }
   } }
   return createGeminiPage({ cdp, pollMs: 1, settleMs: 5, ...opts })
@@ -645,19 +649,20 @@ test('gw21: an empty reply with no stop button is waited on until replyTimeoutMs
   await page.send('x')
   await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_REPLY_TIMEOUT' && /reply timeout/u.test(err.message) && !/empty after/u.test(err.message))
 })
-test('gw30/gw49: a reply still generating past replyTimeoutMs is waited on; the limit counts from the last progress (text or thoughts growing), not from a visible Stop (gw49-progress-limit)', async () => {
+test('gw30/gw49: a reply still generating past replyTimeoutMs is waited on; the limit counts from the last progress (text or thoughts growing), not from a visible Stop (gw49-progress-limit)', async t => {
+  const tick = fakeClock(t)
   const grow = i => ({ count: 1, text: 'part' + '.'.repeat(i), thoughts: i, busy: true, href: 'h' })
-  const page = awaitPage([...Array.from({ length: 60 }, (_, i) => grow(i)), { count: 1, text: 'part' + '.'.repeat(59), thoughts: 59, busy: false, href: 'h' }], { replyTimeoutMs: 20, pollMs: 2 })
+  const page = awaitPage([...Array.from({ length: 60 }, (_, i) => grow(i)), { count: 1, text: 'part' + '.'.repeat(59), thoughts: 59, busy: false, href: 'h' }], { replyTimeoutMs: 20, pollMs: 2, onRead: () => tick(2) })
   await page.send('x'); assert.equal(await page.awaitReply(), 'part' + '.'.repeat(59))
 })
-test('gw49: send presses a ghost Stop on a finished reply once the page is quiet for settleMs, then pastes; a reply that is still changing is never pressed (gw49-send-ghost-stop)', async () => {
-  const warn = console.warn; console.warn = () => {}
+test('gw49: send presses a ghost Stop on a finished reply once the page is quiet for settleMs, then pastes; a reply that is still changing is never pressed (gw49-send-ghost-stop)', async t => {
+  const tick = fakeClock(t), warn = console.warn; console.warn = () => {}
   try {
-    const a = consentPage(['許可しない', '今回のみ許可', '常に許可'], { settleMs: 20, replyTimeoutMs: 400 })
+    const a = consentPage(['許可しない', '今回のみ許可', '常に許可'], { settleMs: 20, replyTimeoutMs: 400, tick })
     a.state.cards = []; a.state.ghostNode = true; a.state.stopAt = () => true
     await a.page.send('hello').catch(err => assert.notEqual(err.code, 'GEMINI_WEB_SELECTOR_BROKEN'))
     assert.equal(a.state.clicks, 1); assert.equal(a.state.pasted, 1); assert.equal(a.state.pastedBusy, false)
-    const b = consentPage(['許可しない', '今回のみ許可', '常に許可'], { settleMs: 20, replyTimeoutMs: 400 })
+    const b = consentPage(['許可しない', '今回のみ許可', '常に許可'], { settleMs: 20, replyTimeoutMs: 400, tick })
     const until = Date.now() + 100; b.state.cards = []; b.state.ghostNode = true; b.state.grow = true; b.state.stopAt = t => t < until
     await b.page.send('hello').catch(err => assert.notEqual(err.code, 'GEMINI_WEB_SELECTOR_BROKEN'))
     assert.equal(b.state.clicks ?? 0, 0, 'a changing reply is not a ghost'); assert.equal(b.state.pasted, 1)
@@ -690,19 +695,21 @@ test('gw49: a finished reply with a ghost Stop settles: Stop is pressed once and
   await page.send('x'); assert.equal(await page.awaitReply(), 'done text')
   assert.equal(seen.filter(e => e.includes('?.click()') && e.includes('stop')).length, 1)
 })
-test('gw49: generation ended and no reply node ever appeared fails after noReplyMs, not replyTimeoutMs (gw49-no-reply)', async () => {
-  const page = awaitPage([{ count: 0, text: '', busy: true, href: 'h' }, { count: 0, text: '', busy: false, href: 'h' }], { replyTimeoutMs: 5_000, noReplyMs: 30, pollMs: 2 })
+test('gw49: generation ended and no reply node ever appeared fails after noReplyMs, not replyTimeoutMs (gw49-no-reply)', async t => {
+  const tick = fakeClock(t)
+  const page = awaitPage([{ count: 0, text: '', busy: true, href: 'h' }, { count: 0, text: '', busy: false, href: 'h' }], { replyTimeoutMs: 5_000, noReplyMs: 30, pollMs: 2, onRead: () => tick(2) })
   await page.send('x')
-  const t = Date.now(); await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /no reply after generation ended/u.test(err.message))
-  assert.ok(Date.now() - t < 1000)
+  const from = Date.now(); await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_SELECTOR_BROKEN' && /no reply after generation ended/u.test(err.message))
+  assert.ok(Date.now() - from < 1000)
 })
-test('gw49: the stop signal ends awaitReply at once with GEMINI_WEB_STOPPED, and the driver reports { state: stopped } (gw49-stop-signal)', async () => {
+test('gw49: the stop signal ends awaitReply at once with GEMINI_WEB_STOPPED, and the driver reports { state: stopped } (gw49-stop-signal)', async t => {
   const ac = new AbortController()
-  const page = awaitPage([{ count: 1, text: 'part', busy: true, thoughts: 1, href: 'h' }], { replyTimeoutMs: 600_000, pollMs: 50 })
+  const tick = fakeClock(t)
+  const page = awaitPage([{ count: 1, text: 'part', busy: true, thoughts: 1, href: 'h' }], { replyTimeoutMs: 600_000, pollMs: 50, onRead: () => tick(50) })
   page.useSignal(ac.signal)
   await page.send('x'); setTimeout(() => ac.abort(), 30)
-  const t = Date.now(); await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_STOPPED')
-  assert.ok(Date.now() - t < 500)
+  const from = Date.now(); await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_STOPPED')
+  assert.ok(Date.now() - from < 500)
   await page.stop() // still works after the signal fired
   page.useSignal(null)
 })
@@ -758,7 +765,7 @@ test('gw46: English connector consent cards (Allow once) are caught like the Jap
 })
 
 // gw47: fake page where a card has 許可しない / 今回のみ許可 / 常に許可 (or EN); a real mouse press on a button runs its onPress.
-const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs, foreground } = {}) => {
+const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs, foreground, tick } = {}) => {
   
   const state = { cards: [labels], pressed: [], calls: [], pasted: 0, reply: null }
   // gw68: a live button keeps its attributes across Runtime.evaluate calls (one element per card array and position, as in the real DOM); a replaced card is a new array.
@@ -774,6 +781,7 @@ const consentPage = (labels, { onAlways = () => {}, settleMs = 5, replyTimeoutMs
     querySelectorAll: s => (s === SEL.reply && state.ghostNode ? [ghostNode] : s === SEL.stop ? (state.stopAt?.(Date.now()) ? [stopEl] : []) : s === 'button' ? buttons() : s.includes('model-response') && state.reply ? [node] : s === SEL.send ? [{ disabled: false, className: 'b', offsetParent: {}, getAttribute: () => 'Send', getBoundingClientRect: () => ({ left: 1, top: 1, width: 5, height: 5 }) }] : []),
     querySelector: s => (s.includes('ql-editor') ? input : /^button\[data-bt-allow-press=/u.test(s) ? buttons().find(e => s === `button[data-bt-allow-press="${e.attrs['data-bt-allow-press']}"]`) ?? null : s === SEL.stop && state.stopAt?.(Date.now()) ? { click() { state.clicks = (state.clicks ?? 0) + 1; state.stopAt = () => false } } : null) }, atob, getComputedStyle: () => ({ visibility: 'visible' }), setTimeout: f => f(), DataTransfer: class { setData() {} constructor() { this.items = { add() {} } } }, File: class { constructor(_b, name, o) { (state.files ??= []).push({ name, type: o.type }) } }, ClipboardEvent: class {} }
   const cdp = { send: async (m, p) => {
+    tick?.()
     state.calls.push(m + (m === 'Runtime.evaluate' && /behavior: 'instant'/u.test(p.expression) ? ':rect' : ''))
     if (state.throwFront && m === 'Page.bringToFront') throw new Error('no front')
     if (state.onSendClick && m === 'Runtime.evaluate' && p.expression.endsWith('?.click()') && p.expression.includes('.send-button:not(.stop)')) state.onSendClick()
@@ -839,10 +847,10 @@ test('gw68: the click count is on the live button: a card that stays fails at th
     assert.equal(state.pressed.length, 2); assert.equal(page.consentPresses(), 2)
   } finally { console.warn = warn }
 })
-test('gw68: a page that swaps the card element on every press cannot keep awaitReply alive: the repeated card stops counting as progress and replyTimeoutMs ends the wait (gw68-replaced-card)', async () => {
+test('gw68: a page that swaps the card element on every press cannot keep awaitReply alive: the repeated card stops counting as progress and replyTimeoutMs ends the wait (gw68-replaced-card)', async t => {
   const labels = ['許可しない', '今回のみ許可', '常に許可'], warn = console.warn; console.warn = () => {}
   try {
-    const { state, page } = consentPage(labels, { replyTimeoutMs: 150, onAlways: s => { s.cards = [[...labels]] } })
+    const { state, page } = consentPage(labels, { tick: fakeClock(t), replyTimeoutMs: 150, onAlways: s => { s.cards = [[...labels]] } })
     await assert.rejects(page.awaitReply(), err => err.code === 'GEMINI_WEB_REPLY_TIMEOUT')
     assert.ok(state.pressed.length >= 2)
   } finally { console.warn = warn }
@@ -926,7 +934,7 @@ test('gw65: the same words after seat calls, or inside a long answer, are the me
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 test('gw57: a tool that runs longer than the keep-alive interval pings the tab meanwhile, and stops pinging after (gw57-keepalive)', async () => {
   const page = fakePage(['<mcp_call>{"tool":"echo","arguments":{"x":1}}</mcp_call>', 'done']); let pings = 0; page.ping = () => { pings++ }
-  const dir = await mkdtemp(join(tmpdir(), 'gw-')); const hub = createToolHub([{ names: () => ['echo'], call: async () => { await sleep(60); return 'x' } }])
+  const dir = await mkdtemp(join(tmpdir(), 'gw-')); const hub = createToolHub([{ names: () => ['echo'], call: async () => { while (pings < 3) await sleep(5); return 'x' } }])
   const driver = createDriver({ acquire: async () => page, store: createSessionStore(() => dir, () => localRun), hubFor: async () => ({ hub }), keepAliveMs: 10 })
   assert.deepEqual(await driver.run({ botId: 'b', text: 't' }), { state: 'done', text: 'done' })
   assert.ok(pings >= 3, 'pinged during the tool'); const n = pings; await sleep(40); assert.equal(pings, n)
@@ -966,9 +974,9 @@ test('gw48: send enters a generating thread: nothing is pasted while Stop is vis
   await page.send('hello').catch(err => assert.notEqual(err.code, 'GEMINI_WEB_SELECTOR_BROKEN'))
   assert.equal(state.pasted, 1); assert.equal(state.pastedBusy, false); assert.ok(state.pastedAt >= until)
 })
-test('gw48: after an auto-allow Stop renders late: the gap is not idle, and the paste waits for the resumed generation and settleMs (gw48-post-allow-gap)', async () => {
+test('gw48: after an auto-allow Stop renders late: the gap is not idle, and the paste waits for the resumed generation and settleMs (gw48-post-allow-gap)', async t => {
   const warn = console.warn; console.warn = () => {}
-  const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'], { settleMs: 60, onAlways: s => { s.cards = []; const t = Date.now(); s.from = t + 30; s.until = t + 90; s.stopAt = n => n >= s.from && n < s.until } })
+  const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'], { tick: fakeClock(t), settleMs: 60, onAlways: s => { s.cards = []; const t = Date.now(); s.from = t + 30; s.until = t + 90; s.stopAt = n => n >= s.from && n < s.until } })
   try { await page.send('hello').catch(err => assert.notEqual(err.code, 'GEMINI_WEB_SELECTOR_BROKEN')) } finally { console.warn = warn }
   assert.equal(state.pasted, 1); assert.equal(state.pastedBusy, false)
   assert.ok(state.pastedAt >= state.until + 40, 'pasted only after the generation ended and the idle lasted settleMs, not in the startup gap')
@@ -988,19 +996,19 @@ test('gw48: a follow-up consent card in the resumed generation is allowed too be
   assert.ok(!state.pressed.includes("Don't allow") && !state.pressed.includes('Allow once'))
   assert.equal(state.pasted, 1); assert.equal(state.pastedBusy, false)
 })
-test('gw49: a stop signal during the pre-paste wait ends send at once with GEMINI_WEB_STOPPED and pastes nothing (gw49-send-stop-signal)', async () => {
+test('gw49: a stop signal during the pre-paste wait ends send at once with GEMINI_WEB_STOPPED and pastes nothing (gw49-send-stop-signal)', async t => {
   const ac = new AbortController()
-  const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'], { replyTimeoutMs: 600_000 })
+  const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'], { replyTimeoutMs: 600_000, tick: fakeClock(t) })
   page.useSignal(ac.signal); state.cards = []; state.stopAt = () => true; setTimeout(() => ac.abort(), 30)
-  const t = Date.now(); await assert.rejects(page.send('hello'), err => err.code === 'GEMINI_WEB_STOPPED')
-  assert.ok(Date.now() - t < 500); assert.equal(state.pasted, 0)
+  const from = Date.now(); await assert.rejects(page.send('hello'), err => err.code === 'GEMINI_WEB_STOPPED')
+  assert.ok(Date.now() - from < 500); assert.equal(state.pasted, 0)
 })
-test('gw49: a stop signal during the post-allow wait ends send at once with GEMINI_WEB_STOPPED (gw49-allow-stop-signal)', async () => {
+test('gw49: a stop signal during the post-allow wait ends send at once with GEMINI_WEB_STOPPED (gw49-allow-stop-signal)', async t => {
   const warn = console.warn; console.warn = () => {}
   const ac = new AbortController()
-  const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'], { settleMs: 5_000, onAlways: s => { s.cards = []; setTimeout(() => ac.abort(), 30) } })
+  const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'], { tick: fakeClock(t), settleMs: 5_000, onAlways: s => { s.cards = []; setTimeout(() => ac.abort(), 30) } })
   page.useSignal(ac.signal)
-  try { const t = Date.now(); await assert.rejects(page.send('hello'), err => err.code === 'GEMINI_WEB_STOPPED'); assert.ok(Date.now() - t < 1000); assert.equal(state.pasted, 0) } finally { console.warn = warn }
+  try { const from = Date.now(); await assert.rejects(page.send('hello'), err => err.code === 'GEMINI_WEB_STOPPED'); assert.ok(Date.now() - from < 1000); assert.equal(state.pasted, 0) } finally { console.warn = warn }
 })
 test('gw48: a generation that starts at the paste instant is waited out, then sent once, within the one send deadline (gw48-paste-race)', async () => {
   const { state, page } = consentPage(['許可しない', '今回のみ許可', '常に許可'])
@@ -1354,13 +1362,14 @@ test('gw73-cap-held: a limit before a later follow-up delivers every round so fa
   const { text } = await result
   assert.match(text, /^one\n\ntwo\n\n（/u); assert.equal(page.sent.length, 2)
 })
-test('gw74-never-started: a submit that starts no generation fails fast as a reply timeout; a visible Stop button without a reply node does not', async () => {
+test('gw74-never-started: a submit that starts no generation fails fast as a reply timeout; a visible Stop button without a reply node does not', async t => {
   const at = state => ({ send: async () => ({ result: { value: state } }) })
   const idle = { count: 0, busy: false, text: '', thoughts: 0, consent: '', login: false, href: 'https://gemini.google.com/app/x' }
   const page = createGeminiPage({ cdp: at(idle), pollMs: 1, replyTimeoutMs: 10_000, neverStartedMs: 20 })
   await assert.rejects(page.awaitReply(), e => e.code === 'GEMINI_WEB_REPLY_TIMEOUT' && /never started/u.test(e.message))
-  const busy = createGeminiPage({ cdp: at({ ...idle, busy: true }), pollMs: 1, replyTimeoutMs: 40, neverStartedMs: 5, settleMs: 1 })
-  const stop = new AbortController(); busy.useSignal(stop.signal); setTimeout(() => stop.abort(), 80)
+  const tick = fakeClock(t), stop = new AbortController(), from = Date.now(), look = at({ ...idle, busy: true })
+  const busy = createGeminiPage({ cdp: { send: async () => { tick(); if (Date.now() - from >= 80) stop.abort(); return look.send() } }, pollMs: 1, replyTimeoutMs: 40, neverStartedMs: 5, settleMs: 1 })
+  busy.useSignal(stop.signal)
   await assert.rejects(busy.awaitReply(), { code: 'GEMINI_WEB_STOPPED' })
 })
 
@@ -1638,9 +1647,10 @@ test('gw52: configure closes the model menu with the tab in front, so a hidden s
   const i = seq.indexOf('Input.dispatchKeyEvent'); assert.ok(i > 0); assert.equal(seq[i - 1], 'Page.bringToFront')
   assert.equal(a.st.open, false)
 })
-test('gw52: busy with no reply node yet keeps resetting the limit past replyTimeoutMs; the late answer is returned (gw52-busy-no-node)', async () => {
+test('gw52: busy with no reply node yet keeps resetting the limit past replyTimeoutMs; the late answer is returned (gw52-busy-no-node)', async t => {
+  const tick = fakeClock(t)
   const busy = { count: 0, text: '', busy: true, href: 'h' }
-  const page = awaitPage([...Array(60).fill(busy), { count: 1, text: 'late answer', busy: false, href: 'h' }], { replyTimeoutMs: 40, pollMs: 2 })
+  const page = awaitPage([...Array(60).fill(busy), { count: 1, text: 'late answer', busy: false, href: 'h' }], { replyTimeoutMs: 40, pollMs: 2, onRead: () => tick(2) })
   await page.send('x'); assert.equal(await page.awaitReply(), 'late answer')
 })
 

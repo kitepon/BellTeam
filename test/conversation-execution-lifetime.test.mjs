@@ -16,7 +16,19 @@ import { createConversationExecutionLifetimeFixture } from './helpers/conversati
 
 const tick = () => new Promise(resolve => setImmediate(resolve))
 const version = 'b'.repeat(64)
-async function setup(t) {
+// The product's 60-second limits on a shorter clock, in this process and in the conversation child: a timer armed for 50-60 s
+// fires after a twelfth of it. The limit's expiry still happens; only the wait for it is shorter.
+const COMPRESSION = 12, LIMIT_MS = 60_000 / COMPRESSION
+function compressLimits(t) {
+  const real = globalThis.setTimeout, armed = { count: 0 }
+  t.mock.method(globalThis, 'setTimeout', (fn, ms, ...args) => {
+    const long = ms > 50_000 && ms <= 60_000
+    if (long) armed.count++
+    return real(fn, long ? ms / COMPRESSION : ms, ...args)
+  })
+  return armed
+}
+async function setup(t, { compression } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'conversation-execution-lifetime-'))
   await mkdir(join(root, 'state'), { mode: 0o700 })
   const seedPath = join(root, 'seed.json'), botId = 'bot-lifetime-fixture', children = []
@@ -36,6 +48,7 @@ async function setup(t) {
       createConversationAssembly: options => createConversationAssembly({ ...options,
         prepareRelease: async versionId => ({ versionId, appRoot: `/run/bellteam-maintenance/conversation/releases/${versionId}/payload` }),
         spawnProcess: (_entry, args, options) => {
+          if (compression) options = { ...options, env: { ...(options.env ?? process.env), BELLTEAM_TEST_COMPRESSION: String(compression) } }
           const child = spawn(process.execPath, [new URL('./fixtures/conversation-channel-child.mjs', import.meta.url).pathname, root, args[0]], options)
           children.push(child); return child
         } }),
@@ -135,14 +148,15 @@ test('caller rejection still waits a separate real callback ACK and original ope
   t.diagnostic(JSON.stringify({ scope: 'caller-error-after-actual-done', ...fixture.snapshot() }))
 })
 
-test('original accepted native survives the actual channel 60-second boundary then ends its real AppRuntime RPC', { timeout: 80_000 }, async t => {
-  const { fixture, runtime, children } = await setup(t)
+test('original accepted native survives the channel 60-second boundary then ends its real AppRuntime RPC', async t => {
+  const armed = compressLimits(t)
+  const { fixture, runtime, children } = await setup(t, { compression: COMPRESSION })
   const controller = runtime.services.conversationAssembly.controller, generation = controller.snapshot().generation
   const held = await fixture.hold('ai'), before = held.snapshot(), began = performance.now(), pid = children[0].pid
   assert.equal(before.rootResultSettled, false); assert.equal(before.rootRPCSettled, false)
-  await new Promise(resolve => setTimeout(resolve, 61_000))
+  await new Promise(resolve => setTimeout(resolve, LIMIT_MS + 100))
   const elapsed = performance.now() - began, retained = held.snapshot()
-  assert.ok(elapsed >= 60_000)
+  assert.ok(elapsed >= LIMIT_MS && armed.count > 0, 'the caller deadline was armed and has passed')
   assert.equal(retained.rootResultSettled, false); assert.equal(retained.rootRPCSettled, false)
   assert.equal(retained.originalOperationLive, true); assert.equal(retained.nativeDone, 0)
   assert.equal(children.length, 1); assert.equal(children[0].pid, pid); assert.equal(children[0].exitCode, null)
@@ -155,15 +169,16 @@ test('original accepted native survives the actual channel 60-second boundary th
   t.diagnostic(JSON.stringify({ scope: 'actual-AppRuntime-original-native61s', elapsedMilliseconds: elapsed, before, retained, ended }))
 })
 
-test('original callback ACK across an actual 60s planned exchange: old child replaced, its caller ends unknown, no resume or replay', { timeout: 85_000 }, async t => {
-  const { fixture, runtime, children } = await setup(t)
+test('original callback ACK across a 60s planned exchange: old child replaced, its caller ends unknown, no resume or replay', async t => {
+  compressLimits(t)
+  const { fixture, runtime, children } = await setup(t, { compression: COMPRESSION })
   const assembly = runtime.services.conversationAssembly, controller = assembly.controller
   const held = await fixture.hold('callback'), before = held.snapshot(), generation = controller.snapshot().generation, pid = children[0].pid
   assert.equal(before.callbackPending, true); assert.equal(before.nativeDone, 1)
   const began = performance.now()
   await controller.replace(version)
   const elapsedMilliseconds = performance.now() - began, retained = held.snapshot()
-  assert.ok(elapsedMilliseconds >= 59_000 && elapsedMilliseconds < 80_000)
+  assert.ok(elapsedMilliseconds >= LIMIT_MS * 59 / 60, 'the exchange waited for the bound')
   assert.equal(retained.originalOperationLive, true)
   assert.equal(children.length, 2); assert.ok(children[0].exitCode !== null || children[0].signalCode !== null); assert.notEqual(children[1].pid, pid)
   assert.notEqual(controller.snapshot().generation, generation)
