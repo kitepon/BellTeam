@@ -102,7 +102,7 @@ views {
     apple.core -> integration.p_http_sse 'GET /api/bots, /api/rooms and /api/owner without pictures (the member list also without profile texts, with If-None-Match: 304 keeps the last body); GET the picture only for a new version'
     apple.core <- integration.p_http_sse 'all answers and pictures are held until complete, then applied together'
     apple.screens <- apple.core 'search in the display name or room name without case; newest first, pinned members on top; seat start error and usage-limit wait as one line'
-    apple.core <- integration.p_http_sse 'a failed read keeps the rows, shows the reason and repeats after 1 to 30 s; the reason goes away when every failed resource has been read; a time-out while the app was suspended stays silent; a connection broken on the way is filed only at the 5th failure in a row of the automatic retry, other failures at once'
+    apple.core <- integration.p_http_sse 'a failed read keeps the rows, shows the reason and repeats after 1 to 30 s; the reason goes away when every failed resource has been read; a time-out while the app was suspended stays silent; a connection broken on the way and 503 GATEWAY_UPSTREAM_UNAVAILABLE are filed only after 120 s of automatic retry, other failures at once'
     apple.screens -> apple.core 'press a row'
     apple.screens <- apple.core 'conversation in the iPhone stack or the workspace of iPad and Mac'
   }

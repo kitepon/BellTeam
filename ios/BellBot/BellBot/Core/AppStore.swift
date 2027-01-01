@@ -16,17 +16,7 @@ struct MemberListRefreshError {
     /// 対象を絞った再取得が立てた時の資源。nilは全件取得などが立てた赤字で、部分の成功では消さない。
     private(set) var eventResources: Set<EventResource>?
 
-    /// Reads in a row that broke on the way (no answer from the server). Reset with the red line.
-    private(set) var brokenReads = 0
-
-    mutating func clear() { message = nil; eventResources = nil; brokenReads = 0 }
-
-    /// A broken connection is filed only at the `threshold`th read in a row while the automatic retry runs; anything else at once.
-    mutating func shouldReport(_ error: Error, automaticRetry: Bool, threshold: Int) -> Bool {
-        guard automaticRetry, BellDiagnostics.isBrokenOnTheWay(error) else { return true }
-        brokenReads += 1
-        return brokenReads == threshold
-    }
+    mutating func clear() { message = nil; eventResources = nil }
 
     mutating func fullRefreshFailed(_ text: String) { message = text; eventResources = nil }
 
@@ -920,8 +910,6 @@ final class AppStore: ObservableObject {
 
     private func reportListReadFailure(_ error: Error) {
         let automaticRetry = retryRefreshWhileFailed()
-        guard refreshFailure.shouldReport(error, automaticRetry: automaticRetry,
-                                          threshold: Self.eventsFailureReportThreshold) else { return }
         api.diagnostics.report(error, path: "/api/bots", method: "GET",
                                observation: .read(error, retainedData: !bots.isEmpty || !rooms.isEmpty,
                                                   automaticRetry: automaticRetry))
@@ -1125,18 +1113,19 @@ final class AppStore: ObservableObject {
                 } catch let error where BellAPIError.isAuthenticationError(error) {
                     if !Task.isCancelled { requireLogin(for: error) }
                     return
-                } catch BellAPIError.httpStatus(let status, _, let trace) where status == 429 || status >= 500 {
+                } catch BellAPIError.httpStatus(let status, let code, let trace) where status == 429 || status >= 500 {
                     if Task.isCancelled { return }
                     eventsError = String(localized: "更新へ接続できません。再接続しています。")
                     updateConnectionError()
-                    api.diagnostics.report(BellAPIError.httpStatus(status, nil, trace), path: "/api/events", method: "GET", observation: .reconnecting)
+                    // Only this code is passed on: it is what holds the report back during a server swap.
+                    api.diagnostics.report(BellAPIError.httpStatus(status, code == "GATEWAY_UPSTREAM_UNAVAILABLE" ? code : nil, trace), path: "/api/events", method: "GET", observation: .reconnecting)
                 } catch let error as URLError {
                     if Task.isCancelled { return }
                     // 切断1回は想定内。連続して失敗が続く時だけ、その連続を1件として報告する。
                     failures = Self.eventsFailures(afterDisconnectWith: failures, connectedFor: Date().timeIntervalSince(connectedAt))
                     eventsError = String(localized: "更新へ接続できません。再接続しています。")
                     updateConnectionError()
-                    if failures == Self.eventsFailureReportThreshold { api.diagnostics.report(error, path: "/api/events", method: "GET", observation: .reconnecting, elapsedMilliseconds: BellDiagnostics.elapsedMilliseconds(since: requestStarted)) }
+                    if BellDiagnostics.isServerNotThere(error) || failures == Self.eventsFailureReportThreshold { api.diagnostics.report(error, path: "/api/events", method: "GET", observation: .reconnecting, elapsedMilliseconds: BellDiagnostics.elapsedMilliseconds(since: requestStarted)) }
                 } catch {
                     if Task.isCancelled { return }
                     // 404・読めない応答でも止めない。理由を出したまま同じ間隔で再接続し、報告は失敗の連続ごとに1件。

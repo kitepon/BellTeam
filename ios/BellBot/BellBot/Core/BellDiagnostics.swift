@@ -371,6 +371,11 @@ final class BellDiagnostics: NSObject, MXMetricManagerSubscriber {
     static let shared = BellDiagnostics()
 
     private let lock = NSLock()
+    /// Runs of "the server is not there" by route, held back while the automatic retry runs.
+    private var unreachableRuns: [String: (since: Date, last: Date, filed: Bool)] = [:]
+    /// Longer than a server swap (the Body is away for about 90 s or a little more).
+    static let unreachableFilingDelay: TimeInterval = 120
+    var now: () -> Date = { Date() }
     private let logger = Logger(subsystem: "app.bellteam.bellbot", category: "diagnostics")
     private var serverURL: URL?
     private(set) var sessionToken: String?
@@ -513,6 +518,8 @@ final class BellDiagnostics: NSObject, MXMetricManagerSubscriber {
             return
         }
         let trace = BellRequestTrace.from(error)
+        if observation.recovery == "automatic_retry_in_progress", Self.isServerNotThere(error),
+           holdsBack(route: trace?.route ?? path) { return }
         let module = Self.module(for: trace?.route ?? path)
         send(code: code, module: module, version: Self.currentVersion, severity: observation.impact.severity,
              log: Self.errorLog(error, module: module) + (method.map { "\nhttp_method=\($0)" } ?? "")
@@ -521,6 +528,30 @@ final class BellDiagnostics: NSObject, MXMetricManagerSubscriber {
                 + Self.requestContextLog(error: error, route: trace?.route ?? "unknown",
                                          method: trace?.method ?? method ?? "unknown", hasRequestTrace: trace != nil)
                 + observation.log + contextLog(elapsedMilliseconds))
+    }
+
+    /// A broken connection, or the gateway answering that the server behind it is not there (a swap).
+    static func isServerNotThere(_ error: Error) -> Bool {
+        if case BellAPIError.httpStatus(503, "GATEWAY_UPSTREAM_UNAVAILABLE", _) = error { return true }
+        return isBrokenOnTheWay(error)
+    }
+
+    /// The server answered this route: its run of failures is over.
+    func answered(route: String) {
+        lock.lock(); unreachableRuns[route] = nil; lock.unlock()
+    }
+
+    /// True until the failures of a route have lasted long enough, and again once they are filed. A gap no retry leaves starts a new run.
+    private func holdsBack(route: String) -> Bool {
+        let time = now()
+        lock.lock(); defer { lock.unlock() }
+        var run = unreachableRuns[route] ?? (time, time, false)
+        if time.timeIntervalSince(run.last) > 60 { run = (time, time, false) }
+        run.last = time
+        let file = !run.filed && time.timeIntervalSince(run.since) >= Self.unreachableFilingDelay
+        if file { run.filed = true }
+        unreachableRuns[route] = run
+        return !file
     }
 
     /// 通知登録の失敗。stage は失敗した段（server_status・authorization・apns_token・register_device・unregister・avatar_cache）。
