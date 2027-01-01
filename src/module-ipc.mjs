@@ -19,6 +19,9 @@ const safeError = (error, outcome) => ({ code: codeValid(error?.code) ? error.co
 const validError = value => keys(value, 'code,outcome,status') && codeValid(value.code)
   && ['unknown', 'not_accepted'].includes(value.outcome) && Number.isInteger(value.status) && value.status >= 400 && value.status <= 599
 const size = value => { try { return Buffer.byteLength(JSON.stringify(value)) } catch { return Infinity } }
+// The exact bytes of a frame whose payload (`params` or `value`) is already measured: the envelope is written out without it.
+// A payload is then written out once per side to be measured, not once per check (a call and its result were 11 times).
+export const moduleFrameBytes = (message, key, bytes) => size({ ...message, [key]: undefined }) + bytes + key.length + 4
 
 // These credits cover unsent frames and received frames waiting to enter a dispatcher.
 export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDisconnect, afterResponse = async () => {},
@@ -61,9 +64,9 @@ export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDi
   // The final frame of a root (success or error) waits for room in FIFO order: the work is done, and a dropped reply would keep the caller's root place for good.
   // The envelope of headroom is left for the small frames that cannot wait.
   const replyFits = bytes => queued + bytes + MEMBERS_ENVELOPE_LIMIT <= MEMBERS_BUFFER_LIMIT
-  const sendResult = frame => {
-    if (frame.kind !== 'root' || dead || !endpoint.connected) return send(frame)
-    const bytes = size(frame)
+  const sendResult = (frame, bytes) => {
+    if (frame.kind !== 'root' || dead || !endpoint.connected) return send(frame, bytes)
+    bytes ??= size(frame)
     if (!replies.length && replyFits(bytes)) return send(frame, bytes)
     return new Promise((resolve, reject) => replies.push({ frame, bytes, resolve, reject }))
   }
@@ -112,14 +115,15 @@ export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDi
       id = ++sequence
       if (typeof context === 'function') context = context(id)
       const message = { type: 'call', kind, id, method, params, ...(context ? { context } : {}) }
-      check(size(message) - bytes <= MEMBERS_ENVELOPE_LIMIT, 'MEMBERS_IPC_MESSAGE_LIMIT')
+      const total = moduleFrameBytes(message, 'params', bytes)
+      check(total - bytes <= MEMBERS_ENVELOPE_LIMIT, 'MEMBERS_IPC_MESSAGE_LIMIT')
       // Reserve before exposing acceptance: a rejected frame has never been attempted.
-      const release = reserve(kind, size(message)); release()
+      const release = reserve(kind, total); release()
       task = { id, kind, method, context, state: callMachine.initial, resolve, reject, complete, incomplete }
       counts[kind]++; pending.set(id, task)
       task.deadline = setTimeout(() => reject(membersError('MEMBERS_IPC_TIMEOUT')), remaining)
       beforeSend?.(completion, context)
-      void send(message).catch(error => reject(membersError(error.code)))
+      void send(message, total).catch(error => reject(membersError(error.code)))
     } catch (error) {
       if (task) { task.state = callState(task.state, 'ISSUE_FAILED'); clearTimeout(task.deadline); pending.delete(id); freeSlot(kind) }
       reject(error); incomplete(error)
@@ -140,7 +144,11 @@ export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDi
     if (streamed && ['open', 'data', 'credit', 'end', 'closed', 'abort', 'rejected', 'control'].includes(message?.type)) return
     try {
       check(object(message) && lanes.has(message.kind))
-      check(size(message) <= (business(message.kind) ? MEMBERS_PAYLOAD_LIMIT + MEMBERS_ENVELOPE_LIMIT : MEMBERS_ENVELOPE_LIMIT))
+      // null = the frame has no payload key, or an undefined one, which only the whole frame can measure.
+      const payload = message.type === 'call' ? 'params' : message.type === 'result' && message.ok === true ? 'value' : null
+      const payloadBytes = payload && message[payload] !== undefined ? size(message[payload]) : null
+      const total = payloadBytes === null ? size(message) : moduleFrameBytes(message, payload, payloadBytes)
+      check(total <= (business(message.kind) ? MEMBERS_PAYLOAD_LIMIT + MEMBERS_ENVELOPE_LIMIT : MEMBERS_ENVELOPE_LIMIT))
       if (message.type === 'accepted' || message.type === 'result') {
         const task = pending.get(message.id)
         check(task && task.kind === message.kind && callState(task.state, 'RESULT'))
@@ -153,7 +161,7 @@ export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDi
           && !(task.state === 'accepted' && message.error.outcome === 'not_accepted'))
         let unreadable = null
         if (message.ok) {
-          check(size(message.value) <= (business(task.kind) ? MEMBERS_PAYLOAD_LIMIT : MEMBERS_ENVELOPE_LIMIT))
+          check(payloadBytes !== null && payloadBytes <= (business(task.kind) ? MEMBERS_PAYLOAD_LIMIT : MEMBERS_ENVELOPE_LIMIT))
           // a399: a well-framed result this side cannot read fails that call only; the two halves ship apart, the channel stays.
           try { if (validateResult(task.kind, task.method, message.value) === false) throw null }
           catch (error) { unreadable = Object.assign(membersError(error?.code ?? 'MEMBERS_RESULT_INVALID'), { status: error?.status ?? 503 }) }
@@ -186,9 +194,9 @@ export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDi
       check(keys(message, business(message.kind) && message.kind !== 'projection' ? 'type,kind,id,method,params,context'
         : message.kind === 'projection' ? 'type,kind,id,method,params,context' : 'type,kind,id,method,params'))
       incoming = message.id
-      check(object(message.params) && size(message.params) <= (business(message.kind) ? MEMBERS_PAYLOAD_LIMIT : MEMBERS_ENVELOPE_LIMIT))
+      check(object(message.params) && payloadBytes <= (business(message.kind) ? MEMBERS_PAYLOAD_LIMIT : MEMBERS_ENVELOPE_LIMIT))
       let release
-      try { release = reserve(message.kind, size(message)) }
+      try { release = reserve(message.kind, total) }
       catch (error) { void errorReply(message, error, 'not_accepted'); return }
       let operation
       try { operation = onRequest(message) }
@@ -199,8 +207,9 @@ export function createModuleEndpoint(endpoint, { validateResult, onRequest, onDi
           let value
           try { value = operation(); release(); value = await value }
           catch (error) { release(); await errorReply(message, error, 'unknown'); return }
-          check(size(value ?? null) <= (business(message.kind) ? MEMBERS_PAYLOAD_LIMIT : MEMBERS_ENVELOPE_LIMIT), 'MEMBERS_IPC_MESSAGE_LIMIT')
-          await sendResult({ type: 'result', kind: message.kind, id: message.id, ok: true, value: value ?? null })
+          const frame = { type: 'result', kind: message.kind, id: message.id, ok: true, value: value ?? null }, bytes = size(frame.value)
+          check(bytes <= (business(message.kind) ? MEMBERS_PAYLOAD_LIMIT : MEMBERS_ENVELOPE_LIMIT), 'MEMBERS_IPC_MESSAGE_LIMIT')
+          await sendResult(frame, moduleFrameBytes(frame, 'value', bytes))
           await afterResponse(message, value)
         } finally { release(); operation.finish?.() }
       })()
