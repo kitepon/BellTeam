@@ -32,4 +32,6 @@ Apps and other modules see no difference in normal operation, so no app contract
 | `charts source` (K2), all callers | 277 (215 of them with 5 charts or fewer) | 112.5 (79.6) |
 | `charts list` (K1), all callers | 21 | 26.2 |
 
-The share of `GET` in the K2 runs is not separated by this sample; the refresh tick, seat calls, `tasks.state` and the sweep also run K2. After: a chart opened again within 60 s with no write starts no K2, and an idle tick's L32 starts none.
+A second sample (Trony, `lattice.mjs` in the Body container, 180 s from 01:08:50 JST, every 30 ms): `charts source` 181 runs, peak 283 MB, 51.8 s wall in total. Local Bell (30 s windows, 01:05-01:15 JST): K2 30-45% of one core, 18 of 23 runs asking for one chart.
+
+The change removes only the K2 of `GET` and L32. The K2 that reads a chart's token again after each write (`reread`), the refresh tick, `tasks.state` and the sweep stay. The share of `GET` in the K2 runs is not separated by these samples; the refresh tick, seat calls, `tasks.state` and the sweep also run K2. After: a chart opened again within 60 s with no write starts no K2, and an idle tick's L32 starts none.
