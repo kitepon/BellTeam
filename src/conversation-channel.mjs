@@ -1,5 +1,7 @@
 import { createConversationStreams, encodeConversationJson, readConversationJson } from './conversation-streams.mjs'
 import { createConversationInputBudget } from './conversation-input.mjs'
+import { createRunner } from './diagrams/runner.mjs'
+import lifecycleMachine from './conversation-channel.machine.json' with { type: 'json' }
 import { MESSAGE_MAX_BYTES } from './message-assets.mjs'
 import { MODULE_CONCURRENCY } from './module-ipc.mjs'
 import { conversationCallbackFailureFields, normalizeConversationCallbackError } from './conversation/callbacks.mjs'
@@ -49,7 +51,7 @@ async function encodedLength(value) {
 
 // Only conversation envelopes live here; byte/credit/UTF8 handling is Epi's shared stream implementation.
 export function createConversationPeer(endpoint, { side, accept, validateResult, onControl, onDisconnect, afterResponse = async () => {} }) {
-  let sequence = side === 'parent' ? -1 : 0, sent = 0, received = 0, dead = false, ordinaryStreams = 0
+  let sequence = side === 'parent' ? -1 : 0, sent = 0, received = 0, ordinaryStreams = 0
   const pending = new Map(), running = new Map(), counts = Object.fromEntries([...kinds].map(kind => [kind, 0]))
   const inbound = { ...counts }, waiters = new Set(), budget = createConversationInputBudget(), incomingWork = new Set()
   let streams, exitOriginReported = false, announced = Promise.resolve()
@@ -93,10 +95,16 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
     if (entry.finished) return
     entry.finished = true; running.delete(entry.id); release(entry, false); entry.finish?.()
   }
+  // open / closing / dead: conversation-channel.machine.json. The runner hands the actions the event that ended the channel.
+  const lifecycle = createRunner(lifecycleMachine, { actions: {
+    teardown: ({ error }) => teardown(error),
+    shut: () => { streams.close(); if (endpoint.connected) endpoint.disconnect() },
+  } })
+  const dead = () => lifecycle.value === 'dead'
   const fail = cause => {
-    if (dead) return
-    dead = true
-    const error = cause ?? conversationChannelError('CONVERSATION_IPC_DISCONNECTED')
+    if (!dead()) lifecycle.send({ type: 'FAIL', error: cause ?? conversationChannelError('CONVERSATION_IPC_DISCONNECTED') })
+  }
+  const teardown = error => {
     exitOrigin('peer_failure', error)
     parentCause(error)
     for (const task of pending.values()) { clearTimeout(task.timer); task.result.reject(error); task.admitted.reject(error); task.acknowledgement.reject(error) }
@@ -110,7 +118,7 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
   const write = async (chunks, meta) => {
     const ordinary = !['callback', 'continuation'].includes(meta.lane)
     if (ordinary) {
-      while (ordinaryStreams >= 4 || streams.snapshot().sending >= 8) { await new Promise(resolve => waiters.add(resolve)); channelCheck(!dead) }
+      while (ordinaryStreams >= 4 || streams.snapshot().sending >= 8) { await new Promise(resolve => waiters.add(resolve)); channelCheck(!dead()) }
       ordinaryStreams++
     }
     try { return await streams.write(chunks, meta) }
@@ -133,7 +141,7 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
         task.nativeWait = continuation
         const settled = () => {
           task.nativeWait = null
-          if (!dead && pending.get(task.id) === task) touch(task)
+          if (!dead() && pending.get(task.id) === task) touch(task)
         }
         continuation.then(settled, settled)
       }, task.timeout)
@@ -142,7 +150,7 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
   }
   const finish = async (task, error, value) => {
     try { await task.body.promise } catch (cause) { if (cause.outcome !== 'not_accepted') { fail(cause); return }; error ??= cause }
-    if (dead) return
+    if (dead()) return
     pending.delete(task.id); release(task, true)
     clearTimeout(task.timer)
     if (error) { task.result.reject(error); task.admitted.reject(error); task.completion.reject(error) }
@@ -178,14 +186,14 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
       await reply(entry, value)
       await afterResponse(entry, value)
     } catch (error) {
-      if (!dead) await control(entry.id, { type: 'error', kind: entry.kind, error: safeError(error, side) }).catch(fail)
+      if (!dead()) await control(entry.id, { type: 'error', kind: entry.kind, error: safeError(error, side) }).catch(fail)
     } finally { finishEntry(entry) }
   }
   streams = createConversationStreams(endpoint, {
     maxBody: MESSAGE_MAX_BYTES + 64 * 1024, // README.md "画像の上限": the root body of a 100 MiB data image
     onFailure: fail,
     onControl: frame => trackIncoming(async () => {
-      channelCheck(!dead)
+      channelCheck(!dead())
       channelCheck(frame.seq === received++)
       const value = frame.capability, id = frame.operation
       if (value?.type === 'call') {
@@ -201,7 +209,7 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
         entry.run = operation; entry.finish = operation.finish
         inbound[entry.kind]++; running.set(id, entry)
         await control(id, { type: 'accepted', kind: entry.kind })
-        if (!entry.stream && !dead) void trackIncoming(() => execute(entry, entry.params)).catch(fail)
+        if (!entry.stream && !dead()) void trackIncoming(() => execute(entry, entry.params)).catch(fail)
       } else if (value?.type === 'accepted') {
         channelCheck(exactChannelKeys(value, 'type,kind'))
         const task = pending.get(id); channelCheck(task && task.kind === value.kind && !task.acknowledged)
@@ -284,7 +292,7 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
     result.completion = task.completion.promise
     if (kind === 'root' && method === 'user.turn') result.accepted = task.admitted.promise
     try {
-      channelCheck(!dead && endpoint.connected && kinds.has(kind))
+      channelCheck(lifecycle.value === 'open' && endpoint.connected && kinds.has(kind))
       if (counts[kind] >= (['root', 'effect', 'callback', 'event'].includes(kind) ? MODULE_CONCURRENCY : 16))
         throw conversationChannelError('CONVERSATION_IPC_CAPACITY', 'not_accepted')
       if (typeof context === 'function') task.context = context(task.id)
@@ -335,7 +343,8 @@ export function createConversationPeer(endpoint, { side, accept, validateResult,
     reaped() { fail(); for (const task of pending.values()) task.completion.reject(conversationChannelError('CONVERSATION_CHILD_EXITED')); pending.clear() },
     close(origin) {
       if (origin === 'exit' || origin === 'exitWriter') exitOrigin(origin === 'exit' ? 'exit_control' : 'exit_writer_control')
-      streams.close(); if (endpoint.connected) endpoint.disconnect()
+      // A second close, or a close of a dead channel, changes nothing.
+      lifecycle.send({ type: 'CLOSE' })
     },
     fail, snapshot: () => ({ ...counts, inbound: { ...inbound }, pending: pending.size, running: running.size, ...streams.snapshot() }),
   }

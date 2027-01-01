@@ -49,6 +49,7 @@
     "src/working-words.json",
     "src/http-seat-request-api.mjs",
     "src/conversation-channel.mjs",
+    "src/conversation-channel.machine.json",
     "src/conversation-entry.mjs",
     "src/conversation-streams.mjs",
     "src/conversation-input.mjs",

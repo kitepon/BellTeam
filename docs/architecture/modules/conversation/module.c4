@@ -133,6 +133,7 @@ model {
     channel = part 'Child channel contract' {
       metadata { source [
         'src/conversation-channel.mjs',
+        'src/conversation-channel.machine.json',
         'src/conversation-streams.mjs',
         'src/conversation-input.mjs',
         'src/conversation/requests.mjs',
@@ -247,6 +248,7 @@ model {
   conversation.machine -[calls]-> conversation.history
   conversation.messaging -[calls]-> conversation.channel
   conversation.messaging -[calls]-> diagrams.p_runner
+  conversation.channel -[calls]-> diagrams.p_runner
   conversation.messaging -[calls]-> conversation.history
   conversation.messaging -[calls]-> conversation.rooms
   conversation.observation -[calls]-> conversation.background
