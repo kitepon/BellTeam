@@ -71,8 +71,8 @@ public static class AppLanguage
         CultureInfo.DefaultThreadCurrentUICulture = id is null ? null : culture; CultureInfo.CurrentUICulture = culture;
     }
 
-    // The server installation guide exists in Japanese and English only: the embedded document and product.json's address of it.
-    private static bool ReadsJapanese => CultureInfo.CurrentUICulture.Name.Length == 0 || CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ja";
+    // The server installation guide and the public pages (LocalFormText) exist in Japanese and English only.
+    internal static bool ReadsJapanese => CultureInfo.CurrentUICulture.Name.Length == 0 || CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ja";
     public static string ServerGuideDocument => ReadsJapanese ? "server-installation.md" : "server-installation.en.md";
     public static string ServerGuideUrlKey => ReadsJapanese ? "serverGuideUrl" : "serverGuideUrlEn";
 

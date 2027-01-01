@@ -10,9 +10,6 @@ namespace BellTeam.App;
 // Page bodies of the Mac settings. Each loader catches its own failures and shows them with the reason; nothing is retried.
 public sealed partial class SettingsWindow
 {
-    private const string PrivacyPolicyUrl = "https://kitepon.dev/apps/bellteam/privacy/", TermsUrl = "https://kitepon.dev/apps/bellteam/terms/";
-    private const string SupportUrl = "https://kitepon.dev/support/";
-
     private static StackPanel CardTitle(string glyph, string title, double size = 13)
     {
         var line = new StackPanel { Orientation = Orientation.Horizontal };
@@ -781,11 +778,11 @@ public sealed partial class SettingsWindow
         var page = NewPage(SettingsPage.Billing);
         var account = new AccountView(AccountStore.Local, deleteAccount is null ? null : AskDeleteAccount); lifetime!.Token.Register(account.Dispose);
         var notice = new StackPanel(); var card = new StackPanel(); card.Children.Add(account);
-        card.Children.Add(OpenLink(AppStrings.SettingsPages_BillingPage_1, PrivacyPolicyUrl, message => { notice.Children.Clear(); notice.Children.Add(Banner(message)); }));
-        card.Children.Add(OpenLink(AppStrings.Audit_Terms, TermsUrl, message => { notice.Children.Clear(); notice.Children.Add(Banner(message)); }));
+        card.Children.Add(OpenLink(AppStrings.SettingsPages_BillingPage_1, LocalFormText.PrivacyUrl, message => { notice.Children.Clear(); notice.Children.Add(Banner(message)); }));
+        card.Children.Add(OpenLink(AppStrings.Audit_Terms, LocalFormText.TermsUrl, message => { notice.Children.Clear(); notice.Children.Add(Banner(message)); }));
         card.Children.Add(Text(AppStrings.Audit_RenewalNote, 13, Secondary, null, new Thickness(0, 10, 0, 0)));
         card.Children.Add(Text(AppStrings.Audit_Operator, 13, Secondary, null, new Thickness(0, 10, 0, 0)));
-        card.Children.Add(OpenLink(AppStrings.SettingsPages_BillingPage_2, SupportUrl, message => { notice.Children.Clear(); notice.Children.Add(Banner(message)); }));
+        card.Children.Add(OpenLink(AppStrings.SettingsPages_BillingPage_2, LocalFormText.SupportUrl, message => { notice.Children.Clear(); notice.Children.Add(Banner(message)); }));
         card.Children.Add(notice);
         var holder = Card(card); holder.Margin = new Thickness(0, 16, 0, 0); page.Children.Add(holder);
         return Task.CompletedTask;
