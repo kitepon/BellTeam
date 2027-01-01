@@ -147,6 +147,7 @@
     "test/conversation-routing.test.mjs",
     "test/conversation-start.test.mjs",
     "test/conversation-store.test.mjs",
+    "test/conversation-store-queued.test.mjs",
     "test/conversation-tracking.test.mjs",
     "test/conversation-transport-lifetimes.test.mjs",
     "test/conversation-usage-apply.test.mjs",
