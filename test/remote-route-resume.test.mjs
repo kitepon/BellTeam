@@ -174,6 +174,21 @@ test('a refusal that carries its code only in the message is the same designed h
   assert.deepEqual(held.errors, [])
 })
 
+test('an Owner pause at the close or the wake files no diagnostic and the seat is resumed after it is lifted', async () => {
+  for (const code of ['AI_GLOBAL_PAUSED', 'BOT_STOPPED']) {
+    let paused = true
+    const self = fake({ resume: async () => { if (paused) throw Object.assign(new Error('paused'), { code }); return true } })
+    run(self, { route_since: later }); await setImmediate(); await setImmediate()
+    assert.deepEqual(self.errors, [], code)
+    paused = false; self.routeResumes.set(`s1@${later}`, Date.now() - 1)
+    run(self, { route_since: later }); await setImmediate(); await setImmediate()
+    assert.equal(self.calls.length, 2); assert.equal(self.routeResumes.size, 0, 'resumed')
+  }
+  const wake = fake({ resume: async () => { throw Object.assign(new Error('paused'), { code: 'AI_GLOBAL_PAUSED', routeClosedAt: Date.parse('2026-11-13T02:10:00.000Z') }) } })
+  run(wake, { route_since: later }); await setImmediate(); await setImmediate()
+  assert.deepEqual(wake.errors, []); assert.ok(wake.routeWakes.has('s1'))
+})
+
 // BugHub 829de1dc (new receipt 2026-12-09): a terminal that is not reachable (TERMINAL_UNAVAILABLE and the other reachability codes) is the designed wait, not a refusal.
 test('an unreachable terminal at the close or the wake files no diagnostic and is retried after the delay', async () => {
   for (const code of ['TERMINAL_UNAVAILABLE', 'UNREACHABLE', 'CREDENTIAL_UNAVAILABLE']) {
