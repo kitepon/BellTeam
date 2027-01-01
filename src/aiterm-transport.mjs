@@ -1002,7 +1002,10 @@ export class AitermTransport {
     const selectedAcp = MACHINE_ONLY.has(harness) ? harness : (keepAcp || freshAcp ? acp : null)
     const strictAcp = MACHINE_ONLY.has(harness) || keepAcp
     const codexObserved = harness === 'codex-cli' && !legacyResume ? sharedObservation : null
-    const useCodexMachine = keepCodexMachine
+    // A record of another harness means the Bot was switched: its Codex seat is new (restartNow wakes without allowFreshAcp).
+    const switchedToCodex = harness === 'codex-cli' && !legacyResume && !crossedProvider && !fallback && !setupTest
+      && Boolean(activeRecord?.harness) && baseHarness(activeRecord.harness) !== 'codex-cli'
+    const useCodexMachine = keepCodexMachine || switchedToCodex
       || (harness === 'codex-cli' && !legacyResume && (
         (codexObserved?.exists === true && codexObserved.harness === 'codex-machine')
         || (firstWake && codexObserved?.exists === false && codexObserved.state === 'missing')
