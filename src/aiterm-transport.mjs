@@ -971,7 +971,7 @@ export class AitermTransport {
     const staleSeen = !boundSession && !crossedProvider && harness === 'claude-code' ? await this.discardStaleHibernated(bot, version, () => {
       this.membersAdmission.assertLease(membersLease)
       admissionCheck?.()
-    }) : undefined
+    }, priorObservation) : undefined
     const runtime = await this.captureLaunchRuntime()
     // Protects the wrong target: a terminal-bound member never starts in the server folder. Exit: an engine with the
     // terminals ports (next body start) drains the same queued ID.
@@ -1258,11 +1258,11 @@ export class AitermTransport {
 
   // delivery-details.md "Stale verdict": why the hibernated record should not be resumed ('size' / 'age'). Every unknown resumes, so
   // nothing here can keep a seat from waking. `seen` is the observation taken, for the launch to reuse.
-  async staleSeat(bot) {
+  async staleSeat(bot, observed = null) {
     if (isRemoteBot(bot) || !this.seatActivity) return {}
     let seen
     try {
-      seen = await this.observe(bot)
+      seen = observed ?? await this.observe(bot)
       if (seen?.state !== 'hibernated') return { seen }
       const { turns, lastCompletedAt } = await this.seatActivity(bot.project)
       if (!Number.isFinite(lastCompletedAt)) return { seen }
@@ -1273,8 +1273,8 @@ export class AitermTransport {
   }
 
   // Closes (discards) the hibernated record so the launch below starts fresh.
-  async discardStaleHibernated(bot, version, admit = () => {}) {
-    const { seen, reason } = await this.staleSeat(bot)
+  async discardStaleHibernated(bot, version, admit = () => {}, observed = null) {
+    const { seen, reason } = await this.staleSeat(bot, observed)
     if (!reason) return seen
     // Observed again directly before the close: pty_close has no "only if hibernated".
     const latest = await this.observe(bot).catch(() => null)
@@ -1285,12 +1285,13 @@ export class AitermTransport {
     await this.changeSession(bot, 'pty_close', { session_id: this.session(bot) })
   }
 
-  // The same verdict before the first send: pty_send would resume the record without passing wakeNow.
-  async hibernatedPastResume(bot, session) {
+  // Before the first send: a hibernated Claude seat of the container is woken, not sent to. Its launch carries private values Aiterm
+  // does not save, so pty_send only answers AGENT_RESUME_SECRETS_REQUIRED, and a resume inside pty_send would skip wakeNow's verdict.
+  async hibernatedClaude(bot, session) {
     const fallback = fallbackSession(bot.id, session) ? await this.currentFallback(bot, session) : null
     if (fallbackSession(bot.id, session) && !fallback) return false
     if (HARNESS.get((fallback ? fallbackBot(bot, fallback) : bot).harness) !== 'claude-code') return false
-    return Boolean((await this.staleSeat(bot)).reason)
+    return (await this.staleSeat(bot)).seen?.state === 'hibernated'
   }
 
   // The size a resume would re-read, asked of the live seat before the idle sweep hibernates it. No answer in time removes it.
@@ -3537,7 +3538,7 @@ export class AitermTransport {
         // pty_send would resume an OpenCode record with its saved set and no fuel check, so BellTeam wakes it.
         if (opencode && (await this.observeForDispatch(bot, check))?.state === 'hibernated'
           || await this.hibernatedOtherHarness(bot, session) || await this.hibernatedStaleSettings(bot, session)
-          || !setupTest && !executionJob?.execution && await this.hibernatedPastResume(bot, session)) throw Object.assign(new Error('AGENT_SESSION_REQUIRED: hibernated seat of another harness or settings'),
+          || !setupTest && !executionJob?.execution && await this.hibernatedClaude(bot, session)) throw Object.assign(new Error('AGENT_SESSION_REQUIRED: hibernated seat of another harness or settings'),
           { code: 'AGENT_SESSION_REQUIRED', aitermResponseReturned: true, effect: 'not_started' })
         if (!setupTest) { await this.keepTurbo(bot, session, { beforeSend: true }); check() }
         result = await this.sendToSession(session, message, imageFiles, check, executionJob?.native?.client, executionJob)
