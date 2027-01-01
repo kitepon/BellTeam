@@ -371,7 +371,7 @@ test('Antigravity account limit: provider reset time or one hour, expiry by the 
   await assert.rejects(accounts.recordLimit({ harness: 'antigravity', slot: '2nd' }), { code: 'ACCOUNT_SLOT_INVALID' })
   // The list carries an antigravity row next to Claude's, with the limit and its id; allLimited names the account.
   const listed = await accounts.list()
-  assert.deepEqual(listed.harnesses.map(item => item.harness), ['claude', 'antigravity', 'codex', 'grok', 'cursor', 'gemini-web'])
+  assert.deepEqual(listed.harnesses.map(item => item.harness), ['claude', 'antigravity', 'codex', 'grok', 'cursor', 'gemini-web', 'opencode'])
   const row = listed.harnesses[1]
   assert.deepEqual(row.slots.map(slot => [slot.slot, slot.loggedIn, slot.limits.map(limit => limit.limitId)]), [['1st', null, [assumed.limitId]]])
   assert.deepEqual(row.allLimited, [{ scope: 'all', earliestResetAt: assumed.resetAt }])

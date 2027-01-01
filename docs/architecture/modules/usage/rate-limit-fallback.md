@@ -68,6 +68,7 @@ A step at every position and in every distribution, without a gate. Model ids ar
 | Case | What happens |
 | --- | --- |
 | New Body, older Usage child | the child refuses the update (`USAGE_INPUT_INVALID`), nothing is written |
+| Older Body, newer Usage child | the older Body's validators treat `opencode` as invalid, so such a list cannot be read or saved through it. Body, execution and usage ship in one release |
 | App that does not know `opencode` here | Windows, Linux and Android show the id as the name. Apple cannot decode the list and shows its load error until the app is updated; the fallback itself keeps working. It can only happen after a newer app saved such a step |
 | Rollback to a version without this | a list holding `opencode` is invalid there: the setting fails typed, the file stays, no fallback runs. Exit: roll forward. Before a lasting rollback, the Owner saves the list without `opencode` |
 

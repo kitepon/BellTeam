@@ -33,7 +33,7 @@ import { memoryPressure } from './memory-pressure.mjs'
 import { stoppedError } from './bot-execution-errors.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
 import { antigravityModelId } from './antigravity-model-id.mjs'
-import { OPENCODE_MACHINE, providerOf, fuelOf, openCodeFuel, openCodeCreditOn, openCodeKeyRevision, joinPrivateEnv, openCodeFailureRow, openCodeLaunchRow } from './opencode-fuel.mjs'
+import { OPENCODE_MACHINE, providerOf, fuelOf, openCodeFuel, openCodeCreditOn, openCodeKeyRevision, joinPrivateEnv, openCodeFailureRow, openCodeLaunchRow, openCodeQuotaFailure } from './opencode-fuel.mjs'
 import { aitermFailureCause, authenticationPreflightFailure, baseHarness, isMachineHarness, launchRefusal } from './agent-launch-error.mjs'
 import { harnessCliWait, harnessCliRefusal, HARNESS_NOT_INSTALLED } from './harness-cli-wait.mjs'
 import { GeminiWebSeats, REROUTE, rateLimitWait } from './gemini-web-seat.mjs'
@@ -74,6 +74,7 @@ const sameFallbackSteps = (a, b) => Array.isArray(a) && Array.isArray(b)
 const earlierFallback = (current, selected) => selected?.index < current?.index && sameFallbackSteps(current.steps, selected.steps)
 const fallbackIdle = observed => observed && (observed.exists === false || ['idle', 'hibernated'].includes(observed.state))
   && !(observed.pending_child_deliveries > 0)
+const openCodeCreditStep = step => step?.harness === 'opencode' && fuelOf(step.model) === 'credit'
 const antigravityThirdPartyStep = step => step?.harness === 'antigravity' && antigravityThirdPartyModel(step.model)
 function nextFallback(steps, after, exhausted, skipped) {
   return steps.findIndex((step, index) => index > after
@@ -1179,6 +1180,8 @@ export class AitermTransport {
     const rules = remote ? remote.rules : startupRules
     await this.recordRuntimeLaunch(session, runtime, harness,
       { ...(/^[a-f0-9]{16}$/u.test(rules) ? { rules } : {}), ...(remote ? { target: seatTarget(bot, remote.args.cwd), botId: bot.id, launchId: launch.structuredContent.launch_id ?? null, ...(remote.route ? { route: 'remote' } : {}), ...sentMcp } : {}), ...(fallback ? { launchId: launch.structuredContent.launch_id ?? null } : {}), ...(machineLaunched ? { machine: true, botId: bot.id, launchId: launch.structuredContent.launch_id ?? null } : {}),
+        // `settings` are the member's saved ones; a fallback step runs another model, so the fuel's model is recorded too.
+        ...(opencode ? { fuelModel: bot.model } : {}),
         ...(fuel?.fuel === 'credit' ? { keyRevision: fuel.used.revision ?? null } : {}), settings: seatSettings(this.resolveBot?.(bot.id) ?? bot) })
     try {
       this.membersAdmission.assertLease(membersLease)
@@ -1324,7 +1327,7 @@ export class AitermTransport {
       const acp = ACP_HARNESSES.has(launchHarness)
       // opencode-seat.md: the resume carries the saved profile's whole set. A credit model with the switch off is not resumed:
       // the next delivery refuses it with its row, and nothing runs on the credit.
-      const current = this.resolveBot?.(bot.id) ?? bot
+      const current = await this.runningBot(this.resolveBot?.(bot.id) ?? bot, reference.sessionId)
       const opencode = harness === OPENCODE_MACHINE
       if (opencode && fuelOf(current.model) === 'credit' && !await openCodeCreditOn(this.openCode)) return null
       const fuel = opencode ? await openCodeFuel(current.model, this.openCode) : null
@@ -1356,7 +1359,7 @@ export class AitermTransport {
       if (machine) await this.applySavedModes(bot, reference.sessionId, receipt?.harness ?? launchHarness)
       this.seatHarnesses.set(bot.id, { session: reference.sessionId, harness })
       if (acp) await this.recordRuntimeLaunch(reference.sessionId, runtime, harness,
-        { machine: true, botId: bot.id, launchId: receipt.launch_id ?? null, ...(fuel?.fuel === 'credit' ? { keyRevision: fuel.used.revision ?? null } : {}), settings: seatSettings(saved) })
+        { machine: true, botId: bot.id, launchId: receipt.launch_id ?? null, ...(opencode ? { fuelModel: current.model } : {}), ...(fuel?.fuel === 'credit' ? { keyRevision: fuel.used.revision ?? null } : {}), settings: seatSettings(saved) })
       if (machine) this.machineStreams.start(bot, reference.sessionId, { harness: receipt?.harness, launchId: receipt?.launch_id })
       if ((!acp || launchHarness === 'cursor-machine') && !fallbackSession(bot.id, reference.sessionId)
         && resumedRunningFastKept(this.resolveBot?.(bot.id) ?? bot, receipt)) this.refastAfterResume(bot, reference.sessionId)
@@ -1976,12 +1979,11 @@ export class AitermTransport {
     return true
   }
 
-  // True while the Bot's seat was launched with the API key and the switch is off, or the saved key is another one by now.
-  // Read from the launch record, so it survives a restart.
-  async openCodeCreditStale(bot) {
-    if (bot.harness !== 'opencode') return false
-    const record = (await this.readRuntimeLaunches())[this.session(bot)]
-    if (fuelOf(record?.settings?.model) !== 'credit') return false
+  // True while the seat was launched with the API key and the switch is off, or the saved key is another one by now.
+  // Read from the launch record, so it survives a restart, and holds for a fallback seat of another member's harness.
+  async openCodeCreditStale(bot, session = this.session(bot)) {
+    const record = (await this.readRuntimeLaunches())[session]
+    if (record?.harness !== OPENCODE_MACHINE || fuelOf(record.fuelModel ?? record.settings?.model) !== 'credit') return false
     if (!await openCodeCreditOn(this.openCode)) return true
     const revision = await openCodeKeyRevision(this.openCode)
     return !revision || record.keyRevision !== revision
@@ -1990,20 +1992,28 @@ export class AitermTransport {
   // opencode-seat.md "State: one seat's fuel": idle stale seats close now; a busy one closes by the idle sweep after its turn.
   // The save never waits for this: a terminal may not answer.
   openCodeCreditChanged() {
+    // A key or switch that became usable can end a cut member's wait.
+    void this.reviewCutTurns().catch(error => process.stderr.write(`BellTeam Aiterm: cut turns not reviewed: ${error?.code ?? error?.message}\n`))
     this.openCodeClosing = this.closeStaleOpenCodeSeats().catch(error =>
       process.stderr.write(`BellTeam Aiterm: OpenCode API key seats not checked: ${error?.code ?? error?.message}\n`))
   }
 
   async closeStaleOpenCodeSeats() {
-    const launches = Object.values(await this.readRuntimeLaunches())
-    const ids = new Set(launches.filter(record => record.harness === OPENCODE_MACHINE).map(record => record.botId))
-    await Promise.all([...ids].map(async botId => {
+    const launches = Object.entries(await this.readRuntimeLaunches()).filter(([, record]) => record.harness === OPENCODE_MACHINE)
+    await Promise.all(launches.map(async ([session, record]) => {
       try {
-        const bot = this.resolveBot?.(botId)
-        if (!bot || !await this.openCodeCreditStale(bot) || !this.isIdle(bot.id)) return
-        await this.memberOperation(bot, () => this.openCodeClose(bot))
+        const bot = this.resolveBot?.(record.botId)
+        if (!bot || !await this.openCodeCreditStale(bot, session)) return
+        if (session === this.session(bot)) {
+          if (this.isIdle(bot.id)) await this.memberOperation(bot, () => this.openCodeClose(bot))
+          return
+        }
+        // A seat a fallback move left behind: closed while quiet, else by closeOldSeats later.
+        const seen = (await this.client.call('pty_observe', { session_id: session })).structuredContent
+        if (seen?.exists === true && seen.state !== 'hibernated' && quietSession(seen) && !this.activity.sessionInUse(bot.id, session))
+          await this.client.call('pty_close', { session_id: session, hibernate: true })
       } catch (error) {
-        process.stderr.write(`BellTeam Aiterm: OpenCode API key seat not closed: ${botId}: ${error?.code ?? error?.message}\n`)
+        process.stderr.write(`BellTeam Aiterm: OpenCode API key seat not closed: ${record.botId}: ${error?.code ?? error?.message}\n`)
       }
     }))
   }
@@ -2012,13 +2022,14 @@ export class AitermTransport {
   async openCodeBeforeSend(bot, session, { check, membersLease }) {
     const close = () => this.memberOperation(bot, () => this.openCodeClose(bot, check), { membersLease })
     let fuel
-    try { fuel = await openCodeFuel(bot.model, this.openCode) } catch (error) {
+    try { fuel = await openCodeFuel((await this.runningBot(bot, session)).model, this.openCode) } catch (error) {
       if (error.code === 'OPENCODE_API_KEY_OFF' && await this.openCodeCreditStale(bot)) await close()
       throw error
     }
     const record = (await this.readRuntimeLaunches())[session]
-    if (record?.harness !== OPENCODE_MACHINE || !record.settings?.model
-      || providerOf(record.settings.model) === fuel.provider && !await this.openCodeCreditStale(bot)) return
+    const launched = record?.fuelModel ?? record?.settings?.model
+    if (record?.harness !== OPENCODE_MACHINE || !launched
+      || providerOf(launched) === fuel.provider && !await this.openCodeCreditStale(bot)) return
     if (!await close()) throw seatTurnRunning(Object.assign(new Error('OPENCODE_SEAT_BUSY'), { publicMessage: 'このBotは前のターンを実行中で、メッセージは送信されませんでした。終わった後に届けます。' }))
   }
 
@@ -2541,7 +2552,7 @@ export class AitermTransport {
 
   async waitForTurnCompletion(job, delivery, onInterim, nativeCompletion) {
     // opencode-seat.md "Failures": one row per failed turn, so the stream's own error words are not relayed for OpenCode.
-    const opencode = delivery.receipt?.harness === OPENCODE_MACHINE || job.bot.harness === 'opencode'
+    const opencode = delivery.receipt?.harness ? delivery.receipt.harness === OPENCODE_MACHINE : job.bot.harness === 'opencode'
     const relay = opencode && onInterim ? words => { const rest = words.filter(word => word.kind !== 'error'); return rest.length ? onInterim(rest) : undefined } : onInterim
     const interim = relay && job.follows
       ? this.followInterim(delivery.session, delivery.receipt, relay, { from: delivery.steer?.interimFrom, client: job.native?.client }) : null
@@ -2561,7 +2572,7 @@ export class AitermTransport {
         throw stoppedError()
       }
       // 記録にエラーの知らせが無い時（Grok・Cursor、記録に残らない利用上限）は、Aitermが返した理由を代わりに出す。
-      const failed = opencode ? openCodeFailureRow(job.bot.model, error.failureReason) : null
+      const failed = opencode ? openCodeFailureRow((await this.runningBot(job.bot, delivery.session)).model, error.failureReason) : null
       // opencode-seat.md: a refused key closes the process, so the next message takes the key saved by then.
       if (failed?.code === 'OPENCODE_API_KEY_PROBLEM') await this.patchRuntimeLaunch(delivery.session, { keyRevision: null })
       if ((opencode ? onInterim : interim && !seen.error) && String(error.message).startsWith('AITERM_TURN_'))
@@ -3412,7 +3423,9 @@ export class AitermTransport {
           check()
         }
       }
-      const opencode = bot.harness === 'opencode' && !fallbackSession(bot.id, session)
+      // The running step decides, not the member's saved AI: a fallback seat can be OpenCode, and an OpenCode member can run elsewhere.
+      const running = await this.runningBot(bot, session)
+      const opencode = running.harness === 'opencode' && (running !== bot || !fallbackSession(bot.id, session))
       if (opencode) await this.openCodeBeforeSend(bot, session, { check, membersLease })
       try {
         if (executionJob) executionJob.deliveryStage = 'BOT_SEND_FAILED'
@@ -3833,7 +3846,8 @@ export class AitermTransport {
           result = { outcome: 'closed' }
         }
       }
-      const recoveryFailure = recoverableTurnFailure(receipt, result)
+      const recoveryFailure = recoverableTurnFailure(receipt, result) ?? (receipt.harness === OPENCODE_MACHINE && job
+        ? openCodeQuotaFailure(receipt, result, (await this.runningBot(job.bot, session)).model) : null)
       if (recoveryFailure?.quotaSource && await this.matchFallbackQuotaSession(job, receipt, result))
         recoveryFailure.quotaExceeded = true
       if (result.outcome === 'done') { this.workState.completedTurn(result); return result }
@@ -3957,6 +3971,12 @@ export class AitermTransport {
     return null
   }
 
+  // The member as its seat runs: the fallback step of a fallback session, else the saved settings.
+  async runningBot(bot, session = this.session(bot)) {
+    const plan = fallbackSession(bot.id, session) ? await this.currentFallback(bot, session) : null
+    return plan ? fallbackBot(bot, plan) : bot
+  }
+
   async accountFallback(bot, { refreshOrder = false } = {}) {
     if (!this.claudeAccountBot(bot)) return this.homeAccountFallback(bot, { refreshOrder })
     const current = await this.currentFallback(bot)
@@ -3986,7 +4006,9 @@ export class AitermTransport {
 
   // Registry limits belong to the shared account. Keep independently authenticated remote seats out of that decision.
   async fallbackSkip(bot, steps = []) {
-    if (!this.accounts) return () => false
+    // opencode-seat.md: a credit step while the switch is off or no key is saved can start nothing, on whoever's machine.
+    const keyless = steps.some(openCodeCreditStep) && await openCodeKeyRevision(this.openCode) === null ? openCodeCreditStep : () => false
+    if (!this.accounts) return keyless
     const limited = new Set()
     let harness = null
     for (const step of steps) {
@@ -3997,8 +4019,8 @@ export class AitermTransport {
       }
     }
     // Audit F59: accountOwner belongs to the terminal, so it is read at most once, and only when a step is limited.
-    if (!harness || !await this.ownerAccountDomain(bot, harness)) return () => false
-    return step => ACCOUNT_HARNESSES.includes(step.harness) && (step.harness === 'claude'
+    if (!harness || !await this.ownerAccountDomain(bot, harness)) return keyless
+    return step => keyless(step) || ACCOUNT_HARNESSES.includes(step.harness) && (step.harness === 'claude'
       ? limited.has(step.model) : this.providerLimit(step) !== null)
   }
 

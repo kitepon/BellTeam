@@ -91,7 +91,7 @@ On a terminal seat the two sign-in messages mean that terminal's 「AIの認証�
 | Not a quota | `rate_limit` (a busy Google) and every other failure never start or advance a fallback; the error row stays as under Failures |
 | Home limited | the existing route for a shared provider account: go to the first usable target, continue the cut turn once, return home when the limit ends |
 | Target limited | record the limit and advance to the next usable step, as for the other AIs |
-| Target of `google` while the switch is off or no key is saved | the step is skipped; with no other usable step the existing limit wait applies |
+| Target of `google` while the switch is off or no key is saved | the step is skipped; with no other usable step the existing limit wait applies. Saving the switch or the key asks the held messages and reviews the cut turns again |
 | Launch of a target | the launch set and the fuel check use the running step's model, never the member's saved model. A saved key or switch change closes credit seats that run as a fallback too |
 | Limit in the apps | an `opencode` step is limited when the registry has scope `trial` and its model starts with `google-ai-plan/`, or scope `credit` and it starts with `google/`. Shown and reset like the other limits |
 
@@ -195,6 +195,7 @@ The server does not wait for them. In a version without this change: the trial s
 ## Rollback
 | Back to | What happens | What to do first |
 |---|---|---|
+| a version without OpenCode as a fallback step | A saved list holding `opencode` is invalid there: no fallback runs, the file stays. An OpenCode limit row is dropped when the account registry loads | remove the `opencode` steps from the rate-limit fallback list |
 | a version that knows OpenCode behind the developer gate | It starts: the harness id and the stored switch are known, the key file is never opened. OpenCode members stay visible and can be moved to another AI; credit models answer `OPENCODE_KEY_PROBLEM` (that version's name) and terminal seats are refused | nothing |
 | a version that does not know OpenCode | It refuses an unknown harness id and an unknown setting | in this order: move every `opencode` member to another AI, turn the switch off (this removes its entry from `settings.json`), then roll back |
 
