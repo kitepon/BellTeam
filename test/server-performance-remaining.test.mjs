@@ -74,6 +74,8 @@ test('a send that resumes a hibernated seat drops the held list; a send to a liv
  assert.deepEqual([...await transport.runningBots([bot],{liveOnly:true})],['bot-a']);assert.equal(lists,2)
  await transport.sendToSession('bot-a','again',[])
  await transport.runningBots([bot],{liveOnly:true});assert.equal(lists,2)
+ await transport.sendToSession('bot-r','to a terminal',[],undefined,undefined,{bot:{id:'bot-r',terminalId:'mac-1'}})
+ await transport.runningBots([bot],{liveOnly:true});assert.equal(lists,2,'a send to a remote seat keeps the local list')
 })
 
 test('a list read while BellTeam ends a seat is not held',async()=>{

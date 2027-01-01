@@ -3686,7 +3686,8 @@ export class AitermTransport {
       throw error
     } finally {
       // A send resumes a hibernated seat without changeSession: a held list that does not know the seat live is read again.
-      if (!this.heldSessions?.live.has(session)) this.dropSessions()
+      // A remote Bot's seat is never in the local list, so its sends leave the list alone.
+      if (!(job && isRemoteBot(job.bot)) && !this.heldSessions?.live.has(session)) this.dropSessions()
     }
   }
 
