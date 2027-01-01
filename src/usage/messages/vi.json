@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "Phí được tính vào dự án Google nơi bạn tạo khóa. Để tránh chi tiêu quá mức, hãy dùng hình thức trả trước và tắt tự động nạp tiền.",
   "feature.openCodeCredit.guide.3": "Dán khóa vào ô bên dưới rồi bật tùy chọn.",
   "feature.openCodeCredit.guide.4": "AI của bất kỳ thành viên nào dùng mô hình khóa API đều có thể đọc khóa này. Hãy dùng khóa dành riêng cho BellTeam.",
-  "feature.openCodeCredit.guide.link": "Tạo khóa API trong Google AI Studio"
+  "feature.openCodeCredit.guide.link": "Tạo khóa API trong Google AI Studio",
+  "opencode.noAnswer": "Gemini không trả lời. Mô hình khác có thể hoạt động. Phản hồi của Google:"
 }

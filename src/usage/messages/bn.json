@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "যে Google প্রজেক্টে কী তৈরি করেছেন, খরচ সেই প্রজেক্টেই ধার্য হয়। অতিরিক্ত খরচ এড়াতে প্রিপেইড বিলিং ব্যবহার করুন এবং অটো-রিলোড বন্ধ রাখুন।",
   "feature.openCodeCredit.guide.3": "নিচের ঘরে কী-টি পেস্ট করে সেটিংটি চালু করুন।",
   "feature.openCodeCredit.guide.4": "API কী মডেল ব্যবহার করা যেকোনো সদস্যের AI এই কী পড়তে পারে। শুধু BellTeam-এর জন্য আলাদা একটি কী ব্যবহার করুন।",
-  "feature.openCodeCredit.guide.link": "Google AI Studio-তে API কী তৈরি করুন"
+  "feature.openCodeCredit.guide.link": "Google AI Studio-তে API কী তৈরি করুন",
+  "opencode.noAnswer": "Gemini উত্তর দেয়নি। অন্য কোনো মডেলে কাজ হতে পারে। Google-এর উত্তর:"
 }

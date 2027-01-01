@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "Stroški se zaračunajo projektu Google, v katerem ste ustvarili ključ. Da preprečite prekomerno porabo, uporabite predplačniško zaračunavanje in izklopite samodejno polnjenje.",
   "feature.openCodeCredit.guide.3": "Prilepite ključ v spodnje polje in vklopite nastavitev.",
   "feature.openCodeCredit.guide.4": "AI vsakega člana, ki uporablja model s ključem API, lahko prebere ta ključ. Uporabite ključ, namenjen samo za BellTeam.",
-  "feature.openCodeCredit.guide.link": "Ustvarite ključ API v Google AI Studio"
+  "feature.openCodeCredit.guide.link": "Ustvarite ključ API v Google AI Studio",
+  "opencode.noAnswer": "Gemini ni odgovoril. Morda bo deloval drug model. Googlov odgovor:"
 }

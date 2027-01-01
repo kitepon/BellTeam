@@ -37,7 +37,7 @@ import { memoryPressure } from './memory-pressure.mjs'
 import { stoppedError } from './bot-execution-errors.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
 import { antigravityModelId } from './antigravity-model-id.mjs'
-import { OPENCODE_MACHINE, providerOf, fuelOf, openCodeFuel, openCodeCreditOn, openCodeKeyRevision, joinPrivateEnv, openCodeFailureRow, openCodeLaunchRow, openCodeQuotaFailure } from './opencode-fuel.mjs'
+import { OPENCODE_MACHINE, providerOf, fuelOf, openCodeFuel, openCodeCreditOn, openCodeKeyRevision, joinPrivateEnv, openCodeFailureRow, openCodeLaunchRow, openCodeQuotaFailure, openCodeUnknownRow } from './opencode-fuel.mjs'
 import { aitermFailureCause, authenticationPreflightFailure, baseHarness, isMachineHarness, launchRefusal } from './agent-launch-error.mjs'
 import { harnessCliWait, harnessCliRefusal, HARNESS_NOT_INSTALLED } from './harness-cli-wait.mjs'
 import { GeminiWebSeats, REROUTE, rateLimitWait } from './gemini-web-seat.mjs'
@@ -2646,11 +2646,12 @@ export class AitermTransport {
         throw stoppedError()
       }
       // 記録にエラーの知らせが無い時（Grok・Cursor、記録に残らない利用上限）は、Aitermが返した理由を代わりに出す。
-      const failed = opencode ? openCodeFailureRow((await this.runningBot(job.bot, delivery.session)).model, error.failureReason) : null
+      const model = opencode ? (await this.runningBot(job.bot, delivery.session)).model : null
+      const failed = opencode ? openCodeFailureRow(model, error.failureReason) : null
       // opencode-seat.md: a refused key closes the process, so the next message takes the key saved by then.
       if (failed?.code === 'OPENCODE_API_KEY_PROBLEM') await this.patchRuntimeLaunch(delivery.session, { keyRevision: null })
       if ((opencode ? onInterim : interim && !seen.error) && String(error.message).startsWith('AITERM_TURN_'))
-        await onInterim([failed || { text: turnFailureWords(error.message), kind: 'error' }])
+        await onInterim([failed || (opencode && await openCodeUnknownRow(model, error, this.openCode)) || { text: turnFailureWords(error.message), kind: 'error' }])
       throw error
     }
     await interim?.stop()

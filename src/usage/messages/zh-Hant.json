@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "費用會計入您建立金鑰的 Google 專案。為避免超支，請使用預付款並關閉自動儲值。",
   "feature.openCodeCredit.guide.3": "將金鑰貼到下方欄位，然後開啟設定。",
   "feature.openCodeCredit.guide.4": "使用 API 金鑰模型的任何成員，其 AI 都能讀取此金鑰。請使用 BellTeam 專用的金鑰。",
-  "feature.openCodeCredit.guide.link": "在 Google AI Studio 建立 API 金鑰"
+  "feature.openCodeCredit.guide.link": "在 Google AI Studio 建立 API 金鑰",
+  "opencode.noAnswer": "Gemini 沒有回覆。換一個模型或許可以。Google 的回覆："
 }

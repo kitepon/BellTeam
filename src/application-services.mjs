@@ -594,7 +594,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   const transport = execution?.transport ?? createManagedTransport({ backgroundSummary, membersAdmission, client: executionClient, harnessCli: usageAssembly?.harnessCli ?? null,
     configurationRequests: new ConfigurationRequests({ client: executionClient, intents: new ConfigurationIntents(join(root, 'state/configuration-intents'),
       { trustedAnchor }) }),
-    reportError: report => diagnostics.record(report), localSeatMcp, openCode: openCodePort({ settings: () => settings }), ...seatPorts, ...storagePorts,
+    reportError: report => diagnostics.record(report), localSeatMcp, openCode: openCodePort({ settings: () => settings, userLanguage: async () => (await ownerProfile.get()).language }), ...seatPorts, ...storagePorts,
     assertWorkAllowed: () => aiControl.assertEnabled(), requireMember })
   scheduleTurns = transport
   if (!members) bots.currentTurn = botId => transport.currentTurn(botId)

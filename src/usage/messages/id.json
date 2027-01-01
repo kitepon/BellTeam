@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "Biaya ditagihkan ke proyek Google tempat Anda membuat kunci. Agar tidak boros, gunakan penagihan prabayar dan matikan isi ulang otomatis.",
   "feature.openCodeCredit.guide.3": "Tempel kunci ke kolom di bawah ini, lalu aktifkan pengaturannya.",
   "feature.openCodeCredit.guide.4": "AI milik anggota mana pun yang menggunakan model dengan kunci API dapat membaca kunci ini. Gunakan kunci khusus untuk BellTeam.",
-  "feature.openCodeCredit.guide.link": "Buat kunci API di Google AI Studio"
+  "feature.openCodeCredit.guide.link": "Buat kunci API di Google AI Studio",
+  "opencode.noAnswer": "Gemini tidak menjawab. Model lain mungkin bisa digunakan. Jawaban Google:"
 }

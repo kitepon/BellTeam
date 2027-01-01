@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "Плата стягується з проєкту Google, у якому ви створили ключ. Щоб уникнути надмірних витрат, користуйтеся передоплатою та вимкніть автоматичне поповнення.",
   "feature.openCodeCredit.guide.3": "Вставте ключ у поле нижче та ввімкніть налаштування.",
   "feature.openCodeCredit.guide.4": "ШІ будь-якого учасника, який користується моделлю з ключем API, може прочитати цей ключ. Використовуйте окремий ключ лише для BellTeam.",
-  "feature.openCodeCredit.guide.link": "Створити ключ API в Google AI Studio"
+  "feature.openCodeCredit.guide.link": "Створити ключ API в Google AI Studio",
+  "opencode.noAnswer": "Gemini не відповів. Можливо, спрацює інша модель. Відповідь Google:"
 }

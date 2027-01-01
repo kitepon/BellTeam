@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "Ücretler, anahtarı oluşturduğunuz Google projesine yansıtılır. Aşırı harcamayı önlemek için ön ödemeli faturalandırma kullanın ve otomatik yüklemeyi kapatın.",
   "feature.openCodeCredit.guide.3": "Anahtarı aşağıdaki alana yapıştırıp ayarı açın.",
   "feature.openCodeCredit.guide.4": "API anahtarlı model kullanan her üyenin yapay zekası bu anahtarı okuyabilir. Yalnızca BellTeam için ayrılmış bir anahtar kullanın.",
-  "feature.openCodeCredit.guide.link": "Google AI Studio'da API anahtarı oluşturun"
+  "feature.openCodeCredit.guide.link": "Google AI Studio'da API anahtarı oluşturun",
+  "opencode.noAnswer": "Gemini yanıt vermedi. Başka bir model işe yarayabilir. Google’ın yanıtı:"
 }

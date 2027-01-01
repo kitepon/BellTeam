@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "요금은 키를 만든 Google 프로젝트에 청구됩니다. 과도한 지출을 막으려면 선불 결제를 사용하고 자동 충전을 끄세요.",
   "feature.openCodeCredit.guide.3": "아래 입력란에 키를 붙여 넣고 설정을 켜세요.",
   "feature.openCodeCredit.guide.4": "API 키 모델을 사용하는 모든 멤버의 AI가 이 키를 읽을 수 있습니다. BellTeam 전용 키를 사용해 주세요.",
-  "feature.openCodeCredit.guide.link": "Google AI Studio에서 API 키 만들기"
+  "feature.openCodeCredit.guide.link": "Google AI Studio에서 API 키 만들기",
+  "opencode.noAnswer": "Gemini가 답하지 않았습니다. 다른 모델은 작동할 수 있습니다. Google의 응답:"
 }

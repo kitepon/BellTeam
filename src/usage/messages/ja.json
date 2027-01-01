@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "料金は、キーを作ったGoogleのプロジェクトにかかります。使いすぎを防ぐには、前払いにして自動追加をオフにします。",
   "feature.openCodeCredit.guide.3": "キーを下の欄に貼って、オンにします。",
   "feature.openCodeCredit.guide.4": "このキーは、APIキーのモデルを選んだメンバーのAIから読めます。BellTeam専用のキーにしてください。",
-  "feature.openCodeCredit.guide.link": "Google AI StudioでAPIキーを作る"
+  "feature.openCodeCredit.guide.link": "Google AI StudioでAPIキーを作る",
+  "opencode.noAnswer": "Geminiから答えをもらえませんでした。ほかのモデルなら答えられる場合があります。Googleからの返事："
 }

@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "Die Kosten fallen in dem Google-Projekt an, in dem du den Schlüssel erstellt hast. Um zu hohe Ausgaben zu vermeiden, nutze die Vorauszahlung und deaktiviere das automatische Aufladen.",
   "feature.openCodeCredit.guide.3": "Füge den Schlüssel in das Feld unten ein und aktiviere die Einstellung.",
   "feature.openCodeCredit.guide.4": "Die KI jedes Mitglieds, das ein Modell mit API-Schlüssel verwendet, kann diesen Schlüssel lesen. Verwende einen eigenen Schlüssel nur für BellTeam.",
-  "feature.openCodeCredit.guide.link": "API-Schlüssel in Google AI Studio erstellen"
+  "feature.openCodeCredit.guide.link": "API-Schlüssel in Google AI Studio erstellen",
+  "opencode.noAnswer": "Gemini hat nicht geantwortet. Vielleicht funktioniert ein anderes Modell. Antwort von Google:"
 }

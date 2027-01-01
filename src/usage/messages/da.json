@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "Udgifterne opkræves på det Google-projekt, hvor du oprettede nøglen. For at undgå overforbrug skal du bruge forudbetaling og slå automatisk optankning fra.",
   "feature.openCodeCredit.guide.3": "Indsæt nøglen i feltet nedenfor, og slå indstillingen til.",
   "feature.openCodeCredit.guide.4": "AI’en hos alle medlemmer, der bruger en model med API-nøgle, kan læse denne nøgle. Brug en nøgle, der kun er til BellTeam.",
-  "feature.openCodeCredit.guide.link": "Opret en API-nøgle i Google AI Studio"
+  "feature.openCodeCredit.guide.link": "Opret en API-nøgle i Google AI Studio",
+  "opencode.noAnswer": "Gemini svarede ikke. En anden model virker måske. Google svarede:"
 }

@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "Els càrrecs s'apliquen al projecte de Google on heu creat la clau. Per evitar despeses excessives, feu servir la facturació de prepagament i desactiveu la recàrrega automàtica.",
   "feature.openCodeCredit.guide.3": "Enganxeu la clau al camp de sota i activeu l'opció.",
   "feature.openCodeCredit.guide.4": "La IA de qualsevol membre que faci servir un model amb clau d'API pot llegir aquesta clau. Feu servir una clau dedicada a BellTeam.",
-  "feature.openCodeCredit.guide.link": "Creeu una clau d'API a Google AI Studio"
+  "feature.openCodeCredit.guide.link": "Creeu una clau d'API a Google AI Studio",
+  "opencode.noAnswer": "Gemini no ha respost. Potser un altre model funciona. Resposta de Google:"
 }

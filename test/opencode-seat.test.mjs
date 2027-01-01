@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { openCodeFuel, openCodeFailureRow, openCodeLaunchRow, openCodeModelName, openCodePort, joinPrivateEnv, openCodeQuotaFailure } from '../src/opencode-fuel.mjs'
+import { openCodeFuel, openCodeFailureRow, openCodeUnknownRow, openCodeLaunchRow, openCodeModelName, openCodePort, joinPrivateEnv, openCodeQuotaFailure } from '../src/opencode-fuel.mjs'
 import { HarnessAccounts } from '../src/harness-accounts.mjs'
 import { AitermTransport } from '../src/aiterm-transport.mjs'
 import { LiveModelCatalog } from '../src/model-catalog.mjs'
@@ -34,6 +34,27 @@ test('rows carry their code; other errors have none', () => {
   assert.equal(openCodeLaunchRow('google-ai-plan/m', new Error('AGENT_MACHINE_UNAVAILABLE: cwd missing; reason=sign_in_required')), null)
   assert.equal(openCodeModelName({ id: 'google/g', display_name: 'G' }), 'G（APIキー）')
   assert.equal(openCodeFailureRow('google-ai-plan/m', 'plan_not_eligible').code, 'OPENCODE_PLAN_NOT_ELIGIBLE')
+})
+
+test('an unknown failure says what to do in the Owner language, then the provider words', async () => {
+  const refused = new Error('AITERM_TURN_ERROR: This model is no longer available to new users.')
+  const port = userLanguage => openCodePort({ settings: () => null, userLanguage })
+  const ja = await openCodeUnknownRow('google/m', refused, port(async () => 'ja'))
+  assert.equal(ja.code, undefined)
+  assert.match(ja.text, /^Geminiから答え.*ほかのモデル.*\nThis model is no longer available to new users\.$/u)
+  assert.match((await openCodeUnknownRow('google-ai-plan/m', refused, port(async () => 'en'))).text, /^Gemini did not answer\. Another model may work/u)
+  assert.match((await openCodeUnknownRow('google/m', refused, port(async () => { throw new Error('unread') }))).text, /^Gemini/u)
+  assert.equal(await openCodeUnknownRow('google/m', new Error('AITERM_TURN_CLI_EXITED'), null), null)
+})
+
+test('a failed turn of unknown reason puts that row in the conversation', async () => {
+  const transport = new AitermTransport({ openCode: openCodePort({ settings: () => null, userLanguage: async () => 'en' }), client: { call: async () => ({}) } })
+  transport.runningBot = async () => ({ model: 'google/m' })
+  transport.waitUntilDone = async () => { throw new Error('AITERM_TURN_ERROR: Google says no.') }
+  const rows = []
+  await assert.rejects(transport.waitForTurnCompletion({ bot: { id: 'bot-1', harness: 'opencode' }, controller: new AbortController() },
+    { session: 'bot-1', receipt: { harness: 'opencode-machine' } }, words => rows.push(...words)), /AITERM_TURN_ERROR/u)
+  assert.deepEqual(rows, [{ text: 'Gemini did not answer. Another model may work. Google replied:\nGoogle says no.', kind: 'error' }])
 })
 
 test('a busy OpenCode seat keeps the words queued instead of being closed or relaunched', async () => {

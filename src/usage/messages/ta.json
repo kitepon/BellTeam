@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "நீங்கள் விசையை உருவாக்கிய Google திட்டத்தில் கட்டணம் விதிக்கப்படும். அதிகச் செலவைத் தவிர்க்க, முன்கட்டணப் பில்லிங்கைப் பயன்படுத்தி, தானியங்கு ரீலோடை முடக்குங்கள்.",
   "feature.openCodeCredit.guide.3": "கீழே உள்ள புலத்தில் விசையை ஒட்டி, அமைப்பை இயக்குங்கள்.",
   "feature.openCodeCredit.guide.4": "API விசை மாடலைப் பயன்படுத்தும் எந்த உறுப்பினரின் AI-யும் இந்த விசையைப் படிக்க முடியும். BellTeam-க்கென தனி விசையைப் பயன்படுத்துங்கள்.",
-  "feature.openCodeCredit.guide.link": "Google AI Studio-இல் API விசையை உருவாக்குங்கள்"
+  "feature.openCodeCredit.guide.link": "Google AI Studio-இல் API விசையை உருவாக்குங்கள்",
+  "opencode.noAnswer": "Gemini பதிலளிக்கவில்லை. வேறொரு மாடல் வேலை செய்யக்கூடும். Google அளித்த பதில்:"
 }

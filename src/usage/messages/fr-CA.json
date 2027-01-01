@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "Les frais sont facturés au projet Google dans lequel vous avez créé la clé. Pour éviter les dépenses excessives, utilisez la facturation prépayée et désactivez la recharge automatique.",
   "feature.openCodeCredit.guide.3": "Collez la clé dans le champ ci-dessous et activez le réglage.",
   "feature.openCodeCredit.guide.4": "L'IA de tout membre qui utilise un modèle avec clé API peut lire cette clé. Utilisez une clé réservée à BellTeam.",
-  "feature.openCodeCredit.guide.link": "Créer une clé API dans Google AI Studio"
+  "feature.openCodeCredit.guide.link": "Créer une clé API dans Google AI Studio",
+  "opencode.noAnswer": "Gemini n’a pas répondu. Un autre modèle pourrait fonctionner. Réponse de Google :"
 }

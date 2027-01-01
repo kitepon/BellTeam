@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "Opłaty są naliczane w projekcie Google, w którym utworzono klucz. Aby uniknąć nadmiernych wydatków, korzystaj z przedpłaty i wyłącz automatyczne doładowanie.",
   "feature.openCodeCredit.guide.3": "Wklej klucz w pole poniżej i włącz ustawienie.",
   "feature.openCodeCredit.guide.4": "AI każdego członka korzystającego z modelu z kluczem API może odczytać ten klucz. Użyj klucza przeznaczonego tylko dla BellTeam.",
-  "feature.openCodeCredit.guide.link": "Utwórz klucz API w Google AI Studio"
+  "feature.openCodeCredit.guide.link": "Utwórz klucz API w Google AI Studio",
+  "opencode.noAnswer": "Gemini nie odpowiedział. Inny model może zadziałać. Odpowiedź Google:"
 }

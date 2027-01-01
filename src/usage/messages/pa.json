@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "ਖਰਚਾ ਉਸ Google ਪ੍ਰੋਜੈਕਟ 'ਤੇ ਲੱਗਦਾ ਹੈ ਜਿਸ ਵਿੱਚ ਤੁਸੀਂ ਕੁੰਜੀ ਬਣਾਈ ਹੈ। ਵੱਧ ਖਰਚ ਤੋਂ ਬਚਣ ਲਈ ਪ੍ਰੀਪੇਡ ਬਿਲਿੰਗ ਵਰਤੋ ਅਤੇ ਆਟੋ-ਰੀਲੋਡ ਬੰਦ ਰੱਖੋ।",
   "feature.openCodeCredit.guide.3": "ਹੇਠਲੇ ਖਾਨੇ ਵਿੱਚ ਕੁੰਜੀ ਪੇਸਟ ਕਰੋ ਅਤੇ ਸੈਟਿੰਗ ਚਾਲੂ ਕਰੋ।",
   "feature.openCodeCredit.guide.4": "API ਕੁੰਜੀ ਵਾਲਾ ਮਾਡਲ ਵਰਤਣ ਵਾਲੇ ਕਿਸੇ ਵੀ ਮੈਂਬਰ ਦਾ AI ਇਸ ਕੁੰਜੀ ਨੂੰ ਪੜ੍ਹ ਸਕਦਾ ਹੈ। ਸਿਰਫ਼ BellTeam ਲਈ ਵੱਖਰੀ ਕੁੰਜੀ ਵਰਤੋ।",
-  "feature.openCodeCredit.guide.link": "Google AI Studio ਵਿੱਚ API ਕੁੰਜੀ ਬਣਾਓ"
+  "feature.openCodeCredit.guide.link": "Google AI Studio ਵਿੱਚ API ਕੁੰਜੀ ਬਣਾਓ",
+  "opencode.noAnswer": "Gemini ਨੇ ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ। ਕੋਈ ਹੋਰ ਮਾਡਲ ਕੰਮ ਕਰ ਸਕਦਾ ਹੈ। Google ਦਾ ਜਵਾਬ:"
 }

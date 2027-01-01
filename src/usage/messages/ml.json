@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "നിങ്ങൾ കീ സൃഷ്ടിച്ച Google പ്രോജക്റ്റിലാണ് നിരക്കുകൾ ഈടാക്കുന്നത്. അമിതച്ചെലവ് ഒഴിവാക്കാൻ, പ്രീപെയ്ഡ് ബില്ലിംഗ് ഉപയോഗിച്ച് ഓട്ടോ-റീലോഡ് ഓഫാക്കുക.",
   "feature.openCodeCredit.guide.3": "താഴെയുള്ള ഫീൽഡിൽ കീ ഒട്ടിച്ച് ക്രമീകരണം ഓണാക്കുക.",
   "feature.openCodeCredit.guide.4": "API കീ മോഡൽ ഉപയോഗിക്കുന്ന ഏത് അംഗത്തിന്റെയും AI-ക്ക് ഈ കീ വായിക്കാനാകും. BellTeam-നായി മാത്രമുള്ള ഒരു കീ ഉപയോഗിക്കുക.",
-  "feature.openCodeCredit.guide.link": "Google AI Studio-യിൽ ഒരു API കീ സൃഷ്ടിക്കുക"
+  "feature.openCodeCredit.guide.link": "Google AI Studio-യിൽ ഒരു API കീ സൃഷ്ടിക്കുക",
+  "opencode.noAnswer": "Gemini മറുപടി നൽകിയില്ല. മറ്റൊരു മോഡൽ പ്രവർത്തിച്ചേക്കാം. Google-ന്റെ മറുപടി:"
 }

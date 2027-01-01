@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "Οι χρεώσεις γίνονται στο έργο Google όπου δημιουργήσατε το κλειδί. Για να αποφύγετε την υπερβολική δαπάνη, χρησιμοποιήστε προπληρωμή και απενεργοποιήστε την αυτόματη ανανέωση.",
   "feature.openCodeCredit.guide.3": "Επικολλήστε το κλειδί στο πεδίο παρακάτω και ενεργοποιήστε τη ρύθμιση.",
   "feature.openCodeCredit.guide.4": "Το AI κάθε μέλους που χρησιμοποιεί μοντέλο με κλειδί API μπορεί να διαβάσει αυτό το κλειδί. Χρησιμοποιήστε ένα κλειδί αποκλειστικά για το BellTeam.",
-  "feature.openCodeCredit.guide.link": "Δημιουργία κλειδιού API στο Google AI Studio"
+  "feature.openCodeCredit.guide.link": "Δημιουργία κλειδιού API στο Google AI Studio",
+  "opencode.noAnswer": "Το Gemini δεν απάντησε. Ίσως λειτουργήσει άλλο μοντέλο. Η απάντηση της Google:"
 }

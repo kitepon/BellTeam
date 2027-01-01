@@ -146,5 +146,6 @@
   "feature.openCodeCredit.guide.2": "तुम्ही ज्या Google प्रोजेक्टमध्ये की तयार केली, त्यावर शुल्क आकारले जाते. जास्त खर्च टाळण्यासाठी प्रीपेड बिलिंग वापरा आणि ऑटो-रीलोड बंद करा.",
   "feature.openCodeCredit.guide.3": "खालील रकान्यात की पेस्ट करा आणि सेटिंग सुरू करा.",
   "feature.openCodeCredit.guide.4": "API की असलेले मॉडेल वापरणाऱ्या कोणत्याही सदस्याचा AI ही की वाचू शकतो. फक्त BellTeam साठी वेगळी की वापरा.",
-  "feature.openCodeCredit.guide.link": "Google AI Studio मध्ये API की तयार करा"
+  "feature.openCodeCredit.guide.link": "Google AI Studio मध्ये API की तयार करा",
+  "opencode.noAnswer": "Gemini ने उत्तर दिले नाही. दुसरे मॉडेल काम करू शकते. Google चे उत्तर:"
 }

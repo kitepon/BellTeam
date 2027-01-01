@@ -1,5 +1,7 @@
 // OpenCode seat fuel (docs/architecture/opencode-seat.md). The provider part of the model id names the fuel;
 // the switch "use a Gemini API key" is read before every launch, resume and send, and anything unknown reads as off.
+import { message } from './usage/messages.mjs'
+
 export const OPENCODE_MACHINE = 'opencode-machine'
 export const OPENCODE_KEY_NAMES = Object.freeze(['GEMINI_API_KEY', 'GOOGLE_API_KEY', 'GOOGLE_GENERATIVE_AI_API_KEY'])
 const KEY_NAME = OPENCODE_KEY_NAMES[0]
@@ -50,6 +52,15 @@ export function openCodeFailureRow(model, reason) {
   const code = TURN_CODES[providerOf(model)]?.[reason]
   return code ? row(code) : null
 }
+// A failed turn with no known reason (e.g. a model Google no longer gives new users): say what to do, then Google's own words.
+// No code: apps translate by code and would replace the text, so the sentence is written here in the Owner's language.
+export async function openCodeUnknownRow(model, error, openCode) {
+  const words = fuelOf(model) && /^AITERM_TURN_(?:ERROR|RATE_LIMITED): (.+)$/su.exec(String(error?.message))?.[1]?.trim()
+  if (!words) return null
+  let language
+  try { language = await openCode?.language?.() } catch { /* unread reads as Japanese */ }
+  return { text: `${message('opencode.noAnswer', {}, language)}\n${words}`, kind: 'error' }
+}
 // A launch, resume or model-list read that could not open its session names the reason only in Aiterm's refusal text,
 // directly after the error code; OpenCode's own message later in the text can contain anything.
 const OPEN_REFUSAL = /^.*?\b(?:AGENT_(?:MACHINE_UNAVAILABLE|RESUME_FAILED)|MODEL_CATALOG_UNAVAILABLE: Cannot get the model list of OpenCode)\b(?:: reason=(provider_unavailable|sign_in_required)\b)?/su
@@ -93,7 +104,8 @@ export async function openCodeFuel(model, openCode) {
 export const openCodeModelName = model => fuelOf(model.id) ? `${model.display_name ?? model.id}（${FUEL_NAMES[fuelOf(model.id)]}）` : model.display_name
 
 // The parent's side of the port; usage owns the setting and the key, and its projection is the only source.
-export const openCodePort = ({ settings }) => ({
+export const openCodePort = ({ settings, userLanguage }) => ({
+  language: async () => userLanguage?.(),
   creditEnabled: async () => {
     try { return settings().configuration('openCodeCredit')?.enabled === true } catch { return false }
   },
