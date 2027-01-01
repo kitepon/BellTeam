@@ -111,6 +111,7 @@
     "src/auth-mediation-facade.mjs",
     "src/auth-mediation-provider-ingress.mjs",
     "src/http-accounts-api.mjs",
+    "src/seat-credential.machine.json",
     "src/seat-credentials.mjs",
     "src/http-terminals-api.mjs",
     "src/terminals-mcp.mjs",

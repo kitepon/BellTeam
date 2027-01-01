@@ -58,16 +58,7 @@ Both holder configurations use the same supervisor. Body shutdown aborts the exi
 
 ## Seat credential state
 
-```mermaid
-stateDiagram-v2
-  [*] --> Issued: issue before launch
-  Issued --> Issued: relaunch of same session (new token current, running seat's token kept as prev until activate or first use)
-  Issued --> Issued: activate(sessionName, ref) after launch succeeds (new token active, prev retired)
-  Issued --> Issued: revoke(sessionName, ref) of a launch that never started (prev current again)
-  Issued --> [*]: revoke(sessionName)
-  Issued --> Rejected: bearer unknown / session no longer resolves to memberId
-  Rejected --> Issued: next launch of that seat issues a fresh token
-```
+状態は[seat-credential.machine.json](../../../../src/seat-credential.machine.json)（`diagrams show integration-seat-credential`）。知らないbearer、またはsessionがmemberIdへ解決しなくなった要求は拒否し、その席の次の起動が新しいtokenを発行する。
 
 Protection: a caller cannot speak as a seat it was not launched as (privilege escalation / wrong identity), and the token is not exposed (stored hashed, private env only). A rejected request returns `400 BELLTEAM_SEAT_UNRESOLVED` (not 401/403, so Claude Code does not start an OAuth flow or cache needs-auth). Exit: execution's existing relaunch of a failed seat issues a new credential; no manual unlock.
 

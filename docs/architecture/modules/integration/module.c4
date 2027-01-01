@@ -27,7 +27,7 @@ model {
       metadata { source ['src/web-gateway-control.mjs', 'src/home-login-front.mjs'] }
     }
     seat = part 'Seat MCP and tools' {
-      metadata { source ['src/seat-mcp.mjs', 'src/mcp-tools.mjs', 'src/mcp-schema.mjs', 'src/mcp-show-image.mjs', 'src/seat-image-tray.mjs', 'src/seat-name.mjs', 'src/terminals-mcp.mjs', 'src/seat-credentials.mjs', 'src/remote-seat-port.mjs', 'src/remote-user-tools.mjs'] }
+      metadata { source ['src/seat-mcp.mjs', 'src/mcp-tools.mjs', 'src/mcp-schema.mjs', 'src/mcp-show-image.mjs', 'src/seat-image-tray.mjs', 'src/seat-name.mjs', 'src/terminals-mcp.mjs', 'src/seat-credentials.mjs', 'src/seat-credential.machine.json', 'src/remote-seat-port.mjs', 'src/remote-user-tools.mjs'] }
     }
     assembly = part 'Assembly and startup' {
       metadata { source ['src/application-services.mjs', 'src/application-runtime.mjs', 'src/application-features.mjs', 'src/conversation-assembly.mjs', 'src/members-assembly.mjs', 'src/usage-assembly.mjs', 'src/background-summary-assembly.mjs', 'src/direct-receipt-assembly.mjs', 'src/module-child-exit-reporter.mjs', 'src/server-source.mjs', 'src/terminal-key-holder.mjs', 'src/container-memory-control.mjs', 'src/secret-credential-refresh.mjs'] }
