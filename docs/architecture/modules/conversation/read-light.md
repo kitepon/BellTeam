@@ -15,6 +15,8 @@ Change: poll when a turn may have ended, not on a fixed 5 s.
 
 Only the timer changes. `SelfTurns.poll`, its cursors and the check contract stay as they are.
 
+Condition before the timer changes (Princess, 2027-01-02): run one short self-started turn per CLI and confirm each makes a row change. 60 s is acceptable only as a rare miss. If a CLI misses it, the quiet poll stays at 15 s (5,760 checks a day) until that is repaired.
+
 App difference: the answer of a turn the CLI started by itself normally arrives as today; if the row change is missed it can be up to 60 s late (today about 5 s).
 
 Limit: with many Bots working all day, rows change all the time and the saving is mostly in quiet hours (quiet: 16,000 → 1,440 checks a day). Not verified: that every short self-started turn produces a row change. The 60 s poll is the bound either way.
@@ -31,7 +33,11 @@ Saves: transfer, and the app's parse and redraw. Does not save: the server's rea
 
 App difference: none for an app that sends no `If-None-Match`. To gain, an app keeps the last body and sends the tag (Apple: `conditional: true`; BellTeam.Core: extend the held member list to these paths). A value is never late: the tag is of the current body.
 
-Before: not measured (production logs are not readable from this seat).
+Conditions agreed with Princess (2027-01-02): `cache-control: no-store` stays; the tag is of the body for exactly that path and query; a request without a tag gets what it gets today. Apps hold only the newest page (no `before`/`after` cursor), so kept bodies stay bounded.
+
+Before (production Body log around 2027-01-02 00:00 JST, all clients together, from Princess): `GET /api/rooms` 73-81 a minute at 77 KB; one open room's messages 229 a minute at 23 KB; about 11 MB a minute. It is a transfer saving, not a cure for app CPU (decoding was a small part in the recording on the Owner's Mac).
+
+App steps after the server is live: Anis (BellTeam.Core: Windows, Linux, Android) and Rapi (Apple).
 
 ## D8a: writes per delivery status
 
@@ -41,7 +47,7 @@ Changes:
 - No room row for the step to `dispatching`. No app draws it differently from `queued` (Apple and BellTeam.Core only count both as unfinished).
 - fsync stays for a received message, a delivery status (no-replay rule, durable-receipt.md) and `kind: 'answer'` / `'error'` words. It is dropped for plain interim words and delivery summaries.
 
-App difference: a room row stays `queued` until `running`. After a host power cut (not a process restart) the last seconds of plain interim words or a summary line can be gone; the words remain in the CLI's own record.
+Princess confirmed no app draws `dispatching` differently. App difference: a room row stays `queued` until `running`. After a host power cut (not a process restart) the last seconds of plain interim words or a summary line can be gone; the words remain in the CLI's own record.
 
 Before: direct log 643 MB in total. Status and word counts per day: not measured (not readable from this seat).
 
