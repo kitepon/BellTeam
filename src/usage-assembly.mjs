@@ -68,7 +68,7 @@ export function createUsageAssembly({ root, exchangeMutex, environment = {}, sea
   let settleServices
   const servicesReady = new Promise(resolve => { settleServices = resolve })
   const credentials = {
-    // terminals/cancelled-card.md: only terminal cards (botId null) cross this port.
+    // Only terminal cards (botId null) cross this port (terminals' watch of cancelled cards).
     watchCancelled: listener => facade.secretRequests.watchLifecycle(({ event, item }) => {
       if (event === 'cancelled' && item.botId === null) listener({ terminalId: item.terminalId, purpose: item.purpose, requestId: item.id })
     }),
