@@ -2,8 +2,10 @@ import Foundation
 
 // サーバーの履歴を正本とし、受付前の本人発言だけを画面内で重ねる。
 struct ConversationTimelineState {
-    private(set) var receivedMessages: [TimelineMessage] = []
-    private var pendingSends: [PendingSend] = []
+    private(set) var receivedMessages: [TimelineMessage] = [] { didSet { revision += 1 } }
+    private var pendingSends: [PendingSend] = [] { didSet { if pendingSends != oldValue { revision += 1 } } }
+    /// Names the content of `visibleMessages`: every mutator writes only on a change, so an equal number means equal rows.
+    private(set) var revision = 0
 
     var visibleMessages: [TimelineMessage] {
         guard !pendingSends.isEmpty else { return receivedMessages }
@@ -73,11 +75,16 @@ struct ConversationTimelineState {
         var updated = receivedMessages
         let indices = Dictionary(uniqueKeysWithValues: updated.enumerated().map { ($0.element.id, $0.offset) })
         var additions: [TimelineMessage] = []
+        var changed = false
         for item in page {
-            if let index = indices[item.id] { updated[index] = item } else { additions.append(item) }
+            if let index = indices[item.id] {
+                if updated[index] != item { updated[index] = item; changed = true }
+            } else {
+                additions.append(item)
+            }
         }
-        if let index = indices[before] { updated.insert(contentsOf: additions, at: index) }
-        if updated != receivedMessages { receivedMessages = updated }
+        if let index = indices[before], !additions.isEmpty { updated.insert(contentsOf: additions, at: index); changed = true }
+        if changed { receivedMessages = updated }
         reconcileAcceptedSends()
         return !additions.isEmpty && indices[before] != nil
     }
@@ -114,6 +121,21 @@ struct ConversationTimelineState {
     }
 }
 
+/// The rows the log draws. Folds once per `revision`: each pass of the screen then reads the same array,
+/// so comparing it with the last one is an identity check of its storage (conversation.md "Log layout and reading position").
+final class FoldedRows {
+    private var revision: Int?
+    private var rows: [TimelineMessage] = []
+
+    func callAsFunction(_ timeline: ConversationTimelineState, inRoom: Bool) -> [TimelineMessage] {
+        if revision != timeline.revision {
+            rows = timeline.visibleMessages.machineFolded(inRoom: inRoom)
+            revision = timeline.revision
+        }
+        return rows
+    }
+}
+
 /// Reads, just before its successor, each unfinished held row that the base reads (`base`) did not return.
 /// A failed read ends it; the merged rows stay and the next refresh asks again.
 @MainActor
@@ -135,7 +157,7 @@ func rereadUnfinishedRows(base: Set<String>, timeline: () -> ConversationTimelin
     }
 }
 
-private struct PendingSend {
+private struct PendingSend: Equatable {
     let id: String
     let body: String
     let imageCount: Int

@@ -330,6 +330,8 @@ On every refresh of a conversation (change event, reconnect, return to the app),
 
 A failed extra page does not discard the merged base reads and shows no conversation error.
 
+Apple: the pages of one refresh reach the screen in one write after the last read, and a refresh that changed no row writes nothing (each write draws the whole conversation again).
+
 | When a held row is | What a refresh does |
 | --- | --- |
 | unfinished, within the newest 10 or after the last held id | the existing reads update it |

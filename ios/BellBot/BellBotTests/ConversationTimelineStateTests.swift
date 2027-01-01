@@ -129,6 +129,32 @@ final class ConversationTimelineStateTests: XCTestCase {
         XCTAssertEqual(state.receivedMessages.map(\.id), ["u", "t"])
     }
 
+    func testRevisionMovesOnlyWhenARowChangesAndTheFoldIsKeptUntilThen() throws {
+        let first = try message("first", text: "依頼")
+        let second = try message("second", text: "回答", delivery: "delivered")
+        var state = ConversationTimelineState()
+        state.replaceReceived([first, second])
+        let revision = state.revision
+        let folded = FoldedRows()
+        let rows = folded(state, inRoom: false)
+
+        XCTAssertEqual(state.mergeRefresh(latest: [first, second], after: []), 0)
+        XCTAssertFalse(state.upsert([first], before: "second"))
+        state.replaceReceived([first, second])
+        state.rejectSend(id: "absent")
+        XCTAssertEqual(state.revision, revision)
+        let again = folded(state, inRoom: false)
+        XCTAssertTrue(rows.withUnsafeBufferPointer { held in again.withUnsafeBufferPointer { held.baseAddress == $0.baseAddress } })
+
+        XCTAssertFalse(state.upsert([try message("first", text: "依頼", delivery: "delivered")], before: "second"))
+        XCTAssertNotEqual(state.revision, revision)
+        XCTAssertEqual(folded(state, inRoom: false).first?.delivery, "delivered")
+        let sent = state.revision
+        state.beginSend(id: "local", body: "次", imageCount: 0, at: "2026-10-23T00:00:02Z")
+        XCTAssertNotEqual(state.revision, sent)
+        XCTAssertEqual(folded(state, inRoom: false).map(\.id), ["first", "second", "local"])
+    }
+
     private func message(_ id: String, text: String, delivery: String = "running") throws -> TimelineMessage {
         let data = try JSONSerialization.data(withJSONObject: [
             "id": id, "kind": "message", "direction": "outgoing", "at": "2026-10-23T00:00:00Z",
