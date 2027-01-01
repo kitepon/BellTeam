@@ -381,6 +381,12 @@ public sealed record MessagePage
     public required TimelineMessage[] Items { get; init; }
     [JsonPropertyName("has_more")] public required bool HasMore { get; init; }
 }
+// GET <conversation>/messages?ids= (read-light.md D7b). An older server ignores ids and answers the newest page, which has no by_ids.
+public sealed record RowsByIdResponse
+{
+    public required TimelineMessage[] Items { get; init; }
+    [JsonPropertyName("by_ids")] public bool ByIds { get; init; }
+}
 public sealed record BotsResponse { public required Bot[] Bots { get; init; } }
 public sealed record RoomsResponse { public required Room[] Rooms { get; init; } }
 public sealed record ChatTarget(string Id, bool IsRoom)
