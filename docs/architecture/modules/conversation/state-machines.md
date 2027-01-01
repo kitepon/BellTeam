@@ -1,8 +1,8 @@
 # Conversation: state machines (design of c-conversation, batch 1)
 
-Status: design for audit; nothing is coded. Rules: [writing.md](../diagrams/writing.md) "Write a state machine". The first version of each machine does what the code does today, mistakes included. A machine has no `invoke` or context: data and timers whose delay is not a constant stay in today's code, which sends the event.
+Status: design. No public contract changes, so it has no audit (user rule `specialists.design-audit`). Rules: [writing.md](../diagrams/writing.md) "Write a state machine". The first version of each machine does what the code does today, mistakes included. A machine has no `invoke` or context: data and timers whose delay is not a constant stay in today's code, which sends the event.
 
-Batch 1 covers every state **drawing** of this module. States that exist only in code are listed in the last section and are designed in batch 2, before c-conversation closes.
+Batch 1 covers every state **drawing** of this module. States that exist only in code are decided in batch 2, below.
 
 ## What happens to each drawing
 
@@ -92,7 +92,151 @@ Growth of the file is read inside `built`. `index.built` becomes `value === 'bui
 
 One pull request each, through Epinel: M1, M5, M4, M3, M2. M2 waits for Molly's payload change; so does any other machine that a packaged module loads (M1 is also in the lattice payload through `add-gate.mjs`).
 
-## Batch 2: states in code with no drawing
+## Batch 2: states that exist only in code
 
-Found by reading the code on 2027-01-01; each still needs a decision (machine, or not a state with the reason): channel calls (caller and receiver), native delivery registration, delivery release, background report, image-save lease, fork relay (`askReadonly`), self-turns watcher and per-Bot follow, receipt wait (growing delay, rate limit, clone row moved to main), HTTP timeline watch, room registry watch, room schedule once → disabled, asset removal, conversation reader retire.
-Proposed not states: module start / quiesce / exit (they belong to the `runtime` module controller), caches, watermarks, promise serialization chains, fold state of one pass over a log (tool run, ACP text run).
+Read on 2027-01-01. The rules of batch 1 apply. Counters, slot accounting (`released`), byte budgets and promise chains beside these states stay as data in the code. Every pair not in a table changes nothing or is refused exactly as today.
+
+### M6 `src/conversation-call.machine.json` (one per outgoing call, memory)
+
+| From | Event | To |
+| --- | --- | --- |
+| sent | ACCEPTED | accepted |
+| accepted | ADMITTED (`user.turn`, once) | admitted |
+| accepted, admitted | RESULT (result announced) | replying |
+| accepted | CONTROL_RESULT | done |
+| accepted, admitted | TIMEOUT with a native continuation (parent root: `fork.ask`, or admitted `user.turn`) | native (no timer) |
+| native | NATIVE_SETTLED | accepted or admitted, as before |
+| native | RESULT | replying |
+| sent, accepted, admitted, replying | TIMEOUT otherwise | abandoned: the caller's promise is rejected, the slot stays |
+| abandoned | ACCEPTED, RESULT | abandoned |
+| replying, abandoned | BODY | done |
+| any but done | ERROR, FAILED (channel dead) | done |
+
+A callback call of a dead channel is done only after its effects ended (`childClosed`), as today.
+
+### M7 `src/conversation-call-entry.machine.json` (one per incoming call, memory)
+
+| From | Event | To |
+| --- | --- | --- |
+| received (capacity and `accept` passed) | BODY_OPEN (streamed params) | receiving |
+| received (inline params), receiving | RUN | executing |
+| received, receiving | BUSY (byte budget), FAILED | finished |
+| executing | ANSWER (not `control`) | replying, waits `result-ready` |
+| executing | ANSWER (`control`), ERROR | finished |
+| replying | SENT, ERROR | finished |
+| executing | FAILED | executing (it ends with its own work) |
+| replying | FAILED | finished (the wait is rejected) |
+
+### M8 `src/conversation-background-parent.machine.json` (one per background job, parent, memory)
+
+| From | Event | To |
+| --- | --- | --- |
+| working | END_REQUESTED | ending |
+| ending | COMPLETE | completing (waits the direct effects) |
+| completing | ACKED | closed |
+| any but closed | FAILED | unconfirmed (every job of this parent; `reaped` still settles each one) |
+
+### M9 `src/conversation-background-child.machine.json` (one per background job, child, memory)
+
+| From | Event | To |
+| --- | --- | --- |
+| issued | END_ACKED | issuedEnded |
+| issued / issuedEnded | TRACK | working / workingEnded |
+| working | END_ACKED | workingEnded |
+| workingEnded | COMPLETE_SENT | sent |
+| sent | ACK | closed |
+| any but closed | FAILED | unconfirmed |
+
+### M10 `src/conversation-delivery-release.machine.json` (one per delivery binding, parent, memory)
+
+| From | Event | To |
+| --- | --- | --- |
+| registered | TERMINAL (the delivery ended) | sent |
+| sent | ACK (same binding) | released |
+| registered, sent | FAILED (send error, bad frame, `reaped`) | unconfirmed (every pending binding) |
+
+The child's `closing` set only refuses a second frame while the first one runs: not a state.
+
+### M11 `src/conversation-native-delivery.machine.json` (one per delivery, child, memory)
+
+| From | Event | To |
+| --- | --- | --- |
+| open | USER_COMPLETE (a turn whose own row is saved) | replied |
+| open, replied | RELEASE (no callback running) | released |
+
+A second USER_COMPLETE and a RELEASE with a callback running are refused, as today (`active` is a counter).
+
+### M12 `src/receipt-wait.machine.json` (one per delivery ID or clone lane, memory)
+
+| From | Event | To |
+| --- | --- | --- |
+| none, due, limitDue, delayed | DELAY | delayed (1 s doubling to 60 s) |
+| any | RATE_LIMITED | limited (until `resetAt`, at most 6 h) |
+| delayed / limited | TIMER | due / limitDue |
+| delayed, due | LANE_RELEASED | none |
+| limited, limitDue | LIMIT_RELEASED | none |
+| any | SETTLED (accepted or terminal) | none |
+
+### M13 `src/receipt-route.machine.json` (one per row sent to a clone, memory)
+
+| From | Event | To |
+| --- | --- | --- |
+| clone | ROUTED_MAIN | main (the main lane sends it) |
+| main | SETTLED | gone |
+| clone | SETTLED | gone |
+
+### M14 `src/room-schedule.machine.json` (one per room schedule, saved as `enabled` in `schedule.json`)
+
+| From | Event | To |
+| --- | --- | --- |
+| enabled | CONSUMED (`once`: claim, skip or mark) | disabled |
+| enabled | CLAIMED (repeating) | enabled |
+| disabled | MARKED (run by hand) | disabled |
+| enabled, disabled | SAVED_ON / SAVED_OFF | enabled / disabled |
+| enabled, disabled | REMOVE | removed |
+
+The Bot schedule machine of `members` is not reused: it is that module's file and has states a room schedule has not.
+
+### M15 `src/self-turns-follow.machine.json` (one per Bot, memory; the cursor stays in `self-turns.json`)
+
+| From | Event | To |
+| --- | --- | --- |
+| settled, pending | READ_STARTED, CHECK_FAILED | pending |
+| pending | READ_COMPLETE | settled |
+| pending | READ_DEFERRED (`projection_pending`, `ambiguous_parent`, error) | pending |
+| pending | BOT_GONE (left the set during the read) | settled |
+
+A pending Bot is read on the next poll without a check. Whether the Bot has a cursor is data.
+
+### M16 `src/fork-notice.machine.json` (one per inquiry, memory; rebuilt from the log)
+
+| From | Event | To |
+| --- | --- | --- |
+| live | ANSWERED to a seat asker, RELAYED, NOT_ACCEPTED, REFUSAL_SAVED | done |
+| live | RELAY_FAILED | owed |
+| live | REFUSAL_WRITE_FAILED | refused |
+| (start) | found owed by the first scan | owed |
+| owed, refused | SWEEP | relaying / settling (claimed) |
+| relaying | RELAYED, GONE (Bot deleted) | done |
+| relaying | RELAY_FAILED | owed |
+| settling | REFUSAL_SAVED / REFUSAL_WRITE_FAILED | done / refused |
+
+### M17 `src/fork-sweep.machine.json` (one per process, memory)
+
+| From | Event | To |
+| --- | --- | --- |
+| unscanned | SCANNED (the whole first scan ended) | scanned |
+
+A failed scan stays `unscanned` and the next sweep repeats it.
+
+### Not states of this module
+
+| Code | Why |
+| --- | --- |
+| image-save lease, asset removal (`conversation-assets.mjs`) | the file belongs to `runtime` |
+| native continuation, operation and delivery lifetimes (`conversation-lifetimes.mjs`) | the file belongs to `execution` |
+| self-turns timer and `stopped`, message watch on/off | start and quiesce, which the `runtime` module controller owns |
+| notification batching of `http-events.mjs` and `room-registry.watch` | a batch buffer: changes are joined, no decision depends on the past |
+| log reader retire (`conversation-store.mjs`) | a cached descriptor of one file generation |
+| stream subscribers | whether a response is open is held by Node |
+| watermarks, caches, promise chains, fold state of one pass | counters and caches |
