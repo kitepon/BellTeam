@@ -595,7 +595,7 @@ views {
     integration.http <- integration.updates 'snapshot with a status line per component, localized by Accept-Language'
     integration.http -> integration.updates 'catalog-check: refresh both Host catalog stores'
     integration.updates -> runtime 'checkCatalog on the module and container stores'
-    integration.updates -> diagnostics 'UPDATE_CATALOG_CHECK_FAILED when the second store fails; a first store failure goes to the caller'
+    integration.updates -> diagnostics 'UPDATE_CATALOG_CHECK_FAILED when the second store fails; a first store failure goes to the caller, and with a named tag so does the second'
   }
 
   dynamic view integration_update_apply {

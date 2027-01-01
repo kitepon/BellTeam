@@ -137,14 +137,18 @@ export function createUpdateCenter({ browserRuntime = null, gateway = () => null
     watch(listener) { events.on('change', listener); return () => events.off('change', listener) },
     // Module rows and the container row read separate Host catalog stores; one Owner check refreshes both
     // (2026-11-08: the container row otherwise waited for its 30 min timer). The first store's result is returned.
-    checkCatalog() {
-      const checks = [moduleCatalog?.checkCatalog(), host?.checkCatalog?.()].filter(Boolean)
+    checkCatalog(tag) {
+      const checks = [moduleCatalog?.checkCatalog(tag), host?.checkCatalog?.(tag)].filter(Boolean)
       if (!checks.length) throw unavailable()
       return Promise.allSettled(checks).then(([first, ...rest]) => {
         // A failed second store does not fail the Owner's call, but it is reported, never silent.
         for (const result of rest) if (result.status === 'rejected') try { onCatalogCheckError(result.reason) } catch {}
         if (first.status === 'rejected') throw first.reason
-        return first.value
+        if (tag === undefined) return first.value
+        // A named tag is held only if every store took it; answering for one alone would swap a mix of versions.
+        const rejected = rest.find(result => result.status === 'rejected')
+        if (rejected) throw rejected.reason
+        return rest.find(result => result.value?.status !== 'verified')?.value ?? first.value
       })
     },
     jobs: ({ runtime = false } = {}) => jobReader ? jobReader.jobs().then(value => visibleJobs(value, runtime)) : Promise.resolve({ jobs: [] }),

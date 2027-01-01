@@ -648,7 +648,7 @@ stop失敗は既502/BOT_STOP_UNCONFIRMED/messageを保持し、元errorのdata p
 
 流れの図: `integration_update_inspect_close`（`diagrams show integration_update_inspect_close`）。
 
-`POST /api/updates/catalog-check`（空body、他methodは405、Owner認証/internal 403は他の/api/updates経路と同じ）は`updateCenter.checkCatalog()`→module catalog→既module clientの`checkCatalog`で公式catalog取得を一回要求し、200 `{publication:{status,checkedAt,error}}`を返す。取得失敗もstatus:failedの200。GET `/api/updates`は変更しない。
+`POST /api/updates/catalog-check`（空body、任意のquery `tag`は[試験した版の名指し](../distribution/production-first.md#naming-the-tested-catalog)、他methodは405、Owner認証/internal 403は他の/api/updates経路と同じ）は`updateCenter.checkCatalog()`→module catalog→既module clientの`checkCatalog`で公式catalog取得を一回要求し、200 `{publication:{status,checkedAt,error}}`を返す。取得失敗もstatus:failedの200。`tag`を指定した時は二つの置き場の両方が取れた時だけ`verified`で、片方でも失敗ならその失敗（status:failedまたはerror）を返す。`tag`一つ以外のqueryと形の違う値は400 `HOST_UPDATE_ARGUMENTS`で、置き場を呼ばない。GET `/api/updates`は変更しない。
 
 `GET /api/updates/operations/:requestId/reconciliation/:installRequestId`は共通ledgerの保存結果だけを返し、backend readやinspectionを発行しない。同URIの明示POSTは閉`{action:"inspect",originalOperationSha256}`だけを受ける。既Owner認証と同requestのfresh認可を通した私有grantが必要で、内部席/bodyのactorやgrant JSONでは発行できない。runtimeのinspection先行I/O v1と同validator/hashを使い、元UUID/plan/component/source/target/original unknown SHAへ束縛する。公開副資源は元phaseと閉inspection概要だけ、private target/storage/path/証明本文は出さない。
 

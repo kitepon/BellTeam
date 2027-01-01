@@ -89,7 +89,7 @@ export function createContainerUpdateClient(path = socketPath) {
     },
     catalog: componentId => call('catalog', { componentId }),
     // Official fetch (3 x 15 s) + verification (120 s), possibly queued behind one running refresh.
-    checkCatalog: () => call('checkCatalog', {}, 360000),
+    checkCatalog: tag => call('checkCatalog', tag === undefined ? {} : { tag }, 360000),
     plan: params => call('plan', params, undefined, true),
     planModuleInstall: params => call('plan', params, undefined, true),
     startModuleInstall: ({ requestId, planId, idempotencyKey }) => call('start', { requestId, planId, confirmContainerRestart: false, ...(idempotencyKey === undefined ? {} : { idempotencyKey }) }, undefined, true),

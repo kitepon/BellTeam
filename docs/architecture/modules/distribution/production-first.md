@@ -16,6 +16,21 @@ The Owner allowed the automatic build on each main merge, for the developer repo
 
 `BELLTEAM_UPDATE_CHANNEL: candidate` on the `bellteam` service in the model the updater holds for that install. A Body swap there passes it to both host updaters in the same recreate. The labs set their candidate channel as today.
 
+## Naming the tested catalog
+
+Every merge publishes a newer candidate, and an updater offers only the newest, so the tested rows would be replaced during test or swap. An updater can be told to take one release tag instead. It is the same read as promotion: that release's signed assets, verified before use.
+
+| `checkCatalog` with | What the updater holds |
+|---|---|
+| `{tag}` | that release's catalog, even when a newer one was already accepted. The 15-minute timer, a service restart and a Body swap keep it (`catalog/named.json` in the updater's volume) |
+| no tag | the name is released: the newest of its channel, as before |
+
+The input is `POST /api/updates/catalog-check?tag=updates-YYYYMMDDTHHMMSSZ`; both stores (Body and module) get it. A store keeps its previous catalog when the named one cannot be read or verified, and reports `failed`.
+
+Accepting an older named catalog drops the newer releases from the store, because a lookup refuses a store that holds a release newer than the accepted one. They are fetched again after the name is released.
+
+A Body from before this input ignores the name, so swapping the Body to such a release releases it: swap the modules first.
+
 ## A module goes alone
 
 `developer-channel.yml` builds, per main merge, each component whose packaged files differ from the commit of its row in the newest candidate catalog, and `publish-update-catalog.yml` replaces only those rows and signs. No catalog pull request waits. One run builds at a time and one catalog comes out of it, so parts of one merge appear together (a module waits for a Body built from the same merge, not for other merges' trains). A failed build keeps its row and is built again by the next merge; with no successful build nothing is published.
