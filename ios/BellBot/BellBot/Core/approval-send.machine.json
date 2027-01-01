@@ -1,0 +1,45 @@
+{
+  "id": "apple-approval-send",
+  "version": "1",
+  "initial": "idle",
+  "description": "one answer, secret or hold of one decision on its way; nothing is sent again by itself",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person presses answer, send, cancel, hold or resume",
+      "on": {
+        "PRESSED": {
+          "target": "sending"
+        }
+      }
+    },
+    "sending": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the connector has answered; the form is off and a second press is nothing",
+      "on": {
+        "ACCEPTED": {
+          "target": "awaiting-record"
+        },
+        "FINISHED": {
+          "target": "idle",
+          "description": "closed elsewhere, changed, unknown or refused; the input stays and a note says which"
+        }
+      }
+    },
+    "awaiting-record": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the record leaves the status it was sent from, or is gone; the form stays off",
+      "on": {
+        "FINISHED": {
+          "target": "idle"
+        }
+      }
+    }
+  }
+}

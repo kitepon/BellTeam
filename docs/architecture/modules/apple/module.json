@@ -5,6 +5,11 @@
   "source": [
     "ios/BellBot",
     "ios/BellBot/BellBot/Core/seat-approval.machine.json",
+    "ios/BellBot/BellBot/Core/approval-answer-form.machine.json",
+    "ios/BellBot/BellBot/Core/approval-send.machine.json",
+    "ios/BellBot/BellBot/Views/composer-send.machine.json",
+    "ios/BellBot/BellBot/Views/retention-write.machine.json",
+    "ios/BellBot/BellBot/Views/ai-language-save.machine.json",
     "ios/BellBot/BellBot/Core/terminal-folder-picker.machine.json",
     "ios/BellBot/BellBot/Core/harness-login.machine.json",
     "ios/BellBot/BellBot/Views/account-limit-reset.machine.json",

@@ -1,0 +1,69 @@
+{
+  "id": "apple-approval-answer-form",
+  "version": "1",
+  "initial": "choosing",
+  "description": "which answer form one pending decision shows; an accepted answer, a closed decision or leaving the box drops the input, and with it this state",
+  "states": {
+    "choosing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person picks an option or chooses to write an instruction",
+      "on": {
+        "PICKED": {
+          "target": "confirming"
+        },
+        "WRITE_CHOSEN": {
+          "target": "writing"
+        }
+      }
+    },
+    "confirming": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person stops, or the chosen option is gone or the record is amended",
+      "on": {
+        "PICKED": {
+          "target": "confirming"
+        },
+        "WRITE_CHOSEN": {
+          "target": "writing"
+        },
+        "STOPPED": {
+          "target": "choosing",
+          "description": "all input of this decision is cleared"
+        },
+        "OPTION_GONE": {
+          "target": "choosing"
+        },
+        "AMENDED": {
+          "target": "choosing",
+          "description": "instruction, comment and files stay"
+        }
+      }
+    },
+    "writing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person stops or the record is amended",
+      "on": {
+        "PICKED": {
+          "target": "confirming"
+        },
+        "WRITE_CHOSEN": {
+          "target": "writing"
+        },
+        "STOPPED": {
+          "target": "choosing",
+          "description": "all input of this decision is cleared"
+        },
+        "AMENDED": {
+          "target": "choosing",
+          "description": "instruction, comment and files stay"
+        }
+      }
+    }
+  }
+}

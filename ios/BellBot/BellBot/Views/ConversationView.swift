@@ -64,7 +64,8 @@ private struct ConversationContent: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var timeline = ConversationTimelineState()
     @State private var folded = FoldedRows()
-    @State private var awaitingSendResponse = false
+    @StateObject private var composerSend = StateMachineRunner("composer-send.machine.json")
+    private var awaitingSendResponse: Bool { composerSend.isIn("waiting") }
     @State private var queue: [QueueItem] = []
     @State private var hasMore = false
     @State private var loading = true
@@ -1202,19 +1203,19 @@ private struct ConversationContent: View {
         replyingTo = nil
         errorText = nil
         sendError = nil
-        awaitingSendResponse = true
+        composerSend.take("SEND")
         timeline.beginSend(id: pendingID, body: message, imageCount: sent.count, fileNames: sentFiles.map(\.name), at: Date().ISO8601Format(), replyTo: reply)
         hasUnreadMessages = false
         scrollToBottomRevision += 1
         do { try await store.authorizeAIUse(target: target) }
         catch let error where BellAPIError.isAuthenticationError(error) {
-            awaitingSendResponse = false
+            composerSend.take("FAILED")
             restoreUnconfirmedSend(id: pendingID, message: message, images: sent, files: sentFiles, reply: reply)
             store.requireLogin(for: error)
             return
         }
         catch {
-            awaitingSendResponse = false
+            composerSend.take("FAILED")
             restoreUnconfirmedSend(id: pendingID, message: message, images: sent, files: sentFiles, reply: reply)
             sendError = error.localizedDescription
             if appIsActive { await load() }
@@ -1235,13 +1236,13 @@ private struct ConversationContent: View {
             let acknowledgement = try await store.api.sendMessage(target.path + "/messages", body: body)
             let acceptedID = try acknowledgement.messageID(for: target)
             timeline.acceptSend(id: pendingID, serverID: acceptedID)
-            awaitingSendResponse = false
+            composerSend.take("ACCEPTED")
             if appIsActive {
                 await load()
                 if appIsActive { await store.refreshFromView(origin: .conversationSend) }
             }
         } catch {
-            awaitingSendResponse = false
+            composerSend.take("FAILED")
             restoreUnconfirmedSend(id: pendingID, message: message, images: sent, files: sentFiles, reply: reply)
             if !BellAPIError.isAuthenticationError(error) { sendError = BellAPIError.operationFailureMessage(error) }
             let reconcile = await SendFailureReconcileObservation.observe(error: error,

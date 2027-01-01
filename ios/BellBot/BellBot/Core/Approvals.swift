@@ -256,7 +256,36 @@ final class ApprovalsModel: ObservableObject {
     struct Note: Equatable { let text: String; let tone: SettingsTone }
     enum Choice: Equatable { case option(String), text }
     /// What the Owner has typed for one decision. Memory only; a typed secret is never here.
-    struct AnswerInput { var choice: Choice?; var draft = ""; var comment = ""; var files: [PendingFile] = [] }
+    @MainActor struct AnswerInput {
+        /// nil: nothing was chosen yet.
+        private var form: StateMachineRunner?
+        private var option = ""
+        var draft = ""; var comment = ""; var files: [PendingFile] = []
+
+        init(choice: Choice? = nil, draft: String = "", comment: String = "", files: [PendingFile] = []) {
+            self.draft = draft; self.comment = comment; self.files = files
+            if let choice { choose(choice) }
+        }
+
+        var choice: Choice? {
+            guard let form else { return nil }
+            return form.isIn("confirming") ? .option(option) : form.isIn("writing") ? .text : nil
+        }
+
+        mutating func choose(_ choice: Choice) {
+            let form = form ?? StateMachineRunner("approval-answer-form.machine.json")
+            if case .option(let id) = choice { option = id; form.take("PICKED") } else { form.take("WRITE_CHOSEN") }
+            self.form = form
+        }
+
+        mutating func stop() {
+            form?.take("STOPPED")
+            draft = ""; comment = ""; files = []
+        }
+
+        mutating func amended() { form?.take("AMENDED") }
+        mutating func optionGone() { form?.take("OPTION_GONE") }
+    }
 
     let link: ApprovalBoxLink
     @Published private(set) var gate: Gate = .loading
@@ -265,7 +294,19 @@ final class ApprovalsModel: ObservableObject {
     @Published private(set) var done: [ApprovalDecision] = []
     @Published private(set) var doneCursor: String?
     @Published private(set) var doneLoaded = false
-    @Published private(set) var sending: Set<String> = []
+    /// Each decision's send. A decision without an entry is idle.
+    @Published private var sends: [String: StateMachineRunner] = [:]
+    var sending: Set<String> { Set(sends.keys) }
+
+    /// False: the decision's state has nothing for this event.
+    @discardableResult
+    private func step(_ id: String, _ event: String) -> Bool {
+        let send = sends[id] ?? StateMachineRunner("approval-send.machine.json")
+        let taken = send.take(event)
+        sends[id] = send.isIn("idle") ? nil : send
+        return taken
+    }
+
     @Published private(set) var notes: [String: Note] = [:]
     /// decision id -> typed input, so it never follows the view to another decision (approvals.md).
     @Published var inputs: [String: AnswerInput] = [:]
@@ -393,7 +434,7 @@ final class ApprovalsModel: ObservableObject {
         for r in records {
             // Closed: what was typed and an old failure note are stale.
             if Self.isClosed(r) { inputs[r.id] = nil; if wasOpen.contains(r.id) { notes[r.id] = nil; BellCrashContext.shared?.note(.approval_answered) } }
-            else if case .option(let option) = inputs[r.id]?.choice, !r.options.contains(where: { $0.id == option }) { inputs[r.id]?.choice = nil }
+            else if case .option(let option) = inputs[r.id]?.choice, !r.options.contains(where: { $0.id == option }) { inputs[r.id]?.optionGone() }
         }
         refreshGate()
         rebuild()
@@ -484,13 +525,13 @@ final class ApprovalsModel: ObservableObject {
     }
 
     private func sendSecret(_ d: ApprovalDecision, sent: String, unknown: String, refused: String, _ work: () async -> ApprovalWriteOutcome) async {
-        guard sending.insert(d.id).inserted else { return }  // a second press before the redraw
+        guard step(d.id, "PRESSED") else { return }  // a second press before the redraw
         BellCrashContext.shared?.note(.approval_secret)
         BellCrashContext.shared?.note(.approval_sending)
         notes[d.id] = nil
-        defer { sending.remove(d.id) }
+        defer { step(d.id, "FINISHED") }
         switch await work() {
-        case .accepted: await recordLeft(d); notes[d.id] = Note(text: sent, tone: .green)
+        case .accepted: step(d.id, "ACCEPTED"); await recordLeft(d); notes[d.id] = Note(text: sent, tone: .green)
         case .draftKept: fail(d.id, unknown)
         case .closedElsewhere: fail(d.id, ApprovalText.closedElsewhere, .violet)
         case .stale: fail(d.id, ApprovalText.conflict, .violet)
@@ -505,12 +546,13 @@ final class ApprovalsModel: ObservableObject {
 
     @discardableResult
     func send(_ d: ApprovalDecision, _ work: () async -> ApprovalWriteOutcome, accepted: () -> (text: String, tone: SettingsTone)?) async -> Bool {
-        guard sending.insert(d.id).inserted else { return false }  // a second press before the redraw
+        guard step(d.id, "PRESSED") else { return false }  // a second press before the redraw
         BellCrashContext.shared?.note(.approval_sending)
         notes[d.id] = nil
-        defer { sending.remove(d.id) }
+        defer { step(d.id, "FINISHED") }
         switch await work() {
         case .accepted:
+            step(d.id, "ACCEPTED")
             await recordLeft(d)
             if let banner = accepted() { notes[d.id] = Note(text: banner.text, tone: banner.tone) }
             return true

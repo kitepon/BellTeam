@@ -228,15 +228,7 @@ Appleには失敗理由の行がなく、他にfailedを配達失敗として読
 
 ## 送信ボタンの状態
 
-送信ボタンが押せないのは、送った要求の答えが無い間だけ（`awaitingSendResponse`）。答えの後の読み直しは止めない。
-
-```mermaid
-stateDiagram-v2
-  [*] --> Free
-  Free --> Waiting: 送信（本文か添付がある）
-  Waiting --> Free: 受付
-  Waiting --> Free: 失敗・切断・期限（本文と添付を戻す）
-```
+送信ボタンが押せないのは、送った要求の答えが無い間だけ（`awaitingSendResponse`、[composer-send.machine.json](../../../../ios/BellBot/BellBot/Views/composer-send.machine.json)）。本文か添付がある時だけ送れる。答えの後の読み直しは止めない。
 
 ## 返信（reply_to）
 

@@ -43,6 +43,28 @@ final class StateMachineRunnerTests: XCTestCase {
         }
     }
 
+    func testAnswerFormOfOneDecision() {
+        var input = ApprovalsModel.AnswerInput()
+        XCTAssertNil(input.choice)
+        input.choose(.option("a")); XCTAssertEqual(input.choice, .option("a"))
+        input.choose(.option("b")); XCTAssertEqual(input.choice, .option("b"))
+        input.comment = "c"; input.amended(); XCTAssertNil(input.choice); XCTAssertEqual(input.comment, "c")
+        input.choose(.text); input.optionGone(); XCTAssertEqual(input.choice, .text)
+        input.draft = "d"; input.stop(); XCTAssertNil(input.choice); XCTAssertEqual([input.draft, input.comment], ["", ""])
+    }
+
+    func testEventsOfTheSendAndSaveMachines() {
+        func walk(_ file: String, _ events: [(String, String)], ignored: String) {
+            let machine = StateMachineRunner(file)
+            for (event, state) in events { XCTAssertTrue(machine.take(event), "\(file) \(event)"); XCTAssertTrue(machine.isIn(state), "\(file) \(event)") }
+            XCTAssertFalse(machine.take(ignored), "\(file) \(ignored)")
+        }
+        walk("approval-send.machine.json", [("PRESSED", "sending"), ("ACCEPTED", "awaiting-record"), ("FINISHED", "idle"), ("PRESSED", "sending"), ("FINISHED", "idle")], ignored: "ACCEPTED")
+        walk("composer-send.machine.json", [("SEND", "waiting"), ("FAILED", "free"), ("SEND", "waiting"), ("ACCEPTED", "free")], ignored: "ACCEPTED")
+        walk("retention-write.machine.json", [("WRITE", "writing"), ("FINISHED", "idle")], ignored: "FINISHED")
+        walk("ai-language-save.machine.json", [("CHOSEN", "saving"), ("ANSWERED", "showing")], ignored: "ANSWERED")
+    }
+
     func testEveryMachineFileOfTheAppLoads() throws {
         let files = try XCTUnwrap(Bundle(for: StateMachineRunner.self).urls(forResourcesWithExtension: "json", subdirectory: nil))
         for file in files where file.lastPathComponent.hasSuffix(".machine.json") {
