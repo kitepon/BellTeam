@@ -5,6 +5,8 @@
   "source": [
     "src/application-services.mjs",
     "src/home-login-front.mjs",
+    "src/goal-notice.mjs",
+    "src/observer-timer.mjs",
     "src/home-login-mode.machine.json",
     "src/terminal-key-holder.machine.json",
     "src/terminal-key-holder.mjs",
@@ -178,6 +180,8 @@
     "test/http-bot-seat-notice.test.mjs",
     "test/a149-members-lease-acceptance.test.mjs",
     "test/application-runtime.test.mjs",
+    "test/goal-notice.test.mjs",
+    "test/observer-timer.test.mjs",
     "test/process-wait-parent-wiring.test.mjs",
     "test/process-wait-notice-context.test.mjs",
     "test/approval-box-secret-actor.test.mjs",
