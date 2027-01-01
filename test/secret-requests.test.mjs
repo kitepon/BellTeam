@@ -310,3 +310,38 @@ test('the Owner app language travels from the answer header to the message the B
   assert.match(sent[2], /^あなたが依頼した「token」の秘密情報入力（.+）について、入力は取り消されました。$/u)
   assert.equal(sent[3], 'あなたが選択肢で尋ねた「q」への回答です。\n\na')
 })
+
+const failNextSave = service => {
+  const save = service.save
+  service.save = async () => { service.save = save; throw new Error('ENOSPC') }
+}
+
+test('保存に失敗した入力は、もう一度入力でき、取消と取り下げで値を残さない', async t => {
+  const { service, root } = await fixture(t)
+  const values = () => readdir(join(root, 'state/secret-values/example/secrets'))
+  const leftover = async () => {
+    const request = await service.create(input)
+    failNextSave(service)
+    await assert.rejects(service.submit(request.id, 'first'), /ENOSPC/u)
+    assert.equal(service.get(request.id).status, 'pending')
+    assert.ok((await values()).includes(request.id))
+    return request.id
+  }
+  const retried = await leftover()
+  assert.equal(await readFile((await service.submit(retried, 'second')).path, 'utf8'), 'second')
+  const cancelled = await leftover()
+  await service.cancel(cancelled)
+  const withdrawn = await leftover()
+  await service.withdraw(withdrawn, input.botId)
+  assert.deepEqual(await values(), [retried])
+})
+
+test('端末の鍵の保存に失敗した値は、依頼を取り消すと残らない', async t => {
+  const { service, root } = await fixture(t)
+  const scope = { terminalId: 'owner-macbook', purpose: 'terminal.ssh' }
+  const { secretRequest } = await service.requestTerminalKey({ ...scope, label: 'key' })
+  failNextSave(service)
+  await assert.rejects(service.submit(secretRequest.id, 'dummy'), /ENOSPC/u)
+  await service.revokeTerminalRequests(scope)
+  assert.deepEqual(await readdir(join(root, 'state/secret-values/terminal-key/secrets')), [])
+})

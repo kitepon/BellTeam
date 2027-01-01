@@ -2,7 +2,7 @@ import { CardTimelines } from './card-timelines.mjs'
 import { message } from './usage/messages.mjs'
 import { randomUUID } from 'node:crypto'
 import { EventEmitter } from 'node:events'
-import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { SecretCredentials, normalizeCredentialScope } from './usage/secret-credentials.mjs'
 
@@ -106,10 +106,15 @@ export class SecretRequests {
     })
   }
 
+  #valuePath({ toolId, id }) { return join(this.toolsDirectory, toolId, 'secrets', id) }
+  // A pending card has registered nothing: a value file on it is what a failed save left behind.
+  #discardValue(item) { return rm(this.#valuePath(item), { force: true }) }
+
   async cancelTerminalRequests(scope) {
     scope = normalizeCredentialScope(scope)
     for (const item of this.items.values()) if (item.botId === null && item.terminalId === scope.terminalId && item.purpose === scope.purpose && !item.terminalSuperseded) {
       this.loginValues.delete(item.id)
+      if (item.status === 'pending') await this.#discardValue(item)
       await this.save({ ...item, terminalSuperseded: true,
         ...(item.status === 'pending' ? { status: 'cancelled', notification: 'not_needed' } : {}) })
     }
@@ -170,7 +175,8 @@ export class SecretRequests {
     return this.finish(id, async item => {
       const directory = join(this.toolsDirectory, item.toolId, 'secrets')
       await mkdir(directory, { recursive: true, mode: 0o700 })
-      const path = join(directory, item.id)
+      const path = this.#valuePath(item)
+      await this.#discardValue(item)
       // 再送や中断後の再操作で、登録済みのファイルを上書きしない。
       await writeFile(path, value, { mode: 0o600, flag: 'wx' })
       return { ...item, status: 'submitted', path }
@@ -204,7 +210,7 @@ export class SecretRequests {
 
   async cancel(id, _context, locale) {
     if (this.#submittedBotRequest(id)) return this.erase(id, {}, { locale })
-    return this.finish(id, async item => ({ ...item, status: 'cancelled' }), { locale })
+    return this.finish(id, async item => { await this.#discardValue(item); return { ...item, status: 'cancelled' } }, { locale })
   }
 
   // 依頼したBotが、未入力の自分の依頼を取り下げる。画面のカードはオーナーの取消と同じ「取消」になる。
@@ -212,7 +218,7 @@ export class SecretRequests {
   async withdraw(id, botId) {
     if (this.get(id).botId !== botId) throw new Error('SECRET_REQUEST_NOT_FOUND')
     if (this.#submittedBotRequest(id)) return this.erase(id, { withdrawn: true }, { notify: false })
-    return this.finish(id, async item => ({ ...item, status: 'cancelled', withdrawn: true }), { notify: false })
+    return this.finish(id, async item => { await this.#discardValue(item); return { ...item, status: 'cancelled', withdrawn: true } }, { notify: false })
   }
 
   #submittedBotRequest(id) { const item = this.get(id); return item.botId !== null && item.status === 'submitted' }
