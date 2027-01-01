@@ -281,6 +281,9 @@ export class CloneSeats {
     const terminal = isRemoteBot(bot)
     if (!terminal) t.requireCli(use)
     const account = t.claudeAccountBot(use) ? await t.accounts.selection('claude', use.model) : null
+    // The account this launch runs on: where its limit is recorded.
+    row.slot = account?.slot ?? null
+    if (this.state.rows.get(row.sessionName) === row) this.save()
     let options = {}
     if (!terminal) {
       const runtime = await t.captureLaunchRuntime()
@@ -392,21 +395,26 @@ export class CloneSeats {
       if (entry.abort.signal.aborted) entry.abort = new AbortController()
       const result = await t.sendToWokenSession(bot, row.sessionName, message, images, () => this.check(bot, version), native.client)
       const receipt = result.structuredContent ?? {}
+      // Input typed into a running turn voids its shared-provider quota evidence, as on a main seat.
+      if (receipt.mode === 'agent_steer' && entry.quota) entry.quota.quotaInputOverlap = true
       if ((receipt.mode === 'agent_steer' && entry.run) || !receipt.wait_process) return { steered: receipt.mode === 'agent_steer', done: entry.run ?? Promise.resolve(), unfollowed: true }
       // A new turn: the seat was idle, so it has read what was typed into it before.
       if (receipt.mode !== 'agent_steer') await t.removeRetainedImages(row.sessionName).catch(() => {}) // the input is typed: cleanup must not fail it
       const turnId = receipt.input_id ?? randomUUID(), signal = entry.abort.signal
       this.turnEvent(entry, 'TURN_STARTED')
       const words = this.followWords(row, receipt, turnId, native.client)
+      // The part of a delivery job that binds a shared-provider quota to this seat's turn.
+      const quota = entry.quota = { clone: true, bot: { ...bot, harness: row.harness, model: row.model }, nativeSession: row.sessionName, native }
       const done = (async () => {
         try {
           // The last read of the words ends before the turn is reported: words after the answer are dropped by seat-clones.
-          const completion = await t.waitUntilDone(receipt, signal, row.sessionName, null, native.client)
+          const completion = await t.waitUntilDone(receipt, signal, row.sessionName, quota, native.client)
             .finally(async () => { await words?.stop(); await this.forwardTranscript(row) })
           const answer = await t.readTurnAnswer({ session: row.sessionName, receipt }, completion, native.client)
           this.emit(row, turnId, 'completed', answer || null)
         } catch (error) {
-          if (/AITERM_TURN_RATE_LIMITED/u.test(text(error))) entry.limitUntil = this.clock() + 60 * 60_000
+          // Before the report: the input and the next clone that follow it already see the limit.
+          await this.recordLimit(bot, row, entry, error)
           this.emit(row, turnId, signal.aborted ? 'stopped' : 'failed', null)
           throw error
         } finally {
@@ -422,6 +430,17 @@ export class CloneSeats {
     } finally {
       if (!followed) native.release()
     }
+  }
+
+  // A limit holds this clone until the reset read from it (one hour when none) and is recorded on its account.
+  async recordLimit(bot, row, entry, error) {
+    const hour = () => this.clock() + 60 * 60_000
+    if (/AITERM_TURN_RATE_LIMITED/u.test(text(error))) entry.limitUntil = hour()
+    const limit = await this.t.recordCloneLimit(bot, row, error).catch(failure => {
+      process.stderr.write(`BellTeam clone: limit not recorded: ${row.sessionName}: ${failure.message}\n`)
+      return null
+    })
+    if (limit) entry.limitUntil = limit.resetAt ? Date.parse(limit.resetAt) : hour()
   }
 
   // SC2b: one port.run per turn; the port keeps the chat record under cwd.

@@ -3926,7 +3926,7 @@ export class AitermTransport {
     const exit = this.#watchSeatExit(receipt.launch_id, session, client)
     const abandon = new AbortController() // ends the running wait once the CLI is proven gone
     const waitSignal = signal ? AbortSignal.any([signal, abandon.signal]) : abandon.signal
-    const exited = exit.seen.then(() => { abandon.abort(); if (job) this.workState.invalidate(job.bot.id); throw cliExitedTurn() })
+    const exited = exit.seen.then(() => { abandon.abort(); if (job && !job.clone) this.workState.invalidate(job.bot.id); throw cliExitedTurn() })
     exited.catch(() => {})
     try { while (!signal?.aborted) {
       let result
@@ -4246,14 +4246,32 @@ export class AitermTransport {
   }
 
   // A seat's own limit signal -> registry entry for the slot it runs on. Returns {slot, recorded} or null.
-  recordAccountLimit(bot, error) {
+  recordAccountLimit(bot, error, ran = null) {
     if (!this.claudeAccountBot(bot) || !(error?.waitOutcome === 'rate_limited' || error?.failureCategory === 'rate_limited'
       || error?.recoveryFailure?.category === 'rate_limited')) return null
-    const slot = this.accounts.seatSlot(bot.id) ?? '1st'
+    const slot = ran ?? this.accounts.seatSlot(bot.id) ?? '1st'
     const mark = () => this.accounts.recordLimit({ harness: 'claude', slot, model: bot.model, text: error.limitText ?? error.message })
     const recorded = isRemoteBot(bot) ? this.ownerAccountDomain(bot).then(owner => owner ? mark() : null) : mark()
     recorded.catch(() => {})
     return { slot, recorded }
+  }
+
+  // clone-seats.md "Usage limit": a clone turn's limit goes to the account it ran on, on the evidence a main turn needs.
+  // Resolves null for another failure, else { resetAt } (ISO, null = unknown).
+  async recordCloneLimit(bot, row, error) {
+    const failure = error?.recoveryFailure
+    if (![error?.waitOutcome, error?.failureCategory, failure?.category].includes('rate_limited')) return null
+    const use = { ...bot, harness: row.harness, model: row.model }, claude = this.claudeAccountBot(use)
+    const read = claude ? parseLimitText(error.limitText ?? '', { now: this.accounts.now?.() ?? Date.now(), timeZone: this.accounts.timeZone }).resetAt
+      : failure?.quotaResetAt ?? null
+    let recorded = null
+    // A Claude fallback step of another home needs a named reset time (recordFallbackClaudeLimit). A row without a slot is not guessed.
+    if (claude) {
+      if (row.slot && (read || this.claudeAccountBot(bot))) recorded = await this.recordAccountLimit(use, error, row.slot).recorded
+    } else if (failure?.quotaExceeded && this.homeAccountBot(use) && failure.vendor === use.harness && await this.ownerAccountDomain(use, use.harness)) {
+      recorded = await this.recordSharedQuota(use, failure)
+    }
+    return { resetAt: recorded?.resetAt ?? read }
   }
 
   // E6: the seat's login failed. Marks the slot signed out (or only this seat, when it ran an older token) and continues

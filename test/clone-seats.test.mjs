@@ -307,3 +307,47 @@ test('a terminal member clone launches on the terminal, forwards its transcript 
   assert.deepEqual(await transport.stopClone(input()), { result: 'absent' })
   assert.equal(revoked.length, 1)
 })
+
+// Runs one clone turn that ends with `failure` and returns what reached the account registry.
+async function limitedTurn(t, { bot = {}, slot = '2nd', failure }) {
+  const f = await fixture(t), recorded = [], now = Date.now()
+  Object.assign(f.bot, bot)
+  f.transport.accounts = { timeZone: 'UTC', now: () => now, selection: async () => ({ slot }), knownLimit: async () => null, limitFor: () => [],
+    seatSlot: () => '1st', turnSucceeded: async () => {},
+    recordLimit: async input => { recorded.push(input); return { resetAt: new Date(now + 2 * 60 * 60_000).toISOString() } } }
+  if (failure) f.transport.waitUntilDone = async () => { throw Object.assign(new Error('AITERM_TURN_RATE_LIMITED: limit'), failure) }
+  else quotaSeat(f)
+  await f.transport.runClone(f.input())
+  await Promise.all(f.tracked)
+  return { f, recorded, now }
+}
+
+test('a clone limit is recorded on the slot the clone ran on, and the clone is held until its reset', async t => {
+  const limitText = "You've hit your weekly limit · resets 3pm (UTC)"
+  const { f, recorded, now } = await limitedTurn(t, { failure: { waitOutcome: 'rate_limited', limitText } })
+  assert.deepEqual(recorded, [{ harness: 'claude', slot: '2nd', model: null, text: limitText }])
+  assert.equal((await f.registry())[NAME].slot, '2nd')
+  const resetAt = new Date(now + 2 * 60 * 60_000).toISOString()
+  assert.deepEqual(f.transport.cloneSeats.limitWait(f.bot.id, CLONE), { resetAt })
+  await assert.rejects(f.transport.sendClone(NAME, 'more'), { code: 'BOT_RATE_LIMIT_WAIT' })
+})
+
+// A codex seat whose wait reports its provider quota, as Aiterm does: the real wait path reads and binds the evidence.
+function quotaSeat(f) {
+  const call = f.transport.client.call, launch = 'b'.repeat(32)
+  f.transport.client.call = async (name, args, options) => {
+    if (name === 'pty_list') return { structuredContent: { schema: 'aiterm.pty-list-result.v1', sessions: [{ session_id: NAME, harness: 'codex-machine', launch_id: launch, vendor_session_id: 'thread' }] } }
+    const result = await call(name, args, options)
+    if (name === 'pty_send') Object.assign(result.structuredContent, { session_id: NAME, harness: 'codex-machine', vendor: 'codex', launch_id: launch })
+    return result
+  }
+  f.transport.waitProcess = async () => ({ schema: 'aiterm.agent-wait-result.v1', outcome: 'rate_limited', session_id: NAME, launch_id: launch, vendor: 'codex',
+    vendor_session_id: 'thread', operation_id: 'op', turn_id: 'turn', error_kind: null, reset_at: f.resetAt, quota_exhaustion: { source: 'codex_rollout' },
+    failure: { category: 'rate_limited', execution: 'started', terminal: true, future_effects: 'unknown', boundary: { event_cursor: 1, operation_id: 'op', turn_id: 'turn' } } })
+  f.resetAt = new Date(Date.now() + 60_000).toISOString()
+}
+
+test('a clone limit of a shared provider is recorded on that provider when its quota evidence is bound', async t => {
+  const { f, recorded } = await limitedTurn(t, { bot: { harness: 'codex', model: 'gpt' } })
+  assert.deepEqual(recorded, [{ harness: 'codex', slot: '1st', model: 'gpt', quotaGroup: undefined, resetAt: f.resetAt, text: 'codex_rollout' }])
+})
