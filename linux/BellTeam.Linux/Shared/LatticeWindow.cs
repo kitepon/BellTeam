@@ -327,7 +327,8 @@ internal sealed class LatticeChartPage : Grid
         Grid host = covers ? this : stage;   // over the stage from outside it: a dimmed (reconnecting) stage would show through the panel
         if (detailHost.Parent != host) { (detailHost.Parent as Panel)?.Children.Remove(detailHost); host.Children.Add(detailHost); }
         SetRow(detailHost, covers && !low ? 2 : 0); SetRowSpan(detailHost, low ? 3 : 1);
-        SetColumn(detailHost, covers ? 0 : 1); SetColumnSpan(detailHost, covers ? 3 : 1);
+        // The board's own columns: the 担当 list spans the rail and 接続 too.
+        SetColumn(detailHost, covers ? 0 : GetColumn(board)); SetColumnSpan(detailHost, covers ? 3 : GetColumnSpan(board));
         detailHost.Margin = covers ? default : board.Margin;
         (detailHost.Content as LatticeDetailPanel)?.Fit(low ? Bounds.Size : covers ? stage.Bounds.Size : board.Bounds.Size);
     }
