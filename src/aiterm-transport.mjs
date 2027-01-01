@@ -17,7 +17,6 @@ import { returnedExecutionError, returnedWaitFailure } from './execution-error.m
 import { AitermClient, textResult } from './aiterm-client.mjs'
 import { latestThroughlineHandoffContext, NIGHTLY_RESTART_TURNS } from './throughline-context.mjs'
 import { runWaitProcess } from './aiterm-wait-process.mjs'
-import { createRunner } from './diagrams/runner.mjs'
 import lostWaitMachine from './lost-wait.machine.json' with { type: 'json' }
 import { BotSessionState } from './bot-session-state.mjs'
 import { DeliveryJob } from './delivery-job.mjs'
@@ -29,7 +28,6 @@ import { ACCOUNT_SLOTS, ACCOUNT_HARNESSES, antigravityThirdPartyModel, bareModel
 import { quietSession } from './idle-sessions.mjs'
 import { LaunchGate } from './launch-gate.mjs'
 import { CloneSeats } from './clone-seats.mjs'
-import { createRunner } from './diagrams/runner.mjs'
 import forkLaunchMachine from './fork-launch.machine.json' with { type: 'json' }
 import { memoryPressure } from './memory-pressure.mjs'
 import { stoppedError } from './bot-execution-errors.mjs'
