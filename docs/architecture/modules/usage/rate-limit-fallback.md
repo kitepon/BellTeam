@@ -23,7 +23,7 @@ flowchart LR
 Record  = { revision: UUIDv4 | null, patterns: Pattern[0..10] }
 Update  = { expectedRevision: UUIDv4 | null, patterns: Pattern[0..10] }
 Pattern = { steps: [Home, Step[0..4]] }
-Step    = { harness: "claude" | "codex" | "grok" | "cursor" | "antigravity",
+Step    = { harness: "claude" | "codex" | "grok" | "cursor" | "antigravity" | "opencode",
             model: string, reasoningEffort?: string }
 Home    = Step, whose harness may also be "gemini-web" (developer distribution only)
 ```
@@ -65,14 +65,24 @@ Usage stores `{schema:"bellteam.rate-limit-fallback.v1",revision,patterns}` unde
 | --- | --- |
 | Gate owner | The Body: `createUsageApi` (`src/usage/http-api.mjs`) reads the `distribution-profile` port's `developerAccessAllowed` (injectable option, for tests; an omitted option takes the running distribution's profile, which is `false` on a commercial build). The Usage child never reads its own profile: a published usage archive carries the general profile even on a developer server |
 | PATCH | `gemini-web` as `steps[0]` needs `developerAccessAllowed` true; otherwise, and for `gemini-web` in `steps[1..]` on either distribution: `400 RATE_LIMIT_FALLBACK_INPUT_INVALID` before the Usage call, the same answer as today. This is the only write entrance |
-| Shape validators | `rateLimitFallbackInputValid` / `rateLimitFallbackRecordValid` (channel, result and store checks) accept `CLI_IDS` plus `gemini-web` in `steps[0]`; `steps[1..]` stay `CLI_IDS`. `CLI_IDS` itself is unchanged |
+| Shape validators | `rateLimitFallbackInputValid` / `rateLimitFallbackRecordValid` (channel, result and store checks) accept `CLI_IDS` and `opencode` at every position, plus `gemini-web` in `steps[0]`. `CLI_IDS` itself is unchanged |
 | GET, execution read | Unchanged: the stored record. A commercial server cannot have saved `gemini-web` |
 | Overlap, limits | Unchanged |
 | Native apps | The home picker offers `gemini-web` when `/api/models` lists it (or the step already holds it); target pickers never do, and a `gemini-web` home cannot be moved into a target position. Its limit is shown, matched to the step and reset as [execution defines](../execution/harness-accounts.md#gemini-web-in-the-account-list-bug-gemini-web-settings-limit-20261228) |
 | Mixed versions | New Body, older Usage child: the child refuses a `gemini-web` update (`USAGE_INPUT_INVALID`), nothing is written; other settings work |
 | Rollback | An older Body or Usage child treats a saved record holding `gemini-web` as invalid: the setting fails typed, the file stays, no fallback runs. Exit: roll forward. Before a lasting rollback, the Owner saves the list without `gemini-web` |
 
-Execution owns what a step does ([gemini-web seat](../execution/gemini-web-seat.md)). `gemini-web` is a home only; fallback targets stay the five CLI harnesses.
+Execution owns what a step does ([gemini-web seat](../execution/gemini-web-seat.md)). `gemini-web` is a home only.
+
+### `opencode`
+
+A step at every position and in every distribution, without a gate. Model ids are OpenCode's full ids (`google-ai-plan/<model>`, `google/<model>`). Execution's part and the limit scopes: [opencode-seat.md](../../opencode-seat.md#rate-limit-fallback).
+
+| Case | What happens |
+| --- | --- |
+| New Body, older Usage child | the child refuses the update (`USAGE_INPUT_INVALID`), nothing is written |
+| App that does not know `opencode` here | Windows, Linux and Android show the id as the name. Apple cannot decode the list and shows its load error until the app is updated; the fallback itself keeps working. It can only happen after a newer app saved such a step |
+| Rollback to a version without this | a list holding `opencode` is invalid there: the setting fails typed, the file stays, no fallback runs. Exit: roll forward. Before a lasting rollback, the Owner saves the list without `opencode` |
 
 ### JSON Schema
 
@@ -99,7 +109,7 @@ The `gemini-web` enum value is accepted only as described above. The PATCH reque
       "additionalProperties": false,
       "required": ["harness", "model"],
       "properties": {
-        "harness": {"enum": ["claude", "codex", "grok", "cursor", "antigravity"]},
+        "harness": {"enum": ["claude", "codex", "grok", "cursor", "antigravity", "opencode"]},
         "model": {"$ref": "#/$defs/identifier", "maxLength": 200},
         "reasoningEffort": {"$ref": "#/$defs/identifier", "maxLength": 50}
       }
@@ -109,7 +119,7 @@ The `gemini-web` enum value is accepted only as described above. The PATCH reque
       "additionalProperties": false,
       "required": ["harness", "model"],
       "properties": {
-        "harness": {"enum": ["claude", "codex", "grok", "cursor", "antigravity", "gemini-web"]},
+        "harness": {"enum": ["claude", "codex", "grok", "cursor", "antigravity", "opencode", "gemini-web"]},
         "model": {"$ref": "#/$defs/identifier", "maxLength": 200},
         "reasoningEffort": {"$ref": "#/$defs/identifier", "maxLength": 50}
       }
