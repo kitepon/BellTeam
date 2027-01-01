@@ -43,7 +43,7 @@ Converted here: the lists and name checks that first setup, background agent, si
 An app without the new screen shows the OpenCode card, and after selecting it the blocked sentence, which says to update the app. It starts no sign-in, so the trial terms are never skipped. The user can choose another AI.
 
 ## Background agent
-The choices are the `background` rows, so OpenCode is in. Model list and efforts come from the existing `backgroundAgent.models` effect (`models.list('opencode')`), so both fuels and the switch apply without new rules. The run itself and the `backgroundAgent.probe` refusal are execution's design (p2-kiro-clones): `background-summary-runner.mjs` refuses `opencode` today. Release both together, or a saved choice produces no summary. Rollback order in opencode-seat.md gains: choose another background AI before rolling back.
+The choices are the `background` rows, so OpenCode is in. Model list and efforts come from the existing `backgroundAgent.models` effect (`models.list('opencode')`), so both fuels and the switch apply without new rules. The run itself is execution's ([current-work.md](../execution/current-work.md) "OpenCode run"); `backgroundAgent.probe` asks about Cursor only. Release both together, or a saved choice produces no summary. Rollback order in opencode-seat.md gains: choose another background AI before rolling back.
 
 The apps show Google's data terms as plain text beside a `google-ai-plan/*` choice (the conversations of every member go there); they read them from `startTerms` of the `opencode` row of `GET /api/harness-auth`. The save takes no agreement field and refuses nothing for it.
 
