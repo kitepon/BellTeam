@@ -60,7 +60,7 @@ The registry row runs from [`clone-seat.machine.json`](../../../../src/clone-sea
 | When | What happens |
 | --- | --- |
 | `runClone` of sweep origin while memory is tight, AI stopped, or no usable account step | No row: `CLONE_LAUNCH_HELD_MEMORY`, `AI_STOPPED`, `BOT_RATE_LIMIT_WAIT` with `resetAt` |
-| The launch or the first send is refused | No seat: the launch is taken back from the LaunchGate count if none was asked for, `not_started`. A seat that was created is closed; an unanswered close keeps the row, `unknown` |
+| The launch or the first send is refused | No seat: no row, `not_started`; a refused launch is taken back from the LaunchGate count. A seat created before the refused send is closed; an unanswered close keeps the row, `unknown` |
 | The launch request gets no answer and has not ended | `cloneStatus` `unknown`, error `effect: unknown` |
 | Input while a turn runs | Steered into the turn. Its temporary images and files are not removed with the delivery: they stay until the clone's next new turn, hibernation or removal (as for the main seat's untracked steer, [delivery-details](../../delivery-details.md)) |
 | Idle sweep, quiet by the main seats' full rule (`quietSession`: idle time, no background process, child delivery or task, no pending decision) | `pty_close {hibernate:true}`. A refusal leaves the seat open; no plain close, since a clone has nothing to restore context from |
