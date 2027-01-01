@@ -62,20 +62,33 @@ const childEnds = new WeakMap()
 // caller loads Aiterm was a guess (load survey 2027-01-01). Aiterm's own stall lines show only the calls open during a stall.
 const CALL_COUNT_INTERVAL_MS = 60_000
 
+// Who asked: the first frame of the stack that is not this client or one of the wrappers a call passes through on its way here.
+// The count per tool showed plain pty_list 72 times a minute and not which of its dozen call sites (production, 2027-01-01).
+const PASS_THROUGH = /(?:^|[/\\])(?:aiterm-client|aiterm-generation-client|application-services|execution-dispatcher)\.mjs$/u
+export function aitermCallSite(stack) {
+  for (const line of String(stack).split('\n').slice(1)) {
+    const at = /(?:\(|at (?:async )?)((?:file:\/\/)?[^()\s]+):(\d+):\d+\)?$/u.exec(line)
+    if (at && !at[1].startsWith('node:') && !PASS_THROUGH.test(at[1])) return `${at[1].slice(at[1].lastIndexOf('/') + 1)}:${at[2]}`
+  }
+  return 'unknown'
+}
+
 export function createAitermCallCounts({ intervalMs = CALL_COUNT_INTERVAL_MS, write = line => process.stderr.write(line) } = {}) {
-  const counts = new Map()
+  const counts = new Map(), sites = new Map()
   let timer = null
+  const list = map => [...map].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([key, count]) => `${key}=${count}`).join(' ')
   const flush = () => {
     timer = null
-    const parts = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([key, count]) => `${key}=${count}`)
-    counts.clear()
-    write(`BellTeam aiterm calls ${Math.round(intervalMs / 1000)}s pid=${process.pid}: ${parts.join(' ')}\n`)
+    const line = `BellTeam aiterm calls ${Math.round(intervalMs / 1000)}s pid=${process.pid}: ${list(counts)}${sites.size ? ` | ${list(sites)}` : ''}\n`
+    counts.clear(); sites.clear()
+    write(line)
   }
   return {
     // pty_list with `include` is the heavy variant (Aiterm reads each seat's turn and own work), so it is counted apart.
-    note(name, args) {
+    note(name, args, site) {
       const key = name === 'pty_list' && Array.isArray(args?.include) && args.include.length ? `pty_list+${[...args.include].sort().join('+')}` : name
       counts.set(key, (counts.get(key) ?? 0) + 1)
+      if (site) sites.set(`${key}@${site}`, (sites.get(`${key}@${site}`) ?? 0) + 1)
       if (!timer) { timer = setTimeout(flush, intervalMs); timer.unref?.() }
     },
   }
@@ -90,6 +103,7 @@ export class AitermClient {
     if (seatProject !== null) requireSeatProject(seatProject)
     this.seatProject = seatProject
     this.environmentReady = options.environmentReady ?? null
+    this.callCounts = options.callCounts ?? aitermCallCounts
     this.command = command
     this.args = [...args]
     // harness-accounts.md E1: the parent's own Aiterm learns which account roots it may use; never a seat's env.
@@ -202,6 +216,9 @@ export class AitermClient {
   prepareAuthConnection() { return authCapability(this) }
 
   async call(name, args = {}, options = {}) {
+    // Before the first await, while the asker's frames are on the stack. A wrapper that awaits before it calls (the remote route)
+    // has lost them by now and hands down the stack it saw.
+    const site = aitermCallSite(options.callStack ?? new Error().stack)
     const { signal, timeoutMs, env, meta, launchProject, expectedAuthConnection, expectedConfiguration, admissionCheck, runtime, claudeLogin, privateEnv, resumeSavedEnv, cloneEnv } = options
     // seat-clones s2: only a local agent_launch into the clone folder, with exactly the three names.
     if (Object.hasOwn(options, 'cloneEnv') && (name !== 'agent_launch' || args.terminal || args.remote || !(env || launchProject)
@@ -357,7 +374,7 @@ export class AitermClient {
     }
     admissionCheck?.()
     const issue = async () => {
-      aitermCallCounts.note(name, args)
+      this.callCounts.note(name, args, site)
       try { return await callClient.callTool({ name, arguments: args, ...(meta ? { _meta: meta } : {}) }, undefined, name === 'pty_send' ? { timeout: SEND_TIMEOUT_MS }
         : name === 'agent_launch' && args.require_existing_resume === true ? { timeout: RESUME_LAUNCH_TIMEOUT_MS }
         // A cold launch on a loaded remote machine passed the SDK's 60 s default (fork.ask -> CONVERSATION_IPC_TIMEOUT, bug-95bbb8b629ab): same budget as the send that follows it.

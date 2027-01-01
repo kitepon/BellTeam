@@ -527,8 +527,10 @@ export class RemoteSeats {
     const remote = this
     this.routes.client = base
     const routed = client => Object.create(client, {
-      call: { value: async (name, args = {}, options = {}) => {
+      call: { value: async function routedCall(name, args = {}, options = {}) {
         let result
+        // The awaits below drop the asker's frames; the one-minute call count (aiterm-client.mjs) names the asker from this stack.
+        if (!options.callStack) { const asked = {}; Error.captureStackTrace(asked, routedCall); options = { ...options, callStack: asked.stack } }
         // remote-route.md: a seat launched on `remote` has no session map in Aiterm; every call that names it carries the route.
         if (name === 'agent_stop' && Array.isArray(args.session_ids)) return remote.routes.stop(next => client.call(name, next, options), args)
         // Aiterm's agent_goal has no `remote` argument (goal-configuration-auth-remote.md): its strict schema refuses it (GOAL_OPERATION_UNCONFIRMED).
