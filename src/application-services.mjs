@@ -893,10 +893,11 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
           const consumer = olrwManagement.createConsumer({ secretRequests, runDirectory: join(root, 'state/olrw-auth'),
             context: olrwManagement.context, assertAuthorized, auth: olrwManagement.auth })
           return { ownerSecretGuide: input => consumer.ownerSecretGuide(input),
-            execute: async options => { try { return await consumer.execute(options) } finally { await olrwManagement.auth?.close?.() } },
+            // A failed close must not replace the receipt of the run.
+            execute: async options => { try { return await consumer.execute(options) } finally { try { await olrwManagement.auth?.close?.() } catch {} } },
             close: async () => { await consumer.close(); await olrwManagement.auth?.close?.() } }
         },
-        reportFailure: code => diagnostics.record({ code, module: 'integration' }),
+        reportFailure: (code, diagnostic_log) => diagnostics.record({ code, module: 'integration', diagnostic_log }),
       })
       if (olrwAuthCaller.status === 'already_answered') await olrwManagement.auth?.close?.()
     }

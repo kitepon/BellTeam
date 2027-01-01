@@ -821,6 +821,7 @@ views {
     integration.olrw <- execution 'an error halts the connection, no reconnect'
     integration.assembly -> integration.olrw 'ownerSecretGuide: login URL of the pending code card, public listener only'
     integration.olrw <- usage 'receipt of the run, then the auth client is closed'
+    integration.assembly -> diagnostics 'record OLRW_MANAGEMENT_EXECUTION_UNCONFIRMED with <outcome> <reason>, unless the receipt is confirmed'
     integration.assembly -> integration.olrw 'close at body shutdown'
   }
 

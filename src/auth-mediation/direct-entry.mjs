@@ -130,7 +130,7 @@ export function createDirectEntry({ store, items, serverKey, authorize, audit, n
       if (!spent) { r.end('denied'); return }
       r.spent = true // from here on a spent decision stays spent
       let secret
-      try { secret = (await within(r.effect, async () => items.get(ENTRY_ITEM(r.key), (await store.read()).vault, 0)))?.fields?.entry_secret } catch {}
+      try { const got = await within(r.effect, async () => items.get(ENTRY_ITEM(r.key), (await store.read()).vault, 0)); if (!got?.stale) secret = got?.fields?.entry_secret } catch {} // a one-use release never takes a held copy
       if (!secret || r.over) { r.end(r.over ? 'indeterminate' : 'unavailable'); return }
       try { out({ t: 'credential', user: r.registration.user, password: secret }) } catch { r.end('indeterminate'); return }
       secret = null
