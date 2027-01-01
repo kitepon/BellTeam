@@ -73,10 +73,14 @@ views {
     windows.core -> integration.p_http_sse 'GET /api/bots/:id?avatar=omit (profile texts, held per member) and history'
     windows.core <- integration.p_http_sse 'rows with sender, reply_to, origin'
     windows.app <- windows.core 'newest rows in the shared message window; sender = member name (assignment), the scheduler, or the owner name'
+    windows.app <- windows.core 'a shown thinking row: its whole text, lighter and slanted, in an incoming bubble; copy only'
+    windows.core -> integration.p_http_sse 'on a later refresh, for an older row whose delivery can still change: the page just before its successor (limit=10, before, before_at), moving on until the row is returned or the newest rows are reached'
+    windows.core <- integration.p_http_sse 'rows replaced by id; a failed read changes nothing and the next refresh asks again'
   }
 
   dynamic view windows_send {
     title 'Send, reply and quote'
+    windows.app -> windows.core 'pick a message or a selected part to quote; the bar and the unsent card show it as plain text (ReplyReference.Local), the selected words stay exact'
     windows.app -> windows.core 'text, images, reply target and selected words (kept per conversation)'
     windows.core -> integration.p_http_sse 'POST messages; reply_to only for a reply; reply_quote only with a selection'
     windows.core <- integration.p_http_sse 'accepted id, or refused: the draft comes back'

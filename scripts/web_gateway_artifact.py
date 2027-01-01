@@ -195,6 +195,12 @@ BUSINESS_FILES = {
         'src/usage/messages/sv.json',
         'src/usage/home-login.mjs',
         'src/usage/vendor/login-billing-home.mjs',
+        'src/diagrams/definition.mjs',
+        'src/diagrams/runner.mjs',
+        # Machine files of the usage child arrive one by one; the packager takes whichever the source carries.
+        *(path.relative_to(Path(__file__).resolve().parents[1]).as_posix()
+          for name in ('cli-install', 'usage-projection', 'auth-login', 'setup', 'secret-request')
+          for path in (Path(__file__).resolve().parents[1] / 'src').rglob(f'{name}.machine.json')),
     )},
     'diagnostics': {'payload/' + name for name in (
         'package-lock.json',
@@ -294,6 +300,10 @@ BUSINESS_FILES = {
         'package-lock.json',
         'package.json',
         'src/auth-mediation-dispatcher.mjs',
+        'src/diagrams/definition.mjs',
+        'src/diagrams/runner.mjs',
+        # Machine files arrive one by one; the packager takes whichever the source carries.
+        *(f'src/auth-mediation/{path.name}' for path in (Path(__file__).resolve().parents[1] / 'src/auth-mediation').glob('*.machine.json')),
         'src/auth-mediation-entry.mjs',
         'src/auth-mediation-ipc.mjs',
         'src/auth-mediation-protocol.mjs',

@@ -20,6 +20,16 @@ test('a remove refused as CONNECTION_INVALID + connection_not_found closes the w
   }
 })
 
+test('a resolve whose connection vanished closes the wait; other resolve refusals keep retrying', async () => {
+  const refusal = message => ({ ok: false, reason: 'CONNECTION_INVALID', value: { result: { code: 'CONNECTION_INVALID', message, detail: { reason: message } } } })
+  const gone = { ...base, settleAction: 'resolve', reason: 'exit_0' }
+  await host(refusal('connection_not_found')).settle(gone)
+  assert.equal(gone.status, 'closed')
+  const other = { ...base, settleAction: 'resolve', reason: 'exit_0' }
+  await host(refusal('something else')).settle(other)
+  assert.equal(other.status, 'settling')
+})
+
 test('any other refusal keeps retrying', async () => {
   const record = { ...base }
   await host({ ok: false, reason: 'CONNECTION_INVALID', value: { result: { code: 'CONNECTION_INVALID', message: 'something else' } } }).settle(record)
