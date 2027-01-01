@@ -87,16 +87,12 @@ A pending question without options and with free text allowed uses a direct answ
 
 The list is flipped and ordered newest first, so **an older page never moves the offset**: it is appended at the far end. The collection view and every cell carry `scale(1, -1)` (cells through their layout attributes), so a cell's own coordinates are the screen's. Code: [ConversationList.swift](../../../../ios/BellBot/BellBot/Views/ConversationList.swift).
 
-```mermaid
-flowchart LR
-  Model["TimelineMessage / queue, oldest to newest"] --> Prepare["Coordinator.present<br/>MessageText.prerender of unseen sources; only the latest set is kept"]
-  Prepare --> Apply["UICollectionViewDiffableDataSource: queue, then newest first<br/>reconfigure only rows whose body, queue or row context changed; no change = untouched"]
-  Apply --> Layout["NewestFirstLayout (small custom UICollectionViewLayout)<br/>one column, heights cached by row id (estimate 120)<br/>layout y = 0 is the newest edge; self-sizing rows"]
-  User["finger / trackpad / wheel smoother"] --> Offset["contentOffset"]
-  Layout -->|"contentOffsetAdjustment in an invalidation context"| Offset
-  Act["send, to-latest, quote jump"] --> Offset
-  Offset --> Edge["distance from newest <= 1 pt to the parent (to-latest button)"]
-```
+| Step | What happens |
+| --- | --- |
+| `Coordinator.present` | takes the messages and the queue, oldest to newest; `MessageText.prerender` of unseen sources, and only the latest set is kept |
+| `UICollectionViewDiffableDataSource` | queue, then newest first; only rows whose body, queue or row context changed are configured again, no change leaves the list untouched |
+| `NewestFirstLayout` (small custom `UICollectionViewLayout`) | one column of self-sizing rows, heights cached by row id (estimate 120); layout y = 0 is the newest edge. Its corrections reach `contentOffset` as a `contentOffsetAdjustment` in an invalidation context |
+| `contentOffset` | also moved by the finger, trackpad or wheel smoother, and by send, to-latest and quote jump. A distance from the newest edge of 1 pt or less is told to the parent (to-latest button) |
 
 A custom layout is used instead of a compositional subclass: every frame and offset correction is plain arithmetic (`NewestFirstGeometry`), and UIKit applies no anchoring of its own.
 
@@ -138,25 +134,17 @@ SwiftUI sets the frame of the representable's view, and UIKit leaves `frame` und
 
 #### List host function
 
-```mermaid
-flowchart TD
-  Make["makeUIView: build the list at zero frame, flip it, put it in the host"] --> Fit["ConversationListView.fitList: write the list's bounds.size and center when they differ"]
-  Update["updateUIView: fitList first, then rows, insets, offset requests"] --> Fit
-  Pass["host layoutSubviews"] --> Fit
-  Pass --> Record["LayoutWatch: host figures, numbers only"]
-```
+`makeUIView` builds the list at zero frame, flips it and puts it in the host. `ConversationListView.fitList` writes the list's `bounds.size` and `center` when they differ; `updateUIView` calls it first, then hands over rows, insets and offset requests, and the host's `layoutSubviews` calls it too, then records the host figures for `LayoutWatch` (numbers only).
 
 #### List host data flow
 
-```mermaid
-flowchart LR
-  SwiftUI["SwiftUI layout"] -->|"sets frame"| Host["ConversationListView (identity transform)"]
-  Host -->|"layoutSubviews: bounds.size and center, only when different; bounds.origin kept"| List["ConversationCollectionView (scale 1, -1)"]
-  List -->|"layout attributes: bounds, center, transform"| Cells["ConversationCell (scale 1, -1)"]
-  Coordinator["ConversationList.Coordinator"] -->|"rows, insets, offset"| List
-  Host -->|"host pass, host size, window size, safe area, in transition"| Watch["LayoutWatch"]
-  List -->|"pass, offset set"| Watch
-```
+| From | What | To |
+| --- | --- | --- |
+| SwiftUI layout | sets the frame | `ConversationListView` (identity transform) |
+| `ConversationListView` | in `layoutSubviews`, `bounds.size` and `center`, only when different; `bounds.origin` is kept | `ConversationCollectionView` (scale 1, -1) |
+| `ConversationList.Coordinator` | rows, insets, offset | `ConversationCollectionView` |
+| `ConversationCollectionView` | layout attributes: bounds, center, transform | `ConversationCell` (scale 1, -1) |
+| `ConversationListView` / `ConversationCollectionView` | host pass, host size, window size, safe area, in transition / pass, offset set | `LayoutWatch` |
 
 | Port | Contract |
 | --- | --- |
@@ -170,14 +158,7 @@ flowchart LR
 
 #### List host state
 
-```mermaid
-stateDiagram-v2
-  [*] --> Unsized: host made, list at zero size
-  Unsized --> Fitted: host pass with a non-zero size
-  Fitted --> Stale: SwiftUI changes the host size
-  Stale --> Fitted: host pass writes the list's size and center
-  Fitted --> Fitted: host pass, nothing differs, nothing written
-```
+Not a state machine: the three words say how the size of the list compares with that of the host at that moment, and nothing remembers them.
 
 | Event | Unsized | Fitted | Stale |
 | --- | --- | --- | --- |

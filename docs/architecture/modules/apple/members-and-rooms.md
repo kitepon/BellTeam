@@ -83,12 +83,7 @@ BotSettingsRequestは小/大画像を変更flagに応じて送る。fastModeはi
 
 ## ルーム一覧の副題の状態
 
-```mermaid
-stateDiagram-v2
-  [*] --> Shown: 行を描く（状態を持たず毎回計算）
-  Shown --> Shown: rooms再読込（新しいrecentから計算し直す）
-  Shown --> [*]: 行が画面から消える
-```
+状態は持たない。行を描くたびに、今の`recent`から計算する。
 
 ## ルーム編集とメンバー選択
 

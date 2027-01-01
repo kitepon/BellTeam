@@ -103,17 +103,7 @@
 | 次の起動 | `configure`（接続先または`onReport`あり） | `.pending`を読み`send(IOS_HANG)`を呼んで消す |
 | 次の起動 | `configure`（接続先なし） | 何もしない。`.pending`は残る |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Recording: init（前回を読み、新しい記録）
-  Recording --> Recording: 配置・位置・余白・経路（数値を代入）
-  Recording --> Silent: 主キューが応えない
-  Silent --> Recording: 探りが返る（mainAliveTick と passes の控えを更新）
-  Silent --> Silent: 配置が走る（passes だけ増える）
-  Recording --> Ended: プロセス終了
-  Silent --> Ended: 強制終了（0x8BADF00D）
-  Ended --> Recording: 次の起動（2秒以上の無応答・配置の形なら .pending へ）
-```
+状態機械は無い。アプリは数値を書くだけで、「応答なし」は次の起動が2つの時刻の差から決める。固まったプロセスの中では何も決めない（主スレッドで確保も錠も使えない）。
 
 `main_stall`の条件は「`watcherTick` − `mainAliveTick` ≥ 2秒」。プロセスが中断された時は両方が同時に止まるので差は1秒余りで、条件に当たらない。
 

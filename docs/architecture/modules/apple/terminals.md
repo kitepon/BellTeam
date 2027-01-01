@@ -114,19 +114,16 @@ SSH鍵は「必須。これが無いと端末につなげません。」、sudo�
 
 ## 状態
 
-```mermaid
-stateDiagram-v2
-  [*] --> NotLoaded
-  NotLoaded --> Loading: 画面を開く
-  Loading --> Supported: 200
-  Loading --> Unsupported: 404 / 405（初回の経路なし）
-  Loading --> Failed: 初回のその他の失敗（503 TERMINALS_UNAVAILABLE を含む。理由と再読込）
-  Failed --> Loading: 再読込
-  Unsupported --> Loading: 画面を開き直す
-  Supported --> Supported: 保存・削除・ホスト鍵は応答を一覧へ反映、確認は checks へ
-  Supported --> Loading: 画面を開き直す・再読込（後の失敗は404・405・503を含め一覧を残して readError）
-  Supported --> [*]: サインアウト / 接続先変更で破棄
-```
+一覧（`TerminalDirectory.state`）は`GET /api/terminals`の最後の答えで、端末に保存しない。
+
+| 答え | 一覧 |
+| --- | --- |
+| まだ無い | 読み込み中の表示。サインアウト・接続先変更でここへ戻る |
+| 200 | 端末の一覧。保存・削除・ホスト鍵は応答を一覧へ反映し、確認の結果は`checks`へ |
+| 404・405（経路の無い本体） | 「対応していない」の一行。前に読めた一覧があっても置き換わる |
+| その他の失敗（503 TERMINALS_UNAVAILABLE を含む） | 前に読めた一覧があれば残して`readError`、無ければ理由と再読込 |
+
+画面を開き直す・再読込で読み直す。「つながるか確かめる」は端末ごとに`apple-terminal-check`（[terminal-check.machine.json](../../../../ios/BellBot/BellBot/Core/terminal-check.machine.json)）で動く。
 
 | 確認結果（`reason`） | 表示 |
 | --- | --- |
