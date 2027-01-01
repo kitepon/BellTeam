@@ -478,6 +478,11 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/usage/messages/sk.json',
     'src/usage/messages/sl.json',
     'src/usage/messages/sv.json',
+    'src/diagrams/definition.mjs',
+    'src/diagrams/runner.mjs',
+    # Execution's machine files sit directly under src/; the other modules that keep theirs there are left out.
+    *(f'src/{path.name}' for path in (SOURCE_ROOT / 'src').glob('*.machine.json')
+      if path.name.removesuffix('.machine.json') not in ('http-gateway', 'diagnostics-row', *CONVERSATION_MACHINES)),
     'src/running-exclusions.mjs',
     'src/runtime-home.mjs',
     'src/runtime-selection.mjs',
