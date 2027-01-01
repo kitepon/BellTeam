@@ -1,0 +1,42 @@
+{
+  "id": "runtime-seat-gitconfig-link",
+  "version": "1",
+  "initial": "absent",
+  "states": {
+    "absent": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No $HOME/.gitconfig. Ends at a seat runtime start that can link it; otherwise reported, and seats still read the shared file.",
+      "on": {
+        "SEAT_START": {
+          "target": "linked"
+        },
+        "REPLACED_BY_OTHER": {
+          "target": "own"
+        }
+      }
+    },
+    "linked": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A link to the shared gitconfig, so git config --global writes the shared file.",
+      "on": {
+        "SEAT_START": {
+          "target": "linked",
+          "reenter": true
+        },
+        "REPLACED_BY_OTHER": {
+          "target": "own"
+        }
+      }
+    },
+    "own": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Another file or link: never replaced, reported at every seat runtime start."
+    }
+  }
+}

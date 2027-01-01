@@ -60,7 +60,7 @@ model {
       metadata { source ['src/seat-runtime.mjs', 'src/seat-process.mjs', 'src/seat-command.mjs', 'src/seat-stream.mjs', 'src/aiterm-generation-client.mjs', 'src/members-project-files.mjs', 'src/project-docs.mjs', 'src/runtime-home.mjs'] }
     }
     environment = part 'Bot environment and skills' {
-      metadata { source ['src/bot-environment.mjs', 'src/bundled-skills.mjs', 'scripts/smoke-bot-environment.mjs', 'integrations/assign-owner/who-owns.mjs'] }
+      metadata { source ['src/bot-environment.mjs', 'src/bundled-skills.mjs', 'src/bundled-skill.machine.json', 'src/seat-gitconfig-link.machine.json', 'scripts/smoke-bot-environment.mjs', 'integrations/assign-owner/who-owns.mjs'] }
     }
     cli = part 'CLI registration and launchers' {
       metadata { source ['src/harness-config.mjs', 'src/harness-entries.mjs', 'src/rtk-hooks.mjs', 'src/aiterm-hooks.mjs', 'src/aiterm-native.mjs', 'src/cursor-instructions.mjs', 'src/personal-mcp-store.mjs', 'src/mcp-inventory.mjs', 'src/http-mcp-servers-api.mjs', 'src/user-tools.mjs', 'src/run-user-tool.mjs', 'src/usage-cli-effects.mjs', 'src/kitetab-launcher.mjs', 'src/throughline-runner.mjs', 'scripts/update-cursor.sh', 'scripts/cursor-update-entrypoint.sh'] }

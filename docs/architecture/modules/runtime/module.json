@@ -45,6 +45,8 @@
     "config/ratchet-LICENSE",
     "test/ratchet-bundle.test.mjs",
     "test/install-auth-owner.test.mjs",
+    "src/bundled-skill.machine.json",
+    "src/seat-gitconfig-link.machine.json",
     "src/bundled-skills.mjs",
     "integrations/assign-owner/",
     "test/bundled-skills.test.mjs",
