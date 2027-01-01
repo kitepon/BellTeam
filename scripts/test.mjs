@@ -1,5 +1,6 @@
-// `npm test`: the tests testgate relates to the change against TESTGATE_BASE (default origin/main); the whole suite only with TESTGATE_FULL=1
-// or when testgate is not installed. A full run takes about 9 minutes on 4 vCPUs.
+// `npm test`: the tests testgate relates to the change against TESTGATE_BASE (default origin/main), or the whole suite with TESTGATE_FULL=1; both go
+// through testgate so the run leaves evidence. Without testgate the whole suite runs directly. A full run takes about 9 minutes on 4 vCPUs, and
+// testgate cuts a TESTGATE_FULL=1 run after TESTGATE_FULL_LIMIT_SEC (default 180).
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { availableParallelism, freemem, loadavg, totalmem } from 'node:os'
@@ -9,8 +10,7 @@ import { availableParallelism, freemem, loadavg, totalmem } from 'node:os'
 const concurrency = process.env.CI ? [`--test-concurrency=${2 * availableParallelism()}`] : []
 const runner = ['node', '--test', '--test-force-exit', '--experimental-test-module-mocks', '--test-timeout=120000', ...concurrency, 'test/**/*.test.mjs']
 const gate = process.env.TESTGATE_BIN ?? '/srv/bellteam/shared/tools/testgate/current/bin/testgate.mjs'
-const full = process.env.TESTGATE_FULL === '1' || !existsSync(gate)
-const args = full ? runner.slice(1) : [gate, 'run', '--base', process.env.TESTGATE_BASE ?? 'origin/main', '--', ...runner]
+const args = existsSync(gate) ? [gate, 'run', '--base', process.env.TESTGATE_BASE ?? 'origin/main', '--', ...runner] : runner.slice(1)
 // Its own process group: a test that SIGKILLs a parent leaves that parent's children behind (a fake Chromium per sidecar test), and they piled up on the
 // runner until it ran out of memory. A test's scrubbed environment also hides them from the Actions runner's orphan cleanup. The group is ended with the run.
 const grouped = process.platform !== 'win32'
@@ -41,7 +41,8 @@ const sampler = linux && setInterval(() => {
 }, 5000)
 
 // Node reports files in order, so one stuck file silences every file after it. Past the limit, name the processes still running (their arguments hold the file) and end the run.
-const limit = Number(process.env.TEST_HANG_LIMIT_SEC ?? 900)
+// Never shorter than testgate's own limit on a full run, so that run is not cut here first.
+const limit = Number(process.env.TEST_HANG_LIMIT_SEC ?? Math.max(900, (Number(process.env.TESTGATE_FULL_LIMIT_SEC) || 0) + 60))
 const watchdog = setTimeout(() => {
   const rows = (spawnSync('ps', ['-A', '-o', 'pid=,ppid=,etime=,rss=,args='], { encoding: 'utf8' }).stdout ?? '').split('\n')
     .map(line => line.trim().match(/^(\d+)\s+(\d+)\s+(\S+)\s+(\d+)\s+(.*)$/u)).filter(Boolean)
