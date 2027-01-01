@@ -20,7 +20,7 @@ BellTeam's source code is MIT-licensed. The server also bundles Lattice, license
 Built and maintained by [Quo](https://x.com/QLyun35332) at [kitepon.dev](https://kitepon.dev/en).
 
 > - **Your machine, your AI subscriptions.** Self-hosted Docker server (prebuilt multi-arch images on GitHub Container Registry `ghcr.io/kitepon/bellteam-server`) — free for noncommercial use.
-> - **Mix 5 AI harnesses in one team.** Assign **Claude Code, Codex, Grok, Cursor, and Antigravity** per member role; members collaborate directly via DMs, group rooms, schedules, and dependency charts.
+> - **Mix 6 AI harnesses in one team.** Assign **Claude Code, Codex, Grok, Cursor, Antigravity, and OpenCode** per member role; members collaborate directly via DMs, group rooms, schedules, and dependency charts.
 > - **Side-by-side Workspace & Isolated Live Browser.** Inspect files, edit with ETag locking, review Git diffs, send line-scoped instructions, and watch or take over an isolated Chromium browser right beside the chat.
 > - **Zero PII on any server (`login-billing`).** What is not held cannot leak — no Stripe, no customer database, and one App Store / Google Play subscription unlocks all 6 native OS clients via direct LAN QR confirmation.
 
@@ -40,7 +40,7 @@ flowchart LR
   end
   subgraph Harnesses["Persistent AI Seats (via Aiterm)"]
     H1["Claude Code · Codex · Grok"]
-    H2["Cursor · Antigravity (ACP)"]
+    H2["Cursor · Antigravity · OpenCode (ACP)"]
   end
   Apps -- "LAN Direct or Cloudflare Access" --> GW
   GW --> WS
@@ -52,7 +52,7 @@ flowchart LR
 ## Core Capabilities
 
 ### 1. Multi-Harness AI Team Orchestration
-- **Best AI for every seat**: Combine **Claude Code, Codex, Grok, Cursor, and Antigravity** (via official `agy acp`) across local container seats and registered remote machines. First-time onboarding auto-installs Claude, Codex, Grok, or Cursor inside the container, while Settings (`AI Authentication`) and member profiles manage all 5 harnesses including quota tracking and fallback switching.
+- **Best AI for every seat**: Combine **Claude Code, Codex, Grok, Cursor, Antigravity** (via official `agy acp`), **and OpenCode** (running Gemini models) across local container seats and registered remote machines. First-time onboarding auto-installs Claude, Codex, Grok, or Cursor inside the container, while Settings (`AI Authentication`) and member profiles manage those five, including quota tracking and fallback switching. OpenCode is added from Settings after first-time setup ([Using OpenCode](docs/onboarding.en.md#using-opencode)).
 - **Autonomous member collaboration**: Supports 1-on-1 chats, multi-member rooms, Bot-to-Bot direct messages, and recurring or one-shot schedules. Built atop **Aiterm** (persistent PTYs & mid-turn `Steer` injection), **Throughline** (cross-session context handoff), **[Lattice](docs/architecture/modules/lattice/README.md)** (conflict-boundary task & dependency charts), live **[Work Graph](docs/architecture/modules/work-graph/README.md)** visualization, and **[Approval Box](docs/architecture/modules/approval-box-extension/README.md)** human-in-the-loop decision cards.
 - **Smart room routing**: Room messages reach every member for context while TypeSafe (`Jev`) or manual target selection picks a single responder so members never talk over each other (recent 3-turn context is read via Throughline `room-context --json`; API keys are never exposed to repositories or Bots).
 
@@ -130,7 +130,7 @@ BellTeam integrates standalone tools from the [kitepon.dev](https://kitepon.dev/
 
 ### Call Bridge Integration
 
-When Call Bridge is enabled, BellTeam registers the `call-bridge` MCP across all supported harnesses (Claude, Codex, Grok, Cursor, Antigravity). Each CLI connects over container loopback HTTP to the BellTeam supervisor, which relays requests to the upstream HTTP MCP while injecting Bearer credentials through **Auth Mediation** (`http call-bridge-mcp-bellteam`) so tokens never live in CLI or BellTeam config files.
+When Call Bridge is enabled, BellTeam registers the `call-bridge` MCP across all supported harnesses (Claude, Codex, Grok, Cursor, Antigravity, OpenCode). Each CLI connects over container loopback HTTP to the BellTeam supervisor, which relays requests to the upstream HTTP MCP while injecting Bearer credentials through **Auth Mediation** (`http call-bridge-mcp-bellteam`) so tokens never live in CLI or BellTeam config files.
 
 Inbound calls arrive over the `BELLTEAM_CALL_BRIDGE_SOCKET` UNIX domain socket (default `/srv/bellteam/shared/tools/call-bridge/bellteam.sock`, mounted by the bridge container as `/run/bellteam/bellteam.sock`). Public call tools remain in `grokbot-bridge` MCP without polluting `BellTeam MCP`, and external callers keep their true system/member attribution.
 
