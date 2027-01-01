@@ -29,6 +29,16 @@ export function ownerIn(units, file) {
   return owners.length === 1 ? owners[0] : null
 }
 
+/** Lines of the tables that are state diagrams: the header names an event, and a state or what comes next. Only the header is read. */
+export function stateTables(text) {
+  const lines = text.split('\n')
+  return lines.flatMap((line, row) => {
+    if (!/^\s*\|/u.test(line) || !/^\s*\|[\s:|-]+$/u.test(lines[row + 1] ?? '')) return []
+    const has = pattern => line.split('|').some(cell => pattern.test(cell.trim()))
+    return has(/\bevents?\b|\btrigger\b|^transition$|出来事|事象|イベント|起きたこと/iu) && has(/\bstate\b|\bnext\b|^from$|^to$|状態|次/iu) ? [row + 1] : []
+  })
+}
+
 async function parse(files) {
   const directory = realpathSync(mkdtempSync(join(tmpdir(), 'diagrams-c4-')))
   try {
@@ -178,10 +188,16 @@ export async function readModel(repo, commit) {
     })).values()]
     return { id: module.id, botId: owners.get(module.id)?.botId ?? '', file, moved: !missing.length, missing, functionView, flows, machines: machineIdsHere, neighbours: [...neighbour(own, 'to', 'out'), ...neighbour(into, 'from', 'in')] }
   }
+  const described = modules.filter(one => owners.has(one.id)).map(describe), byHand = new Set(described.filter(one => !one.moved).map(one => one.id))
+  for (const path of pages) {
+    const module = ownerIn(units, path) ?? ''
+    if (!byHand.has(module)) stateTables(text.get(path)).forEach((line, index) => add('state_table', [path, String(index + 1)], { module, path, line, detail: 'a table of states and events is a state diagram that no code runs',
+      write: 'if the code keeps this state, make it a *.machine.json that the code loads and delete the table; if not, write the rules without these columns, or delete the table' }))
+  }
   return {
     commit, valid: true, findings,
     model: { schema: 'diagrams.model.v1', tests: TESTS, modules, connections: connections.map(({ label, ...one }) => one), machines },
-    modules: modules.filter(one => owners.has(one.id)).map(describe),
+    modules: described,
     ownerless: (drawn.get(null) ?? []).filter(path => path.startsWith('docs/')),
     mermaid: Object.fromEntries([...views.map(view => [view.id, viewToMermaid(view)]), ...machineText]),
     titles: Object.fromEntries([...views.map(view => [view.id, view.title ?? '']), ...machines.map(one => [one.id, `state machine, ${one.file}`])]),
