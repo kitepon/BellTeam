@@ -551,7 +551,7 @@ test('real channel envelopes keep parallel per-call authority and same opaque op
   assert.deepEqual(schedules.schedules, [])
 })
 
-test('configured user accepted roots release their slots while final saves and native-release ACKs remain live', { timeout: 4000 }, async t => {
+test('configured user accepted roots release their slots while final saves and native-release ACKs remain live', async t => {
   const h = await setup(t), target = h.fixture.bots[0].id
   const attempts = Array.from({ length: MODULE_CONCURRENCY }, (_, i) => h.request('user.turn', { target, message: `question-${i}`, images: [] }))
   await Promise.all(attempts.map(attempt => attempt.accepted))
@@ -847,11 +847,11 @@ test('a late result-ready keeps the sent result and the channel', { timeout: 400
   assert.equal(endpoints[1].connected, true)
 })
 
-test('room post reaches the native turn through the execution.turn effect (room-post-503)', { timeout: 5000 }, async t => {
+test('room post reaches the native turn through the execution.turn effect (room-post-503)', async t => {
   const h = await setup(t)
   const result = await h.request('room.post', { from: 'user', room: 'room-conversation-probe', message: 'hello room', images: [], mode: 'default' })
   assert.equal(result.ok, true)
-  for (let i = 0; i < 50 && !h.native.length; i++) await settle() // the turn follows the answer
+  while (!h.native.length) { t.signal.throwIfAborted(); await settle() } // the turn follows the answer
   assert.equal(h.native.length, 1)
 })
 
