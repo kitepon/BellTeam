@@ -60,7 +60,7 @@ Botの発言の行（`message`/`interim`/`machine_event`で`direction: incoming`
 
 HTTPの`POST /api/rooms/:id/messages`（`http-room-api.mjs`、会話の所有）は本文の`mode`（`default`/`member`/`all`/`auto`）、`targetBotId`、旧`targets`をそのまま渡す。省略は`default`。返却は `{ok, room, id?, mode, recipients, routedBy, deliveries, failed?}`。`id`は最初に保存できた宛先の統合ログ行のid（`<botId>:<delivery_id>`）で、既存クライアント（iOS/Mac/Windows）が部屋の履歴と突き合わせるために読む。消さない。Ownerの部屋投稿は子の`room.route`（宛先決定だけ。`images`/`files`は持たず、AI全体停止でも止めない）で宛先を決め、保存と配送は親の耐久受領が行う。親の許可表（`conversation-ipc.mjs`）は`usage.routing.read`（`auto`のJev）の根メソッドに`room.route`を含める（含まないと`mode: auto`の投稿が`CONVERSATION_CHANNEL_INVALID`で503になる）。予定の部屋投稿は従来どおり子の`room.post`で、`execution.notify`（と`execution.background.begin`）の根メソッドに`room.post`を含める。全員が拒否された時は`postResult`が最初の拒否を`code`/`status`のまま投げ、`http-room-api.mjs`の`originFailure`が400/404/413/415を保つ。契約は[delivery.md](delivery.md#部屋の投稿は宛先を選んで通常の直接送信にするルームv2)と[flow.md](flow.md)。
 
-HTTPの`GET /api/rooms/:id/messages`は、部屋の有無を先に確かめない（2027-01-02）。ページの読み取り（会話子の`history.page`）が`authorizeRoom`で部屋の有無と、Botの場合は参加を確かめる。`ROOM_NOT_FOUND`・`ROOM_MEMBER_REQUIRED`の拒否は、従来と同じ`404 {"error":"ROOM_NOT_FOUND"}`で返す。変更前は毎回`rooms.list`（全部屋とそのアバター）を子へ問い合わせてから同じページを読んでおり、会話を1つ開いたアプリ2台で毎秒3回の読み取りが子の仕事を2倍にしていた。`POST`・部屋1件の読み書き・`/queue`は従来どおり先に`rooms.list`で確かめる。
+HTTPの`GET /api/rooms/:id/messages`は、部屋の有無を先に確かめない（2027-01-02）。ページの読み取り（会話子の`history.page`）が`authorizeRoom`で部屋の有無を確かめ、その`ROOM_NOT_FOUND`を従来と同じ`404 {"error":"ROOM_NOT_FOUND"}`で返す。それ以外の失敗は従来どおりそのまま上げる。変更前は毎回`rooms.list`（全部屋とそのアバター）を子へ問い合わせてから同じページを読んでおり、会話を1つ開いたアプリ2台で毎秒3回の読み取りが子の仕事を2倍にしていた。`POST`・部屋1件の読み書き・`/queue`は従来どおり先に`rooms.list`で確かめる。
 
 ### 自動の宛先（Jev）
 

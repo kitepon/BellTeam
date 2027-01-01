@@ -38,9 +38,9 @@ test('GET /api/rooms/:id/messages: the page\'s own room check answers, and the l
   await read(async (kind, id) => ({ items: [], kind, id }))
   assert.deepEqual([status, body, refreshed], [200, { items: [], kind: 'rooms', id: 'room-a' }, 0])
   // The child's refusal crosses the channel as a code; an in-process store throws "ROOM_NOT_FOUND: <id>".
-  for (const messagePage of [failing('ROOM_NOT_FOUND'), failing('ROOM_MEMBER_REQUIRED'), async () => { throw new Error('ROOM_NOT_FOUND: room-a') }]) {
+  for (const messagePage of [failing('ROOM_NOT_FOUND'), async () => { throw new Error('ROOM_NOT_FOUND: room-a') }]) {
     await read(messagePage)
     assert.deepEqual([status, body, refreshed], [404, { error: 'ROOM_NOT_FOUND' }, 0])
   }
-  await assert.rejects(read(failing('CONVERSATION_UNAVAILABLE')), { code: 'CONVERSATION_UNAVAILABLE' })
+  for (const code of ['ROOM_MEMBER_REQUIRED', 'CONVERSATION_UNAVAILABLE']) await assert.rejects(read(failing(code)), { code })
 })
