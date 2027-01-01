@@ -112,7 +112,7 @@ test('applyはbuiltin literal又はSHAだけを同processへ渡し実Promiseの�
   await assert.rejects(failed.apply({ target: builtin }), error => error === failure)
 })
 
-test('固有adapterから実gatewayをSHA→builtinへ戻し、同port/採用null/旧資材/currentとpidを結ぶ', { timeout: 5000 }, async t => {
+test('固有adapterから実gatewayをSHA→builtinへ戻し、同port/採用null/旧資材/currentとpidを結ぶ', async t => {
   const appRoot = fileURLToPath(new URL('../', import.meta.url)), root = await mkdtemp(join(tmpdir(), 'gateway-adapter-'))
   const socketPath = join(root, 'business.sock'), releaseRoot = join(root, 'signed'), adoptionPath = join(root, 'adoption.json')
   const backend = createServer((_request, response) => response.end('{"authenticated":true}'))

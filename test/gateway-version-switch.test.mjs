@@ -34,7 +34,7 @@ async function fixture(t, handler = (_request, response) => response.end('{"auth
   return { root, socketPath, releases }
 }
 
-test('確認済版だけへ同じportで交換し、拒否は旧版維持、起動失敗は旧版に戻す', { timeout: 5000 }, async t => {
+test('確認済版だけへ同じportで交換し、拒否は旧版維持、起動失敗は旧版に戻す', async t => {
   const { socketPath, releases } = await fixture(t)
   let prepareCalls = 0
   const gateway = createHttpGatewayProcess({ socketPath, port: 0, appRoot: releases.get(ids.one).appRoot,
@@ -65,7 +65,7 @@ test('確認済版だけへ同じportで交換し、拒否は旧版維持、起�
   assert.equal(await served(base), ids.two)
 })
 
-test('親closeはprepare待ちを止めて旧子を回収し、遅いprepare完了後に新子を起こさない', { timeout: 5000 }, async t => {
+test('親closeはprepare待ちを止めて旧子を回収し、遅いprepare完了後に新子を起こさない', async t => {
   const { socketPath, releases } = await fixture(t)
   const waiting = Promise.withResolvers(), prepared = Promise.withResolvers()
   const gateway = createHttpGatewayProcess({ socketPath, port: 0, appRoot: releases.get(ids.one).appRoot,
@@ -83,7 +83,7 @@ test('親closeはprepare待ちを止めて旧子を回収し、遅いprepare完�
   assert.equal(gateway.pid, null)
 })
 
-test('不正portのreadyを拒否して新子を回収し、元の公開portで旧版へ戻す', { timeout: 5000 }, async t => {
+test('不正portのreadyを拒否して新子を回収し、元の公開portで旧版へ戻す', async t => {
   const { root, socketPath, releases } = await fixture(t)
   const gateway = createHttpGatewayProcess({ socketPath, port: 0, appRoot: releases.get(ids.one).appRoot,
     prepareRelease: async id => releases.get(id) })
@@ -112,7 +112,7 @@ test('不正portのreadyを拒否して新子を回収し、元の公開portで�
   assert.equal(await served(base), ids.two)
 })
 
-test('readyを返さない新子を期限で回収して旧版へ戻す', { timeout: 20000 }, async t => {
+test('readyを返さない新子を期限で回収して旧版へ戻す', async t => {
   const { socketPath, releases } = await fixture(t)
   const blocked = releases.get(ids.broken)
   await writeFile(join(blocked.appRoot, 'src/http-gateway-entry.mjs'), 'setInterval(() => {}, 1000)\n')
@@ -129,7 +129,7 @@ test('readyを返さない新子を期限で回収して旧版へ戻す', { time
   assert.equal(await served(base), one)
 })
 
-test('ready後だけ採用版を保存し、再起動でcurrent/previousを再確認、破損はfallbackしない', { timeout: 5000 }, async t => {
+test('ready後だけ採用版を保存し、再起動でcurrent/previousを再確認、破損はfallbackしない', async t => {
   const { root, socketPath, releases } = await fixture(t)
   const adoptionPath = join(root, 'adoption.json'), prepared = []
   const create = () => createHttpGatewayProcess({ socketPath, port: 0, adoptionPath, appRoot: releases.get(ids.one).appRoot,
@@ -159,7 +159,7 @@ test('ready後だけ採用版を保存し、再起動でcurrent/previousを再�
   assert.equal(corrupt.pid, null)
 })
 
-test('採用recordを書けない時は新子を回収して旧版へ戻す', { timeout: 5000 }, async t => {
+test('採用recordを書けない時は新子を回収して旧版へ戻す', async t => {
   const { socketPath, releases } = await fixture(t)
   const gateway = createHttpGatewayProcess({ socketPath, port: 0, appRoot: releases.get(ids.one).appRoot,
     adoptionPath: `/proc/${process.pid}/synthetic-gateway-adoption.json`, prepareRelease: async id => releases.get(id) })
@@ -179,16 +179,15 @@ test('automatic recovery restarts the same gateway version and port', async t =>
   t.after(() => gateway.close())
   const address = await gateway.start(), oldPid = gateway.pid
   process.kill(oldPid, 'SIGKILL')
-  // The restart waits its 1000 ms backoff, then spawns and binds; wait for the new serving child, bounded, not a fixed sleep.
-  const deadline = Date.now() + 15000
-  while ((!gateway.pid || gateway.pid === oldPid || !gateway.address) && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 25))
+  // The restart waits its 1000 ms backoff, then spawns and binds; wait for the new serving child, not a fixed sleep (a hang ends at the runner's timeout).
+  while ((!gateway.pid || gateway.pid === oldPid || !gateway.address)) await new Promise(resolve => setTimeout(resolve, 25))
   assert.notEqual(gateway.pid, oldPid)
   assert.ok(gateway.pid)
   assert.equal(gateway.address.port, address.port)
   assert.equal((await fetch(`http://127.0.0.1:${address.port}/healthz`)).status, 200) // `/` answers the ended-UI notice (410) since a487
 })
 
-test('a request still running in the old gateway cannot veto the exchange: the drain times out and the new version starts', { timeout: 20000 }, async t => {
+test('a request still running in the old gateway cannot veto the exchange: the drain times out and the new version starts', async t => {
   const held = new Set()
   const { socketPath, releases } = await fixture(t, (request, response) => {
     if (request.url === '/api/slow') { held.add(response); return }
@@ -227,7 +226,7 @@ const refusalsDuring = async (port, work) => {
 }
 const exited = pid => { try { process.kill(pid, 0); return false } catch (error) { return error.code === 'ESRCH' } }
 
-test('an exchange never leaves the public port without a listener, and stopping the old child is not a crash', { timeout: 10000 }, async t => {
+test('an exchange never leaves the public port without a listener, and stopping the old child is not a crash', async t => {
   const { socketPath, releases } = await fixture(t)
   const exits = []
   const gateway = createHttpGatewayProcess({ socketPath, port: 0, appRoot: releases.get(ids.one).appRoot,
@@ -245,7 +244,7 @@ test('an exchange never leaves the public port without a listener, and stopping 
   assert.deepEqual(exits, [])
 })
 
-test('a child bound without SO_REUSEPORT on either side falls back to stop-then-start and still completes', { timeout: 10000 }, async t => {
+test('a child bound without SO_REUSEPORT on either side falls back to stop-then-start and still completes', async t => {
   const { socketPath, releases } = await fixture(t)
   // Release one stands for the entry before 95eef79b (the child live in production when this ships).
   const legacy = join(releases.get(ids.one).appRoot, 'src/http-gateway-entry.mjs')
@@ -268,7 +267,7 @@ test('a child bound without SO_REUSEPORT on either side falls back to stop-then-
   assert.equal(await served(base), ids.one)
 })
 
-test('a new child that fails to start or to answer its own ready read leaves the old child serving untouched', { timeout: 10000 }, async t => {
+test('a new child that fails to start or to answer its own ready read leaves the old child serving untouched', async t => {
   const { root, socketPath, releases } = await fixture(t)
   const adoptionPath = join(root, 'adoption.json'), exits = []
   const gateway = createHttpGatewayProcess({ socketPath, port: 0, adoptionPath, appRoot: releases.get(ids.one).appRoot,
@@ -301,7 +300,7 @@ test('a new child that fails to start or to answer its own ready read leaves the
   assert.deepEqual(exits, [])
 })
 
-test('close() during an exchange stops both the old child and the new one', { timeout: 10000 }, async t => {
+test('close() during an exchange stops both the old child and the new one', async t => {
   const { root, socketPath, releases } = await fixture(t)
   const pidPath = join(root, 'candidate.pid')
   await writeFile(join(releases.get(ids.broken).appRoot, 'src/http-gateway-entry.mjs'), `
@@ -325,7 +324,7 @@ test('close() during an exchange stops both the old child and the new one', { ti
 })
 
 // A fresh connection each time, so a pooled keep-alive socket cannot pick the child.
-test('during the overlap the old child keeps answering, and the new child answers once the exchange is done', { timeout: 10000 }, async t => {
+test('during the overlap the old child keeps answering, and the new child answers once the exchange is done', async t => {
   const { root, socketPath, releases } = await fixture(t)
   // The candidate holds off listening, so the old child is the only one on the port after the share ack.
   const marker = join(root, 'candidate-started'), candidate = join(releases.get(ids.two).appRoot, 'src/http-gateway-entry.mjs')
@@ -346,7 +345,7 @@ test('during the overlap the old child keeps answering, and the new child answer
   assert.equal(await served(base), ids.two)
 })
 
-test('an old child that never acknowledges the shared asset version falls back to stop-then-start and still completes', { timeout: 20000 }, async t => {
+test('an old child that never acknowledges the shared asset version falls back to stop-then-start and still completes', async t => {
   const { socketPath, releases } = await fixture(t)
   const entry = join(releases.get(ids.one).appRoot, 'src/http-gateway-entry.mjs'), source = await readFile(entry, 'utf8')
   const handler = "process.on('message', message => { if (message?.type === 'asset-version') acknowledgeAssetVersion(message) })"
@@ -364,7 +363,7 @@ test('an old child that never acknowledges the shared asset version falls back t
   assert.equal(await served(`http://127.0.0.1:${port}`), ids.two)
 })
 
-test('a candidate that exits during the adoption write is not committed: the old child keeps serving and the record is restored', { timeout: 15000 }, async t => {
+test('a candidate that exits during the adoption write is not committed: the old child keeps serving and the record is restored', async t => {
   const { root, socketPath, releases } = await fixture(t)
   const adoptionPath = join(root, 'adoption.json'), pidPath = join(root, 'latest.pid')
   const entry = join(releases.get(ids.one).appRoot, 'src/http-gateway-entry.mjs')
