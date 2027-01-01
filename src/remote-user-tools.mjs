@@ -4,6 +4,8 @@
 // initialized here, so a call after a body restart works without the CLI re-initializing (a135 change 3).
 import { randomUUID } from 'node:crypto'
 import { createInterface } from 'node:readline'
+import { createRunner } from './diagrams/runner.mjs'
+import hostMachine from './remote-user-tool-host.machine.json' with { type: 'json' }
 
 const LATEST = '2025-06-18'
 const json = (response, status, body, headers = {}) => {
@@ -20,7 +22,8 @@ export function createUserToolRelay({ spawnHost, log = message => process.stderr
 
   const start = (binding, name) => {
     const child = spawnHost(binding, name)
-    const host = { child, session: null, pending: new Map(), exited: false, sessionName: binding.sessionName, name }
+    const state = createRunner(hostMachine, { actions: { terminate: () => { child.stdin.end(); child.kill('SIGTERM') } } })
+    const host = { child, state, session: null, pending: new Map(), sessionName: binding.sessionName, name }
     child.stdin.on('error', () => {})
     createInterface({ input: child.stdout }).on('line', line => {
       let message
@@ -33,7 +36,7 @@ export function createUserToolRelay({ spawnHost, log = message => process.stderr
     let stderr = ''
     child.stderr?.on('data', chunk => { stderr = `${stderr}${chunk}`.slice(-2000) })
     child.on('exit', () => {
-      host.exited = true
+      state.send({ type: 'EXITED' })
       for (const [id, resolve] of host.pending) resolve(rpcError(JSON.parse(id), `USER_TOOL_EXITED${stderr.trim() ? `: ${stderr.trim().split('\n').at(-1)}` : ''}`))
       host.pending.clear()
       // Every exit: a process the host left behind can hold these pipes, and a self-exited host is no longer in the map.
@@ -45,11 +48,11 @@ export function createUserToolRelay({ spawnHost, log = message => process.stderr
     return host
   }
   const key = (sessionName, name) => `${sessionName}\0${name}`
-  const stop = host => { if (!host.exited) { host.child.stdin.end(); host.child.kill('SIGTERM') } }
+  const stop = host => host.state.send({ type: 'STOP' })
   const call = (host, message) => {
     if (message.id === undefined) { host.child.stdin.write(`${JSON.stringify(message)}\n`); return Promise.resolve(null) }
     return new Promise(resolve => {
-      if (host.exited) return resolve(rpcError(message.id, 'USER_TOOL_EXITED'))
+      if (host.state.value === 'exited') return resolve(rpcError(message.id, 'USER_TOOL_EXITED'))
       host.pending.set(JSON.stringify(message.id), resolve)
       host.child.stdin.write(`${JSON.stringify(message)}\n`)
     })

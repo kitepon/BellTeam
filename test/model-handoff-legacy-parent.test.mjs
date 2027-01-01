@@ -99,6 +99,7 @@ test('parent starts with closed legacy storage, follows exchanges and rejects a 
           [new URL('./fixtures/conversation-channel-child.mjs', import.meta.url).pathname, root, args[0]], options) }),
     } })
   t.after(() => runtime.close())
+  await runtime.services.execution.controller.start() // run() does this; this case drives the runtime without listening
   assert.equal(oldConstructs, 1); assert.equal(runtime.services.modelHandoffGeneration(), null)
   runtime.internalServer.listen(port, '127.0.0.1'); await once(runtime.internalServer, 'listening')
   const request = async (id, method, params) => {

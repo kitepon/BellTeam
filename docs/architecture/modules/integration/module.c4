@@ -27,7 +27,7 @@ model {
       metadata { source ['src/web-gateway-control.mjs', 'src/home-login-front.mjs'] }
     }
     seat = part 'Seat MCP and tools' {
-      metadata { source ['src/seat-mcp.mjs', 'src/seat-mcp-session.machine.json', 'src/mcp-tools.mjs', 'src/mcp-schema.mjs', 'src/mcp-show-image.mjs', 'src/seat-image-tray.mjs', 'src/seat-name.mjs', 'src/terminals-mcp.mjs', 'src/seat-credentials.mjs', 'src/seat-credential.machine.json', 'src/remote-seat-port.mjs', 'src/remote-user-tools.mjs'] }
+      metadata { source ['src/seat-mcp.mjs', 'src/seat-mcp-session.machine.json', 'src/mcp-tools.mjs', 'src/mcp-schema.mjs', 'src/mcp-show-image.mjs', 'src/seat-image-tray.mjs', 'src/seat-name.mjs', 'src/terminals-mcp.mjs', 'src/seat-credentials.mjs', 'src/seat-credential.machine.json', 'src/remote-seat-port.mjs', 'src/remote-user-tools.mjs', 'src/remote-user-tool-host.machine.json'] }
     }
     assembly = part 'Assembly and startup' {
       metadata { source ['src/application-services.mjs', 'src/application-runtime.mjs', 'src/application-features.mjs', 'src/conversation-assembly.mjs', 'src/members-assembly.mjs', 'src/usage-assembly.mjs', 'src/background-summary-assembly.mjs', 'src/direct-receipt-assembly.mjs', 'src/module-child-exit-reporter.mjs', 'src/server-source.mjs', 'src/terminal-key-holder.mjs', 'src/terminal-key-holder.machine.json', 'src/container-memory-control.mjs', 'src/secret-credential-refresh.mjs'] }
@@ -165,6 +165,7 @@ model {
   integration.seat -[calls]-> browser.p_browser_mcp
   integration.seat -[calls]-> conversation.p_conversation_read_arm
   integration.seat -[calls]-> conversation.p_images
+  integration.seat -[calls]-> diagrams.p_runner
   integration.seat -[calls]-> conversation.p_messages
   integration.seat -[calls]-> execution.p_observation
   integration.seat -[calls]-> integration.common
@@ -369,14 +370,16 @@ views {
     integration.assembly -> browser 'browser service initialize'
     integration.assembly -> seat-clones 'seat clones child, not awaited'
     integration.assembly -> integration.updates 'update center'
-    integration.assembly -> execution 'hold restored, then execution controller start'
+    integration.assembly -> execution 'hold restored'
     integration.assembly -> integration.olrw 'management caller, failure is only recorded'
     integration.assembly -> integration.seat 'seat MCP and remote seat server created'
     integration.assembly -> integration.http 'public and internal HTTP servers created'
     integration.assembly -> conversation 'run: watch loop stalls first'
     integration.assembly -> usage 'features initialize: listeners and harness config'
-    integration.assembly -> integration.http 'message watch, then listen on the public Unix socket and the internal port'
+    integration.assembly -> integration.http 'message watch, then listen on the internal port'
     integration.assembly -> integration.seat 'listen remote seat (failure retried later) and opt-in MCP bridge (failure logged)'
+    integration.assembly -> execution 'execution controller start (resumes seats, their tool port already answers)'
+    integration.assembly -> integration.http 'listen on the public Unix socket'
     integration.assembly -> runtime 'quiesce socket (optional), then web gateway process start'
     integration.assembly -> execution 'afterListenReady: direct drain, clones, credential refresh, home front, seat recovery'
     integration.assembly -> members 'then process waits and scheduler start'
@@ -463,6 +466,7 @@ views {
     system.p_internet <- integration.seat '400 unresolved seat, 421 wrong host, 404 other path'
     integration.seat -> ratchet 'ratchet hook path: judge one tool call, answer passed through'
     integration.seat -> integration.assembly 'user tool path: host spawned as the seat user'
+    integration.seat -> diagrams.p_runner 'one machine per user tool host: running, stopping, exited'
   }
 
   dynamic view integration_terminals {
