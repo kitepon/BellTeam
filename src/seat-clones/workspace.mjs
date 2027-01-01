@@ -3,12 +3,14 @@ import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { lstat, mkdir, readFile, readdir, readlink, realpath, rm, rmdir, symlink, writeFile } from 'node:fs/promises'
-import { basename, dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { promisify } from 'node:util'
 import { writeAtomic } from '../json-file.mjs'
 
 const exec = promisify(execFile)
 export const META = '.bellteam-clone'
+// A path on a terminal in its own form, built by a process on another OS.
+export const terminalJoin = (base, ...parts) => [base.replace(/[\\/]+$/u, ''), ...parts].join(/^(?:[a-z]:|\\\\)/iu.test(base) ? '\\' : '/')
 const CACHES = ['node_modules', '.venv', '__pycache__', '.cache']
 const EXCLUDES = CACHES.map(name => `:(exclude,glob)**/${name}/**`)
 
@@ -24,8 +26,37 @@ const dropEmptyOut = cloneDir => rmdir(outDir(cloneDir)).catch(error => { if (![
 export async function createWorkspace(cloneDir, taskText) {
   await mkdir(join(cloneDir, META), { recursive: true })
   await mkdir(outDir(cloneDir), { recursive: true })
-  await symlink(relative(cloneDir, outDir(cloneDir)), join(cloneDir, 'out')).catch(error => { if (error.code !== 'EEXIST') throw error })
+  // A Windows junction resolves a relative target against the process folder, not the link's.
+  const target = process.platform === 'win32' ? outDir(cloneDir) : relative(cloneDir, outDir(cloneDir))
+  await symlink(target, join(cloneDir, 'out'), 'junction').catch(error => { if (error.code !== 'EEXIST') throw error })
   await writeFile(join(cloneDir, META, 'CLONE_TASK.md'), taskText)
+}
+
+// One operation by name, for the seat command (workspace-cli.mjs) and the program sent to a terminal.
+export async function runOperation(op, cloneDir, input = {}) {
+  const run = {
+    createWorkspace: async () => {
+      await createWorkspace(cloneDir, input.taskText)
+      // A terminal has no bellteam-clone-worktree installed: the clone folder carries its own copy (never captured).
+      for (const [name, source] of Object.entries(input.bin ?? {})) {
+        const path = join(cloneDir, META, 'bin', name)
+        await mkdir(dirname(path), { recursive: true })
+        await writeFile(path, source)
+      }
+    },
+    capture: () => capture(cloneDir),
+    integrate: () => integrate(cloneDir, input.options),
+    cleanup: () => cleanup(cloneDir, input.options),
+    captureReadOnly: () => captureReadOnly(cloneDir),
+    recycle: () => recycle(cloneDir, input.options),
+    remove: () => remove(cloneDir),
+  }[op]
+  if (!run) throw new Error('CLONE_WORKSPACE_OPERATION_INVALID')
+  // A failure is an answer, not an exit: the seat process runner drops stderr, and the reason must reach the Body log.
+  try { return { ok: true, value: await run() ?? null } }
+  catch (error) {
+    return { ok: false, code: typeof error.code === 'string' ? error.code : 'CLONE_WORKSPACE_FAILED', message: String(error.stderr || error.message).slice(0, 2000) }
+  }
 }
 
 // Only for a clone folder whose launch certainly never started.
@@ -206,22 +237,27 @@ export async function capture(cloneDir, { commitDirty = true } = {}) {
     // A read-only capture writes no ref either; recycle pins just before it removes.
     if (commitDirty) await pin(cloneDir, captured)
     worktrees.push(captured)
-    if (await pointsTo(path, admin)) pointed.add(path)
+    // Compared with the walk below, which starts at the real path of the clone folder.
+    const home = await realpath(path)
+    if (await pointsTo(path, admin)) pointed.add(home)
     const changed = new Set(nul(await run('diff', '--name-only', '-z', 'HEAD')))
     for (const file of nul(await run('ls-files', '-z'))) {
-      if (!changed.has(file)) tracked.add(join(path, file))
+      if (!changed.has(file)) tracked.add(join(home, file))
     }
   }
   const files = [], repositories = []
-  await walk(cloneDir, async (path, entry, isGit) => {
+  const root = await realpath(cloneDir)
+  // A manifest of a Windows terminal is judged in the Linux child: it always says '/'.
+  const inside = path => relative(root, path).split(sep).join('/')
+  await walk(root, async (path, entry, isGit) => {
     // gemini-web keeps its own session record at the clone folder's root; it is not work.
-    if (relative(cloneDir, path).split('/')[0] === '.gemini-web') return
+    if (inside(path).split('/')[0] === '.gemini-web') return
     if (isGit) {
-      if (!pointed.has(dirname(path))) repositories.push(relative(cloneDir, dirname(path)))
+      if (!pointed.has(dirname(path))) repositories.push(inside(dirname(path)))
       return
     }
     if (tracked.has(path)) return
-    const relativePath = relative(cloneDir, path)
+    const relativePath = inside(path)
     if (entry.isSymbolicLink()) files.push({ relativePath, link: await readlink(path) })
     else if (entry.isFile()) files.push({ relativePath, bytes: (await lstat(path)).size, sha256: await sha256(path) })
   })
@@ -237,7 +273,7 @@ export const hasArtifacts = manifest => manifest.files.length > 0 || manifest.re
 export function retained(manifest) {
   const inspected = manifest.worktrees.filter(record => record.inspected)
   return manifest.repositories.length > 0 || manifest.skipped?.length > 0
-    || manifest.files.some(file => !inspected.some(record => file.relativePath.startsWith(`repos/${basename(record.worktreePath)}/`)))
+    || manifest.files.some(file => !inspected.some(record => file.relativePath.startsWith(`repos/${record.worktreePath.split(/[\\/]/u).filter(Boolean).at(-1)}/`)))
 }
 
 const isAncestor = (repo, a, b) => git(repo, 'merge-base', '--is-ancestor', a, b).then(() => true, error => { if (error.code !== 1) throw error; return false })
@@ -263,7 +299,8 @@ async function mergeOne(cloneDir, record) {
   // Named protection: wrong target. Only a repository inside this Bot's project is ever written.
   const project = await realpath(dirname(dirname(dirname(cloneDir))))
   const repo = await orAbsent(realpath(repoPath), null)
-  if (!repo?.startsWith(`${project}/`)) return 'left'
+  const fold = path => process.platform === 'win32' ? path.toLowerCase() : path
+  if (!repo || !fold(repo).startsWith(fold(project + sep))) return 'left'
   // main goes through a pull request.
   if ([(await defaultBase(repo)).replace(/^origin\//u, ''), 'main', 'master'].includes(target)) return 'left'
   const tip = await resolveRef(repo, `refs/heads/${target}`)

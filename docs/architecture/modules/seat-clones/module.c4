@@ -54,6 +54,9 @@ model {
   seat-clones.workspace -[writes]-> seat-clones.folders { metadata { caller 'src/seat-clones/workspace.mjs#createWorkspace' } }
   seat-clones.workspace -[wire]-> system.p_programs 'git' { metadata { caller 'src/seat-clones/workspace.mjs' } }
 
+  seat-clones.body -[calls]-> execution.p_assembly 'SEAT_BYTES for the terminal memory probe' {
+    metadata { caller 'src/seat-clones-parent.mjs' callee 'src/memory-pressure.mjs' }
+  }
   seat-clones.body -[injected]-> terminals.p_connection 'workspace operations of a terminal member' {
     metadata { caller 'src/seat-clones-parent.mjs#createCloneWorkspacePort' callee 'src/terminals/connection.mjs#createTerminalConnection' }
   }
