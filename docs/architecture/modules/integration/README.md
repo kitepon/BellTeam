@@ -278,7 +278,7 @@ executionは`SERVER_MODEL_CONFIGURATION_FAILED`（bots）と`SERVER_TURN_TRACKIN
 
 **Answer before record (bug-95bbb8b629ab-r12).** For a typed error answered with 503, `respondHttpError` sends the response first and then awaits `diagnostics.record()`. The response carries nothing from the report, so the client no longer waits for the diagnostics child and its file write (126 ms per queued report at 2026-12-31 10:24 JST, after the stall). `response_selected_at` is unchanged; a failed record still writes one stderr line. The 500 path keeps record-then-answer because its headers come from the report. Limit: a Body stop between the answer and the save loses that record.
 
-**`GET /api/rooms` stays a fresh read (decided in the same design).** The fresh read is deliberate (PR287 pin). With the module IPC acknowledgement timer removed ([module-ipc](../runtime/module-ipc.md) "Body stall"), a Body stall no longer turns it into 503, and serving it from `readCached` would not have saved `GET /api/bots` in the same seconds.
+**`GET /api/rooms` uses the projection like the other Owner `GET`s** (2027-01-02, [change-notices](change-notices.md) section 2): every roster-changing members root sends its snapshot before it returns, so a change made through BellTeam is not late.
 
 For a recorded fork 503, Integration reads the [Conversation marker](../conversation/fork-inquiry.md) from the same HTTP request and copies `request_id`, `fork_target_kind`, `fork_failure_stage`, and `fork_cause_code` into the existing structured diagnostic. The server-generated UUID joins it to the Conversation stderr record. The shared diagnostic contains the target classification and excludes the raw Bot ID, delivery ID, and request values. The marker is independent of response generation and diagnostic eligibility.
 
@@ -541,7 +541,7 @@ candidate失敗と旧exit前drain timeoutの診断はruntimeの単一`validateMo
 
 既typed503の安全なroute正規化にroom/bot avatarを加え、queueと同じ固定code/HTTP段階/timeだけを既診断writerへ保存する。原request ID/本文/query/header/例外自由文は保存しない。22:50新room-avatar/全体queue事象は原code欠測のため根因未確定、PR287の前段profiles.read pin適用範囲と後段rooms/queueの担当確認を分け、過去の別scopeへ同根因を補完しない。
 
-Owner GET /api/queueはexecutionの同期queueItems投影だけを使い、不要な全members refreshを先行させない。Owner認証は既入口のまま、内部Bot APIの既fresh処理は保持する。directReadでないfeature経路の名簿は、Ownerの`GET`（`/api/rooms`と`/api/rooms/`配下を除く）だけ`bots.readCached`（ACK済みの投影。使えない時と世代が違う時だけ読み直す、[profiles.md](../members/profiles.md)）を使い、内部Bot、`GET`以外、rooms配下は`bots.refresh`のまま（Stage-4 F7: 画面の定期読みが毎秒2回の全件読みを起こしていた）。room avatarはRoomRegistry.refreshの全room/member正規化に依存するため、前段freshを投影認可へ置き換えずPR287のprofiles.read pinを保持する。
+Owner GET /api/queueはexecutionの同期queueItems投影だけを使い、不要な全members refreshを先行させない。Owner認証は既入口のまま、内部Bot APIの既fresh処理は保持する。directReadでないfeature経路の名簿は、Ownerの`GET`だけ`bots.readCached`（ACK済みの投影。使えない時と世代が違う時だけ読み直す、[profiles.md](../members/profiles.md)）を使い、内部Botと`GET`以外は`bots.refresh`のまま（Stage-4 F7: 画面の定期読みが毎秒2回の全件読みを起こしていた）。room avatarはRoomRegistry.refreshの全room/member正規化に依存するため、前段freshを投影認可へ置き換えずPR287のprofiles.read pinを保持する。
 
 ### diagnosticsの親facadeと同controller
 

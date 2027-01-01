@@ -35,7 +35,7 @@ export function createMessageEvents({ store, secretRequests, ownerQuestions, mac
       subscriber.write(`event: messages\ndata: ${texts.get(language)}\n\n`)
     }
   }
-  const notifyNow = data => writeEvent({ at: new Date().toISOString(), topics: data.type ? [data.type] : [], botIds: [], roomIds: [], ...data, all: true })
+  const notifyNow = data => writeEvent({ at: new Date().toISOString(), topics: data.type ? [data.type] : [], botIds: [], roomIds: [], ...data, all: typeof data.all === 'boolean' ? data.all : true })
   const startMessageWatch = async () => {
     if (closeWatch) return
     const knownTopics = new Set(['timeline', 'queue', 'bots', 'rooms', 'owner', 'settings', 'requests', 'questions', 'ai-control', 'setup', 'schedules', 'seat_approvals', 'job-titles', 'browser'])
