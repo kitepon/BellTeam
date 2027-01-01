@@ -8,6 +8,7 @@ import { createGoogleLogin } from './google-login.mjs'
 import { createRunner } from '../diagrams/runner.mjs'
 import renderModeMachine from './render-mode.machine.json' with { type: 'json' }
 import domPictureMachine from './dom-picture.machine.json' with { type: 'json' }
+import driverMachine from './driver.machine.json' with { type: 'json' }
 import { runSiteLogin } from './site-login.mjs'
 import { allocateBotDownloadPath, decodeInlineUploadPayload, readBotDownloadChunk, resolveBotUploadFile } from './file-transfer.mjs'
 import { assertSafeNavigationUrl, browserError, BrowserSettingsStore } from './settings.mjs'
@@ -53,10 +54,9 @@ export function createBrowserService({
   allowInternalPreviewOrigin = null,
   now = () => Date.now(),
 } = {}) {
-  const drivers = new Map() // driverKey -> Promise<driver>
+  const drivers = new Map() // driverKey -> { state: driver.machine.json runner, attempt, released, closing }
   const openingCounts = new Map() // driverKey -> in-flight openSession count (guards against premature slot reclaim)
   const pcdp = new Map() // driverKey -> { slot, conns: Set, keeper: Promise<targetId> | null }: slots held by browser-cdp connections
-  const releasing = new Map() // driverKey -> the slot release in flight; a new driver waits for it
   let uxAudits = 0
   const sessions = new Map() // sessionId -> session
   let reaperTimer = null
@@ -68,13 +68,31 @@ export function createBrowserService({
   }
 
   // The restart job was admitted: close every cached driver so no session keeps talking to the Chromium that is about to go (new work is refused by assertUsable).
-  runtime?.onUpdating(() => { void endCdp('BROWSER_RUNTIME_UPDATING'); for (const d of [...drivers.values()]) void Promise.resolve(d).then(x => x.close?.()).catch(() => {}); drivers.clear() })
+  runtime?.onUpdating(() => { void endCdp('BROWSER_RUNTIME_UPDATING'); for (const link of drivers.values()) link.state.send({ type: 'UPDATING' }) })
+
+  function driverLink(key) {
+    let link = drivers.get(key)
+    if (link) return link
+    link = { attempt: null, released: null, closing: null, state: null } // attempt: Promise<driver> while connecting or ready
+    link.state = createRunner(driverMachine, {
+      guards: { current: event => link.attempt === event.attempt, latest: event => link.released === event.done },
+      actions: {
+        connect: event => { link.attempt = event.connect() },
+        drop: () => { link.attempt = null },
+        close: () => { link.closing = Promise.resolve(link.attempt).then(d => d.close?.()).catch(() => {}); link.attempt = null },
+        release: event => { link.attempt = null; link.released = event.release() },
+      },
+    })
+    drivers.set(key, link)
+    return link
+  }
 
   async function getDriver(engine, slot, externalTerminalId) {
     const key = engine === 'external' ? `external:${externalTerminalId || 'local'}` : `builtin:${slot}`
     if (engine !== 'external') runtime?.assertUsable()
-    if (releasing.has(key)) await releasing.get(key)
-    if (!drivers.has(key)) {
+    const link = driverLink(key)
+    while (link.state.value === 'releasing') await link.released
+    const connect = () => {
       const creating = (async () => {
         const driver = driverFactory
           ? await driverFactory({ engine, profileSlot: slot, externalTerminalId })
@@ -93,15 +111,16 @@ export function createBrowserService({
         })
         return driver
       })()
-      creating.catch(err => {
-        if (drivers.get(key) === creating) drivers.delete(key) // a release or update may already have made a newer one
+      creating.then(() => link.state.send({ type: 'CONNECTED', attempt: creating }), err => {
+        link.state.send({ type: 'CONNECT_FAILED', attempt: creating }) // a release or update may already have made a newer one
         // The seat's error text names the runtime state, so a wedged runtime reads differently from a Google login problem.
         if (/^BROWSER_(SIDECAR|CDP)_/u.test(err?.code ?? '') && runtime?.note()) err.message += runtime.note()
         if (err?.code === 'BROWSER_CDP_TIMEOUT' || err?.code === 'BROWSER_CDP_CLOSED') runtime?.hint()
       })
-      drivers.set(key, creating)
+      return creating
     }
-    return drivers.get(key)
+    if (link.state.value === 'absent') link.state.send({ type: 'GET', connect })
+    return link.attempt
   }
 
   function statePayload(session) {
@@ -403,7 +422,7 @@ export function createBrowserService({
 
   // The CDP socket is gone: its sessions are dead. Match the instance, so a late close cannot take a replacement driver with it.
   function evictDriver(driverKey, creating, driver) {
-    if (drivers.get(driverKey) === creating) drivers.delete(driverKey)
+    drivers.get(driverKey)?.state.send({ type: 'CLOSED', attempt: creating })
     void Promise.resolve(driver.close?.()).catch(() => {})
     for (const session of [...sessions.values()]) {
       if (session.driver !== driver) continue
@@ -526,11 +545,12 @@ export function createBrowserService({
   const slotInUse = key => (openingCounts.get(key) ?? 0) > 0 || [...sessions.values()].some(s => s.driverKey === key)
 
   async function releaseSlot(key, driver) {
-    drivers.delete(key)
-    const done = Promise.resolve(typeof driver.release === 'function' ? driver.release() : driver.close?.()).catch(() => {})
-    releasing.set(key, done)
+    const link = driverLink(key)
+    let done = null
+    const release = () => (done = (async () => typeof driver.release === 'function' ? driver.release() : driver.close?.())().catch(() => {}))
+    link.state.send({ type: 'RELEASE', release })
     await done
-    if (releasing.get(key) === done) releasing.delete(key)
+    link.state.send({ type: 'RELEASED', done })
   }
 
   // Slots only browser-cdp holds: each is one unit of maxConcurrentSessions, like a session.
@@ -562,7 +582,7 @@ export function createBrowserService({
         if (entry.conns.size) return
         pcdp.delete(key)
         const keeper = await entry.keeper?.catch(() => null)
-        const driver = await drivers.get(key)?.catch(() => null)
+        const driver = await drivers.get(key)?.attempt?.catch(() => null)
         if (!driver) return
         if (!slotInUse(key) && !pcdp.has(key)) await releaseSlot(key, driver)
         else if (keeper) await driver.closeTab(keeper).catch(() => {})
@@ -821,8 +841,9 @@ export function createBrowserService({
     async releaseGeminiSlot(botId) {
       const slot = geminiSlotKey(botId)
       const key = `builtin:${slot}`
-      const pending = drivers.get(key)
-      drivers.delete(key)
+      const link = drivers.get(key)
+      const pending = link?.attempt
+      link?.state.send({ type: 'SLOT_DROPPED' })
       const driver = pending ? await pending.catch(() => null) : null
       if (typeof driver?.release === 'function') await driver.release().catch(() => {})
       else {
@@ -1143,8 +1164,10 @@ export function createBrowserService({
       if (reaperTimer) { clearInterval(reaperTimer); reaperTimer = null }
       await endCdp('BROWSER_SHUTTING_DOWN')
       for (const sid of [...sessions.keys()]) await closeSessionInternal(sid)
-      for (const drv of drivers.values()) await Promise.resolve(drv).then(d => d.close()).catch(() => {})
-      drivers.clear()
+      for (const link of drivers.values()) {
+        link.state.send({ type: 'UPDATING' })
+        await link.closing
+      }
     },
   }
 }

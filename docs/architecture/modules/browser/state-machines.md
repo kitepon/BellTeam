@@ -126,10 +126,10 @@ An open fork blocks IDLE (guard on the fork set). A fork page is a member of tha
 
 | State | GET | CONNECTED | CONNECT_FAILED | CLOSED (names its driver instance) | UPDATING (runtime restart, service close) | RELEASE (no session, opening or P-CDP hold) | SLOT_DROPPED (gemini slot release) | RELEASED |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| absent (initial) | connecting | - | - | - | - | - | - | - |
+| absent (initial) | connecting | - | - | - | - | releasing (a session of a driver dropped earlier closes) | - | - |
 | connecting | - (shares the promise) | ready | current attempt: absent; replaced one: - | current instance: absent; old one: - | absent (drivers closed) | releasing | absent | - |
 | ready | - | - | - | current instance: absent; old one: - | absent (drivers closed) | releasing | absent | - |
-| releasing | waits for RELEASED, then connecting | - | - | - | - | - | - | absent |
+| releasing | waits for RELEASED, then connecting | - | - | - | - | releasing (the later release is waited for) | - | absent (latest release only) |
 
 ```mermaid
 stateDiagram-v2

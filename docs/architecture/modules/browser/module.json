@@ -15,6 +15,7 @@
     "src/browser/engine.mjs",
     "src/browser/render-mode.machine.json",
     "src/browser/dom-picture.machine.json",
+    "src/browser/driver.machine.json",
     "src/browser/cdp-client.machine.json",
     "src/browser/gemini-tab.mjs",
     "src/browser/cookie-export.mjs",

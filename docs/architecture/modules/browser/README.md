@@ -20,6 +20,8 @@
 
 [接続情報](module.c4) / [共通の変更手順](../../module-ownership.md)
 
+本体の driver（キーごと。作成中・使える・解放中）と移り方：[driver.machine.json](../../../../src/browser/driver.machine.json)（id `browser-driver`）。
+
 ## 操作引き継ぎの完了（`POST /api/browser/sessions/:id/handoff-complete`）
 
 Bot への通知が受け付けられてから状態を移す。セッションに `ownerBotId` が無ければ通知せず完了する（200）。
