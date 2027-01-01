@@ -489,6 +489,8 @@ test('runOnTerminalStdin: the value is the ssh stdin only, on the Bot\'s own ter
   for (const bad of [{ botId: 'bot-2' }, { terminalId: 'other' }, { cwd: '/etc' }, { botId: undefined }]) await assert.rejects(ask(bad), { code: 'TERMINAL_NOT_REGISTERED' })
   for (const bad of [{ command: '' }, { args: [1] }, { stdin: 1 }, { timeoutMs: 0 }, { command: 'a\0b' }]) await assert.rejects(ask(bad), { code: 'COMMAND_INVALID' })
   assert.equal(runs.length, 1, 'refusals never reach ssh')
+  assert.equal((await ask({ cwd: `${own.projectRoot}/work/.clones/0123456789ab` })).exitCode, 0, 'a clone folder of that Bot')
+  for (const tail of ['work/.clones/0123456789AB', 'work/.clones/0123456789ab/x', 'work/.clones/..', 'work/other']) await assert.rejects(ask({ cwd: `${own.projectRoot}/${tail}` }), { code: 'TERMINAL_NOT_REGISTERED' })
   const { connection: off } = await switchedSetup(t, { native, launchInput: null, memberTerminal: async () => own })
   assert.equal((await off.runOnTerminalStdin({ botId: 'bot-1', terminalId: 'owner-macbook', cwd: own.projectRoot, command: 'x', stdin: 's' })).exitCode, 0, 'the launch switch does not gate it')
 })
@@ -507,7 +509,7 @@ test('runNodeOnTerminal: node - with the program on stdin on every OS, behind th
   assert.deepEqual(line, { os: 'windows', cwd: '/', command: 'node', args: ['-'], timeoutMs: 20_000, maxBuffer: 1024 * 1024, connectTimeout: 10 })
   assert.equal(input, `(function () { process.chdir(${JSON.stringify(own.projectRoot)});\nprocess.stdout.write("{}")\n})()\n`)
   for (const bad of [{ botId: 'bot-2' }, { terminalId: 'other' }, { cwd: '/etc' }]) await assert.rejects(ask(bad), { code: 'TERMINAL_NOT_REGISTERED', effect: 'not_started' })
-  for (const bad of [{ program: '' }, { program: 'x'.repeat(16 * 1024 * 1024 + 1) }, { timeoutMs: 10 * 60 * 1000 + 1 }, { maxBuffer: 24 * 1024 * 1024 + 1 }]) await assert.rejects(ask(bad), { code: 'COMMAND_INVALID', effect: 'not_started' })
+  for (const bad of [{ program: '' }, { program: 'x'.repeat(24 * 1024 * 1024 + 1) }, { timeoutMs: 10 * 60 * 1000 + 1 }, { maxBuffer: 24 * 1024 * 1024 + 1 }]) await assert.rejects(ask(bad), { code: 'COMMAND_INVALID', effect: 'not_started' })
   assert.equal(runs.length, 1, 'refusals never reach ssh')
   for (const code of ['TERMINAL_TIMEOUT', 'OUTPUT_TOO_LARGE', 'TERMINAL_UNAVAILABLE']) { fail = code; await assert.rejects(ask(), { code, effect: 'unknown' }) }
   assert.equal(runs.length, 4, 'never repeated')
@@ -531,6 +533,14 @@ test('an unswitched terminal without a trust copy: file writes, hooks and codex-
   assert.equal((await connection.removeInstructions({ ...at, containing: 'mark' })).reason, null)
   await assert.rejects(connection.removeInstructions({ ...at, containing: '' }), { code: 'INVALID_PROJECT_INSTRUCTIONS' })
   assert.deepEqual(modes, ['layout', 'write', 'hooks', 'harness-hooks', 'remove'])
+  const cloneId = '0123456789ab'
+  assert.equal((await connection.writeClaudeHooks({ ...at, hooks: {}, cloneId })).reason, null)
+  assert.equal((await connection.writeHarnessHooks({ ...at, harness: 'codex', hooks: {}, cloneId })).reason, null)
+  assert.deepEqual(modes.slice(5), ['harness-hooks', 'harness-hooks'])
+  for (const bad of ['0123456789AB', '../x', '', null]) {
+    await assert.rejects(connection.writeClaudeHooks({ ...at, hooks: {}, cloneId: bad }), { code: 'INVALID_PROJECT_HOOKS', status: 400 })
+    await assert.rejects(connection.writeHarnessHooks({ ...at, harness: 'codex', hooks: {}, cloneId: bad }), { code: 'INVALID_PROJECT_HOOKS', status: 400 })
+  }
   const target = await connection.target({ ...request, harness: 'codex-cli' })
   assert.deepEqual([target.codexHome, 'remote' in target], ['/h', false])
   assert.deepEqual(await connection.remoteFor('owner-macbook'), { reason: 'NOT_SWITCHED' })

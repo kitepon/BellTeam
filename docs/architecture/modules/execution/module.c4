@@ -221,6 +221,7 @@ model {
   execution.client -[calls]-> execution.configuration
   execution.clones -[calls]-> execution.resources
   execution.clones -[calls]-> execution.turns
+  execution.clones -[calls]-> execution.remote
   execution.accounts -[calls]-> diagrams.p_runner
     execution.configuration -[calls]-> execution.accounts
   execution.configuration -[calls]-> execution.client

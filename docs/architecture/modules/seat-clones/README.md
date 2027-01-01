@@ -147,7 +147,7 @@ Code owners: child publish and facade cache `seat-clones`; `/api/bots` field `me
   - A helper command / tool (`bellteam-clone-worktree <repoPath> [baseRef]`) creates a linked worktree on demand inside `<cloneDir>/repos/<name>` (detecting both `.git` directories AND `.git` files of linked worktrees, `M1`), recording `{ repoPath, worktreePath, branch: "clone/<cloneId>-<name>", baseSha, target }` (`target` = the branch checked out at `<repoPath>` as given, absent when detached) in `<cloneDir>/.bellteam-clone/worktrees.json` at creation time (`B5`). `repoPath` is the main repository (`--git-common-dir`), so removing the source worktree does not orphan the record. The clone seat can edit this file: capture and cleanup act only on records whose `worktreePath` is a direct child of `<cloneDir>/repos` (symlinks resolved).
   - **v6**: a reused clone creates worktrees again in the same folder. The name suffix is chosen so that neither `refs/heads/clone/<cloneId>-<name>` nor `refs/clone-kept/<cloneId>/<name>-*` exists, so a branch left unmerged or a pinned commit from an earlier assignment is never reused or overwritten.
   - Default `baseRef` is the tip of `target` (committed state only, never the main seat's uncommitted files); with no `target` it is the remote default branch (`M1`).
-- **Remote terminal seats**: Out of scope for v1 (`SC1` spawns nothing for remote Bots).
+- **Terminal members** (Owner `2027-01-01`): they get clones too, with the clone folder and its worktrees on the terminal ([§10](#10-clones-of-a-terminal-member)).
 
 ---
 
@@ -333,3 +333,109 @@ What the machine does not say:
 **v6 rollout (feat-clone-idle-standby-90s)**: all inside `seat-clones`: `manager` (states, settle, standby timer, reuse), `workspace` (`recycle`, worktree naming), `workspace-cli`, `seat-clones-parent` and `seat-clones-protocol` (effects `workspace.captureReadOnly`, `workspace.recycle`). No port shape of `lattice`, `execution`, `conversation`, `members` or `integration` changes: `held`/`dispatch`/`leaseOf` keep their shapes and values, and `claude.load` already counts working turns only. Ship order: any (a child with an old Body folds as in v5). `state.json` rolls forward only (an older child leaves `settling`/`standby` records untouched).
 
 **v5 rollout (fix-clone-fold-no-chat-handoff)**: Flora `tasks.note` (SC1c) -> `seat-clones` (`manager`, `workspace` integrate, parent/protocol) -> conversation (N102: remove `deliverFoldHandoff`) and integration (Molly: remove `clone_fold_ack`, wire `tasks.note`). The Body that answers `tasks.note` ships before or with the child; with an older Body the clone waits in `integrating` and nothing is lost. The Body side of `deliverFoldHandoff` (parent forwarding, effect list, application wiring, conversation facade) is removed **with or after** the new child: an old child still calls it. Undelivered v4 `handoff-` rows are dropped at Body start (N102), because they would start a main turn asking for a removed tool; the v5 fold writes the same facts to the task note. `state.json` rolls forward only (a v4 child would hold the leases of `integrating`/`kept`). Also removed: `foldAck` in protocol, dispatcher, IPC, parent and `mcp-tools`; the `execution.mainState` effect (its only caller was the handoff); the handoff diagram, port, records and envelope in `conversation/clone-route.md` (N102).
+
+---
+
+## 10. Clones of a terminal member
+
+Owner `2027-01-01 23:51 JST`: a member on a terminal gets clones like a member on the server, with nothing new to set. Sections 1-9 hold unchanged; this section says only what differs. A *terminal member* has a `terminalId`; `<botDir>` is its `projectRoot` on the terminal, `<cloneDir>` is `<botDir>/work/.clones/<cloneId>` in the terminal's own path form, and `clone.bot` also keeps `terminalId` and `projectRoot`. `state.json` stays as it is; the clone machine gains `KEEP` from `spawning`, `running`, `resuming` and `settling`, and `MOVED` from `standby` to `cleaned` (moved member, 10.4). No timer and no count limit is added.
+
+### 10.1 Workspace on the terminal
+
+The member's repositories are on the terminal, so all workspace operations run there. The Body's workspace port runs the same `workspace.mjs` through `terminals.connection.runNodeOnTerminal({botId, terminalId, cwd:<botDir>, program})`; terminals adds no port and no operation. Every workspace effect of a terminal clone carries the clone's own `botId`, `terminalId` and `projectRoot`, never the member's current ones (two terminals can have the same `<botDir>` text); the Body accepts only `cloneDir` = `<projectRoot>/work/.clones/<12hex>` and queues per `terminalId` + `cloneDir`. `resolveSession` returns `terminalId` and `projectRoot` too.
+
+| Point | Contract |
+| --- | --- |
+| Program | The Body sends `workspace.mjs` and `json-file.mjs` as they are in its own tree, imported from `data:` URLs inside an async function (the port's wrapper is not async; the one relative import is rewritten to the second URL, and no other relative or bare import may be added), with the operation and its input, and one JSON answer line as `workspace-cli.mjs` prints. A missing `node` is not always exit 127, so a missing answer line is what counts; the program never exits 255. The port's default answer size is 1 MiB, so the Body passes its maximum (24 MiB; a manifest can reach 16 MiB), and the program cap, which includes the input (the manifest sent to `integrate`), is 24 MiB (terminals raises it from 16 MiB). Nothing is installed to run an operation, so program and manifest always match the Body |
+| `bellteam-clone-worktree` | `createWorkspace` also writes the script and the two modules, in their repository layout, under `<cloneDir>/.bellteam-clone/bin/` (never captured). `CLONE_TASK.md` and the reuse text name `node "<cloneDir>/.bellteam-clone/bin/scripts/bellteam-clone-worktree.mjs" <repoPath> [baseRef]` |
+| Needed on the terminal | `node` on the PATH of a non-interactive ssh command and of the seat, and `git` >= 2.38 (`merge-tree --write-tree`). Measured `2027-01-01`: macbook git 2.56.0 / node 26.15.1, fox-windows git 2.56.1.windows.1 / node 24.23.0, rabbit-linux git 2.53.0 / node 24.22.1 (from seats on each; the non-interactive ssh PATH is confirmed by the first probe) |
+| Timeouts | `capture`, `integrate`, `recycle`, `cleanup`: the port's maximum (10 min); `createWorkspace`, `remove`, the probe: its default (20 s). The child's effect deadline is also 10 min, and the folder queue and SSH connect add to the Body's side, so the manager treats `SEAT_CLONES_IPC_TIMEOUT` of a terminal clone's workspace operation like `WORKSPACE_UNREACHABLE` (state kept, never `capture_failed`) |
+| Windows | `out` is a directory junction (no symlink privilege needed) to the **absolute** `outDir` (a relative junction target resolves against the process folder). The capture walk records `relativePath` and `repositories` with `/` and from the real paths of the clone folder and worktrees; `retained` splits a worktree path on both separators (it runs in the Linux child); the "inside the Bot project" merge guard ignores case and separator form on Windows. The child joins terminal paths in the terminal's form |
+| Cited deliverables | `<botDir>/work/clone-out/<cloneId>/...`, on the terminal |
+
+### 10.2 Launch and resume
+
+`clone-seats` launches a terminal clone with the same `RemoteSeats.prepare` and `agent_launch` as the member's main seat, with these differences (execution's port).
+
+| Point | Contract |
+| --- | --- |
+| Accepted `cwd` | `project` = `<botDir>`, `cwd` = `<cloneDir>`, kept as separate fields all the way (`prepare` takes the folder from terminals' `target()` = `<botDir>` and replaces only the `cwd`; key reload and warm-up pass `<botDir>` back) |
+| Instructions | `prepare` takes the clone's `addendumPrompt` as an input and composes it with the launch context of the clone session, so the Codex 64 KiB check measures the whole text. A clone writes no static layer, removes no stale rules file and raises no main-seat wait or notice. The rule hooks the main seat gets are written under `<cloneDir>` (the terminals hook writers accept `cloneId`). Short-term memory of the main seat is not passed |
+| Identity | The clone's own seat credential, issued for its session name (`kind:'clone'`, saved in the row and checked by `verify`). It matches only when `resolveSession(sessionName).botId` is the Bot, never by name prefix (a long `botId` is hashed): `null` = 400, throw = 503. The terminal seat MCP ingress checks a clone this way before the ratchet, user-tool and MCP paths, and `stopClone` revokes the key. The main seat's token is never reused or rotated. An older Body answers a `clone` row with 400 |
+| Environment | The three `THROUGHLINE_*` values travel in the seat's private environment, `THROUGHLINE_PROJECT_PATH` = `<botDir>` exactly as `process.cwd()` prints it on that terminal (backslashes on Windows; `detail --clone` compares the text) (`cloneEnv` stays a server-seat option: `aiterm-client` refuses it for another machine) |
+| Server-only steps | Skipped: the CLI check, the server's launch options and local MCP arguments, the memory gate and count. Taken from the main-seat path: private environment, account login, route registration, token activation and revocation on refusal, the `AGENT_RESUME_CONFLICT` retry and key reload |
+| Resume | Aiterm refuses `require_existing_resume` for another machine, so a terminal clone never sends it: only right after `hibernated` was observed in the same clone lane, a plain `agent_launch` with the same `session_name`, `cwd` and saved settings resumes the record (other settings answer `AGENT_RESUME_CONFLICT`, not a new conversation). Without that observation nothing is launched as a resume, because a missing record would start a new conversation. `clone-seats.json` rows keep `terminalId`, `projectRoot`, `cwd`, launch id, route, `userMcp`, the `terminalMcp` definitions and the `env_vars` names of the launch (the three `THROUGHLINE_*` included: Aiterm compares them). Execution's seat and route lookups and its warm-up after a Body restart read the clone rows as well as the main launch records, so the route is there before the first observe or close |
+| Account | The login the terminal gives the main seat (`accountOwner`, slot) |
+| Server memory gate | Not applied and not counted: the seat does not run on the server |
+| Clone rows and main paths | Clone rows never reach the main forwarding (`waitProcess`), static layer (`AGENTS.md`), `wait` or notices. `warm`/key reload pass `<botDir>`, never `<cloneDir>`. A hibernating close does not mark the route closed. Codex hook trust resolves `codex-home` from `<botDir>` |
+| Terminal resume answers | `absent` = `CLONE_RESUME_UNAVAILABLE` (`not_started`); `unknown` = `CLONE_LAUNCH_UNKNOWN`; every `prepare` throw is `not_started` |
+| Ingress across a move | A clone credential is accepted only while the clone's `botId` and `terminalId` match the binding and the member's current terminal (else 400; `resolveSession` throw = 503) |
+| Commands and images | `start_process_wait` of a terminal clone keeps `cloneId` with the server `cwd` = the Bot project. A `sendmessage` image path resolves against `<cloneDir>` into an absolute path and is read through that clone's seat (execution finds it by the folder, so a main seat that is not launched does not matter); `set_avatar` uses `<cloneDir>` only for a server seat |
+| Still unsupported | `opencode` members, and `gemini-web` members with a `terminalId`: `CLONE_UNSUPPORTED` |
+| Transcript | Execution forwards a clone seat itself (clone rows are not in `RemoteSeats.seats`): after each completed turn and once more before the seat is closed at fold, also when rebuilt from a row, always with `throughline remote-ingest --clone --json` (today's body plus `sessionKind:'clone'` and `cloneId`, `botId` = the member) and never retried without `--clone`. Stored = exit 0 and `status:'ready'`; anything else keeps the cursor for the next completion, so no version check is needed (0.29.3 and older refuse the argv and store nothing). Needs Throughline 0.30.0 on the server; Claude transcripts only, as for a terminal main seat |
+| Reading the record | On the server `throughline detail --clone <cloneId> --bot <botId>`; on the terminal `throughline detail --clone <cloneId>` run in `<botDir>` reads what the terminal's own hooks recorded. The task note of a terminal clone names both |
+
+### 10.3 When a new clone is offered: the probe
+
+`held` stays memory-only. Before a new clone of a terminal member is created (after the demand tasks are known, before any task is started), `dispatch` asks `workspace.probe({botId})` once. The Body answers from one `runNodeOnTerminal`: `{ready:true}`, or `{ready:false, reason}` with `unsupported` (the execution engine or Body cannot), `unreachable`, `tools` (no answer line, git too old, or the terminal has its own Throughline older than 0.28.0, which would record a clone as a main session; no Throughline is fine) or `memory`. Not ready: no clone, no task start, asked again at the next dispatch. Reuse of a standby clone starts no process and is not probed.
+
+**Known limit**: a terminal that uses its own native SSH key (`keySource: 'terminal-native'`) cannot be reached by `runNodeOnTerminal`, so its members get no clones and the probe answers `unreachable`.
+
+**Memory** (protects the terminal from running out of memory with the main seat's work on it). BellTeam has no reading of a terminal's memory today, so the probe reads the operating system's own, with the server's existing per-seat figure `SEAT_BYTES` (0.75 GiB):
+
+| OS | Reading | Held when | Measured `2027-01-01` |
+| --- | --- | --- | --- |
+| macOS | `sysctl -n kern.memorystatus_vm_pressure_level` | 2 (warning) or 4 (critical) | macbook: level 1; 63% free of 24 GiB, while `os.freemem()` says 2.0 GB, so free bytes are not used |
+| Linux | `MemAvailable` of `/proc/meminfo` | below `SEAT_BYTES` | rabbit-linux: 44 GiB of 60 GiB |
+| Windows | `os.freemem()` (available physical) | below `SEAT_BYTES` | fox-windows: 23 GiB of 62 GiB |
+
+A reading that cannot be taken holds nothing (unknown is not danger). There is no number of clones per member or terminal.
+
+### 10.4 Terminal not reachable
+
+The clone is **unknown**, never gone. Nothing is deleted, merged or started twice; the exit is the terminal answering again, found by the ordinary 60 s sweep.
+
+| Where | What happens |
+| --- | --- |
+| `cloneStatus`, `stopClone` | `unknown`. For a seat Aiterm knows to be on the terminal, a failed ssh is an error, not an observation, so execution never reads it as `absent`. That needs the route: a `remote`-route clone called without it can answer `exists:false`, hence the lookups of 10.2 read clone rows. Aiterm today can lose that knowledge (a first launch whose answer was lost, two launches rewriting its binding file at once) and then answers `exists:false` from the server; Aiterm repairs both before terminal clones are offered (10.6). |
+| A workspace operation | The port answers `WORKSPACE_UNREACHABLE` (every transport failure, and a changed terminal target). The clone keeps its state and lease; `capture` failing this way does **not** go to `kept`. `TERMINAL_TIMEOUT` means the effect is unknown and the program may still run: it is safe to run again (the operations are idempotent; git's own locks refuse an overlap). `OUTPUT_TOO_LARGE` is not a transport failure (it would repeat every sweep): it is an ordinary workspace failure, as on the server |
+| The sweep | After one unreachable answer, the other clones of that terminal are left for the next tick, so one sleeping machine does not hold the manager lock once per clone |
+| A launch or send | `not_started` or `unknown` as for any clone; a task already reserved for it is given back and held back 1, 5, 15 min (existing rule) |
+| The member was moved to another terminal or back to the server, judged by comparing `clone.bot` with the current member record, never by `TERMINAL_NOT_REGISTERED` (a failed member read gives the same code) | The old folder can no longer be reached by the guarded port. A clone that may hold work (`spawning` with keys, `running`, `resuming`, `settling`, `folding_prepare`, `integrating`) goes to `kept` with a note naming terminal and folder, and releases its lease. `reserving`/`releasing` give the task back and go to `cleaned`; `standby`, a `spawning` without keys and `folded` go to `cleaned`. While moved, a `kept` clone is not integrated. Nothing on the old terminal is touched |
+| `integrate` fails for another reason than reach | The clone goes to `kept` (`integrate_failed`) |
+| `releasing` while the folder cannot be removed | The tasks' back-off step is applied once per release |
+| Stop, Bot removal | Finished as for the member's main seat on that terminal; a clone folder on the terminal is left where it is |
+| The terminal's OS restarted | It answers truthfully that a seat which was live is missing: `absent`, and the ordinary resume or relaunch rules apply (the conversation of a live seat does not survive; a hibernated one does) |
+
+### 10.5 Things the machine has once
+
+No lock. `CLONE_TASK.md` of a terminal clone adds:
+
+> This machine is shared with your main seat and other clones. Build inside your own worktree, with its own build output folder (for example its own DerivedData). Take a free port instead of a fixed one, and boot your own simulator or emulator. Before you use the screen, signing, a shared build folder or a device that exists once, look whether it is in use; do not close, kill, reset or uninstall anything you did not start. In a terminal browser or desktop tool, work only in windows you opened. If it is busy, do other work, or write a `todo note` and `todo retract`.
+
+A terminal has no per-Bot BellTeam browser to protect; the `browser_*` refusal (§3) stays.
+
+### 10.6 Ports and code by owner
+
+| Owner | Port and contract | Code |
+| --- | --- | --- |
+| Blue (`seat-clones`) | New effect `workspace.probe`; workspace effects of a terminal clone also carry `botId` | `manager` (offer terminal members, probe, terminal paths, unreachable, moved member, task text), `workspace` (separators, junction), task note (both read commands), `seat-clones-parent` (terminal workspace port, probe), `child-ports`, `protocol` |
+| Crust (`terminals`) | `connection.runNodeOnTerminal` as it is, new consumer `seat-clones`. `writeClaudeHooks` and `writeHarnessHooks` accept `cloneId` and take an optional `cloneId` (`^[0-9a-f]{12}$`, else 400 `INVALID_PROJECT_HOOKS`; callers pass only the id, terminals builds `<botDir>/work/.clones/<cloneId>/`; without it nothing changes). The clone folder must already exist (missing: `FOLDER_MISSING`, never created, so a hook write cannot bring back a cleaned-up clone). If `work`, `.clones`, `<cloneId>` or a hook folder under it (`.claude` included) is a link or junction: `DOCS_NOT_DIRECTORY`, nothing written. Known limit: Codex keeps one trust entry per clone folder in the terminal `config.toml` after cleanup. `runOnTerminalStdin` (`use_secret`, not on Windows, as for the main seat) also accepts exactly `cwd` = `<botDir>/work/.clones/<12hex>`; terminals README states both | `connection.mjs` |
+| Mika (`usage`) | The terminal branch of `use_secret` passes `cwd ?? own.projectRoot`; `cwd` only ever comes from the resolved clone seat. Refused, never moved to the main folder, if the member's folder changed since. Same Body release as Crust's change | `secret-use.mjs`, `test/secret-use.test.mjs` |
+| Kilo (`execution`) | `clone-seats` serves terminal members (10.2, 10.4). `execution-dispatcher` exports `EXECUTION_REMOTE_CLONES`, true only with seat clones, remote seats and a built `RemoteSeats`; `execution-loader` reports `supportsRemoteClones`, and the Body checks the **current** generation at every probe | `clone-seats`, `remote-seats` (`kind:'clone'`, records read from clone rows), `aiterm-transport`, `execution-dispatcher`, `execution-loader`. Also: `THROUGHLINE_SCRIPT` returns the JSON of stderr when stdout is empty (today every refusal reads `THROUGHLINE_EMPTY` and a gap's `expectedCursor` never reaches `forward`, main seats too) |
+| Molly (`integration`) | The clone's seat credential is issued, verified and accepted by the terminal seat MCP ingress (10.2), with the same `browser_*` refusal; `workspace.probe` joins `SEAT_CLONES_EFFECTS` with Blue's protocol change | `seat-mcp`, `seat-credentials`, `application-services` (gives `resolveSession` to issue), `application-runtime` (passes `cloneSeat` to the ingress) |
+| Liveryn (Throughline), checks |  the flag and the body must agree (`sessionKind:'clone'` + `cloneId`, exclusive with `--fork`, else `E_REMOTE_INPUT`); the session is marked clone inside one transaction before any body, anything but `marked` = `E_CLONE_SESSION_CONFLICT`, kept in the stderr JSON. `detail --clone --bot` (exclusive with `--project`) never creates or migrates a DB (missing = empty notice, exit 0) and opens it read-only; on a terminal the project path is compared canonically | same |
+| Liveryn (Throughline) | `remote-ingest --clone`: stored in the Bot's remote store labelled clone before any body, never part of `remote-handoff-context`; a session already stored as main, fork or another clone is refused. `detail --clone <id> --bot <botId>` reads it. A public contract change, audited with this design | Throughline 0.30.0 |
+| Elegg (Aiterm) | `cwd` below the Bot folder and hibernate already work. Repair before terminal clones are offered: write the terminal binding before the launch (undone on a definite refusal) and lock the binding file. Arguments and answers stay the same | `aiterm-mcp` `index.ts`, `remote-terminal.ts` |
+
+### 10.7 Mixed versions
+
+Ship order: any.
+
+| Pair | Result |
+| --- | --- |
+| Old child, new Body | The child offers nothing to terminal members, as today |
+| New child, old Body | `workspace.probe` is refused: no clone of a terminal member |
+| New child and Body, old execution engine | The probe answers `unsupported`: no clone |
+| Execution engine rolled back with live `remote`-route clones | The older engine cannot find them, may read `absent` and drop the row, leaving the seat running on the terminal. No file is touched |
+| Child or Body rolled back with live terminal clones | The older side cannot reach the folder: the clone ends `kept` or stays, and nothing on the terminal is deleted |

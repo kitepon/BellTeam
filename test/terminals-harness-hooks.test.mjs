@@ -64,6 +64,30 @@ test('writeHarnessHooks script: each harness file, other keys kept, Codex truste
   assert.equal(run('codex', hooks, { REFUSE: '1' }).error, 'DOCS_CODEX_HOOK_NOT_TRUSTED')
   assert.equal(run('codex', hooks, { PATH: join(root, 'none') }).error, 'DOCS_CODEX_UNAVAILABLE')
 
+  // a clone: files in <botDir>/work/.clones/<id>, which must exist and hold no link; codex-home stays the workspace's
+  const cloneId = '0123456789ab', cloneDir = join(botDir, 'work', '.clones', cloneId)
+  const runClone = (harness, value) => {
+    const { args } = remoteCommand('harness-hooks', botDir)
+    return JSON.parse(spawnSync(process.execPath, args, { input: JSON.stringify({ harness, hooks: value, cloneId }), encoding: 'utf8', env: { ...process.env, HOME: home, USERPROFILE: home, PATH: `${bin}:${process.env.PATH}`, LOG: log } }).stdout)
+  }
+  assert.equal(runClone('claude', hooks).error, 'FOLDER_MISSING')
+  assert.ok(!fs.existsSync(join(botDir, 'work')), 'a missing clone is not created')
+  fs.mkdirSync(cloneDir, { recursive: true })
+  assert.ok(runClone('claude', hooks).ok)
+  assert.deepEqual(read(join(cloneDir, '.claude/settings.json')), { hooks })
+  fs.writeFileSync(log, '')
+  assert.ok(runClone('codex', hooks).ok)
+  const [codexHome, params] = JSON.parse(fs.readFileSync(log, 'utf8').split('\n')[0])
+  assert.equal(codexHome, join(root, 'codex-home'))
+  assert.equal(params.edits[0].keyPath, 'projects.' + JSON.stringify(cloneDir) + '.trust_level')
+  fs.rmSync(join(cloneDir, '.claude'), { recursive: true })
+  fs.symlinkSync(home, join(cloneDir, '.claude'))
+  assert.equal(runClone('claude', hooks).error, 'DOCS_NOT_DIRECTORY')
+  fs.rmSync(cloneDir, { recursive: true })
+  fs.symlinkSync(home, cloneDir)
+  assert.equal(runClone('cursor', hooks).error, 'DOCS_NOT_DIRECTORY')
+  assert.ok(!fs.existsSync(join(home, '.cursor')), 'nothing written through the link')
+
   const line = remoteCommand('harness-hooks', 'C:\\Users\\someone\\BellTeam\\bots\\bot-12345678').args.join(' ')
   assert.ok(line.length < 8000, 'Windows cmd line limit 8191: ' + line.length)
 })

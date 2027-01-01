@@ -14,7 +14,8 @@ export function createSecretUse({ secretRequests, systemContext = null, projectP
   const read = id => systemContext ? secretRequests.read(id, systemContext('secrets.get')) : secretRequests.get(id)
   const resolveValue = id => secretRequests.resolveValue(id, systemContext?.('secrets.resolveRequest'))
   // cwd is a clone seat's own folder (seat-clones.md SC8b): env still comes from the Bot project, only the command's directory moves.
-  return async (id, { botId, command, args = [], cwd } = {}) => {
+  // terminalId is the terminal that folder is on, set only for a terminal member's clone (seat-clones README 10.6).
+  return async (id, { botId, command, args = [], cwd, terminalId } = {}) => {
     if (typeof command !== 'string' || !command || command.includes('\0') || !Array.isArray(args) || args.length > 256
       || !args.every(value => typeof value === 'string' && !value.includes('\0'))) throw failure('SECRET_USE_COMMAND_INVALID', 400)
     const item = await read(id)
@@ -22,13 +23,15 @@ export function createSecretUse({ secretRequests, systemContext = null, projectP
     if (item.status === 'pending') throw failure('SECRET_REQUEST_PENDING', 409) // the Owner has not answered yet: wait, do not re-request
     if (item.status !== 'submitted') throw failure('SECRET_REQUEST_CLOSED', 409)
     const own = memberTerminal ? await memberTerminal(botId) : null
+    // Wrong connection target: two terminals can share one folder path, so the folder alone cannot tell that the member moved.
+    if (terminalId && terminalId !== own?.terminalId) throw failure('TERMINAL_NOT_REGISTERED', 409)
     if (own?.terminalId && typeof terminals?.runOnTerminalStdin !== 'function') throw failure('SECRET_USE_UNAVAILABLE', 503)
     const run = own?.terminalId ? null : runner(projectPath(botId))
     let value = await resolveValue(id)
     try {
       const result = run
         ? await run(...(cwd ? ['/bin/sh', ['-c', 'cd -- "$1" && shift && exec "$@"', 'sh', cwd, command, ...args]] : [command, args]), { input: value, acceptNonzero: true, maxBuffer: MAX_OUTPUT, signal: AbortSignal.timeout(TIMEOUT_MS) })
-        : await terminals.runOnTerminalStdin({ botId, terminalId: own.terminalId, cwd: own.projectRoot, command, args, stdin: value, timeoutMs: TIMEOUT_MS })
+        : await terminals.runOnTerminalStdin({ botId, terminalId: own.terminalId, cwd: cwd ?? own.projectRoot, command, args, stdin: value, timeoutMs: TIMEOUT_MS })
       const secret = value.trim()
       const mask = text => secret ? text.split(secret).join('[secret]') : text
       return { exitCode: result.code ?? result.exitCode, signal: result.signal ?? null, stdout: mask(result.stdout), stderr: mask(result.stderr), oneTime: Boolean(item.oneTime) }
