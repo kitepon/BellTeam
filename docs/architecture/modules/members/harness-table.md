@@ -33,11 +33,17 @@ A module filters the table for the list it needs. What is a function on the wire
 | `privateHomeOnTerminal` | false | true | false | false | false | false | false |
 | `goal` | true | true | true | false | false | false | false |
 | `background` | true | true | true | true | false | true | false |
-| `startupProbe` (install/probe at start) | true | true | true | true | true | false | false |
-| `signOut` | true | true | true | true | true | false | false |
+| `probedByParent` (a Body older than the harness cannot answer its startup probe) | false | false | false | false | true | true | false |
+| `logoutSinceAiterm` (`null`: no sign-in row) | any | any | any | any | any | release after 0.70.216, not numbered yet | null |
+| `signInTerms` (message id; agreed before any sign-in) | null | null | null | null | null | auth.openCode.startTerms | null |
+| `readyBySetting` (ready without sign-in while on) | null | null | null | null | null | openCodeCredit | null |
+| `authProviders` (`allowed_providers` of sign-in and sign-out) | null | null | null | null | null | [google-ai-plan] | null |
+| `olderUsageRefusesId` (parent sends `harness:null` to a usage child) | false | false | false | false | false | true | false |
 | `extraAccounts` | true | false | false | false | false | false | false |
 | `fork` | true | true | false | false | false | false | true (own port) |
 | `clone` | true | true | true | true | true | true | true (own port) |
+| `planMode` | true | true | false | true | true | true | false |
+| `fallbackTarget` (a fallback step other than home) | true | true | true | true | true | true | false |
 
 Hook file places (`hooks.via = 'file'`), `home` on the server, `project` on a terminal or clone; the file shape is a runtime/terminals driver:
 
@@ -59,8 +65,7 @@ Reasons of every "cannot", kept in the row as `why.<field>`:
 | antigravity: `background` | not offered ([current-work.md](../execution/current-work.md)) |
 | cursor, antigravity: `goal` | the CLI has no goal |
 | opencode: `goal` | as today; no goal read through Aiterm is known. Execution confirms |
-| opencode: `startupProbe` | the startup probe uses that list (opencode-seat.md, usage row) |
-| opencode: `signOut` | Aiterm has no OpenCode sign-out |
+| opencode: `logoutSinceAiterm` | aiterm-mcp 0.70.216 refuses `logout` for `opencode-machine`; until the numbered release `removable` is false |
 
 ## Versions
 Every published module archive carries its own copy of `src` (`scripts/module_artifact_package.py`), and so does the Body. A module reads the table it was built with; no module reads another version's table, and no new wire exists. Therefore:
@@ -91,8 +96,8 @@ Every published module archive carries its own copy of `src` (`scripts/module_ar
 | `terminals/connection.mjs` `CLI_NAMES`, `NO_LAUNCH_AUTH_CHECK`, `ACP_MACHINES`, Codex home, hook-writer list; `terminals/docs-sync.mjs` hook places | derived: `cliName`, `authCheckAfterMaintenance`, `maintenance`, `privateHomeOnTerminal`, `hooks.project` | terminals |
 | `terminals/products.mjs` `GATED`, `STDIO_FROM` | derived: `stdioMcpSince` | terminals |
 | `seat-clones/workspace.mjs` `HOOK_FILES` | derived: `hooks.project` | execution |
-| `usage/harness-cli-notice.mjs` `CLI_IDS`, `INSTALL_IDS`, `NAMES`; `harness-cli-wait.mjs` `NAMES` | derived: `startupProbe`, `runsCli`, `name` | usage |
-| `onboarding.mjs` `HARNESS_KIND`, `HARNESSES`; `harness-auth.mjs` `AUTH_KIND`, `removable` | derived: `aiterm.cli`, `name`, `signOut`, `extraAccounts` | usage |
+| `usage/harness-cli-notice.mjs` `CLI_IDS`, `INSTALL_IDS`, `NAMES`; `harness-cli-wait.mjs` `NAMES` | derived: `probedByParent`, `runsCli`, `name` | usage |
+| `onboarding.mjs` `HARNESS_KIND`, `HARNESSES`; `harness-auth.mjs` `AUTH_KIND`, `removable` | derived: `aiterm.cli`, `name`, `logoutSinceAiterm`, `extraAccounts`, `signInTerms`, `readyBySetting`, `authProviders` (usage design: [opencode-setup.md](../usage/opencode-setup.md); first setup offers the `runsCli` rows) | usage |
 | `model-catalog.mjs`, `configuration-request.mjs` id to Aiterm maps | derived: `aiterm.cli` | execution |
 | `user-tools.mjs` `HARNESS_ALIASES` | derived from `aiterm`; exception: gemini-web reads Claude's tools | runtime |
 | `members-project-files.mjs` global instruction folders | exception: each CLI has its own file rule; stays one driver in members | members |
@@ -104,4 +109,16 @@ Every published module archive carries its own copy of `src` (`scripts/module_ar
 1. Members ships the table with its derived exports (no behaviour change). `test/members-harnesses.test.mjs` checks every row has every field and a reason for each "cannot".
 2. Each owner replaces its lists, in its own change, in any order.
 
-Not searched: the apps' lists (asked of the apps' owner). Aiterm keeps its own table in its drivers.
+Aiterm keeps its own table in its drivers.
+
+## Apps
+Lists read by the apps' owner on c4d932b80 (2027-01-02). Android uses the Linux shared screens and the Windows Core.
+
+| Use | Places |
+|---|---|
+| member CLI, fallback steps, background AI pickers | Apple `ManagementView.swift`, `RateLimitFallback.swift` (a closed enum: an unknown id is expected to fail decoding), `BackgroundAgentSettingsView.swift`; `BellTeam.Core` `SeatControl.cs`, `RateLimitFallback.cs`, `SettingsModels.cs`; Linux `MemberEditors.cs`, `SettingsPages.cs` |
+| display names | Apple `SeatApprovals.swift`, `RunningExclusions.swift`, `BotProfileComponents.swift`; Core `AvatarImages.cs`, `SeatApprovals.cs` |
+| single-harness rules | no plan mode for grok; account slots for claude; limit reset for claude and antigravity; antigravity confirmation in setup; limit scope from the model prefix |
+| stay in the apps | badge icon and colour, translated setup hints, goal parsers, Approval Box client names |
+
+No app reads the table: `GET /api/models` has no names or uses. Serving them (a new field per harness: id, name, order, allowed uses; `/api/models` unchanged; apps keep today's list when it is absent) is a new server-app contract. It is not part of this design: the server lead and the app lead agree it in p5-trony-parity-plan. "Claude" and "Claude Code" are both shown for one id today; `name` and `cliName` keep both.
