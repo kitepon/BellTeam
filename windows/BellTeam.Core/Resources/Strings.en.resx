@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Couldn’t load the Schedule list.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Couldn’t load the add-on settings. Check the connection and authentication.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Couldn’t confirm that the settings were saved and applied. Close this and check the latest status.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Enter the key or other required value first, then turn this on.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>The value is not in the right form. Check what you copied and enter it again.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>The server refused this setting, so it was not saved.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{0}/{1} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>This PC’s time zone couldn’t be converted to a region name such as Asia/Tokyo.</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Next run TBD</value></data>

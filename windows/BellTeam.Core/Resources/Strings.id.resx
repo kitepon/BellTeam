@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Gagal membaca daftar jadwal.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Gagal membaca pengaturan fitur tambahan. Periksa koneksi dan autentikasi.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Tidak dapat memastikan hasil penyimpanan dan penerapan. Tutup lalu periksa status terbaru.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Masukkan dulu kunci atau nilai yang diperlukan, lalu aktifkan.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>Format nilai tidak benar. Periksa yang Anda salin lalu masukkan lagi.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>Server menolak pengaturan ini, jadi tidak disimpan.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}/{0}({2}) {3}.{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Zona waktu PC ini tidak dapat diubah menjadi nama wilayah (mis. Asia/Tokyo).</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Berikutnya belum ditetapkan</value></data>

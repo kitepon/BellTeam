@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Impossibile leggere le pianificazioni.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Impossibile leggere le impostazioni delle funzioni aggiuntive. Controlla connessione e autenticazione.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Impossibile verificare il salvataggio e l'applicazione. Chiudi e controlla lo stato aggiornato.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Inserisci prima la chiave o il valore richiesto, poi attiva.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>Il valore non è nel formato corretto. Controlla ciò che hai copiato e inseriscilo di nuovo.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>Il server ha rifiutato questa impostazione, che non è stata salvata.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}/{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Impossibile convertire il fuso orario del PC in un nome di area (es. Asia/Tokyo).</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Prossima: da definire</value></data>

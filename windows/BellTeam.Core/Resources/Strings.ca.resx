@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>No s'ha pogut llegir la llista de programacions.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>No s'ha pogut llegir la configuració de les funcions addicionals. Comproveu la connexió i l'autenticació.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>No s'ha pogut confirmar el resultat de desar i aplicar la configuració. Tanqueu-ho i comproveu l'estat actual.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Primer introduïu la clau o el valor necessari i després activeu-ho.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>El format del valor no és correcte. Comproveu el que heu copiat i torneu-lo a introduir.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>El servidor ha rebutjat aquesta configuració i no s’ha desat.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}/{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>No es pot convertir la zona horària d'aquest PC a un nom de regió (p. ex., Asia/Tokyo).</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Propera: sense data</value></data>

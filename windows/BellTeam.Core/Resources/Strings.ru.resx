@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Не удалось загрузить список расписаний.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Не удалось загрузить настройки дополнительных функций. Проверьте подключение и авторизацию.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Не удалось проверить сохранение и применение настроек. Закройте окно и проверьте текущее состояние.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Сначала введите ключ или другое обязательное значение, затем включите.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>Неверный формат значения. Проверьте скопированное и введите ещё раз.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>Сервер отклонил эту настройку, она не сохранена.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}.{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Не удалось преобразовать часовой пояс этого ПК в название региона (например, Asia/Tokyo).</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Следующий запуск не задан</value></data>

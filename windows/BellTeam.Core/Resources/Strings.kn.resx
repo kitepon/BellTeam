@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>ವೇಳಾಪಟ್ಟಿಗಳ ಪಟ್ಟಿಯನ್ನು ಓದಲಾಗಲಿಲ್ಲ.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>ಹೆಚ್ಚುವರಿ ವೈಶಿಷ್ಟ್ಯಗಳ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಓದಲಾಗಲಿಲ್ಲ. ಸಂಪರ್ಕ ಮತ್ತು ದೃಢೀಕರಣ ಪರಿಶೀಲಿಸಿ.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>ಸೆಟ್ಟಿಂಗ್ ಉಳಿಸಿ ಅನ್ವಯಿಸಿದ ಫಲಿತಾಂಶವನ್ನು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ಮುಚ್ಚಿ, ಇತ್ತೀಚಿನ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>ಮೊದಲು ಕೀ ಅಥವಾ ಅಗತ್ಯ ಮೌಲ್ಯವನ್ನು ನಮೂದಿಸಿ, ನಂತರ ಇದನ್ನು ಆನ್ ಮಾಡಿ.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>ಮೌಲ್ಯದ ಸ್ವರೂಪ ಸರಿಯಿಲ್ಲ. ನಕಲಿಸಿದ್ದನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ನಮೂದಿಸಿ.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>ಸರ್ವರ್ ಈ ಸೆಟ್ಟಿಂಗ್ ಅನ್ನು ಸ್ವೀಕರಿಸಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಅದು ಉಳಿದಿಲ್ಲ.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}/{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>ಈ PCಯ ಕಾಲವಲಯವನ್ನು ಪ್ರದೇಶದ ಹೆಸರಿಗೆ（ಉದಾ: Asia/Tokyo）ಪರಿವರ್ತಿಸಲಾಗಲಿಲ್ಲ.</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>ಮುಂದಿನದು ನಿಗದಿಯಾಗಿಲ್ಲ</value></data>

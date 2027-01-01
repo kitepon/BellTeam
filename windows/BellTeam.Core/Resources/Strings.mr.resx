@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>वेळापत्रकांची यादी वाचता आली नाही.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>अतिरिक्त वैशिष्ट्यांची सेटिंग वाचता आली नाही. जोडणी आणि प्रमाणीकरण तपासा.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>सेटिंग जतन व लागू झाल्याची खात्री करता आली नाही. बंद करून ताजी स्थिती तपासा.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>आधी की किंवा आवश्यक मूल्य भरा, मग हे चालू करा.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>मूल्याचे स्वरूप योग्य नाही. कॉपी केलेला मजकूर तपासा आणि पुन्हा भरा.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>सर्व्हरने ही सेटिंग स्वीकारली नाही, त्यामुळे ती जतन झाली नाही.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}/{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>या PC चा टाइमझोन प्रदेश नावात (उदा. Asia/Tokyo) बदलता आला नाही.</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>पुढील वेळ अनिश्चित</value></data>

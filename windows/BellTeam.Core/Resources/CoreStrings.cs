@@ -552,6 +552,9 @@ internal static class CoreStrings
     public static string PlanningApi_AllSchedulesAsync_1 => Get("PlanningApi_AllSchedulesAsync_1");
     public static string PlanningApi_FeaturesAsync_1 => Get("PlanningApi_FeaturesAsync_1");
     public static string PlanningApi_SaveFeatureAsync_1 => Get("PlanningApi_SaveFeatureAsync_1");
+    public static string PlanningApi_SaveFeature_Unconfigured => Get("PlanningApi_SaveFeature_Unconfigured");
+    public static string PlanningApi_SaveFeature_ValueInvalid => Get("PlanningApi_SaveFeature_ValueInvalid");
+    public static string PlanningApi_SaveFeature_Refused => Get("PlanningApi_SaveFeature_Refused");
     public static string PlanningModels_Format_1(object? a0, object? a1, object? a2, object? a3, object? a4) => string.Format(CultureInfo.CurrentCulture, Get("PlanningModels_Format_1"), a0, a1, a2, a3, a4);
     public static string PlanningModels_LocalTimezone_1 => Get("PlanningModels_LocalTimezone_1");
     public static string OwnerLanguage_Match => Get("OwnerLanguage_Match");

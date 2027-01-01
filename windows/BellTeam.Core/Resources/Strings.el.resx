@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση των προγραμμάτων.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση των πρόσθετων λειτουργιών. Ελέγξτε τη σύνδεση και τον έλεγχο ταυτότητας.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Δεν επιβεβαιώθηκε η αποθήκευση και εφαρμογή. Κλείστε και ελέγξτε την τρέχουσα κατάσταση.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Εισαγάγετε πρώτα το κλειδί ή την απαιτούμενη τιμή και μετά ενεργοποιήστε το.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>Η τιμή δεν έχει τη σωστή μορφή. Ελέγξτε τι αντιγράψατε και εισαγάγετέ την ξανά.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>Ο διακομιστής απέρριψε τη ρύθμιση και δεν αποθηκεύτηκε.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}/{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Δεν είναι δυνατή η μετατροπή της ζώνης ώρας αυτού του PC σε όνομα περιοχής (π.χ. Asia/Tokyo).</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Επόμενο: άγνωστο</value></data>

@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Kunde inte läsa schemalistan.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Kunde inte läsa inställningarna för extrafunktioner. Kontrollera anslutning och autentisering.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Kunde inte bekräfta att inställningen sparades och tillämpades. Stäng och kontrollera aktuell status.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Ange först nyckeln eller det obligatoriska värdet och slå sedan på.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>Värdet har fel format. Kontrollera det du kopierade och ange det igen.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>Servern avvisade inställningen, så den sparades inte.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}/{0} ({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Datorns tidszon kan inte omvandlas till ett regionnamn (t.ex. Asia/Tokyo).</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Nästa tid ej bestämd</value></data>

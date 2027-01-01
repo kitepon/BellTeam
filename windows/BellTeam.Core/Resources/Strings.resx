@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>予定の一覧を読み取れませんでした。</value><comment> | sites: PlanningApi.cs:15 AllSchedulesAsync: new BellApiException() | ja chars: 17</comment></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>追加機能の設定を読み取れませんでした。接続と認証を確認してください。</value><comment> | sites: PlanningApi.cs:42 FeaturesAsync: new BellApiException() | ja chars: 34</comment></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>設定の保存・反映結果を確認できませんでした。閉じて最新の状態を確認してください。</value><comment> | sites: PlanningApi.cs:53 SaveFeatureAsync: new BellApiException() | ja chars: 40</comment></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>先にキーなどの必要な項目を入力してから、有効にしてください。</value><comment> | sites: PlanningApi.cs SaveFeatureAsync | ja chars: 30</comment></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>入力した値の形式が正しくありません。コピーした内容を確かめて、入れ直してください。</value><comment> | sites: PlanningApi.cs SaveFeatureAsync | ja chars: 41</comment></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>この設定は受け付けられず、保存されませんでした。</value><comment> | sites: PlanningApi.cs SaveFeatureAsync | ja chars: 24</comment></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{0}月{1}日({2}) {3}:{4:00}</value><comment>{0} = local.Month; {1} = local.Day; {2} = Weekdays[(int)local.DayOfWeek]; {3} = local.Hour; {4} = local.Minute;  | sites: PlanningModels.cs:125 Format: - | ja chars: 24</comment></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>このPCのタイムゾーンを地域名（例: Asia/Tokyo）へ変換できません。</value><comment> | sites: PlanningModels.cs:68 LocalTimezone: new ArgumentException() | ja chars: 26</comment></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>次回未定</value><comment> | sites: PlanningModels.cs:126 Next: - | ja chars: 4</comment></data>

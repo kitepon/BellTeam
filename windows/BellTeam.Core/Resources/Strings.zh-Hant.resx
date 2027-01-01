@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>無法讀取排程清單。</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>無法讀取附加功能設定。請檢查連線與驗證。</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>無法確認設定的儲存與套用結果。請關閉後確認最新狀態。</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>請先輸入金鑰等必填項目，然後再開啟。</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>輸入值的格式不正確。請檢查複製的內容後重新輸入。</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>伺服器拒絕了此設定，未儲存。</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{0}月{1}日({2}) {3}:{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>無法將此 PC 的時區轉為地區名稱（例：Asia/Tokyo）。</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>下次未定</value></data>

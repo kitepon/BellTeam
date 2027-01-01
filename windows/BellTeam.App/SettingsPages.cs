@@ -527,9 +527,10 @@ public sealed partial class SettingsWindow
     {
         try
         {
-            var list = features ?? await workspace.Planning.FeaturesAsync(token);
+            // Read each time the page is shown: the editor saves without updating the kept list.
+            var list = await workspace.Planning.FeaturesAsync(token);
             token.ThrowIfCancellationRequested();
-            features = list;
+            features = list; RefreshRows();
             var matched = ids.Select(id => list.FirstOrDefault(item => item.Id == id)).OfType<FeatureSetting>().ToArray();
             if (matched.Length == 0) return;
             var card = new StackPanel();

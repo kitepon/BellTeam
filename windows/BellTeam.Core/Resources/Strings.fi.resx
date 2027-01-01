@@ -551,6 +551,9 @@
   <data name="PlanningApi_AllSchedulesAsync_1" xml:space="preserve"><value>Ajastuksia ei voitu lukea.</value></data>
   <data name="PlanningApi_FeaturesAsync_1" xml:space="preserve"><value>Lisätoimintojen asetuksia ei voitu lukea. Tarkista yhteys ja tunnistautuminen.</value></data>
   <data name="PlanningApi_SaveFeatureAsync_1" xml:space="preserve"><value>Asetuksen tallennusta ja käyttöönottoa ei voitu vahvistaa. Sulje näkymä ja tarkista nykytila.</value></data>
+  <data name="PlanningApi_SaveFeature_Unconfigured" xml:space="preserve"><value>Anna ensin avain tai muu pakollinen arvo ja ota sitten käyttöön.</value></data>
+  <data name="PlanningApi_SaveFeature_ValueInvalid" xml:space="preserve"><value>Arvon muoto ei ole oikea. Tarkista kopioimasi teksti ja syötä se uudelleen.</value></data>
+  <data name="PlanningApi_SaveFeature_Refused" xml:space="preserve"><value>Palvelin hylkäsi asetuksen, joten sitä ei tallennettu.</value></data>
   <data name="PlanningModels_Format_1" xml:space="preserve"><value>{1}.{0}. ({2}) {3}.{4:00}</value></data>
   <data name="PlanningModels_LocalTimezone_1" xml:space="preserve"><value>Tämän PC:n aikavyöhykettä ei voi muuntaa aluenimeksi (esim. Asia/Tokyo).</value></data>
   <data name="PlanningModels_Next_1" xml:space="preserve"><value>Seuraava: –</value></data>

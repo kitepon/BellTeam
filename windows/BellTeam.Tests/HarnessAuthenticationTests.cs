@@ -195,6 +195,14 @@ public sealed class HarnessAuthenticationTests
         Assert.All(seen, line => Assert.EndsWith("?terminalId=fox%3A1", line)); Assert.Equal(4, seen.Count);
     }
     [Fact]
+    public async Task TheTerminalsListRowCarriesTheStartTerms()
+    {
+        var seen = new List<string>();
+        using var api = new BellApi(new("http://localhost/"), new StubHandler((request, _) => { seen.Add(request.RequestUri!.PathAndQuery); return Task.FromResult(StubHandler.Json("""{"harnesses":[{"id":"opencode","name":"OpenCode","members":0,"startTerms":"規約"}]}""")); }));
+        var rows = await new HarnessAuthenticationApi(api).ListAsync(terminalId: "fox:1");
+        Assert.Equal("/api/harness-auth?terminalId=fox%3A1", Assert.Single(seen)); Assert.Equal("規約", Assert.Single(rows.Harnesses).StartTerms);
+    }
+    [Fact]
     public void TerminalLoginShowsTheServerRefusalAndOnlyTheTerminalsOwnSnapshotAndCancelsOnExit()
     {
         Sta(() =>
