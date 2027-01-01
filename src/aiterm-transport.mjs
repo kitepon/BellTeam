@@ -22,6 +22,7 @@ import seatExitMachine from './seat-exit.machine.json' with { type: 'json' }
 import limitWaitMachine from './limit-wait.machine.json' with { type: 'json' }
 import lostRouteMachine from './lost-route-resume.machine.json' with { type: 'json' }
 import { BotSessionState } from './bot-session-state.mjs'
+import { SeatFeed } from './seat-feed.mjs'
 import { DeliveryJob } from './delivery-job.mjs'
 import { SeatActivity, SeatTurnWatch } from './seat-activity.mjs'
 import { executionFailureReport, reportExecutionFailure, statusExecutionFailure } from './execution-failure-report.mjs'
@@ -118,6 +119,8 @@ const hopLost = error => error?.code === 'AITERM_WAIT_INVALID' && error.waitLaye
 const SEAT_EXIT_CHECK_MS = 30_000
 // The held list of local seats (localSessions) lives three patrol intervals (seat-turns.mjs), so a running patrol always renews it first.
 const SESSIONS_HELD_MS = 15_000
+// Aiterm looks at its seats every 2 s (seat-changes.md): a fed table confirmed sooner after our own launch or close may predate it.
+const SEAT_LOOK_MS = 3000
 // A limit of its own: a slow terminal is still judged, only later.
 const SEAT_EXIT_READ_MS = 60_000
 const cliExitedTurn = () => Object.assign(new Error('AITERM_TURN_CLI_EXITED'), { waitOutcome: 'closed', turnCompleted: true })
@@ -416,6 +419,8 @@ export class AitermTransport {
     this.sessionsHeldMs = sessionsHeldMs
     this.heldSessions = null // { all, live, at }: localSessions
     this.sessionsVersion = 0
+    this.sessionsDroppedAt = 0
+    this.seatFeed = null // SeatFeed of this machine while the observer runs (startSeatFeed)
     this.killedWaitDelays = killedWaitDelays
     this.seatExitCheckMs = seatExitCheckMs
     this.seatExitReadMs = seatExitReadMs
@@ -536,6 +541,10 @@ export class AitermTransport {
       assertWorkAllowed: () => this.assertWorkAllowed(),
       call: (name, args, options) => this.client.call(name, args, options),
       invalidateRunning: () => this.dropSessions(),
+      seatChange: session => {
+        const settle = [this.seatFeed?.setAside(session), ...(this.remoteSeats?.routes?.setAside?.(session) ?? [])].filter(Boolean)
+        return (ok, launchId) => { for (const done of settle) done(ok, launchId) }
+      },
       invalidateWork: id => { this.workState.invalidate(id); this.backgroundSummary?.invalidate(id) },
       activity: {
         configuration: id => this.activity.configurationChanges.has(id),
@@ -625,6 +634,22 @@ export class AitermTransport {
   dropSessions() {
     this.runningSnapshot = this.heldSessions = null
     this.sessionsVersion++
+    this.sessionsDroppedAt = Date.now()
+  }
+
+  // While the observer runs, seat rows come from a waiting pty_list per machine, not from a timed read. onChange = rows changed.
+  startSeatFeed(onChange) {
+    const feed = base => new SeatFeed({ mark: () => ++this.workState.seq, onChange,
+      call: async (args, { meta, ...options }) => this.client.call('pty_list', { ...await base(), include: ['turn', 'own_work'], ...args },
+        { meta: meta ?? CALLER_META, ...options }) })
+    this.seatFeed = feed(() => ({}))
+    this.remoteSeats?.routes?.startFeeds?.(route => feed(async () => ({ remote: (await route()).remote })))
+  }
+
+  async stopSeatFeed() {
+    const feed = this.seatFeed
+    this.seatFeed = null
+    await Promise.all([feed?.stop(), this.remoteSeats?.routes?.stopFeeds?.()])
   }
 
   // 履歴表示もscreen captureを使い、配送の共有読取位置を進めない。
@@ -2738,7 +2763,7 @@ export class AitermTransport {
     return observation?.exists === true && observation.harness === harness ? { harness, observation } : null
   }
 
-  async #seatTurns(bots, client) {
+  async #seatTurns(bots, client, feed = null) {
     await this.readRuntimeLaunches()
     const read = this.workState.beginRead(bots.map(bot => {
       const session = this.session(bot), version = this.stopVersions.get(bot.id), harness = this.seatHarness(bot)
@@ -2755,12 +2780,18 @@ export class AitermTransport {
     read.digest = sent?.digest ?? null
     const readAt = this.machineStreams.beginRead()
     const meta = sent ? { ...CALLER_META, 'aiterm/own_work_exclusions': sent } : null
-    let result, extra = null
-    const sessionsVersion = this.sessionsVersion, listedAt = Date.now()
-    try { result = await client.call('pty_list', { include: ['turn', 'own_work'] }, { meta: meta ?? CALLER_META })
+    let result, fed = null, extra = null
+    let sessionsVersion = this.sessionsVersion
+    const listedAt = Date.now()
+    try {
+      if (feed) {
+        fed = await feed.list(meta ?? CALLER_META)
+        sessionsVersion = this.sessionsVersion
+        result = fed.result ?? { structuredContent: { sessions: fed.sessions } }
+      } else result = await client.call('pty_list', { include: ['turn', 'own_work'] }, { meta: meta ?? CALLER_META })
     } catch (error) {
       // Seats on `remote` are read per machine, so a failed local list must not skip their rows or their lost-route resume.
-      const remote = await this.remoteSeats?.routes.views(meta).catch(() => null)
+      const remote = await this.remoteSeats?.routes.views(meta, Boolean(feed)).catch(() => null)
       const answered = new Set([...(remote?.rows.map(row => row.session_id) ?? []), ...(remote?.unread ?? [])])
       this.workState.endRead({ seq: read.seq, targets: read.targets.filter(target => answered.has(target.sessionId)) },
         { schema: 'aiterm.seat-turns.v1', seats: remote?.rows, unread: remote?.unread })
@@ -2772,13 +2803,19 @@ export class AitermTransport {
     let data = genericSeatData(aiterm, result?.structuredContent?.sessions)
     // remote-route.md: seats launched on `remote` are not in this relayed list; one pty_list per machine adds their rows (same shape).
     if (data && Array.isArray(data.seats) && this.remoteSeats) {
-      extra = await this.remoteSeats.routes.views(meta).catch(() => null)
+      extra = await this.remoteSeats.routes.views(meta, Boolean(feed)).catch(() => null)
       if (extra) data = { ...data, seats: [...data.seats, ...extra.rows], unread: [...(Array.isArray(data.unread) ? data.unread : []), ...extra.unread] }
     }
+    // A held row is confirmed as of the start of the last answered call: settledAfter and a pending summary judge by that.
+    if (data && fed && !fed.result) data = { ...data, unread: [...(Array.isArray(data.unread) ? data.unread : []), ...fed.unread],
+      asOf: Math.min(fed.mark, ...(Number.isInteger(extra?.mark) ? [extra.mark] : [])) }
     // machine-stream.md "Readers after a body restart": listed rows (with or without a turn) offer their stream reader; never breaks the seat view.
     const listed = result?.structuredContent?.sessions
     // The same rows as a plain pty_list (hibernated and vanished seats included): they renew the held list (localSessions).
-    if (Array.isArray(listed)) this.holdSessions(listed, sessionsVersion, listedAt)
+    if (!fed || fed.result) { if (Array.isArray(listed)) this.holdSessions(listed, sessionsVersion, listedAt) }
+    // Held from the merged table, never from the changed rows; a table that may predate our own launch or close is not held.
+    else if (fed.all && fed.at >= this.sessionsDroppedAt + SEAT_LOOK_MS && fed.at > (this.heldSessions?.at ?? 0))
+      this.holdSessions(fed.all, sessionsVersion, fed.at)
     await this.#offerMachineStreams([...(Array.isArray(listed) ? listed : []), ...(extra?.listed ?? [])], readAt)
       .catch(error => process.stderr.write(`BellTeam machine stream resume: ${error?.message}\n`))
     // A dead CLI leaves its turn record open (Codex rollout): the launch that ended here is idle and not live.
@@ -2913,7 +2950,7 @@ export class AitermTransport {
   }
 
   async #watchSeatTurns(bots, versions, lease, { onInterim, groupId, allowNew }) {
-    const turns = await this.#seatTurns(bots, lease.client)
+    const turns = await this.#seatTurns(bots, lease.client, this.seatFeed)
     if (!turns) return false
     for (const bot of bots) {
       if (versions.get(bot.id) !== this.stopVersions.get(bot.id) || this.accountRecoveries.has(bot.id)) continue

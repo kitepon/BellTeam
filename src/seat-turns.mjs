@@ -17,21 +17,40 @@ export class SeatTurns {
     this.supported = true
     this.timer = null
     this.running = null
+    this.busy = false
+    this.again = false
+    this.tick = null
   }
 
+  // The timer only judges: seat rows come from the waiting pty_list (transport.startSeatFeed), which also asks for a judgment at once.
   start() {
-    const tick = async () => {
+    this.tick = async () => {
+      this.busy = true
       this.running = this.poll().catch(error => this.report(`BellTeam seat turns: ${error.message}`))
       await this.running
-      if (this.timer && this.supported) this.timer = setTimeout(tick, this.intervalMs)
+      this.busy = false
+      if (this.timer && this.supported) this.timer = setTimeout(this.tick, this.again ? 0 : this.intervalMs)
+      else void this.transport.stopSeatFeed?.()
+      this.again = false
     }
-    this.timer = setTimeout(tick, 0)
+    this.transport.startSeatFeed?.(() => this.kick())
+    this.timer = setTimeout(this.tick, 0)
+  }
+
+  // A seat row changed: judge now, or right after the judgment in progress.
+  kick() {
+    if (!this.timer || !this.supported) return
+    if (this.busy) { this.again = true; return }
+    clearTimeout(this.timer)
+    this.timer = setTimeout(this.tick, 0)
   }
 
   async stop() {
     clearTimeout(this.timer)
     this.timer = null
+    // The judgment in progress finishes on the table it reads; then the waiting pty_list is cancelled.
     await this.running
+    await this.transport.stopSeatFeed?.()
   }
 
   async poll() {
