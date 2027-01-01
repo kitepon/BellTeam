@@ -1,34 +1,34 @@
 // OpenCode seat fuel (docs/architecture/opencode-seat.md). The provider part of the model id names the fuel;
-// the switch "use the $100 credit" is read before every launch, resume and send, and anything unknown reads as off.
+// the switch "use a Gemini API key" is read before every launch, resume and send, and anything unknown reads as off.
 export const OPENCODE_MACHINE = 'opencode-machine'
 export const OPENCODE_KEY_NAMES = Object.freeze(['GEMINI_API_KEY', 'GOOGLE_API_KEY', 'GOOGLE_GENERATIVE_AI_API_KEY'])
 const KEY_NAME = OPENCODE_KEY_NAMES[0]
 const FUELS = new Map([['google-ai-plan', 'trial'], ['google', 'credit']])
-const FUEL_NAMES = { trial: 'お試し', credit: '100ドル枠' }
+const FUEL_NAMES = { trial: 'Ultraお試し', credit: 'APIキー' }
 
 export const providerOf = model => typeof model === 'string' && model.includes('/') ? model.slice(0, model.indexOf('/')) : null
 export const fuelOf = model => FUELS.get(providerOf(model)) ?? null
 
 // Apps translate a row by its code and show this text when they do not know it.
 const MESSAGES = {
-  OPENCODE_TRIAL_ENDED: 'お試しの期間が終わりました。別のAIかモデルに切り替えてください。',
-  OPENCODE_ALLOWANCE_USED: 'お試しの今月分を使い切りました。別のAIかモデルに切り替えてください。',
-  OPENCODE_SIGN_IN_EXPIRED: 'Googleのログインが切れました。AIの認証からログインし直してください。',
+  OPENCODE_PLAN_NOT_ELIGIBLE: 'このGoogleアカウントでは、Ultraお試しのモデルを使えません。Google AI Ultraに入っていないか、お試しの期間が終わっています。APIキーのモデルか、別のAIに切り替えてください。',
+  OPENCODE_ALLOWANCE_USED: 'Ultraお試しの今月分を使い切りました。APIキーのモデルか、別のAIに切り替えてください。',
+  OPENCODE_SIGN_IN_EXPIRED: 'Googleのログインが切れました。Googleの決まりで、7日ごとにログインが必要です。AIの認証からログインし直してください。',
   OPENCODE_NOT_SIGNED_IN: 'OpenCodeにまだログインしていません。AIの認証からログインしてください。',
-  OPENCODE_CREDIT_USED: '100ドル枠を使い切りました。別のモデルに切り替えてください。',
-  OPENCODE_KEY_PROBLEM: '100ドル枠の鍵を使えませんでした。鍵の設定を確かめてください。',
+  OPENCODE_API_LIMIT_USED: 'Gemini APIの残高か上限を使い切りました。Google AI Studioで確かめるか、別のモデルに切り替えてください。',
+  OPENCODE_API_KEY_PROBLEM: 'Gemini APIキーを使えませんでした。設定の「OpenCodeでGemini APIキーを使う」で、キーを確かめてください。',
   OPENCODE_RATE_LIMITED: 'Googleが混み合っていて、今は答えられませんでした。少し待って、もう一度送ってください。',
-  OPENCODE_CREDIT_OFF: '「OpenCodeで100ドル枠を使う」がオフなので、送っていません。オンにするか、お試しのモデルに切り替えてください。',
-  OPENCODE_PROVIDER_REFUSED: 'このモデルはOpenCodeの席で使えません。お試しか100ドル枠のGeminiのモデルを選んでください。',
+  OPENCODE_API_KEY_OFF: '「OpenCodeでGemini APIキーを使う」がオフなので、送っていません。オンにするか、別のモデルに切り替えてください。',
+  OPENCODE_PROVIDER_REFUSED: 'このモデルはOpenCodeの席で使えません。Ultraお試しかAPIキーのGeminiのモデルを選んでください。',
 }
 const row = code => ({ text: MESSAGES[code], kind: 'error', code })
 // Refused by BellTeam before anything is sent; openCodeRow is the conversation row of the refusal.
 const refusal = code => Object.assign(new Error(code), { code, status: 409, effect: 'not_started', publicMessage: MESSAGES[code], openCodeRow: row(code) })
 
 const TURN_CODES = {
-  'google-ai-plan': { plan_not_eligible: 'OPENCODE_TRIAL_ENDED', allowance_used: 'OPENCODE_ALLOWANCE_USED', sign_in_required: 'OPENCODE_SIGN_IN_EXPIRED',
+  'google-ai-plan': { plan_not_eligible: 'OPENCODE_PLAN_NOT_ELIGIBLE', allowance_used: 'OPENCODE_ALLOWANCE_USED', sign_in_required: 'OPENCODE_SIGN_IN_EXPIRED',
     provider_unavailable: 'OPENCODE_NOT_SIGNED_IN', rate_limit: 'OPENCODE_RATE_LIMITED' },
-  google: { quota_used: 'OPENCODE_CREDIT_USED', sign_in_required: 'OPENCODE_KEY_PROBLEM', provider_unavailable: 'OPENCODE_KEY_PROBLEM', rate_limit: 'OPENCODE_RATE_LIMITED' },
+  google: { quota_used: 'OPENCODE_API_LIMIT_USED', sign_in_required: 'OPENCODE_API_KEY_PROBLEM', provider_unavailable: 'OPENCODE_API_KEY_PROBLEM', rate_limit: 'OPENCODE_RATE_LIMITED' },
 }
 // null = no plain message: the provider's own words stay.
 export function openCodeFailureRow(model, reason) {
@@ -44,27 +44,48 @@ export async function openCodeCreditOn(openCode) {
   try { return await openCode?.creditEnabled() === true } catch { return false }
 }
 
+// {key, revision} or null. The key is read at each use and never kept; the cause of a failure may name it, so it is dropped.
+async function readKey(openCode) {
+  try {
+    const answer = await openCode.key()
+    return answer?.ok === true && typeof answer.key === 'string' && answer.key && typeof answer.revision === 'string' && answer.revision ? answer : null
+  } catch { return null }
+}
+export const openCodeKeyRevision = async openCode => (await readKey(openCode))?.revision ?? null
+
 // The key is asked for only after the switch read on, and only when a launch or a model-list read needs it.
-export const openCodeKeyEnv = openCode => ({ names: [KEY_NAME], resolve: async () => {
-  let answer = null
-  try { answer = await openCode.key() } catch { /* The same refusal; the cause may name the key, so it is not kept. */ }
-  if (answer?.ok !== true || typeof answer.key !== 'string' || !answer.key) throw refusal('OPENCODE_KEY_PROBLEM')
+// `used.revision` names the key that actually went out, for the launch record.
+export const openCodeKeyEnv = (openCode, used = {}) => ({ names: [KEY_NAME], resolve: async () => {
+  const answer = await readKey(openCode)
+  if (!answer) throw refusal('OPENCODE_API_KEY_PROBLEM')
+  used.revision = answer.revision
   return { [KEY_NAME]: answer.key }
 } })
+
+// A terminal launch carries the seat's own private values and the key on the same line.
+export const joinPrivateEnv = (seat, fuel) => ({ names: [...seat.names, ...fuel.names],
+  resolve: async () => ({ ...await seat.resolve(), ...await fuel.resolve() }) })
 
 export async function openCodeFuel(model, openCode) {
   const provider = providerOf(model), fuel = fuelOf(model)
   if (!fuel) throw refusal('OPENCODE_PROVIDER_REFUSED')
-  if (fuel === 'credit' && !await openCodeCreditOn(openCode)) throw refusal('OPENCODE_CREDIT_OFF')
-  return { provider, fuel, privateEnv: fuel === 'credit' ? openCodeKeyEnv(openCode) : null }
+  if (fuel === 'credit' && !await openCodeCreditOn(openCode)) throw refusal('OPENCODE_API_KEY_OFF')
+  const used = {}
+  return { provider, fuel, used, privateEnv: fuel === 'credit' ? openCodeKeyEnv(openCode, used) : null }
 }
 
 // usage's /api/models edge puts the suffix in the caller's language from `fuel`.
 export const openCodeModelName = model => fuelOf(model.id) ? `${model.display_name ?? model.id}（${FUEL_NAMES[fuelOf(model.id)]}）` : model.display_name
 
-// The parent's side of the switch port; usage owns the setting. The key port is runtime's openCodeKey.
+// The parent's side of the port; usage owns the setting and the key, and its projection is the only source.
 export const openCodePort = ({ settings }) => ({
   creditEnabled: async () => {
     try { return settings().configuration('openCodeCredit')?.enabled === true } catch { return false }
+  },
+  key: async () => {
+    try {
+      const { enabled, apiKey, revision } = settings().configuration('openCodeCredit') ?? {}
+      return enabled === true && apiKey && revision ? { ok: true, key: apiKey, revision } : { ok: false }
+    } catch { return { ok: false } }
   },
 })

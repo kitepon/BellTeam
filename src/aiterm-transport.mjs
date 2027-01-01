@@ -29,7 +29,7 @@ import { memoryPressure } from './memory-pressure.mjs'
 import { stoppedError } from './bot-execution-errors.mjs'
 import { returnedMcpError } from './returned-mcp-error.mjs'
 import { antigravityModelId } from './antigravity-model-id.mjs'
-import { OPENCODE_MACHINE, providerOf, fuelOf, openCodeFuel, openCodeCreditOn, openCodeFailureRow, openCodeLaunchRow } from './opencode-fuel.mjs'
+import { OPENCODE_MACHINE, providerOf, fuelOf, openCodeFuel, openCodeCreditOn, openCodeKeyRevision, joinPrivateEnv, openCodeFailureRow, openCodeLaunchRow } from './opencode-fuel.mjs'
 import { aitermFailureCause, authenticationPreflightFailure, baseHarness, isMachineHarness, launchRefusal } from './agent-launch-error.mjs'
 import { harnessCliWait, harnessCliRefusal, HARNESS_NOT_INSTALLED } from './harness-cli-wait.mjs'
 import { GeminiWebSeats, REROUTE, rateLimitWait } from './gemini-web-seat.mjs'
@@ -396,7 +396,7 @@ const resumedRunningFastKept = (bot, receipt) => bot.fastMode === true && receip
   && receipt.startup?.reason === 'turn_running' && receipt.fast_error?.code === 'FAST_MODE_UNCONFIRMED'
 
 export class AitermTransport {
-  constructor({ screenShareMs = SCREEN_SHARE_MS, resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, assertBrowserInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, geminiWebSeat = null, geminiWebImageTray = null, seatStream = null, localSeatMcp = null, openCode = null, openCodeKey = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null, rulesRevision = null, killedWaitDelays = KILLED_WAIT_DELAYS_MS, seatExitCheckMs = SEAT_EXIT_CHECK_MS, seatExitReadMs = SEAT_EXIT_READ_MS } = {}) {
+  constructor({ screenShareMs = SCREEN_SHARE_MS, resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, assertBrowserInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, geminiWebSeat = null, geminiWebImageTray = null, seatStream = null, localSeatMcp = null, openCode = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null, rulesRevision = null, killedWaitDelays = KILLED_WAIT_DELAYS_MS, seatExitCheckMs = SEAT_EXIT_CHECK_MS, seatExitReadMs = SEAT_EXIT_READ_MS } = {}) {
     this.killedWaitDelays = killedWaitDelays
     this.seatExitCheckMs = seatExitCheckMs
     this.seatExitReadMs = seatExitReadMs
@@ -455,8 +455,7 @@ export class AitermTransport {
     this.remoteSeats = remoteSeats
     this.localSeatMcp = localSeatMcp
     // opencode-seat.md: {creditEnabled(), key()}; null = the switch reads off and no key exists.
-    // opencode-seat.md: the switch (usage) and the key (runtime) arrive as separate ports; either one missing reads as off.
-    this.openCode = openCode || openCodeKey ? { creditEnabled: async () => await openCode?.creditEnabled() === true, key: openCodeKey ?? openCode?.key } : null
+    this.openCode = openCode
     // a451 (cli-not-installed.md): usage's harnessCli window. cliWaits: botId -> {code, action|null, terminalId, at}, a local Bot refused for a CLI that is not ready.
     this.harnessCli = harnessCli
     this.cliWaits = new Map()
@@ -900,9 +899,7 @@ export class AitermTransport {
     const harness = HARNESS.get(bot.harness)
     if (!harness) throw Object.assign(new Error(`HARNESS_UNSUPPORTED: ${bot.harness}`), { code: 'HARNESS_UNSUPPORTED', effect: 'not_started' })
     const antigravity = harness === 'antigravity-machine', opencode = harness === OPENCODE_MACHINE
-    // opencode-seat.md: main-server only (the Google sign-in is bound to this machine), and the fuel is checked before anything is prepared.
-    if (opencode && isRemoteBot(bot)) throw Object.assign(new Error('OPENCODE_REMOTE_UNSUPPORTED'), { code: 'OPENCODE_REMOTE_UNSUPPORTED', status: 409, effect: 'not_started',
-      publicMessage: 'OpenCodeは別の端末の席では使えません。' })
+    // opencode-seat.md: the fuel is checked before anything is prepared.
     const fuel = opencode ? await openCodeFuel(bot.model, this.openCode) : null
     // a451: a local seat whose CLI is not ready is refused before anything is prepared; remote terminals run their own CLI.
     if (!isRemoteBot(bot)) this.requireCli(bot)
@@ -1013,7 +1010,8 @@ export class AitermTransport {
           this.requireStopVersion(bot.id, version)
           admissionCheck?.()
           return this.changeSession(bot, 'agent_launch', plain, { ...launchOptions,
-            ...(claudeLogin ? { claudeLogin } : {}), ...(remote ? { privateEnv: remote.privateEnv } : fuel?.privateEnv ? { privateEnv: fuel.privateEnv } : {}), ...(execution ? { execution } : {}),
+            ...(claudeLogin ? { claudeLogin } : {}), ...(remote ? { privateEnv: fuel?.privateEnv ? joinPrivateEnv(remote.privateEnv, fuel.privateEnv) : remote.privateEnv }
+              : fuel?.privateEnv ? { privateEnv: fuel.privateEnv } : {}), ...(execution ? { execution } : {}),
             ...(resumeSavedEnv ? { resumeSavedEnv } : {}) })
         }
         const call = async plain => {
@@ -1176,7 +1174,7 @@ export class AitermTransport {
     const rules = remote ? remote.rules : startupRules
     await this.recordRuntimeLaunch(session, runtime, harness,
       { ...(/^[a-f0-9]{16}$/u.test(rules) ? { rules } : {}), ...(remote ? { target: seatTarget(bot, remote.args.cwd), botId: bot.id, launchId: launch.structuredContent.launch_id ?? null, ...(remote.route ? { route: 'remote' } : {}), ...sentMcp } : {}), ...(fallback ? { launchId: launch.structuredContent.launch_id ?? null } : {}), ...(machineLaunched ? { machine: true, botId: bot.id, launchId: launch.structuredContent.launch_id ?? null } : {}),
-        settings: seatSettings(this.resolveBot?.(bot.id) ?? bot) })
+        ...(fuel?.fuel === 'credit' ? { keyRevision: fuel.used.revision ?? null } : {}), settings: seatSettings(this.resolveBot?.(bot.id) ?? bot) })
     try {
       this.membersAdmission.assertLease(membersLease)
       await this.updateSession(bot.id, session, { membersLease })
@@ -1353,7 +1351,7 @@ export class AitermTransport {
       if (machine) await this.applySavedModes(bot, reference.sessionId, receipt?.harness ?? launchHarness)
       this.seatHarnesses.set(bot.id, { session: reference.sessionId, harness })
       if (acp) await this.recordRuntimeLaunch(reference.sessionId, runtime, harness,
-        { machine: true, botId: bot.id, launchId: receipt.launch_id ?? null, settings: seatSettings(saved) })
+        { machine: true, botId: bot.id, launchId: receipt.launch_id ?? null, ...(fuel?.fuel === 'credit' ? { keyRevision: fuel.used.revision ?? null } : {}), settings: seatSettings(saved) })
       if (machine) this.machineStreams.start(bot, reference.sessionId, { harness: receipt?.harness, launchId: receipt?.launch_id })
       if ((!acp || launchHarness === 'cursor-machine') && !fallbackSession(bot.id, reference.sessionId)
         && resumedRunningFastKept(this.resolveBot?.(bot.id) ?? bot, receipt)) this.refastAfterResume(bot, reference.sessionId)
@@ -1953,9 +1951,11 @@ export class AitermTransport {
   }
 
   // Hibernates a live idle OpenCode seat (the conversation stays); a busy one is left to end its turn.
+  // false = not closed: busy, or not observed (an unreachable terminal is never read as closed).
   async openCodeClose(bot, check = () => {}) {
     const observed = await this.observeForDispatch(bot, check)
-    if (observed?.exists !== true || observed.state === 'hibernated') return true
+    if (!observed) return false
+    if (observed.exists !== true || observed.state === 'hibernated') return true
     if (observed.state !== 'idle') return false
     const session = this.session(bot)
     await this.changeSession(bot, 'pty_close', { session_id: session, hibernate: true })
@@ -1963,34 +1963,49 @@ export class AitermTransport {
     return true
   }
 
-  // True while the Bot's seat was launched on the credit and the switch is off.
-  async openCodeCreditOff(bot) {
+  // True while the Bot's seat was launched with the API key and the switch is off, or the saved key is another one by now.
+  // Read from the launch record, so it survives a restart.
+  async openCodeCreditStale(bot) {
     if (bot.harness !== 'opencode') return false
-    const model = (await this.readRuntimeLaunches())[this.session(bot)]?.settings?.model
-    return fuelOf(model) === 'credit' && !await openCodeCreditOn(this.openCode)
+    const record = (await this.readRuntimeLaunches())[this.session(bot)]
+    if (fuelOf(record?.settings?.model) !== 'credit') return false
+    if (!await openCodeCreditOn(this.openCode)) return true
+    const revision = await openCodeKeyRevision(this.openCode)
+    return !revision || record.keyRevision !== revision
   }
 
-  // opencode-seat.md "switch turned off": idle credit seats close now; a busy one closes by the idle sweep after its turn.
-  async openCodeCreditChanged() {
+  // opencode-seat.md "State: one seat's fuel": idle stale seats close now; a busy one closes by the idle sweep after its turn.
+  // The save never waits for this: a terminal may not answer.
+  openCodeCreditChanged() {
+    this.openCodeClosing = this.closeStaleOpenCodeSeats().catch(error =>
+      process.stderr.write(`BellTeam Aiterm: OpenCode API key seats not checked: ${error?.code ?? error?.message}\n`))
+  }
+
+  async closeStaleOpenCodeSeats() {
     const launches = Object.values(await this.readRuntimeLaunches())
-    for (const botId of new Set(launches.filter(record => record.harness === OPENCODE_MACHINE).map(record => record.botId))) {
-      const bot = this.resolveBot?.(botId)
-      if (!bot || !await this.openCodeCreditOff(bot) || !this.isIdle(bot.id)) continue
-      await this.memberOperation(bot, () => this.openCodeClose(bot)).catch(error =>
-        process.stderr.write(`BellTeam Aiterm: OpenCode credit seat not closed: ${bot.id}: ${error?.code ?? error?.message}\n`))
-    }
+    const ids = new Set(launches.filter(record => record.harness === OPENCODE_MACHINE).map(record => record.botId))
+    await Promise.all([...ids].map(async botId => {
+      try {
+        const bot = this.resolveBot?.(botId)
+        if (!bot || !await this.openCodeCreditStale(bot) || !this.isIdle(bot.id)) return
+        await this.memberOperation(bot, () => this.openCodeClose(bot))
+      } catch (error) {
+        process.stderr.write(`BellTeam Aiterm: OpenCode API key seat not closed: ${botId}: ${error?.code ?? error?.message}\n`)
+      }
+    }))
   }
 
-  // opencode-seat.md "State: one seat's fuel", at the real send: refuse the credit while off, and never type into a seat of the other fuel.
+  // opencode-seat.md "State: one seat's fuel", at the real send: refuse the key while off, and never type into a seat of the other fuel or an old key.
   async openCodeBeforeSend(bot, session, { check, membersLease }) {
     const close = () => this.memberOperation(bot, () => this.openCodeClose(bot, check), { membersLease })
     let fuel
     try { fuel = await openCodeFuel(bot.model, this.openCode) } catch (error) {
-      if (error.code === 'OPENCODE_CREDIT_OFF' && await this.openCodeCreditOff(bot)) await close()
+      if (error.code === 'OPENCODE_API_KEY_OFF' && await this.openCodeCreditStale(bot)) await close()
       throw error
     }
     const record = (await this.readRuntimeLaunches())[session]
-    if (record?.harness !== OPENCODE_MACHINE || !record.settings?.model || providerOf(record.settings.model) === fuel.provider) return
+    if (record?.harness !== OPENCODE_MACHINE || !record.settings?.model
+      || providerOf(record.settings.model) === fuel.provider && !await this.openCodeCreditStale(bot)) return
     if (!await close()) throw seatTurnRunning(Object.assign(new Error('OPENCODE_SEAT_BUSY'), { publicMessage: 'このBotは前のターンを実行中で、メッセージは送信されませんでした。終わった後に届けます。' }))
   }
 
@@ -2548,8 +2563,11 @@ export class AitermTransport {
         throw stoppedError()
       }
       // 記録にエラーの知らせが無い時（Grok・Cursor、記録に残らない利用上限）は、Aitermが返した理由を代わりに出す。
+      const failed = opencode ? openCodeFailureRow(job.bot.model, error.failureReason) : null
+      // opencode-seat.md: a refused key closes the process, so the next message takes the key saved by then.
+      if (failed?.code === 'OPENCODE_API_KEY_PROBLEM') await this.patchRuntimeLaunch(delivery.session, { keyRevision: null })
       if ((opencode ? onInterim : interim && !seen.error) && String(error.message).startsWith('AITERM_TURN_'))
-        await onInterim([opencode && openCodeFailureRow(job.bot.model, error.failureReason) || { text: turnFailureWords(error.message), kind: 'error' }])
+        await onInterim([failed || { text: turnFailureWords(error.message), kind: 'error' }])
       throw error
     }
     await interim?.stop()
