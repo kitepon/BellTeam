@@ -4,6 +4,8 @@ import { createDiagnosticsAdminServer } from '../diagnostics.mjs'
 import { cloudflareAccessAuthorizer } from '../cloudflare-access.mjs'
 import { isLocalHostname } from '../server-address.mjs'
 import { writeHarnessConfig } from '../harness-config.mjs'
+import { createRunner } from '../diagrams/runner.mjs'
+import applyRetryMachine from './notifications-apply-retry.machine.json' with { type: 'json' }
 
 // Feature settings own their listeners/configuration. They do not own Bot delivery state.
 export function createApplicationFeatures({ recoveryDelayMs = 30_000, services, aiterm, home, callBridgeHeaders, environment = process.env, notify, configureHarnessConfig = writeHarnessConfig, usageContext = () => undefined }) {
@@ -60,15 +62,19 @@ export function createApplicationFeatures({ recoveryDelayMs = 30_000, services, 
   // A retry that meets a module exchange or another save in progress is refused for the moment only.
   const busy = new Set(['PUSH_CONFIGURATION_BUSY', 'PUSH_NOT_ACCEPTING'])
   const recoveries = new Set()
+  const retry = createRunner(applyRetryMachine, { guards: { superseded: ({ superseded }) => superseded } })
   const recover = (id, epoch, code, delay = recoveryDelayMs) => {
     const timer = setTimeout(async () => {
       recoveries.delete(timer)
       const state = settings.configurationState?.(id)
-      if (state?.epoch !== epoch) return
+      retry.send({ type: 'ELAPSED', superseded: state?.epoch !== epoch })
+      if (retry.value !== 'applying') return
       try { await notifications.configure(state?.configuration ?? settings.configuration(id)) } catch (error) {
-        if (transient.has(error.code) || busy.has(error.code)) recover(id, epoch, code, Math.min(delay * 2, 5 * 60_000))
+        retry.send({ type: transient.has(error.code) || busy.has(error.code) ? 'FAILED_TRANSIENT' : 'FAILED_OTHER' })
+        if (retry.value === 'waiting') recover(id, epoch, code, Math.min(delay * 2, 5 * 60_000))
         return
       }
+      retry.send({ type: 'APPLIED' })
       // Only the initialization error of this saved setting goes (same epoch, same code); a newer error or an edited setting stays.
       // A usage module older than this body refuses the unknown key; the function is already back, so a refusal is only logged and never reaches the process.
       try { await setError(id, { code, recovered: true }, epoch) } catch (failure) { process.stderr.write(`BellTeam: ${id}の復旧を設定へ反映できませんでした (${failure?.code ?? 'UNKNOWN'})\n`) }
@@ -88,7 +94,10 @@ export function createApplicationFeatures({ recoveryDelayMs = 30_000, services, 
         // A relay that is not reachable yet at Body start (BugHub 593f17c0: the first check, 13 s after start, never reached the relay's host) is retried below and reported by the notifications module itself (SERVER_PUSH_UNAVAILABLE on every failed try); a second row for the same try would only count Body starts.
         const retried = id === 'notifications' && transient.has(error.code)
         if (!retried) await diagnostics.record({ code: 'SERVER_FEATURE_CONFIGURATION_FAILED', module: 'server', diagnostic_log: id })
-        else recover(id, state?.epoch, error.code)
+        else {
+          retry.send({ type: 'START_FAILED_TRANSIENT' })
+          recover(id, state?.epoch, error.code)
+        }
       }
     }
     settings.onChange = async (id, config, { epoch } = {}) => {

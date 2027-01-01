@@ -1,0 +1,57 @@
+{
+  "id": "notifications-apply-retry",
+  "version": "1",
+  "description": "Reapplying the saved notification setting after the first apply at Body start failed on a relay answer that may be transient. In Body memory only (application-features).",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "nothing to retry",
+      "on": {
+        "START_FAILED_TRANSIENT": {
+          "target": "waiting"
+        }
+      }
+    },
+    "waiting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "30 s, then doubled up to 5 min; the timer is cleared when the Body closes",
+      "on": {
+        "ELAPSED": [
+          {
+            "target": "idle",
+            "guard": {
+              "type": "superseded"
+            },
+            "description": "the Owner saved a newer setting"
+          },
+          {
+            "target": "applying"
+          }
+        ]
+      }
+    },
+    "applying": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "notifications.configure is running",
+      "on": {
+        "APPLIED": {
+          "target": "idle",
+          "description": "the start error of that setting is cleared"
+        },
+        "FAILED_TRANSIENT": {
+          "target": "waiting"
+        },
+        "FAILED_OTHER": {
+          "target": "idle"
+        }
+      }
+    }
+  }
+}
