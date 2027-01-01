@@ -59,7 +59,7 @@ test('root context, nested DTOs, callback bindings and control cannot carry auth
     image: { path: '/x', data: 'mixed' } }, root))
   const binding = { generation: root.generation, operationId: root.operationId, deliveryId: 'delivery-a', target: 'bot-a', callbackKind: 'delivery.answer' }
   validateConversationCallbackContext('delivery.answer', binding)
-  for (const value of [{ ...binding, actor: root.actor }, { ...binding, callbackKind: 'turn.end' },
+  for (const value of [{ ...binding, actor: root.actor }, { ...binding, callbackKind: 'delivery.words' },
     { ...binding, operationId: null }]) assert.throws(() => validateConversationCallbackContext('delivery.answer', value))
   const context = { generation: root.generation, operationId: null }
   const params = { generation: context.generation, mode: 'restore', bots: [{ id: 'bot-a', name: 'A' }] }

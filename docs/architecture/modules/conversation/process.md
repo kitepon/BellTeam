@@ -48,7 +48,7 @@ userTurnは返すPromiseへ同期`.accepted`を持つ。nativeの既受付後に
 
 親normalizerはsrc/conversation/callbacks.mjs。元Errorのmessage/stack/cause/任意keyをwireへ写さず、停止判定に必要なBOT_STOPPED/AI_GLOBAL_PAUSED又は固定failure codeと既安全mcp_error、HTTP status/known outcomeだけを残す。分身のFORK_FAILEDだけは英数字と_の符号に限るreason（例 readonly_unenforceable）も残し、自由文は親に留める（[fork-inquiry B7](fork-inquiry.md#module-child-boundary-production-defect-2026-11-11)）。これはroot業務Errorの公開意味を変える正規化ではなく、登録済みdelivery callbackの保存用射影。親は元Error/実receiptを保持する。
 
-callback kindはdelivery.status/words/answer/user.complete/turn.endだけ。paramsへdeliveryId/target/世代/lease/任意recordを入れない。別の親登録contextがgeneration/operationId/deliveryId/target/callbackKindを束縛して旧子へ渡す。plain validatorは型の正しさだけで本人性を作らず、channel/Kiroが実登録を確認する。ACK {applied:true}は当該保存/finish/reportの実終端後だけ。turn.endのcheck/一回派生report待ちはRoot保守drainの対象で、通常native accepted/完了返却をその待ちへ置換しない。
+callback kindはdelivery.status/words/answer/summary/user.completeだけ。paramsへdeliveryId/target/世代/lease/任意recordを入れない。別の親登録contextがgeneration/operationId/deliveryId/target/callbackKindを束縛して旧子へ渡す。plain validatorは型の正しさだけで本人性を作らず、channel/Kiroが実登録を確認する。ACK {applied:true}は当該保存/finishの実終端後だけ。
 
 ## 親actorと閉root matrix
 
@@ -84,13 +84,13 @@ child用instanceではreadRemovalStates/prepare/cancel/openを使わず親専用
 
 private effect/返値の閉schema正本は`src/conversation/effects.mjs`。members.profiles.readは親fresh ACK/revision採用後の表示5fieldのみ、usageの3effectはMika本人factoryへ、席画像/observer/room-contextはruntime既口へ、native/背景派生はKiroの同親gateへ接続する。ready context operationId:nullからのeffectは全拒否。型検証とは別に親は同捕捉operationとopaque/live context、root method、登録済source、画像leaseを照合し、任意RPC/path/資格proxyにしない。
 
-execution.notify/turnはdeliveryId/target/message/images/queue/kinds（a288: 親は任意の`files`を`images`と同じく転送する。会話側が送り出すのはa289以降）。親はqueue.groupId=deliveryIdを固定してnative前registerDelivery、claimNativeはtransport内で一回だけ。turnの返値delivery=running/steeredはacceptedだけ、user.complete保存と最終replyは別のcallback/実lifetime。execution.reportは撤去前の会話子からだけ届き、親は送らずにreport unavailableを返す（撤去の次の安定版で削除）。
+execution.notify/turnはdeliveryId/target/message/images/queue/kinds（a288: 親は任意の`files`を`images`と同じく転送する。会話側が送り出すのはa289以降）。親はqueue.groupId=deliveryIdを固定してnative前registerDelivery、claimNativeはtransport内で一回だけ。turnの返値delivery=running/steeredはacceptedだけ、user.complete保存と最終replyは別のcallback/実lifetime。
 
-execution.forkはroot `fork.ask`（bot actorのみ）からだけ出るdelivery effect。deliveryId/target/forkId/message/queue/kinds（status/words/answerの部分集合、turn.end/user.complete/画像/recoveryIdなし）、返値はdelivery=running（任意forkIdは同値）。親はnotifyと同じregisterDelivery/release ACKで扱う。正本は[fork-inquiry B1–B8](fork-inquiry.md#module-child-boundary-production-defect-2026-11-11)。
+execution.forkはroot `fork.ask`（bot actorのみ）からだけ出るdelivery effect。deliveryId/target/forkId/message/queue/kinds（status/words/answerの部分集合、user.complete/画像/recoveryIdなし）、返値はdelivery=running（任意forkIdは同値）。親はnotifyと同じregisterDelivery/release ACKで扱う。正本は[fork-inquiry B1–B8](fork-inquiry.md#module-child-boundary-production-defect-2026-11-11)。
 
-非await hookは子pendingへ同期登録し、execution.background.beginの親runBackground参照取得ACK前に元root/user.complete最後を落とさない。endはrequestedだけで実deferredをresolveしない。channelの`trackBackground(backgroundId,context,actualPromise)`へ実check/report/finally end ACKまでのPromiseを結び、channelが別のbackground-complete制御/同source/endRequested/実effect終端を確認してから親deferredとcompletion ACKを確定する。登録はvoidで、実Promiseへcompletion ACK待ちを入れ循環させない。quiesceはchannel側completion ACKも待つ。turn.end invokeは既背景windowを持つのでbegin/trackを重ねない。SelfTurnsだけobserver poll/親許可Bot snapshot限定のexecution.observation.sourceから非native sourceを取得し、native同turn因果証明とは区別する。
+非await hookは子pendingへ同期登録し、execution.background.beginの親runBackground参照取得ACK前に元root/user.complete最後を落とさない。endはrequestedだけで実deferredをresolveしない。channelの`trackBackground(backgroundId,context,actualPromise)`へ実背景処理/finally end ACKまでのPromiseを結び、channelが別のbackground-complete制御/同source/endRequested/実effect終端を確認してから親deferredとcompletion ACKを確定する。登録はvoidで、実Promiseへcompletion ACK待ちを入れ循環させない。quiesceはchannel側completion ACKも待つ。SelfTurnsだけobserver poll/親許可Bot snapshot限定のexecution.observation.sourceから非native sourceを取得し、native同turn因果証明とは区別する。
 
-子の`ConversationBackground.start(source,context,operation)`はPromiseと同期`.started`を返す。source取得もpending登録後に始め、親begin ACK→channel track登録→実check/report開始の順。dispatcherは同operationの`awaitStarted(context)`だけ待ってから元root/user.complete保存ACKを返し、他operationや報告の実完走待ちへ広げない。child drainは実Promiseを、channel drainは別のcompletion ACKを追う。checkとfinally end両失敗はAggregateErrorで保持する。親observer sourceのfinishは親register callerがbegin参照取得後又は未使用sourceのroot実終端で一回だけ行い、native deliveryのtransport finishを重ねない。
+子の`ConversationBackground.start(source,context,operation)`はPromiseと同期`.started`を返す。source取得もpending登録後に始め、親begin ACK→channel track登録→実背景処理開始の順。dispatcherは同operationの`awaitStarted(context)`だけ待ってから元root/user.complete保存ACKを返し、他operationや報告の実完走待ちへ広げない。child drainは実Promiseを、channel drainは別のcompletion ACKを追う。checkとfinally end両失敗はAggregateErrorで保持する。親observer sourceのfinishは親register callerがbegin参照取得後又は未使用sourceのroot実終端で一回だけ行い、native deliveryのtransport finishを重ねない。
 
 runtime.image.readはimage/wireleaseIdから親の同operation gateを照合し既SeatRuntime.readImage固定100MiB（画像の上限）、任意maxBytes0。runtime.room.contextは親固定roomsRootを補い既room-contextを呼ぶ。observerは正式同配布採用main a960の公開check/readへ結合し旧signature/changedを戻さない。子表示snapshotへprojectを渡さず、pollの親snapshotはbotId/不透明scope/実projectのJSON byte幅だけを返す。同pollの親context identityへ実Botのid/projectを捕捉し、check/readの前後で現在Botのid/projectを値で照合する（名簿投影は読むたびに複製を返すので、object identityは比べない）。wire返値は既consumerが読むstatus/cursor/page/turn本文だけへ正規化し、全文/opaque cursor/既statusを保つ。
 
@@ -218,14 +218,6 @@ assets.open/prepareBotAssetRemoval/cancelBotAssetRemovalは親同gate/FDへモ�
 外側が交換した後の`fixture.exercise({runtime,label,versionId})`は、公開controllerの選択が期待値であること、保存した最新stateのbytes/mode/mtimeと通常業務逆effect/native回数が交換前と一致することを先に検証する。背景の無変更poll回数は別に記録し、増えても許容する。その後同親のowner/bot/observer文脈で履歴/Room/表示callback/selfTurns.pollを使い、新追記・Room名・cursor/tokenを保存して次段の基準にする。有効前後履歴と各段追記は重複せず、不正行の元bytesも保持する。Bot表示/Room履歴/予定/seen/最終完了値を各段で確認し、completion実Promiseも待つ。seedはconstructorの一回await時に作り、返るseedPath/botsを外側bootstrapへ使う。snapshot()/counts()/receiptsも返し、外側の原本保存へ使える。
 
 helperはroot生成元/署名/C/UID1001/交換/cleanupを所有せず、controller.replaceを呼ばない。新wire/schema/業務APIも増やさない。直接試験は実default runtime.start/親assembly/facade/子IPCを使い、固定Cと署名descriptorだけを既人工child/metadataへ代替する。実5秒背景巡を保留して手動が合流する反例でも、再試行後にcursorを一回だけ進める。作者unitの代替SHA成功を署名実物の成功へ読み替えず、最終親の同bytesでの実署名交換結果はCentiが返す。
-
-
-## T：reportだけの確定未発行結果
-
-execution.reportの返値だけに既 `{delivery:'running'|'steered'}` 又はexact `{report:'unavailable',reason:'not_issued'}` を許す。親のnative実証は[execution正本](../execution/conversation-lifetimes.md#t-report専用の確定した未発行結果)を使い、同report opaque/target/groupId/sourceを変えず転送する。notify/turnはこの分岐を受けず、code/status/effect/receipt無しを未発行証明へ変えない。
-
-親channelは正常unionも閉validator通過後、register済みdeliveryへ既finishUnclaimedDeliveryを適用する。未claimのみを正規finishし、nativeClaimed/既finish済みはtransportの実finishを重ねない。release ACKは元operationの実参照とrecord holdに残し、DTOでresolve/削除しない。子は同binding/active callback無しを検査してrelease ACKを返す。ACKをdelivery自身のpendingへ入れる自己待ちは作らない。
-
 
 
 ## T：protocol-failed生存writer専用退役

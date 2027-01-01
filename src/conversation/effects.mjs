@@ -9,7 +9,7 @@ export const CONVERSATION_EFFECT_METHODS = Object.freeze([
   'direct.log.append', 'members.profiles.read', 'usage.routing.read', 'usage.notify.direct', 'usage.notify.room',
   'assets.beginSave', 'assets.endSave', 'assets.read', 'runtime.image.read',
   'runtime.observer.snapshot', 'runtime.observer.check', 'runtime.observer.read', 'execution.notify', 'execution.turn', 'execution.fork',
-  'execution.background.begin', 'execution.background.end', 'execution.observation.source', 'execution.report',
+  'execution.background.begin', 'execution.background.end', 'execution.observation.source',
   'execution.assertAccess', 'execution.reconcile', 'execution.closeLaunch',
   'execution.shown.read', 'execution.shown.consume', 'machine.rowSource', 'machine.recentRows',
 ])
@@ -36,7 +36,7 @@ function fields(value, required, optional = {}) {
 const image = value => plain(value) && (Object.hasOwn(value, 'path') ? fields(value, { path: nonempty })
   : fields(value, { mime: oneOf('image/png', 'image/jpeg', 'image/webp', 'image/gif'), data: text }))
 const label = value => fields(value, { id, name: text })
-const queue = value => fields(value, { context: oneOf('direct', 'room', 'report'), contextId: id,
+const queue = value => fields(value, { context: oneOf('direct', 'room'), contextId: id,
   groupId: identity, from: nonempty, fromName: text, target: id, message: text }, {
   call: value => fields(value, { sessionId: nonempty, event: oneOf('session.message', 'session.reply'), seq: nullable(finite) }),
 })
@@ -79,27 +79,21 @@ export function validateConversationEffect(method, params, capturedContext) {
       if (capturedContext.actor?.kind !== 'observer') invalid()
       return fields(params, { target: id })
     case 'execution.background.begin':
-      if (capturedContext.callbackKind === 'turn.end') invalid()
       return fields(params, { deliveryId: identity, target: id })
     case 'execution.background.end': return fields(params, { backgroundId: identity })
-    case 'execution.notify': case 'execution.turn': case 'execution.report': {
-      const report = method === 'execution.report'
+    case 'execution.notify': case 'execution.turn': {
       fields(params, { deliveryId: identity, target: id, message: text, queue,
-        kinds: array(value => CONVERSATION_CALLBACK_METHODS.includes(value)),
-        ...(report ? { sourceDeliveryId: identity, reason: oneOf('missing', 'content') } : { images: array(image) }),
-      }, { ...(report ? {} : { files: array(value => fields(value, { name: nonempty, mime: text, data: text })) }),
+        kinds: array(value => CONVERSATION_CALLBACK_METHODS.includes(value)), images: array(image),
+      }, { files: array(value => fields(value, { name: nonempty, mime: text, data: text })),
         ...(method === 'execution.notify' ? { recoveryId: identity } : {}) })
       if (params.queue.groupId !== params.deliveryId || params.queue.target !== params.target
         || new Set(params.kinds).size !== params.kinds.length) invalid()
-      if (report) {
-        if (params.queue.context !== 'report' || params.queue.from !== 'bellteam'
-          || params.queue.contextId !== params.target || params.kinds.some(kind => ['turn.end', 'user.complete'].includes(kind))) invalid()
-      } else if (params.queue.context === 'report' || (method === 'execution.turn'
-        ? !params.kinds.includes('user.complete') || params.kinds.some(kind => ['delivery.answer', 'turn.end'].includes(kind))
-        : params.kinds.includes('user.complete'))) invalid()
+      if (method === 'execution.turn'
+        ? !params.kinds.includes('user.complete') || params.kinds.includes('delivery.answer')
+        : params.kinds.includes('user.complete')) invalid()
       return true
     }
-    // fork-inquiry B4: a fork is a direct-shaped delivery without images, recovery or turn-end.
+    // fork-inquiry B4: a fork is a direct-shaped delivery without images or recovery.
     case 'execution.fork':
       fields(params, { deliveryId: identity, target: id, forkId: identity, message: text, queue,
         kinds: array(value => ['delivery.status', 'delivery.words', 'delivery.answer'].includes(value)) })
@@ -155,9 +149,6 @@ export function validateConversationEffectResult(method, result, params) {
       return true
     case 'runtime.observer.check': validateObserverCheckResult(result, params); return true
     case 'runtime.observer.read': return observerResult(result)
-    case 'execution.report':
-      if (result?.report === 'unavailable') return fields(result, { report: oneOf('unavailable'), reason: oneOf('not_issued') })
-      return fields(result, { delivery: oneOf('running', 'steered') })
     case 'execution.notify': case 'execution.turn': return fields(result, { delivery: oneOf('running', 'steered') })
     case 'execution.fork':
       fields(result, { delivery: oneOf('running') }, { forkId: identity })
