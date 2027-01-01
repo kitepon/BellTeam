@@ -26,8 +26,12 @@ const SLICE = 50
 // Owner 2026-11-12: 「では、1分で。」 (README L13).
 export const NUDGE_MS = 60_000
 import { latticeRunReads, latticeWriteLane, LATTICE_READ_METHODS } from './lattice-protocol.mjs'
+import writeMachine from './lattice-write.machine.json' with { type: 'json' }
 import { readSchedules } from './lattice/schedules-read.mjs'
 
+// lattice-write.machine.json: one queued write. An event without a transition changes nothing.
+const step = (job, event) => { job.state = writeMachine.states[job.state].on?.[event]?.target ?? job.state }
+const toldPending = job => job.state === 'pending' || job.state === 'late'
 const READS = new Set(LATTICE_READ_METHODS)
 const BACKGROUND = new Set(['nudge', 'deliver'])
 // Writes in flight at once; the child takes 8 root calls, reads included.
@@ -72,13 +76,13 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
   const settled = () => {
     if (!drained) return
     const sweeping = [...sent].find(job => job.method === 'nudge')?.lane
-    if ([...sent].every(job => job.method === 'nudge') && queues.seat.every(job => job.answered || job.lane === sweeping)) drained()
+    if ([...sent].every(job => job.method === 'nudge') && queues.seat.every(job => job.state === 'done' || job.lane === sweeping)) drained()
   }
 
   // The seat was told PENDING: its real outcome goes to the body once (the body messages the seat only on a refusal or failure), swallowed on failure (the seat's own todo show still tells the truth).
   // The caller's harness read at the moment of the answer; an unreadable lookup reads as the ordinary text.
   const naturalFor = params => { try { return harnessOf?.(params?.from) === 'gemini-web' } catch { return false } }
-  const late = (job, outcome) => { if (job.late && onLate) try { Promise.resolve(onLate({ from: job.params.from, to: job.params.session ? `${job.params.from}#${job.params.session.slice(-12)}` : job.params.from, projectId: job.params.projectId, args: job.params.args, natural: naturalFor(job.params), ...outcome })).catch(() => {}) } catch {} }
+  const late = (job, outcome) => { if (toldPending(job) && onLate) try { Promise.resolve(onLate({ from: job.params.from, to: job.params.session ? `${job.params.from}#${job.params.session.slice(-12)}` : job.params.from, projectId: job.params.projectId, args: job.params.args, natural: naturalFor(job.params), ...outcome })).catch(() => {}) } catch {} }
   // One server log line per refusal, swallowed on failure; the caller of the facade never waits on it.
   // Nobody is refused by the facade's own timers (nudge, deliver, the refresh loop): their errors carry the cause but are not filed; the next tick tries again (BugHub d0a42588).
   // Once the Body close has begun, its own close cuts reads and seals writes: the caller gets the error, nothing is filed (body-shutdown.md C).
@@ -95,11 +99,11 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
     for (const queue of [queues.seat, queues.background]) {
       for (let i = 0; i < queue.length && sent.size < MAX_WRITES;) {
         const job = queue[i]
-        if (job.answered) { queue.splice(i, 1); continue }
+        if (job.state === 'done') { queue.splice(i, 1); continue }
         if (busyLanes.has(job.lane)) { i++; continue }
         queue.splice(i, 1)
-        if (!job.waitForCompletion && !job.pending && !NO_AGE_EXPIRY.has(job.method) && now() - job.queuedAt > waitMs) { job.reject(refuse('QUEUE_WAIT_EXPIRED', job.method)); continue }
-        busyLanes.add(job.lane); job.sent = true; sent.add(job)
+        if (!job.waitForCompletion && job.state !== 'pending' && !NO_AGE_EXPIRY.has(job.method) && now() - job.queuedAt > waitMs) { job.reject(refuse('QUEUE_WAIT_EXPIRED', job.method)); continue }
+        busyLanes.add(job.lane); step(job, 'SEND'); sent.add(job)
         let freed = false
         const free = () => { if (!freed) { freed = true; busyLanes.delete(job.lane); pump() } }
         const finish = () => { sent.delete(job); free(); pump(); settled() }
@@ -120,7 +124,7 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
           else {
             // tasks.note waits for the child too: its caller retries, and a retry of a write that lands would write the note twice.
             request.then(job.resolve, error => {
-              if (!(job.late || job.method === 'tasks.note') || error?.code !== 'LATTICE_IPC_TIMEOUT' || !request.completion) return settle(error)
+              if (!(toldPending(job) || job.method === 'tasks.note') || error?.code !== 'LATTICE_IPC_TIMEOUT' || !request.completion) return settle(error)
               // Filed once if the child never answers; the lane stays with the child until it does or exits.
               const hung = job.method === 'tasks.note' ? setTimer(() => { refuse('CHILD_IPC_TIMEOUT', job.method) }, NOTE_HUNG_MS) : null
               Promise.resolve(request.completion).finally(() => clearTimer(hung)).then(job.resolve, settle)
@@ -144,13 +148,12 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
   const call = (method, params, waitForCompletion = false, signal) => READS.has(method) || method === 'run' && latticeRunReads(params) ? send(method, params, signal) : new Promise((resolve, reject) => {
     if (sealed) return reject(refuse('FACADE_CLOSING', method))
     const queue = queues[BACKGROUND.has(method) ? 'background' : 'seat']
-    const job = { method, params, waitForCompletion, lane: latticeWriteLane(method, params), queuedAt: now(), sent: false, answered: false, timer: null,
-      resolve: value => { late(job, { value }); job.answered = true; clearTimer(job.timer); resolve(value) }, reject: error => { late(job, { error }); job.answered = true; clearTimer(job.timer); reject(error) } }
+    const job = { method, params, waitForCompletion, lane: latticeWriteLane(method, params), queuedAt: now(), state: writeMachine.initial, timer: null,
+      resolve: value => { late(job, { value }); step(job, 'ANSWER'); clearTimer(job.timer); resolve(value) }, reject: error => { late(job, { error }); step(job, 'ANSWER'); clearTimer(job.timer); reject(error) } }
     if (method === 'run' && !waitForCompletion) job.timer = setTimer(() => {
-      if (job.answered) return
+      if (job.state === 'done') return
       // A queued seat write is answered PENDING and stays queued: dropping it made the caller redo it by hand (a292); the answer is the caller's, the write still lands.
-      if (job.sent) job.answered = true; else job.pending = true
-      job.late = true
+      step(job, 'ANSWER_TIMER')
       resolve(pending(naturalFor(job.params)))
     }, answerMs)
     queue.push(job)

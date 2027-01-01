@@ -25,16 +25,7 @@ Flows: dynamic view `runtime_gitconfig` in [module.c4](module.c4).
 
 ## State
 
-```mermaid
-stateDiagram-v2
-  Absent --> Linked: seat runtime start
-  Absent --> Absent: link cannot be made (reported, shared still read)
-  Linked --> Linked: seat runtime start
-  Own --> Own: seat runtime start (reported, never replaced)
-  OldRecord --> OldRecord: resume with saved names (old write target)
-  OldRecord --> NewRecord: fresh launch
-  NewRecord --> NewRecord: resume (GIT_CONFIG_SYSTEM)
-```
+The seat HOME link's states are [seat-gitconfig-link.machine.json](../../../../src/seat-gitconfig-link.machine.json) (`diagrams show runtime-seat-gitconfig-link`). Saved seat records are in the second table below.
 
 | `$HOME/.gitconfig` | event | next |
 |---|---|---|

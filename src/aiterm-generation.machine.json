@@ -1,0 +1,53 @@
+{
+  "id": "runtime-aiterm-generation",
+  "version": "1",
+  "initial": "retained",
+  "states": {
+    "retained": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A published client that is not current. Ends when it is published again or explicitly retired.",
+      "on": {
+        "PUBLISH": {
+          "target": "current"
+        },
+        "RETIRE": {
+          "target": "retiring"
+        }
+      }
+    },
+    "current": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "New work uses it. Ends when a distinct activated client is published.",
+      "on": {
+        "PUBLISH": {
+          "target": "current"
+        },
+        "REPLACED": {
+          "target": "retained"
+        }
+      }
+    },
+    "retiring": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Waits for its references to reach zero, then the product retire callback. Ends with the callback result.",
+      "on": {
+        "RETIRED": {
+          "target": "closed"
+        },
+        "FAILED": {
+          "target": "retained"
+        }
+      }
+    },
+    "closed": {
+      "type": "final",
+      "description": "Retired and forgotten."
+    }
+  }
+}

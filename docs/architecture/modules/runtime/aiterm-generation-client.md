@@ -16,15 +16,7 @@ Runtime facade and updater activation owner: Molly. Execution owns the client im
 | standbyAitermOptions(options, {generation, scope}) | native execution registration options -> same options + `--runtime-adoption standby --runtime-generation <g> --runtime-scope <s>` | argv only (seats/hooks never inherit); rejects non-`--execution-interrupt` registrations |
 | runtimeAdoption(client, {action, job_id?, expected?, live?}) | one `runtime_adoption` RPC -> `aiterm.runtime-adoption.v1` result; refusal -> Error.code = product `error_code` | no retry; ACK transport failure is resolved by the caller with `status` |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Current
-  Current --> Retained: publish a distinct activated client
-  Retained --> Retained: existing pins finish; new work uses Current
-  Retained --> Retiring: explicit retirement and refs zero
-  Retiring --> Closed: awaited product retire callback succeeds
-  Retiring --> Retained: callback failed; repair can retry
-```
+One published client moves through [aiterm-generation.machine.json](../../../../src/aiterm-generation.machine.json): existing pins finish on a retained client while new work uses the current one; retirement starts only on request and waits for zero references.
 
 Wiring: `application-services.mjs` wraps the body's native AitermClient (or the injected test client) as the initial generation and passes the facade as `executionClient` to the dispatcher native port, transport, configuration requests and teardown. With one generation every call delegates unchanged. Product protocol and argv: Aiterm `docs/architecture/runtime-adoption.md` (main a4bc5f4).
 
