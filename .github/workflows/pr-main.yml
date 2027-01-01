@@ -26,13 +26,13 @@ jobs:
       - name: No undefined names
         run: npx --yes oxlint@1.100.0 -c .github/oxlintrc.json
       # Pull request: refused for a mismatch between diagram and code that it adds (1), or when a tool could not run (2).
-      # Skipped only when every changed file is text or a picture. npm ci --prefix diagrams is the whole setup.
+      # Skipped only when every changed file is a picture, *.txt or LICENSE: a page (*.md) may carry a drawing the check refuses. npm ci --prefix diagrams is the whole setup.
       - name: Diagrams match the code
         if: github.event_name == 'pull_request'
         run: |
           CHANGED=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
-          if ! printf '%s\n' "$CHANGED" | grep -qvE '\.(md|txt|png|jpe?g|gif|svg|webp)$|^LICENSE$|^$'; then
-            echo "docs/assets only: diagrams check skipped"; exit 0
+          if ! printf '%s\n' "$CHANGED" | grep -qvE '\.(txt|png|jpe?g|gif|svg|webp)$|^LICENSE$|^$'; then
+            echo "assets only: diagrams check skipped"; exit 0
           fi
           npm ci --prefix diagrams
           node diagrams/bin/diagrams.mjs check --base "origin/${{ github.base_ref }}"
