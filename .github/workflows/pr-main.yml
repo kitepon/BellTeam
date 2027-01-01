@@ -49,10 +49,34 @@ jobs:
           npm ci --prefix diagrams
           node diagrams/bin/diagrams.mjs model > /dev/null
 
+  # Fox, or a GitHub runner when the queue for Fox is long. A failure here leaves the output empty, which means Fox.
+  choose-runner:
+    name: Choose the unit test machine
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    continue-on-error: true
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      runs-on: ${{ steps.choose.outputs.runs-on }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - id: choose
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci-runner-choice.mjs >> "$GITHUB_OUTPUT"
+
   unit-tests:
     name: Unit tests and resx parity
-    # The Fox runner has no sudo; rg and GNU coreutils >= 9.5 (mv --exchange) are preinstalled.
-    runs-on: [self-hosted, factory, fox-linux]
+    needs: choose-runner
+    # A skipped required check counts as passed: run even when the choice failed.
+    if: ${{ !cancelled() }}
+    # The Fox runner has no sudo; rg and GNU coreutils >= 9.5 (mv --exchange) are preinstalled. A hosted runner gets both from the steps below.
+    runs-on: ${{ fromJSON(needs.choose-runner.outputs.runs-on || '["self-hosted","factory","fox-linux"]') }}
     timeout-minutes: 30
     # One main run at a time: a newer push replaces the one still waiting (it contains it). The running one finishes; pull requests are unaffected.
     concurrency:
@@ -81,6 +105,10 @@ jobs:
           node-version: '26'
       - if: steps.diff.outputs.code == 'true'
         run: npm ci --ignore-scripts
+      # grep_member_work spawns rg: the Body image ships it (Dockerfile), a hosted runner does not.
+      - name: ripgrep (hosted runner)
+        if: steps.diff.outputs.code == 'true' && runner.environment == 'github-hosted'
+        run: command -v rg || { sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep; }
       # testgate (kitepon/testgate v0.3.42), pinned to its commit; it picks the tests that relate to the pull request's changes.
       - name: testgate (pinned)
         if: steps.diff.outputs.code == 'true' && github.event_name == 'pull_request'
@@ -92,6 +120,22 @@ jobs:
         run: |
           ln -s "$(docker info -f '{{range .ClientInfo.Plugins}}{{if eq .Name "compose"}}{{.Path}}{{end}}{{end}}')" "$RUNNER_TEMP/docker-compose"
           echo "TEST_COMPOSE=$RUNNER_TEMP/docker-compose" >> "$GITHUB_ENV"
+      # mv --exchange (server-state transfer) needs GNU coreutils >= 9.5; ubuntu-24.04 ships 9.4, the Body image 9.7.
+      # Stand in with the same kernel call (renameat2 RENAME_EXCHANGE) for exactly that invocation; every other mv call goes to the real one.
+      - name: mv --exchange (hosted runner)
+        if: steps.diff.outputs.code == 'true' && runner.environment == 'github-hosted'
+        run: |
+          sudo mv /usr/bin/mv /usr/bin/mv.real
+          sudo tee /usr/bin/mv > /dev/null <<'SHIM'
+          #!/usr/bin/python3
+          import ctypes, os, sys
+          if sys.argv[1:4] == ['--exchange', '-T', '--no-copy'] and len(sys.argv) == 6:
+              if ctypes.CDLL(None, use_errno=True).renameat2(-100, sys.argv[4].encode(), -100, sys.argv[5].encode(), 2) != 0:
+                  sys.exit(1)
+              sys.exit(0)
+          os.execv('/usr/bin/mv.real', ['mv'] + sys.argv[1:])
+          SHIM
+          sudo chmod 0755 /usr/bin/mv
       # Without these the tests that need them skip on every run (Stage-3 F14): module mocks, the pinned Ratchet binary, the pinned Lattice CLI.
       - name: Test prerequisites
         if: steps.diff.outputs.code == 'true'

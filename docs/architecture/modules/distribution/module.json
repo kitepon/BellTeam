@@ -9,6 +9,8 @@
     "scripts/promote-server-image.mjs",
     "distribution/server/compose.yaml",
     ".github/workflows/pr-main.yml",
+    "scripts/ci-runner-choice.mjs",
+    "test/ci-runner-choice.test.mjs",
     "scripts/prune-absorbed-branches.sh",
     "test/prune-absorbed-branches.test.mjs",
     "test/test-runner-hang.test.mjs",
