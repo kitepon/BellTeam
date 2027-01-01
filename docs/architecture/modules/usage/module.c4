@@ -11,7 +11,7 @@ model {
     }
     notify = part 'Notification child' {
       description 'Devices and push sending, in its own process'
-      metadata { source ['src/push-notifications.mjs', 'src/update-push-attempts.mjs', 'src/fcm-notifications.mjs', 'src/usage/notifications-dispatcher.mjs', 'src/usage/fcm-schema.mjs', 'src/notifications-entry.mjs'] }
+      metadata { source ['src/push-notifications.mjs', 'src/update-push-attempts.mjs', 'src/update-push-receipt.machine.json', 'src/fcm-notifications.mjs', 'src/usage/notifications-dispatcher.mjs', 'src/usage/fcm-schema.mjs', 'src/notifications-entry.mjs'] }
     }
     relay = part 'Operator relay' {
       description 'The push relay the operator runs'
