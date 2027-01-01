@@ -55,20 +55,7 @@ A members effect is valid only while the root request that issued it is live and
 
 The root keeps the default deadline; its expiry only rejects the unused answer, and the request stays pending, so later effects and the lease stay valid until the child answers.
 
-### State x event (per Bot, in the members child)
-
-| State | Event | Next state and action |
-| --- | --- | --- |
-| idle | trigger, no pending source | idle |
-| idle | trigger, pending source | running: under `#mutateProfile(id)` refresh and snapshot sources, target (`terminalId` or `container`) and rebind count; release the lock |
-| running | trigger | running: join the same job; no second copy |
-| running | `update` rebinds the Bot | running: save the binding and pending sources as today, without waiting; increment the in-memory rebind count |
-| running | copies finished, rebind count unchanged | idle: under the lock refresh, then remove from the **latest** `pendingDocsSources` only the sources whose receipt matched with `reason: null` |
-| running | copies finished, rebind count changed | running: remove nothing and start again from the latest profile (the finished copy may have gone to a former target, or from a source that was written again) |
-| running | copy failed, refused or past 300 s | that source stays pending; continue with the next; no automatic retry |
-| running | Bot removed | idle: write nothing |
-| running | members quiesce or update | no further source or rerun is started; the copy in progress is drained like any root; new triggers are refused and sources stay pending |
-| any | members restart or child exit | idle; `bot.json` still holds every unconfirmed source; the next trigger starts again |
+One drain job per Bot in the members child runs [pending-docs-drain.machine.json](../../../../src/members/pending-docs-drain.machine.json) (`diagrams show pending-docs-drain`). A trigger while it runs joins it, and `update` saves the new binding without waiting for it.
 
 The lock is held only for the snapshot and the removal, never during `terminals.docs.sync`. There is no retained refusal: every exit leaves `idle` or a finished removal.
 
