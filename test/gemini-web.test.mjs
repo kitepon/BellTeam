@@ -500,6 +500,28 @@ test('gw10k/gw10n/gw10p: send() pastes once, submits with Enter in the composer 
   assert.match(w0[0], /"keyErr":"no Input domain"/u, 'the CDP error is in the warn line')
 })
 
+test('a sign-out while a part waits for its OK ends as awaiting_login, and nothing more is sent (gw-part-login)', async () => {
+  const page = fakePage([''])
+  page.awaitReply = async () => { page.loginRequired = async () => true; return '' }
+  const send = page.send
+  page.send = async (...a) => { if (await page.loginRequired()) throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }); return send(...a) }
+  const { driver } = await mk(page)
+  assert.deepEqual(await driver.run({ botId: 'b', text: 'a'.repeat(MAX_PASTE_CHARS * 2) }), { state: 'awaiting_login' })
+  assert.equal(page.sent.length, 1)
+})
+
+test('a size rollover that lands signed out ends as awaiting_login without sending (gw-rollover-login)', async () => {
+  const page = fakePage([])
+  let out = false
+  page.open = async url => { out = !url; return url ?? 'https://gemini.google.com/app/new' }
+  page.loginRequired = async () => out
+  page.send = async () => { throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_SELECTOR_BROKEN' }) }
+  const { store } = await mk(page)
+  await store.save('b', { chatUrl: 'https://gemini.google.com/app/abc', chars: 100, turns: 1, chatTurns: 1 })
+  const driver = createDriver({ acquire: async () => page, store, hubFor: async () => ({ hub: createToolHub([]) }), maxChars: 5 })
+  assert.deepEqual(await driver.run({ botId: 'b', text: 'hi' }), { state: 'awaiting_login' })
+})
+
 test('gw10l: splitMessage cuts at line breaks within the limit and loses nothing', () => {
   const text = Array.from({ length: 50 }, (_, i) => 'line ' + i + ' ' + 'x'.repeat(90)).join('\n')
   const parts = splitMessage(text, 1000)
