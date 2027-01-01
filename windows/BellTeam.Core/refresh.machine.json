@@ -49,7 +49,7 @@
         },
         "FAILED": {
           "target": "idle",
-          "description": "the event stream is cancelled and reconnects"
+          "description": "the event stream is cancelled and reconnects; when a newer stream had asked, a REQUEST follows at once"
         },
         "CANCELLED": {
           "target": "idle"

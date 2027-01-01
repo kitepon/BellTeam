@@ -508,7 +508,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     private Exception? refreshFault;
     // refresh.machine.json: one read of the list at a time. The flight is the request that started it; later ones only ask for one more read.
     private StateMachineRunner? refresh;
-    private (BellApi Api, CancellationToken Token, CancellationTokenSource Stream) refreshFlight;
+    private (BellApi Api, CancellationToken Token, CancellationTokenSource Stream) refreshFlight, refreshLatest;
     private CancellationTokenRegistration spacingCancel;
     // The lists the events since the last read asked for. A read takes them; events during it add theirs to the next read.
     private EventLists refreshLists;
@@ -528,7 +528,8 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
                 ["unwatchCancel"] = (_, _) => spacingCancel.Unregister(),
             },
         });
-        if (refresh.Value.GetValue<string>() == "idle") refreshFlight = (current, token, stream);
+        refreshLatest = (current, token, stream);
+        if (refresh.Value.GetValue<string>() == "idle") refreshFlight = refreshLatest;
         refresh.Send("REQUEST");
     }
 
@@ -541,7 +542,10 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
         catch (OperationCanceledException) when (token.IsCancellationRequested) { refresh!.Send("CANCELLED"); return; }
         catch (Exception error)
         {
-            refreshFault = error; refresh!.Send("FAILED");
+            refresh!.Send("FAILED");
+            // A newer stream asked during this read: nothing else may follow, so what it is owed is read now.
+            if (refreshLatest.Stream != stream) { refreshFlight = refreshLatest; refresh.Send("REQUEST"); return; }
+            refreshFault = error;
             // The stream that asked for this read may already be disposed; the machine must leave "reading" either way.
             try { stream.Cancel(); } catch (ObjectDisposedException) { }
             return;
