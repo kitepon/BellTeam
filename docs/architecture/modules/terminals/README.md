@@ -462,15 +462,14 @@ usage's `/api/harness-auth` takes an optional `terminalId`; its parent effect as
 | agent-desktop command, Linux | an ssh login (upkeep, and a seat started over it) has no `DISPLAY` / `WAYLAND_DISPLAY`; only the systemd user manager holds them. So the upkeep writes `~/.bellteam/products/agent-desktop-session` (sh): when both are unset it takes `DISPLAY`, `WAYLAND_DISPLAY`, `XAUTHORITY`, and (only if unset) `DBUS_SESSION_BUS_ADDRESS`, `XDG_RUNTIME_DIR` from `systemctl --user show-environment`, seeding `XDG_RUNTIME_DIR=/run/user/<uid>` first because a harness may scrub its MCP children's environment (read at every start, so a re-login is followed; no `eval`), then `exec`s the native binary. Written atomically on every Linux upkeep. That script is the `command` handed to a seat and the one self-checked. No graphical login: nothing is set | |
 | agent-desktop self-check | the handed-out command's `status` accessibility `granted` and `list-windows` succeeds; on Windows and Linux the list is not empty (macOS may simply have no window open) | `needs-person: ACCESSIBILITY` / `needs-person: NO_DESKTOP_SESSION` |
 
-| State (terminal) | Event | Next |
-| --- | --- | --- |
-| no run | `target()` | same stored result, `running: true` |
-| running | a second `target()` | joins the run |
-| running | the run finishes | per product: ready / needs-person(reason) / failed(reason); `running: false`; stored |
-| running | the run itself fails (ssh, 10 min, unreadable answer, `busy`) | the previous states kept, the reason shown; none before: `failed: TERMINAL_UNAVAILABLE`, or `unknown: BUSY` for `busy` (the terminal did answer). The next `target()` runs again |
-| any | `host` / `user` / `port` / `os` change or removal | dropped (a stale run's answer too). BellTeam uninstalls nothing |
-| running | body restart | the stored result stays; the script on the terminal may go on and holds its lock |
-| resumed seat | terminal states changed since its launch | keeps its saved server names |
+The run itself (idle, running; a second `target()` joins it) is `src/terminals/products.machine.json`. Each product's state in the stored result is set when the run finishes.
+
+| When | What happens |
+| --- | --- |
+| `target()` starts a run | it answers with the stored result and `running: true` |
+| the run itself fails (ssh, 10 min, unreadable answer, `busy`) | the previous states are kept and the reason shown; none before: `failed: TERMINAL_UNAVAILABLE`, or `unknown: BUSY` for `busy` (the terminal did answer). The next `target()` runs again |
+| `host` / `user` / `port` / `os` change or removal | the stored result is dropped (a stale run's answer too). BellTeam uninstalls nothing |
+| the body restarts during a run | the stored result stays; the script on the terminal may go on and holds its lock |
 
 No guard is added: every outcome only records, and the next launch retries (self-exit).
 
@@ -503,7 +502,7 @@ KiteRecall is used through its own public surfaces, set up as its README says, b
 
 Without the add-on and without a running relay, a KiteRecall the person runs by hand may still start a relay of its own: that is KiteRecall's behaviour, not something BellTeam starts or hands to a seat.
 
-State transitions are those of the upkeep run above. Terminal removal uninstalls nothing (`kiterecall uninstall`, `uv tool uninstall kiterecall` stay valid).
+The run is the upkeep run above. Terminal removal uninstalls nothing (`kiterecall uninstall`, `uv tool uninstall kiterecall` stay valid).
 
 ## Terminal workspace root and container-mirrored Bot layout (Owner ruling 2026-12-09 19:14 JST)
 
@@ -584,11 +583,13 @@ Callers: Members (projection refresh, provisioning at assign/startup), Execution
 
 `onFolder` (folder, folders, workspace, workspaceRoot check) opened the session and then a command failed. The answer is a reason, never a throw.
 
-| Failure of a command on the open session | Answer | Next state |
-| --- | --- | --- |
-| `REMOTE_CALL_TIMEOUT` (Aiterm >= 0.70.186), `AITERM_FAILED` (Aiterm's catch-all; older Aiterm reports its 60 s MCP timeout this way), `CONNECTION_FAILED`, `CONNECTION_LOST`, `CONNECTION_REFUSED`, `UNREACHABLE` | reason `TERMINAL_UNAVAILABLE` + `action` = `folder.aitermFailed` naming the native code (execution: not started, the message stays queued) | `wanted` (observer) -> reachable -> edge -> not wanted; a registry change or dispose also leaves |
-| an error without a string code (the SDK's numeric `McpError`, a plain throw) | reason `TERMINAL_UNAVAILABLE`, no action | same |
-| `FOLDER_NOT_PERMITTED`, `PATH_INVALID`, `PATH_UNAVAILABLE`, `INVALID_PATH`, and every other code (`COMMAND_FAILED`, `REMOTE_TERMINAL_CALL_FAILED` = the terminal answered without a code, `REMOTE_AITERM_*`, ...) | the code, as before | unchanged: the observer is not armed |
+"Observer armed" is `WANT` in `src/terminals/observer.machine.json`.
+
+| When a command on the open session fails with | What happens |
+| --- | --- |
+| `REMOTE_CALL_TIMEOUT` (Aiterm >= 0.70.186), `AITERM_FAILED` (Aiterm's catch-all; older Aiterm reports its 60 s MCP timeout this way), `CONNECTION_FAILED`, `CONNECTION_LOST`, `CONNECTION_REFUSED`, `UNREACHABLE` | reason `TERMINAL_UNAVAILABLE` + `action` = `folder.aitermFailed` naming the native code (execution: not started, the message stays queued); observer armed |
+| an error without a string code (the SDK's numeric `McpError`, a plain throw) | reason `TERMINAL_UNAVAILABLE`, no action; observer armed |
+| `FOLDER_NOT_PERMITTED`, `PATH_INVALID`, `PATH_UNAVAILABLE`, `INVALID_PATH`, and every other code (`COMMAND_FAILED`, `REMOTE_TERMINAL_CALL_FAILED` = the terminal answered without a code, `REMOTE_AITERM_*`, ...) | the code, as before; the observer is not armed |
 
 The code names are Aiterm's (its `remote-terminal.md` error table). Invariants: (a) "no string code" includes a numeric code (`CODE.test` is the discriminator); (b) `want(terminalId)` is armed only while the run is `current()`, as `check` does, so a failure that crossed a registry change or dispose arms nothing.
 
@@ -609,11 +610,13 @@ All four files are in the Bot folder (Eternity, 2026-12-26): no host hook file i
 
 Contract: a `harness` outside the four, a bad id or a non-object `hooks` is 400 `INVALID_PROJECT_HOOKS`. Answer `{terminalId, botId, harness, observedAt, reason, action?, bytes?}`; failures are reasons, never throws: the `writeClaudeHooks` set plus, for Codex, `DOCS_CODEX_UNAVAILABLE` (no `codex` on the terminal) and `DOCS_CODEX_HOOK_NOT_TRUSTED` (refused, not listed or not trusted after the write). The content is never logged or stored.
 
-| State (the terminal's files; nothing is kept in the body) | Event | Next |
-| --- | --- | --- |
-| no file | write ok | registered (Codex: file, then trust) |
-| registered | next launch | replaced; trust rewritten only when the handler is not trusted |
-| any | ssh, node or codex failure; an invalid existing JSON | unchanged, or written but untrusted; execution logs one line and the seat starts without the rule; exit: the next launch writes again |
+The only record is the terminal's files; nothing is kept in the body.
+
+| When | What happens |
+| --- | --- |
+| the write succeeds and there is no file | the file is made (Codex: file, then trust) |
+| a later launch finds the file | `hooks` is replaced; Codex trust is rewritten only when the handler is not trusted |
+| ssh, node or Codex fails, or the existing JSON is invalid | the file stays unchanged, or written but untrusted; execution logs one line and the seat starts without the rule. The next launch writes again |
 
 Codex trust is written to the `config.toml` of the seat's CODEX_HOME (on macOS/Linux a link to the host file) at its real path (the link stays), through Codex's own `config/batchWrite`; only keys scoped to the Bot folder are added (plus `features.hooks = true` when absent; an explicit false stays).
 
