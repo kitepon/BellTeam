@@ -4,6 +4,8 @@ import { authUi } from './auth-ui.mjs'
 import guide from '../config/setup-guide.json' with { type: 'json' }
 import { message } from './usage/messages.mjs'
 import { cliNotice } from './usage/harness-cli-notice.mjs'
+import { createRunner } from './diagrams/runner.mjs'
+import setupMachine from './setup.machine.json' with { type: 'json' }
 
 // The one id -> Aiterm kind table (onboarding and settings share it). HARNESS is the four that need no host probe; antigravity is offered only when host `agy` exists.
 export const HARNESS_KIND = { claude: 'claude-code', codex: 'codex-cli', grok: 'grok-cli', cursor: 'cursor-cli', antigravity: 'antigravity-cli' }
@@ -32,6 +34,16 @@ export class Onboarding {
     this.pending = Promise.resolve()
   }
 
+  // The state of setup.machine.json, read from the saved fields.
+  phase() { const { harness, started, complete } = this.state; return complete ? 'complete' : started ? 'ready' : harness ? 'authenticate' : 'select_harness' }
+  takes(type) { return Boolean(setupMachine.states[this.phase()].on?.[type]) }
+  step(type) {
+    const runner = createRunner(setupMachine, { saved: { id: setupMachine.id, version: setupMachine.version, value: this.phase(), timers: [] } })
+    runner.send({ type })
+    this.state.started = ['ready', 'complete'].includes(runner.value)
+    this.state.complete = runner.value === 'complete'
+  }
+
   async initialize({ readOnly = false } = {}) {
     try {
       const state = JSON.parse(await readFile(this.path, 'utf8'))
@@ -46,7 +58,7 @@ export class Onboarding {
     } catch (error) {
       if (error.code !== 'ENOENT' || readOnly) throw error
       // 既存の利用環境では初回設定を要求せず、現在のメンバーを保持する。
-      if (this.bots.size) this.state = { ...this.state, started: true, complete: true }
+      if (this.bots.size) this.state = { ...this.state, started: true, complete: true } // existing members: the machine starts at complete
       await this.save()
     }
   }
@@ -54,7 +66,7 @@ export class Onboarding {
   snapshot() {
     const install = id => this.cli?.view(id) ?? null, chosen = this.state.harness ? install(this.state.harness) : null
     return {
-      phase: this.state.started ? 'ready' : this.state.harness ? 'authenticate' : 'select_harness',
+      phase: this.phase() === 'complete' ? 'ready' : this.phase(),
       harness: this.state.harness, harnesses: HARNESSES.filter(item => item.id !== 'antigravity' || install(item.id)).map(item => install(item.id) ? { ...item, install: install(item.id) } : item), guideBotId: this.state.guideBotId,
       ...(chosen ? { install: chosen } : {}),
       complete: this.state.complete, auth: this.auth,
@@ -72,8 +84,9 @@ export class Onboarding {
     return this.change(async () => {
       if (!Object.hasOwn(HARNESS_KIND, harness) || harness === 'antigravity' && !this.cli?.view('antigravity'))
         throw new OnboardingError('SETUP_HARNESS_INVALID', 400, message('onboarding.harnessInvalid'))
-      if (this.state.started) throw new OnboardingError('SETUP_ALREADY_STARTED', 409, message('onboarding.alreadyStarted'))
+      if (!this.takes('SELECT')) throw new OnboardingError('SETUP_ALREADY_STARTED', 409, message('onboarding.alreadyStarted'))
       if (this.state.authSession) await this.driver.cancel(this.state.harness, this.target())
+      this.step('SELECT')
       this.state.harness = harness
       this.state.authSession = null
       await this.save()
@@ -155,7 +168,7 @@ export class Onboarding {
       // Kept in the state file (not the snapshot): prepareStartup appends the same language to the guide's rules, also after a restart.
       this.state.locale = locale
       await this.startConversation(bot, this.guideInstructions())
-      this.state.started = true
+      this.step('GUIDE_STARTED')
       await this.save()
       return this.snapshot()
     })
@@ -172,9 +185,9 @@ export class Onboarding {
 
   complete(botId = this.state.guideBotId) {
     return this.change(async () => {
-      if (!this.state.started || botId !== this.state.guideBotId) throw new OnboardingError('SETUP_GUIDE_REQUIRED', 409, message('onboarding.guideRequired'))
+      if (!this.takes('COMPLETE') || botId !== this.state.guideBotId) throw new OnboardingError('SETUP_GUIDE_REQUIRED', 409, message('onboarding.guideRequired'))
       await this.subscriptions.completeSetup(botId)
-      this.state.complete = true
+      this.step('COMPLETE')
       await this.save()
       return this.snapshot()
     })

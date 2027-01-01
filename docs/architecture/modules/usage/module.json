@@ -4,6 +4,7 @@
   "external": false,
   "source": [
     "src/onboarding.mjs",
+    "src/setup.machine.json",
     "src/harness-auth.mjs",
     "src/harness-cli.mjs",
     "src/cli-install.machine.json",
