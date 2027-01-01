@@ -10,6 +10,7 @@
     "src/execution-engine.machine.json",
     "src/aiterm-transport.mjs",
     "src/fork-launch.machine.json",
+    "src/lost-wait.machine.json",
     "src/antigravity-model-id.mjs",
     "src/opencode-fuel.mjs",
     "test/opencode-seat.test.mjs",

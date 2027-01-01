@@ -179,21 +179,6 @@ A wait is "killed from outside" when all three hold. Anything else keeps today's
 | JSON `ok:false` / unknown outcome | `AITERM_TURN_*` | unchanged |
 | killed from outside | `AITERM_WAIT_INVALID` + signal | wait again |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Waiting
-  Waiting --> Ended: JSON done / error / rate_limited / other
-  Waiting --> Waiting: JSON timeout / running (n = 0)
-  Waiting --> Delaying: killed from outside (n = n + 1)
-  Delaying --> Waiting: delay passed, same receipt
-  Delaying --> Unsettled: n >= 4 and seat stream idle >= 120 s
-  Delaying --> Aborted: caller's abort (AITERM_WAIT_STOPPED)
-  Delaying --> Parked: engine leaving
-  Waiting --> Failed: exit without JSON / crash signal
-  Waiting --> Aborted: caller's abort
-  Waiting --> Parked: engine leaving
-```
-
 - **Delay, no tight loop**: 1 s, 5 s, 25 s, then 60 s for every further consecutive kill. Any wait that returns JSON sets `n` back to 0. The delay ends at once on the caller's abort or on leaving. There is no attempt limit: giving up would report a failure for a turn that may be running.
 - **Way out when every new wait is killed**: the delivery stays `running`, which is what is known. It ends by the first wait that survives (`done`, `closed` for a gone seat, ...), by the Owner's stop or restart, by Body shutdown (the next Body resumes it), or by the idle rule. The Body runs at most one wait per seat and, after the short delays, starts one per 60 s. If the ssh ControlMaster dies too, the pipes close at once and the `aiterm-wait` on the terminal is expected to live on to its 600 s deadline (inferred), so about 13 can overlap there at worst.
 - **Stream idle rule** (`STREAM_IDLE_SETTLE_MS`): applied only from the fourth consecutive kill (the one that leads to a 60 s delay), then `AITERM_TURN_UNSETTLED` as for `timeout/running`. A remote kill is noticed only at the waiter's 600 s deadline (ssh ControlMaster holds the pipe), so the seat may long be idle while its answer is still unread, and that stays true after a second kill; the new wait reads it. A seat without a stream reader has no such exit. Before this change a killed wait became `nativeUnconfirmed` and the next valid idle read retired the job; now only a surviving wait, stop / restart or shutdown ends it.
@@ -262,23 +247,11 @@ Effects of `turnCompleted: true`: `delivery_wait`, `seat_watch`, `delivery_compl
 
 **Known limit:** exit 255 is also what a kill on the terminal itself looks like, and the hop stays lost until the seat is next seen, up to one read (600 s) after a short network cut. A real crash in either case files nothing; the conversation and the sender are still told, and the stderr line finds the case.
 
-Loop state: `lost` becomes none / killed / hop. A hop makes it `hop`; a later kill keeps `hop`; seeing the seat alive clears it.
+Loop state: `lost` is the machine [`lost-wait.machine.json`](../../../../src/lost-wait.machine.json) (none / killed / hop), loaded by `#followTurn`. A hop makes it `hop`; a later kill keeps `hop`; seeing the seat alive clears it. The end of the followed turn ends the machine with the loop:
 
-```mermaid
-stateDiagram-v2
-  [*] --> None
-  None --> Killed: reader killed
-  None --> Hop: ssh hop lost
-  Killed --> Hop: ssh hop lost
-  Hop --> Hop: reader killed
-  Killed --> None: seat seen alive
-  Hop --> None: seat seen alive
-  Hop --> EndKnown: own-launch read, then missing / native_vanished / relaunched (turnCompleted, no report)
-  Hop --> ExitCheck: dead seat of this launch (left to the exit check)
-  Hop --> EndReported: idle_timeout, or a result naming another launch (closed, reported)
-  Killed --> EndReported: seat gone (closed, reported)
-  None --> EndReported: Aiterm closed (reported)
-```
+- `hop`, own-launch read, then `missing` / `native_vanished` / relaunched: turn completed, not reported.
+- `hop`, dead seat of this launch: left to the exit check.
+- `hop` with `idle_timeout` or a result naming another launch, `killed` with a gone seat, or Aiterm closed in `none`: closed and reported.
 
 A Body restart drops `lost` with the loop: the resumed wait has not lost anything, so such an end is still reported (the safe side).
 
@@ -289,27 +262,6 @@ A Body restart drops `lost` with the loop: the resumed wait has not lost anythin
 図: view `execution_lost_wait`。
 
 ### Lost hop: state
-
-```mermaid
-stateDiagram-v2
-  [*] --> Waiting
-  Waiting --> Ended: JSON done / error / rate_limited / other
-  Waiting --> Waiting: JSON timeout or running, not lost (n = 0)
-  Waiting --> Delaying: killed or hop lost (n = n + 1, lost)
-  Waiting --> Checking: JSON timeout or running, lost (n = 0)
-  Checking --> Waiting: seat there (lost cleared) / unproven (lost kept)
-  Checking --> Ended: seat gone, hibernated or relaunched (closed)
-  Delaying --> Waiting: delay passed, same receipt
-  Delaying --> Unsettled: n >= 4 and seat stream idle >= 120 s
-  Delaying --> Aborted: caller's abort
-  Delaying --> Parked: engine leaving
-  Waiting --> Failed: other exit without JSON
-  Waiting --> Stopped: killed or hop lost while the seat is being closed (BOT_STOPPED)
-  Waiting --> Aborted: caller's abort
-  Waiting --> Parked: engine leaving
-  Checking --> Aborted: caller's abort
-  Checking --> Parked: engine leaving
-```
 
 `n` and `lost` live in the loop's memory only. After a Body restart the next Body's existing resume applies, unchanged.
 
