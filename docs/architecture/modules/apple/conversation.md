@@ -66,6 +66,8 @@ A pending question without options and with free text allowed uses a direct answ
 
 [load以降](../../../../ios/BellBot/BellBot/Views/ConversationView.swift#L557)を確認した。初回のrememberは取得開始時の`conversationGeneration`が同じ時だけ書く。logout/接続先変更後の初回応答は成功・失敗とも捨てる。更新で受信履歴末尾が無い経路は最新20件とqueueを適用し、hasMoreと末尾移動を更新する。通常の差分更新はhasMoreや保存pageを更新しない。
 
+最新の頁（`limit`だけのGET。初回と更新）と`GET /api/rooms`は`conditional`で読む。手元の本文のETagを送り、304なら手元の本文を使う（本体側は[read-light.md](../conversation/read-light.md) D7）。`before`・`after`・`ids`の読み取りは本文を持たない。会話の本文を持つのは4つまでで、超えたら古い順に捨てる（メンバー一覧とルーム一覧は残す）。
+
 | 取得 | 成功・失敗・取消 |
 | --- | --- |
 | 初回 | 本文が取れればerror/初回失敗を消す。queue失敗はerrorと診断を出し本文保持。本文失敗は初回失敗を立て、空画面なら再読込ボタン。前回pageがあれば残す |
