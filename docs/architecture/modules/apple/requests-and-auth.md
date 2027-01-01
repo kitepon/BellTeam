@@ -69,14 +69,14 @@ ServerOriginの定義は[Shared/ServerOrigin.swift](../../../../ios/BellBot/Shar
 
 流れの図：[module.c4](module.c4) の`apple_ai_login`。
 
-| 状態（1対象） | 出来事 | 次 |
-| --- | --- | --- |
-| 前回の値なし | 対象の順の表ができた | checking（loginや未インストールがあればその値） |
-| checking / 前回の値 | その対象のGETが成功 | 応答の段階 |
-| checking / 前回の値 | その対象のGETが失敗 | unknown（診断を送る。他の対象は続ける） |
-| どれでも | 認証エラー | 残りの読みを取り消し、requireLogin |
-| どれでも | 一覧 `GET /api/harness-auth` が失敗 | aiEntries = nil（従来どおり「確認できません」） |
-| どれでも | 取消（画面を閉じる・次の読み） | その時点の値を保つ |
+| When | What happens |
+| --- | --- |
+| 対象の順の表ができた | 各行は前回の値、無ければchecking（loginや未インストールがあればその値） |
+| その対象のGETが成功 | 応答の段階を出す |
+| その対象のGETが失敗 | unknown（診断を送る。他の対象は続ける） |
+| 認証エラー | 残りの読みを取り消し、requireLogin |
+| 一覧 `GET /api/harness-auth` が失敗 | aiEntries = nil（従来どおり「確認できません」） |
+| 取消（画面を閉じる・次の読み） | その時点の値を保つ |
 
 `/api/accounts`の失敗：404は古い本体（Claudeは1行）、401・403は全部取り消してrequireLogin、それ以外は他のAIを保ち「Claudeのアカウント」の確認できません行（`ClaudeAccountsRead.unreadableEntry`）を足す。この行は前回値の引き当て（harnessIDとslot）から除く。
 

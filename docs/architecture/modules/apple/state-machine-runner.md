@@ -25,16 +25,5 @@ The runner writes no file; the owning feature stores what `save()` returns. It r
 
 ## Its own life
 
-The runner cannot run from a machine file itself, so this is a table.
-
-| Now | What happens | Then |
-|---|---|---|
-| not there | the definition is outside the subset, a target is unknown or a name has no function | `init` throws |
-| not there | no save, or a save that does not fit (`onSaveRejected`) | runs in the initial state |
-| not there | the save fits, or `migrate` fits it | runs where it was, with the remaining time kept |
-| running | an event or an elapsed timer, one at a time | runs. If an action throws, every effect still runs and the state is saved, then the error is thrown |
-| running | a top-level final state | finished; further events are ignored |
-| running | `stop()` | stopped, timers cleared; further events are ignored |
-
 After a restart the owner creates a runner with the stored bytes; a timer that fell due meanwhile fires at once, in order of its due time.
 A circle of `always` transitions throws after 1000 steps instead of hanging the app. An action error raised by a timer has no caller and is logged.

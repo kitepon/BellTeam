@@ -16,13 +16,7 @@
 
 流れの図：[module.c4](module.c4) の`apple_retention`。
 
-| State \ event | GET ok | GET 404/503 | save / connect | refused (400/422) | Drive code waiting |
-| --- | --- | --- | --- | --- | --- |
-| Unknown (entry hidden) | Shown | Hidden | - | - | - |
-| Shown | Shown, saved values | Hidden | Busy | - | - |
-| Busy (buttons off) | - | - | - | Shown, reason from the closed list, input kept | - |
-| Busy, answered 200 | Shown after GET | Hidden | - | - | - |
-| Shown with `signIn` | Shown | Hidden | - | - | GET every 5 s while the page is open |
+The entry is hidden until `GET /api/retention` answers, and again on 404/503. One write at a time ([retention-write.machine.json](../../../../ios/BellBot/BellBot/Views/retention-write.machine.json)); a refusal (400/422) shows its reason from the closed list and keeps the input. While a Drive sign-in code waits, the open page reads every 5 s.
 
 When the server lists the `lattice` kind, its period row carries one line: finished plans older than the period lose details and notes, titles and dates stay, a Git-history copy remains.
 
@@ -51,12 +45,7 @@ A missing route or older Usage component gets an unavailable message. Read failu
 
 流れの図：[module.c4](module.c4) の`apple_profile`。
 
-| 状態 | 事象 | 次 |
-| --- | --- | --- |
-| 保存値を表示 | 選ぶ | 保存中（選んだ値を表示、二度目は受けない） |
-| 保存中 | 成功 | 返った値を表示 |
-| 保存中 | 失敗 | 読み直した値とエラー文を表示（読み直しも失敗なら前の値） |
-| 保存中 | 認証失敗 | ログイン画面 |
+保存は[ai-language-save.machine.json](../../../../ios/BellBot/BellBot/Views/ai-language-save.machine.json)。保存中は選んだ値を表示する。成功すれば返った値、失敗すれば読み直した値とエラー文（読み直しも失敗なら前の値）を表示し、認証失敗はログイン画面。
 
 プロフィールの保存は`language`を送らない。
 

@@ -1,0 +1,30 @@
+{
+  "id": "apple-retention-write",
+  "version": "1",
+  "initial": "idle",
+  "description": "one write of the old-data page at a time; its buttons are off meanwhile",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person saves or connects a destination",
+      "on": {
+        "WRITE": {
+          "target": "writing"
+        }
+      }
+    },
+    "writing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the server has answered or the write failed, and the saved state is read again",
+      "on": {
+        "FINISHED": {
+          "target": "idle"
+        }
+      }
+    }
+  }
+}

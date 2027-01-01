@@ -569,7 +569,8 @@ private struct ApprovalDetailView: View {
     private func binding<V>(_ path: WritableKeyPath<ApprovalsModel.AnswerInput, V>) -> Binding<V> {
         Binding(get: { input[keyPath: path] }, set: { input[keyPath: path] = $0 })
     }
-    private var choice: Choice? { get { input.choice } nonmutating set { input.choice = newValue } }
+    private var choice: Choice? { input.choice }
+    private func choose(_ choice: Choice) { input.choose(choice) }
     private var draft: String { input.draft }
     private var comment: String { input.comment }
     private var files: [PendingFile] { get { input.files } nonmutating set { input.files = newValue } }
@@ -593,7 +594,7 @@ private struct ApprovalDetailView: View {
                 .padding(18)
             }
             .background(LatticePalette.surface)
-            .onChange(of: d.version) { _, _ in if choice != nil, d.amended.is { choice = nil } }
+            .onChange(of: d.version) { _, _ in if choice != nil, d.amended.is { input.amended() } }
             .accessibilityIdentifier("approval-detail")
         }
     }
@@ -727,7 +728,7 @@ private struct ApprovalDetailView: View {
         section("答えを選ぶ") {
             VStack(spacing: 8) {
                 ForEach(d.options) { o in
-                    Button { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.15)) { choice = .option(o.id) } } label: {
+                    Button { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.15)) { choose(.option(o.id)) } } label: {
                         HStack {
                             Text(verbatim: o.label).multilineTextAlignment(.leading)
                             Spacer(minLength: 6)
@@ -742,7 +743,7 @@ private struct ApprovalDetailView: View {
                     .contextMenu { Button { UIPasteboard.general.string = o.label } label: { Label("コピー", systemImage: "doc.on.doc") } }
                     .accessibilityLabel(o.recommended ? [o.label, String(localized: "推奨")].listJoined() : o.label)
                 }
-                Button { choice = .text } label: { Label("選ばずに、指示を書いて返す", systemImage: "pencil") }
+                Button { choose(.text) } label: { Label("選ばずに、指示を書いて返す", systemImage: "pencil") }
                     .font(.system(size: 13.5, weight: .semibold)).padding(.top, 2)
                     .accessibilityIdentifier("approval-text-answer")
             }
@@ -791,7 +792,7 @@ private struct ApprovalDetailView: View {
         }
     }
 
-    private func resetAnswerInput() { model.inputs[id] = nil; fileError = nil }
+    private func resetAnswerInput() { model.inputs[id]?.stop(); fileError = nil }
 
     /// Files go with the answer; each can be taken off before sending. The size limit (20 MB each) is the server's and shows when the send is refused.
     @ViewBuilder private func attachments() -> some View {

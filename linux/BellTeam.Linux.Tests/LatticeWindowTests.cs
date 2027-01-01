@@ -302,7 +302,7 @@ public sealed class LatticeWindowTests
         await Task.CompletedTask;
     });
 
-    // windows-architecture.md "メンバーの色": the state table of a member's colour.
+    // windows-architecture.md "メンバーの色": member-colour.machine.json.
     [Fact]
     public Task AMembersColourStaysOnAFailedLoadAndGoesWithTheMemberOrServer() => Ui.Run(async () =>
     {

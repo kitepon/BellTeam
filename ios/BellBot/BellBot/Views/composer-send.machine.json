@@ -1,0 +1,33 @@
+{
+  "id": "apple-composer-send",
+  "version": "1",
+  "initial": "free",
+  "description": "the send button of one conversation screen",
+  "states": {
+    "free": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when a message with text or attachments is sent",
+      "on": {
+        "SEND": {
+          "target": "waiting"
+        }
+      }
+    },
+    "waiting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the message is accepted, or the send failed and text and attachments are back in the input; a second send is nothing",
+      "on": {
+        "ACCEPTED": {
+          "target": "free"
+        },
+        "FAILED": {
+          "target": "free"
+        }
+      }
+    }
+  }
+}

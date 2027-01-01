@@ -23,16 +23,17 @@ internal static class LinuxAccountStore
             AppleServicesId: LocalFormIds.AppleServicesId, AppleReturnUrl: LocalFormIds.AppleReturnUrl, AppId: LocalFormIds.AppleBundleId);
 
     // Contract 1.75 11.12 (the Linux twin of Android's PendingAdd): the parent's signed add taken on the first screen (before any server is known) waits in this file until the body's keyholes take it (keys/accept).
-    private static string PendingAddPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BellTeam", "pending-add.json");
-    internal static void KeepAdd(LocalOutcome outcome) { if (outcome.Add is { } add) { Directory.CreateDirectory(Path.GetDirectoryName(PendingAddPath)!); File.WriteAllText(PendingAddPath, JsonSerializer.Serialize(add)); } }
-    internal static void ForgetAdd() { if (File.Exists(PendingAddPath)) File.Delete(PendingAddPath); }   // account deletion: a kept add must not reach the next server
+    private static PendingEntry Entry => new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BellTeam"));
+    private static string PendingAddPath => Entry.AddPath;
+    internal static void KeepAdd(LocalOutcome outcome) { if (outcome.Add is { } add) Entry.Send("ADDED", JsonSerializer.Serialize(add)); }
+    internal static void ForgetAdd() => Entry.Send("FORGOTTEN");   // account deletion: a kept add must not reach the next server
     private static Add? PendingAdd
     {
         get
         {
             if (!File.Exists(PendingAddPath)) return null;
             try { return JsonSerializer.Deserialize<Add>(File.ReadAllText(PendingAddPath)); }
-            catch (JsonException) { File.Delete(PendingAddPath); return null; }   // a file this app wrote and cannot read back is no add
+            catch (JsonException) { Entry.Send("UNREADABLE"); return null; }   // a file this app wrote and cannot read back is no add
         }
     }
     // The answer that killed the last kept add; the first screen says it once (TakeRejectedAdd). A registration that reads fine drops it.
@@ -51,7 +52,7 @@ internal static class LinuxAccountStore
         {
             try { await client.SendAddAsync(add, token); }
             catch (LoginBillingException error) when (LocalFormText.AddIsDead(error.Code)) { rejectedAdd = error.Code; }
-            ForgetAdd();
+            Entry.Send("SETTLED");
         }
         await ReadEntryAsync(client, token);
     }
