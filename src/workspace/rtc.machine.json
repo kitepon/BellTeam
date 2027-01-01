@@ -1,0 +1,61 @@
+{
+  "id": "workspace-rtc",
+  "version": "1",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": ["open-ended"],
+      "description": "JPEG; ends when the view wants WebRTC (SYNC)",
+      "on": {
+        "SYNC": [
+          { "target": "negotiating", "guard": { "type": "wanted" } },
+          { "target": "failed", "guard": { "type": "unsupported" }, "actions": [{ "type": "reportUnsupported" }] }
+        ],
+        "MODE_CHANGED": { "actions": [{ "type": "clearRestarts" }] },
+        "RESET": { "actions": [{ "type": "clearRestarts" }] }
+      }
+    },
+    "negotiating": {
+      "entry": [{ "type": "openPeer" }],
+      "after": { "3000": { "target": "failed", "actions": [{ "type": "reportFailure", "params": { "reason": "ice_timeout" } }, { "type": "dropPeer" }] } },
+      "on": {
+        "FRAME": { "target": "live" },
+        "FAILED": { "target": "failed", "actions": [{ "type": "reportFailure", "params": { "reason": "ice_failed" } }, { "type": "dropPeer" }] },
+        "SYNC": { "target": "idle", "guard": { "type": "notWanted" }, "actions": [{ "type": "closePeer" }] },
+        "STOP": { "target": "idle", "actions": [{ "type": "closePeer" }] },
+        "DROP": { "target": "idle", "actions": [{ "type": "dropPeer" }] },
+        "RESET": { "target": "idle", "actions": [{ "type": "dropPeer" }, { "type": "clearRestarts" }] },
+        "SERVER_CLOSE": [
+          { "target": "idle", "guard": { "type": "canRestart" }, "actions": [{ "type": "dropPeer" }, { "type": "countRestart" }] },
+          { "target": "failed", "actions": [{ "type": "dropPeer" }] }
+        ],
+        "MODE_CHANGED": { "actions": [{ "type": "clearRestarts" }] }
+      }
+    },
+    "live": {
+      "tags": ["open-ended"],
+      "description": "ends when the peer fails, the server closes it, or the view no longer wants it",
+      "entry": [{ "type": "showVideo" }],
+      "on": {
+        "FAILED": { "target": "failed", "actions": [{ "type": "reportFailure", "params": { "reason": "ice_failed" } }, { "type": "dropPeer" }] },
+        "SYNC": { "target": "idle", "guard": { "type": "notWanted" }, "actions": [{ "type": "closePeer" }] },
+        "STOP": { "target": "idle", "actions": [{ "type": "closePeer" }] },
+        "DROP": { "target": "idle", "actions": [{ "type": "dropPeer" }] },
+        "RESET": { "target": "idle", "actions": [{ "type": "dropPeer" }, { "type": "clearRestarts" }] },
+        "SERVER_CLOSE": [
+          { "target": "idle", "guard": { "type": "canRestart" }, "actions": [{ "type": "dropPeer" }, { "type": "countRestart" }] },
+          { "target": "failed", "actions": [{ "type": "dropPeer" }] }
+        ],
+        "MODE_CHANGED": { "actions": [{ "type": "clearRestarts" }] }
+      }
+    },
+    "failed": {
+      "tags": ["open-ended"],
+      "description": "JPEG; ends when the render mode changes or the session is reset",
+      "on": {
+        "MODE_CHANGED": { "target": "idle", "actions": [{ "type": "clearRestarts" }] },
+        "RESET": { "target": "idle", "actions": [{ "type": "clearRestarts" }] }
+      }
+    }
+  }
+}

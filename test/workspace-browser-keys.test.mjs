@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import test from 'node:test'
+import { PANEL_CSP, panelModule } from '../src/workspace/http-api.mjs'
 import { WORKSPACE_PANEL_JS } from '../src/workspace/panel-client.mjs'
 import { renderWorkspacePanelHtml, WORKSPACE_PANEL_CSS } from '../src/workspace/panel-html.mjs'
 import { connectClient, findChromium, startChromium } from './fixtures/browser/cdp-harness.mjs'
@@ -11,7 +12,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 const FAKE_WS = `window.sent = []; window.WebSocket = class {
   static OPEN = 1
   constructor(url) { this.url = url; this.readyState = 1; window.socket = this; setTimeout(() => { this.onopen?.(); this.onmessage?.({ data: '{"type":"renderMode","mode":"video"}' }) }) }
-  send(text) { const m = JSON.parse(text); if (['insertText', 'key', 'mouse'].includes(m.type)) window.sent.push(m.type === 'mouse' ? m.action : m.text ?? 'key:' + m.key) }
+  send(text) { const m = JSON.parse(text); if (m.type.startsWith('webrtc_')) (window.rtc ||= []).push(m.type + (m.reason ? ' ' + m.reason : '')); if (['insertText', 'key', 'mouse'].includes(m.type)) window.sent.push(m.type === 'mouse' ? m.action : m.text ?? 'key:' + m.key) }
   close() {}
 }`
 
@@ -19,11 +20,14 @@ async function openPanel(t, extraScript = '') {
   let sessions = [{ sessionId: 's1', ownerBotId: 'bot-1' }]
   const server = createServer((req, res) => {
     const path = req.url.split('?')[0]
-    const reply = (type, body) => { res.writeHead(200, { 'content-type': type + '; charset=utf-8' }); res.end(body) }
-    if (path === '/panel') return reply('text/html', renderWorkspacePanelHtml({ initialBotId: 'bot-1', tab: 'browser' }))
+    const reply = (type, body, headers = {}) => { res.writeHead(200, { 'content-type': type + '; charset=utf-8', ...headers }); res.end(body) }
+    const csp = { 'content-security-policy': PANEL_CSP }
+    if (path === '/panel') return reply('text/html', renderWorkspacePanelHtml({ initialBotId: 'bot-1', tab: 'browser' }), csp)
     if (path === '/parent') return reply('text/html', '<input id="p" autofocus><script>setTimeout(() => { const f = document.createElement("iframe"); f.src = "/panel"; f.width = 800; f.height = 600; document.body.append(f) }, 100)</script>')
-    if (path === '/api/workspace/panel/app.js') return reply('text/javascript', WORKSPACE_PANEL_JS)
-    if (path === '/api/workspace/panel/styles.css') return reply('text/css', WORKSPACE_PANEL_CSS)
+    if (path === '/api/workspace/panel/app.js') return reply('text/javascript', WORKSPACE_PANEL_JS, csp)
+    const script = path.startsWith('/api/workspace/panel/') ? panelModule(path.slice('/api/workspace/panel/'.length)) : null
+    if (script !== null) return reply('text/javascript', script, csp)
+    if (path === '/api/workspace/panel/styles.css') return reply('text/css', WORKSPACE_PANEL_CSS, csp)
     if (path === '/api/workspace/bots') return reply('application/json', '{"bots":[{"id":"bot-1","name":"a"}]}')
     if (path === '/api/browser/sessions') return reply('application/json', JSON.stringify({ sessions }))
     res.writeHead(404, { 'content-type': 'application/json' }); res.end('{}')
@@ -143,4 +147,49 @@ test('a peer dropped while its offer is pending does not turn WebRTC off', { ski
   await sleep(100)
   await p.run('delete document.hidden; document.dispatchEvent(new Event("visibilitychange"))')
   assert.equal(await p.run('window.peers'), 2)
+})
+
+// A peer that sends its offer; the test plays the first frame.
+const LIVE_PEER = `;window.peers = []; HTMLMediaElement.prototype.play = async () => {}; window.MediaStream = class {}; Object.defineProperty(HTMLMediaElement.prototype, 'srcObject', { configurable: true, set() {} }); window.RTCPeerConnection = class {
+  constructor() { window.peers.push(this) }
+  addTransceiver() {}
+  async createOffer() { return { type: 'offer', sdp: 'o' } }
+  async setLocalDescription(d) { this.localDescription = d }
+  close() {}
+  frame() { this.ontrack({ streams: [{}] }); rtcVideo.onplaying() }
+}`
+
+test('the WebRTC peer follows rtc.machine.json', { skip: binary ? false : 'no chromium' }, async t => {
+  const p = await openPanel(t, LIVE_PEER)
+  await p.goto('/panel')
+  const server = msg => p.run(`socket.onmessage({ data: JSON.stringify(${JSON.stringify(msg)}) })`)
+  const mode = mode => server({ type: 'renderMode', mode, webrtcAvailable: true })
+  await p.run('socket.send = (send => function (text) { window.lastPeer = JSON.parse(text).peerId || window.lastPeer; send.call(this, text) })(socket.send); 0')
+  const sent = async () => { await sleep(100); return p.run('(window.rtc || []).splice(0)') }
+  const picture = () => p.run('document.querySelector(".browser-stage").classList.contains("rtc-on")')
+  const count = () => p.run('window.peers.length')
+  const close = async reason => server({ type: 'webrtc_close', peerId: await p.run('window.lastPeer'), reason })
+
+  await mode('video')
+  assert.deepEqual(await sent(), ['webrtc_offer'])
+  await p.run('peers.at(-1).frame()')
+  assert.equal(await picture(), true)
+  for (let i = 0; i < 3; i++) { await close('navigated'); await sent() }
+  assert.equal(await count(), 4)
+  await close('navigated')
+  await sent()
+  assert.equal(await count(), 4, 'the fourth restart without a frame stays on JPEG')
+  assert.equal(await picture(), false)
+
+  await mode('dom'); await mode('video')
+  assert.equal(await count(), 5)
+  await sent()
+  await sleep(3100)
+  assert.deepEqual(await sent(), ['webrtc_fallback ice_timeout'])
+  await mode('video')
+  assert.equal(await count(), 5, 'failed stays until the mode changes')
+
+  await mode('dom'); await mode('video'); await sent()
+  await mode('dom')
+  assert.deepEqual(await sent(), ['webrtc_close'])
 })

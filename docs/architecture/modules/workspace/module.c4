@@ -25,6 +25,10 @@ model {
   workspace.files -[wire]-> system.p_programs 'git' { metadata { caller 'src/workspace/fs-worker.mjs#numstat' } }
   workspace.files -[wire]-> system.p_programs 'rg' { metadata { caller 'src/workspace/fs-worker.mjs#runRg' } }
 
+  // The panel page runs *.machine.json with the runner served by the API.
+  workspace.api -[injected]-> diagrams.p_runner {
+    metadata { caller 'src/workspace/http-api.mjs#panelModule' callee 'src/diagrams/runner.mjs#createRunner' }
+  }
   workspace.api -[calls]-> conversation.p_room_access
   workspace.api -[calls]-> integration.p_http_response
   workspace.api -[injected]-> members.p_registry {
