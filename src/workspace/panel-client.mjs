@@ -4,6 +4,7 @@ export const WORKSPACE_PANEL_JS = `
 import { createRunner } from './runner.mjs'
 import renderModeMachine from './machines/render-mode.mjs'
 import rtcMachine from './machines/rtc.mjs'
+import viewMachine from './machines/view.mjs'
 ${fuzzyScore.toString()}
 ${parentPath.toString()}
 ${baseName.toString()}
@@ -29,7 +30,6 @@ const state = {
   lastSessions: [],
   freshCount: null, // non-dismissed scoped browser sessions at the last poll; null before the first one
   activeSpecial: '',
-  home: false, // Welcome shown while tabs stay open; any tab activation clears it
   sideBySide: window.innerWidth >= 900,
   diffData: null, // the changed-files list (counts only)
   diffFile: null, // hunks of selectedDiffFile
@@ -44,6 +44,9 @@ const state = {
   browserSessionId: '',
   browserViewport: { width: 1280, height: 800 },
 }
+
+// What is on screen is the state of view.machine.json; the tabs, the remembered special tab and the active path stay data.
+const panelView = createRunner(viewMachine)
 
 const $ = id => document.getElementById(id)
 function toast(msg) {
@@ -109,8 +112,8 @@ async function surfaceBrowserTab({ atLoad = false } = {}) {
     const has = state.special.includes('browser')
     if (has && !focus) return
     if (!has) state.special.push('browser')
-    if (focus) { state.activeSpecial = 'browser'; state.home = false }
-    showActive()
+    if (focus) { state.activeSpecial = 'browser'; show('SHOW_BROWSER') }
+    else showActive() // a new chip, same view
   } catch { /* browser module not mounted */ }
 }
 
@@ -202,9 +205,20 @@ function svgDataUrl(text) {
 }
 
 // One strip, one active thing: a file, or the Live Browser / Git Diff tab, or nothing (empty state).
-// What is on screen: Home hides the active tab without closing anything.
-function curSpecial() { return state.home ? '' : state.activeSpecial }
-function curTab() { return state.home ? null : activeTab() }
+// Home hides the active tab without closing anything.
+function curSpecial() { return panelView.value === 'browser' || panelView.value === 'diff' ? panelView.value : '' }
+function curTab() { return panelView.value === 'file' ? activeTab() : null }
+
+function show(event) {
+  panelView.send({ type: event })
+  showActive()
+}
+
+// After a close: Home stays; otherwise the remembered special tab, else the active file, else nothing.
+function showRemaining() {
+  if (panelView.value !== 'home') panelView.send({ type: state.activeSpecial ? 'SHOW_' + state.activeSpecial.toUpperCase() : activeTab() ? 'SHOW_FILE' : 'SHOW_EMPTY' })
+  showActive()
+}
 
 function showActive() {
   const tab = curTab()
@@ -249,21 +263,20 @@ function syncInstructBar() {
 function addSpecial(kind) {
   if (!state.special.includes(kind)) state.special.push(kind)
   state.activeSpecial = kind
-  state.home = false
-  showActive()
+  show('SHOW_' + kind.toUpperCase())
 }
 
 function closeFileTab(path) {
   state.tabs = state.tabs.filter(t => t.path !== path)
   if (state.activeTabPath === path) state.activeTabPath = state.tabs.at(-1)?.path || ''
-  showActive()
+  showRemaining()
 }
 
 function closeSpecial(kind) {
   if (kind === 'browser') state.lastSessions.forEach(id => state.dismissedSessions.add(id))
   state.special = state.special.filter(k => k !== kind)
   if (state.activeSpecial === kind) state.activeSpecial = state.special.at(-1) || ''
-  showActive()
+  showRemaining()
 }
 
 function renderTabs() {
@@ -290,12 +303,12 @@ function renderTabs() {
   for (const tab of state.tabs) {
     const dirty = !tab.isBinary && tab.content !== tab.savedContent
     const name = baseName(tab.path)
-    chip(isHtmlTab(tab) ? '📰' : '📄', (dirty ? '● ' : '') + name, !curSpecial() && !state.home && tab.path === state.activeTabPath,
-      () => { state.home = false; state.activeSpecial = ''; state.activeTabPath = tab.path; showActive() }, () => closeFileTab(tab.path))
+    chip(isHtmlTab(tab) ? '📰' : '📄', (dirty ? '● ' : '') + name, panelView.value === 'file' && tab.path === state.activeTabPath,
+      () => { state.activeSpecial = ''; state.activeTabPath = tab.path; show('SHOW_FILE') }, () => closeFileTab(tab.path))
   }
   const SPECIAL = { browser: t('special.browser'), diff: t('special.diff') }
   for (const kind of state.special)
-    chip(kind === 'browser' ? '🌐' : '±', SPECIAL[kind], curSpecial() === kind, () => { state.home = false; state.activeSpecial = kind; showActive() }, () => closeSpecial(kind))
+    chip(kind === 'browser' ? '🌐' : '±', SPECIAL[kind], curSpecial() === kind, () => addSpecial(kind), () => closeSpecial(kind))
   box.querySelector('.tab-chip.active')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
 }
 
@@ -369,9 +382,8 @@ async function openFile(path, jumpLine = null) {
   }
   state.activeTabPath = tab.path
   state.activeSpecial = ''
-  state.home = false
   if (jumpLine) tab.view = 'code'
-  showActive()
+  show('SHOW_FILE')
   if (jumpLine && !tab.isBinary) {
     const lines = tab.content.split('\\n')
     let offset = 0
@@ -1319,7 +1331,7 @@ function wireEvents() {
     }
   })
   document.querySelectorAll('[data-rm]').forEach(b => { b.onclick = () => sendBrowserWs({ type: 'setRenderMode', pinned: b.dataset.rm }) })
-  $('homeBtn').onclick = () => { state.home = true; showActive() }
+  $('homeBtn').onclick = () => show('HOME')
   $('toggleSidebarBtn').onclick = () => $('sidebar').classList.toggle('hidden')
   $('botSelect').onchange = e => { state.botId = e.target.value; void loadTree('') }
   $('sideMore').addEventListener('click', e => { if (e.target.closest('button')) $('sideMore').open = false })
@@ -1392,7 +1404,7 @@ function wireEvents() {
     await api('/api/workspace/entry', { method: 'DELETE', body: JSON.stringify({ botId: tab.botId, path: tab.path }) })
     state.tabs = state.tabs.filter(t => t.path !== tab.path)
     state.activeTabPath = state.tabs.at(-1)?.path || ''
-    showActive(); await loadTree(state.currentDir)
+    showRemaining(); await loadTree(state.currentDir)
   }
   $('sendInstructBtn').onclick = async () => {
     const note = $('instructInput').value.trim()

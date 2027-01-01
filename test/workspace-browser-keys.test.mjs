@@ -214,3 +214,26 @@ test('the render mode follows render-mode.machine.json: client fallback only und
   await server({ type: 'renderMode', mode: null })
   assert.deepEqual(await look(), { sent: [], dom: false, active: null })
 })
+
+test('the panel view follows view.machine.json: Home stays through a close, a pick leaves it', { skip: binary ? false : 'no chromium' }, async t => {
+  const p = await openPanel(t)
+  await p.goto('/panel')
+  const act = async expression => { await p.run(expression); await sleep(100) }
+  const look = () => p.run('({ empty: document.querySelector(".app").classList.contains("is-empty"), chips: [...document.querySelectorAll(".tab-chip")].map(c => c.classList.contains("active")) })')
+  const add = kind => act(`document.querySelector('[data-add="${kind}"]').click()`)
+
+  assert.deepEqual(await look(), { empty: false, chips: [true] })
+  await add('diff')
+  assert.deepEqual(await look(), { empty: false, chips: [false, true] })
+  await act('homeBtn.click()')
+  assert.deepEqual(await look(), { empty: true, chips: [false, false] })
+  await act('document.querySelectorAll(".tab-chip .x")[1].click()')
+  assert.deepEqual(await look(), { empty: true, chips: [false] })
+  await act('document.querySelector(".tab-chip").click()')
+  assert.deepEqual(await look(), { empty: false, chips: [true] })
+  await add('diff')
+  await act('document.querySelectorAll(".tab-chip .x")[1].click()')
+  assert.deepEqual(await look(), { empty: false, chips: [true] })
+  await act('document.querySelector(".tab-chip .x").click()')
+  assert.deepEqual(await look(), { empty: true, chips: [] })
+})

@@ -56,6 +56,7 @@
     "src/workspace/http-api.mjs",
     "src/workspace/render-mode.machine.json",
     "src/workspace/rtc.machine.json",
+    "src/workspace/view.machine.json",
     "src/workspace/path-input.mjs",
     "docs/architecture/workspace-files-and-html-preview-plan.md",
     "test/workspace-browser-keys.test.mjs",
