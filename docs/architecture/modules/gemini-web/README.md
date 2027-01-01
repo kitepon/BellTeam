@@ -123,40 +123,7 @@ Web の席には CLI のフックが無いので、gemini-web が自分で書き
 | 待機中の turn | execution の永続レシート（`cli-not-installed.md` と同じ列） | execution |
 | 前面 UI ロック（1 つ、全タブで共有） | gemini-web（`createForegroundLock`） | メモリ。前面で行う短い CDP 入力の区間（`Page.bringToFront` + マウス・キー入力）だけを 1 つずつにする。turn の数は制限しない |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Idle
-  Idle --> Preparing: run(turn)（seat-port が起動文脈と画像を読む。driver にはまだ turn が無い）
-  Preparing --> Acquiring: driver.run（停止の信号が立っていない。席ごとに専用タブで、同時に何本でも動く）
-  Preparing --> Idle: stop（driver.run を呼ばずに ABORT_ERR。何も送らず保存しない）
-  Acquiring --> AwaitingLogin: ログインページへ遷移を検知
-  Acquiring --> Configuring: タブ確保・チャット URL 復元
-  Configuring --> Sending: Task モード + モデル選択済み（model が無ければ Task だけ）
-  Configuring --> Failed: 指定のモデルが上限中・項目に無い・選べない（何も貼らない）
-  Failed --> Idle: 状態を残さない（次の turn がピッカーを読み直す）
-  AwaitingLogin --> Acquiring: watch が ready を通知（オーナーがログイン）
-  AwaitingLogin --> Acquiring: 自動ログイン成功（停止の信号が立っていない）
-  AwaitingLogin --> Idle: stop（自動ログインの前なら始めずに ABORT_ERR。実行中なら終了を待って ABORT_ERR。開き直さず、オーナーのログイン画面も開かない）
-  Sending --> Waiting: 入力・送信
-  Waiting --> ToolRun: 応答に mcp_call
-  ToolRun --> Sending: ツール結果を返信
-  Waiting --> Failed: supervised で承認の関数が無いまま変更を伴うツール（APPROVAL_UNAVAILABLE、何も実行しない）
-  Waiting --> Rollover: 長すぎるチャット
-  Waiting --> NewChat: new_chat ツール
-  Idle --> NewChat: 入力の行頭の /new
-  Idle --> Rollover: 次の配送の先頭で、保存したチャットの決まりの版が今と違う（gw-turn-rules）
-  Idle --> Rollover: 次の配送の先頭で chatTurns が 20 以上（gw-turn-rollover）
-  NewChat --> Sending: chat URL を消し、空のチャット + 起動文脈 + `summary(botId)` で開始
-  Rollover --> Sending: 新チャット + 起動文脈 + `summary(botId)` で再開
-  Waiting --> Done: 最終回答
-  Waiting --> Failed: SELECTOR_BROKEN / TAB_GONE の再取得も失敗
-  Sending --> Stopping: stop
-  Waiting --> Stopping: stop
-  ToolRun --> Stopping: stop
-  Stopping --> Idle: 停止ボタン + 未開始ツール破棄 + 実行中の SeatFs コマンドを中止（MCP ツールは完了待ち）
-  Done --> Idle
-  Failed --> Idle
-```
+返信の往復の状態は `src/gemini-web/turn.machine.json` が持つ（driver がそれで動く）。
 
 - **ログイン切れ（`GEMINI_WEB_AUTH_REQUIRED`）**：turn を止めて捨てない。`cli-not-installed.md` と同じ「待つ・知らせる・続ける」にする。
   0. **自動の再ログイン（gw41、オーナー承認 Option A）**：席の入口は任意の `ensureGoogleLogin({ botId }): Promise<{ ok, reason }>`（`browser-gemini-tab` が渡す。`botId` はその席の ID。成功の理由は `logged_in` / `already_signed_in`、それ以外は `ok: false`。無ければ使わない）を受ける。`run` が `awaiting_login` になったら、オーナーへ渡す前に **ログイン切れ 1 回につき最大 1 回だけ** `ensureGoogleLogin()` を呼ぶ（ループしない）。`ok: true` なら同じ turn をもう一度開き直して続ける（`GEMINI_WEB_AUTH_REQUIRED` も配達失敗も出ない）。`ok: false`（`totp_required` / `captcha_or_human_required` / `credentials_unavailable` / `failed`）、例外、または関数が無いときは、下の 1. へ進む。**試行済みの印は自分で消える**（gw45、2026-12-18、`guards.self-exit`）：**`listModels` の自動ログインは 30 秒の中で待つ**（gw63→gw64、2026-12-19：`GET /api/models` が自動ログイン待ちで 32〜125 秒かかった。原因は自動ログインではなく、タブ作成の詰まり〔閉じたソケット、#4551 で修正〕だった。一覧は 30 秒の予算 1 つ（`listBudgetMs`）で答える。`awaiting_login` なら、予約タブの自動ログインを 1 本だけ始め〔実行中は新しく始めない〕、同じ 30 秒の中で待つ。通れば残り時間で読み直し、最初の呼び出しがモデルを返す。30 秒を過ぎたら `GEMINI_WEB_AUTH_REQUIRED` を返し、ログインは背景で続く。ログインの実行中に来た呼び出しは、そのログインを残り時間の範囲で待つだけで、タブには触らない〔`driver.listModels` の `Page.navigate` が `accounts.google.com` の入力中のタブを引き戻すため〕。自動ログインが失敗した・使えない・冷却中のときだけ、オーナーのログイン画面を開く）。印は席ごと（`botId` が鍵。`listModels` の予約タブ `gemini-web-models` もその 1 つ）で、別の席の試行・成功・`loginDone` が自分の印を作ったり消したりすることはない（gw67、2026-12-19 21:13Z：全席で 1 つの印だったため、Ingrid の 13 秒前の試行がミランダの冷えたタブの自動ログインを飛ばし、配送が `GEMINI_WEB_AUTH_REQUIRED` で落ちた。席ごとに別の Chromium プロファイルを持つので、各席が自分で試す必要がある）。一覧の失敗が席の turn の自動ログインを止めることもない。各印は、(1) ログインが通った（`awaiting_login` でない結果が出た、または `loginDone`）、(2) `waitLogin` が解決または拒否された（オーナーが済ませた、またはタブが無くなった）、(3) 冷却時間 `retryAfterMs`（既定 60 秒）が過ぎた、のどれかで消える。守るのは、人の操作が要る失敗のまま Google のログインを連続で叩かないことだけで、サーバー再起動まで席が締め出されることはない（実機 2026-12-18 00:32Z〜01:01Z：失敗した `listModels` の印で、29 分後の Eternity の turn が 0ms で自動ログインを飛ばした。gw64 でも `listModels` の印は turn の印と別のまま）。`ensureGoogleLogin` が `ok` でないとき、理由の列挙値だけを `console.warn('[gemini-web] google auto-login:', reason)` に出す（`reason` が無ければ `failed`、例外なら `threw`。秘密・URL・本文は出さない）。

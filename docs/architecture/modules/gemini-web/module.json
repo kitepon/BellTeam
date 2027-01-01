@@ -8,6 +8,7 @@
     "src/gemini-web/session-store.mjs",
     "src/gemini-web/tool-hub.mjs",
     "src/gemini-web/driver.mjs",
+    "src/gemini-web/turn.machine.json",
     "src/gemini-web/index.mjs",
     "src/gemini-web/seat-port.mjs",
     "src/gemini-web/mcp-backend.mjs",
