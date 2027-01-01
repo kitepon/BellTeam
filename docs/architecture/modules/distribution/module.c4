@@ -41,7 +41,7 @@ model {
       metadata { source ['scripts/package-runtime.py', 'scripts/runtime-builder.Dockerfile', '.github/workflows/publish-runtime.yml'] }
     }
     catalog = part 'Update catalog: schema, preflight, publisher' {
-      metadata { source ['scripts/update_catalog.py', 'scripts/verify-update-catalog.py', 'scripts/check-update-catalog-publication.py', 'scripts/prepare-runtime-catalog.py', 'config/update-catalog.json', 'config/update-catalog-verification.json', 'config/runtime-releases.json', '.github/workflows/publish-update-catalog.yml'] }
+      metadata { source ['scripts/update_catalog.py', 'scripts/verify-update-catalog.py', 'scripts/check-update-catalog-publication.py', 'scripts/prepare-runtime-catalog.py', 'config/update-catalog.json', 'config/update-catalog-verification.json', 'config/runtime-releases.json', '.github/workflows/publish-update-catalog.yml', 'scripts/promote-update-catalog.py', '.github/workflows/promote-update-catalog.yml'] }
     }
     ci = part 'Main branch check and test runner' {
       metadata { source ['scripts/test.mjs', '.github/workflows/pr-main.yml', 'scripts/ci-runner-choice.mjs', 'scripts/prune-absorbed-branches.sh'] }
@@ -214,6 +214,13 @@ model {
   distribution.catalog -[wire]-> system.p_internet 'attest, release, Latest read back' {
     metadata { caller '.github/workflows/publish-update-catalog.yml' }
   }
+  distribution.catalog -[wire]-> system.p_programs 'gh: release read and download, attestation verify, release to Latest' {
+    metadata { caller 'scripts/promote-update-catalog.py#gh' }
+  }
+  distribution.catalog -[wire]-> system.p_internet 'Latest read back after promotion' {
+    metadata { caller 'scripts/promote-update-catalog.py#make_latest' }
+  }
+  distribution.catalog -[calls]-> distribution.promotion
   distribution.ci -[wire]-> system.p_programs 'node --test, ps, testgate' {
     metadata { caller 'scripts/test.mjs' }
   }
@@ -277,6 +284,15 @@ views {
     distribution.catalog -> distribution.verifier 'signature of downloaded archives (members, memory, conversation, notifications)'
     distribution.catalog -> system.p_programs 'runtime-catalog bound to the SHA of the catalog'
     distribution.catalog -> system.p_internet 'attest both, release four assets; stable is marked Latest and read back'
+  }
+
+  dynamic view distribution_promote_catalog {
+    title 'Promote a tested candidate catalog to stable'
+    distribution.catalog -> system.p_programs 'release of promote_tag, not older than Latest: download, attestation verify'
+    distribution.catalog -> distribution.promotion 'latest and preview to the container digest of that catalog'
+    distribution.catalog -> system.p_internet 'preflight of the downloaded catalog, stable mode'
+    distribution.catalog -> system.p_programs 'same release: not prerelease, marked Latest'
+    distribution.catalog -> system.p_internet 'Latest read back'
   }
 
   dynamic view distribution_runtime_closure {
