@@ -220,11 +220,16 @@ test('core mounts registry put/enroll, watch and target-mismatch reporting', asy
   const asleep = await core.reachability.check('owner-macbook')
   assert.deepEqual((await core.registry.list())[0].lastCheck, { reachable: false, reason: 'UNREACHABLE', action: asleep.action, checkedAt: asleep.observedAt })
   native.connectError = undefined
+  // The server's own check runs in the background: wait for its record, not for a fixed time (a busy machine is slower).
+  const selfChecked = async terminals => {
+    let seen
+    for (let i = 0; i < 2000 && !(seen = (await terminals.registry.get('owner-macbook')).lastCheck); i++) await wait(5)
+    return seen
+  }
   await core.registry.put({ terminalId: 'owner-macbook', accountOwner: 'terminal-owner' })
-  await wait(5)
-  assert.equal((await core.registry.get('owner-macbook')).lastCheck.reachable, true, 'the server re-checks the changed terminal on its own')
+  assert.equal((await selfChecked(core)).reachable, true, 'the server re-checks the changed terminal on its own')
   await core.registry.put({ terminalId: 'owner-macbook', accountOwner: 'owner' })
-  await wait(5)
+  await selfChecked(core)
 
   native.connectError = Object.assign(new Error('x'), { code: 'HOST_KEY_MISMATCH', action: 'confirm the new host key' })
   await assert.rejects(core.connection.target(request), { code: 'TARGET_MISMATCH' })
@@ -234,8 +239,7 @@ test('core mounts registry put/enroll, watch and target-mismatch reporting', asy
   native.connectError = undefined
   await assert.rejects(noCredentials.connection.target(request), { code: 'CREDENTIAL_UNAVAILABLE' })
   await noCredentials.ready
-  await wait(5)
-  assert.equal((await noCredentials.registry.get('owner-macbook')).lastCheck.reachable, false, 'a started server checks each registered terminal once')
+  assert.equal((await selfChecked(noCredentials)).reachable, false, 'a started server checks each registered terminal once')
 })
 
 test('a failed lastCheck never stays shown: opens record it and the observer re-checks (Trony 11/13)', async t => {
