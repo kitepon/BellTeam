@@ -366,7 +366,7 @@ Limits, stated: the ledger counts request bytes, not the parsed copies made whil
 | A18 | body (diagram gate) -> child -> 1Password | `repoRead.acquire {repository}` -> `{ok, token}`; the child reads `op item get "http github-<owner>"` (F4) | The raw token leaves only in this reply on the private IPC channel. It is the one case where an `http` item's credential leaves the module. |
 | A8 | members -> child | Registered Bot roots (for the container socket's peer-cwd match) | `members.registry` read; nothing written. |
 
-Secret values appear only in: the `op` process (during one `op item get`), the child's memory (cache and one request), the socket reply to a granted caller, the browser login reply on the private IPC channel (F27, F29), the repository read reply on the same channel and from there the body, the lattice child and the git environment of one fetch (F30), the Gemini key reply on the same channel and from there the body and the environment of one OpenCode credit seat (F31), and the run request to the seat runner. Never in files, argv, DTOs, logs, audit lines or diagnostics.
+Secret values appear only in: the `op` process (during one `op item get`), the child's memory (cache and one request), the socket reply to a granted caller, the browser login reply on the private IPC channel (F27, F29), the repository read reply on the same channel and from there the body, the lattice child and the git environment of one fetch (F30), and the run request to the seat runner. Never in files, argv, DTOs, logs, audit lines or diagnostics.
 
 ## Audit retention (F28, target contract; retention decided by Sakura 2026-12-29)
 
