@@ -1000,7 +1000,7 @@ Vreau să configurez asta</value></data>
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan oprit</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Schimbă modul</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Schimbă modul de dialog salvat</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok nu acceptă modul Plan.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0} nu acceptă modul Plan.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>Cu confirmare</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Schimbă modul de rulare salvat</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Model implicit</value></data>
@@ -1278,4 +1278,8 @@ Vreau să configurez asta</value></data>
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Lipiți adresa completă a paginii</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Lipiți adresa completă a paginii</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Trimite adresa</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Folosiți-l cu proba Google AI Ultra sau cu o cheie API</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Cheie API Google AI Studio</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Folosește această cheie</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Acceptă și începe</value></data>
 </root>

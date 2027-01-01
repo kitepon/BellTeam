@@ -1000,7 +1000,7 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan pois</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Vaihda tilaa</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Vaihda tallennettua keskustelutilaa</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok ei tue Plan-tilaa.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0} ei tue Plan-tilaa.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>Vahvistus</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Vaihda tallennettua suoritustilaa</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Oletusmalli</value></data>
@@ -1278,4 +1278,8 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Liitä sivun koko osoite</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Liitä sivun koko osoite</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Lähetä osoite</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Käytä Google AI Ultra -kokeilulla tai API-avaimella</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studion API-avain</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Käytä tätä avainta</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Hyväksy ja aloita</value></data>
 </root>

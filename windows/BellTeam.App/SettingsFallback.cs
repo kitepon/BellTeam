@@ -262,7 +262,7 @@ internal sealed class FallbackEditor(Workspace workspace, CancellationToken toke
         for (var i = 0; i < pattern.Steps.Length; i++)
         {
             var step = pattern.Steps[i];
-            var harness = RateLimitFallback.Label(step.Harness);
+            var harness = workspace.Harnesses.Label(step.Harness);
             var model = catalog.GetValueOrDefault(step.Harness)?.Models.FirstOrDefault(item => item.Id == step.Model)?.Label ?? step.Model;
             var effort = step.ReasoningEffort is { } effortId ? EffortText.Label(effortId) : i == 0 ? AppStrings.SettingsFallback_PatternCard_1 : null;
             var title = Text(StepTitle(i), 12, i == 0 || i == active ? Violet : Secondary, FontWeights.SemiBold, new Thickness(0, 0, 0, 2));
@@ -290,7 +290,7 @@ internal sealed class FallbackEditor(Workspace workspace, CancellationToken toke
     private void StartEdit(int? index)
     {
         editIndex = index;
-        steps = index is { } i ? [.. patterns[i].Steps] : [new("claude", "")];
+        steps = index is { } i ? [.. patterns[i].Steps] : [NewStep(0)];
         Render();
     }
 
@@ -309,7 +309,7 @@ internal sealed class FallbackEditor(Workspace workspace, CancellationToken toke
         }
         for (var i = 0; i < draft.Count; i++) Children.Add(SpacedCard(EditStep(draft, i, Validate)));
         var buttons = Commands();
-        buttons.Children.Add(Command(AppStrings.SettingsFallback_RenderEdit_3, () => { draft.Add(new("claude", "")); Render(); }, draft.Count < RateLimitFallback.MaxSteps));
+        buttons.Children.Add(Command(AppStrings.SettingsFallback_RenderEdit_3, () => { draft.Add(NewStep(draft.Count)); Render(); }, draft.Count < RateLimitFallback.MaxSteps));
         buttons.Children.Add(Command(AppStrings.GoalViews_Build_5, () => { steps = null; Render(); }));
         buttons.Children.Add(apply);
         Children.Add(buttons);
@@ -332,7 +332,8 @@ internal sealed class FallbackEditor(Workspace workspace, CancellationToken toke
     {
         var panel = new StackPanel();
         panel.Children.Add(Text(StepTitle(index), 15, index == 0 ? Violet : Ink, FontWeights.SemiBold));
-        var harness = EditorFormView.Popup("CLI", RateLimitFallback.Choices(index, catalog.ContainsKey(SeatControlApi.GeminiWebId), draft[index].Harness).Select(item => new FormOption(item.Id, item.Label)), draft[index].Harness);
+        var listed = workspace.Harnesses;
+        var harness = EditorFormView.Popup("CLI", HarnessChoices(index, draft[index].Harness).Select(item => new FormOption(item.Id, listed.Answered && item.Retired ? AppStrings.MemberEditors_ModelPicker_1(item.Label) : item.Label)), draft[index].Harness);
         var model = EditorFormView.Popup(AppStrings.MemberEditors_ModelPicker_2, [], null);
         var effort = EditorFormView.Popup(AppStrings.MemberEditors_ModelPicker_3, [], null);
         var missing = Text(AppStrings.SettingsFallback_EditStep_3, 12, Secondary);
@@ -392,6 +393,10 @@ internal sealed class FallbackEditor(Workspace workspace, CancellationToken toke
         }
         return panel;
     }
+
+    private HarnessChoice[] HarnessChoices(int index, string current) => workspace.Harnesses.Choices(index == 0 ? HarnessList.FallbackHome : HarnessList.FallbackTarget,
+        RateLimitFallback.Choices(index, catalog.ContainsKey(SeatControlApi.GeminiWebId), current), current);
+    private FallbackStep NewStep(int index) => new(HarnessList.Default(HarnessChoices(index, ""), "claude"), "");
 
     private void ShowCatalogStatus()
     {

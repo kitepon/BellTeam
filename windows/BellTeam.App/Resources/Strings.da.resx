@@ -1000,7 +1000,7 @@ Jeg vil gerne sætte det op</value></data>
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan fra</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Skift tilstand</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Skift gemt samtaletilstand</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok understøtter ikke Plan-tilstand.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0} understøtter ikke Plan-tilstand.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>Med bekræftelse</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Skift gemt kørselstilstand</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Standardmodel</value></data>
@@ -1278,4 +1278,8 @@ Jeg vil gerne sætte det op</value></data>
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Indsæt hele adressen på siden</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Indsæt hele sidens adresse</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Send adressen</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Brug den med Google AI Ultra-prøveperioden eller en API-nøgle</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>API-nøgle til Google AI Studio</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Brug denne nøgle</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Accepter og start</value></data>
 </root>

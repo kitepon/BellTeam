@@ -1000,7 +1000,7 @@
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan オフ</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>モード変更</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>保存する対話モードを切り替え</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>GrokはPlanモードに未対応です。</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0}はPlanモードに未対応です。</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>確認あり</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>保存する実行モードを切り替え</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>既定モデル</value></data>
@@ -1278,4 +1278,8 @@
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. そのページのアドレス全体を貼り付け</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>ページのアドレス全体を貼り付け</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>アドレスを送る</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Google AI Ultra のお試し、または API キーで使います</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio の API キー</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>このキーで使う</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>同意して始める</value></data>
 </root>

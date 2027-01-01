@@ -1000,7 +1000,7 @@
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan ఆఫ్</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>మోడ్ మార్చండి</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>సేవ్ చేసే సంభాషణ మోడ్‌ను మార్చండి</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grokలో Plan మోడ్‌కు మద్దతు లేదు.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0}లో Plan మోడ్‌కు మద్దతు లేదు.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>నిర్ధారణతో</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>సేవ్ చేసే అమలు మోడ్‌ను మార్చండి</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>డిఫాల్ట్ మోడల్</value></data>
@@ -1278,4 +1278,8 @@
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. ఆ పేజీ పూర్తి చిరునామాను అతికించండి</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>పేజీ పూర్తి చిరునామాను అతికించండి</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>చిరునామా పంపండి</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Google AI Ultra ట్రయల్ లేదా API కీతో ఉపయోగించండి</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio API కీ</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>ఈ కీని ఉపయోగించండి</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>అంగీకరించి ప్రారంభించండి</value></data>
 </root>

@@ -29,7 +29,9 @@ public sealed class ModelPicker : Border
     private readonly TextBlock installHint = Text(AppStrings.MemberEditors_installHint_1, 13, Muted);
     private readonly Border installRow;
     private Dictionary<string, HarnessCliInstall> installs = [];
-    private readonly List<FormOption> baseHarnesses;
+    private List<FormOption> baseHarnesses;
+    private readonly HarnessList listed;
+    private readonly string saved;
     private bool updating;
     // one-send.machine.json
     private readonly OneSend loadingFlight = new() { Sending = true };
@@ -40,11 +42,13 @@ public sealed class ModelPicker : Border
     internal System.Windows.Controls.Primitives.ToggleButton LockToggle => locked;
     internal Border LockRow { get; }
     internal TextBlock FastReason => reason;
-    public ModelPicker(BotSettings initial)
+    public ModelPicker(BotSettings initial, HarnessList? harnesses = null, bool isNew = false)
     {
-        selection = new(initial.Harness, initial.Model, initial.ReasoningEffort);
-        baseHarnesses = SeatControlApi.AllHarnesses.Select(h => new FormOption(h.Id, h.Label)).ToList();
-        if (!baseHarnesses.Any(option => option.Id == initial.Harness)) baseHarnesses.Add(new(initial.Harness, AppStrings.MemberEditors_ModelPicker_1(initial.Harness)));
+        listed = harnesses ?? HarnessList.Unanswered;
+        // A new member's preselection stays today's unless the server's list does not offer it (app-harness-list.md rule 6).
+        saved = isNew && listed.Answered ? HarnessList.Default(listed.Choices(HarnessList.Member, [], null), initial.Harness) : initial.Harness;
+        selection = new(saved, initial.Model, initial.ReasoningEffort);
+        baseHarnesses = HarnessOptions();
         harness = Combo("CLI", baseHarnesses); model = Combo(AppStrings.MemberEditors_ModelPicker_2, []); effort = Combo(AppStrings.MemberEditors_ModelPicker_3, []);
         var customField = Field(AppStrings.MemberEditors_ModelPicker_4, ""); custom = customField.Box; custom.CharacterCasing = CharacterCasing.Normal;
         var spinner = new StackPanel { Orientation = Orientation.Horizontal }; spinner.Children.Add(new Spinner { Width = 16, Height = 16, Stroke = Muted, Margin = new Thickness(0, 0, 8, 0) }); spinner.Children.Add(Text(EditorText.LoadingModels, 13, Secondary));
@@ -90,18 +94,14 @@ public sealed class ModelPicker : Border
         foreach (var row in new[] { cliRow, modelRow, effortRow }) card.SetVisible(row, !loading);
         card.SetVisible(customRow, !loading && CustomSelected);
     }
+    // Without the server's list, Gemini Web and OpenCode appear only once the catalog lists them (SeatControlApi.MemberToday).
+    private List<FormOption> HarnessOptions() => listed.Choices(HarnessList.Member, SeatControlApi.MemberToday(selection.Catalog.Keys.ToArray(), saved), saved)
+        .Select(choice => new FormOption(choice.Id, choice.Retired ? AppStrings.MemberEditors_ModelPicker_1(choice.Label) : choice.Label)).ToList();
     private void Render()
     {
         updating = true;
-        // Gemini Web and OpenCode appear only once the catalog the server returned lists them; a saved choice then takes its proper name.
-        foreach (var id in new[] { SeatControlApi.GeminiWebId, SeatControlApi.OpenCodeId })
-        {
-            if (!selection.Catalog.ContainsKey(id)) continue;
-            var listed = new FormOption(id, BotProfileText.HarnessName(id)); var at = baseHarnesses.FindIndex(option => option.Id == id);
-            if (at >= 0 && baseHarnesses[at] == listed) continue;
-            if (at < 0) baseHarnesses.Add(listed); else baseHarnesses[at] = listed;
-            harness.ItemsSource = baseHarnesses.ToList();
-        }
+        var options2 = HarnessOptions();
+        if (!options2.SequenceEqual(baseHarnesses)) { baseHarnesses = options2; harness.ItemsSource = options2; }
         harness.SelectedValue = selection.Harness;
         var missing = installs.GetValueOrDefault(selection.Harness) is { } cli && cli.CannotRun ? cli : null;
         installNote.Text = missing?.Message ?? ""; card.SetVisible(installRow, missing is not null);
@@ -271,7 +271,7 @@ public sealed class MemberEditorView : EditorFormView
         // 画像 (a new member only: an existing member's images are changed from the inspector)
         if (id is null) { canEditImages = workspace.Bots.Any(bot => bot.AvatarLargeVersion is not null); if (avatar is not null) avatar.IsEnabled = canEditImages; RenderImages(); Form.Children.Add(Section(AppStrings.MemberEditors_Build_12, imageCard)); }
         // AI
-        models = new ModelPicker(original); models.Edited += edited; ModelLoad = models.LoadAsync(api, Token); InitialLoads.Add(ModelLoad); ShowConfiguration();
+        models = new ModelPicker(original, workspace.Harnesses, id is null); models.Edited += edited; ModelLoad = models.LoadAsync(api, Token); InitialLoads.Add(ModelLoad); ShowConfiguration();
         Form.Children.Add(Section("AI", models));
         terminal = new MemberTerminalSection(workspace.Terminals, id is null || original.TerminalId is not null, original.TerminalId ?? "", edited);
         Form.Children.Add(Section(AppStrings.TerminalsView_TerminalEditorView_4, terminal.Card));

@@ -432,7 +432,8 @@ public sealed partial class SettingsWindow
     {
         var page = NewPage(SettingsPage.Summary); var form = new StackPanel(); page.Children.Add(form);
         var record = backgroundAgent ?? new BackgroundAgentRecord(null, null); var catalog = new Dictionary<string, HarnessModels>();
-        string harness = record.Selection?.Harness ?? "codex", model = record.Selection?.Model ?? "", effort = record.Selection?.ReasoningEffort ?? "";
+        var listed = workspace.Harnesses; string? trialTerms = null;
+        string harness = record.Selection?.Harness ?? HarnessList.Default(listed.Choices(HarnessList.Background, BackgroundAgentChoices.Harnesses, null), "codex"), model = record.Selection?.Model ?? "", effort = record.Selection?.ReasoningEffort ?? "";
         // one-send.machine.json and stale-read.machine.json
         var loading = new OneSend { Sending = true }; var saving = new OneSend();
         string? savedText = null, errorText = null;
@@ -443,7 +444,7 @@ public sealed partial class SettingsWindow
             var draft = new BackgroundAgentSelection(harness, model, effort); var problem = BackgroundAgentChoices.Problem(catalog, draft);
             var efforts = BackgroundAgentChoices.Efforts(catalog, harness, model);
             if (record.Notice is { } retired) form.Children.Add(Text(retired, 13, Orange, null, new Thickness(20, 0, 20, 4)));
-            var clis = BackgroundAgentChoices.Harnesses.Select(item => new FormOption(item.Id, item.Label)).ToList(); if (harness.Length == 0) clis.Insert(0, new("", AppStrings.SettingsPages_SummaryPageAsync_2));
+            var clis = listed.Choices(HarnessList.Background, BackgroundAgentChoices.Harnesses, harness).Select(item => new FormOption(item.Id, listed.Answered && item.Retired ? AppStrings.MemberEditors_ModelPicker_1(item.Label) : item.Label)).ToList(); if (harness.Length == 0) clis.Insert(0, new("", AppStrings.SettingsPages_SummaryPageAsync_2));
             var cli = Picker("CLI", clis.ToArray(), harness, value => { harness = value; model = ""; effort = ""; Render(); });
             var models = new List<FormOption> { new("", AppStrings.SettingsPages_SummaryPageAsync_2) }; models.AddRange(BackgroundAgentChoices.Models(catalog, harness).Select(item => new FormOption(item.Id, item.Label)));
             if (model.Length != 0 && models.All(item => item.Id != model)) models.Add(new(model, AppStrings.SettingsPages_SummaryPageAsync_4(model)));
@@ -452,6 +453,12 @@ public sealed partial class SettingsWindow
             if (effort.Length != 0 && effortOptions.All(item => item.Id != effort)) effortOptions.Add(new(effort, AppStrings.SettingsPages_SummaryPageAsync_4(effort)));
             var effortPicker = Picker(AppStrings.MemberEditors_ModelPicker_3, effortOptions.ToArray(), effort, value => { effort = value; Render(); });
             form.Children.Add(FormSection(null, new GroupCard(cli, modelPicker, effortPicker), AppStrings.SettingsPages_SummaryPageAsync_10));
+            // Work summaries send every member's conversation to the chosen AI: the trial's terms stand beside the choice, saved or not. No confirm step.
+            if (BackgroundAgentChoices.IsTrial(harness, model))
+            {
+                form.Children.Add(Text(BackgroundAgentChoices.TrialNote, 13, Orange, FontWeights.SemiBold, new Thickness(20, 10, 20, 0)));
+                if (trialTerms is not null) form.Children.Add(Text(trialTerms, 13, Muted, null, new Thickness(20, 6, 20, 0)));
+            }
             if (problem is not null) form.Children.Add(Text(problem, 13, Red, null, new Thickness(20, 10, 20, 0)));
             if (record.Selection is { } stored && stored != draft) form.Children.Add(Text(AppStrings.SettingsPages_SummaryPageAsync_11(BackgroundAgentRecord.Describe(stored)), 13, Muted, null, new Thickness(20, 10, 20, 0)));
             var save = MainButton(saving.Sending ? AppStrings.SettingsPages_ProfilePageAsync_13 : AppStrings.EditorForm_SaveLabel_1); save.IsEnabled = !saving.Sending && problem is null;
@@ -471,6 +478,9 @@ public sealed partial class SettingsWindow
             {
                 var current = await workspace.Planning.BackgroundAgentAsync(token) ?? throw new BellApiException(AppStrings.SettingsPages_SummaryPageAsync_15);
                 catalog = (await workspace.Management.Api.GetAsync<ModelsResponse>("/api/models", token)).Models; token.ThrowIfCancellationRequested();
+                // The sign-in's own terms text; without this answer the app's sentence still stands.
+                try { trialTerms = (await new HarnessAuthenticationApi(workspace.Management.Api).ListAsync(token)).Harnesses.FirstOrDefault(row => row.Id == SeatControlApi.OpenCodeId)?.StartTerms; }
+                catch (Exception) when (!token.IsCancellationRequested) { trialTerms = null; }
                 record = current;
                 // A retired stored choice starts the form empty so the user picks one of the four; nothing is saved until they do.
                 if (current.Notice is not null) { harness = ""; model = ""; effort = ""; }

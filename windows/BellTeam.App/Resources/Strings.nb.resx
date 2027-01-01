@@ -1000,7 +1000,7 @@ Jeg vil sette opp dette</value></data>
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan av</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Bytt modus</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Bytt lagret samhandlingsmodus</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok støtter ikke Plan-modus.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0} støtter ikke Plan-modus.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>Med bekreftelse</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Bytt lagret kjøremodus</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Standardmodell</value></data>
@@ -1278,4 +1278,8 @@ Jeg vil sette opp dette</value></data>
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Lim inn hele adressen til siden</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Lim inn hele sideadressen</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Send adressen</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Bruk den med Google AI Ultra-prøveperioden eller en API-nøkkel</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>API-nøkkel for Google AI Studio</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Bruk denne nøkkelen</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Godta og start</value></data>
 </root>

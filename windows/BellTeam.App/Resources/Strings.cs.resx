@@ -1000,7 +1000,7 @@ Chci to nastavit</value></data>
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan vyp.</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Změnit režim</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Změnit uložený režim interakce</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Grok nepodporuje režim Plan.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>{0} nepodporuje režim Plan.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>S potvrzením</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Změnit uložený režim provádění</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Výchozí model</value></data>
@@ -1278,4 +1278,8 @@ Chci to nastavit</value></data>
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Vložte celou adresu té stránky</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Vložte celou adresu stránky</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Odeslat adresu</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Použijte ho se zkušební verzí Google AI Ultra nebo s API klíčem</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>API klíč Google AI Studio</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Použít tento klíč</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Souhlasit a začít</value></data>
 </root>

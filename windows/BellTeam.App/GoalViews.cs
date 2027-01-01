@@ -116,6 +116,8 @@ internal static class GoalCard
                     Add(GoalUi.Text(goal.UsageText, 13, muted));
                 }
             }
+            // A limit, a blocked goal, the user's pause and a restart are all "paused": the reason tells them apart.
+            if (snapshot.Goal is { IsPaused: true, ReasonText: { } reason }) Add(GoalUi.Text(reason, 13, muted));
             if (snapshot.HistoryText is { } history) Add(GoalUi.Text(history, 13, muted));
             if (snapshot.ObservedText is { } observed) Add(GoalUi.Text(observed, 13, muted));
             var actions = new WrapPanel();

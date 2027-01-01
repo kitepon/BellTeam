@@ -1000,7 +1000,7 @@
   <data name="SeatControlBar_Refresh_1" xml:space="preserve"><value>Plan ανενεργό</value></data>
   <data name="SeatControlBar_Refresh_10" xml:space="preserve"><value>Αλλαγή λειτουργίας</value></data>
   <data name="SeatControlBar_Refresh_2" xml:space="preserve"><value>Αλλαγή αποθηκευμένης λειτουργίας διαλόγου</value></data>
-  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Το Grok δεν υποστηρίζει τη λειτουργία Plan.</value></data>
+  <data name="SeatControlBar_Refresh_3" xml:space="preserve"><value>Το {0} δεν υποστηρίζει τη λειτουργία Plan.</value></data>
   <data name="SeatControlBar_Refresh_4" xml:space="preserve"><value>Με επιβεβαίωση</value></data>
   <data name="SeatControlBar_Refresh_5" xml:space="preserve"><value>Αλλαγή αποθηκευμένης λειτουργίας εκτέλεσης</value></data>
   <data name="SeatControlBar_Refresh_6" xml:space="preserve"><value>Προεπιλεγμένο μοντέλο</value></data>
@@ -1278,4 +1278,8 @@
   <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Επικολλήστε ολόκληρη τη διεύθυνση της σελίδας</value></data>
   <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Επικολλήστε ολόκληρη τη διεύθυνση της σελίδας</value></data>
   <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Αποστολή διεύθυνσης</value></data>
+  <data name="Onboarding_CueOpenCode" xml:space="preserve"><value>Χρήση με τη δοκιμή του Google AI Ultra ή με κλειδί API</value></data>
+  <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Κλειδί API του Google AI Studio</value></data>
+  <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Χρήση αυτού του κλειδιού</value></data>
+  <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Αποδοχή και έναρξη</value></data>
 </root>

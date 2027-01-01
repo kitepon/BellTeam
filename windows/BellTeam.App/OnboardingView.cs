@@ -70,6 +70,12 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
             column.Children.Add(head);
             if (!HarnessCliInstall.Ready(state.Install)) column.Children.Add(Framed(InstallPanel(state.Install!)));
             else if (state.Auth is { Status: "authenticated" }) column.Children.Add(Framed(Done()));
+            else if (state.OffersTerms)
+            {
+                // On blocked the two ways stand in place of the server's sentence (it speaks to apps without this screen); a failure keeps its reason above them.
+                if (state.Auth is { Status: "failed" } failed) column.Children.Add(MacUi.Text(failed.Message ?? Description(failed), 13, MacUi.Red, margin: new Thickness(0, 22, 0, 0)));
+                column.Children.Add(Framed(TermsWays()));
+            }
             else if (state.Auth is { } auth)
             {
                 if (!auth.InProgress) column.Children.Add(MacUi.Text(Description(auth), 13, MacUi.Muted, margin: new Thickness(0, 22, 0, 0)));
@@ -91,6 +97,30 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
         var start = MacUi.Primary(AppStrings.Onboarding_StartGuide, () => _ = StartAsync()); start.IsEnabled = !Locked; start.Margin = new Thickness(0, 16, 0, 0);
         System.Windows.Automation.AutomationProperties.SetAutomationId(start, "setup-start"); panel.Children.Add(start);
         return panel;
+    }
+    // OpenCode (usage/opencode-setup.md): an API key, or agree to the shown terms and sign in with the trial. Sign-in never starts by itself.
+    private readonly PasswordBox keyInput = new() { FontSize = 13, Padding = new Thickness(8, 6, 8, 6) };
+    private UIElement TermsWays()
+    {
+        if (keyInput.Parent is StackPanel previous) previous.Children.Remove(keyInput);
+        var panel = new StackPanel();
+        panel.Children.Add(MacUi.Text(AppStrings.Onboarding_OpenCodeKey, 13, MacUi.Ink, FontWeights.Bold));
+        keyInput.Margin = new Thickness(0, 8, 0, 0); keyInput.IsEnabled = !Locked;
+        System.Windows.Automation.AutomationProperties.SetName(keyInput, AppStrings.Onboarding_OpenCodeKey);
+        panel.Children.Add(keyInput);
+        var save = MacUi.Primary(AppStrings.Onboarding_OpenCodeUseKey, () => _ = SaveKeyAsync()); save.IsEnabled = !Locked; save.Margin = new Thickness(0, 10, 0, 0);
+        System.Windows.Automation.AutomationProperties.SetAutomationId(save, "setup-opencode-key"); panel.Children.Add(save);
+        panel.Children.Add(MacUi.Text(state.StartTerms!, 13, SettingsUi.Orange, margin: new Thickness(0, 24, 0, 0)));
+        var agree = MacUi.Bordered(AppStrings.Onboarding_OpenCodeAgree, () => _ = PerformAsync(async () => Accept(await api.AgreeAndStartSignInAsync(lifetime)))); agree.IsEnabled = !Locked; agree.Margin = new Thickness(0, 10, 0, 0);
+        System.Windows.Automation.AutomationProperties.SetAutomationId(agree, "setup-opencode-agree"); panel.Children.Add(agree);
+        return panel;
+    }
+    private Task SaveKeyAsync()
+    {
+        var key = keyInput.Password.Trim();
+        if (key.Length == 0) return Task.CompletedTask;
+        keyInput.Clear();
+        return PerformAsync(async () => Accept(await api.SaveOpenCodeKeyAsync(key, lifetime)));
     }
     private static string Description(AuthenticationState auth) => auth.Status switch
     {
@@ -114,7 +144,7 @@ internal sealed class OnboardingView : StartupBackdrop, IDisposable
     private static string? Cue(string id) => id switch
     {
         "claude" => AppStrings.Onboarding_CueClaude, "codex" => AppStrings.Onboarding_CueCodex, "grok" => AppStrings.Onboarding_CueGrok,
-        "cursor" => AppStrings.Onboarding_CueCursor, "antigravity" => AppStrings.Onboarding_CueAntigravity, _ => null
+        "cursor" => AppStrings.Onboarding_CueCursor, "antigravity" => AppStrings.Onboarding_CueAntigravity, SeatControlApi.OpenCodeId => AppStrings.Onboarding_CueOpenCode, _ => null
     };
     private void Choose(string harness)
     {
