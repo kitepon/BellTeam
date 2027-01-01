@@ -376,7 +376,7 @@ private struct ApprovalsScreen: View {
     }
 
     private var segmented: some View {
-        Picker("表示", selection: $tab) {
+        Picker(String(localized: "settings.display.title", defaultValue: "表示"), selection: $tab) {
             Text("待ち \(summaryCount(.pending))").tag(Tab.pending)
             Text("保留 \(summaryCount(.held))").tag(Tab.held)
             Text("済み").tag(Tab.done)
