@@ -986,11 +986,13 @@ export class AitermTransport {
     const acp = OPTIONAL_ACP.get(harness)
     const reservedFallback = fallback && fallbackSession(bot.id, currentSession) && activeRecord?.generation === null
       && !Object.hasOwn(activeRecord, 'launchId')
+    // Codex takes the machine harness on a terminal too: a TUI there follows the terminal's approval config, which nobody answers.
+    const remoteTui = Boolean(acp) && isRemoteBot(bot) && !reservedFallback
     const firstWake = allowFreshAcp && !setupTest && (!boundSession || boundSession === currentSession)
-      && (reservedFallback || !activeRecord && currentSession === bot.id && !isRemoteBot(bot))
+      && (reservedFallback || !activeRecord && currentSession === bot.id && !remoteTui)
     const observeShared = (acp || (harness === 'codex-cli' && !legacyResume))
       && (!activeRecord || reservedFallback) && !setupTest && allowFreshAcp
-      && (!boundSession || boundSession === currentSession) && (!isRemoteBot(bot) || reservedFallback)
+      && (!boundSession || boundSession === currentSession) && !remoteTui
     const sharedObservation = observeShared
       ? (priorObservation !== undefined ? priorObservation : await this.observeForDispatch(bot, () => this.requireStopVersion(bot.id, version)))
       : null
