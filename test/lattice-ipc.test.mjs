@@ -219,27 +219,32 @@ test('parent: root calls validate first, run gets a longer timeout, effects map 
   await assert.rejects(root, { code: 'LATTICE_IPC_DISCONNECTED' })
 })
 
-const CHILD = (base, setup = '') => `import { createLatticeCore } from '${base}/src/lattice/core.mjs'
+const CHILD = (base, setup = '') => `import { existsSync, unlinkSync } from 'node:fs'
+import { createLatticeCore } from '${base}/src/lattice/core.mjs'
 import { createLatticeDispatcher } from '${base}/src/lattice-dispatcher.mjs'
 import { createLatticeChildChannel } from '${base}/src/lattice-ipc.mjs'
 const read = { state: 'verified', verified_at: '2026-11-11T10:00:00.000Z', store: { members: [{ plan: { plan_key: 'p1', tasks: [{ task_id: 't1', title: 'A' }] },
   tasks: [{ task_id: 't1', status: 'in-progress' }], activity: { first: { at: '2026-11-11T10:00:00.000Z', agent: 'a' }, last_at: '2026-11-11T10:00:00.000Z', tasks: [{ task_id: 't1', changed_at: '2026-11-11T10:00:00.000Z', started: { at: '2026-11-11T10:00:00.000Z', agent: 'a' } }] }, cross_plan_dependencies: [] }] } }
 const ok = value => ({ exitCode: 0, stdout: JSON.stringify(value), stderr: '' })
+// A 'todo slow' run stays in flight until the test writes the release file beside this script.
+const release = new URL('release', import.meta.url)
+const held = () => new Promise(resolve => { const timer = setInterval(() => { if (!existsSync(release)) return; clearInterval(timer); unlinkSync(release); resolve() }, 5) })
 const cli = { coordinator: async () => ({ state: 'absent' }), list: async () => [{ id: 'alpha', name: 'Lattice組込', createdBy: null, source: 's1' }], sources: async ids => new Map(ids.map(id => [id, id === 'alpha' ? 's1' : null])),
   exists: async id => id === 'alpha', readOwnerRecord: async () => ({}), readArchiveRecord: async () => ({ alpha: { at: '2026-11-11T10:00:00.000Z' } }), setName: async () => {}, migrateLegacy: async () => ({ names: 0, record: false }),
   run: async ({ args, env }) => args.join(' ') === 'todo display read --json --open' ? ok({ ...read, closed: { trees: 1, tasks: 4 } })
     : args[2] === 'history' ? ok({ schema: 'lattice.todo_display_history_result.v1', state: 'verified', closed: { trees: 1, tasks: 4 }, next_cursor: null, tasks: [{ tree_id: 'p1/h', plan_key: 'p1', task_id: 'h', title: 'Old', lane: null, phase_id: 'ph', parent_task_id: null, design_memo: 'm', done_condition: null, status: 'done', done_at: '2026-11-11T09:00:00.000Z', finished_at: '2026-11-11T09:00:00.000Z', activity: { changed_at: '2026-11-11T09:00:00.000Z', started: { at: '2026-11-11T08:00:00.000Z', agent: 'a' } } }] }) : args.join(' ') === 'todo status --json' ? ok({ next_ready: [] })
-    : args[0] === 'todo' && args[1] === 'slow' ? new Promise(resolve => setTimeout(() => resolve(ok({ slow: true })), 800))
+    : args[0] === 'todo' && args[1] === 'slow' ? held().then(() => ok({ slow: true }))
     : args[0] === 'todo' && args[1] === 'show' ? new Promise(resolve => setTimeout(() => resolve(ok({ shown: true })), 300)) : ok({ args, seat: env.LATTICE_SEAT_ID }) }
 ${setup}
 createLatticeChildChannel({ dispatcher: createLatticeDispatcher({ core: createLatticeCore({ cli }) }), versionId: null })
 `
 
-test('actual IPC: initialize, ready, resume, charts, chart, refresh, run, errors, quiesce, exit', { timeout: 15000 }, async t => {
+test('actual IPC: initialize, ready, resume, charts, chart, refresh, run, errors, quiesce, exit', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'lattice-child-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   const script = join(dir, 'child.mjs')
   await writeFile(script, CHILD(new URL('..', import.meta.url).pathname.replace(/\/$/u, '')))
+  const release = () => writeFile(join(dir, 'release'), '')
   const child = fork(script, [], { env: { BELLTEAM_ROOT: process.env.BELLTEAM_ROOT }, stdio: ['ignore', 'ignore', 'pipe', 'ipc'], serialization: 'advanced' })
   const ended = waitNotificationsChildClose(child)
   let stderr = ''; child.stderr.on('data', bytes => { stderr += bytes })
@@ -278,6 +283,7 @@ test('actual IPC: initialize, ready, resume, charts, chart, refresh, run, errors
   await channel.request('run', { from: 'bot-b', projectId: 'alpha', args: ['--version'], input: null }).then(() => order.push('seat read'))
   // A named status run renames the chart: it waits its turn like any write.
   const named = channel.request('run', { from: 'bot-b', projectId: 'alpha', args: ['status'], input: null, name: '名前' }).then(() => order.push('named run'))
+  await release()
   await Promise.all([slow, next, named])
   assert.deepEqual(order, ['chart', 'charts', 'seat read', 'slow run', 'next run', 'named run'])
   // f20: a slow write of one project holds no write of another project (lanes), while nudge and deliver share one lane.
@@ -286,6 +292,7 @@ test('actual IPC: initialize, ready, resume, charts, chart, refresh, run, errors
   const beta = channel.request('run', { from: 'bot-a', projectId: 'beta', args: ['todo', 'start'], input: null }).then(() => lanes.push('beta'), () => lanes.push('beta'))
   await beta
   assert.deepEqual(lanes, ['beta'], 'beta finished while alpha was still running')
+  await release()
   await slowAlpha
   assert.deepEqual(lanes, ['beta', 'alpha slow'])
   // L20: the receipt and link-state reads (and the identity pair on ownerTask) pass beside a write of the same project.
@@ -295,6 +302,7 @@ test('actual IPC: initialize, ready, resume, charts, chart, refresh, run, errors
   assert.equal((await channel.request('ownerTaskReceipt', { projectId: 'alpha', operationId: opId })).outcome, 'unknown')
   assert.equal((await channel.request('ownerLinkState', { projectId: 'alpha', plan: 'p1', taskId: 't1' })).state, 'absent')
   assert.deepEqual(l20, [], 'both reads answered before the write')
+  await release()
   await slowL20
   await assert.rejects(channel.request('ownerTask', { projectId: 'alpha', args: ['todo', 'start', '--plan', 'approval-box', '--task', 'dec-k-a'], input: null, operationId: opId }), { outcome: 'not_accepted' })
   // Reads under load are served, never refused for being many (Fragile 2026-12-10 18:22Z: 8 chart reads got CHILD_NOT_ACCEPTED at 8 active): 20 slow reads at once all answer.
