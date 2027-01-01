@@ -1,6 +1,6 @@
 # Diagram management system (diagrams)
 
-Owner: Arkranger Red (bot-3109fb01). Chart `bellteam/diagram-system-20270101`. How to write a diagram: [writing.md](writing.md). The diagrams of this module: [module.c4](module.c4). Lattice side, by Snow White: [`dfd-diagrams-compare.md`](https://github.com/kitepon/Lattice/blob/v0.142.2/docs/architecture/dfd-diagrams-compare.md); it is canonical for the comparison rules, this page for the model, the snapshot and the commands. Owner decision 2027-01-01: LikeC4 for function and data-flow diagrams, the XState family for state diagrams on the server and in all apps, Lattice for comparing diagram and code; "a mechanism, not effort".
+Owner: Arkranger Red (bot-3109fb01). Chart `bellteam/diagram-system-20270101`. How to write a diagram: [writing.md](writing.md). The diagrams of this module: [module.c4](module.c4). Lattice side, by Snow White: [`dfd-diagrams-compare.md`](https://github.com/kitepon/Lattice/blob/v0.142.6/docs/architecture/dfd-diagrams-compare.md); it is canonical for the comparison rules, this page for the model, the snapshot and the commands. Owner decision 2027-01-01: LikeC4 for function and data-flow diagrams, the XState family for state diagrams on the server and in all apps, Lattice for comparing diagram and code; "a mechanism, not effort".
 
 One rule carries the design: **every fact is written once, in the file that is used**. A connection is written in the module's `module.c4`, and the comparison reads that file. A state machine is written in a JSON file, and the running code loads that file. Nothing is drawn a second time.
 
@@ -67,7 +67,7 @@ Members call one command. Seats get it from `shared/tools/diagrams/` (installed 
 | Command | Input | Returns | Fails |
 |---|---|---|---|
 | `diagrams check [--base <ref>]` | the working tree, uncommitted and new files included; `--base` defaults to the merge base with `origin/main` | every finding the change adds: code, file and line, what differs, what to write. Also, not as a failure: flows to read again, edges not judged. When the base has no `.c4` file (the pull request that brings the system in), nothing counts as added | 1: at least one added finding. 2: a tool could not run |
-| `diagrams check --all [--module <id>]` | the working tree | every finding, grouped by module, what each module still has to move, and the pages below `docs/` with an old diagram that no module owns | 1: the diagrams are invalid. 2: a tool could not run |
+| `diagrams check --all [--module <id>]` | the working tree | every finding, grouped by module, with those of no module at the end, and what each module still has to move | 1: the diagrams are invalid. 2: a tool could not run |
 | `diagrams show <view id or machine id>` | the working tree | Mermaid text on stdout, made at that moment and never committed. Without an id: the list of views and machines | 1: no such id |
 | `diagrams model [--ref <ref>]` | a commit or the working tree | `diagrams.model.v1` JSON, for `who-owns` | 1: the model is invalid, or the commit has no `.c4` file |
 | `diagrams snapshot --out <file>` | `HEAD` of a clone with the remote `origin`; the file already at that path, if there is one | [`diagrams.snapshot.v1`](#the-snapshot): commit, model, Mermaid of every view and machine, every finding, and what is new since the file it replaces. Written whole, then renamed into place | 1 or 2: the previous file stays |
@@ -113,7 +113,7 @@ A mismatch already on main never stops somebody else's change, and nobody keeps 
 | `anchor_not_found`, `anchor_wrong_owner` | the port or connection, and the anchor text |
 | `boundary_not_drawn` | the file |
 | our own rules, on model, flows and machines | the rule and the element, connection, view or state it is about |
-| `state_table` | the page, and the number of the table among its state tables |
+| `state_table`, `drawing_in_page` | the page, and the number of the table or drawing among those of its kind there |
 | `model_invalid` (LikeC4 refuses the text, or a `module.json` is not JSON) | the file and the message |
 
 With an invalid model nothing can be compared. When main itself is invalid (two merges that define the same thing), a change is judged only by the errors it adds, so the repair and everybody else's work can still merge.
@@ -133,11 +133,11 @@ The refusal exists because the Owner asked for it (a diagram that differs from t
 
 The commands keep no state. Whether a module has moved is worked out from its files at each run and never recorded. The states a runner goes through are those of its definition.
 
-**A module has moved** when it has a function view, a data-flow view, and a machine or a `stateless` reason; none of its connections is `unclassified`; and its old diagrams are gone, from its own directory and from every other page its `module.json` lists. Copies of outside documents below `rag/` and the README files at the root do not count. Until then `check --all` names what is missing; when one of these is undone later, the module counts as not moved again.
+**A module has moved** when it has a function view, a data-flow view, and a machine or a `stateless` reason; and none of its connections is `unclassified`. Until then `check --all` names what is missing, with the pages that still draw by hand; when one of these is undone later, the module counts as not moved again.
 
 **A finding on a moved module** that a change adds is refused before main, and the author corrects the code or the diagram. When main gets one anyway (two merges that disagree, or a better rule or index), the owners at both ends are told once, and every `todo start` on the module shows it until it is gone; other changes are not stopped.
 
-**A table of states and events** in a page is such a finding, `state_table`: it is a state diagram that no code runs, so nothing notices when it is no longer true. Only the header is read: one cell names an event, and the same or another cell a state or what comes next. It counts on the pages of a moved module and on pages that no module owns, not on those of a module that has not moved. A pull request that changes only text skips the check, so a table can reach main that way; its owner is then told like for any other finding.
+**A diagram in a page** is such a finding, because nothing notices when it is no longer true: a Mermaid block is `drawing_in_page`, a table of states and events `state_table`. Of a table only the header is read: one cell names an event, and the same or another cell a state or what comes next. Both count on the pages of a moved module and on pages that no module owns, not on those of a module that has not moved, nor in copies of outside documents below `rag/` and the README files at the root. A drawing does not make a module not moved: that is no finding, so nothing would refuse it. A pull request that changes only text skips the check, so either can reach main that way; the owner is then told like for any other finding. States or flows drawn with plain text and arrows are **not found**.
 
 A product whose code is elsewhere (its `module.json` lists no code file, tests aside) has only ports here, needs no `entry` on them and no `caller` on its connections, and counts as moved when none of its connections is `unclassified`.
 
@@ -261,7 +261,7 @@ Every `id`, `from` and `to` is a full id (`module`, `module.part`, `module.port`
 | Connections between parts inside the C# and Swift apps | **partly found**: the C# rule sees 38 % of the real file pairs, Swift the same or less, both without a wrong one |
 | Every process, network and MCP connection is drawn | each file that opens one must be named by a drawn connection. A second connection from an already named file can be missed |
 | `injected` connections | a drawn one has both its functions. **One that is not drawn is not found** |
-| A state diagram shows the running machine | complete for the machine: it is the loaded file. Shell and Python read only a flat one, which `check` enforces. **Not found**: a file name put together at run time, a loader that writes the full repository path, a script of another module, PowerShell, and a program without the ending `.sh` or `.py` |
+| A state diagram shows the running machine | complete for the machine: it is the loaded file, and one that no program file loads is refused (`machine_not_loaded`; not judged when the code puts the name together at run time). Shell and Python read only a flat one, which `check` enforces. **Not found for the flat rule**: a file name put together at run time, a loader that writes the full repository path, a script of another module, PowerShell, and a program without the ending `.sh` or `.py` |
 | A module with hand-written state outside a machine | **not found**. The owner and the audit look for it |
 | Data-flow diagram | every hop is a drawn and checked connection; every store has one writing module |
 | Order, contents, missing flows, behaviour on failure | **a reader**: the owner at each change (`check` names the flows to read again), Eternity at a design audit |
