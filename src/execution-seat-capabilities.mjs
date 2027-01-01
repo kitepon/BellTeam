@@ -2,6 +2,7 @@
 // Contract and field definitions: docs/architecture/modules/execution/seat-capabilities.md.
 // No I/O, no MCP calls, no HTTP assembly, no timeline projection, no action dispatch.
 import { isMachineHarness } from './agent-launch-error.mjs'
+import { HARNESS_TABLE } from './members/harness-table.mjs'
 
 export const SEAT_CAPABILITIES_SCHEMA = 'bellteam.seat-capabilities.v1'
 export const OBSERVE_RESULT_SCHEMA = 'aiterm.pty-observe-result.v1'
@@ -12,13 +13,9 @@ export const CAPABILITY_STATUS = Object.freeze({
   UNAVAILABLE: 'unavailable',
 })
 
-const RELEASED_TUI_HARNESSES = new Set([
-  'claude-code',
-  'codex-cli',
-  'grok-cli',
-  'cursor-cli',
-  'antigravity-cli',
-])
+// harness-table.md: the TUI names of the released harnesses (a harness that has only a machine name has none).
+const RELEASED_TUI_HARNESSES = new Set(Object.values(HARNESS_TABLE)
+  .filter(({ runsCli, aiterm }) => runsCli && aiterm.cli !== aiterm.machine).map(({ aiterm }) => aiterm.cli))
 
 const OBSERVED_STATES = new Set([
   'busy',
@@ -45,18 +42,15 @@ export const UNPUBLISHED_OPERATIONS = Object.freeze([
   'revert',
 ])
 
-const MCP_CONTROL_HARNESSES = new Set([
-  'claude-machine',
-  'codex-machine',
-])
-
 // Released 0.70.124:
 // - claude_approval explicitly handles both claude-code (screen) and claude-machine (claudeMachineApproval).
 // - agent_approval captures a tmux TUI pane and presses keys (codex-cli only); codex-machine approvals arrive on the stream.
-const APPROVAL_TOOL_BY_HARNESS = Object.freeze({
-  'claude-code': 'claude_approval',
-  'claude-machine': 'claude_approval',
-  'codex-cli': 'agent_approval',
+// What a released Aiterm offers per launch name: facts of the wire, not of the member's harness.
+const OFFERED = Object.freeze({
+  'claude-code': { approvalTool: 'claude_approval' },
+  'claude-machine': { approvalTool: 'claude_approval', mcpControls: true },
+  'codex-cli': { approvalTool: 'agent_approval' },
+  'codex-machine': { mcpControls: true },
 })
 
 const isRecord = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
@@ -219,7 +213,7 @@ function evaluatePublishedOperation(operation, harness, toolsByName) {
   }
 
   if (operation === 'approval_inspect_respond') {
-    const toolName = APPROVAL_TOOL_BY_HARNESS[harness] ?? null
+    const toolName = OFFERED[harness]?.approvalTool ?? null
     if (!toolName) return capability(CAPABILITY_STATUS.UNSUPPORTED, 'harness_unsupported')
     return inspectToolSchema(toolsByName, toolName, harness, props => {
       if (!schemaHasEnumValues(props.action, ['inspect', 'respond'])) return 'contract_schema_unsupported'
@@ -253,7 +247,7 @@ function evaluatePublishedOperation(operation, harness, toolsByName) {
   }
 
   if (operation === 'mcp_controls') {
-    if (!MCP_CONTROL_HARNESSES.has(harness)) return capability(CAPABILITY_STATUS.UNSUPPORTED, 'harness_unsupported')
+    if (!OFFERED[harness]?.mcpControls) return capability(CAPABILITY_STATUS.UNSUPPORTED, 'harness_unsupported')
     return inspectToolSchema(toolsByName, 'stream_send', harness, props => (
       schemaHasType(props.session_id, 'string')
       && schemaHasType(props.lines, 'array')

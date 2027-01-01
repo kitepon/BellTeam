@@ -8,6 +8,8 @@ const KEY_NAME = OPENCODE_KEY_NAMES[0]
 const FUELS = new Map([['google-ai-plan', 'trial'], ['google', 'credit']])
 const FUEL_NAMES = { trial: 'Ultraお試し', credit: 'APIキー' }
 
+// A running or approval-blocked turn already runs on its fuel and words join it.
+export const openCodeTurnUnderWay = seen => seen?.state === 'busy' || seen?.state === 'blocked' || seen?.reason === 'machine_starting'
 export const providerOf = model => typeof model === 'string' && model.includes('/') ? model.slice(0, model.indexOf('/')) : null
 export const fuelOf = model => FUELS.get(providerOf(model)) ?? null
 export const fuelProvider = fuel => [...FUELS].find(([, name]) => name === fuel)?.[0] ?? null

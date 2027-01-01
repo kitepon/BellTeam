@@ -222,6 +222,7 @@ model {
   execution.clones -[calls]-> execution.resources
   execution.clones -[calls]-> execution.turns
   execution.clones -[calls]-> execution.remote
+  execution.clones -[calls]-> execution.accounts
   execution.accounts -[calls]-> diagrams.p_runner
     execution.configuration -[calls]-> execution.accounts
   execution.configuration -[calls]-> execution.client
@@ -1218,6 +1219,7 @@ views {
     conversation.parent -> execution.p_turn 'notify with clone'
     execution.turns -> execution.clones 'route before any main-seat logic'
     execution.clones -> execution.clone_registry 'read the row'
+    execution.clones -> execution.accounts 'OpenCode: fuel of an idle clone, a stale one is closed'
     execution.clones -> aiterm.p_mcp_tools_stdio 'resume if hibernated, then pty_send'
     execution.clones <- aiterm.p_mcp_tools_stdio 'receipt'
     execution.clones -> gemini-web.p_gemini_web_seat_developeraccessallowed_only 'gemini-web Bot: run in clone mode'
