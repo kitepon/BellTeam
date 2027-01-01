@@ -96,7 +96,8 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   const all = () => Object.values(data.clones)
   const restoreTimers = () => { for (const clone of all()) if (clone.state === 'standby') arm(clone) }
   const leaseFor = taskKey => all().find(clone => clone.keys[taskKey] && !LEASE_FREE.has(clone.state))
-  const launched = sessionName => all().find(clone => clone.sessionName === sessionName && (LAUNCHED.has(clone.state) || ['standby', 'reserving'].includes(clone.state)))
+  // A record being removed takes no new bind: its start would be left with nobody on it.
+  const launched = sessionName => all().find(clone => clone.sessionName === sessionName && !clone.discarding && (LAUNCHED.has(clone.state) || ['standby', 'reserving'].includes(clone.state)))
   // Saves run one after another; the lease calls below save without joining the mutation queue.
   let saving = Promise.resolve()
   const save = () => {
@@ -421,7 +422,10 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   // Nothing is held: a new record goes, a standby clone returns with its old idle time.
   const abandon = async clone => {
     // The task stays on a new record: if the folder removal fails, the sweep needs it to come here again.
-    if (clone.reuseIdleSince === undefined) return discard(clone)
+    if (clone.reuseIdleSince === undefined) {
+      clone.discarding = true
+      return discard(clone)
+    }
     clone.idleSince = clone.reuseIdleSince
     delete clone.task
     delete clone.reserved
@@ -773,8 +777,10 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   // A start whose answer was lost, or a child restart in between: the chart says whether this session holds the task.
   const settleReservation = async clone => {
     const { taskKey } = clone.task
+    if (clone.keys[taskKey]) touched.delete(clone.keys[taskKey])
     const task = (await taskStates([taskKey]))[taskKey]
-    if (!task || task === 'unknown') return
+    // A bind or confirm during the read makes it stale: the next sweep reads again.
+    if (!task || task === 'unknown' || touched.has(clone.keys[taskKey])) return
     if (task.status === 'in-progress') {
       if (task.holderSession === clone.sessionName) return proceed(clone, clone.prompt)
       if (task.holderSession == null) return
