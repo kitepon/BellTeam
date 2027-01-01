@@ -107,7 +107,7 @@ flowchart TD
   Pending --> Access["authorizeAIUse<br/>本人権利または初期guide"]
   Access --> Post["BackgroundMessageSend<br/>実行時間を確保してPOST"]
   Post --> Ack["ackのIDを照合<br/>timeline.acceptSend"]
-  Ack --> Read["activeなら会話・一覧を再取得"]
+  Ack --> Read["送信ボタンを戻す<br/>activeなら会話・一覧を再取得"]
   Read --> Visible["履歴IDと仮発言を照合<br/>配送状態を画面へ"]
   Access -->|"認証失敗"| AuthFail["仮発言を除去・入力を戻す<br/>requireLoginしてreturn"]
   Access -->|"その他の失敗"| PreFail["仮発言を除去・入力を戻す<br/>activeならload・エラー表示・診断<br/>結果不明の判定はしない"]
