@@ -196,7 +196,7 @@ test('an Owner pause at the close or the wake files no diagnostic and the seat i
     const self = fake({ resume: async () => { if (paused) throw Object.assign(new Error('paused'), { code }); return true } })
     run(self, { route_since: later }); await setImmediate(); await setImmediate()
     assert.deepEqual(self.errors, [], code)
-    paused = false; self.routeResumes.set(`s1@${later}`, Date.now() - 1)
+    paused = false; self.routeResumes.get(`s1@${later}`).retryAt = Date.now() - 1
     run(self, { route_since: later }); await setImmediate(); await setImmediate()
     assert.equal(self.calls.length, 2); assert.equal(self.routeResumes.size, 0, 'resumed')
   }
