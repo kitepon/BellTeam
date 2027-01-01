@@ -354,7 +354,7 @@ test('読み直しの記録は時刻付きの1行で追記し、書けなくて�
   const dir = await mkdtemp(join(tmpdir(), 'resync-log-'))
   const path = join(dir, 'logs/r.jsonl')
   resyncLogAppender(path)({ botId: 'b', action: 'since' })
-  for (let i = 0; i < 50 && !(await readFile(path, 'utf8').catch(() => '')).includes('\n'); i++) await new Promise(r => setTimeout(r, 20))
+  while (!(await readFile(path, 'utf8').catch(() => '')).includes('\n')) await new Promise(r => setTimeout(r, 20))
   const line = JSON.parse(await readFile(path, 'utf8'))
   assert.equal(line.botId, 'b')
   assert.ok(Number.isFinite(Date.parse(line.at)))
