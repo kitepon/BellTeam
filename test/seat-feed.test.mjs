@@ -208,6 +208,7 @@ test('a terminal on an Aiterm without a cursor is read in the background and ask
   await new Promise(done => setTimeout(done, 10))
   assert.equal(changes, 1)
   assert.deepEqual(ids(await feed.list()), ['a:1'], 'held while the next call is open')
+  while (seen.length < 2) await new Promise(done => setTimeout(done, 5)) // a loaded runner may not have made the next call yet
   assert.deepEqual(seen[1], { wait_ms: 0 })
   await feed.stop()
 })
