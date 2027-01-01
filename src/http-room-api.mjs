@@ -72,10 +72,17 @@ export function createRoomApi({ bots, rooms, transport, sources, messagePage, ro
 
     const roomMessagesMatch = url.pathname.match(/^\/api\/rooms\/([a-z0-9-]+)\/messages$/u)
     if (roomMessagesMatch) {
-      await rooms.refresh()
       const roomId = roomMessagesMatch[1]
+      // The page checks the room itself (history.page in the conversation child: found, and for a Bot actor a member).
+      // Listing every room with its avatar before each page doubled the child's work per read (3 reads a second with one conversation open).
+      if (request.method === 'GET') {
+        try { return json(response, 200, await messagePage('rooms', roomId, url)) } catch (error) {
+          if (!/^ROOM_(?:NOT_FOUND|MEMBER_REQUIRED)$/u.test(error?.code ?? String(error?.message).split(':')[0])) throw error
+          return json(response, 404, { error: 'ROOM_NOT_FOUND' })
+        }
+      }
+      await rooms.refresh()
       if (!rooms.has(roomId)) return json(response, 404, { error: 'ROOM_NOT_FOUND' })
-      if (request.method === 'GET') return json(response, 200, await messagePage('rooms', roomId, url))
       if (request.method === 'POST') {
         const body = await readJson(request, MESSAGE_MAX_BYTES)
         const message = typeof body.message === 'string' ? body.message.trim() : ''
