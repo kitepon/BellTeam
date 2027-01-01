@@ -46,6 +46,7 @@
     "docs/adr/0006-owner-profile-behavior-acceptance.md",
     "docs/adr/0007-owner-profile-finalization.md",
     "docs/architecture/registry-details.md",
+    "docs/architecture/app-harness-list.md",
     "docs/profile-avatars.md",
     "docs/architecture/owner-language.md",
     "evidence/owner-profile/acceptance-matrix.md",
