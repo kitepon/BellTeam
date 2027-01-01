@@ -41,7 +41,7 @@ GoalCardはcreate、edit、pause（activeだけ）、resume（pausedだけ）、
 
 ## 変更・結果不明・取消
 
-流れの図：[module.c4](module.c4) の`apple_goals`。
+流れの図：[module.c4](module.c4) の`apple_goals`。状態の図：`apple-goal-change`（[goal-change.machine.json](../../../../ios/BellBot/BellBot/Core/goal-change.machine.json)）。`loading`／`mutating`／`loaded`／`needsRefresh`はこの状態から読む値。
 
 [change](../../../../ios/BellBot/BellBot/Core/GoalViewModel.swift#L159)はdeferでmutating解除。変更POSTが通ってもsnapshot不一致ならneedsRefreshを立てる。GET照合で現在値が取れた時はreadbackAfterUnknownをthrowし、操作の成立をconfirmedへ読み替えない。カードrunはerrorへ、editor保存はerrorを残して閉じない。変更POSTの取消も認証以外の失敗catchを通り、同じGET照合を試みる。GET照合の失敗は認証エラーもこの内側catchでunknownOutcomeとなり、needsRefreshと診断へ返す。
 

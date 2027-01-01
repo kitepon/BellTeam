@@ -277,6 +277,7 @@
 		F30ED3800A3A5C3EA05D379F /* WorkGraphTapUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BBC8C5C4354549F8CDE70F2 /* WorkGraphTapUITests.swift */; };
 		F40B349B3CD35547C901ED91 /* SeatCapabilitiesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D6BA6A9A0A1D76A0C96EFFF /* SeatCapabilitiesView.swift */; };
 		F4168A23679901FBCD893B9E /* LatticeChartUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6D57EF59E97FCE6C1EA9805 /* LatticeChartUITests.swift */; };
+		F44ACCCD3E78EB0E4383C18E /* goal-change.machine.json in Resources */ = {isa = PBXBuildFile; fileRef = 403545ADC9F9A6D3D78360EF /* goal-change.machine.json */; };
 		F4DE428FC58C42684BD79050 /* UserRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = C575D107F7787F699274D3E1 /* UserRules.swift */; };
 		F4E28EAECE529EA885542A2D /* OnboardingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37AF152E2DF0BD72789A33E8 /* OnboardingTests.swift */; };
 		F5BD3CF8DF8448911A5619E8 /* PreviewFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5FB291F103F8489EC171FD0 /* PreviewFixtures.swift */; };
@@ -418,6 +419,7 @@
 		3C31E76D76A3C99D5754050E /* DesktopWorkspaceUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopWorkspaceUITests.swift; sourceTree = "<group>"; };
 		3D64B86E479E381CE5BE0CB7 /* ThisMac.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThisMac.swift; sourceTree = "<group>"; };
 		3ED75510982B1EB782A05617 /* quote-jump.machine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "quote-jump.machine.json"; sourceTree = "<group>"; };
+		403545ADC9F9A6D3D78360EF /* goal-change.machine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "goal-change.machine.json"; sourceTree = "<group>"; };
 		424FB6935CBC2D5F63E80B20 /* MemoryKnowledgeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryKnowledgeView.swift; sourceTree = "<group>"; };
 		433D1F91A9177540E9A9C5A3 /* RateLimitFallback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RateLimitFallback.swift; sourceTree = "<group>"; };
 		43A258F77FFF85F8B7D633F6 /* HarnessAuthenticationFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessAuthenticationFlow.swift; sourceTree = "<group>"; };
@@ -801,6 +803,7 @@
 				2DA4E9B64A2516F75A7E8655 /* ConversationDraft.swift */,
 				C1591BB8E9DBEBF507281786 /* ConversationTimelineState.swift */,
 				0A434D3B6DCF9DE44A26B9FF /* DataRetention.swift */,
+				403545ADC9F9A6D3D78360EF /* goal-change.machine.json */,
 				9ACA35546635F6D2015D125D /* GoalModels.swift */,
 				7B16BBA5C8EA43B9DAEB489C /* GoalViewModel.swift */,
 				9F51DBDD6CAD12366084FB39 /* harness-login.machine.json */,
@@ -1337,6 +1340,7 @@
 				8F2F5F14099453A68BEB7BB1 /* account-limit-reset.machine.json in Resources */,
 				6A6327F95C013CFEC28CA92D /* ai-stop.machine.json in Resources */,
 				266B27C955177E6F730960BD /* exclusion-removal.machine.json in Resources */,
+				F44ACCCD3E78EB0E4383C18E /* goal-change.machine.json in Resources */,
 				334DFE117ABC77075ACAE42C /* harness-login.machine.json in Resources */,
 				11044DC19D395F4E4E453C49 /* job-title-default.machine.json in Resources */,
 				D09E4DE07C0D3C69E31C861D /* one-password-check.machine.json in Resources */,
