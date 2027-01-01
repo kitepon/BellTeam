@@ -2,6 +2,7 @@ import { fuzzyScore } from './fs-worker.mjs'
 import { baseName, parentPath } from './path-input.mjs'
 export const WORKSPACE_PANEL_JS = `
 import { createRunner } from './runner.mjs'
+import renderModeMachine from './machines/render-mode.mjs'
 import rtcMachine from './machines/rtc.mjs'
 ${fuzzyScore.toString()}
 ${parentPath.toString()}
@@ -789,12 +790,13 @@ function sendBrowserWs(msg) {
 // script-less sandboxed iframe (no allow-scripts, CSP script-src none inside the document), never executed. Two frames
 // alternate so a refresh swaps in without a flash and keeps the scroll position. Input is sent back as domInput. ----
 const DOM_FALLBACK_REASONS = ['large_canvas_or_webgl', 'active_video', 'large_cross_origin_iframe', 'dom_size_limit', 'asset_error_burst', 'height_mismatch', 'dom_render_error']
-const dom = { mode: null, pinned: 'auto', reason: '', front: 0, key: '', token: 0, scrollUntil: 0, pendingScroll: null, resumed: false, viewport: { width: 1280, height: 800 } }
+// mode is the state of render-mode.machine.json (null while unknown); the rest is data.
+const dom = { get mode() { return renderModeState.value === 'unknown' ? null : renderModeState.value }, pinned: 'auto', reason: '', front: 0, key: '', token: 0, scrollUntil: 0, pendingScroll: null, resumed: false, viewport: { width: 1280, height: 800 } }
 const domFrames = () => [$('domFrameA'), $('domFrameB')]
 
 function resetDom() {
   rtcPeer.send({ type: 'RESET' }); rtc.available = false
-  dom.mode = null; dom.pinned = 'auto'; dom.reason = ''; dom.key = ''; dom.token++; dom.pendingScroll = null
+  dom.pinned = 'auto'; dom.reason = ''; dom.key = ''; dom.token++; dom.pendingScroll = null
   for (const f of domFrames()) { f.removeAttribute('srcdoc'); f.classList.remove('front') }
   setRenderUi({ mode: null, pinned: 'auto', reason: '' })
 }
@@ -825,6 +827,14 @@ const rtcPeer = createRunner(rtcMachine, {
     reportUnsupported: () => sendBrowserWs({ type: 'webrtc_fallback', peerId: newPeerId(), reason: 'unsupported' }), // JPEG is already flowing; the server just learns why
     countRestart: () => { rtc.restarts++ },
     clearRestarts: () => { rtc.restarts = 0 },
+  },
+})
+
+const renderModeState = createRunner(renderModeMachine, {
+  guards: { pinnedAuto: () => dom.pinned === 'auto' },
+  actions: {
+    modeChanged: () => rtcPeer.send({ type: 'MODE_CHANGED' }), // a mode change is a fresh chance for WebRTC
+    reportDomFallback: ({ reason }) => { dom.reason = reason; sendBrowserWs({ type: 'domFallback', reason }) },
   },
 })
 
@@ -954,28 +964,35 @@ function showTextBar(show) {
   if (state.textBar) $('browserInsertText').focus()
 }
 
+const RENDER_EVENTS = new Map([[null, 'RESET'], ['dom', 'SERVER_DOM'], ['video', 'SERVER_VIDEO']])
+
 function setRenderUi(msg) {
-  if (msg.mode !== dom.mode) rtcPeer.send({ type: 'MODE_CHANGED' }) // a mode change is a fresh chance for WebRTC
+  if (!RENDER_EVENTS.has(msg.mode)) return
   if ('webrtcAvailable' in msg) { rtc.available = msg.webrtcAvailable === true; rtc.iceServers = Array.isArray(msg.iceServers) ? msg.iceServers : [] }
-  dom.mode = msg.mode; dom.pinned = msg.pinned || 'auto'; dom.reason = msg.reason || ''
-  if (msg.mode !== 'dom') dom.token++ // a snapshot still loading must not swap in after a switch to video
-  document.querySelector('.browser-stage').classList.toggle('dom-on', msg.mode === 'dom')
+  dom.pinned = msg.pinned || 'auto'; dom.reason = msg.reason || ''
+  renderModeState.send({ type: RENDER_EVENTS.get(msg.mode) })
+  showRenderMode()
+}
+
+function showRenderMode() {
+  if (dom.mode !== 'dom') dom.token++ // a snapshot still loading must not swap in after a switch to video
+  document.querySelector('.browser-stage').classList.toggle('dom-on', dom.mode === 'dom')
   const unsupported = dom.reason === 'dom_unsupported'
-  const auto = msg.mode === 'video' && dom.pinned === 'auto' && DOM_FALLBACK_REASONS.includes(dom.reason)
+  const auto = dom.mode === 'video' && dom.pinned === 'auto' && DOM_FALLBACK_REASONS.includes(dom.reason)
   rtc.autoLabel = auto ? dom.reason : ''
   syncRtc()
   updateVideoLabel()
   syncTextBar()
   document.querySelectorAll('[data-rm]').forEach(b => {
-    b.classList.toggle('active', b.dataset.rm === msg.mode)
+    b.classList.toggle('active', b.dataset.rm === dom.mode)
     if (b.dataset.rm === 'dom') { b.disabled = unsupported; b.title = unsupported ? t('browser.domUnsupported') : '' }
   })
 }
 
 function domFallback(reason) {
-  if (dom.pinned !== 'auto' || dom.mode !== 'dom') return
-  sendBrowserWs({ type: 'domFallback', reason })
-  setRenderUi({ mode: 'video', pinned: 'auto', reason })
+  if (dom.mode !== 'dom') return
+  renderModeState.send({ type: 'CLIENT_FALLBACK', reason })
+  if (dom.mode === 'video') showRenderMode()
 }
 
 function frameScroll(frame) {

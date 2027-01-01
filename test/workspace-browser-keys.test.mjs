@@ -12,7 +12,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 const FAKE_WS = `window.sent = []; window.WebSocket = class {
   static OPEN = 1
   constructor(url) { this.url = url; this.readyState = 1; window.socket = this; setTimeout(() => { this.onopen?.(); this.onmessage?.({ data: '{"type":"renderMode","mode":"video"}' }) }) }
-  send(text) { const m = JSON.parse(text); if (m.type.startsWith('webrtc_')) (window.rtc ||= []).push(m.type + (m.reason ? ' ' + m.reason : '')); if (['insertText', 'key', 'mouse'].includes(m.type)) window.sent.push(m.type === 'mouse' ? m.action : m.text ?? 'key:' + m.key) }
+  send(text) { const m = JSON.parse(text); if (m.type.startsWith('webrtc_') || m.type === 'domFallback') (window.rtc ||= []).push(m.type + (m.reason ? ' ' + m.reason : '')); if (['insertText', 'key', 'mouse'].includes(m.type)) window.sent.push(m.type === 'mouse' ? m.action : m.text ?? 'key:' + m.key) }
   close() {}
 }`
 
@@ -192,4 +192,25 @@ test('the WebRTC peer follows rtc.machine.json', { skip: binary ? false : 'no ch
   await mode('dom'); await mode('video'); await sent()
   await mode('dom')
   assert.deepEqual(await sent(), ['webrtc_close'])
+})
+
+test('the render mode follows render-mode.machine.json: client fallback only under auto', { skip: binary ? false : 'no chromium' }, async t => {
+  const p = await openPanel(t)
+  await p.goto('/panel')
+  const server = async msg => { await p.run(`socket.onmessage({ data: JSON.stringify(${JSON.stringify(msg)}) })`); await sleep(700) } // the height check runs 400 ms after a snapshot
+  const snapshot = n => server({ type: 'dom_snapshot', targetId: 't' + n, baseUrl: 'https://x/', html: '<p>a</p>', docHeight: 5000 })
+  const look = () => p.run('({ sent: (window.rtc || []).splice(0), dom: document.querySelector(".browser-stage").classList.contains("dom-on"), active: document.querySelector("[data-rm].active")?.dataset.rm ?? null })')
+
+  await server({ type: 'renderMode', mode: 'dom', pinned: 'dom' })
+  await snapshot(1)
+  assert.deepEqual(await look(), { sent: [], dom: true, active: 'dom' })
+
+  await server({ type: 'renderMode', mode: 'dom', pinned: 'auto' })
+  await server({ type: 'renderMode', mode: 'nonsense' })
+  assert.deepEqual(await look(), { sent: [], dom: true, active: 'dom' })
+  await snapshot(2)
+  assert.deepEqual(await look(), { sent: ['domFallback height_mismatch'], dom: false, active: 'video' })
+
+  await server({ type: 'renderMode', mode: null })
+  assert.deepEqual(await look(), { sent: [], dom: false, active: null })
 })

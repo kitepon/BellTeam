@@ -108,7 +108,7 @@ test('Bot内部リスナーからのワークスペースAPIアクセスは全�
   assert.match(await panelHtml.text(), /id="toggleSidebarBtn"/)
 
   // The state machine runner the page imports, under the panel cookie and CSP
-  for (const name of ['runner.mjs', 'definition.mjs', 'xstate/xstate.esm.js', 'machines/rtc.mjs']) {
+  for (const name of ['runner.mjs', 'definition.mjs', 'xstate/xstate.esm.js', 'machines/rtc.mjs', 'machines/render-mode.mjs']) {
     const script = await fetch(`${ownerBase}/api/workspace/panel/${name}`, { headers: { cookie: cookiePair } })
     assert.equal(script.status, 200, name)
     assert.match(script.headers.get('content-security-policy'), /script-src 'self'/)

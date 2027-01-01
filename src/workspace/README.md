@@ -267,16 +267,7 @@ Contract: Ink's browser README (`dom_patch`). The panel keeps `base = {seq, html
 
 Contract: [browser-dom-webrtc-hybrid-design.md](/srv/bellteam/bots/bot-7b140b27/docs/browser-dom-webrtc-hybrid-design.md); server side is Ink's `src/browser/` (additive WS messages only). The panel never runs page script: the server sanitises (scripts, `on*`, `javascript:` removed, `<meta CSP script-src 'none'>`, `data-bt-id` tags) and the panel shows the snapshot in an `<iframe sandbox="allow-same-origin">` with no `allow-scripts`. `allow-same-origin` is only there so the panel can attach listeners and scroll the document.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Unknown: connectBrowserSession (resetDom)
-  Unknown --> DOM: renderMode dom
-  Unknown --> Video: renderMode video
-  DOM --> Video: renderMode video (server signal / pill)
-  DOM --> Video: client signal -> send domFallback, switch at once (pinned auto only)
-  Video --> DOM: renderMode dom (pill DOM, or new page under auto)
-  note right of Video: reason in the fallback list and pinned auto -> the pill says 映像 (自動); dom_unsupported -> DOM button disabled
-```
+The render mode states are [render-mode.machine.json](render-mode.machine.json). A fallback reason under `auto` makes the pill say `映像 (自動)`; `dom_unsupported` disables the DOM button.
 
 | Piece | Behaviour |
 | --- | --- |
