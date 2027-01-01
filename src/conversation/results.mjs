@@ -76,9 +76,7 @@ export function validateConversationResult(method, value) {
     case 'assets.save': if (!asset(value)) invalid(); return true
     case 'assets.saveAll': if (!array(asset)(value)) invalid(); return true
     case 'call.receive': return fields(value, { delivery: oneOf('queued', 'running', 'steered', 'delivered'), delivery_id: nonempty, target: id })
-    // pending: a Bot's read was deferred, so the Body polls again soon. An older child sends none.
-    case 'observation.poll': return fields(value, { applied: value => value === true }, { pending: value => typeof value === 'boolean' })
-    case 'display.words': return fields(value, { applied: value => value === true })
+    case 'observation.poll': case 'display.words': return fields(value, { applied: value => value === true })
     case 'fork.sweep': return fields(value, { relayed: integer, owed: integer })
     default: invalid()
   }
