@@ -13,6 +13,7 @@
     "src/browser/file-transfer.mjs",
     "src/browser/interact.mjs",
     "src/browser/engine.mjs",
+    "src/browser/render-mode.machine.json",
     "src/browser/gemini-tab.mjs",
     "src/browser/cookie-export.mjs",
     "src/browser/google-login.mjs",

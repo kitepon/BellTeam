@@ -45,12 +45,12 @@ Initial `absent` without a sidecar endpoint, else `unknown`. "bad" = a slot wedg
 
 ### 2. render-mode
 
-| State | SET video | SET dom | SET auto | FALLBACK (signal, size, login page, client) | RENDER_ERROR (`dom_render_error`) | NAVIGATED to another non-login URL |
-| --- | --- | --- | --- | --- | --- | --- |
-| video (pinned, initial) | video | dom | auto.dom | - | - | - |
-| dom (pinned) | video | dom | auto.dom | - | - | - |
-| auto.dom | video | dom | auto.dom | auto.video (sets `fallbackUrl`) | auto.video (sets `fallbackUrl`) | - |
-| auto.video | video | dom | auto.dom | - | - | `fallbackUrl` set: auto.dom; else - |
+| State | SET video | SET dom | SET auto | FALLBACK (signal, size, login page, client, `dom_render_error`; sets `fallbackUrl`) | NAVIGATED to another non-login URL |
+| --- | --- | --- | --- | --- | --- |
+| video (pinned, initial) | video | dom | autoDom | - | - |
+| dom (pinned) | video | dom | autoDom | - | - |
+| autoDom | video | dom | autoDom | autoVideo | - |
+| autoVideo | video | dom | autoDom | - | `fallbackUrl` set: autoDom; else - |
 
 SET dom and SET auto are refused before the machine when the driver cannot mirror the DOM. SET of the mode already held still sends the mode message (the action stays on the self transition).
 

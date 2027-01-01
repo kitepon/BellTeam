@@ -5,6 +5,8 @@ import { DOM_SIZE_LIMIT_BYTES, FALLBACK_REASONS, domSplice, sanitizeMirrorHtml }
 import { isAuthUrl, LOGIN_PAGE_REASON } from './login.mjs'
 import { isPeerId, webrtcConfig } from './webrtc.mjs'
 import { createGoogleLogin } from './google-login.mjs'
+import { createRunner } from '../diagrams/runner.mjs'
+import renderModeMachine from './render-mode.machine.json' with { type: 'json' }
 import { runSiteLogin } from './site-login.mjs'
 import { allocateBotDownloadPath, decodeInlineUploadPayload, readBotDownloadChunk, resolveBotUploadFile } from './file-transfer.mjs'
 import { assertSafeNavigationUrl, browserError, BrowserSettingsStore } from './settings.mjs'
@@ -220,16 +222,9 @@ export function createBrowserService({
     if (!id || activeSubscribers(session).length === 0) return
     if (session.viewportSet) void quiet(session.driver.setViewport(id, session.viewport))
     if (session.renderMode === 'dom') {
-      void session.driver.startDomWatch(id).catch(() => fallBackOnRenderError(session))
+      void session.driver.startDomWatch(id).catch(() => session.screen.send({ type: 'FALLBACK', reason: 'dom_render_error' }))
       requestSnapshot(session, 0)
     } else beginScreencast(session)
-  }
-
-  // fallbackUrl lets retryDomOnNavigation try the DOM view again on the next page.
-  function fallBackOnRenderError(session) {
-    if (session.pinned !== 'auto' || session.renderMode !== 'dom') return
-    session.fallbackUrl = session.currentUrl
-    setMode(session, 'video', 'dom_render_error')
   }
 
   // Page.startScreencast only emits after Chromium repaints, so a static page stays blank: take one screenshot right away.
@@ -283,6 +278,22 @@ export function createBrowserService({
     if (changed) switchStream(session, session.activeTargetId)
   }
 
+  // Which mode a session is in, and what changes it, is render-mode.machine.json. Only its actions set pinned and renderMode.
+  function renderModeRunner(session) {
+    return createRunner(renderModeMachine, {
+      guards: {
+        // Automatic fallback is per navigation: a new URL gets another DOM try.
+        anotherPage: () => supportsDom(session) && Boolean(session.fallbackUrl) && session.currentUrl !== session.fallbackUrl && !isAuthUrl(session.currentUrl),
+      },
+      actions: {
+        show: (_, { pinned, mode, reason }) => { session.pinned = pinned; setMode(session, mode, reason) },
+        rememberPage: () => { session.fallbackUrl = session.currentUrl },
+        forgetFallback: () => { session.fallbackUrl = null },
+        fellBack: event => setMode(session, 'video', event.reason),
+      },
+    })
+  }
+
   // Debounced and deduplicated resize: the last size wins when several panels are attached.
   function requestResize(session, rawWidth, rawHeight) {
     if (typeof session.driver.setViewport !== 'function' || !Number.isFinite(rawWidth) || !Number.isFinite(rawHeight)) return
@@ -315,10 +326,7 @@ export function createBrowserService({
   async function sendSnapshot(session) {
     const targetId = session.activeTargetId
     // Sign-in pages never go through the DOM mirror (no password form in a mirror); the user can still pin dom.
-    if (session.pinned === 'auto' && isAuthUrl(session.currentUrl)) {
-      session.fallbackUrl = session.currentUrl
-      return setMode(session, 'video', LOGIN_PAGE_REASON)
-    }
+    if (session.pinned === 'auto' && isAuthUrl(session.currentUrl)) return session.screen.send({ type: 'FALLBACK', reason: LOGIN_PAGE_REASON })
     if (secretTargets.has(targetId)) return
     session.domBusy = true
     try {
@@ -326,27 +334,15 @@ export function createBrowserService({
       if (session.renderMode !== 'dom' || session.activeTargetId !== targetId || activeSubscribers(session).length === 0) return
       const html = sanitizeMirrorHtml(raw.html, raw.baseUrl)
       const signal = raw.signals?.[0] ?? (Buffer.byteLength(html) > DOM_SIZE_LIMIT_BYTES ? 'dom_size_limit' : null)
-      if (signal && session.pinned === 'auto') {
-        session.fallbackUrl = session.currentUrl
-        setMode(session, 'video', signal)
-        return
-      }
+      if (signal && session.pinned === 'auto') return session.screen.send({ type: 'FALLBACK', reason: signal })
       session.lastSnapshot = { type: 'dom_snapshot', targetId, seq: ++session.domSeq, baseUrl: raw.baseUrl, viewport: raw.viewport,
         docHeight: raw.docHeight, scrollX: raw.scrollX, scrollY: raw.scrollY, html }
       for (const sub of session.subscribers) sendPicture(sub, session.lastSnapshot)
     } catch {
-      fallBackOnRenderError(session)
+      session.screen.send({ type: 'FALLBACK', reason: 'dom_render_error' })
     } finally {
       session.domBusy = false
       if (session.domDirty) { session.domDirty = false; requestSnapshot(session) }
-    }
-  }
-
-  // Automatic fallback is per navigation: a new URL gets another DOM try (a pinned or unsupported mode never retries).
-  function retryDomOnNavigation(session) {
-    if (session.pinned === 'auto' && session.renderMode === 'video' && supportsDom(session) && session.fallbackUrl && session.currentUrl !== session.fallbackUrl && !isAuthUrl(session.currentUrl)) {
-      session.fallbackUrl = null
-      setMode(session, 'dom', 'default')
     }
   }
 
@@ -446,7 +442,7 @@ export function createBrowserService({
           if (url && url !== entry.url && session.activeTargetId === targetId) dropStalePictures(session)
           if (url) entry.url = url
           if (title) entry.title = title
-          if (session.activeTargetId === targetId && url) { session.currentUrl = url; retryDomOnNavigation(session); maybeAutoLogin(session, targetId, url) }
+          if (session.activeTargetId === targetId && url) { session.currentUrl = url; session.screen.send({ type: 'NAVIGATED' }); maybeAutoLogin(session, targetId, url) }
           broadcastState(session)
         }
       }
@@ -624,6 +620,7 @@ export function createBrowserService({
       lastSnapshot: null, domSeq: 0, domTimer: null, domBusy: false, domDirty: false, fallbackUrl: null,
       lastActiveAt: now(),
     }
+    session.screen = renderModeRunner(session)
     const countFor = id => [...sessions.values()].filter(s => s.ownerBotId === id).length
     const previousCountForBot = countFor(session.ownerBotId)
     const previousTotalCount = sessions.size
@@ -1042,10 +1039,7 @@ export function createBrowserService({
             await session.driver.reload(session.activeTargetId)
           } else if (msg.type === 'setRenderMode' && ['auto', 'dom', 'video'].includes(msg.pinned)) {
             if (msg.pinned !== 'video' && !supportsDom(session)) throw browserError('BROWSER_DOM_UNSUPPORTED', 409, 'This browser engine cannot mirror the DOM; use video')
-            session.pinned = msg.pinned
-            if (msg.pinned === 'auto') session.fallbackUrl = null
-            if (msg.pinned === 'video') setMode(session, 'video', 'user')
-            else setMode(session, 'dom', msg.pinned === 'dom' ? 'user' : 'default')
+            session.screen.send({ type: `SET_${msg.pinned.toUpperCase()}` })
           } else if (msg.type === 'webrtc_offer') {
             const refuse = reason => wsConn.send({ type: 'webrtc_close', peerId: isPeerId(msg.peerId) ? msg.peerId : null, reason })
             if (session.renderMode !== 'video' || !webrtcOk(session) || views.get(wsConn).paused) return refuse('unavailable')
@@ -1079,10 +1073,7 @@ export function createBrowserService({
           } else if (msg.type === 'resize') {
             requestResize(session, msg.width, msg.height)
           } else if (msg.type === 'domFallback') {
-            if (session.pinned === 'auto' && session.renderMode === 'dom' && FALLBACK_REASONS.includes(msg.reason)) {
-              session.fallbackUrl = session.currentUrl
-              setMode(session, 'video', msg.reason)
-            }
+            if (FALLBACK_REASONS.includes(msg.reason)) session.screen.send({ type: 'FALLBACK', reason: msg.reason })
           } else if (msg.type === 'domInput' && ['click', 'input', 'key', 'scroll'].includes(msg.action)) {
             if (session.renderMode !== 'dom' || !supportsDom(session)) return
             const targetId = session.activeTargetId

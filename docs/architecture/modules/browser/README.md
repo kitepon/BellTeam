@@ -59,26 +59,7 @@ Attaching sends `state` to the newly attached subscriber only; the others are se
 
 新しいセッションは `pinned: video`・`renderMode: video`（理由 `default`。`domSnapshot` を持たないドライバーは `dom_unsupported`）で始まる。DOM の見張りも取り込みも、`setRenderMode` で `dom` か `auto` を受けるまで動かない。映像の実体は JPEG Screencast（WebRTC は下の節のとおり既定オフのまま）。`pinned` はセッションの寿命だけ持ち、保存しない（本体再起動でセッションごと消える）。
 
-```mermaid
-stateDiagram-v2
-  [*] --> Video: session created (pinned video)
-  Video --> Video: navigate / canvas / login page / domFallback (no change)
-  Video --> DOM: setRenderMode dom (pinned dom, user)
-  Video --> AutoDOM: setRenderMode auto (pinned auto)
-  DOM --> Video: setRenderMode video
-  DOM --> AutoDOM: setRenderMode auto
-  DOM --> DOM: snapshot failure / canvas / login page (pinned, no fallback)
-  AutoDOM --> AutoVideo: signal / size / failure / login page / domFallback
-  AutoVideo --> AutoDOM: URL changed (not an auth host) / setRenderMode auto
-  AutoDOM --> Video: setRenderMode video
-  AutoVideo --> Video: setRenderMode video
-  AutoDOM --> DOM: setRenderMode dom
-  AutoVideo --> DOM: setRenderMode dom
-  Video --> [*]: session closed
-  DOM --> [*]: session closed
-  AutoDOM --> [*]: session closed
-  AutoVideo --> [*]: session closed
-```
+方式の状態と移り方：[render-mode.machine.json](../../../../src/browser/render-mode.machine.json)（id `browser-render-mode`。状態 `video` / `dom` は固定、`autoDom` / `autoVideo` は `auto`）。
 
 購読者が0・全員が非表示の時の停止と再開は、どの状態でも同じ（状態は変えず、配信だけ止める）。`domSnapshot` を持たないドライバーは `dom` / `auto` を `BROWSER_DOM_UNSUPPORTED` で断り、`Video` のまま。パネルの切り替えは `DOM` と `映像` だけで、`auto` を送る自社クライアントは無い（公開契約としては残す）。
 
