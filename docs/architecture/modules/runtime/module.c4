@@ -850,7 +850,7 @@ views {
 
   dynamic view runtime_image_cleanup {
     title 'Old images are removed'
-    runtime.hostUpdater -> runtime.state 'after a verified swap: cleanup-deploy-images.py --rollback-image of the previous Body (deploy-cleanup.sh does the same); a failure marks only the cleanup as failed'
+    runtime.hostUpdater -> runtime.state 'after a verified swap: cleanup-deploy-images.py --rollback-image of the previous Body; a failure marks only the cleanup as failed'
     runtime.state <- runtime.restorePoints 'without --rollback-image: the image of the newest validated restore point is the rollback'
     runtime.state -> system.p_programs 'list containers and BellTeam images, print the plan keeping referenced images, the rollback and the newest unused cloudflared; skip newly referenced ones; docker image rm --no-prune by reference, checking references and tags before each'
   }

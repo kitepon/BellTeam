@@ -2,11 +2,9 @@
 
 オーナーのサーバーへ入れる前の確認（3 つの確認と、保存済みデータを書き換える変更の操作）と、本番用置き場へ昇格させる前の確認の区別は [AGENTS.md](../AGENTS.md) の「本番と反映」に従う。オーナーのサーバーへ入れる時は、センチが確認した対象 SHA・image を使う（配布・image 実装担当はモリー、実行判断はトロニー）。本番用置き場へは、オーナーのサーバーで使った同じ digest を昇格する。
 
-正規入口は引き続き`scripts/deploy.sh`一回。imageを指定しない従来のbuild経路も残る。内部の停止・再作成の個別許可とメンバーの稼働条件は維持し、試験合格だけを本番実行許可とはしない。
-
 ## 開発者用の置き場と本番用への昇格
 
-置き場は二つだけで、製品に切り替えの設定はない。開発者用は先行公開（prerelease）の更新カタログ、本番用は Latest の更新カタログ。開発者用を読むのはオーナーのサーバー（内部 Compose 差分の `BELLTEAM_UPDATE_CHANNEL: candidate`）と試験の箱だけで、利用者は本番用を読む。
+置き場は二つだけで、製品に切り替えの設定はない。開発者用は先行公開（prerelease）の更新カタログ、本番用は Latest の更新カタログ。開発者用を読むのはオーナーのサーバー（更新の仕組みが保持する構成の `BELLTEAM_UPDATE_CHANNEL: candidate`。設定先は[内部運用の外付け差分](../distribution/internal/README.md)）と試験の箱だけで、利用者は本番用を読む。
 
 ### 開発者用（main へ入るたび自動）
 
@@ -45,8 +43,8 @@ gh workflow run promote-update-catalog.yml --repo kitepon/BellTeam --ref main -f
 
 ## 反映前に揃えるもの
 
-- cleanなmain checkoutと、センチが受け入れた`repo@sha256:完全digest`。候補imageのsource revision/distribution.jsonと対象Git SHAの対応、arch・CLI実版・必要な試験結果を照合する。latestタグや別の再buildを代用しない。
-- [内部Compose差分](../distribution/internal/README.md)の保存先、既存HOME/data/Throughline追加bind/Cursor volume、内部profileの固定SHA/hash。imageが同じでも実効profileは内部で異なることを記録する。
+- センチが受け入れた`repo@sha256:完全digest`。候補imageのsource revision/distribution.jsonと対象Git SHAの対応、arch・CLI実版・必要な試験結果を照合する。latestタグや別の再buildを代用しない。
+- [内部運用の外付け差分](../distribution/internal/README.md)：既存HOME/data、Cursor volume、内部profile。imageが同じでも実効profileは内部で異なることを記録する。
 - 整合したデータの復旧点と旧image、Cursor volumeを含む戻し方。処理待ち一覧の控えだけを全データbackupと呼ばない。
 - 既存の稼働条件と反映担当。作業中の席を止めてquietを作らず、結果不明の配送も別に正規復旧へ渡す。
 
@@ -58,21 +56,4 @@ gh workflow run promote-update-catalog.yml --repo kitepon/BellTeam --ref main -f
 
 `roots.json` の `nodeDefaultRootsPem` は、同じ固定local image IDから起動した採取プロセスでの [tls.getCACertificates("default")](https://nodejs.org/api/tls.html#tlsgetcacertificatestype) の原PEM配列。`nodeBundledRootsPem` は従来の同梱根として別に保持する。採取には製品設定・稼働volumeを渡さず、配備先の環境変数/起動flag/追加CA・アプリが明示するca設定や後から変更する既定根を再現するものではない。CA採取失敗を同梱根で代替せず、既workflowの失敗と不完全artifactとして扱う。通常TLSの実接続と、稼働設定に対応するCA受入は反映前に別途確認する。
 
-受入済みdigestと観測から除く実行担当Botを環境変数へ指定し、正規入口を呼ぶ。
-
-```sh
-BELLTEAM_DEPLOY_IMAGE='ghcr.io/kitepon/bellteam-server@sha256:受入済みの完全digest' \
-BELLTEAM_DEPLOY_QUIET_EXCEPT='bot-実行担当' \
-sh scripts/deploy.sh
-```
-
-入口はcommitをGitHub mainへpushし、本番checkoutをff-onlyで取り込んで処理待ち一覧を控える。指定image経路は本番側で切り離した`scripts/deploy-image.sh`へ進み、次の順で一度反映する。
-
-1. 公開compose＋内部overlayをrepo絶対pathで指定する。projectはbellteam、内部profileは同checkoutのsrc/distribution-profile.mjs。
-2. 指定 digest を取得し、その image から互換の Cursor 更新 script と updater 用 compose を読み出す（a451 以降 `bellteam-update-cursor` は空の互換入口）。本体を停止しない。
-3. 既存 quiet① → 互換 updater 段 → 既存 quiet② → 同 digest の compose up。再 build せず、up 時も別 image を pull しない。
-4. 既存のdeployログ/exit、health、実CLI版とBot状態を返す。反映担当は実image/source/profile/永続状態も照合する。
-
-抽出updaterは同じrepo cwd/COMPOSE_FILE/project/image/profile環境を引き継ぐ。共有update-cursor.shは書き換えず、内部adapterで既存2地点のquietを維持する。public installerのstop→Cursor→upと同じ停止順だとは説明しない。
-
-取得・抽出・quiet①の失敗ではCursor/upを実行しない。Cursor失敗/quiet②失敗ではupしない。旧本体は入替前まで稼働するが、Cursor更新を試みた後のvolumeは変更されている場合がある。旧imageだけで全CLIが元に戻るとはせず、受入済みの復元手順を使う。結果不明時に入口を二度呼んだり、旧本文を自動で送り直さない。
+入れ替えは更新の仕組み（`/api/updates`）で行う。入れる順と入れ替え前の確認は [AGENTS.md](../AGENTS.md) の「本番と反映」に従う。

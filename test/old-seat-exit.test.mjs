@@ -25,7 +25,8 @@ function fake({ rows = [], launches = {}, observations = {} } = {}) {
     if (name === 'pty_close') return { structuredContent: { outcome: 'closed' } }
     throw new Error(`unexpected ${name}`)
   } }
-  const self = { client, activity: new SeatActivity(), session: bot => bot.session ?? bot.id, readRuntimeLaunches: async () => launches }
+  const self = { client, activity: new SeatActivity(), session: bot => bot.session ?? bot.id, readRuntimeLaunches: async () => launches,
+    dropSessions: () => calls.push('dropSessions') }
   return { calls, run: bots => AitermTransport.prototype.closeOldSeats.call(self, bots) }
 }
 
@@ -42,6 +43,7 @@ test('closes only quiet seats an account move left; the current seat, forks, dor
   })
   assert.deepEqual(await run([bot]), ['bot-a', 'bot-a-1st-old'])
   assert.deepEqual(calls.filter(call => call.startsWith('pty_close')), ['pty_close:bot-a', 'pty_close:bot-a-1st-old'])
+  assert.equal(calls.at(-1), 'dropSessions', 'seats ended here: the held seat list is dropped')
   assert.ok(!calls.some(call => /bot-a-2nd-mwc5$|fork|gone|bot-b/u.test(call)), calls.join(' '))
 })
 

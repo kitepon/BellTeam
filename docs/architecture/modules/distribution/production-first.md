@@ -14,7 +14,7 @@ The Owner allowed the automatic build on each main merge, for the developer repo
 
 ## The Owner's server
 
-`BELLTEAM_UPDATE_CHANNEL: candidate` on the `bellteam` service in `distribution/internal/compose.overlay.yaml`, the model only `scripts/deploy.sh` uses. A Body swap there passes it to both host updaters in the same recreate. The labs set their candidate channel as today.
+`BELLTEAM_UPDATE_CHANNEL: candidate` on the `bellteam` service in the model the updater holds for that install. A Body swap there passes it to both host updaters in the same recreate. The labs set their candidate channel as today.
 
 ## Naming the tested catalog
 

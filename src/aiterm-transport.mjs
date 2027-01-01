@@ -116,6 +116,8 @@ const killedFromOutside = error => error?.code === 'AITERM_WAIT_INVALID' && ['SI
 const hopLost = error => error?.code === 'AITERM_WAIT_INVALID' && error.waitLayer === 'ssh'
 // wait-contract.md "The CLI exits during a turn": how often a followed turn's seat is read; two dead reads in a row end it.
 const SEAT_EXIT_CHECK_MS = 30_000
+// The held list of local seats (localSessions) lives three patrol intervals (seat-turns.mjs), so a running patrol always renews it first.
+const SESSIONS_HELD_MS = 15_000
 // A limit of its own: a slow terminal is still judged, only later.
 const SEAT_EXIT_READ_MS = 60_000
 const cliExitedTurn = () => Object.assign(new Error('AITERM_TURN_CLI_EXITED'), { waitOutcome: 'closed', turnCompleted: true })
@@ -410,7 +412,10 @@ const resumedRunningFastKept = (bot, receipt) => bot.fastMode === true && receip
   && receipt.startup?.reason === 'turn_running' && receipt.fast_error?.code === 'FAST_MODE_UNCONFIRMED'
 
 export class AitermTransport {
-  constructor({ screenShareMs = SCREEN_SHARE_MS, resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, assertBrowserInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, geminiWebSeat = null, geminiWebImageTray = null, seatStream = null, localSeatMcp = null, openCode = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null, rulesRevision = null, killedWaitDelays = KILLED_WAIT_DELAYS_MS, seatExitCheckMs = SEAT_EXIT_CHECK_MS, seatExitReadMs = SEAT_EXIT_READ_MS } = {}) {
+  constructor({ screenShareMs = SCREEN_SHARE_MS, resolveBot = null, backgroundSummary = null, conversationAdmission = null, trackCompletion = () => {}, configurationRequests = null, membersAdmission = new MembersAdmission(), requireMember = async () => {}, client = new AitermClient(), requestStop = null, tempRoot = tmpdir(), writeTemporaryImage = writeLocalImage, removeTemporaryImage = path => rm(path, { force: true }), waitProcess = runWaitProcess, handoffContext = latestThroughlineHandoffContext, seatActivity = null, prepareStartup = async () => {}, updateSession = async () => {}, updateFastMode = async () => {}, requireAccess = async () => {}, assertWorkAllowed = () => {}, assertInputAllowed = () => {}, assertBrowserInputAllowed = () => {}, activeId = randomUUID, activityPath = null, captureRuntime = captureSelectedRuntime, runtimeLaunchesPath = null, runningExclusionsPath = null, now = () => new Date().toISOString(), interimInterval = INTERIM_INTERVAL_MS, reportError = () => {}, accounts = null, remoteSeats = null, seatMcpSeen = null, configurationLock = null, harnessCli = null, geminiWebSeat = null, geminiWebImageTray = null, seatStream = null, localSeatMcp = null, openCode = null, rateLimitFallback = null, refastRetry = 30_000, launchGate = null, rulesRevision = null, killedWaitDelays = KILLED_WAIT_DELAYS_MS, seatExitCheckMs = SEAT_EXIT_CHECK_MS, seatExitReadMs = SEAT_EXIT_READ_MS, sessionsHeldMs = SESSIONS_HELD_MS } = {}) {
+    this.sessionsHeldMs = sessionsHeldMs
+    this.heldSessions = null // { all, live, at }: localSessions
+    this.sessionsVersion = 0
     this.killedWaitDelays = killedWaitDelays
     this.seatExitCheckMs = seatExitCheckMs
     this.seatExitReadMs = seatExitReadMs
@@ -530,7 +535,7 @@ export class AitermTransport {
     this.sessionState = new BotSessionState({
       assertWorkAllowed: () => this.assertWorkAllowed(),
       call: (name, args, options) => this.client.call(name, args, options),
-      invalidateRunning: () => { this.runningSnapshot = null },
+      invalidateRunning: () => this.dropSessions(),
       invalidateWork: id => { this.workState.invalidate(id); this.backgroundSummary?.invalidate(id) },
       activity: {
         configuration: id => this.activity.configurationChanges.has(id),
@@ -574,7 +579,7 @@ export class AitermTransport {
   }
 
   // The roster uses the last remote observation. A fresh read can wait for a terminal through the MCP timeout.
-  // A plain, shared pty_list still answers local members. Operational checks can read unobserved remote seats.
+  // The held list of local seats (localSessions) answers local members. Operational checks can read unobserved remote seats.
   async runningBots(bots, { liveOnly = false, refreshRemote = liveOnly } = {}) {
     const remote = bots.filter(isRemoteBot), local = bots.filter(bot => !isRemoteBot(bot))
     // remote-seat.md "Seat liveness": liveOnly asks the row's current_command (a hibernated seat is listed but not live); the roster's online stays listed.
@@ -585,30 +590,41 @@ export class AitermTransport {
     return new Set([...local.filter(bot => sessions.has(this.session(bot))), ...remote.filter(bot => listed(bot) === true)].map(bot => bot.id))
   }
 
+  // Owner 2027-01-01: the list of local seats is held, not asked for again by every reader. Every list BellTeam reads anyway
+  // replaces it (the patrol's, #seatTurns), and it is dropped when BellTeam itself starts or ends a seat (dropSessions).
+  // A seat Aiterm ends alone is seen by the next patrol; with no patrol (an Aiterm without seat turns) it is read again after sessionsHeldMs.
   async localSessions({ liveOnly = false } = {}) {
+    const held = this.heldSessions
+    if (held && Date.now() - held.at < this.sessionsHeldMs) return held[liveOnly ? 'live' : 'all']
+    const version = this.sessionsVersion, at = Date.now()
     const pending = this.runningSnapshot ??= Promise.resolve().then(() => this.client.call('pty_list'))
       .then(result => {
-        const all = new Set(), live = new Set()
         const rows = result?.structuredContent?.sessions
-        if (Array.isArray(rows)) {
-          for (const row of rows) {
-            if (typeof row?.session_id !== 'string' || !row.session_id) continue
-            all.add(row.session_id)
-            if (!dormantSeats.has(row.current_command)) live.add(row.session_id)
-          }
-          return { all, live }
-        }
-        for (const line of textResult(result).split('\n')) {
-          if (!line) continue
-          const [id, command] = line.split('\t')
-          if (!id) continue
-          all.add(id)
-          if (!dormantSeats.has(command)) live.add(id)
-        }
-        return { all, live }
+        // An Aiterm that answers in text: one "id<TAB>command" line per seat.
+        return this.holdSessions(Array.isArray(rows) ? rows : textResult(result).split('\n').filter(Boolean).map(line => {
+          const [session_id, current_command] = line.split('\t')
+          return { session_id, current_command }
+        }), version, at)
       })
     try { return (await pending)[liveOnly ? 'live' : 'all'] }
     finally { if (this.runningSnapshot === pending) this.runningSnapshot = null }
+  }
+
+  // A list read before BellTeam started or ended a seat is not kept: it may lack that change.
+  holdSessions(rows, version, at) {
+    const all = new Set(), live = new Set()
+    for (const row of rows) {
+      if (typeof row?.session_id !== 'string' || !row.session_id) continue
+      all.add(row.session_id)
+      if (!dormantSeats.has(row.current_command)) live.add(row.session_id)
+    }
+    if (version === this.sessionsVersion) this.heldSessions = { all, live, at }
+    return { all, live }
+  }
+
+  dropSessions() {
+    this.runningSnapshot = this.heldSessions = null
+    this.sessionsVersion++
   }
 
   // 履歴表示もscreen captureを使い、配送の共有読取位置を進めない。
@@ -1694,6 +1710,7 @@ export class AitermTransport {
       }
     }
     if (gone.length) await this.markRuntimeLaunchesGone(gone)
+    if (closed.length) this.dropSessions()
     return closed
   }
 
@@ -1720,6 +1737,7 @@ export class AitermTransport {
       try { await this.client.call('pty_close', { session_id }) }
       catch (error) { process.stderr.write(`BellTeam delete: seat not closed: ${bot.id} ${session_id}: ${error?.code ?? error?.message}\n`) }
     }
+    this.dropSessions()
   }
 
   // 会話を残した現在処理の中断。通常の停止配送か旧追跡adapterを使う。
@@ -2039,7 +2057,7 @@ export class AitermTransport {
         // A seat a fallback move left behind: closed while quiet, else by closeOldSeats later.
         const seen = (await this.client.call('pty_observe', { session_id: session })).structuredContent
         if (seen?.exists === true && seen.state !== 'hibernated' && quietSession(seen) && !this.activity.sessionInUse(bot.id, session))
-          await this.client.call('pty_close', { session_id: session, hibernate: true })
+          await this.client.call('pty_close', { session_id: session, hibernate: true }).finally(() => this.dropSessions())
       } catch (error) {
         process.stderr.write(`BellTeam Aiterm: OpenCode API key seat not closed: ${record.botId}: ${error?.code ?? error?.message}\n`)
       }
@@ -2738,6 +2756,7 @@ export class AitermTransport {
     const readAt = this.machineStreams.beginRead()
     const meta = sent ? { ...CALLER_META, 'aiterm/own_work_exclusions': sent } : null
     let result, extra = null
+    const sessionsVersion = this.sessionsVersion, listedAt = Date.now()
     try { result = await client.call('pty_list', { include: ['turn', 'own_work'] }, { meta: meta ?? CALLER_META })
     } catch (error) {
       // Seats on `remote` are read per machine, so a failed local list must not skip their rows or their lost-route resume.
@@ -2758,6 +2777,8 @@ export class AitermTransport {
     }
     // machine-stream.md "Readers after a body restart": listed rows (with or without a turn) offer their stream reader; never breaks the seat view.
     const listed = result?.structuredContent?.sessions
+    // The same rows as a plain pty_list (hibernated and vanished seats included): they renew the held list (localSessions).
+    if (Array.isArray(listed)) this.holdSessions(listed, sessionsVersion, listedAt)
     await this.#offerMachineStreams([...(Array.isArray(listed) ? listed : []), ...(extra?.listed ?? [])], readAt)
       .catch(error => process.stderr.write(`BellTeam machine stream resume: ${error?.message}\n`))
     // A dead CLI leaves its turn record open (Codex rollout): the launch that ended here is idle and not live.
@@ -3663,6 +3684,10 @@ export class AitermTransport {
       // opencode-seat.md C1: a busy (or not ready, or asking) OpenCode seat takes nothing. The receipt keeps the words and asks again; never close or relaunch.
       if (error.code === 'BOT_SEND_BUSY' && (await this.readRuntimeLaunches())[session]?.harness === OPENCODE_MACHINE) throw seatTurnRunning(error)
       throw error
+    } finally {
+      // A send resumes a hibernated seat without changeSession: a held list that does not know the seat live is read again.
+      // A remote Bot's seat is never in the local list, so its sends leave the list alone.
+      if (!(job && isRemoteBot(job.bot)) && !this.heldSessions?.live.has(session)) this.dropSessions()
     }
   }
 

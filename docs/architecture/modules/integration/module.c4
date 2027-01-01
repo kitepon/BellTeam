@@ -45,7 +45,7 @@ model {
       metadata { source ['src/olrw-management-caller.mjs', 'src/olrw-rabbit-auth.mjs', 'src/olrw-management-loader.mjs'] }
     }
     tooling = part 'Repository tooling' {
-      metadata { source ['scripts/dev-home-server.mjs', 'scripts/i18n/', 'scripts/who-owns.mjs', 'scripts/validate-fixtures.mjs', 'scripts/deploy.sh', 'scripts/deploy-host.sh', 'scripts/deploy-cleanup.sh'] }
+      metadata { source ['scripts/dev-home-server.mjs', 'scripts/i18n/', 'scripts/who-owns.mjs', 'scripts/validate-fixtures.mjs'] }
     }
   }
 
@@ -271,8 +271,8 @@ model {
   integration.facades -[injected]-> runtime.p_module_runner {
     metadata { caller 'src/work-graph-facade.mjs#createWorkGraphFacade' callee 'src/module-process.mjs#createModuleProcess' }
   }
-  integration.tooling -[wire]-> system.p_programs 'ssh, docker compose and the release scripts' {
-    metadata { caller 'scripts/deploy.sh' }
+  integration.tooling -[wire]-> system.p_programs 'git ls-files for the fixture check' {
+    metadata { caller 'scripts/validate-fixtures.mjs#trackedFilesOf' }
   }
   integration.assembly -[wire]-> auth-mediation.p_ssh_agent_the_module_signs_for_ssh_the_client_fo 'terminal key holder runs auth ssh' {
     metadata { caller 'src/terminal-key-holder.mjs#createTerminalKeyHolder' callee 'src/auth-mediation/sshkey.mjs#sshSign' }
@@ -829,22 +829,6 @@ views {
     memory -> runtime 'one short seat-user runner per call with the needed profiles'
     memory <- runtime '503 not accepted while unavailable, unconfirmed result is unknown'
     integration.assembly -> runtime 'close memoryModule at shutdown, waiting for running children'
-  }
-
-  dynamic view integration_deploy {
-    title 'Normal deploy and image cleanup'
-    integration.tooling -> system.p_programs 'deploy.sh refuses uncommitted changes and pushes HEAD to main'
-    integration.tooling -> system.p_programs 'ssh: fetch on main-server, stop if its tree is dirty'
-    integration.tooling -> system.p_programs 'save previous runtime, compose model and profile, then ff-only merge to that HEAD'
-    integration.tooling -> system.p_programs 'save the /api/queue list; if that fails nothing is deployed'
-    integration.tooling -> system.p_programs 'start deploy-host.sh under setsid; the client only polls its log'
-    integration.tooling -> system.p_programs 'deploy-host.sh runs deploy-image.sh: build or pull, then the installer'
-    integration.tooling -> system.p_programs 'read healthz, 24 tries 5 s apart'
-    integration.tooling <- system.p_programs 'no ok answer: exit 1, result unconfirmed, no automatic rollback'
-    integration.tooling -> system.p_programs 'deploy-cleanup.sh runs cleanup-deploy-images.py keeping the previous image'
-    integration.tooling <- system.p_programs 'output and exit saved in the previous generation; failure exits non-zero, body stays up'
-    integration.tooling -> system.p_programs 'print tool versions, running Bot count stated as unchecked'
-    integration.tooling <- system.p_programs 'deploy-caller-exit in the log; missing or non-zero fails the client'
   }
 
   dynamic view integration_terminal_keys {
