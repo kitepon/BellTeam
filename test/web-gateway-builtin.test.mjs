@@ -235,3 +235,21 @@ test('戻した旧版がready確認に失敗しても復旧して配り直す', 
   while (await f.serving(`http://127.0.0.1:${port}`).catch(() => null) !== 'signed' || !gateway.pid) await new Promise(resolve => setTimeout(resolve, 100))
   assert.equal(gateway.versionId, signed)
 })
+
+test('新版も戻した旧版もreadyの前に終了しても、受付は配り直す', { timeout: 15000 }, async t => {
+  const f = await fixture(t), gateway = f.create()
+  await gateway.start(); await gateway.replace(signed)
+  const port = gateway.address.port, builtin = join(f.roots.builtin, 'src/http-gateway-entry.mjs')
+  const signedEntry = join(f.roots.signed, 'src/http-gateway-entry.mjs')
+  // First new child has no probe port (falls back to stop-then-start), the second exits before ready.
+  const source = await readFile(builtin, 'utf8'), started = JSON.stringify(join(f.root, 'started'))
+  await writeFile(builtin, `import { existsSync, writeFileSync } from 'node:fs'\nif (existsSync(${started})) process.exit(1)\nwriteFileSync(${started}, '')\n${source.replace(', probePort: probe.address().port', '')}`)
+  // The previous version exits before ready once, when it is restored.
+  const previous = await readFile(signedEntry, 'utf8'), failed = JSON.stringify(join(f.root, 'failed-once'))
+  await writeFile(signedEntry, `import { existsSync, writeFileSync } from 'node:fs'\nif (!existsSync(${failed})) { writeFileSync(${failed}, ''); process.exit(1) }\n${previous}`)
+  await assert.rejects(gateway.replace('builtin'), { message: 'GATEWAY_REPLACE_AND_ROLLBACK_FAILED' })
+  // pid is set at spawn, so wait for the answer on the public port.
+  const answer = () => f.serving(`http://127.0.0.1:${port}`).catch(() => null), deadline = Date.now() + 8000
+  while (await answer() !== 'signed' && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 100))
+  assert.equal(await answer(), 'signed')
+})
