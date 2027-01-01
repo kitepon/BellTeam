@@ -331,6 +331,8 @@ export class CloneSeats {
       : { userMcp: remote.userMcp, terminalMcp: remote.terminalMcp }
     let issued = false, launched
     try {
+      const runtime = await t.captureLaunchRuntime()
+      const options = t.client.launchOptions ? await t.client.launchOptions(bot.project, runtime) : { env: await loadBotEnvironment(bot.project) }
       this.check(bot, version)
       // Saved before the launch: a lost answer must still leave the lookups that reach the seat.
       Object.assign(row, { projectRoot: remote.projectRoot, route: remote.route ? 'remote' : null, terminalMcp: sent.terminalMcp, userMcp: sent.userMcp, launchId: null })
@@ -343,7 +345,8 @@ export class CloneSeats {
         this.check(bot, version)
         launched = plain
         issued = true
-        return t.client.call('agent_launch', plain, { ...(remote.claudeLogin ? { claudeLogin: remote.claudeLogin } : {}), privateEnv: remote.privateEnv })
+        // The client sends the private env only with the launch options, as on the main seat's launch.
+        return t.client.call('agent_launch', plain, { ...options, ...(remote.claudeLogin ? { claudeLogin: remote.claudeLogin } : {}), privateEnv: remote.privateEnv })
       }
       const call = async plain => {
         try { return await invoke(plain) }
