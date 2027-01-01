@@ -81,7 +81,9 @@ export async function attachRun(item, holder, stream, { connect = netConnect } =
   if (!slot) return false
   if (slot.holder !== holder || slot.run.value === 'starting' || slot.run.value === 'stop_requested') throw refuse('This key is already in use.') // that run is still starting
   const socket = await new Promise((resolve, reject) => { const s = connect({ path: stream, allowHalfOpen: true }); s.once('connect', () => resolve(s)); s.once('error', () => reject(refuse('The caller is gone.'))) })
-  slot.run.send({ type: 'ATTACH', stream: socket }) // shortcut: a run that ended during the connect ignores it and the stream stays open (bug task am7-attach-bug)
+  // The run can end during the connect. Not false: the run host would start a new command on this stream, which the listener accepts only once.
+  if (slot.run.value === 'ended') { socket.destroy(); throw refuse('This run has just ended.') }
+  slot.run.send({ type: 'ATTACH', stream: socket })
   return true
 }
 
