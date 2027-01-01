@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createTerminalsCore } from '../src/terminals/core.mjs'
 import { createTerminalsApi } from '../src/http-terminals-api.mjs'
-import { fakeNative } from './helpers/terminals-native-double.mjs'
+import { until, fakeNative } from './helpers/terminals-native-double.mjs'
 
 const requestId = 'e1b2c3d4-1234-4234-8234-123456789abc'
 const requestB = 'e2b2c3d4-1234-4234-8234-123456789abc'
@@ -39,8 +39,6 @@ function fakeCredentials() {
 }
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 5))
-// For a state that must be reached: a loaded host takes longer than any fixed wait over the registry's file writes.
-const until = async done => { for (const end = Date.now() + 30_000; Date.now() < end && !await done();) await settle() }
 
 test('the app sets a key through the secret card; terminals never sees the value', async t => {
   const stateRoot = await mkdtemp(join(tmpdir(), 'terminals-keys-'))
@@ -174,7 +172,7 @@ test('mounted core: a card key is loaded into Aiterm before its own check; a nat
   await core.registry.put(terminal)
   await core.keys.request('friend-mac', 'ssh')
   credentials.emit({ terminalId: 'friend-mac', purpose: 'terminal.ssh', handle, revision: 1, available: true, reason: 'revision', requestId })
-  await settle()
+  await until(async () => (await core.registry.get('friend-mac')).sshKeyConfigured)
   await core.registry.put({ terminalId: 'friend-mac', confirmHostKey: fingerprint })
   assert.equal(native.calls.find(call => call.op === 'confirmHostKey').ref, registered)
   assert.equal((await core.reachability.check('friend-mac')).reachable, true)
@@ -252,7 +250,7 @@ test('first-use trust (accept-new): no held trust -> scanned fingerprint goes to
   await core.keys.request('friend-mac', 'ssh')
   credentials.emit({ terminalId: 'friend-mac', purpose: 'terminal.ssh', handle, revision: 1, available: true, reason: 'revision', requestId })
   // The card's key is applied by several file writes after the event; wait for the trust, not for a fixed time.
-  for (let i = 0; i < 400 && !(await core.registry.get('friend-mac')).hostTrust; i++) await settle()
+  await until(async () => (await core.registry.get('friend-mac')).hostTrust)
   assert.deepEqual(native.calls.find(call => call.op === 'scan').target, { host: '192.168.1.11', port: 22 })
   assert.equal(native.calls.find(call => call.op === 'confirmHostKey').fingerprint, scanned)
   assert.equal((await core.registry.get('friend-mac')).hostTrust.revision, `sha256:${'b'.repeat(64)}`, 'trusted without the Owner typing a fingerprint')
