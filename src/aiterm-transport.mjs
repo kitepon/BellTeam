@@ -2703,8 +2703,10 @@ export class AitermTransport {
     if (data.schema !== 'aiterm.seat-turns.v1' || data.error || !Array.isArray(data.seats))
       throw new Error(`AITERM_SEAT_TURNS_INVALID: ${data.error ?? data.schema}`)
     // Codex rows keep the watch/wait contract; other rows carry their launch for the word-watch start check.
-    return new Map(data.seats.filter(seat => seat?.session_id).map(seat => [seat.session_id, baseHarness(seat.harness) === 'codex-cli' && seat.turn?.wait_process || !seat.turn
-      ? seat.turn && (seat.launch_id ? Object.assign(seat.turn, { launch_id: seat.launch_id }) : seat.turn) : { ...seat.turn, codex: false, launch_id: seat.launch_id }]))
+    // An unread session is still held by Aiterm: null (unknown) keeps its watch, while a gone session is absent and ends it.
+    const unread = (Array.isArray(data.unread) ? data.unread : []).map(id => [id, null])
+    return new Map(unread.concat(data.seats.filter(seat => seat?.session_id).map(seat => [seat.session_id, baseHarness(seat.harness) === 'codex-cli' && seat.turn?.wait_process || !seat.turn
+      ? seat.turn && (seat.launch_id ? Object.assign(seat.turn, { launch_id: seat.launch_id }) : seat.turn) : { ...seat.turn, codex: false, launch_id: seat.launch_id }])))
   }
 
   // remote-seat.md "Resume after the route came back" (t29): the forward was rebuilt after this seat launched and its CLI has
