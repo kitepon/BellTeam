@@ -10,6 +10,7 @@ public sealed class App : Application
 {
     public override void Initialize()
     {
+        DropDownGestures.Install();
         RequestedThemeVariant = ThemeVariant.Light;
         Styles.Add(new FluentTheme());
         Styles.Add(new StyleInclude(new Uri("avares://BellTeam/")) { Source = new Uri("avares://BellTeam/Theme.axaml") });

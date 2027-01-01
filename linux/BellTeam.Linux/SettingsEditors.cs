@@ -59,11 +59,12 @@ public sealed partial class SettingsWindow : EditorWindow, IPageBack
         layout = new Grid { Background = SettingsUi.Canvas, ColumnDefinitions = new ColumnDefinitions("300,1,*") };
         sidebar = BuildSidebar(); layout.Children.Add(sidebar);
         divider = new Border { Background = SettingsUi.Hairline }; Grid.SetColumn(divider, 1); layout.Children.Add(divider);
-        var right = new Grid { RowDefinitions = new RowDefinitions("44,*") };
-        var bar = new Grid { Margin = new Thickness(12, 0), ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
-        toolbarTitle.HorizontalAlignment = HorizontalAlignment.Center; toolbarTitle.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(toolbarTitle, 1);
-        toolbarRight.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(toolbarRight, 2); toolbarLeft.VerticalAlignment = VerticalAlignment.Center;
-        bar.Children.Add(toolbarLeft); bar.Children.Add(toolbarTitle); bar.Children.Add(toolbarRight); right.Children.Add(bar);
+        var right = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
+        var bar = new Grid { MinHeight = 44, Margin = new Thickness(12, 0), ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+        toolbarTitle.HorizontalAlignment = HorizontalAlignment.Center; toolbarTitle.VerticalAlignment = VerticalAlignment.Center; toolbarTitle.TextAlignment = TextAlignment.Center;
+        toolbarRight.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(toolbarRight, 1); toolbarLeft.VerticalAlignment = VerticalAlignment.Center;
+        // A title that does not fit beside the back control goes under it.
+        bar.Children.Add(new EditorFormView.LabeledRow(0, 0) { VerticalAlignment = VerticalAlignment.Center, Children = { toolbarLeft, toolbarTitle } }); bar.Children.Add(toolbarRight); right.Children.Add(bar);
         Grid.SetRow(pane, 1); pane.HorizontalContentAlignment = HorizontalAlignment.Stretch; pane.VerticalContentAlignment = VerticalAlignment.Stretch; right.Children.Add(pane); Grid.SetColumn(right, 2); layout.Children.Add(right); rightPane = right;
         Content = layout; ApplyCompact();
         if (notifications is not null) notifications.PropertyChanged += NotificationsChanged;
