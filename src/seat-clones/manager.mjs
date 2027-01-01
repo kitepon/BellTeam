@@ -1,10 +1,11 @@
-// Single owner of clone lifecycles and taskKey leases, 0..N per clone (seat-clones README §3, §5-§7; states in clone.machine.json).
+// Single owner of clone lifecycles and taskKey leases, 0..N per clone (seat-clones README §3, §5-§7; states in clone.machine.json and key.machine.json).
 import { createHash, randomBytes } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createRunner } from '../diagrams/runner.mjs'
 import { writeAtomic } from '../json-file.mjs'
 import machine from './clone.machine.json' with { type: 'json' }
+import keyMachine from './key.machine.json' with { type: 'json' }
 import * as workspaces from './workspace.mjs'
 
 export const FOLD_SETTLE_MS = 60_000
@@ -55,6 +56,13 @@ function nextState(clone, event) {
   return runner.value
 }
 
+// One task bound to a clone (key.machine.json); the saved flag `confirmed` is its state, a dropped key is deleted.
+const keyStep = (clone, taskKey, event) => {
+  const key = clone.keys[taskKey]
+  const next = key && keyMachine.states[key.confirmed ? 'confirmed' : 'unconfirmed'].on[event]?.target
+  if (next === 'dropped') delete clone.keys[taskKey]
+  else if (next) key.confirmed = next === 'confirmed'
+}
 const keysOf = clone => Object.keys(clone.keys)
 const restAssignment = () => ({ everStarted: false, turns: 0, turnsSinceLaunch: 0, zeroTurnLaunches: 0, reminders: 0 })
 const idleTurn = status => ['live', 'hibernated'].includes(status.state) && status.turn === 'idle'
@@ -327,7 +335,8 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     for (const { taskKey, sessionName } of inProgressCloneTasks) {
       const clone = launched(sessionName)
       if (clone?.botId === botId && !leaseFor(taskKey)) {
-        clone.keys[taskKey] = { confirmed: true, boundAt: now() }
+        clone.keys[taskKey] = { boundAt: now() }
+        keyStep(clone, taskKey, 'CONFIRM')
         clone.everStarted = true
         wake(clone)
       }
@@ -419,7 +428,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       log('tasks.start refused', clone.cloneId, taskKey, answer.refused)
       // Not about the task: its chart's next one would wait in the same queue, past the dispatch deadline.
       if (answer.refused === 'LATTICE_UNAVAILABLE') unavailable.add(project)
-      if (clone.keys[taskKey] && !clone.keys[taskKey].confirmed) delete clone.keys[taskKey]
+      keyStep(clone, taskKey, 'UNBIND')
     }
     await abandon(clone)
     return null
@@ -442,8 +451,8 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   // The start is settled (or there is no start port): launch a new seat, or send to the standby one.
   const proceed = async (clone, prompt) => {
     if (clone.task) {
-      const key = clone.keys[clone.task.taskKey] ??= { boundAt: now() }
-      key.confirmed = true
+      clone.keys[clone.task.taskKey] ??= { boundAt: now() }
+      keyStep(clone, clone.task.taskKey, 'CONFIRM')
       clone.everStarted = true
       clone.offered = [clone.task.taskKey]
       if (stopping(clone)) { await release(clone, 'stopped'); return null }
@@ -483,7 +492,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       return phaseOne(clone)
     }
     if (!answer?.released && answer?.refused !== 'TASK_NOT_HELD_BY_SESSION') return
-    delete clone.keys[taskKey]
+    keyStep(clone, taskKey, 'END')
     holdBack(clone.botId, [taskKey])
     const { releaseReason, releaseResumed } = clone
     // A resumed seat may have left work behind, and a gone seat cannot stand by: both are captured.
@@ -552,7 +561,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   const standbyStep = async clone => {
     if (data.clones[clone.cloneId] !== clone || clone.state !== 'standby' || barred.has(clone.botId)) return
     // bind no longer wakes a standby clone, so a bind whose write never landed expires here too.
-    for (const [taskKey, key] of Object.entries(clone.keys)) if (!key.confirmed && now() - key.boundAt >= UNCONFIRMED_MS) delete clone.keys[taskKey]
+    for (const [taskKey, key] of Object.entries(clone.keys)) if (now() - key.boundAt >= UNCONFIRMED_MS) keyStep(clone, taskKey, 'EXPIRE')
     if (!waiting(clone)) return
     const status = await execution.cloneStatus(target(clone))
     if (!waiting(clone)) return
@@ -619,7 +628,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     const settled = clone.settled
     // A reply that arrives after the standby teardown still names what this clone worked on.
     clone.pastTaskKeys = [...new Set([...clone.pastTaskKeys ?? [], ...settled.keys])]
-    for (const key of settled.keys) delete clone.keys[key]
+    for (const key of settled.keys) keyStep(clone, key, 'END')
     clone.dropped = clone.dropped.filter(key => !settled.dropped.includes(key))
     for (const field of ['manifest', 'result', 'refusedAt', 'reason', 'reusePrompt', 'settled', 'task', 'reserved', 'reuseIdleSince', 'releaseReason', 'releaseResumed']) delete clone[field]
     Object.assign(clone, { noted: [], handedBack: [], offered: [], complete: false, recycling: false }, restAssignment())
@@ -732,11 +741,11 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       const task = states[taskKey]
       if (touched.has(key) || !task || task === 'unknown') continue
       if (task.status === 'in-progress' && task.holderSession != null && task.holderSession !== clone.sessionName) {
-        delete clone.keys[taskKey]
+        keyStep(clone, taskKey, 'END')
         clone.dropped.push(taskKey)
         continue
       }
-      if (task.holderSession === clone.sessionName || task.status !== 'ready') { key.confirmed = true; clone.everStarted = true }
+      if (task.holderSession === clone.sessionName || task.status !== 'ready') { keyStep(clone, taskKey, 'CONFIRM'); clone.everStarted = true }
       key.live = task.status === 'in-progress' || Boolean(key.confirmed) && !ended(key, task)
       if (task.evidence) key.evidence = task.evidence
     }
@@ -793,7 +802,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     const key = clone.keys[taskKey]
     // Bound and still ready: the write may be on its way.
     if (key && !key.confirmed && task.status === 'ready' && now() - key.boundAt < UNCONFIRMED_MS) return
-    delete clone.keys[taskKey]
+    keyStep(clone, taskKey, 'END')
     await abandon(clone)
   }
 
@@ -819,7 +828,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       if (!absent && status.state !== 'hibernated' && status.turn !== 'idle') return
       // A binding whose write never landed is dropped.
       for (const [taskKey, key] of Object.entries(clone.keys)) {
-        if (!key.confirmed && !touched.has(key) && states[taskKey]?.status === 'ready' && states[taskKey].holderSession == null && now() - key.boundAt >= UNCONFIRMED_MS) delete clone.keys[taskKey]
+        if (!touched.has(key) && states[taskKey]?.status === 'ready' && states[taskKey].holderSession == null && now() - key.boundAt >= UNCONFIRMED_MS) keyStep(clone, taskKey, 'EXPIRE')
       }
       if (await foldIfOver(clone, states)) return
       if (absent) return resume(clone)
@@ -885,7 +894,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     const clone = all().find(item => item.sessionName === sessionName && !LEASE_FREE.has(item.state))
     if (!clone || (leaseFor(taskKey) ?? clone) !== clone) throw cloneError('CLONE_NOT_RUNNING')
     const key = clone.keys[taskKey] ??= { boundAt: now() }
-    key.confirmed = true
+    keyStep(clone, taskKey, 'CONFIRM')
     delete key.live
     if (verified === true) key.verified = true
     touched.add(key)
@@ -898,7 +907,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   }
   const unbind = async ({ sessionName, taskKey }) => {
     const clone = all().find(item => item.sessionName === sessionName)
-    if (clone?.keys[taskKey] && !clone.keys[taskKey].confirmed) delete clone.keys[taskKey]
+    if (clone) keyStep(clone, taskKey, 'UNBIND')
     await save()
   }
 
