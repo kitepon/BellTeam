@@ -24,6 +24,31 @@ Source: main c34e005ac. Every first version does what the code does today, mista
 
 ## 3. link row
 
+```mermaid
+stateDiagram-v2
+  [*] --> new
+  new --> linked: LINKED
+  new --> answered: ANSWERED
+  linked --> answered: ANSWERED
+  linked --> deferred: DEFERRED
+  linked --> closed: CANCELLED
+  linked --> diverged: CARD_ENDED
+  deferred --> answered: ANSWERED
+  deferred --> closed: CANCELLED
+  diverged --> answered: ANSWERED
+  diverged --> deferred: DEFERRED
+  diverged --> closed: CANCELLED
+  answered --> closed: CANCELLED
+  closed --> answered: ANSWERED
+  closed --> deferred: DEFERRED
+  linked --> removed: WITHDRAWN
+  deferred --> removed: WITHDRAWN
+  diverged --> removed: WITHDRAWN
+  answered --> removed: AGED, WITHDRAWN
+  closed --> removed: AGED, WITHDRAWN
+  removed --> [*]
+```
+
 | From | Event | To |
 |---|---|---|
 | (no row) | pending / held, BellTeam origin or exact task label | linked |
