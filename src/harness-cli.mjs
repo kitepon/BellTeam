@@ -3,6 +3,8 @@
 // Nothing here is written to disk: the facts are on the box and a probe re-reads them.
 import { CLI_IDS, INSTALL_IDS, cliNotice } from './usage/harness-cli-notice.mjs'
 import { message } from './usage/messages.mjs'
+import { createRunner } from './diagrams/runner.mjs'
+import installMachine from './cli-install.machine.json' with { type: 'json' }
 export { CLI_IDS, cliNotice }
 const REASON = {
   CLI_INSTALL_NETWORK: message('cli.reason.network'),
@@ -21,7 +23,7 @@ const errorCode = error => UNSUPPORTED.has(error?.code) ? 'CLI_INSTALL_UNSUPPORT
 
 export class HarnessCli {
   #facts = new Map()
-  #busy = new Set()
+  #machines = new Map()
   #errors = new Map()
   #listeners = new Set()
   #running = new Map()
@@ -37,16 +39,23 @@ export class HarnessCli {
   // false once the body proved it cannot probe or install: usage then says nothing new (the window and the install objects are absent).
   get supported() { return this.#supported }
 
+  #machine(id) {
+    let machine = this.#machines.get(id)
+    if (!machine) this.#machines.set(id, machine = createRunner(installMachine))
+    return machine
+  }
+
+  #busy(id) { return this.#machine(id).value.press === 'running' }
+
   state(id) {
-    const fact = this.#facts.get(id)
-    if (!fact) return 'checking'
-    if (fact.installed) return 'installed'
-    return this.#busy.has(id) ? 'installing' : this.#errors.has(id) ? 'failed' : 'not_installed'
+    const { presence, press } = this.#machine(id).value
+    if (presence !== 'absent') return presence
+    return { idle: 'not_installed', running: 'installing', failed: 'failed' }[press]
   }
 
   get(id) {
     const fact = this.#facts.get(id)
-    return { harness: id, state: this.state(id), version: fact?.version ?? null, source: fact?.source ?? null, busy: this.#busy.has(id) }
+    return { harness: id, state: this.state(id), version: fact?.version ?? null, source: fact?.source ?? null, busy: this.#busy(id) }
   }
 
   list() { return Object.fromEntries(INSTALL_IDS.filter(id => !PARENT_ASKED.includes(id) || this.#facts.has(id)).map(id => [id, this.get(id)])) }
@@ -88,7 +97,8 @@ export class HarnessCli {
     try {
       const fact = await this.#probe(id)
       if (!factValid(fact)) throw Object.assign(new Error('CLI_PROBE_INVALID'), { code: 'USAGE_EFFECT_RESULT_INVALID' })
-      this.#facts.set(id, { installed: fact.installed, version: fact.version, source: fact.source })
+      this.#facts.set(id, { version: fact.version, source: fact.source })
+      this.#machine(id).send({ type: fact.installed ? 'FOUND' : 'MISSING' })
     } catch (error) {
       if (UNSUPPORTED.has(error?.code)) this.#supported = false
     }
@@ -102,7 +112,7 @@ export class HarnessCli {
   // The press: queued one at a time; the same press on the same AI while it runs returns the same work.
   install(id) {
     if (this.#running.has(id)) return this.#running.get(id)
-    this.#busy.add(id)
+    this.#machine(id).send({ type: 'PRESS' })
     this.#errors.delete(id)
     this.#emit(id)
     const work = this.#queue.then(async () => {
@@ -113,7 +123,7 @@ export class HarnessCli {
         this.#errors.set(id, code)
       }
       await this.recheck(id, { quiet: true })
-      this.#busy.delete(id)
+      this.#machine(id).send({ type: this.#errors.has(id) ? 'FAILED' : 'SUCCEEDED' })
       this.#emit(id)
       return this.#build(id)
     })

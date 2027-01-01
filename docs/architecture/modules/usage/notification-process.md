@@ -156,17 +156,6 @@ runtime案のUID1001固定は寿命/協調writerの分離を提供する。同UI
 
 部品の再起動と制限行の状態（a503）:
 
-```mermaid
-stateDiagram-v2
-  [*] --> backoff
-  backoff --> available: ready（running）
-  available --> backoff: 子が落ちた・probe失敗（lost）
-  available --> available: 1800秒続けて元気 → 閉じる合図を1回（このプロセスで未送信なら、他プロセスが残した行のため）
-  backoff --> backoff: 再起動を5回/1800秒 → 制限行を開く（1回だけ）
-  available --> closed: close
-  backoff --> closed: close
-```
-
 | 行（診断） | 入力 | 次 |
 | --- | --- | --- |
 | 無し | 5回目の再起動（1800秒窓） | 開く |
@@ -207,22 +196,7 @@ The wait state is memory only, inside the provider, part of the push's existing 
 
 ### State per device and push
 
-| State \ event | accepted | repeatable failure | other failure | wait elapsed | stopRetries |
-| --- | --- | --- | --- | --- | --- |
-| sending (attempt n of 7) | done | n<7 and not stopped: waiting; else failed | failed | - | keeps sending; no further wait |
-| waiting | - | - | - | sending n+1 | failed (last error) |
-
-```mermaid
-stateDiagram-v2
-  [*] --> sending
-  sending --> done: accepted
-  sending --> waiting: repeatable failure, attempt under 7, not stopped
-  sending --> failed: other failure, attempt 7, or stopped
-  waiting --> sending: wait elapsed
-  waiting --> failed: stopRetries (timer cleared at once)
-  done --> [*]
-  failed --> [*]
-```
+The states are the machine [relay-send](../../../../src/relay-send.machine.json), which `NotificationRelayProvider.post` runs, one per push and device.
 
 `done` and `failed` are terminal, so every push ends without outside help. Process exit or crash while waiting drops the push; a saved update receipt still `pending` is read as `unknown` and never resent (existing rule).
 

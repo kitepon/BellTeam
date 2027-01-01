@@ -360,3 +360,32 @@ test('same login stays in order past a rejection, and settled lanes are dropped 
   await assert.rejects(auth.status('nope'), { code: 'HARNESS_AUTH_HARNESS_INVALID' })
   assert.equal(auth.pending.size, 0)
 })
+
+test('auth-login: every row of the machine, seen through what HarnessAuth answers', async () => {
+  const client = aiterm(), auth = new HarnessAuth({ bots, client })
+  const session = async () => (await auth.status('codex')).auth.session_id
+  const enter = () => auth.input('codex', { session_id: 'auth-1', key: 'Enter' })
+  await assert.rejects(enter(), { code: 'HARNESS_AUTH_NOT_RUNNING' }) // idle
+  client.state.official = 'authenticated'
+  assert.equal((await auth.start('codex', { relogin: false })).auth.session_id, null) // no session id: stays idle
+  client.state.official = 'blocked'
+  assert.equal((await auth.start('codex')).auth.session_id, 'auth-1') // idle -> running
+  await enter() // running -> running
+  assert.equal((await auth.start('codex')).auth.session_id, 'auth-1') // running: ended, then started
+  await auth.cancel('codex'); await assert.rejects(enter(), { code: 'HARNESS_AUTH_NOT_RUNNING' })
+  for (const end of ['authenticated', 'failed']) {
+    await auth.start('codex'); assert.equal(await session(), 'auth-1')
+    client.state.official = end; await auth.status('codex')
+    await assert.rejects(enter(), { code: 'HARNESS_AUTH_NOT_RUNNING' })
+    client.state.official = 'blocked'; client.state.session = null
+  }
+  await auth.start('codex'); client.state.session = null; client.state.official = 'blocked'
+  await auth.status('codex'); await assert.rejects(enter(), { code: 'HARNESS_AUTH_NOT_RUNNING' }) // blocked without a session
+  auth.adopt('codex', 'auth-1'); await enter() // idle -> running
+  await auth.remove('codex'); await assert.rejects(enter(), { code: 'HARNESS_AUTH_NOT_RUNNING' })
+  await auth.start('codex')
+  const answer = client.call
+  client.call = async () => { throw Object.assign(new Error('changed'), { code: 'HARNESS_AUTH_REMOTE_TARGET_CHANGED' }) }
+  await assert.rejects(auth.status('codex'), { code: 'HARNESS_AUTH_REMOTE_TARGET_CHANGED' })
+  client.call = answer; await assert.rejects(enter(), { code: 'HARNESS_AUTH_NOT_RUNNING' })
+})

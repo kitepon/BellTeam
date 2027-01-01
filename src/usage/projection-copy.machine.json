@@ -1,0 +1,88 @@
+{
+  "id": "usage-projection-copy",
+  "version": "1",
+  "description": "The copy of the usage data the Body holds (createUsageProjection), in memory only: what readers see, and the snapshot being received from the usage child.",
+  "type": "parallel",
+  "states": {
+    "readable": {
+      "initial": "none",
+      "states": {
+        "none": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends with the first row a usage child seeds, or its first complete snapshot; readers are refused until then",
+          "on": {
+            "SEED": {
+              "target": "seeded"
+            },
+            "COMMIT": {
+              "target": "committed"
+            }
+          }
+        },
+        "seeded": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "readers see the seeded rows; ends with the first complete snapshot",
+          "on": {
+            "SEED": {
+              "target": "seeded"
+            },
+            "COMMIT": {
+              "target": "committed"
+            }
+          }
+        },
+        "committed": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "readers see the last complete snapshot and the rows after it; a seed of a later usage child is held until its snapshot is complete",
+          "on": {
+            "COMMIT": {
+              "target": "committed"
+            }
+          }
+        }
+      }
+    },
+    "snapshot": {
+      "initial": "idle",
+      "states": {
+        "idle": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the usage child begins a snapshot",
+          "on": {
+            "BEGIN": {
+              "target": "staging"
+            }
+          }
+        },
+        "staging": {
+          "tags": [
+            "open-ended"
+          ],
+          "description": "ends when the snapshot is committed complete or discarded; an incomplete commit is refused and changes nothing",
+          "on": {
+            "BEGIN": {
+              "target": "staging"
+            },
+            "ROW": {
+              "target": "staging"
+            },
+            "COMMIT": {
+              "target": "idle"
+            },
+            "DISCARD": {
+              "target": "idle"
+            }
+          }
+        }
+      }
+    }
+  }
+}

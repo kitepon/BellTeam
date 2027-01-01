@@ -20,7 +20,7 @@ operation-errorはnative505のstrictな6項目(schema/harness/session_id/action/
 
 Client48ee19cのRPC前固定Errorは、codeがAITERM_AUTH_CONNECTION_ARGUMENTS/AITERM_AUTH_CONNECTION_UNCONFIRMED/AITERM_AUTH_CAPABILITY_UNCONFIRMEDのいずれかでeffect=not_issuedの場合だけlocal_not_issued/not_issuedへ分ける。native typed receiptのnative_not_issuedとは別理由で、一般例外・通信断・未知code・矛盾effectはnative_unconfirmed/unknownを保つ。いずれも同許可の消費を戻さず、後続status/cleanup・再送をしない。既存図の送信前判定/失敗検証契約内で接続変更なし。
 
-秘密カードには固定のlabel/messageだけ。URLはrunのみに保存。Owner guideは同request/bot/room/run、pending・正常・許可・期限内でだけ返す。HTTPS/userinfo無し、originはclaude.ai/console.anthropic.com/platform.claude.com完全一致。通常receiptはrunId/outcome/reasonだけでURL/raw UI/値/hash/path/例外を含まない。Root/N102/Admiの接続は別所有。module source以外のcaller/export/config/保存済データは変更しない。実callerの接続は未統合、試験fixtureだけがこの候補を呼ぶ。
+秘密カードには固定のlabel/messageだけ。runが止まる時、まだpendingの依頼カードは`withdraw`で取り下げる（後から入れたコードが使われないまま残らないため）。URLはrunのみに保存。Owner guideは同request/bot/room/run、pending・正常・許可・期限内でだけ返す。HTTPS/userinfo無し、originはclaude.ai/console.anthropic.com/platform.claude.com完全一致。通常receiptはrunId/outcome/reasonだけでURL/raw UI/値/hash/path/例外を含まない。Root/N102/Admiの接続は別所有。module source以外のcaller/export/config/保存済データは変更しない。実callerの接続は未統合、試験fixtureだけがこの候補を呼ぶ。
 
 ## Auth compatibility without release pins
 

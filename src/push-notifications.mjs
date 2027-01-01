@@ -5,6 +5,8 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { connect as netConnect } from 'node:net'
 import { isSupportedServerURL } from './server-address.mjs'
 import { UpdatePushAttempts, apnsReceipt, jstNow, updatePushReason } from './update-push-attempts.mjs'
+import { createRunner } from './diagrams/runner.mjs'
+import relaySendMachine from './relay-send.machine.json' with { type: 'json' }
 
 // A token another app (bundle id) registered can never receive this topic, like 410; dropped, but reported once since a wrong topic setting also looks like this.
 const RELAY_FAILURES_BEFORE_REPORT = 3
@@ -275,16 +277,22 @@ export class NotificationRelayProvider {
   // One push to the relay (APNs and FCM): sent again only while the relay cannot have taken it (notification-process.md "Repeating a push").
   async post(path, body) {
     const options = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
-    for (let attempt = 0; ; attempt++) {
+    let attempt = 0
+    const push = createRunner(relaySendMachine, { guards: { retry: ({ error }) => Boolean(error.repeatable) && attempt < this.delays.length } })
+    for (;;) {
       try {
         const result = await this.call(path, options)
         // The class (never the body) tells a wrong-shaped answer from a refusal: NOT_OBJECT, ACCEPTED_MISSING, ACCEPTED_FALSE or ACCEPTED_OTHER.
         if (result?.accepted !== true) throw pushError('PUSH_RELAY_RESPONSE_INVALID', `HTTP_200_NOT_ACCEPTED_${!result || typeof result !== 'object' || Array.isArray(result) ? 'NOT_OBJECT' : !('accepted' in result) ? 'ACCEPTED_MISSING' : result.accepted === false ? 'ACCEPTED_FALSE' : 'ACCEPTED_OTHER'}`)
+        push.send({ type: 'ACCEPTED' })
         return result
       } catch (error) {
-        if (!error.repeatable || attempt >= this.delays.length) throw error
+        push.send({ type: 'FAILED', error })
+        if (push.value === 'failed') throw error
         // An aborted signal rejects at once, so a stopped provider fails with the last error.
-        await sleep(this.delays[attempt], undefined, { signal: this.stopped.signal }).catch(() => { throw error })
+        await sleep(this.delays[attempt++], undefined, { signal: this.stopped.signal })
+          .then(() => push.send({ type: 'ELAPSED' }), () => push.send({ type: 'STOP' }))
+        if (push.value === 'failed') throw error
       }
     }
   }

@@ -47,16 +47,6 @@ Each operation keeps selected-slot sessions separate. cancel/start for 2nd canno
 | any | an entry settles while others are behind it | the next one starts; a failure does not stop the queue |
 | any | usage process exit or restart | none (memory only, never in a handoff) |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Waiting: status, key idle or tail is a change or a running read
-  Waiting --> Waiting: status joins
-  Waiting --> Running: its turn
-  Running --> [*]: read succeeds or fails
-  Waiting --> [*]: usage process exit
-  Running --> [*]: usage process exit
-```
-
 - **The 60 s limit ends one caller's wait, not the shared read.** Each caller's deadline counts from its own root call. A first caller that times out or leaves does not end its root: the parent keeps that root's authority until the real request completes (`createUsageAssembly` `start`), so the `auth.call` / `auth.listAccounts` / `auth.prepareAccount` effects of the shared read stay under the first caller's root. A joiner that came later still gets the result if it arrives within the joiner's own deadline, otherwise it gets its own timeout.
 - **Self-exit.** The entry leaves the queue when the read settles. A read is a few effects in a row, and each ends by the child's own 60 s limit per effect (`src/module-ipc.mjs`). No lifetime, cache, new timeout or longer limit is added.
 - **Joiners do not retry.** A failed shared read answers every joiner with that error; the next status reads anew. Joiners run no effect of their own and do not take the read over.
@@ -79,20 +69,9 @@ Own checks cover synthetic per-slot root/action isolation, wrong-slot input reje
 | Self-exit | `settle()`: authenticated closes the terminal; status failed, or blocked without a session id (Aiterm's 15 min idle / 60 min cap sweep, pane gone) forgets the session id (Running -> Idle). Onboarding persists the id Aiterm still holds and clears it with it; a restart re-adopts it and the next status reads the truth |
 | removable / startWarning | list rows: `removable` = this body can sign the AI out (Claude: accounts.removeLogin present); snapshots: `removable` = authenticated and removable, `startWarning` = Antigravity's account notice always, Codex's destructive notice unless Aiterm's `relogin_safety` (cached from start/status receipts, Aiterm >= 0.70.183) says non_destructive. Grok has no warning (non-destructive on abort, verified 1.0.106). Body-first rollout: the new keys are widened in process-results before a usage child sends them |
 
-State (per key harness | claude:2nd | harness@terminalId): Idle -start-> Running; Running -input-> Running; Running -status(authenticated)-> Authenticated (terminal closed); Running -status(failed | blocked, no session)-> Idle (session forgotten, final receipt returned once); any -cancel-> Idle; any -remove-> signed out; process restart -> Idle for Settings, re-adopted for setup.
+State per key (harness | claude:2nd | harness@terminalId): [`auth-login.machine.json`](../../../../src/auth-login.machine.json), which `HarnessAuth` loads. A process restart starts Settings logins at idle; the setup login is taken over again.
 
 ## Setup login when the slot already works
 
 The setup login passes `relogin: false`: a working login is never restarted. Claude's token mode (`login: "oauth_token"`) makes Aiterm `start` run `claude setup-token` without looking at the token file, so HarnessAuth asks `status` first. A usage half older than its parent may have `status` refused under the setup roots; it then starts the login as before.
 
-### Setup login: state
-
-```mermaid
-stateDiagram-v2
-  [*] --> Checking: start relogin false, Claude
-  Checking --> Authenticated: status authenticated
-  Checking --> Running: not authenticated, or status fails
-  Running --> Authenticated: status authenticated
-  Running --> [*]: cancel / failed
-  Authenticated --> [*]
-```

@@ -242,6 +242,10 @@ export function createOlrwAuthConsumer({ secretRequests, runDirectory, context, 
         await syncDirectory(runDirectory)
         return receipt('confirmed', 'authenticated_and_closed')
       } catch (error) {
+        // A stopped run never reads a code, so the card it still waits on is taken back. The run's receipt stands either way.
+        if (state?.requestId) try {
+          if (secretRequests.get(state.requestId).status === 'pending') await secretRequests.withdraw(state.requestId, plan.requesterBotId)
+        } catch {}
         const outcome = !lockOwned ? 'not_issued' : error[stopped] ? error.outcome : 'unknown'
         const reason = error[stopped] ? error.reason : 'operation_unconfirmed'
         if (state) {
