@@ -49,9 +49,9 @@ Before (Owner's server, 2027-01-02 01:00 JST, build 2f6a8a840, read log of 5 min
 
 Change: one read returns all of them.
 
-Request: `GET /api/rooms/:id/messages?ids=<id>&ids=<id>...` and `GET /api/bots/:id/messages?ids=...` (the parameter is repeated once per id, so no id needs a separator rule). For a Bot, `seat` keeps its meaning. `ids` is not combined with `limit`, `before`, `after`, `before_at` or `after_at`; such a request is refused as an invalid page query is today.
+Request: `GET /api/rooms/:id/messages?ids=<id>&ids=<id>...` and `GET /api/bots/:id/messages?ids=...` (the parameter is repeated once per id, so no id needs a separator rule). For a Bot, `seat` keeps its meaning. `ids` is not combined with `limit`, `before`, `after`, `before_at` or `after_at`; such a request is refused with `400 {"error":"CONVERSATION_REQUEST_INVALID"}`, as an invalid page query is today.
 
-Bound: 1 to 50 ids. More than 50 is refused the same way (not cut silently). A client with more than 50 such rows sends them in requests of at most 50, newest rows first.
+Bound: 1 to 50 ids. More than 50 is refused the same way (not cut silently). An empty or over-long id is refused the same way. A client with more than 50 such rows sends them in requests of at most 50, newest rows first.
 
 Answer: `200 {"items": [...], "by_ids": true}`.
 - `items`: each found row in exactly the item shape the page gives for it now (same projection, same latest delivery status), oldest first.
@@ -79,7 +79,9 @@ App differences:
 
 D7's tag applies to this query as to any other of the path; apps need not keep its body.
 
-Steps and owners (Trony): server part (conversation) and Apple by Bell, N102 reviews the server, Rapi the Apple part; BellTeam.Core (Windows, Linux, Android) by Anis. The order does not matter: a new app on an old server keeps today's reads.
+Steps and owners (Trony): server part (conversation) and Apple by Bell, N102 reviews the server, Rapi the Apple part; BellTeam.Core (Windows, Linux, Android) by Anis. The order of app and server does not matter: a new app on an old server keeps today's reads.
+
+Inside the server the order does matter: `history.page` checks its request keys exactly (`src/conversation/requests.mjs`), so a conversation child without this change refuses `ids`. The child is released first, or in the same swap as the Body; rollback is Body first.
 
 ## D8: writes per delivery status
 
