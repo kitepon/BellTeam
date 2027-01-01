@@ -51,6 +51,15 @@ public sealed class SettingsFallbackTests
         var trial = new FallbackStep("opencode", "google-ai-plan/gemini-x"); var credit = new FallbackStep("opencode", "google/gemini-x");
         Assert.Equal(2, RateLimitFallback.ActiveStep(new([home, trial, credit]), openCode));
         Assert.Equal(1, RateLimitFallback.ActiveStep(new([home, credit, trial]), openCode));
+        // A google/ target the key switch leaves unlisted is skipped by the server, so it is not highlighted; an unread catalog says nothing.
+        Dictionary<string, HarnessModels> Catalog(params string[] ids) => new() { ["claude"] = new() { Models = [], Efforts = [] },
+            ["opencode"] = new() { Models = [.. ids.Select(id => new ModelChoice { Id = id, Efforts = [] })], Efforts = [] } };
+        var spent = new AccountsResponse { Harnesses = [claude with { KnownLimited = [new("all", null)] }] };
+        var other = new FallbackStep("codex", "gpt-x");
+        Assert.Equal(2, RateLimitFallback.ActiveStep(new([home, credit, other]), spent, Catalog()));
+        Assert.Null(RateLimitFallback.ActiveStep(new([home, credit]), spent, Catalog("google-ai-plan/gemini-x")));
+        Assert.Equal(1, RateLimitFallback.ActiveStep(new([home, credit, other]), spent, Catalog("google/gemini-y")));
+        Assert.Equal(1, RateLimitFallback.ActiveStep(new([home, credit, other]), spent, new Dictionary<string, HarnessModels>()));
         Assert.Equal(("OpenCode", CoreStrings.AccountLimit_Trial), (RateLimitFallback.Label("opencode"), AccountText.ScopeLabel("trial")));
         Assert.Null(RateLimitFallback.ActiveStep(new([home, gemini]), new() { Harnesses = [Harness("claude", Slot("all", false))] }));
     }

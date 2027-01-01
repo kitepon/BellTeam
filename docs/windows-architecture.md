@@ -609,7 +609,9 @@ and only for patterns already saved on the server. Claude steps use Execution's
 `knownLimited`: the matching family or `all` means the step is limited. An empty
 array means there is no confirmed limit. An older response without the field
 leaves the highlight unset if the resolver reaches a Claude step. Slot limit rows
-still supply the quota display and reset observations.
+still supply the quota display and reset observations. A fallback target the
+server skips is not highlighted: an OpenCode `google/` step while `/api/models`
+lists no `google/` model (the key switch is off).
 An ambiguous write is checked by reading; no write is
 automatically repeated. The [Usage contract](architecture/modules/usage/rate-limit-fallback.md)
 owns validation, revisions and persistence.

@@ -258,7 +258,7 @@ internal sealed class FallbackEditor(Workspace workspace, CancellationToken toke
     {
         var card = new StackPanel();
         var persisted = (latest ?? saved)?.Patterns.Any(item => item.Steps.SequenceEqual(pattern.Steps)) == true;
-        var active = persisted ? RateLimitFallback.ActiveStep(pattern, accounts) : null;
+        var active = persisted ? RateLimitFallback.ActiveStep(pattern, accounts, catalog) : null;
         for (var i = 0; i < pattern.Steps.Length; i++)
         {
             var step = pattern.Steps[i];

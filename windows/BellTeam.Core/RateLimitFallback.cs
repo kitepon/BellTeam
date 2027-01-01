@@ -40,17 +40,23 @@ public static class RateLimitFallback
 
     private static readonly string[] ClaudeModelFamilies = ["fable", "opus", "sonnet", "haiku"];
 
-    public static int? ActiveStep(FallbackPattern pattern, AccountsResponse? accounts)
+    public static int? ActiveStep(FallbackPattern pattern, AccountsResponse? accounts, IReadOnlyDictionary<string, HarnessModels>? catalog = null)
     {
         if (accounts is null) return null;
         for (var i = 0; i < pattern.Steps.Length; i++)
         {
+            if (i > 0 && IsSkipped(pattern.Steps[i], catalog)) continue;
             var limited = IsLimited(pattern.Steps[i], accounts);
             if (limited is null) return null;
             if (limited == false) return i == 0 ? null : i;
         }
         return null;
     }
+
+    // opencode-seat.md: the server skips a google/ target while the key switch is off; /api/models lists google/ models only while it is on.
+    private static bool IsSkipped(FallbackStep step, IReadOnlyDictionary<string, HarnessModels>? catalog)
+        => step.Harness == SeatControlApi.OpenCodeId && step.Model.StartsWith("google/", StringComparison.Ordinal) && catalog is { Count: > 0 }
+            && catalog.GetValueOrDefault(SeatControlApi.OpenCodeId)?.Models.Any(model => model.Id.StartsWith("google/", StringComparison.Ordinal)) != true;
 
     private static bool? IsLimited(FallbackStep step, AccountsResponse accounts)
     {

@@ -87,7 +87,7 @@
   <data name="ApprovalsWindow_Answered_2" xml:space="preserve"><value>Ответ</value></data>
   <data name="ApprovalsWindow_Answered_3" xml:space="preserve"><value>Запрос отозван ({0}): {1}</value></data>
   <data name="ApprovalsWindow_Answered_4" xml:space="preserve"><value>Запрос отозван ({0}).</value></data>
-  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>,</value></data>
+  <data name="ApprovalsWindow_Answered_5" xml:space="preserve"><value>, </value></data>
   <data name="ApprovalsWindow_Answered_6" xml:space="preserve"><value>Вложения: {0}</value></data>
   <data name="ApprovalsWindow_Answered_7" xml:space="preserve"><value>Скопировано</value></data>
   <data name="ApprovalsWindow_Answered_8" xml:space="preserve"><value>Копировать текст для продолжения</value></data>
