@@ -5,17 +5,8 @@ Owner: Molly (assembly, image, compose, swap behaviour). Behaviour and protocol:
 ## What it is
 A sibling compose service `run-host` next to `bellteam` (the Body), `module-installer` and `bellteam-browser`. Same image as the Body, entry `node /app/src/auth-mediation-runhost.mjs`, uid 1001. It runs only `run_survive` items (today: `run cloudflared`). A Body swap replaces the `bellteam` service only, so the run keeps going and the Cloudflare tunnel connector never leaves.
 
-## Function diagram (where it sits)
-```
-host (compose project)
- +- bellteam        Body: supervisor, module children (auth-mediation child = policy, 1Password, audit), relay.py, seats   <- replaced by Body swaps
- +- run-host        NEW: node auth-mediation-runhost.mjs, uid 1001, read_only, cap_drop ALL                                  <- replaced only by its own unit update
- +- run-host-prepare (one-shot, exits): creates the two folders the run host mounts
- +- module-installer, bellteam-browser (existing)
-
- auth run NAME --> host.sock --> relay.py --> Body --> auth-mediation child --(control socket, hello v1)--> run-host --> cloudflared
-                                   ^ stream socket runs/<uuid>.sock (made by relay.py) <--------- connected by run-host (frames 1..4)
-```
+## Where it sits
+Compose also has `run-host-prepare`, a one-shot that creates the two folders the run host mounts and exits. The path of a survive run to the run host is the flow `auth_mediation_run_survive` of the auth-mediation module (`diagrams show auth_mediation_run_survive`).
 
 ## Data flow and mounts (state ownership)
 | Path in the run host | Source (public install) | Mode | Why |

@@ -1,0 +1,67 @@
+{
+  "id": "integration-seat-image-tray",
+  "version": "1",
+  "description": "One Bot's seat image tray (src/seat-image-tray.mjs), in memory only: a restart starts every Bot at closed.",
+  "initial": "closed",
+  "states": {
+    "closed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "no open turn: a staged image is sent at once; left by the next turn",
+      "on": {
+        "BEGIN": {
+          "target": "open"
+        },
+        "STAGE": {
+          "target": "closed"
+        },
+        "FORGET": {
+          "target": "closed"
+        }
+      }
+    },
+    "open": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "images are held until execution flushes, discards or forgets the turn; flush and discard need the token of that turn",
+      "on": {
+        "BEGIN": {
+          "target": "open"
+        },
+        "STAGE": {
+          "target": "open"
+        },
+        "FLUSH": {
+          "target": "closed"
+        },
+        "DISCARD": {
+          "target": "aborted"
+        },
+        "FORGET": {
+          "target": "closed"
+        }
+      }
+    },
+    "aborted": {
+      "description": "after a discarded turn, late tool images are dropped",
+      "on": {
+        "BEGIN": {
+          "target": "open"
+        },
+        "STAGE": {
+          "target": "aborted"
+        },
+        "FORGET": {
+          "target": "closed"
+        }
+      },
+      "after": {
+        "60000": {
+          "target": "closed"
+        }
+      }
+    }
+  }
+}
