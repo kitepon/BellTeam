@@ -445,6 +445,7 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/remote-route.mjs',
     'src/remote-seats.mjs',
     'integrations/ratchet/bin/bellteam-ratchet-remote.mjs',
+    'integrations/ratchet/bin/restriction-reminder.machine.json',
     'integrations/ratchet/harness-entries.json',
     'src/resume-pipe.mjs',
     'src/resume-policy.mjs',

@@ -17,7 +17,8 @@ from web_gateway_artifact import BUSINESS_FILES, EXECUTION_FILES, CONVERSATION_F
 # The signed web-gateway payload; test/web-gateway-artifact.test.py checks every relative import stays inside it.
 WEB_GATEWAY_PATHS = ('src', 'package.json', 'package-lock.json', 'services/subscriptions/product.json',
     'services/subscriptions/endpoints.json', 'config/setup-guide.json',
-    'integrations/ratchet/bin/bellteam-ratchet-remote.mjs', 'integrations/ratchet/harness-entries.json')
+    'integrations/ratchet/bin/bellteam-ratchet-remote.mjs',
+    'integrations/ratchet/bin/restriction-reminder.machine.json', 'integrations/ratchet/harness-entries.json')
 
 
 def validate_members_source(payload):
