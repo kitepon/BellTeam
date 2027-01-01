@@ -131,7 +131,7 @@ test('each harness read logs one line: harness, start, end, ms and outcome, plus
     close: async () => {},
   }) })
   await catalog.list()
-  assert.equal(lines.length, 5)
+  assert.equal(lines.length, 6, 'opencode logs its read like the others')
   const claude = lines.find(line => line.includes('harness=claude '))
   assert.match(claude, /^model-catalog harness=claude start=\S+ end=\S+ ms=\d+ outcome=error code=UNKNOWN message="[^"]*Request timed out/u)
   assert.match(lines.find(line => line.includes('harness=codex ')), /ms=\d+ outcome=ok$/u)
@@ -251,3 +251,15 @@ for (const [harness, name] of [['opencode', 'OpenCode'], ['antigravity', 'Antigr
     assert.doesNotMatch(body.models[harness].error.message, /[ぁ-ん]|Couldn't get/u)
   })
 }
+
+test('opencode: callers at the same moment share one read; a changed key or a finished read asks again', async () => {
+  let reads = 0, revision = 'r1'
+  const client = () => ({ async call() { reads++; return { structuredContent: { schema: 'aiterm.agent-models.v1', harness: 'opencode-machine', efforts: [], models: [{ id: 'google-ai-plan/x', efforts: [] }] } } }, async close() {} })
+  const openCode = { creditEnabled: async () => true, key: async () => ({ ok: true, key: 'k', revision }) }
+  const catalog = new LiveModelCatalog({ client, openCode, harnessCli: { installed: () => ({ opencode: { state: 'installed' } }) }, log: () => {} })
+  const first = catalog.forOpenCode(), second = catalog.forOpenCode()
+  await Promise.all([first, second]); assert.equal(reads, 1)
+  const old = catalog.forOpenCode()
+  await new Promise(resolve => setImmediate(resolve)); revision = 'r2'
+  await Promise.all([old, catalog.forOpenCode()]); assert.equal(reads, 3)
+})
