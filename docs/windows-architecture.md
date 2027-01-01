@@ -32,7 +32,7 @@ Contract: bot-7b140b27:docs/opencode-harness-contract.md (audited). Windows deci
 
 A failure row's optional `code` is read by Core (`TimelineMessage.Message`): the eight contract codes show the app's own text in its language (every app reads the row there, so copy, quote and reply use it); any other row keeps the server's text.
 
-OpenCode is never a rate-limit fallback target or a background-agent choice; remote terminals do not offer it.
+OpenCode is a rate-limit fallback step like the other AIs, and not a background-agent choice; remote terminals do not offer it.
 
 ## System sender names (the automatic runner and the Owner)
 
