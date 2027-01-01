@@ -1,0 +1,312 @@
+{
+  "id": "web-gateway",
+  "version": "1",
+  "initial": "open",
+  "states": {
+    "open": {
+      "type": "parallel",
+      "on": {
+        "CLOSE": {
+          "target": "closed",
+          "actions": [
+            {
+              "type": "closeAll"
+            }
+          ]
+        }
+      },
+      "states": {
+        "work": {
+          "initial": "unread",
+          "states": {
+            "unread": {
+              "tags": [
+                "open-ended"
+              ],
+              "description": "Adoption record not read in this process. Ends when start() is called.",
+              "on": {
+                "START": {
+                  "target": "reading"
+                }
+              }
+            },
+            "reading": {
+              "entry": [
+                {
+                  "type": "readAdoption"
+                }
+              ],
+              "tags": [
+                "open-ended"
+              ],
+              "description": "Ends when the record and its releases are prepared, or that fails.",
+              "on": {
+                "ADOPTION_READ": {
+                  "target": "starting"
+                },
+                "ADOPTION_FAILED": {
+                  "target": "unread"
+                }
+              }
+            },
+            "starting": {
+              "entry": [
+                {
+                  "type": "startChild"
+                }
+              ],
+              "tags": [
+                "open-ended"
+              ],
+              "description": "Ends when the child is ready or the start fails (15 s start timeout, /healthz probe).",
+              "on": {
+                "STARTED": {
+                  "target": "idle"
+                },
+                "START_FAILED": {
+                  "target": "idle"
+                }
+              }
+            },
+            "idle": {
+              "tags": [
+                "open-ended"
+              ],
+              "description": "No start or replacement runs. Ends when start() or replace() is called.",
+              "on": {
+                "START": {
+                  "target": "starting",
+                  "description": "recovery after the child is gone"
+                },
+                "REPLACE": {
+                  "target": "preparing"
+                }
+              }
+            },
+            "preparing": {
+              "entry": [
+                {
+                  "type": "prepareRelease"
+                }
+              ],
+              "tags": [
+                "open-ended"
+              ],
+              "description": "Ends when the release is prepared or refused.",
+              "on": {
+                "PREPARE_FAILED": {
+                  "target": "idle"
+                },
+                "SAME_ROOT": {
+                  "target": "idle",
+                  "description": "only the version changes"
+                },
+                "NO_CHILD": {
+                  "target": "replacing",
+                  "description": "nothing serves"
+                },
+                "PREPARED": {
+                  "target": "sharing"
+                }
+              }
+            },
+            "sharing": {
+              "entry": [
+                {
+                  "type": "shareAssetVersion"
+                }
+              ],
+              "tags": [
+                "open-ended"
+              ],
+              "description": "Ends with the ack of the old child (5 s).",
+              "on": {
+                "SHARED": {
+                  "target": "launching"
+                },
+                "CANNOT_SHARE": {
+                  "target": "replacing"
+                }
+              }
+            },
+            "launching": {
+              "entry": [
+                {
+                  "type": "launchCandidate"
+                }
+              ],
+              "tags": [
+                "open-ended"
+              ],
+              "description": "A candidate binds beside the serving child. Ends when it is ready, cannot share the port, or fails (15 s).",
+              "on": {
+                "CANDIDATE_READY": {
+                  "target": "adopting"
+                },
+                "CANNOT_SHARE": {
+                  "target": "replacing"
+                },
+                "CANDIDATE_FAILED": {
+                  "target": "idle",
+                  "description": "the old child keeps serving"
+                }
+              }
+            },
+            "adopting": {
+              "entry": [
+                {
+                  "type": "writeAdoption"
+                }
+              ],
+              "tags": [
+                "open-ended"
+              ],
+              "description": "Ends when the adoption record is written and the candidate is checked alive.",
+              "on": {
+                "ADOPTED": {
+                  "target": "retiring",
+                  "actions": [
+                    {
+                      "type": "commitCandidate"
+                    }
+                  ]
+                },
+                "ADOPT_FAILED": {
+                  "target": "idle"
+                }
+              }
+            },
+            "retiring": {
+              "entry": [
+                {
+                  "type": "stopOld"
+                }
+              ],
+              "tags": [
+                "open-ended"
+              ],
+              "description": "Ends when the old child closed (5 s drain, then SIGKILL).",
+              "on": {
+                "OLD_STOPPED": {
+                  "target": "idle"
+                }
+              }
+            },
+            "replacing": {
+              "entry": [
+                {
+                  "type": "stopServing"
+                }
+              ],
+              "tags": [
+                "open-ended"
+              ],
+              "description": "Fallback without a shared port. Ends when the old child closed.",
+              "on": {
+                "SERVING_STOPPED": {
+                  "target": "replacement"
+                }
+              }
+            },
+            "replacement": {
+              "entry": [
+                {
+                  "type": "startReplacement"
+                }
+              ],
+              "tags": [
+                "open-ended"
+              ],
+              "description": "Ends when the new child is ready and adopted, or fails.",
+              "on": {
+                "REPLACED": {
+                  "target": "idle"
+                },
+                "READY_FAILED": {
+                  "target": "idle",
+                  "actions": [
+                    {
+                      "type": "recover"
+                    }
+                  ]
+                },
+                "REPLACE_FAILED": {
+                  "target": "restoring"
+                }
+              }
+            },
+            "restoring": {
+              "entry": [
+                {
+                  "type": "startPrevious"
+                }
+              ],
+              "tags": [
+                "open-ended"
+              ],
+              "description": "Ends when the previous version is ready, or that fails too.",
+              "on": {
+                "RESTORED": {
+                  "target": "idle"
+                },
+                "RESTORE_FAILED": {
+                  "target": "idle"
+                },
+                "RESTORE_READY_FAILED": {
+                  "target": "idle",
+                  "actions": [
+                    {
+                      "type": "recover"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "child": {
+          "initial": "absent",
+          "states": {
+            "absent": {
+              "tags": [
+                "open-ended"
+              ],
+              "description": "No serving child. Ends when a start or commit succeeds.",
+              "on": {
+                "CHILD_UP": {
+                  "target": "serving"
+                }
+              }
+            },
+            "serving": {
+              "tags": [
+                "open-ended"
+              ],
+              "description": "One ready child answers the public port. Ends when it exits or is stopped.",
+              "on": {
+                "CHILD_UP": {
+                  "target": "serving",
+                  "description": "the candidate takes over"
+                },
+                "CHILD_LOST": {
+                  "target": "absent",
+                  "actions": [
+                    {
+                      "type": "recover"
+                    }
+                  ]
+                },
+                "CHILD_STOPPED": {
+                  "target": "absent"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "closed": {
+      "type": "final"
+    }
+  }
+}
