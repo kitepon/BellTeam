@@ -250,9 +250,6 @@
                   "target": "idle"
                 },
                 "RESTORE_FAILED": {
-                  "target": "idle"
-                },
-                "RESTORE_READY_FAILED": {
                   "target": "idle",
                   "actions": [
                     {

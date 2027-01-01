@@ -1,0 +1,38 @@
+{
+  "id": "lattice-retract-hold",
+  "version": "1",
+  "initial": "free",
+  "states": {
+    "free": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No hold: any clone may take the task. Ends when an accepted todo retract arrives.",
+      "on": {
+        "RETRACT": {
+          "target": "held"
+        }
+      }
+    },
+    "held": {
+      "description": "Handed back: other clones are refused and dispatch skips the task. The main seat is never held.",
+      "on": {
+        "RETRACT": {
+          "target": "held",
+          "reenter": true
+        },
+        "START": {
+          "target": "free"
+        },
+        "DRAWING_NEEDED": {
+          "target": "free"
+        }
+      },
+      "after": {
+        "1800000": {
+          "target": "free"
+        }
+      }
+    }
+  }
+}
