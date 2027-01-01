@@ -179,7 +179,7 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
         const directRead = request.method === 'GET' && (
           !internal && url.pathname === '/api/queue'
           || url.pathname === '/api/bots' && typeof bots.listForClient === 'function'
-          || ['/api/owner', '/api/owner/avatar', '/api/user-rules'].includes(url.pathname)
+          || ['/api/owner', '/api/owner/avatar', '/api/user-rules', '/api/harnesses'].includes(url.pathname)
           || botRead && typeof bots.readMember === 'function' && (['', 'messages', 'queue', 'avatar', 'avatar-large', 'avatar-source', 'avatar-large-source', 'seat-capabilities', 'seat-inspection'].includes(botRead[1] ?? '')
             || /^character-sheet(?:\/[^/]+)?$/u.test(botRead[1] ?? '') || /^configuration-operations\/[^/]+$/u.test(botRead[1] ?? '')))
         // F7: Owner screens poll; the ACK-completed projection is enough for their reads. Internal seats and rooms (PR287 pin) keep the fresh read.
