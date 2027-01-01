@@ -615,20 +615,6 @@ The answer to the caller still says `cache: 'hit'`; only the audit line says `ca
 
 `token.set` and `token.clear` flush before and after the store call, so a failing or slow store cannot keep items usable.
 
-### Held key: data flow
-
-```mermaid
-flowchart LR
-  Get["items.get"] --> Fresh{"fresh?"}
-  Fresh -->|yes| Use["answer"]
-  Fresh -->|no| Read["one shared re-read: secret.get, then op item get"]
-  Read -->|ok| Keep["keep and answer"]
-  Read -->|"2 s passed, or no_token / token_unreachable / op_timeout / op_failed"| Held{"held, under twice the period, no flush since the grant check?"}
-  Held -->|yes| Use
-  Held -->|no| Fail["wait for the read, or error with op_class"]
-  Read -->|"isn't an item"| Gone["drop, not-registered"]
-```
-
 Exposure this adds (accepted by Sakura): a change made in 1Password that the module cannot see (value rotated, item deleted, read token revoked there) lets the old value be used for the length of the running read (up to 60 s) and, while reads keep failing, for at most one more period. `token.clear`, `stop`, `revoke` and `flush` end it at once.
 
 ## Waiting rules (timeouts)
