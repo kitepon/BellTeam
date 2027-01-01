@@ -14,6 +14,7 @@ import { delayOf, step, tagged } from './machine-step.mjs'
 import warmupMachine from './sweep-warmup.machine.json' with { type: 'json' }
 import archiveMachine from './chart-archive.machine.json' with { type: 'json' }
 import fetchMachine from './diagram-fetch.machine.json' with { type: 'json' }
+import memoMachine from './chart-memo.machine.json' with { type: 'json' }
 import { webSeats } from './web-seats.mjs'
 import { decisionTask, ownerTaskCheck } from './owner-task.mjs'
 import { stopsOf, unblockOutcome } from './blockers.mjs'
@@ -234,9 +235,10 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       .finally(() => archiveSettled.add(id)))
     return archiving.get(id)
   }
+  const invalidate = memo => { memo.state = step(memoMachine, memo.state, 'INVALIDATE') }
   async function syncOnce(id, members, row, byId, live = false, signal, limit) {
     let memo = memos.get(id)
-    if (!memo) memos.set(id, memo = { token: null, version: 0, key: null, content: null, projection: null, read: null, ready: null, meta: null, view: null, dirty: true, logged: null, readAt: null, readMs: 0 })
+    if (!memo) memos.set(id, memo = { token: null, version: 0, key: null, content: null, projection: null, read: null, ready: null, meta: null, view: null, state: memoMachine.initial, logged: null, readAt: null, readMs: 0 })
     const settled = archiveSettled.has(id), moved = await archived(id)
     // The caller stopped waiting while the chart was being archived; the move itself goes on.
     if (signal?.aborted || limit?.aborted) return memo
@@ -244,7 +246,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     const stale = moved && !settled
     const current = await token(id, memo, row && !stale ? row.source : undefined, stale ? undefined : byId)
     const rosterBad = await members(), viewKey = viewOf(memo, rosterBad)
-    const same = memo.content && !memo.dirty && current !== null && current === memo.token
+    const same = memo.content && memo.state === 'fresh' && current !== null && current === memo.token
     if (same && viewKey === memo.view) return memo
     // A roster change or another chart's new memo version only re-projects the kept read; no CLI.
     if (same) return project(id, memo, memo.read, memo.meta, rosterBad, viewKey)
@@ -257,7 +259,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       ;[read, meta] = await Promise.all([displayRead(id, current, signal ?? limit, at => { began = at }), metaOf(id, row)])
       if (signal?.aborted) return memo
       // Another holder of the same read has already applied it: nothing to project again.
-      if (memo.read === read && memo.token === current && !memo.dirty && memo.view === viewKey) return memo
+      if (memo.read === read && memo.token === current && memo.state === 'fresh' && memo.view === viewKey) return memo
       // Open read v2 (Lattice 0.114.0) carries next_ready; a verified read without it is an older Lattice: ask `todo status` as before.
       const answer = read?.state === 'verified' && !Array.isArray(read.next_ready) ? await lattice(id, ['todo', 'status', '--json'], signal ?? limit).catch(error => error) : read
       ready = readyOf(read, answer)
@@ -267,14 +269,14 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       focus = typeof answer?.focus_plan_key === 'string' && answer.focus_plan_key && goalCardIds && cardIds ? { planKey: answer.focus_plan_key, goalCardIds, cardIds } : null
     } catch (error) {
       if (signal?.aborted || signal && previousRead !== memo.read) return memo
-      memo.dirty = true
+      invalidate(memo)
       Object.assign(memo, { readAt: now(), readMs: now() - began })
       if (memo.logged !== error.code) { memo.logged = error.code; log(`lattice-read ${id} ${error.code ?? 'LATTICE_CLI_FAILED'}`) }
       commit(id, memo, unreadable(memo.content))
       return memo
     }
     if (signal?.aborted || signal && previousRead !== memo.read) return memo
-    Object.assign(memo, { token: current, dirty: false, logged: null, read, meta, ready, focus, readAt: now(), readMs: now() - began })
+    Object.assign(memo, { token: current, state: step(memoMachine, memo.state, 'READ'), logged: null, read, meta, ready, focus, readAt: now(), readMs: now() - began })
     return project(id, memo, read, meta, rosterBad, viewKey)
   }
   function project(id, memo, read, meta, rosterBad, viewKey) {
@@ -513,7 +515,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
         const current = memo?.content && !pending ? await token(row.id, memo, row.source ?? null, byId) : null
         const createdBy = row.createdBy ?? memo?.projection?.createdBy ?? null
         // Callers that cache cards must ask for a fresh detail when this summary is stale.
-        const version = current !== null && current === memo.token && !memo.dirty && memo.view === viewOf(memo, rosterBad)
+        const version = current !== null && current === memo.token && memo.state === 'fresh' && memo.view === viewOf(memo, rosterBad)
           ? { epoch, version: memo.version } : {}
         if (!memo?.content) unread = true
         return { projectId: row.id, name: row.name, coordinator: isCoordinator(createdBy), createdBy, ...version,
@@ -542,7 +544,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
         timer = setTimeout(() => {
           limit.abort(latticeError('LATTICE_CLI_TIMEOUT', 503))
           const memo = memos.get(projectId)
-          if (memo) memo.dirty = true
+          if (memo) invalidate(memo)
           log(`lattice-read ${projectId} LATTICE_CHART_DEADLINE`)
           resolve(snapshotOf(projectId, { version: memo?.version || 1, content: unreadable(memo?.content) }))
         }, chartDeadlineMs)
@@ -570,7 +572,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       const args = ['remove', '--plan', plan, ...digest !== undefined ? ['--digest', digest] : ['--delete', '--before', before], '--json', ...inGit ? ['--commit-store'] : []]
       const { answer, refused } = await offload(projectId, args, { limitMs: 10 * 60_000, write: true })
       const memo = memos.get(projectId)
-      if (memo) memo.dirty = true
+      if (memo) invalidate(memo)
       return refused ? { refused } : { outcome: answer.outcome, ...answer.state && { state: answer.state }, ...answer.removed && { digest: answer.removed.digest } }
     },
     async history({ projectId, before, limit }, effect) {
@@ -780,7 +782,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       // A memo current with this list and holding no blocked card answers "no stop" without a process; anything less sure asks Lattice.
       const stopless = async id => {
         const memo = memos.get(id), source = listedRows.get(id).source
-        return source != null && !memo?.dirty && memo?.content?.state === 'verified' && !memo.content.degraded.length && !memo.read.dropped_members?.length
+        return source != null && memo?.state !== 'stale' && memo?.content?.state === 'verified' && !memo.content.degraded.length && !memo.read.dropped_members?.length
           && !memo.content.cards.some(card => card.state === 'blocked') && await token(id, memo, source, byId) === memo.token
       }
       await pool(ids, async id => {
@@ -864,7 +866,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       if (!stop) return answer({ outcome: 'already-gone' })
       const result = await cli.run({ id: projectId, args: ['todo', 'unblock', '--plan', stop.plan, '--task', stop.taskId, '--json'], env: { LATTICE_SEAT_ID: 'owner' }, input: null })
       const memo = memos.get(projectId)
-      if (memo) memo.dirty = true
+      if (memo) invalidate(memo)
       if (result.exitCode === 0) await syncChartEntries(projectId, effect)
       const out = parse(result.stdout)
       if (result.exitCode === 0 && effect) {
@@ -971,7 +973,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     else await mustExist(projectId)
     // Lattice makes the chart on its first store-creating command and records the creator from LATTICE_SEAT_ID (K5); BellTeam makes no dirs.
     const memo = memos.get(projectId)
-    if (memo && !read) memo.dirty = true
+    if (memo && !read) invalidate(memo)
     if (args.length === 0) { await cli.setName(projectId, name, from); catalogueRows.delete(projectId); return { exitCode: 0, result: { name }, stdout: null, stderr: '' } }
     // Not awaited: a repo and sensor sync takes up to a minute and no write waits for it.
     if (!read) maintaining = Promise.all([maintaining, codeCharts.maintain(projectId)])

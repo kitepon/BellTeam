@@ -1,0 +1,35 @@
+{
+  "id": "lattice-chart-memo",
+  "version": "1",
+  "initial": "stale",
+  "states": {
+    "stale": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The chart's kept read cannot be reused: none yet, a run or unblock touched the chart, or a read failed. Ends with the next successful read.",
+      "on": {
+        "READ": {
+          "target": "fresh"
+        },
+        "INVALIDATE": {
+          "target": "stale"
+        }
+      }
+    },
+    "fresh": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The last read succeeded. It is reused while its token stays the same. Ends with a run, unblock or failed read.",
+      "on": {
+        "READ": {
+          "target": "fresh"
+        },
+        "INVALIDATE": {
+          "target": "stale"
+        }
+      }
+    }
+  }
+}
