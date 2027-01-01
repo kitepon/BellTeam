@@ -7,7 +7,7 @@ import { createRequire, syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { checkSeatArgs, createLatticeCli } from '../src/lattice/cli.mjs'
+import { asCaller, checkSeatArgs, createLatticeCli } from '../src/lattice/cli.mjs'
 import { createLatticeCore } from '../src/lattice/core.mjs'
 import { createLatticeApi } from '../src/lattice/http-api.mjs'
 import { latticeToolHandlers, latticeTools } from '../src/lattice/mcp.mjs'
@@ -943,6 +943,43 @@ function fakeSpawn(behave) {
 // Every CLI under test gets its own temp home and state dir: the defaults are /srv/bellteam paths a bare runner cannot create.
 const tempDirs = async t => { const root = await mkdtemp(join(tmpdir(), 'lattice-dirs-')); t.after(() => rm(root, { recursive: true, force: true })); return { home: join(root, 'home'), stateDir: join(root, 'state') } }
 const chartsWithAlpha = async t => { const root = await mkdtemp(join(tmpdir(), 'lattice-charts-')); t.after(() => rm(root, { recursive: true, force: true })); await mkdir(join(root, 'alpha')); return root }
+
+test('cli: a token already learned is held for 60 s with no process, a write forgets it, and each run is counted by caller (L4d)', async t => {
+  const rows = { charts: [{ project_id: 'alpha', name: 'A', source: 's1' }, { project_id: 'beta', name: 'B', source: null }] }
+  let during
+  const spawn = fakeSpawn((child, args) => {
+    const key = args.slice(1, 3).join(' ')
+    if (key === 'todo note') during = cli.held(['alpha'])
+    const out = key === 'charts list' ? rows : key === 'charts source' ? { charts: { gone: null, alpha: 's2' } } : {}
+    child.stdout.emit('data', Buffer.from(JSON.stringify(out))); child.emit('close', 0)
+  })
+  let clock = 0
+  const lines = [], cli = createLatticeCli({ bin: '/x', chartsRoot: await chartsWithAlpha(t), ...await tempDirs(t), spawnImpl: spawn.impl, now: () => clock, countMs: 20, writeCounts: line => lines.push(line) })
+  await asCaller('charts', () => cli.list())
+  assert.deepEqual([...cli.held(['alpha'])], [['alpha', 's1']])
+  assert.equal(cli.held(['alpha', 'beta']), null, 'unreadable in K1 is not held')
+  await asCaller('chart', () => cli.sources(['gone']))
+  assert.deepEqual([...cli.held(['alpha', 'gone'])], [['alpha', 's1'], ['gone', null]])
+  clock = 60000
+  assert.equal(cli.held(['alpha']), null)
+  await cli.sources(['alpha'])
+  assert.deepEqual([...cli.held(['alpha'])], [['alpha', 's2']])
+  await cli.run({ id: 'alpha', args: ['todo', 'note'] })
+  assert.equal(during, null, 'a write in flight')
+  await asCaller('chart', () => cli.run({ id: 'alpha', args: ['todo', 'display', 'read'] }))
+  await waitFor(() => lines.length)
+  assert.match(lines[0], /^BellTeam lattice reads 0s pid=\d+: /u)
+  for (const part of ['K1=1', 'K1@charts=1', 'K2@chart=1', 'K2@other=1', 'K2@reread=1', 'K3@chart=1']) assert.ok(lines[0].includes(part), `${part} in ${lines[0]}`)
+})
+
+test('core: a chart with a held token is opened with no K2 (L4d)', async () => {
+  const x = rig()
+  const first = await x.chart()
+  x.cli.held = ids => new Map(ids.map(id => [id, String(x.cli.tokens[id])]))
+  const probes = () => x.cli.calls.filter(call => call.startsWith(SOURCE)).length, before = probes()
+  assert.deepEqual((await x.chart()).cards, first.cards)
+  assert.equal(probes(), before)
+})
 
 test('cli: a hung process is killed at the timeout and the next call runs', async t => {
   const chartsRoot = await chartsWithAlpha(t)

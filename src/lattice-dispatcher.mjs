@@ -1,5 +1,6 @@
 import { LATTICE_STATE_COMPATIBILITY, validLatticeGeneration, validateLatticeRequest, validateLatticeResult,
   latticeError, latticeObject } from './lattice-protocol.mjs'
+import { asCaller } from './lattice/cli.mjs'
 
 export function createLatticeDispatcher({ core }) {
   let generation = null, accepting = false, quiesced = false, exiting = false, epoch = 0
@@ -27,7 +28,9 @@ export function createLatticeDispatcher({ core }) {
     validate(method, params, context)
     quiesced = false
     return track(Promise.resolve().then(async () => {
-      const value = await core[method](params, effect, signal)
+      // The command words name a seat run in the count line; flags and their values never do.
+      const words = method === 'run' ? params.args.slice(0, 2).filter(word => /^[a-z-]+$/u.test(word)).join(' ') : ''
+      const value = await asCaller(words ? `run ${words}` : method, () => core[method](params, effect, signal))
       validateLatticeResult(method, value)
       return value
     }))

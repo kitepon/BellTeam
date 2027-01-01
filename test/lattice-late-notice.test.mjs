@@ -79,6 +79,15 @@ test('late: the run start is the snapshot started_at', () => {
   assert.equal(projectChart({ read }).runningSince.get('p/t1'), iso(T0))
 })
 
+test('late: held tokens answer the notice, and only a chart without one is probed (L4d)', async () => {
+  const asked = [], read = { state: 'verified', next_ready: [], store: { members: [] } }
+  const cli = { list: async () => ['alpha', 'beta'].map(id => ({ id, name: id, createdBy: 'bot-a', source: 's' })), held: ([id]) => id === 'alpha' ? new Map([[id, 's']]) : null,
+    sources: async ids => (asked.push(...ids), new Map(ids.map(id => [id, 's']))), run: async () => ({ exitCode: 0, stdout: JSON.stringify(read), stderr: '' }),
+    coordinator: async () => ({ state: 'absent' }), readArchiveRecord: async () => ({}), writeArchiveRecord: async () => {}, readWaitAlertRecord: async () => ({}), writeWaitAlertRecord: async () => {} }
+  await createLatticeCore({ cli, firstNudgeMs: 0, now: () => T0 + 4 * H, log() {} }).nudge({ projectIds: [] }, async method => method === 'members.list' ? { members: [] } : {})
+  assert.deepEqual(asked, ['beta'])
+})
+
 test('late: with every chart OFF the tick still reads and tells; a restart sends nothing again', async () => {
   let clock = T0, record = {}
   const sent = [], read = { state: 'verified', next_ready: [], store: { members: [{ plan: { plan_key: 'p', tasks: [{ task_id: 't1', title: 'T', lane: 'bot-a' }] }, tasks: [{ task_id: 't1', status: 'in-progress', started_at: iso(T0) }] }] } }
