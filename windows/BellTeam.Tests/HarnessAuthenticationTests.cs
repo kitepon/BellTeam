@@ -123,15 +123,18 @@ public sealed class HarnessAuthenticationTests
         Sta(() =>
         {
             var reachable = true;
-            var ui = new AuthenticationUi { Schema = "aiterm.auth-ui.v1", Stage = "paste_code", Input = "authorization_code", Message = "127.0.0.1 で始まるページが開けずに止まります。", Url = "https://accounts.google.com/o/oauth2/auth", Binding = new("owned", null, "meta-1", "native-1", "%3", 4101, "2026-11-08T09:00:00Z", 4102, "2026-11-08T09:00:01Z"), PromptDigest = new string('a', 64) };
+            const string said = "127.0.0.1 で始まるページが開けずに止まります。";
+            var ui = new AuthenticationUi { Schema = "aiterm.auth-ui.v1", Stage = "paste_code", Input = "authorization_code", Message = "Open the sign-in address.", Url = "https://accounts.google.com/o/oauth2/auth", Binding = new("owned", null, "meta-1", "native-1", "%3", 4101, "2026-11-08T09:00:00Z", 4102, "2026-11-08T09:00:01Z"), PromptDigest = new string('a', 64) };
             using var workspace = CreateWorkspace((_, _) => Task.FromResult(reachable
-                ? StubHandler.Json(JsonSerializer.Serialize(new { harness = "opencode", auth = new AuthenticationState { Status = "waiting", AuthUi = ui } }, BellApi.Json))
+                ? StubHandler.Json(JsonSerializer.Serialize(new { harness = "opencode", auth = new AuthenticationState { Status = "waiting", Message = said, AuthUi = ui } }, BellApi.Json))
                 : StubHandler.Json("""{"error":"HARNESS_AUTH_TERMINAL_UNAVAILABLE","message":"端末につながりません。"}""", HttpStatusCode.ServiceUnavailable)));
             var option = Option with { Id = "opencode", Name = "OpenCode" };
             var window = new HarnessAuthenticationWindow(workspace, option, _ => true);
             Await(window.InitializeAsync());
             var texts = Find<TextBlock>(window).Select(text => text.Text).ToList();
-            Assert.Contains(ui.Message, texts);
+            Assert.Contains(said, texts);
+            Assert.DoesNotContain(ui.Message, texts);
+            Assert.DoesNotContain(texts, text => text.Contains("認証コード"));
             Assert.Contains("2. そのページのアドレス全体を貼り付け", texts);
             Assert.DoesNotContain("2. 表示された認証コードを貼り付け", texts);
             Assert.Contains(Find<Button>(window), button => button.Content as string == "アドレスを送る" || System.Windows.Automation.AutomationProperties.GetName(button) == "アドレスを送る");

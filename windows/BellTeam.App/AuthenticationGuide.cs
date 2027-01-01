@@ -56,7 +56,8 @@ internal sealed class AuthenticationGuide : StackPanel
         var broken = auth.Status == "failed" || stage == "failed";
         // OpenCode's Google sign-in ends on a 127.0.0.1 page that does not open: the reply is that address, and the server's sentence says so.
         var pastes = harness == SeatControlApi.OpenCodeId;
-        var note = pastes ? ui?.Message ?? auth.Message : null;
+        // auth.Message is the server's localized sentence; auth_ui.message is Aiterm's English one.
+        var note = pastes ? auth.Message ?? ui?.Message : null;
         if (!string.IsNullOrEmpty(note)) Children.Add(MacUi.Text(note, 13, MacUi.Ink));
         var hint = pastes ? AppStrings.AuthGuide_AddressPrompt : AppStrings.AuthGuide_CodePrompt;
         codeHint.Text = hint; System.Windows.Automation.AutomationProperties.SetName(code, hint);

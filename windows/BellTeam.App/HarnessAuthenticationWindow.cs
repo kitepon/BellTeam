@@ -93,7 +93,9 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         var card = new StackPanel();
         if (absent) { AddInstall(quiet: false); Place(); return; }
         if (limitLine is not null) card.Children.Add(SettingsUi.Text("\u26A0 " + limitLine, 13, SettingsUi.Orange, null, new Thickness(0, 0, 0, 10)));
-        var detail = SettingsUi.Text(progress.Detail, 14, progress.Tone == SettingsTone.Green ? SettingsUi.Ink : SettingsUi.ToneBrush(progress.Tone)); System.Windows.Automation.AutomationProperties.SetAutomationId(detail, "harness-auth-status"); card.Children.Add(detail);
+        var detail = SettingsUi.Text(progress.Detail, 14, progress.Tone == SettingsTone.Green ? SettingsUi.Ink : SettingsUi.ToneBrush(progress.Tone)); System.Windows.Automation.AutomationProperties.SetAutomationId(detail, "harness-auth-status");
+        // OpenCode's wait line would ask for a code; the server's sentence in the guide says what to paste.
+        if (!(harness.Id == SeatControlApi.OpenCodeId && progress.Stage == AuthenticationStage.WaitingCode)) card.Children.Add(detail);
         if (progress.Stage == AuthenticationStage.Done)
             card.Children.Add(SettingsUi.Text(AppStrings.HarnessAuthenticationWindow_Render_2((slot is null && terminalId is null && harness.Id != "claude" ? AppStrings.HarnessAuthenticationWindow_Render_1(harness.UsageText) : "")), 13, SettingsUi.Muted, null, new Thickness(0, 10, 0, 0)));
         var blocked = pollingFailed || Status.Text.Length != 0;
