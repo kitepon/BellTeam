@@ -80,9 +80,9 @@ export function usageEffectValid(method, params, context, rootParams = {}) {
     && (setup || ['auth.start', 'auth.status', 'auth.input'].includes(context.method) && rootParams.harness === 'claude') && !Object.hasOwn(rootParams, 'terminalId')
   if (method === 'auth.call') return named(params, ['harness', 'action'], ['session_id', 'relogin', 'expected_binding', 'expected_prompt_digest', 'response', 'configuration_root', 'login', 'token_file', 'terminalId', 'text', 'submit', 'key', 'allowed_providers'])
     && inputParamsValid(params)
-    // OpenCode signs in on this server only, and only to the trial provider.
+    // OpenCode signs in only to the trial provider.
     && (params.harness === 'opencode-machine'
-      ? rootParams.harness === 'opencode' && !Object.hasOwn(params, 'terminalId') && Array.isArray(params.allowed_providers) && params.allowed_providers.join() === 'google-ai-plan'
+      ? rootParams.harness === 'opencode' && Array.isArray(params.allowed_providers) && params.allowed_providers.join() === 'google-ai-plan'
       : !Object.hasOwn(params, 'allowed_providers'))
     // A terminal call is the Owner's, names exactly the root's terminal, and carries no server path; a root without a terminal never names one.
     && Object.hasOwn(params, 'terminalId') === Object.hasOwn(rootParams, 'terminalId')

@@ -153,7 +153,7 @@ test('HTTP: ?terminalId= is Owner-only, single, never with ?slot=, and not for i
   ]) { const got = await http(api, path, { method }); assert.deepEqual([got.status, got.body.error], [400, code], path) }
   const listed = await http(api, '/api/harness-auth?terminalId=rabbit-linux')
   assert.equal(listed.status, 200)
-  assert.deepEqual(listed.body.harnesses.map(row => row.id), ['claude', 'codex', 'grok', 'cursor', 'antigravity'])
+  assert.deepEqual(listed.body.harnesses.map(row => row.id), ['claude', 'codex', 'grok', 'cursor', 'antigravity', 'opencode'])
   assert.ok(listed.body.harnesses.every(row => !('install' in row)))
   assert.equal((await http(make(true), '/api/harness-auth?terminalId=rabbit-linux')).status, 403)
   const refused = await http(make(true), '/api/harness-auth/codex?terminalId=term-1')

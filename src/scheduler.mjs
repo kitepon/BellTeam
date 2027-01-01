@@ -41,7 +41,6 @@ export class BotScheduler {
     this.selfRemoved = new Map()
     this.membersAdmission = membersAdmission
     this.admitWork = admitWork ?? (() => () => this.assertWorkAllowed())
-    this.unconfirmedClaims = new Map()
     this.commandJobs = new Set()
     this.stopping = false
     this.currentRun = null
@@ -134,16 +133,11 @@ export class BotScheduler {
     try {
       await this.withOperationContext(async options => {
         await this.refreshRoster(options)
-        const sources = [{ kind: 'bot', registry: this.registry }]
-        const observed = new Set()
+        const sources = [this.registry]
         const retiredByOwner = new Map()
-        for (const { kind, registry } of sources) {
+        for (const registry of sources) {
           for (const owner of [...registry.values()]) {
             for (const schedule of await registry.listSchedules(owner.id, options)) {
-              const key = JSON.stringify([kind, owner.id, schedule.id])
-              const tuple = JSON.stringify([scheduleRevision(schedule), schedule.nextRunAt])
-              observed.add(key)
-              if (this.unconfirmedClaims.has(key) && this.unconfirmedClaims.get(key) !== tuple) this.unconfirmedClaims.delete(key)
               if (!schedule.enabled) {
                 if (runMaintenance && typeof registry.removeSchedule === 'function') {
                   const action = retiredScheduleAction(schedule, cutoffMs)
@@ -156,7 +150,7 @@ export class BotScheduler {
               }
               const expiredDeadline = schedule.command && schedule.kind !== 'once' && (schedule.connect || schedule.notify === 'result')
                 ? expiredScheduleDeadline(schedule, now) : null
-              if (expiredDeadline === null && (!schedule.nextRunAt || new Date(schedule.nextRunAt) > now || this.unconfirmedClaims.has(key))) continue
+              if (expiredDeadline === null && (!schedule.nextRunAt || new Date(schedule.nextRunAt) > now)) continue
               let claimed
               try {
                 if (this.stopping) return
@@ -166,14 +160,10 @@ export class BotScheduler {
                   await this.dispatchBotSchedule(owner, schedule, { ...options, expiredDeadline })
                   continue
                 }
-                try {
-                  claimed = await registry.claimDue({ botId: owner.id,
-                    scheduleId: schedule.id, expectedRevision: scheduleRevision(schedule), expectedNextRunAt: schedule.nextRunAt,
-                    ranAt: now.toISOString() }, options)
-                } catch (error) {
-                  if (error.outcome !== 'not_accepted') this.unconfirmedClaims.set(key, tuple)
-                  throw error
-                }
+                // A claim compares revision and nextRunAt: one whose answer was lost is safe to ask again on a later tick.
+                claimed = await registry.claimDue({ botId: owner.id,
+                  scheduleId: schedule.id, expectedRevision: scheduleRevision(schedule), expectedNextRunAt: schedule.nextRunAt,
+                  ranAt: now.toISOString() }, options)
                 if (!claimed) continue
                 try {
                   check()
@@ -192,7 +182,6 @@ export class BotScheduler {
             }
           }
         }
-        for (const key of this.unconfirmedClaims.keys()) if (!observed.has(key)) this.unconfirmedClaims.delete(key)
         if (runMaintenance) {
           this.maintenanceDate = maintenanceDate
           maintenanceClaimed = true
