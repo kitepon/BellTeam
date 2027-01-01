@@ -5,6 +5,8 @@
 // and an unreadable or invalid answer keeps the last file (a seat's own entries are never cleared by a failed read).
 import { mkdir, readFile, rename, rm, writeFile, chmod } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import { createRunner } from './diagrams/runner.mjs'
+import entriesMachine from './approval-box-entries.machine.json' with { type: 'json' }
 
 export const ENTRIES_SCHEMA = 'bellteam.harness-entries.v1'
 const CALL_MS = 5000
@@ -18,13 +20,16 @@ export function createSeatEntryPublisher({ file, seatHome = process.env.APPROVAL
   if (typeof run !== 'function') throw new Error('SEAT_ENTRY_RUNNER_REQUIRED')
   const read = () => Promise.resolve().then(() => run(join(seatHome, '.approval-box', 'bin', 'approval-box'), ['harness-entries', '--json'], { signal: AbortSignal.timeout(CALL_MS), maxBuffer: 1024 * 1024 }))
     .then(({ stdout }) => { const value = JSON.parse(String(stdout)); return valid(value) ? value : null }, () => null).catch(() => null)
-  let timer = null, inflight = null, failed = null
+  // The machine says whether a pass runs and whether the last write failed; `inflight` is only the running pass to wait for.
+  const state = createRunner(entriesMachine)
+  let timer = null, inflight = null
   // wait: an explicit resync runs its own pass after the one in flight instead of answering busy.
   async function publish({ wait = false } = {}) {
-    if (inflight && !wait) return { ok: false, changed: false, reason: 'busy' }
+    if (state.value.run === 'publishing' && !wait) return { ok: false, changed: false, reason: 'busy' }
     while (inflight) await inflight
+    state.send({ type: 'PUBLISH' })
     inflight = pass()
-    try { return await inflight } finally { inflight = null }
+    try { return await inflight } finally { inflight = null; state.send({ type: 'PASS_DONE' }) }
   }
   async function pass() {
     const temp = `${file}.${process.pid}.tmp`
@@ -32,22 +37,22 @@ export function createSeatEntryPublisher({ file, seatHome = process.env.APPROVAL
       const value = await read()
       if (!value) return { ok: false, changed: false, reason: 'unreadable' }
       const text = JSON.stringify(value, null, 2) + '\n'
-      if (await readFile(file, 'utf8').catch(() => null) === text) { failed = null; return { ok: true, changed: false, version: value.version } }
+      if (await readFile(file, 'utf8').catch(() => null) === text) { state.send({ type: 'UNCHANGED' }); return { ok: true, changed: false, version: value.version } }
       await mkdir(dirname(file), { recursive: true, mode: 0o755 })
       await chmod(dirname(file), 0o755) // mkdir's mode is cut by the umask; Molly's E2 pass reads as the seat user
       await writeFile(temp, text, { mode: 0o644 }); await chmod(temp, 0o644)
       await rename(temp, file)
-      failed = null
+      state.send({ type: 'WRITTEN' })
       return { ok: true, changed: true, version: value.version }
     } catch {
       await rm(temp, { force: true }).catch(() => {})
-      failed = 'write_failed'
-      return { ok: false, changed: false, reason: failed }
+      state.send({ type: 'WRITE_FAILED' })
+      return { ok: false, changed: false, reason: 'write_failed' }
     }
   }
   return {
     publish,
-    failure: () => failed,
+    failure: () => (state.value.result === 'write_failed' ? 'write_failed' : null),
     start() { if (timer) return; void publish(); timer = setTimer(() => { void publish() }, intervalMs); timer?.unref?.() },
     close() { if (timer) { clearTimer(timer); timer = null } },
   }

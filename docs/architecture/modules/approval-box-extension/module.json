@@ -39,6 +39,7 @@
     "test/helpers/l20-fake.mjs"
   ],
   "parentSource": [
-    "src/approval-box-entries.mjs"
+    "src/approval-box-entries.mjs",
+    "src/approval-box-entries.machine.json"
   ]
 }

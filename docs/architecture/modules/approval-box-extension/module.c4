@@ -22,7 +22,7 @@ model {
     }
     entries = part 'Seat entries' {
       description '席が使う MCP と hook の入口をファイルに書き出す'
-      metadata { source 'src/approval-box-entries.mjs' }
+      metadata { source ['src/approval-box-entries.mjs', 'src/approval-box-entries.machine.json'] }
     }
     tests = part 'Tests' {
       metadata { source ['test/approval-box-entries.test.mjs', 'test/approval-box-extension-child.test.mjs', 'test/approval-box-extension-release.test.mjs', 'test/approval-box-extension-core.test.mjs', 'test/approval-box-extension-idle.test.mjs', 'test/approval-box-extension-relay.test.mjs', 'test/approval-box-extension-l20.test.mjs', 'test/approval-box-extension-secret-mirror.test.mjs', 'test/approval-box-extension-stream-idle.test.mjs', 'test/approval-box-extension-gemini-web-natural.test.mjs', 'test/helpers/l20-fake.mjs'] }
@@ -68,6 +68,7 @@ model {
     metadata { caller 'src/approval-box-extension/core.mjs#createApprovalBoxExtensionCore' callee 'src/approval-box-client.mjs#createApprovalBoxClientPort' }
   }
 
+  approval-box-extension.entries -[calls]-> diagrams.p_runner
   approval-box-extension.entries -[injected]-> runtime.p_process_wait_host {
     metadata { caller 'src/approval-box-entries.mjs#createSeatEntryPublisher' callee 'src/seat-process.mjs#createSeatProcessRunner' }
   }
