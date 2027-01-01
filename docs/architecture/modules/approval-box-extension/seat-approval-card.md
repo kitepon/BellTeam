@@ -39,20 +39,7 @@ The first pairing view 「決裁箱につなぐ」 and its routes `/api/approval
 
 ## States and who moves them
 
-```mermaid
-stateDiagram-v2
-  [*] --> Watching: seat is up
-  Watching --> Filed: approval_required seen, file() returned an id (record: botId, digest, firstSeen, decisionId)
-  Watching --> InAppOnly: approval_required seen, P1 answers UNAVAILABLE or file() failed
-  InAppOnly --> Watching: prompt gone
-  Filed --> Applying: read() = answered with approve_once or deny
-  Applying --> Done: POST screen/approval {decision, digest} = 200
-  Applying --> Stale: 409 SCREEN_APPROVAL_CHANGED (dialog changed or gone)
-  Filed --> Cancelled: prompt gone (answered in BellTeam, seat stopped, digest changed): cancel(reason)
-  Stale --> Watching: nothing is sent; the new prompt, if any, gets its own card
-  Cancelled --> Watching
-  Done --> Watching
-```
+No diagram here: a module draws only its own code, in its `module.c4`.
 
 - One card per prompt occurrence. The watcher keeps the record (it survives a body restart: `file()` re-adopts by `session_label`, so a restart never files twice).
 - The answer is applied only with the digest stored at filing. A changed or gone dialog never receives the Owner's old answer.
