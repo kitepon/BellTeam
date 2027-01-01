@@ -68,6 +68,7 @@ test('original parent MCP keeps per-call context/meta and anchor actor/actual co
           [new URL('./fixtures/conversation-channel-child.mjs', import.meta.url).pathname, root, args[0]], options) }),
     } })
   t.after(() => runtime.close())
+  await runtime.services.execution.controller.start() // run() does this; this case drives the runtime without listening
   const actor = { kind: 'bot', botId: 'bot-fixture' }, anchor = { deliveryId: 'delivery', target: 'bot-fixture', context: 'direct', contextId: 'bot-fixture' }
   const options = { actor, signal: new AbortController().signal }
   let finish, actualActor

@@ -416,3 +416,31 @@ test('a usage module that refuses the recovered key is only logged: no unhandled
   assert.equal(n, 2)
   assert.deepEqual(rejected, [])
 })
+
+test('seats are resumed only once the internal MCP port answers, and before the public socket opens', { timeout: 10000 }, async t => {
+  const root = await mkdtemp(join(tmpdir(), 'bellteam-resume-order-'))
+  const seedPath = join(root, 'seed.json')
+  await writeFile(seedPath, JSON.stringify({ schema: 'bellteam.bots.v1', bots: [] }))
+  const bots = new BotRegistry({ seedPath, botsRoot: join(root, 'bots') })
+  const settings = new FeatureSettings({ root, environment: {} })
+  const ownerProfile = new OwnerProfile({ root }), userRules = new UserRules({ root })
+  for (const value of [bots, settings, ownerProfile, userRules]) await value.initialize()
+  const runtime = await createApplicationRuntime({ root, appRoot, home: join(root, 'home'),
+    environment: { BELLTEAM_WEB_PORT: '0', BELLTEAM_INTERNAL_PORT: '0' },
+    bootstrap: { createNotificationsProcess: createSyntheticNotificationsProcess, bots, settings, ownerProfile, userRules,
+      aiterm: { command: 'synthetic-aiterm', args: ['/synthetic/native.js', '--execution-interrupt'] }, refreshGlobalInstructions: async () => {} },
+    client: { async call() { return { content: [{ type: 'text', text: '(セッション無し)' }] } }, async close() {} },
+  })
+  t.after(async () => { await runtime.close(); await rm(root, { recursive: true, force: true }) })
+  const seen = []
+  runtime.services.execution = { controller: {
+    snapshot: () => ({ phase: 'running', available: true }),
+    async start() {
+      const status = await new Promise((resolve, reject) => request({ host: '127.0.0.1', port: runtime.internalServer.address().port, path: '/mcp', method: 'POST' },
+        response => { response.resume(); resolve(response.statusCode) }).on('error', reject).end('{}'))
+      seen.push([status > 0, runtime.server.listening])
+    },
+  } }
+  await runtime.start()
+  assert.deepEqual(seen, [[true, false]])
+})
