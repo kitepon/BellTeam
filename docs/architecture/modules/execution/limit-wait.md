@@ -45,18 +45,7 @@ Execution already knows: it refuses the delivery with `BOT_RATE_LIMIT_WAIT` and 
 
 Views: `execution_limit_wait_notice`.
 
-| State | Event | Next state |
-| --- | --- | --- |
-| none | delivery refused with `BOT_RATE_LIMIT_WAIT` without `switching` | waiting-held(resetAt or null); `bots` change emitted |
-| none | a turn ended at a provider quota and no fallback step is usable (non-Claude) | waiting-cut(resetAt or null) |
-| waiting | refused again | waiting-held(new resetAt) |
-| waiting | refused while switching, or a delivery to the member is accepted | none |
-| waiting | `resetAt` has passed, or the member's harness/model/effort changed (checked when read) | none |
-| waiting-held | account limits changed | none; the released IDs ask again and may re-enter |
-| waiting-held | the member's harness/model/effort is saved (release that member) or the fallback list is saved (release all) | none; the released IDs call `releaseRateLimitWait` and ask again in saved order; still limited = waiting-held with the new `resetAt` |
-| waiting-held | no refusal for 7 h (held IDs re-ask every 6 h at most, so none is held any more: failed or removed) | none |
-| waiting-cut | the member's home provider is no longer limited (checked when read) | none |
-| any | engine restart | none; each held ID asks once, so a member with waiting messages re-enters |
+The wait shown on the row is [`limit-wait.machine.json`](../../../../src/limit-wait.machine.json), kept in memory only: after an engine restart each held ID asks once, so a member with waiting messages shows it again. A refusal or a cut turn emits the `bots` change. Saving the member's harness, model or effort, or the fallback list, asks the held messages again in saved order (`releaseHeldOnSave`); one still limited answers with the new `resetAt`.
 
 | Where a limit makes a member wait | Covered |
 | --- | --- |

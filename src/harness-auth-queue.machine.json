@@ -1,0 +1,56 @@
+{
+  "id": "harness-auth-queue",
+  "version": "1",
+  "description": "The tail of one sign-in key's operation queue (HarnessAuth.change), usage process memory only. Entries of a key run one after another; a failed one does not stop the queue.",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "no entry; ends with the next status or change (start / input / cancel / remove)",
+      "on": {
+        "STATUS": {
+          "target": "shareable"
+        },
+        "CHANGE": {
+          "target": "busy"
+        }
+      }
+    },
+    "shareable": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the last entry is a status that has not started: a later status joins it and gets the same answer or error. Ends when it starts or a change is queued behind it",
+      "on": {
+        "STATUS": {
+          "target": "shareable"
+        },
+        "START": {
+          "target": "busy"
+        },
+        "CHANGE": {
+          "target": "busy"
+        }
+      }
+    },
+    "busy": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the last entry is running or is a change; a status now adds a new read behind it. Ends when the last entry settles",
+      "on": {
+        "STATUS": {
+          "target": "shareable"
+        },
+        "CHANGE": {
+          "target": "busy"
+        },
+        "SETTLED": {
+          "target": "idle"
+        }
+      }
+    }
+  }
+}

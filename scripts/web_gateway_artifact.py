@@ -19,7 +19,8 @@ SOURCE_ROOT = Path(__file__).resolve().parents[1]
 CONVERSATION_MACHINES = ('send-gate', 'conversation-channel', 'conversation-receipt', 'machine-request', 'machine-file-index',
     'conversation-call', 'conversation-call-entry', 'conversation-background-parent', 'conversation-background-child',
     'conversation-delivery-release', 'conversation-native-delivery', 'receipt-wait', 'receipt-route', 'room-schedule',
-    'self-turns-follow', 'fork-notice', 'fork-sweep')
+    'self-turns-follow', 'fork-notice', 'fork-sweep',
+    'room-timeline-index', 'room-checkpoint-save')
 
 
 def machine_files(*names):
@@ -217,7 +218,8 @@ BUSINESS_FILES = {
         # Machine files of the usage child arrive one by one; the packager takes whichever the source carries.
         *(path.relative_to(Path(__file__).resolve().parents[1]).as_posix()
           for name in ('cli-install', 'usage-projection', 'projection-copy', 'auth-login', 'setup', 'secret-request',
-                       'relay-send', 'push-provider', 'notifications-apply-retry', 'olrw-login-run')
+                       'relay-send', 'push-provider', 'notifications-apply-retry', 'olrw-login-run',
+                       'harness-auth-queue', 'secret-handle')
           for path in (Path(__file__).resolve().parents[1] / 'src').rglob(f'{name}.machine.json')),
     )},
     'diagnostics': {'payload/' + name for name in (
@@ -275,6 +277,7 @@ BUSINESS_FILES = {
         'src/lattice/diagram-snapshot.machine.json',
         'src/lattice/machine-step.mjs',
         'src/lattice/chart-archive.machine.json',
+        'src/lattice/chart-memo.machine.json',
         'src/lattice/connection-news.machine.json',
         'src/lattice/diagram-fetch.machine.json',
         'src/lattice/late-task.machine.json',
@@ -447,6 +450,7 @@ EXECUTION_FILES = {'payload/' + name for name in (
     'src/remote-route.mjs',
     'src/remote-seats.mjs',
     'integrations/ratchet/bin/bellteam-ratchet-remote.mjs',
+    'integrations/ratchet/bin/restriction-reminder.machine.json',
     'integrations/ratchet/harness-entries.json',
     'src/resume-pipe.mjs',
     'src/resume-policy.mjs',

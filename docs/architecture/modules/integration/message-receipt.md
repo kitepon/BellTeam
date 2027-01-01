@@ -121,24 +121,11 @@ Two methods (`src/direct-receipt-assembly.mjs`):
 - `stop()`, at the early close step: set `stopping`, drop timers and watches, wake a pending `environmentReady` wait, await the drain cycle and the kicked lanes. Writers stay open, so a turn that ends during the later close steps still saves its reply and status.
 - `close()`, directly before `conversationAssembly.close()`: `stop()`, set `closed`, await the saves already started and the writer queue.
 
-| Seam | After `stopping` | After `closed` |
-| --- | --- | --- |
-| `dispatch()`: on entry, during the `environmentReady` wait, before the clone list, and directly before `transport.turn` / `transport.notify` (no await between) | throws `BOT_UPDATE_HOLD`, `effect: not_started`; the receipt stays `queued` | same |
-| main-lane `deferred` port of `DurableMessageReceipts` | every target deferred, so held receipts are not rewritten | same |
-| `reportOnce` (all stages) | files nothing | same |
-| `onStatus`, `onUserComplete`, `onInterim`, `onAnswer`, `onSummary`, `onStreamReply` | unchanged: saved | do nothing, so a late turn never writes `delivered` without its reply row |
+What `stopping` and `closed` refuse or still save is said by [direct-receipt.machine.json](../../../../src/direct-receipt.machine.json) (`diagrams show integration-direct-receipt`), which the assembly runs.
 
 SECTION guards: the dispatch gate protects a saved input from being handed to a Body that is leaving, and the `closed` guard protects the conversation log from a status without its reply row; both end with the process, and the next Body delivers every `queued` receipt.
 
 The gate needs no `conversation` or `execution` change: `runSaved` already keeps a `BOT_UPDATE_HOLD` / `not_started` receipt queued without backoff.
-
-| Receipt at SIGTERM | Next |
-| --- | --- |
-| `queued` | stays `queued`; next Body delivers |
-| `dispatching`, input not yet given to the transport | gate: `queued` |
-| input given, acceptance pending | the lane is awaited and saves the outcome |
-| accepted, turn ends before `close()` | reply and status saved |
-| accepted, turn ends after `close()` or later | row keeps its accepted status; the old Body writes nothing more |
 
 Cost, stated: an Owner turn that ends after `close()` has no reply row from this delivery. SelfTurns does not pick it up (`startedOutsideDelivery` is false for an Owner envelope); stream seats are covered by MachineStream, and seats kept in `execution-activity.json` by restart-resume.
 

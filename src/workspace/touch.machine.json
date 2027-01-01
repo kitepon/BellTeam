@@ -1,0 +1,43 @@
+{
+  "id": "workspace-touch",
+  "version": "1",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when a finger lands on the picture",
+      "on": {
+        "DOWN": {
+          "target": "held"
+        }
+      }
+    },
+    "held": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a finger that has not moved 10px: lifting it is a click. Ends when it moves, lifts or is cancelled",
+      "on": {
+        "MOVE": {
+          "target": "scrolling"
+        },
+        "END": {
+          "target": "idle"
+        }
+      }
+    },
+    "scrolling": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the finger scrolls and presses nothing; ends when it lifts or is cancelled",
+      "on": {
+        "END": {
+          "target": "idle"
+        }
+      }
+    }
+  }
+}

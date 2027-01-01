@@ -141,14 +141,11 @@ A main asker is not affected: its root `fork.ask` returns right after accept.
 
 View `conversation_e_fork_wait` in [module.c4](module.c4).
 
-| Root `fork.ask` state | Event | Next |
-| --- | --- | --- |
-| counting | delivery callback (`peer.progress`) | counting, 240 s restarts |
-| counting | 240 s, fork continuation pending | waiting on that Promise |
-| counting | 240 s, none (not accepted yet, other delivery, other generation) | `CONVERSATION_IPC_TIMEOUT` to the asker; the inquiry stays live, later answer relays or is owed (unchanged) |
-| waiting | Promise resolves or rejects (the fork ended and closed) | counting, 240 s restarts |
-| waiting or counting | root result | done |
-| waiting or counting | channel disconnect or body restart | request rejected; memory is gone; a main asker's notice is owed by [Owed notice](#owed-notice-production-defect-2026-11-11); a fork or clone asker's tool call fails |
+The deadline of the root `fork.ask` is the `deadline` region of [conversation-call.machine.json](../../../../src/conversation-call.machine.json): `native` while the fork continuation runs. What the file does not say:
+
+- Each delivery callback (`peer.progress`), and the end of the continuation, starts the 240 s again.
+- 240 s with no continuation (not accepted yet, other delivery, other generation) answers `CONVERSATION_IPC_TIMEOUT` to the asker; the inquiry stays live, and a later answer is relayed or owed.
+- A channel disconnect or Body restart rejects the request and its memory is gone; a main asker's notice is owed by [Owed notice](#owed-notice-production-defect-2026-11-11), a fork or clone asker's tool call fails.
 
 Self-exit: the continuation is the fork's own background, which ends when the fork ends; after that the normal 240 s applies again.
 

@@ -139,7 +139,7 @@ test('the keeper calls ensure_forward at most once a minute per terminal and tak
   let ready = 'R1'
   routes.client = { async call(name, a) { calls.push([name, a]); return { structuredContent: { ready_at: ready } } } }
   routes.add('s1', 'mac-1', { remote, forward, revision: 'r1' })
-  routes.kept.set('mac-1', 0)
+  await routes.keep(); calls.length = 0; asked.length = 0 // one successful call at 0
   await routes.keep(); assert.equal(calls.length, 0)
   clock = 61_000; await routes.keep(); await routes.keep()
   assert.equal(calls.length, 1)

@@ -1,0 +1,90 @@
+{
+  "id": "execution-clone-seat",
+  "version": "1",
+  "initial": "none",
+  "states": {
+    "none": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No row in clone-seats.json. Ends when runClone writes one.",
+      "on": {
+        "LAUNCH": {
+          "target": "launching"
+        },
+        "STOPPED": {
+          "target": "none"
+        }
+      }
+    },
+    "launching": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The first launch is asked for and no input is known to be in. Ends with the launch or first send, with what Aiterm shows once the request has ended (also after a Body restart), or with a stop.",
+      "on": {
+        "LAUNCH": {
+          "target": "launching"
+        },
+        "NO_SEAT": {
+          "target": "none"
+        },
+        "INPUT_ACCEPTED": {
+          "target": "open"
+        },
+        "SEAT_NOT_CLOSED": {
+          "target": "open"
+        },
+        "SEEN_ALIVE": {
+          "target": "open"
+        },
+        "SEEN_MISSING": {
+          "target": "none"
+        },
+        "RESUME_REFUSED": {
+          "target": "unresumable"
+        },
+        "STOPPED": {
+          "target": "none"
+        }
+      }
+    },
+    "open": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The seat took its first input or may exist. A missing seat keeps the row. Ends with a confirmed stop, a refused resume or a fresh launch of the name.",
+      "on": {
+        "LAUNCH": {
+          "target": "launching"
+        },
+        "INPUT_ACCEPTED": {
+          "target": "open"
+        },
+        "RESUME_REFUSED": {
+          "target": "unresumable"
+        },
+        "STOPPED": {
+          "target": "none"
+        }
+      }
+    },
+    "unresumable": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The saved conversation cannot be resumed: status is absent. Ends with a fresh launch or a stop.",
+      "on": {
+        "LAUNCH": {
+          "target": "launching"
+        },
+        "RESUME_REFUSED": {
+          "target": "unresumable"
+        },
+        "STOPPED": {
+          "target": "none"
+        }
+      }
+    }
+  }
+}

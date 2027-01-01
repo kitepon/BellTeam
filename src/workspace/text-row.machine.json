@@ -1,0 +1,29 @@
+{
+  "id": "workspace-text-row",
+  "version": "1",
+  "initial": "hidden",
+  "states": {
+    "hidden": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the Owner asks for the text-send row",
+      "on": {
+        "SHOW": {
+          "target": "shown"
+        }
+      }
+    },
+    "shown": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the Owner closes the row or no session is connected",
+      "on": {
+        "HIDE": {
+          "target": "hidden"
+        }
+      }
+    }
+  }
+}

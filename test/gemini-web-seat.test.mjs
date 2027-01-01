@@ -5,6 +5,8 @@ import { join } from 'node:path'
 import test from 'node:test'
 
 import { AitermClient, AitermTransport } from '../src/aiterm-transport.mjs'
+import { createRunner } from '../src/diagrams/runner.mjs'
+import inputMachine from '../src/gemini-web-input.machine.json' with { type: 'json' }
 import { HarnessAccounts } from '../src/harness-accounts.mjs'
 
 // gw05 (docs/architecture/modules/execution/gemini-web-seat.md): a gemini-web seat's turn goes to the port, never to Aiterm.
@@ -671,4 +673,15 @@ test('steer: a message with a file attachment keeps the busy refusal', async () 
   await assert.rejects(second, { code: 'BOT_AWAITING_USER' })
   assert.equal(f.steers.length, 0)
   f.finish(); await f.main
+})
+
+test('the input boundary starts the input once, and a halted steer never starts it', () => {
+  const run = events => {
+    let started = 0
+    const input = createRunner(inputMachine, { actions: { inputStarted: () => { started += 1 } } })
+    for (const type of events) input.send({ type })
+    return [input.value, started]
+  }
+  assert.deepEqual(run(['INPUT', 'INPUT', 'HALT']), ['after', 1])
+  assert.deepEqual(run(['HALT', 'INPUT', 'HALT']), ['halted', 0])
 })

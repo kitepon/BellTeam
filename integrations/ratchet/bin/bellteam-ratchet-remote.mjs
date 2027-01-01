@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
+import reminder from './restriction-reminder.machine.json' with { type: 'json' }
 
 const here = dirname(fileURLToPath(import.meta.url))
 // Upstream exits 0 with no output (the call passes unjudged) 100 ms into PreToolUse; a loaded host exceeds that. Stretched past our own
@@ -61,7 +62,9 @@ export function withRestrictionRule(harness, out, input, ledger = LEDGER) {
   try {
     const sid = input.session_id ?? input.sessionId ?? input.conversation_id ?? input.conversationId
     if (!sid || !(/\[diagram-(gate|first)\]/.test(out) || writesCode(input))) return out
-    if (ledgerHas(sid, SHOWN, ledger) || !ledgerAdd(sid, [SHOWN], ledger)) return out
+    // the SHOWN line in the ledger is the machine's state "shown"; writing it is the move
+    const state = ledgerHas(sid, SHOWN, ledger) ? 'shown' : reminder.initial
+    if (!reminder.states[state].on?.SHOW || !ledgerAdd(sid, [SHOWN], ledger)) return out
     if (!isDeny(out)) return addWarning(harness, out, RESTRICTION_RULE)
     const o = JSON.parse(out), more = text => text + '\n' + RESTRICTION_RULE
     if (o.hookSpecificOutput) o.hookSpecificOutput.permissionDecisionReason = more(o.hookSpecificOutput.permissionDecisionReason)

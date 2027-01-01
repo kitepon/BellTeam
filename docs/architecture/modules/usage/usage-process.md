@@ -91,14 +91,7 @@ Onboarding.authの任意scalarは既HarnessAuth同様null/booleanへ正規化し
 
 入場（初期化中・受付中・静止・停止）はruntimeの部品制御が持つ。投影の状態は [`usage-projection.machine.json`](../../../../src/usage-projection.machine.json) にある。
 
-| 投影の状態 | 入力 | 次の状態 / 応答 |
-| --- | --- | --- |
-| 同期済み | 公開（settings・onboarding・auth・subscription・secret・question・event）がACKされる | 同期済み |
-| 同期済み | 公開が1行失敗 | 閉じ。保存済み状態は巻戻さない。その要求は`USAGE_PROJECTION_UNAVAILABLE` |
-| 閉じ | 受付中で停止前のrequest | 再公開中（settings・onboarding・auth・subscriptionと未決のsecret・questionを新しいrevisionでliveに全て公開） |
-| 再公開中 | 全行ACK、かつ再公開の間に他の公開失敗が無い | 同期済み。その要求はそのまま通る |
-| 再公開中 | 1行でも失敗 | 閉じのまま。その要求は`USAGE_PROJECTION_UNAVAILABLE`、次のrequestがもう一度やり直す |
-| 閉じ | quiesce・resume・close・callback | 再公開しない（入場が閉じているか停止後、callbackは入場ではない）。閉じの間のcallbackも、終わりに`USAGE_PROJECTION_UNAVAILABLE`で終わる |
+公開する行は settings・onboarding・auth・subscription・secret・question・event。公開が1行でも失敗すると閉じ、保存済み状態は巻戻さず、その要求は`USAGE_PROJECTION_UNAVAILABLE`。閉じている間の次のrequestが、settings・onboarding・auth・subscriptionと未決のsecret・questionを新しいrevisionで全て公開し直し、全行ACK（その間の他の公開失敗も無し）ならそのまま通る。quiesce・resume・close・callbackは公開し直さず、閉じの間のcallbackも`USAGE_PROJECTION_UNAVAILABLE`で終わる。
 
 閉じの自力の出口は「次の入場による全状態の再公開」で、時間もプロセスの死も要らない（以前は出口が無く、利用量のプロセスが死ぬまで配達・起動・設定が全て断られた）。閉じが守るのは「親の写しが落ちた行の分だけ古いこと」で、再公開が全行ACKされるまで入場を閉じたままにすることでそれを保つ。
 
