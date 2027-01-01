@@ -146,14 +146,18 @@ screen-specの表をそのまま描く。図がある間は消さない（帯と
 
 ## 線の層
 
-`LatticeEdgesLayer`はツリーと担当が共用する。線は盤を高さ2,048pt以下の帯に分け、帯ごとの`Canvas`で描く（1枚の`Canvas`は盤が高いと何も描かない。iPadシミュレータ2倍で高さ約6,600ptは出て約6,980ptで消える）。各`Canvas`は帯の原点だけずらして同じ描画を行い、帯の外は切れる。線の見た目と粒の層は変えない。
+`LatticeEdgesLayer`はツリーと担当が共用する。線は盤を縦横とも2,048pt以下のタイルに分け、タイルごとの`Canvas`で描く（1枚の`Canvas`は盤が高いと何も描かない。iPadシミュレータ2倍で高さ約6,600ptは出て約6,980ptで消える。iPhoneは約2,500ptで出て約4,600ptで消える）。各`Canvas`はタイルの原点だけずらして同じ描画を行い、外接矩形がタイルに掛からない辺は飛ばす。線の見た目と粒の層は変えない。
+
+- タイルの原点と大きさは位置で決まる固定値で、盤の大きさが変わると最後の行と列だけが変わる。
+- 左上を基準に置く。タイルに遷移とアニメーションは付けない。各タイルは自分の枠で切り、重ねない（半透明の線は重なると濃い帯になる）。
+- 層は状態を持たない。描く内容はsnapshot・layout・強調・タイルの矩形だけで決まる。
 
 ### 機能図
 
 ```mermaid
 flowchart LR
-  Board["LatticeChartScreen.board（ツリー・担当）"] --> Edges["LatticeEdgesLayer"]
-  Edges --> Bands["帯（高さ2,048pt以下）ごとの Canvas：線と矢じり"]
+  Board["LatticeChartScreen.board / LatticeIconMap（ツリー・担当）"] --> Edges["LatticeEdgesLayer"]
+  Edges --> Tiles["タイル（2,048 x 2,048pt以下）ごとの Canvas：線と矢じり"]
   Edges --> Particles["LatticeParticles（盤全体の1枚、Core Animationの層）：粒"]
 ```
 
@@ -163,19 +167,8 @@ flowchart LR
 flowchart LR
   Snapshot["LatticeChartSnapshot（辺）"] --> Edges["LatticeEdgesLayer"]
   Layout["LatticeLayout（札の枠、盤の大きさ）"] --> Edges
-  Edges -->|"帯の数と原点は盤の高さから"| Canvas["帯の Canvas（translate して draw）"]
+  Edges -->|"タイルの数と原点は盤の大きさから"| Canvas["タイルの Canvas（translate して draw）"]
   Edges -->|"待ちの辺の曲線"| Particles["LatticeParticles"]
-```
-
-### 状態遷移
-
-層は状態を持たず、入力が変わるたびに帯を作り直す。
-
-```mermaid
-stateDiagram-v2
-  [*] --> Drawn: 盤を表示
-  Drawn --> Drawn: snapshot・layout・強調が変化（描き直し、帯の数も追従）
-  Drawn --> [*]: 画面を離れる
 ```
 
 ## 札の中身
