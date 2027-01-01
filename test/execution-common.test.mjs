@@ -92,8 +92,6 @@ test('normal parent callers and durable Update use one execution engine without 
   assert.equal(runtime.services.transport, assembly.transport); assert.equal(runtime.services.administration, assembly.administration)
   assert.equal(runtime.services.goals, assembly.goals); assert.ok(runtime.services.transport.client instanceof AitermGenerationClient); assert.equal(runtime.services.transport.client.current.client, client)
   assert.equal(runtime.services.idleSessions, null); assert.equal(runtime.services.seatTurns, null)
-  assert.deepEqual(runtime.services.transport.queueItems(), [])
-  assert.equal(runtime.services.transport.queueItems() instanceof Promise, false)
   const originalSend = runtime.services.messenger.sendmessage
   const message = { from: 'scheduler', target: 'bot-fixture', message: 'synthetic pointer only' }, options = { admissionCheck() {} }
   const receipt = Object.assign(Promise.resolve({ delivery_id: 'fixture-delivery' }), { completion: Promise.resolve() })
@@ -101,6 +99,8 @@ test('normal parent callers and durable Update use one execution engine without 
   assert.equal(continuationPort.sendmessage(message, options), receipt)
   runtime.services.messenger.sendmessage = originalSend
   await runtime.start()
+  assert.deepEqual(runtime.services.transport.queueItems(), [])
+  assert.equal(runtime.services.transport.queueItems() instanceof Promise, false)
   const port = runtime.gateway.address.port, parent = process.pid, stableTransport = runtime.services.transport
   const request = async (path, body) => {
     const response = await fetch(`http://127.0.0.1:${port}/api/updates${path}`, body ? { method: 'POST', body: JSON.stringify(body) } : {})
