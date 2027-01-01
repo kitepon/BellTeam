@@ -57,6 +57,12 @@ test('a failed turn of unknown reason puts that row in the conversation', async 
   assert.deepEqual(rows, [{ text: 'Gemini did not answer. Another model may work. Google replied:\nGoogle says no.', kind: 'error' }])
 })
 
+test('the port has a language key only when the parent passes one (an older engine refuses unknown keys)', () => {
+  const settings = () => null
+  assert.deepEqual(Object.keys(openCodePort({ settings })), ['creditEnabled', 'key'])
+  assert.deepEqual(Object.keys(openCodePort({ settings, userLanguage: async () => 'en' })), ['language', 'creditEnabled', 'key'])
+})
+
 test('a busy OpenCode seat keeps the words queued instead of being closed or relaunched', async () => {
   const transport = new AitermTransport({ client: { call: async () => { throw Object.assign(new Error('busy'), { code: 'BOT_SEND_BUSY', effect: 'not_started' }) } } })
   transport.readRuntimeLaunches = async () => ({ s: { harness: 'opencode-machine' } })
