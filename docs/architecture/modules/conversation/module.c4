@@ -143,6 +143,11 @@ model {
         'src/conversation/authority.mjs',
         'src/conversation-background-ipc.mjs',
         'src/conversation-delivery-release.mjs',
+        'src/conversation/step.mjs',
+        'src/conversation-background-parent.machine.json',
+        'src/conversation-background-child.machine.json',
+        'src/conversation-delivery-release.machine.json',
+        'src/conversation-native-delivery.machine.json',
         'src/conversation/probe-fixture.json'
       ] } }
     background = part 'Background work in the child' {
@@ -177,7 +182,8 @@ model {
         'src/room-routing.mjs',
         'src/room-timeline.mjs',
         'src/room-fan-in.mjs',
-        'src/room-access.mjs'
+        'src/room-access.mjs',
+        'src/room-schedule.machine.json'
       ] } }
     history = part 'History, images and words' {
       metadata { source [
@@ -210,7 +216,8 @@ model {
       metadata { source [
         'src/self-turns.mjs',
         'src/observer-check.mjs',
-        'src/turn-reports.mjs'
+        'src/turn-reports.mjs',
+        'src/self-turns-follow.machine.json'
       ] } }
     calls = part 'Call bridge intake' {
       metadata { source [
@@ -234,6 +241,7 @@ model {
   conversation.background -[calls]-> conversation.history
   conversation.background -[calls]-> conversation.rooms
   conversation.channel -[calls]-> conversation.background
+  conversation.channel -[calls]-> diagrams.p_runner
   conversation.channel -[calls]-> conversation.history
   conversation.channel -[calls]-> conversation.messaging
   conversation.channel -[calls]-> conversation.observation
@@ -246,6 +254,8 @@ model {
   conversation.messaging -[calls]-> conversation.history
   conversation.messaging -[calls]-> conversation.rooms
   conversation.observation -[calls]-> conversation.background
+  conversation.observation -[calls]-> conversation.channel
+  conversation.rooms -[calls]-> conversation.channel
   conversation.parent -[calls]-> conversation.background
   conversation.parent -[calls]-> conversation.channel
   conversation.parent -[calls]-> conversation.history

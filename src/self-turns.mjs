@@ -14,6 +14,8 @@ import { readSelfTurnsState } from './conversation/restore.mjs'
 import { observerProjectScope, observerScopedRequests } from './conversation/observer.mjs'
 import { captureRuntime } from './runtime-selection.mjs'
 import { createThroughlineRunner } from './throughline-runner.mjs'
+import { step } from './conversation/step.mjs'
+import followMachine from './self-turns-follow.machine.json' with { type: 'json' }
 
 // 公開checkと読み残しを確認する一巡の終了後から次巡までの間隔。
 const INTERVAL_MS = 5000
@@ -176,7 +178,7 @@ export class SelfTurns {
         results = validateObserverCheckResult(result, request)
         this.failures.delete('check')
       } catch (error) {
-        for (const item of request.projects) this.pending.add(item.id)
+        for (const item of request.projects) this.moveFollow(item.id, 'CHECK_FAILED')
         if (reasonOf(error) === 'BOT_NOT_FOUND') this.log({ action: 'bot-gone', check: true })
         else if (reasonOf(error) === 'OBSERVER_PROJECT_CHANGED') this.log({ action: 'project-changed', check: true })
         else if (!signal.aborted) this.fail('check', reasonOf(error, 'THROUGHLINE_OBSERVER_CHECK_FAILED'), 'BellTeam self turns: THROUGHLINE_OBSERVER_CHECK_FAILED')
@@ -193,10 +195,16 @@ export class SelfTurns {
     }
   }
 
+  // `pending` holds the Bots in that state; any other Bot is settled. What follows what: self-turns-follow.machine.json.
+  moveFollow(botId, event) {
+    if (step(followMachine, this.pending.has(botId) ? 'pending' : 'settled', event) === 'pending') this.pending.add(botId)
+    else this.pending.delete(botId)
+  }
+
   async consume(bot, token, signal) {
     const current = this.stateFor(bot)
     const cursor = current.cursor, checkToken = current.checkToken, project = current.project
-    this.pending.add(bot.id)
+    this.moveFollow(bot.id, 'READ_STARTED')
     try {
       this.assertCurrent(bot, signal)
       const complete = await this.follow(bot, signal)
@@ -206,7 +214,7 @@ export class SelfTurns {
         if (token !== undefined) current.checkToken = token
       }
       await this.save(signal)
-      if (complete) { this.pending.delete(bot.id); this.failures.delete(bot.id) }
+      if (complete) { this.moveFollow(bot.id, 'READ_COMPLETE'); this.failures.delete(bot.id) }
     } catch (error) {
       current.cursor = cursor
       current.checkToken = checkToken
@@ -215,7 +223,7 @@ export class SelfTurns {
       // stays in the set the next poll reads the same turns again: nothing is lost, so it is a log line, not a diagnostic.
       if (reasonOf(error) === 'BOT_NOT_FOUND') this.log({ botId: bot.id, action: 'bot-gone' }) // removed from members mid-poll (BugHub 9d0288c9)
       else if (reasonOf(error) === 'OBSERVER_PROJECT_CHANGED') {
-        if (!this.bots.has(bot.id)) this.pending.delete(bot.id)
+        if (!this.bots.has(bot.id)) this.moveFollow(bot.id, 'BOT_GONE')
         this.log({ botId: bot.id, action: 'project-changed' })
       } else if (!signal.aborted) this.fail(bot.id, reasonOf(error, 'OBSERVER_CONSUME_FAILED'), `BellTeam self turns: ${bot.id} OBSERVER_CONSUME_FAILED`)
     }
@@ -237,7 +245,7 @@ export class SelfTurns {
         return this.resync(bot, current, signal, result.reason)
       }
       if (result.status === 'projection_pending' || result.status === 'ambiguous_parent') {
-        this.pending.add(bot.id)
+        this.moveFollow(bot.id, 'READ_DEFERRED')
         return false
       }
       if (result.status === 'error') throw new Error(result.code ?? 'THROUGHLINE_OBSERVER_READ_FAILED')
@@ -305,7 +313,7 @@ async resync(bot, current, signal, reason) {
       this.assertCurrent(bot, signal)
       if (result.status === 'error') throw new Error(result.code ?? 'THROUGHLINE_OBSERVER_READ_FAILED')
       if (result.status === 'projection_pending' || result.status === 'ambiguous_parent') {
-        this.pending.add(bot.id)
+        this.moveFollow(bot.id, 'READ_DEFERRED')
         return false
       }
       requireReadPage(result, 'since')
