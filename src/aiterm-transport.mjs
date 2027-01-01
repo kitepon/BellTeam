@@ -639,11 +639,11 @@ export class AitermTransport {
 
   // While the observer runs, seat rows come from a waiting pty_list per machine, not from a timed read. onChange = rows changed.
   startSeatFeed(onChange) {
-    const feed = base => new SeatFeed({ mark: () => ++this.workState.seq, onChange,
+    const feed = (base, held = false) => new SeatFeed({ mark: () => ++this.workState.seq, onChange, held,
       call: async (args, { meta, ...options }) => this.client.call('pty_list', { ...await base(), include: ['turn', 'own_work'], ...args },
         { meta: meta ?? CALLER_META, ...options }) })
     this.seatFeed = feed(() => ({}))
-    this.remoteSeats?.routes?.startFeeds?.(route => feed(async () => ({ remote: (await route()).remote })))
+    this.remoteSeats?.routes?.startFeeds?.(route => feed(async () => ({ remote: (await route()).remote }), true))
   }
 
   async stopSeatFeed() {

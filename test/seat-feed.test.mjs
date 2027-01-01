@@ -157,8 +157,57 @@ test('a terminal has its own waiting call, on its route', async () => {
   routes.add('bot-r', 'mac-1', { remote: { host: 'mac' } })
   const transport = new AitermTransport({ client, remoteSeats: { routes } })
   transport.startSeatFeed(() => {})
+  assert.deepEqual((await routes.views({}, true)).unread, ['bot-r'], 'no answer yet: unread, not waited for')
+  await new Promise(done => setTimeout(done, 5))
   const view = await routes.views({}, true)
   assert.deepEqual([view.rows.map(item => item.session_id), view.unread, Number.isInteger(view.mark)], [['bot-r'], [], true])
   assert.deepEqual(calls[0].remote, { host: 'mac' })
   await transport.stopSeatFeed()
+})
+
+test('a machine that never answers delays nobody: a local turn starts and ends and both are judged at once', async () => {
+  const launch = '0'.repeat(32)
+  const seat = (session_id, state) => ({ session_id, harness: 'claude-code', launch_id: launch, current_command: 'claude', own_work: null,
+    turn: state === 'running' ? { state, turn_id: 't', started_at: '2027-01-01T00:00:00.000Z', event_cursor: null, interim_from: null, wait_process: null } : { state } })
+  let answer
+  const client = { async call(name, args, { signal } = {}) {
+    if (!args.remote && !args.cursor) return { structuredContent: { cursor: 'c1', full: true, sessions: [seat('bot-a', 'idle')] } }
+    return new Promise((resolve, reject) => {
+      if (!args.remote) answer = resolve
+      signal?.addEventListener('abort', () => reject(new Error('aborted')), { once: true })
+    })
+  } }
+  const routes = new RemoteRoutes({ terminals: {} })
+  routes.client = client
+  routes.add('bot-r', 'fox', { remote: { host: 'fox' } })
+  const transport = new AitermTransport({ client, remoteSeats: { routes } })
+  const bots = [{ id: 'bot-a', session: 'bot-a', harness: 'claude', project: '/tmp/bot-a' }, { id: 'bot-r', session: 'bot-r', harness: 'claude', project: '/tmp/bot-r' }]
+  transport.startSeatFeed(() => {})
+  await transport.watchSeatTurns(bots, { allowNew: () => false })
+  for (const state of ['running', 'idle']) {
+    answer({ structuredContent: { cursor: state, full: true, sessions: [seat('bot-a', state)] } })
+    await new Promise(done => setTimeout(done, 5))
+    await transport.watchSeatTurns(bots, { allowNew: () => false })
+    assert.equal(transport.currentWork(bots[0]).state, state === 'running' ? 'working' : 'idle')
+    assert.equal(transport.currentWork(bots[1]).state, 'unknown')
+  }
+  await transport.stopSeatFeed()
+})
+
+test('a terminal on an Aiterm without a cursor is read in the background and asks for a judgment when it answers', async () => {
+  const answers = [], seen = []
+  let changes = 0
+  const feed = new SeatFeed({ held: true, retryMs: 1, onChange: () => changes++,
+    call: (args, { signal } = {}) => new Promise((resolve, reject) => {
+      seen.push(args)
+      answers.push(sessions => resolve({ structuredContent: { sessions } }))
+      signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true })
+    }) })
+  await assert.rejects(feed.list(), { code: 'AITERM_SEAT_FEED_STALE' })
+  answers[0]([row('a', '1')])
+  await new Promise(done => setTimeout(done, 10))
+  assert.equal(changes, 1)
+  assert.deepEqual(ids(await feed.list()), ['a:1'], 'held while the next call is open')
+  assert.deepEqual(seen[1], { wait_ms: 0 })
+  await feed.stop()
 })
