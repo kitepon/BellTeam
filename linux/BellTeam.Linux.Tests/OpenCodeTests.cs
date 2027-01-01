@@ -67,7 +67,7 @@ public sealed class OpenCodeTests
         await editor.InitializeAsync();
         var window = new Window { Content = page }; window.Show();
         Assert.Contains("手順1", Shown(page));
-        Assert.Contains(page.GetVisualDescendants().OfType<Button>(), button => button.Content as string == "キーを作る");
+        Assert.Contains(page.GetVisualDescendants().OfType<Button>(), button => button.Content is TextBlock { Text: "キーを作る", TextWrapping: Avalonia.Media.TextWrapping.Wrap });
         page.GetVisualDescendants().OfType<CheckBox>().Last().IsChecked = true; // remove the saved key
         page.GetVisualDescendants().OfType<Button>().Single(button => button.Content as string == "保存").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         for (var round = 0; round < 100 && server.Writes.Count == 0; round++) { Dispatcher.UIThread.RunJobs(); await Task.Delay(20); }
