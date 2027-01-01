@@ -1,6 +1,7 @@
 // execFile-compatible reader for seat commands. The privileged entry and seat
 // wrapper own identity/environment and group cancellation, not this caller.
 import { spawn } from 'node:child_process'
+import runMachine from './seat-run.machine.json' with { type: 'json' }
 import { timeOperation } from './loop-stall-log.mjs'
 import { seatCommandSpec, validateSecretEnv } from './seat-command.mjs'
 import { runtimeHome } from './runtime-home.mjs'
@@ -27,19 +28,25 @@ export function createSeatProcessRunner(project, { environment = 'configured', s
       const child = timeOperation('seat.spawn', () => spawnProcess(spec.command, spec.args, { env: spec.env, stdio: ['pipe', 'pipe', 'pipe'] }))
       onSpawn?.(child.pid) // the sudo entry's pid: the seat wrapper owns the group, so this is the liveness handle only
       const stdout = [], stderr = []
-      let size = 0, stopped = null, spawnError = null, inputError = null, exited = false
+      let size = 0, stopped = null, spawnError = null, inputError = null, phase = runMachine.initial
       // A process outside the command's group (ssh ControlMaster) can keep a pipe open after the entry exits, so 'close'
       // never comes. A stopped run's output is discarded anyway; a run that was not stopped still reads to the end.
       const release = () => { for (const pipe of [child.stdin, child.stdout, child.stderr]) pipe.destroy() }
+      const advance = event => {
+        const next = runMachine.states[phase].on?.[event]?.target
+        if (!next) return
+        phase = next
+        if (runMachine.states[next].entry?.some(action => action.type === 'release')) release()
+      }
       const stop = error => {
         if (stopped) return
         stopped = error
         // sudo forwards this to the fixed wrapper, which starts escalation at
         // signal receipt. Do not report cancellation before its stdio closes.
         child.kill('SIGTERM')
-        if (exited) release() // no further exit will come
+        advance('STOP') // after an exit no further one will come
       }
-      child.once('exit', () => { exited = true; if (stopped) release() })
+      child.once('exit', () => advance('EXIT'))
       const abort = () => stop(failure('ABORT_ERR', { name: 'AbortError' }))
       signal?.addEventListener('abort', abort, { once: true })
       if (signal?.aborted) abort()
@@ -54,6 +61,7 @@ export function createSeatProcessRunner(project, { environment = 'configured', s
       child.once('error', error => { spawnError = failure('SEAT_PROCESS_START_FAILED', { cause: error }) })
       child.stdin.on('error', () => { inputError = failure('SEAT_INPUT_FAILED') })
       child.once('close', (exitCode, exitSignal) => {
+        advance('CLOSE')
         signal?.removeEventListener('abort', abort)
         if (spawnError || stopped) return reject(spawnError ?? stopped)
         if (inputError) return reject(inputError)

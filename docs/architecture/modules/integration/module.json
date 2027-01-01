@@ -23,6 +23,8 @@
     "src/remote-seat-port.mjs",
     "src/remote-user-tools.mjs",
     "src/remote-user-tool-host.machine.json",
+    "src/user-tool-relay.machine.json",
+    "src/body-lifecycle.machine.json",
     "src/http-errors.mjs",
     "src/http-application-api.mjs",
     "src/diagnostic-request-context.mjs",

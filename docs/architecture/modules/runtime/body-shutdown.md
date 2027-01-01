@@ -29,12 +29,7 @@ The kill starts before `directMessages.stop()`, so commands end even if the grac
 - Seat runs: [execution.md "Stopped seat runs"](execution.md#stopped-seat-runs-child-exit-ends-the-wait).
 - New `userToolRelay.closeAll()`: a close step directly after the `remoteSeatServer` listener closes. It stops every host (stdin end + SIGTERM, as DELETE does) and refuses to start another. It does not wait; each host's handle ends with its exit. Every host exit, stopped or not, destroys that host's stdio (a self-exited host has left the map, so `closeAll()` cannot reach it later). Inside the relay pending calls get `USER_TOOL_EXITED` (the client only sees its connection dropped, as the listener is already closed); the next Body adopts the client's session as after any restart.
 
-| Relay | Event | Next |
-|---|---|---|
-| open | request | host started or reused |
-| open | `closeAll()` | closed: hosts stopped, map emptied |
-| closed | request still being read | refused (`USER_TOOL_EXITED`), nothing spawned |
-| closed | next Body boot | open (nothing persisted) |
+The relay's states are [user-tool-relay.machine.json](../../../../src/user-tool-relay.machine.json) (`diagrams show integration-user-tool-relay`).
 
 ### A1: kill on stop (Velota, members)
 
@@ -77,33 +72,32 @@ The 2026-12-29 11:22:56 JST swap still ended in SIGKILL: `latticeModule.close()`
 - A root `nudge` in flight is not waited for either (`lattice-process.mjs` declares it abandonable). Nobody waits on its result, the next Body's tick sweeps again, and Docker kills it at 30 s today. A prompt may be sent twice, as today. Seat writes and `deliver` are still waited for under the existing 60 s drain budget. `nudge` is not classified as a read: an exchange waits for it and never replays it.
 - `module-process close()` calls `beforeExchange()` while the child still accepts requests, as `replace()` does: auth-mediation ends its session-long `provider-open` calls before the drain waits.
 
-| Lattice child at close | Next |
+| When the Lattice child closes with | What happens |
 |---|---|
 | only reads and/or a `nudge` running | group killed, closed |
-| a seat write or `deliver` running | wait for it, then group killed (reads or `nudge` left) or quiesce/exit, closed |
-| drain budget spent | disconnect, wait for the child to end, error aggregated (unchanged) |
+| a seat write or `deliver` running | waited for, then group killed (reads or `nudge` left) or quiesce/exit, closed |
+| the drain budget spent | disconnect, wait for the child to end, error aggregated (unchanged) |
 
 Not covered: the approval-box `ownerScan` still in flight delays `approvalsModule.close()` (9.5 s measured; Delta), and `nudge` itself is not abortable (Flora).
 
-## State
+## What a stop does to work in flight
 
-| State | Event | Next | Persisted / restart |
-|---|---|---|---|
-| running | SIGTERM | stopping | - |
-| starting (startup) | SIGTERM | stopping: startup stops at its next step, same close | - |
-| wait `connecting` | stopping | `settling` / `body_restarted`, not spawned | next boot settles and notifies |
-| running wait command | stopping | killed, `settling` | next boot `tick()` settles and notifies |
-| running `once` schedule command | stopping | aborted, message saved | stays disabled; not re-run |
-| running repeating schedule command | stopping | aborted | next scheduled time |
-| stopping | a close step fails | stopping (next step) | `APPLICATION_CLOSE_FAILED` after all steps |
-| stopping | a lattice facade call is refused | stopping; the caller gets the error, nothing filed | next Body files again |
-| stopping | accepted lattice write still queued | facade waits, then closes the child | refused only for new writes |
-| turn wait running or about to start | execution engine disposed for shutdown | parked, its process killed | nothing saved; next boot resumes from `execution-activity.json` |
-| Owner or direct turn running | `directMessages.stop()` | does not wait for the turn ([message receipt](../integration/message-receipt.md#close-at-body-shutdown)) | a turn that ends before `directMessages.close()` saves its reply |
-| Owner or direct turn running | `directMessages.close()` | late callbacks write nothing | receipt keeps its saved status; no reply row from this delivery |
-| direct input not yet given to the transport | stopping | refused `BOT_UPDATE_HOLD` / `not_started` | stays `queued`; next boot delivers |
-| stopping | second SIGTERM | same `stop()` promise | - |
-| stopping | grace expires | killed by Docker | next boot: `reconcileBoot` for waits with a saved pgid |
+The Body itself: [body-lifecycle.machine.json](../../../../src/body-lifecycle.machine.json) (`diagrams show integration-body-lifecycle`). Process waits and schedules keep their own machines in `src/members/`.
+
+| When, during a stop | What happens |
+|---|---|
+| a wait command runs | killed, saved `settling`; the next boot's `tick()` settles it and notifies |
+| a `once` schedule command runs | aborted, message saved; stays disabled and is not re-run |
+| a repeating schedule command runs | aborted; it runs at its next scheduled time |
+| a close step fails | the next steps still run; `APPLICATION_CLOSE_FAILED` after all of them |
+| a lattice facade call is refused | the caller gets the error, nothing is filed; the next Body files again |
+| an accepted lattice write is still queued | the facade waits for it, then closes the child; only new writes are refused |
+| a turn wait runs or is about to start | parked, its process killed; nothing saved, the next boot resumes from `execution-activity.json` |
+| an Owner or direct turn runs at `directMessages.stop()` | the turn is not waited for ([message receipt](../integration/message-receipt.md#close-at-body-shutdown)); one that ends before `directMessages.close()` saves its reply |
+| the same turn at `directMessages.close()` | late callbacks write nothing: the receipt keeps its saved status and no reply row comes from this delivery |
+| a direct input is not yet given to the transport | refused `BOT_UPDATE_HOLD` / `not_started`; stays `queued` and the next boot delivers |
+| a second SIGTERM | the same `stop()` promise |
+| the grace expires | Docker kills the process; the next boot runs `reconcileBoot` for waits with a saved pgid |
 
 ## Not decided here
 

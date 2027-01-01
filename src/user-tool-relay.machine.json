@@ -1,0 +1,22 @@
+{
+  "id": "integration-user-tool-relay",
+  "version": "1",
+  "initial": "open",
+  "states": {
+    "open": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Requests start or reuse a tool host. Ends when the Body stops.",
+      "on": {
+        "CLOSE_ALL": {
+          "target": "closed"
+        }
+      }
+    },
+    "closed": {
+      "type": "final",
+      "description": "Every host is told to stop and no other is started; a later request gets USER_TOOL_EXITED. Nothing is saved: the next Body is open."
+    }
+  }
+}

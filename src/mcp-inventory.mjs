@@ -1,6 +1,7 @@
 // MCP inventory projection and the McpInventorySync state machine (docs/architecture/modules/runtime/mcp-inventory.md).
 // Commercial standard MCPs are fixed and read-only; personal ones come from the registry (editable), the host overlay and the seat user's own CLI configs (read-only).
 import { readFile } from 'node:fs/promises'
+import syncMachine from './mcp-inventory-sync.machine.json' with { type: 'json' }
 import { RESERVED_MCP_IDS, validatePersonalMcp } from './personal-mcp-store.mjs'
 import { safeMessage } from './harness-entries.mjs'
 
@@ -14,15 +15,16 @@ const COMMERCIAL = [
 ]
 const failure = (code, status) => Object.assign(new Error(code), { code, status })
 const unique = list => [...new Set(list)]
+// The state after the event, or undefined when the machine has no such transition.
+const syncState = (state, event) => syncMachine.states[state].on?.[event]?.target
 
 export function createMcpInventory({ store, userToolNames = async () => [], overlayPath = '/srv/bellteam/shared/tools/harness-products.local.json', apply, restartIdleSeats = async () => {}, callBridgeEnabled = () => true, approvalBoxFailure = () => null, watchRegistration = () => {}, now = () => new Date().toISOString() }) {
-  let sync = { state: 'synced', lastAppliedAt: null, error: null }
+  let sync = { state: syncMachine.initial, lastAppliedAt: null, error: null }
   // Passes this inventory did not start (boot, members, feature switch); during its own apply, the apply decides.
   watchRegistration(failures => {
-    if (sync.state === 'applying') return
-    sync = failures.length
-      ? { state: 'apply_failed', lastAppliedAt: sync.lastAppliedAt, error: failures.join(' / ') }
-      : { state: 'synced', lastAppliedAt: sync.lastAppliedAt, error: null }
+    const state = syncState(sync.state, failures.length ? 'PASS_FAILED' : 'PASS_OK')
+    if (!state) return
+    sync = { state, lastAppliedAt: sync.lastAppliedAt, error: failures.length ? failures.join(' / ') : null }
   })
   let chain = Promise.resolve()
   const serialize = job => { const run = chain.then(job); chain = run.catch(() => {}); return run }
@@ -77,15 +79,15 @@ export function createMcpInventory({ store, userToolNames = async () => [], over
 
   // The one writer path: the store is already saved; configureHarnesses applies it to every harness, then idle seats restart on their own (not awaited).
   async function applyNow() {
-    sync = { ...sync, state: 'applying' }
+    sync = { ...sync, state: syncState(sync.state, 'APPLY') }
     try {
       const failures = (await apply())?.personalFailures ?? []
       sync = failures.length
-        ? { state: 'apply_failed', lastAppliedAt: sync.lastAppliedAt, error: failures.join(' / ') }
-        : { state: 'synced', lastAppliedAt: now(), error: null }
+        ? { state: syncState(sync.state, 'FAILED'), lastAppliedAt: sync.lastAppliedAt, error: failures.join(' / ') }
+        : { state: syncState(sync.state, 'APPLIED'), lastAppliedAt: now(), error: null }
       void Promise.resolve().then(restartIdleSeats).catch(() => {})
     } catch (error) {
-      sync = { state: 'apply_failed', lastAppliedAt: sync.lastAppliedAt, error: safeMessage(error) }
+      sync = { state: syncState(sync.state, 'FAILED'), lastAppliedAt: sync.lastAppliedAt, error: safeMessage(error) }
     }
   }
 

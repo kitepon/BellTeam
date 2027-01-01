@@ -36,6 +36,12 @@ struct RateLimitFallbackStep: Codable, Equatable {
 }
 
 private extension RateLimitFallbackStep {
+    // opencode-seat.md: the server skips a google/ target while the key switch is off; /api/models lists google/ models only while it is on.
+    func isSkipped(in catalog: [String: HarnessModels]) -> Bool {
+        harness == .opencode && model.hasPrefix("google/") && !catalog.isEmpty
+            && catalog[harness.rawValue]?.models.contains { $0.id.hasPrefix("google/") } != true
+    }
+
     func isLimited(in accounts: [HarnessAccounts]) -> Bool? {
         let account = accounts.first { $0.harness == harness.rawValue }
         if harness == .claude {
@@ -66,9 +72,9 @@ struct RateLimitFallbackPattern: Codable, Equatable {
     static let stepLimit = 5
     var steps: [RateLimitFallbackStep] = [.init()]
 
-    func activeStep(in accounts: [HarnessAccounts]) -> Int? {
+    func activeStep(in accounts: [HarnessAccounts], catalog: [String: HarnessModels] = [:]) -> Int? {
         guard steps.first?.isLimited(in: accounts) == true else { return nil }
-        for index in steps.indices.dropFirst() {
+        for index in steps.indices.dropFirst() where !steps[index].isSkipped(in: catalog) {
             guard let limited = steps[index].isLimited(in: accounts) else { return nil }
             if !limited { return index }
         }
