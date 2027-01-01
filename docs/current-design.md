@@ -151,7 +151,7 @@ Bot が自分を描く時の正本は、オーナーが決定した設定画（`
 
 - **入力とページング**：iPhone は Enter 改行・ボタン送信、Mac / iPad 外付けキーボードは Return 送信・Shift/Option+Return 改行。履歴 API は `limit`・`before`・`after` を持ち、最新から取得する。チャット上部の「Bot の画面」は Aiterm の画面読取そのままを 2 秒ごとに表示する。
 - **送信と拒否分類**：送信は Aiterm `pty_send` へ直ちに渡し、UI は API 応答を待たず入力欄から外す（拒否時のみ理由コード表示＋入力復元）。Aiterm の入力未準備（`BOT_INPUT_NOT_READY`）や送信競合（`AGENT_SEND_BUSY` → `BOT_SEND_BUSY`）は HTTP 409 とし、500 診断へ入れず再送もしない。
-- **合間の言葉と途中エラー表示**：ターン途中の出力（`aiterm/interim_words`）は 3 秒おきの `pty_observe` とターン完了後に取得し、`bellteam.interim-word.v1` として該当 Bot の会話画面に吹き出し表示する（他者への配送や Push 通知の対象外。思考テキストは非表示）。API エラーや利用上限（`rate_limited`）も可視化する。Bot 間 DM・通話・ルーム由来の最終回答も完了後に `pty_read(agent_transcript: true)` で `kind: "answer"` として会話画面へ表示する。`src/self-turns.mjs` が Throughline 記録から出す回答で、冒頭に合間の言葉と完全一致する重複がある場合は除去する。
+- **合間の言葉と途中エラー表示**：ターン途中の出力（`aiterm/interim_words`）は 3 秒おきとターン完了後に `stream_read`（席を点検しない。言葉が付かない古い Aiterm・画面の席は `pty_observe`）で取得し、`bellteam.interim-word.v1` として該当 Bot の会話画面に吹き出し表示する（他者への配送や Push 通知の対象外。思考テキストは非表示）。API エラーや利用上限（`rate_limited`）も可視化する。Bot 間 DM・通話・ルーム由来の最終回答も完了後に `pty_read(agent_transcript: true)` で `kind: "answer"` として会話画面へ表示する。`src/self-turns.mjs` が Throughline 記録から出す回答で、冒頭に合間の言葉と完全一致する重複がある場合は除去する。
 - **明示送信**：`sendmessage(target="user", ...)` は通常ターン外の自発連絡や画像付き回答に使い、明示送信を確定回答として採用して通常出力を重ねない。空回答ターンは吹き出しを追加しない。
 
 ---

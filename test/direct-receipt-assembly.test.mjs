@@ -12,6 +12,7 @@ import { BellTeamMessenger } from '../src/messenger.mjs'
 import { Diagnostics } from '../src/diagnostics.mjs'
 import { McpError, ErrorCode } from '@modelcontextprotocol/sdk/types.js'
 import { validateConversationResult } from '../src/conversation/results.mjs'
+import { openCodeFuel } from '../src/opencode-fuel.mjs'
 
 const tick = () => new Promise(resolve => setImmediate(resolve))
 async function settled(predicate) { for (let n = 0; n < 1000; n++) { if (await predicate()) return; await new Promise(resolve => setTimeout(resolve, 1)) }; assert.fail('connection did not settle') }
@@ -421,6 +422,22 @@ test('a thrown non-Aiterm status-stage failure keeps its evidence code and cause
   assert.deepEqual([log.code, log.evidence_code, log.failure.error_type, log.failure.cause_code],
     ['BOT_DELIVERY_FAILED', 'BROWSER_CDP_CLOSED', 'Error', 'ECONNRESET'])
   assert.doesNotMatch(rows[0].diagnostic_log, /private words/u)
+  await f.direct.close()
+})
+
+test('a send refused by the user\'s own setting (the OpenCode API key switch is off) files no delivery report (BugHub 3beb1932)', async t => {
+  let seen = 0
+  const f = await fixture(t, { createTransport: ({ membersAdmission }) => ({ membersAdmission, isIdle: () => false, watchQueue: () => () => {}, async close() {},
+    async notify(_bot, _envelope, options) {
+      seen++
+      await options.onStatus('failed', { code: 'BOT_LAUNCH_FAILED', delivery_error: { code: 'BOT_LAUNCH_FAILED' } })
+      await openCodeFuel('google/m', { creditEnabled: async () => false })
+    } }) })
+  f.direct.start(); f.aiControl.enable()
+  await f.conversation.run({ kind: 'bot', botId: 'bot-peer' }, () => f.direct.messenger.sendmessage({ from: 'bot-peer', target: 'bot-quincy', message: 'key off' }))
+  await settled(() => seen > 0)
+  for (let n = 0; n < 20; n++) await tick()
+  assert.deepEqual(f.errors, [])
   await f.direct.close()
 })
 

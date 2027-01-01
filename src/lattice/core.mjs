@@ -889,7 +889,8 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     }
     const holderSession = card.state === 'in-progress' ? projection.sessions?.get(id) ?? null : null
     const unmet = content.edges.some(edge => edge.to === id && !finished(content.cards.find(item => item.id === edge.from)?.state))
-    let openWait = unmet || projection.news?.some(item => item.cardId === id && item.state === 'gone') ? 'other_wait' : 'none'
+    // A gone pw- entry is a finished process wait (failed or cancelled), often already replaced: it holds nothing.
+    let openWait = unmet || projection.news?.some(item => item.cardId === id && item.state === 'gone' && !(item.kind === 'schedule' && item.ref.startsWith('pw-'))) ? 'other_wait' : 'none'
     for (const item of card.connections ?? []) {
       if (item.kind === 'priority' || openWait === 'other_wait') continue
       if (item.kind !== 'schedule' || !item.ref.startsWith('pw-')) { openWait = 'other_wait'; continue }
