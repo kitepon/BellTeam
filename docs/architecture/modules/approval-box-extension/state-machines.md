@@ -24,21 +24,19 @@ Source: main c34e005ac. Every first version does what the code does today, mista
 
 ## 4. L20 step
 
-| From | Event | To |
-|---|---|---|
-| (none) | action planned | planned (saved) |
-| planned | issue (invocation saved before the send) | issued |
-| issued | receipt proves it | done |
-| issued | refused or collision (call or receipt) | removed; the next tick plans afresh |
-| issued, first send | parent proves not dispatched | planned |
-| issued | no proof yet | issued (observe only) |
-| issued | 15 min without proof | issued, sent again under the same operationId |
-| issued, second or later send | parent proves not dispatched | stuck: issued without `issuedAt` |
-| done | the whole batch proven and the row saved | removed with the batch |
+```mermaid
+stateDiagram-v2
+  [*] --> planned
+  planned --> issued: ISSUE
+  issued --> done: PROVEN
+  issued --> removed: REFUSED
+  issued --> planned: NOT_DISPATCHED [firstSend]
+  issued --> issued: TICK [reissueDue] / send
+  done --> [*]
+  removed --> [*]
+```
 
-- Kept as today, found while writing this table: the "stuck" row. `issue()` deletes `issuedAt` while an earlier invocation remains, so `now() - step.issuedAt >= UNKNOWN_REISSUE_MS` is never true again; only a late receipt releases it. Repair is its own bug task.
-- A batch of an older decision version is settled (observe only) before the newer version starts.
-- Restart: issued steps are observed, never sent blind.
+- `reissueDue`: the action is still planned and 15 minutes passed since the last send. A batch of an older decision version is only observed.
 
 ## 5. relay row
 
