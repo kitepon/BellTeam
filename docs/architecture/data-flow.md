@@ -12,96 +12,13 @@ Opaque authorization, leases, callbacks, SDK request context and actual-completi
 
 ## Context
 
-The product boundary includes the body and its separately versioned updater companions; the diagram labels their distinct ownership below. Requests and responses are separate from SSE invalidation and provider/native outcomes.
+The product boundary includes the body and its separately versioned updater companions. Requests and responses are separate from SSE invalidation and provider/native outcomes.
 
-```mermaid
-flowchart LR
-  E1[Owner clients and authenticated seat MCP]
-  B[Body 1731: HTTP/MCP and composed module interfaces]
-  R[Runtime updater companions ecfc]
-  E2[Aiterm / native / CLI]
-  E3[Publication / authentication / notification providers]
-  E4[Throughline]
-  E1 -->|C1 validated input / queries / explicit management| B
-  B -->|C2 acceptance / saved views / operation results or errors| E1
-  B -->|C3 scoped change notices| E1
-  B -->|C4 target input / configuration / observation / resume| E2
-  E2 -->|C5 acceptance / output / execution and read results| B
-  B -->|C6 bound updater requests| R
-  R -->|C7 stored jobs / receipts / fences or errors| B
-  B -->|C8 catalog and provider requests| E3
-  E3 -->|C9 published assets / authentication / notification results| B
-  B -->|C10 context query| E4
-  E4 -->|C11 recorded context| B
-```
+The connections of each module are drawn in its `module.c4`: `diagrams show` lists the views (see the [guide](modules/diagrams/writing.md)).
 
 ## External product connections (Owner 2026-11-14, task a105)
 
-Owner rule (diagrams.product-boundary): BellTeam and each external product meet only at an interface that product has published, and every such connection is drawn in both products' function and data-flow diagrams. The BellTeam side is drawn here; each product draws its side in its own repository (links in the table). The edge names are the port names in the [function map](modules/diagrams/README.md) section "アプリ・独立製品との接続". This section is the **target contract**. Where the BellTeam code still reads a product's file, module or storage directly, the arrow below is what the pending switch implements (tasks listed under the table); the direct access is not an allowed connection and is not drawn.
-
-```mermaid
-flowchart LR
-  subgraph BT["BellTeam modules"]
-    CONV["conversation / N102"]
-    EXE["execution / Kiro"]
-    MEM["memory / Biscuit"]
-    RT["runtime / Molly"]
-    USE["usage / Mica"]
-    TER["terminals / Crust"]
-    INT["integration / Molly"]
-    LAT["lattice / Flora"]
-  end
-  subgraph AT["Aiterm / Elegg"]
-    A1["MCP tools over stdio"]
-    A2["bins: aiterm-wait, aiterm-transcript-read, aiterm-remote-terminal"]
-    A3["package exports"]
-    A4["aiterm-setup hook-entries"]
-    A5["Steer delivery"]
-  end
-  subgraph AB["Approval Box / Nayuta"]
-    B1["connection export"]
-    B2["version --json"]
-    B3["harness-entries"]
-    B4["connector /v1 HTTP"]
-  end
-  subgraph TL["Throughline / Rivalin"]
-    T1["context CLIs"]
-    T2["THROUGHLINE_HOME, storage locate, storage export"]
-  end
-  subgraph CB["call bridge / Rita"]
-    R2["MCP /mcp"]
-  end
-  subgraph TG["testgate and RTK / Shiratsuru, Drilly"]
-    G1["registration v1 via RTK harness-entries.json"]
-  end
-  subgraph LP["Lattice product / Snow White"]
-    L1["lattice CLI: charts list/source, chart set/repo, todo"]
-  end
-  EXE -->|"X1 launch, send, observe, close, configure, goal, auth; AITERM_* env"| A1
-  USE -->|"X1 agent_auth start/status/respond/cancel"| A1
-  EXE -->|"X2 wait result JSON; transcript read"| A2
-  TER -->|"X2 remote terminal status, credential-load, serve"| A2
-  RT -->|"X3 setup-node, setup-integrations, execution-parent-worker, execution-native-setup/server, state-compat.json, resume-state-cli"| A3
-  CONV -->|"X3 child-result preface"| A3
-  RT -->|"X4 hook entries, aiterm.hook-entries.v1"| A4
-  EXE -->|"X6 capability bellteam-requester-wake"| B2
-  RT -->|"X7 MCP and hook entries"| B3
-  INT -->|"X8 decisions, connection"| B4
-  EXE -->|"X8 running-exclusion decisions"| B4
-  LAT -->|"X8 approval-box-lane decisions"| B4
-  AB -->|"X9 sendmessage wake, resume_decision guidance"| INT
-  AB -->|"X10 answers delivered to the seat"| A5
-  CONV -->|"X11 observer-read, observer-check, room-context, handoff-context"| T1
-  EXE -->|"X11 handoff-context, remote-handoff-context, remote-ingest"| T1
-  MEM -->|"X11 context for memory use"| T1
-  RT -->|"X11 install, observer-check check"| T1
-  RT -->|"X12 set THROUGHLINE_HOME; locate; export to a directory"| T2
-  INT -->|"X14 seat traffic to /mcp"| R2
-  RT -->|"X14 register the call-bridge MCP server"| R2
-  CB -->|"X15 /v0/directory and /v0/deliver, call-bridge.delivery.v1"| CONV
-  RT -->|"X16 PreToolUse item for testgate or rtk, node testgate.mjs hook H"| G1
-  LAT -->|"X17 K1-K8: charts list/source, chart set, chart repo, todo, blockers, notice; LATTICE_CHARTS_ROOT, LATTICE_PROJECT_ID"| L1
-```
+Owner rule (diagrams.product-boundary): BellTeam and each external product meet only at an interface that product has published, and every such connection is drawn in both products' function and data-flow diagrams. The BellTeam side is drawn in each module's `module.c4`; each product draws its side in its own repository (links in the table). The edge names are the port names in the [function map](modules/diagrams/README.md) section "アプリ・独立製品との接続". This section is the **target contract**. Where the BellTeam code still reads a product's file, module or storage directly, the row below is what the pending switch implements (tasks listed under the table); the direct access is not an allowed connection and is not listed.
 
 | Flow | Product entry (contract source) | BellTeam consumer and data | Switch task |
 | --- | --- | --- | --- |
@@ -124,7 +41,7 @@ flowchart LR
 | X17 | Ratchet `bellteam.ratchet-rules.v1 (ratchet)` (get / validate / put --expect) | web: Owner-only `/api/ratchet-rules` for the app Settings screens, only through the port CLI ([contract](modules/web/ratchet-rules-api.md)); the Windows Settings Prohibition Rules view reads, validates and saves through the shared Core `RatchetRules` client ([Windows](../windows-architecture.md)) | ratchet-rules-web-api-admi |
 | X17 | Lattice CLI K1-K8 ([dfd-charts-read.md](https://github.com/kitepon/Lattice/blob/main/docs/architecture/dfd-charts-read.md), a101) | lattice: one read of all charts (name, creator, counts, trees, change token), chart naming, code-chart sync, seat commands. Detail: [lattice module](modules/lattice/README.md#bellteam---lattice-connection-target-task-a102) and P11 below | a102 |
 
-Switch tasks that implement these arrows against the diagram: bd03 (execution, X6), bd05 (execution/conversation, X1-X3 `child-result`, `model-handoff-*` removal), bd06 (runtime, X3), bd08 (runtime, X12), bd13 (runtime, X16), bd14 (runtime, X4/X7). Until a task lands, its arrow is the target and the code keeps today's access.
+Switch tasks that implement these flows: bd03 (execution, X6), bd05 (execution/conversation, X1-X3 `child-result`, `model-handoff-*` removal), bd06 (runtime, X3), bd08 (runtime, X12), bd13 (runtime, X16), bd14 (runtime, X4/X7). Until a task lands, its arrow is the target and the code keeps today's access.
 
 ## Processes, public contracts and failure ownership
 
@@ -150,52 +67,15 @@ The L-1 addition composes the existing P7a candidate input with P5 notification-
 
 ## Delivery, history and display composition
 
-```mermaid
-flowchart TB
-  E1[Authenticated client / seat / Bridge]
-  P1[P1 HTTP/MCP and display projection]
-  P2[P2 stable direct receipt and target lanes]
-  Child[P2 conversation child / Room and history interfaces]
-  P3[P3 execution and native connection]
-  P4[P4 registry]
-  P5[P5 settings / AI admission / cards]
-  D1[(D1 direct JSONL and attachments: sole parent writer)]
-  D2[(D2 Room definitions and history: existing Room writers)]
-  E2[Aiterm / native]
-  E1 -->|F01 actor / target / body and asset references| P1
-  P1 -->|F02 validated direct intake| P2
-  P2 -->|F03 fresh profile query| P4
-  P4 -->|F04 profile projection or rejection| P2
-  P2 -->|F05 queued receipt and asset fsync| D1
-  P2 -->|F06 saved delivery ID / queued acceptance| P1
-  P1 -->|F06 receipt, not AI completion| E1
-  P2 -->|F07 normal ready / per-target saved-ID dispatch| P3
-  P5 -->|F08 explicit AI admission result| P3
-  P3 -->|F09 bound target input| E2
-  E2 -->|F10 acceptance / output / actual completion| P3
-  P3 -->|F11 same-ID status / words / answer callbacks| P2
-  P2 -->|F12 serialized callback append| D1
-  Child -->|F13 registered direct.log.append| P2
-  P2 -->|F14 saved append ACK| Child
-  Child -->|F15 Room save| D2
-  D2 -->|F16 saved Room rows| Child
-  P1 -->|F17 history query and parent card positions| Child
-  D1 -->|F18 saved direct rows via existing reader| Child
-  P5 -->|F19 card snapshot kept by parent| P1
-  Child -->|F20 page / source-index references| P1
-  P1 -->|F21 saved timeline and matching card view| E1
-  P2 -->|F22 parent store change| P1
-  Child -->|F23 existing child change| P1
-  P1 -->|F24 topic / target IDs, not timeline body| E1
-```
+Flows: the `conversation_*` views of the conversation module and the `integration_*` views of this entry layer (`diagrams show <id>`).
 
 | Connection | Current composition and limits |
 | --- | --- |
-| F02-F07 receipt and execution | The parent owns one `DurableMessageReceipts` instance. A validated direct record and assets become queued only after persistence; current execution/child admission is not a prerequisite for saving that receipt. Existing onPending, available execution/conversation and explicit AI-enable events request drain; there is no new polling/retry service |
-| F07 target lanes | One lane per target preserves that target's saved order and picks up later queued records. Lanes run concurrently; another target's native acceptance cannot hold all targets. The parent request cycle kicks lanes without waiting for their acceptance; close still waits the cycle, lanes, actual completions and append queue. Saved dispatching/unknown/accepted inputs are not replayed; only the existing exact not-started contract permits queued continuation |
-| F11-F14 direct writer | All direct records, including child-originated records, use the sole parent writer. The child forwards append through the registered effect and receives its saved ACK; it does not create a fallback direct JSONL writer. The existing child emit and parent store watch preserve notification ownership without double-publishing the same child append. Room writers remain separate |
-| F17-F21 history | The parent keeps one request's card body snapshot, sends only card id/at positions with the user's page query, then resolves returned references against that same snapshot. The current parent direct reader also serves public display where composed; it reads the same D1, not a copied ledger. See [history](modules/conversation/flow.md) and [parent page composition](modules/integration/README.md) for their distinct callers |
-| F22-F24 events | Timeline notices prompt a history GET; publication and append timestamps are not proof of client rendering. The existing coalescing window is not an end-to-end latency bound. Update events use the separate scoped flow below; they do not request an all-resource timeline refresh |
+| Receipt and execution | The parent owns one `DurableMessageReceipts` instance. A validated direct record and assets become queued only after persistence; current execution/child admission is not a prerequisite for saving that receipt. Existing onPending, available execution/conversation and explicit AI-enable events request drain; there is no new polling/retry service |
+| Target lanes | One lane per target preserves that target's saved order and picks up later queued records. Lanes run concurrently; another target's native acceptance cannot hold all targets. The parent request cycle kicks lanes without waiting for their acceptance; close still waits the cycle, lanes, actual completions and append queue. Saved dispatching/unknown/accepted inputs are not replayed; only the existing exact not-started contract permits queued continuation |
+| Direct writer | All direct records, including child-originated records, use the sole parent writer. The child forwards append through the registered effect and receives its saved ACK; it does not create a fallback direct JSONL writer. The existing child emit and parent store watch preserve notification ownership without double-publishing the same child append. Room writers remain separate |
+| History | The parent keeps one request's card body snapshot, sends only card id/at positions with the user's page query, then resolves returned references against that same snapshot. The current parent direct reader also serves public display where composed; it reads the same D1, not a copied ledger. See [history](modules/conversation/flow.md) and [parent page composition](modules/integration/README.md) for their distinct callers |
+| Events | Timeline notices prompt a history GET; publication and append timestamps are not proof of client rendering. The existing coalescing window is not an end-to-end latency bound. Update events use the separate scoped flow below; they do not request an all-resource timeline refresh |
 | Configuration and screen | P1 also calls P3 directly for its authorized management/observation interfaces. Same-harness deferred settings stay tracked but ordinary input skips that deferred barrier; the eventual apply joins the same per-Bot acceptance chain. A screen GET performs one target `pty_read`, without `pty_list`; success, including empty success, yields online, while a call failure logs the original server error and returns offline/empty for that tick. This does not prove that the session is missing |
 
 Direct entrypoints and error framing: [HTTP conversation](../../src/http-conversation-api.mjs), [stable receipt assembly](../../src/direct-receipt-assembly.mjs), [durable receipts](../../src/durable-message-receipts.mjs), [HTTP screen caller](../../src/http-bot-api.mjs). These links locate composition points, not a second copy of their contracts.
@@ -254,7 +134,6 @@ This existing anchor is retained for its callers. The overall boundaries are P1/
 ## MH04–MH06 read-window修理のデータ寿命
 
 This existing anchor is retained for catalog/consumer references. A caller's deadline stops its own wait and rejects late preparation; the original read's authorization and actual completion remain tracked until real termination. Parent card/history context, native lease identity and opaque host callbacks are not replaced by serialized promises. See the [execution wait/completion contract](modules/execution/model-handoff.md) and [integration binding](modules/integration/model-handoff.md) for the exact supported fields and remaining limits; this overall composition introduces no cancellation RPC or new handoff schema.
-
 
 ## Seat clones (seat-clones)
 

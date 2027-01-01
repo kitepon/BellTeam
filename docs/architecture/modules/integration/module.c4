@@ -221,15 +221,6 @@ model {
   integration.assembly -[wire]-> runtime.p_kitetab_launcher 'bellteam-kitetab remove for a deleted Bot' {
     metadata { caller 'src/application-services.mjs#createApplicationServices' callee 'src/kitetab-launcher.mjs' }
   }
-  integration.facades -[wire]-> system.p_programs 'MCP SDK schema validator, imported only' {
-    metadata { caller 'src/current-work-contract.mjs' }
-  }
-  integration.http -[wire]-> system.p_programs 'MCP SDK error types, imported only' {
-    metadata { caller 'src/diagnostic-request-context.mjs' }
-  }
-  integration.updates -[wire]-> system.p_programs 'MCP SDK schema validator, imported only' {
-    metadata { caller 'src/update-center-contract.mjs' }
-  }
   integration.tooling -[wire]-> system.p_internet 'development HTTP server' {
     metadata { caller 'scripts/dev-home-server.mjs' }
   }
