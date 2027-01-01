@@ -78,7 +78,7 @@ export async function readOwnerFile(path = OWNER_FILE, owner = 0) {
   finally { await file.close() }
 }
 
-const report = reason => process.stderr.write(JSON.stringify({ component: 'auth-mediation', event: 'AUTH_OWNER_FILE_INVALID', reason }) + '\n')
+const report = reason => process.stderr.write(`auth-mediation AUTH_OWNER_FILE_INVALID reason ${reason}\n`)
 
 // read() lays the owner file over the persisted admins and vault; write() stores the persisted ones only, so removing an ID from the file revokes it.
 // lab: the enrollment is the only administrator and the owner file is not read.

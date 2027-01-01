@@ -3,8 +3,8 @@
 // while its Body may be developer, so the child never trusts its own list for them: createHarnessGate asks the parent, the only holder of the Body's profile.
 import { developerAccessAllowed } from '../distribution-profile.mjs'
 
-const BASE = ['claude', 'codex', 'grok', 'cursor', 'antigravity']
-const DEVELOPER = ['gemini-web', 'opencode']
+const BASE = ['claude', 'codex', 'grok', 'cursor', 'antigravity', 'opencode']
+const DEVELOPER = ['gemini-web']
 export const ALL_MEMBER_HARNESSES = Object.freeze([...BASE, ...DEVELOPER])
 export const MEMBER_HARNESSES = Object.freeze([...BASE, ...(developerAccessAllowed ? DEVELOPER : [])])
 

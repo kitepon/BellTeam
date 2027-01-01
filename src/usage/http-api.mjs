@@ -15,7 +15,7 @@ const GUIDE_TEXT_KEYS = { name: 'onboarding.guide.name', position: 'onboarding.g
   personality: 'onboarding.guide.personality', speechStyle: 'onboarding.guide.speechStyle', role: 'onboarding.guide.role' }
 
 // The sign-in sentences execution writes (in Japanese) into a model list's error; every other reason stays the generic sentence.
-const SIGN_IN_KEYS = ['models.signIn.opencode', 'models.signIn.opencodeNotSignedIn', 'models.signIn.opencodeExpired', 'models.signIn.geminiWeb']
+const SIGN_IN_KEYS = ['models.signIn.opencode', 'models.signIn.geminiWeb']
 
 // GET /api/models is served by the common entrance; its per-CLI error sentences are restored here in the caller's language (F27).
 export function localizingModelsResponse(response, acceptLanguage) {
@@ -26,7 +26,7 @@ export function localizingModelsResponse(response, acceptLanguage) {
     const value = JSON.parse(body)
     for (const [name, { error, models }] of Object.entries(value.models ?? {})) {
       // OpenCode models name their fuel in display_name (opencode-seat.md); execution writes it in Japanese.
-      for (const model of models ?? []) if (model.fuel) model.display_name = message(model.fuel === 'credit' ? 'models.fuel.credit' : 'models.fuel.trial', { name: model.display_name.replace(/（(?:お試し|100ドル枠)）$/u, '') }, locale)
+      for (const model of models ?? []) if (model.fuel) model.display_name = message(model.fuel === 'credit' ? 'models.fuel.credit' : 'models.fuel.trial', { name: model.display_name.replace(/（(?:Ultraお試し|APIキー|お試し|100ドル枠)）$/u, '') }, locale)
       if (!error) continue
       // The "not installed" family are catalog sentences; a probe still running and a failed list read are not, but a sign-in step is named.
       const signIn = SIGN_IN_KEYS.find(key => error.message.endsWith(`（${message(key)}）`))
@@ -111,10 +111,7 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       }
       if (!internal && !terminalIds.length && (harness === 'antigravity' || !harness && request.method === 'GET'))
         await harnessAuth.prepareAntigravity?.(() => context('harnessCli.recheck'))
-      // opencode-seat.md: the OpenCode row and its routes are the developer distribution's, on this server only (no terminal).
-      if (harness === 'opencode' && (!developerAccessAllowed || terminalIds.length))
-        throw new HarnessAuthError('HARNESS_AUTH_HARNESS_INVALID', 400, message('auth.harnessInvalid'))
-      if (developerAccessAllowed && !internal && !terminalIds.length && (harness === 'opencode' || !harness && request.method === 'GET'))
+      if (!internal && !terminalIds.length && (harness === 'opencode' || !harness && request.method === 'GET'))
         await harnessAuth.prepare?.('opencode', () => context('harnessCli.recheck'))
       if (harness === 'antigravity' && !terminalIds.length && !harnessAuth.list().harnesses.some(item => item.id === harness))
         throw new HarnessAuthError('CLI_INSTALL_UNSUPPORTED', 409, message('auth.antigravityInstallUnsupported'))
@@ -149,17 +146,23 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
         }
         return fallback()
       }
+      // usage does not know OpenCode members (they reach it as harness null), so the parent counts them.
+      const openCode = list => ({ ...list, harnesses: list.harnesses.map(row => row.id !== 'opencode' ? row
+        : { ...row, members: [...bots?.values() ?? []].filter(bot => bot.harness === 'opencode').length }) })
+      // opencode-seat.md "Google's data terms come first": an app that did not show them starts no trial sign-in. No state is kept.
+      if (request.method === 'POST' && action === 'start' && harness === 'opencode'
+        && (await readJson(request, 4096).catch(() => null))?.terms_shown !== true)
+        throw new HarnessAuthError('HARNESS_AUTH_TERMS_REQUIRED', 409, message('auth.openCode.termsRequired'))
       if (request.method === 'GET' && !action) {
         if (harness) return json(response, 200, await plain(async () => harnessAuth.status(harness, await context('auth.status'), options)))
-        // A terminal's list is its own five official CLIs: the Body's install state and a missing local agy do not apply to it.
+        // A terminal's list is its own official CLIs: the Body's install state and a missing local agy do not apply to it.
         if (terminalIds.length) {
           const local = new Map(harnessAuth.list().harnesses.map(row => [row.id, row]))
-          return json(response, 200, { harnesses: HARNESSES.map(({ id, name }) => { const { install, ...row } = local.get(id) ?? { id, name, members: 0, startWarning: null, removable: true, reloginSupported: true }; return row }) })
+          const rows = HARNESSES.map(({ id, name }) => { const { install, ...row } = local.get(id) ?? { id, name, members: 0, startWarning: null, removable: true, reloginSupported: true }; return row })
+          rows.push({ id: 'opencode', name: 'OpenCode', members: 0, startWarning: null, removable: false, reloginSupported: true, startTerms: message('auth.openCode.startTermsTerminal') })
+          return json(response, 200, openCode({ harnesses: rows }))
         }
         const held = harnessAuth.list()
-        // usage does not know OpenCode members (they reach it as harness null), so the parent counts them.
-        const openCode = list => ({ ...list, harnesses: list.harnesses.flatMap(row => row.id !== 'opencode' ? [row]
-          : developerAccessAllowed ? [{ ...row, members: [...bots.values()].filter(bot => bot.harness === 'opencode').length }] : []) })
         const listed = openCode(await withRelogin(!internal && harnessAuth.listWithAntigravityRelogin && held.harnesses.some(row => row.id === 'antigravity'),
           async () => harnessAuth.listWithAntigravityRelogin(await context('auth.list')), () => held))
         // gw06e: the gemini-web row exists only when the parent says so (pull); an older parent, an older usage or a failed read leaves it out.
@@ -183,7 +186,7 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       const backgroundAgent = settings?.hasBackgroundAgent?.() ? await settings.backgroundAgentConfiguration() : null
       const memoryBudget = settings?.hasMemoryBudget?.() ? await settings.memoryBudgetConfiguration() : null
       return json(response, 200, {
-        settings: (settings?.list() ?? []).filter(item => developerAccessAllowed || item.id !== 'openCodeCredit'),
+        settings: settings?.list() ?? [],
         ...(backgroundAgent ? { backgroundAgent } : {}),
         // A real run of the saved choice was refused by the account's plan (memory only, execution's read-only answer).
         ...(backgroundAgent?.revision && backgroundSummary?.refusedRevision?.() === backgroundAgent.revision
@@ -262,9 +265,8 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       const body = await readJson(request, 32768)
       // SEC-173 (b): the internal (seat) listener never changes the Cloudflare Access authorizer; only the Owner's public route does.
       if (internal && settingsMatch[1] === 'cloudflare') return json(response, 403, { error: 'SETTINGS_FEATURE_OWNER_ONLY' })
-      // The paid credit is the Owner's choice alone: no seat turns it on, and the public distribution has no such switch.
+      // The key spends money: the Owner's choice alone, no seat turns it on or changes it.
       if (settingsMatch[1] === 'openCodeCredit' && internal) return json(response, 403, { error: 'SETTINGS_FEATURE_OWNER_ONLY' })
-      if (settingsMatch[1] === 'openCodeCredit' && !developerAccessAllowed) return json(response, 404, { error: 'FEATURE_NOT_FOUND' })
       const botId = internal ? body.botId : undefined
       if (internal) delete body.botId
       const setting = await settings.update(settingsMatch[1], body, { secretRequests, botId, allowSecretValues: !internal, usageContext: await context('settings.update') })

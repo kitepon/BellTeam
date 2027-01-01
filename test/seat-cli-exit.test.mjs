@@ -146,6 +146,34 @@ test('a words-only watch ends on a dead CLI and says so', async t => {
   assert.equal(transport.activity.watches.size, 0)
 })
 
+// bug-self-started-turn-silent-20270101: after the kill pty_list keeps the row with turn null (unread), a closed seat drops it.
+test('a words-only watch stays on an unread row until the exit is proven, and ends on a gone session', async t => {
+  const bot = { id: 'bot-c', session: 'bot-c', harness: 'claude' }
+  const row = { session_id: 'bot-c', launch_id: launch, harness: 'claude-code', current_command: 'claude', turn: { state: 'running',
+    turn_id: 'managed:' + 'c'.repeat(32), started_at: new Date().toISOString(), interim_from: 'v1:7:b:120' } }
+  const watching = async seatExitCheckMs => {
+    let sessions = [row]
+    const transport = new AitermTransport({ seatExitCheckMs, interimInterval: 1,
+      client: { async call(name) { return name === 'pty_list' ? { structuredContent: { sessions } } : { structuredContent: dead } } } })
+    t.after(() => transport.close())
+    const said = [], poll = () => transport.watchSeatTurns([bot], { onInterim: async (botId, groupId, words) => { said.push(...words) } })
+    await poll()
+    return { transport, said, poll, list: next => { sessions = next }, watch: transport.activity.watches.get(bot.id) }
+  }
+  const killed = await watching(20)
+  killed.list([{ ...row, current_command: 'bash', turn: null }])
+  await killed.poll()
+  assert.equal(killed.transport.activity.watches.get(bot.id), killed.watch)
+  await killed.watch.completion
+  assert.deepEqual(killed.said, [{ text: 'AIのプログラムが途中で止まったため、このターンはここで止まりました。', kind: 'error' }])
+
+  const gone = await watching(60_000)
+  gone.list([])
+  await gone.poll()
+  await gone.watch.completion
+  assert.deepEqual(gone.said, [])
+})
+
 // A seat that refuses input until it is closed and launched again; `seat.state` is what pty_observe answers until then.
 function refusingSeat(state, harness) {
   const calls = [], seat = { launched: false, state, refuse: true }

@@ -18,9 +18,12 @@ const validGeneration = value => Number.isSafeInteger(value) && value >= 0 || ty
 const secretKeys = new Set(['apiKey', 'token', 'key'])
 // 2026-11-28 (readers first): an older usage child still lists callBridge.token; it is read, never required.
 const olderFields = { callBridge: ['token'] }
+// opencode-seat.md F1: openCodeCredit is read both without a field (older child) and with apiKey; its configuration adds the key's revision.
+const newerFields = { openCodeCredit: ['apiKey'] }
+const newerConfiguration = { openCodeCredit: ['apiKey', 'revision'] }
 export function usageSettingValid(item) {
   if (!keys(item, ['id', 'title', 'enabled', 'status', 'fields'], ['error', 'guide', 'connection']) || !Object.hasOwn(fields, item.id)) return false
-  const names = [...fields[item.id], ...(olderFields[item.id] && Array.isArray(item.fields) && item.fields.length === fields[item.id].length + olderFields[item.id].length ? olderFields[item.id] : [])]
+  const names = [...fields[item.id], ...(newerFields[item.id] && item.fields?.length === newerFields[item.id].length ? newerFields[item.id] : []), ...(olderFields[item.id] && Array.isArray(item.fields) && item.fields.length === fields[item.id].length + olderFields[item.id].length ? olderFields[item.id] : [])]
   return typeof item.title === 'string' && typeof item.enabled === 'boolean' && ['enabled', 'disabled', 'unconfigured'].includes(item.status)
     && (!item.error || keys(item.error, ['code', 'message']) && typeof item.error.code === 'string' && typeof item.error.message === 'string')
     && (!item.connection || keys(item.connection, ['vaults', 'sshKeys']) && Array.isArray(item.connection.vaults)
@@ -32,7 +35,8 @@ export function usageSettingValid(item) {
       && typeof field.value === 'string' && (!field.secret || field.value === ''))
 }
 export function usageConfigurationValid(id, configuration) {
-  return Object.hasOwn(fields, id) && keys(configuration, ['enabled', ...fields[id]], olderFields[id] ?? []) && typeof configuration.enabled === 'boolean' && [...fields[id], ...(olderFields[id] ?? []).filter(key => Object.hasOwn(configuration, key))].every(key => typeof configuration[key] === 'string')
+  const optional = [...olderFields[id] ?? [], ...newerConfiguration[id] ?? []]
+  return Object.hasOwn(fields, id) && keys(configuration, ['enabled', ...fields[id]], optional) && typeof configuration.enabled === 'boolean' && [...fields[id], ...optional.filter(key => Object.hasOwn(configuration, key))].every(key => typeof configuration[key] === 'string')
 }
 export function usageProjectionRecordValid(row) {
   if (!object(row) || !Number.isSafeInteger(row.revision) || row.revision < 0) return false
