@@ -449,7 +449,8 @@ export function createMembersDispatcher({ root, effect, projection, diagnostic =
       })
     }
     if (!initialized || exiting) throw failure('MEMBERS_CONTROL_INVALID')
-    if (method === 'resume') { epoch++; accepting = true; quiesced = false; return { resumed: true } }
+    // A recovery can resume this same child after the parent dropped its projection: the next snapshot is a full one.
+    if (method === 'resume') { epoch++; accepting = true; quiesced = false; confirmed = null; return { resumed: true } }
     if (method === 'quiesce') {
       accepting = false
       const current = ++epoch

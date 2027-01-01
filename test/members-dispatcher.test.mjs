@@ -487,6 +487,16 @@ test('a failed snapshot send is never taken as held by the parent', async t => {
   assert.equal(f.records.length, before + 3)
 })
 
+test('a resumed child sends a full snapshot even when nothing changed', async t => {
+  const f = await fixture(t)
+  const first = await f.request('profiles.read', {})
+  await f.dispatcher.control('resume', {})
+  const before = f.records.length
+  // The field a parent in recovery could still send, and a root's own snapshot, both get the whole roster.
+  assert.equal((await f.request('profiles.read', { held: first.revision })).revision, first.revision + 1)
+  assert.equal(f.records.length, before + 3)
+})
+
 test('profiles.read accepts only an optional held revision', () => {
   validateMembersRequest('profiles.read', {}, context); validateMembersRequest('profiles.read', { held: 0 }, context)
   for (const params of [{ held: -1 }, { held: null }, { held: '1' }, { other: 1 }])
