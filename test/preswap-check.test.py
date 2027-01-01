@@ -73,11 +73,11 @@ class PreswapTest(unittest.TestCase):
         self.lab.operate('members', rollback=True)
         self.assertEqual(len(self.server.state['plans']), 1)
 
-    def test_every_offered_module_is_taken_in_production_order_without_usage_and_runtime(self):
+    def test_every_offered_module_is_taken_in_production_order_and_nothing_that_is_not_a_module(self):
         offered = lambda name: {'id': name, 'comparison': {'state': 'update_available'}}
-        self.server.state['rows'] = [offered('container'), offered('usage'), offered('notifications'), offered('lattice'),
-                                     {'id': 'execution', 'comparison': {'state': 'up_to_date'}}, offered('members'), offered('codex')]
-        self.assertEqual(self.lab.offered({'container', 'usage', 'codex'}), ['members', 'lattice', 'notifications'])
+        self.server.state['rows'] = [offered('container'), offered('usage'), offered('notifications'), offered('lattice'), offered('browser-runtime'),
+                                     {'id': 'execution', 'comparison': {'state': 'up_to_date'}}, offered('members'), offered('runtime-codex')]
+        self.assertEqual(self.lab.offered({'members', 'execution', 'lattice', 'notifications'}), ['members', 'lattice', 'notifications'])
 
     def test_a_module_that_fell_back_to_builtin_is_reported(self):
         self.server.state['rows'] = [{'id': 'members', 'current': {'digest': 'sha256:aa'}}, {'id': 'memory', 'current': {'digest': 'sha256:builtin'}}]

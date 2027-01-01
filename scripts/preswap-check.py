@@ -15,8 +15,9 @@ import argparse, json, os, re, secrets, subprocess, sys, tarfile, time, urllib.e
 # src/update-module-executor.mjs "terminal": an operation ends in one of these and in no other phase.
 TERMINAL = ('completed', 'failed', 'unknown')
 # Production's module order, for the swap and for the rollback after the Body is back (Trony, 2027-01-01); modules not named follow.
-# usage is not adopted before a swap is accepted and returns with the Body; runtime components (AI CLIs, browser) are not modules.
-RUNTIME = "import('/app/src/runtime-selection.mjs').then(module => console.log(Object.keys(module.RUNTIME_COMPONENTS).join(',')))"
+# usage is not adopted before a swap is accepted and returns with the Body. Which rows are modules is the new image's own table:
+# runtime components and the browser container are rows of the update list too, and a swap plan for them is refused.
+MODULES = "import('/app/src/update-center-contract.mjs').then(module => console.log(module.updateComponents.map(([id]) => id).join(',')))"
 ORDER = ('members', 'web-gateway', 'conversation', 'execution', 'diagnostics', 'auth-mediation', 'lattice', 'approval-box-extension')
 # Runs as root inside the Body image, so the records (0600, uid 1001) and releases (root, 0555) keep owner and mode.
 PACK = r'''
@@ -160,16 +161,16 @@ class Install:
         if operation['phase'] != 'completed':
             raise Failed('%s %s ended %s: %s' % (kind, component, operation['phase'], json.dumps(operation.get('error') or operation.get('reason'))[:300]))
 
-    def offered(self, skip):
+    def offered(self, modules):
         """Every module the update list offers, so a module a later candidate changes is never silently left out."""
         names = [name for name, row in (self.components() or {}).items()
-                 if name not in skip and (row.get('comparison') or {}).get('state') == 'update_available']
+                 if name in modules and (row.get('comparison') or {}).get('state') == 'update_available']
         return sorted(names, key=lambda name: ORDER.index(name) if name in ORDER else len(ORDER))
 
     def seat(self, harness):
         # shortcut: the harness install and setup are awaited by retrying the next call until it is accepted; upgrade when setup reports its own state.
         if self.call('POST', '/api/setup/harness', {'harness': harness}, timeout=240)[0] != 200: raise Failed('setup/harness refused %s' % harness)
-        until(lambda: self.call('POST', '/api/setup/start', {}, timeout=240)[0] == 200, 300, 'setup/start accepted', self.every)
+        until(lambda: self.call('POST', '/api/setup/start', {}, timeout=240)[0] == 200, 300, 'setup/start accepted (is the install signed in to %s?)' % harness, self.every)
         def create():
             status, value = self.call('POST', '/api/bots', {'name': 'preswap', 'harness': harness}, timeout=240)
             found = re.search(r'bot-[0-9a-f]{8}', json.dumps(value)) if status == 201 else None
@@ -217,7 +218,7 @@ def run(options):
     step('(a) new Body starts with those releases', lambda: (lab.image(options.new_image), lab.ready(needed, 0), lab.in_use(releases)))
     swapped, left = [], []
     def modules():
-        offered = lab.offered({'container', 'usage', *docker('run', '--rm', '--entrypoint', 'node', options.new_image, '-e', RUNTIME).split(',')})
+        offered = lab.offered(set(docker('run', '--rm', '--entrypoint', 'node', options.new_image, '-e', MODULES).split(',')) - {'container', 'usage'})
         for name in offered if options.modules is None else options.modules: lab.operate(name); swapped.append(name)
         left.extend(name for name in offered if name not in swapped)
         lab.ready(needed, restarts())
