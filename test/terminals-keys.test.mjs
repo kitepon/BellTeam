@@ -39,6 +39,8 @@ function fakeCredentials() {
 }
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 5))
+// For a state that must be reached: a loaded host takes longer than any fixed wait over the registry's file writes.
+const until = async done => { for (const end = Date.now() + 30_000; Date.now() < end && !await done();) await settle() }
 
 test('the app sets a key through the secret card; terminals never sees the value', async t => {
   const stateRoot = await mkdtemp(join(tmpdir(), 'terminals-keys-'))
@@ -61,7 +63,7 @@ test('the app sets a key through the secret card; terminals never sees the value
   await settle()
   assert.equal((await core.registry.get('friend-mac')).sshKeyConfigured, false, 'another request id is not the pending one')
   credentials.emit({ terminalId: 'friend-mac', purpose: 'terminal.ssh', handle, revision: 1, available: true, reason: 'revision', requestId })
-  await settle()
+  await until(async () => (await core.registry.get('friend-mac')).sshKeyConfigured)
   const keyed = await core.registry.get('friend-mac')
   assert.deepEqual([keyed.sshKeyConfigured, keyed.keySource, keyed.sshKeyPending], [true, 'secret', false])
   assert.equal(JSON.stringify(keyed).includes(handle), false, 'the handle stays internal')
@@ -152,6 +154,7 @@ test('DELETE, replacement and a target change win over a late card; close joins 
   const restarted = createTerminalsCore({ stateRoot, credentials, adapter: native })
   let closed = false
   const closing = restarted.close().then(() => { closed = true })
+  await until(() => release)
   await settle()
   assert.equal(closed, false, 'close waits for reconciliation in flight')
   release()
@@ -313,8 +316,6 @@ async function usageFixture(t) {
   const cancel = id => service.request('secrets.cancel', { id }, { kind: 'owner', botId: null })
   return { root, assembly, cancel }
 }
-
-const until = async done => { for (let i = 0; i < 200 && !await done(); i++) await settle() }
 
 test('a cancelled key card does not leave the terminal pending; a configured key stays', async t => {
   const { root, assembly, cancel } = await usageFixture(t)
