@@ -64,21 +64,9 @@ The audit must not keep a record of how people live, nor outlive an account dele
 - Commands (control LAN frames included), `poll` and `sync`: summed per hour per action and outcome (`vendor yui`, action, outcome, count), written at the hour and at quiesce. The first failure of an (action, outcome) in an hour also gets its own line; repeats only count.
 - A consumer that needs the home must first have its retention decided (Sakura, Miranda). None exists.
 
-## States (one request)
-```mermaid
-stateDiagram-v2
-  [*] --> Authorized: grant "vendor yui"
-  [*] --> Refused: unknown caller, no grant, stopped, bad args
-  Authorized --> Opened: master key read, blob opens (aad)
-  Authorized --> Failed: bad_blob, key unreadable
-  Opened --> Calling: sent to vendor host
-  Opened --> Failed: vendor host unavailable
-  Calling --> Answered: projected result passes the schema
-  Calling --> Failed: time limit (20 s batch, 10 s command), vendor error, bad reply
-  Refused --> [*]
-  Failed --> [*]
-  Answered --> [*]
-```
+## One request
+One straight call, nothing stored: refused (unknown caller, no grant, stopped, bad args), then master key read and blob opened, then sent to the vendor host, then answered once the projected result passes the schema. The time limit is 20 s for a batch and 10 s for a command.
+
 | Fault | What happens | Self-exit |
 | --- | --- | --- |
 | Module or Body restarting, request not yet handed over | `unavailable` / `not_sent`; Yui keeps reading, editing, sign-in, deletion | the next tick or tap succeeds after the restart |
