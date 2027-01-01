@@ -100,6 +100,24 @@ test('recorded Codex machine wake falls back only on a no-seat refusal and prese
   }
 })
 
+test('a member switched to Codex starts on the machine harness, also through a restart', async t => {
+  const project = await mkdtemp(join(tmpdir(), 'machine-switch-'))
+  t.after(() => rm(project, { recursive: true, force: true }))
+  const bot = { id: 'bot-m', session: 'bot-m', harness: 'codex', project }
+  for (const options of [{}, { allowFreshAcp: false }]) {
+    const launched = []
+    const transport = new AitermTransport({ runtimeLaunchesPath: join(project, 'switch.json'), handoffContext: async () => '',
+      captureRuntime: async () => ({ generation: 'g' }), client: { launchOptions: async () => ({}), async call(name, args) {
+        if (name === 'agent_launch') launched.push(args.harness)
+        return { structuredContent: { session_id: args.session_name, harness: args.harness, startup: { status: 'ready' } } }
+      } } })
+    transport.runtimeLaunches = { [bot.session]: { machine: true, harness: 'cursor-cli' } }
+    await transport.wake(bot, options)
+    assert.deepEqual(launched, ['codex-machine'])
+    await transport.close()
+  }
+})
+
 test('Antigravity auto approval uses the actual launch schema', async () => {
   const client = new AitermClient()
   const calls = []
