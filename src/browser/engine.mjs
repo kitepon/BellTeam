@@ -91,7 +91,7 @@ export function createBrowserService({
         return driver
       })()
       creating.catch(err => {
-        drivers.delete(key)
+        if (drivers.get(key) === creating) drivers.delete(key) // a release or update may already have made a newer one
         // The seat's error text names the runtime state, so a wedged runtime reads differently from a Google login problem.
         if (/^BROWSER_(SIDECAR|CDP)_/u.test(err?.code ?? '') && runtime?.note()) err.message += runtime.note()
         if (err?.code === 'BROWSER_CDP_TIMEOUT' || err?.code === 'BROWSER_CDP_CLOSED') runtime?.hint()
@@ -220,9 +220,16 @@ export function createBrowserService({
     if (!id || activeSubscribers(session).length === 0) return
     if (session.viewportSet) void quiet(session.driver.setViewport(id, session.viewport))
     if (session.renderMode === 'dom') {
-      void session.driver.startDomWatch(id).catch(() => { if (session.pinned === 'auto') setMode(session, 'video', 'dom_render_error') })
+      void session.driver.startDomWatch(id).catch(() => fallBackOnRenderError(session))
       requestSnapshot(session, 0)
     } else beginScreencast(session)
+  }
+
+  // fallbackUrl lets retryDomOnNavigation try the DOM view again on the next page.
+  function fallBackOnRenderError(session) {
+    if (session.pinned !== 'auto' || session.renderMode !== 'dom') return
+    session.fallbackUrl = session.currentUrl
+    setMode(session, 'video', 'dom_render_error')
   }
 
   // Page.startScreencast only emits after Chromium repaints, so a static page stays blank: take one screenshot right away.
@@ -328,7 +335,7 @@ export function createBrowserService({
         docHeight: raw.docHeight, scrollX: raw.scrollX, scrollY: raw.scrollY, html }
       for (const sub of session.subscribers) sendPicture(sub, session.lastSnapshot)
     } catch {
-      if (session.pinned === 'auto' && session.renderMode === 'dom') setMode(session, 'video', 'dom_render_error')
+      fallBackOnRenderError(session)
     } finally {
       session.domBusy = false
       if (session.domDirty) { session.domDirty = false; requestSnapshot(session) }
@@ -821,6 +828,8 @@ export function createBrowserService({
     ensureGoogleLogin,
 
     // Every call is a login request: a repeat for the same tab re-raises the handoff (new reason, state broadcast, owner notification) instead of returning silently.
+    hasOwnerSession: targetId => [...sessions.values()].some(s => s.ownerBotId === null && s.allowedTargets.has(targetId)),
+
     async adoptOwnerSession({ targetId, url, reason, botId = null }) {
       const slot = botId ? geminiSlotKey(botId) : 'owner'
       const driver = await getDriver('builtin', slot)

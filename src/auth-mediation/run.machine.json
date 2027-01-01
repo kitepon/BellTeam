@@ -1,0 +1,219 @@
+{
+  "id": "auth-run",
+  "version": "1",
+  "initial": "starting",
+  "states": {
+    "starting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Folder, agent, stream and log are being set up. Ends when the command spawns or the setup fails.",
+      "on": {
+        "STOP": {
+          "target": "stop_requested"
+        },
+        "SETUP_FAILED": {
+          "target": "ended"
+        },
+        "SPAWNED": {
+          "target": "attached"
+        }
+      }
+    },
+    "stop_requested": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A stop arrived during the setup. Ends when the setup refuses before the spawn, or at once after a spawn that already happened.",
+      "on": {
+        "SETUP_FAILED": {
+          "target": "ended"
+        },
+        "SPAWNED": {
+          "target": "killing",
+          "actions": [
+            {
+              "type": "kill",
+              "params": {
+                "reason": "stopped"
+              }
+            }
+          ],
+          "description": "the stop came between spawn and the listeners"
+        }
+      }
+    },
+    "attached": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The command runs and frames go to the caller. Ends when the command closes, or the process kills it.",
+      "on": {
+        "STREAM_LOST": [
+          {
+            "target": "detached",
+            "guard": {
+              "type": "survive"
+            }
+          },
+          {
+            "target": "killing",
+            "actions": [
+              {
+                "type": "kill",
+                "params": {
+                  "reason": "hangup"
+                }
+              }
+            ]
+          }
+        ],
+        "ATTACH": {
+          "target": "attached",
+          "actions": [
+            {
+              "type": "swapStream"
+            }
+          ]
+        },
+        "STOP": {
+          "target": "killing",
+          "actions": [
+            {
+              "type": "kill",
+              "params": {
+                "reason": "stopped"
+              }
+            }
+          ]
+        },
+        "TIME_LIMIT": {
+          "target": "killing",
+          "actions": [
+            {
+              "type": "kill",
+              "params": {
+                "reason": "time"
+              }
+            }
+          ]
+        },
+        "INPUT_LIMIT": {
+          "target": "killing",
+          "actions": [
+            {
+              "type": "kill",
+              "params": {
+                "reason": "size"
+              }
+            }
+          ]
+        },
+        "CLOSED": {
+          "target": "ended"
+        }
+      }
+    },
+    "detached": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "A survive run without a caller; output is dropped. Ends when the command closes or is killed.",
+      "on": {
+        "ATTACH": {
+          "target": "attached",
+          "actions": [
+            {
+              "type": "swapStream"
+            }
+          ]
+        },
+        "STOP": {
+          "target": "killing",
+          "actions": [
+            {
+              "type": "kill",
+              "params": {
+                "reason": "stopped"
+              }
+            }
+          ]
+        },
+        "TIME_LIMIT": {
+          "target": "killing",
+          "actions": [
+            {
+              "type": "kill",
+              "params": {
+                "reason": "time"
+              }
+            }
+          ]
+        },
+        "CLOSED": {
+          "target": "ended"
+        }
+      }
+    },
+    "killing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "SIGKILL is sent; the first reason stays. Ends when the command closes.",
+      "on": {
+        "ATTACH": {
+          "target": "killing",
+          "actions": [
+            {
+              "type": "swapStream"
+            }
+          ],
+          "description": "the end frame goes to the new stream"
+        },
+        "STOP": {
+          "target": "killing",
+          "actions": [
+            {
+              "type": "kill",
+              "params": {
+                "reason": "stopped"
+              }
+            }
+          ]
+        },
+        "TIME_LIMIT": {
+          "target": "killing",
+          "actions": [
+            {
+              "type": "kill",
+              "params": {
+                "reason": "time"
+              }
+            }
+          ]
+        },
+        "INPUT_LIMIT": {
+          "target": "killing",
+          "actions": [
+            {
+              "type": "kill",
+              "params": {
+                "reason": "size"
+              }
+            }
+          ]
+        },
+        "STREAM_LOST": {
+          "target": "killing",
+          "description": "no end frame; the reason stays"
+        },
+        "CLOSED": {
+          "target": "ended"
+        }
+      }
+    },
+    "ended": {
+      "type": "final"
+    }
+  }
+}

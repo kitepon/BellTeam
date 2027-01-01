@@ -4,7 +4,9 @@ import { spawn } from 'node:child_process'
 import { constants, existsSync, readFileSync } from 'node:fs'
 import { mkdir, open, rename, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import { createRunner } from '../diagrams/runner.mjs'
 import { CODE_CHARTS } from './code-chart.mjs'
+import machine from './diagram-snapshot.machine.json' with { type: 'json' }
 
 export const SNAPSHOT_SCHEMA = 'diagrams.snapshot.v1'
 const DUE_MS = 120000, RUN_MS = 600000, MAX_BYTES = 16 * 1024 * 1024, MESSAGE_MAX = 4000
@@ -70,6 +72,14 @@ export function messagesOf(snapshot) {
   }))
 }
 
+// One event of the delivery (diagram-snapshot.machine.json): the two files say where it stands; work runs only where the state has the event.
+async function on(value, type, work) {
+  let done
+  const act = () => { done = work() }
+  createRunner(machine, { actions: { build: act, place: act, deliver: act, record: act }, saved: { id: machine.id, version: machine.version, value, timers: [] } }).send({ type })
+  await done
+}
+
 export function createDiagramSnapshots({ cli, diagramGate, root = process.env.BELLTEAM_ROOT ?? '/srv/bellteam', chart = CODE_CHARTS.bellteam,
   stateDir = join(root, 'state', 'lattice-module'), run = runAsSeat, now = () => Date.now(), log = () => {} }) {
   const tool = join(root, 'shared', 'tools', 'diagrams', 'bin', 'diagrams.mjs')
@@ -77,6 +87,7 @@ export function createDiagramSnapshots({ cli, diagramGate, root = process.env.BE
   const repository = chart.url.replace(/^https:\/\/github\.com\/|\.git$/gu, '')
   const placed = join(stateDir, 'diagram-snapshot.json'), record = join(stateDir, 'diagram-snapshot-delivered.json')
   const readRecord = () => { try { return JSON.parse(readFileSync(record, 'utf8')) } catch { return {} } }
+  const stateOf = current => current && readRecord().commit !== current.value.commit ? 'waiting' : 'idle'
   async function replace(path, content) {
     await mkdir(dirname(path), { recursive: true, mode: 0o700 })
     await writeFile(`${path}.tmp`, content, { mode: 0o644 })
@@ -92,17 +103,18 @@ export function createDiagramSnapshots({ cli, diagramGate, root = process.env.BE
       const { exitCode } = await cli.fetchDiagrams(repository, 120)
       if (exitCode !== 0) { log(`lattice-diagram-snapshot fetch ${exitCode}`); return true }
     }
-    await replace(placed, next.raw)
+    await on('idle', 'PLACED', () => replace(placed, next.raw))
     return true
   }
   async function build() {
     const current = await readSnapshot(placed, repository)
-    // A snapshot whose findings are not told yet is not replaced: the next one would no longer call them new.
-    if (current && readRecord().commit !== current.value.commit) return
-    if (await place(current)) return
-    const { code, stderr } = await run([tool, work, chart.url, chart.branch])
-    if (code !== 0) log(`lattice-diagram-snapshot run ${code} ${stderr.trim().split('\n').at(-1) ?? ''}`)
-    else await place(current)
+    // A snapshot whose findings are not told yet is not replaced (no REFRESH while waiting): the next one would no longer call them new.
+    await on(stateOf(current), 'REFRESH', async () => {
+      if (await place(current)) return
+      const { code, stderr } = await run([tool, work, chart.url, chart.branch])
+      if (code !== 0) log(`lattice-diagram-snapshot run ${code} ${stderr.trim().split('\n').at(-1) ?? ''}`)
+      else await place(current)
+    })
   }
   let last = -Infinity, running = null
   return {
@@ -117,17 +129,18 @@ export function createDiagramSnapshots({ cli, diagramGate, root = process.env.BE
     async deliver(effect) {
       const current = await readSnapshot(placed, repository)
       if (!current) return
-      const { commit } = current.value, saved = readRecord()
-      if (saved.commit === commit) return
-      const sent = new Set(saved.sending === commit ? saved.sent : [])
-      for (const [botId, message] of messagesOf(current.value)) {
-        if (sent.has(botId)) continue
-        const { delivery } = await effect('messages.send', { from: 'scheduler', target: botId, message })
-        if (['failed', 'stopped'].includes(delivery)) return
-        sent.add(botId)
-        await replace(record, JSON.stringify({ sending: commit, sent: [...sent] }) + '\n')
-      }
-      await replace(record, JSON.stringify({ commit }) + '\n')
+      await on(stateOf(current), 'SWEEP', async () => {
+        const { commit } = current.value, saved = readRecord()
+        const sent = new Set(saved.sending === commit ? saved.sent : [])
+        for (const [botId, message] of messagesOf(current.value)) {
+          if (sent.has(botId)) continue
+          const { delivery } = await effect('messages.send', { from: 'scheduler', target: botId, message })
+          if (['failed', 'stopped'].includes(delivery)) return
+          sent.add(botId)
+          await replace(record, JSON.stringify({ sending: commit, sent: [...sent] }) + '\n')
+        }
+        await on('waiting', 'TOLD', () => replace(record, JSON.stringify({ commit }) + '\n'))
+      })
     },
   }
 }

@@ -13,7 +13,7 @@
 | `BotRegistry.remove(id)` | 通常`{id}`。cleanup完了・CLI同期失敗時は`{id,configurationSync:{state:'failed',name,message,code?,status?}}`。同期はcleanup試行後に一回。共有writerの既onChange(bots) Promise/reject契約は変えない |
 | cleanup失敗 | `BOT_DELETE_PENDING`をthrowしpendingを残す。同期も失敗した場合は同じ例外の`configurationSync`へ独立した失敗を添える。背景moduleが同期失敗と削除失敗を別のlogへ各一回記録 |
 | 同じ対象への並行更新/削除 | BotRegistryの既存プロフィール変更順序でremoveも直列化する。receipt作成途中へ別のcleanupが割り込まない。先の削除完了後は不存在として扱う |
-| 初期化の既pending再開 | resumePendingRemovalsの既契約を維持。active stateだけ残る準備receiptを外し、active/pending両方なら競合。CLI同期はbootstrapの別工程 |
+| 初期化の既pending再開 | resumePendingRemovalsの既契約を維持。active stateだけ残る準備receiptを外し、active/pending両方なら競合。cleanup失敗はそのメンバーを削除中に残してlogし、起動は続ける。CLI同期はbootstrapの別工程 |
 
 configurationSync失敗で削除を未完へ戻したり、削除成功として同期成功を補完したりしない。独立したlogは`BellTeam CLI configuration sync error after delete: <id>:`、cleanup失敗は`BellTeam delete error: <id>:`。自動再送・新しい永続queue・native起動は加えない。
 

@@ -203,6 +203,7 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | drv-sweep | Driver.Connecting | new driver after a Body restart or sidecar reconnect (Chromium kept the old tabs) | Ready | none (sweepTabs closes every page no live session owns, once, before first use) | drv-sweep |
 | drv-sweep-last-window | Driver.Connecting | every listed page is an orphan | Ready | limit: one page is navigated to about:blank and kept, because Chromium exits with its last window | drv-sweep-last-window |
 | drv-create-fail | Driver.Connecting | driver factory rejects (sidecar unreachable) | Failed | error: rejected, driver dropped from the table so the next call retries | drv-create-fail |
+| drv-late-fail | Driver.Connecting | a connect attempt that a release or update already replaced fails | Driver.Connecting | error: only its own callers get it; the newer driver stays in the table | drv-late-fail |
 | drv-slot-reclaim | Driver.Ready | last session of a non-owner builtin slot closes or expires while no open is in flight | Stopped | stop: evicts cached driver and releases sidecar profile process while owner stays resident | drv-slot-reclaim |
 | drv-cdp-closed | Driver.Ready | CDP call on an already-closed WebSocket or socket closes mid-call | Failed | error: BROWSER_CDP_CLOSED at once without waiting cdpTimeoutMs | drv-cdp-closed |
 | gt-acquire | GeminiTab.Absent | acquire for a Bot (developer environment) | GeminiTab.Held | none (idempotent per Bot; a dead tab is recreated) | gt-acquire |
@@ -216,6 +217,7 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | gt-idle-done | GeminiTab.Stopping | slot release finished (a failed release is ignored: the launcher kills Chromium after 5 s) | GeminiTab.Absent | stop: memory returned; the next acquire starts the slot again | gt-idle-release |
 | gt-idle-acquire | GeminiTab.Stopping | acquire while the stop is in flight | GeminiTab.Held | none (acquire waits for the stop, then creates the slot and tab again; never two Chromium on one profile dir) | gt-idle-acquire |
 | gt-owner-login | GeminiTab.Held | requestOwnerLogin (login or CAPTCHA) | GeminiTab.Held | none (one Owner session per tab; every call updates the handoff reason); closing the Owner session ends it as gt-target-destroyed | gt-owner-login |
+| gt-owner-login-fail | GeminiTab.Held | requestOwnerLogin fails before an Owner session exists | GeminiTab.Held | error: the call rejects and the idle stop applies again | gt-owner-login-fail |
 | gt-fork-open | GeminiFork.Absent | acquireFork for a Bot and forkId (developer environment) | GeminiFork.Open | none (own page in the seat slot; the main tab entry is never touched; the same forkId closes its previous page first) | gt-fork-open |
 | gt-fork-wedge | GeminiFork.Absent | acquireFork hits BROWSER_CDP_TIMEOUT or BROWSER_CDP_CLOSED | GeminiFork.Open | timeout: the slot is released once and retried only when the seat has no live main tab, no Owner handoff and no other fork; otherwise rejects BROWSER_CDP_TIMEOUT without releasing | gt-fork-wedge |
 | gt-fork-close | GeminiFork.Open | close(), or the page is destroyed | GeminiFork.Absent | stop: only this page closed, idempotent; the last page of the slot also releases the slot so the next acquire starts clean | gt-fork-open |
@@ -335,6 +337,7 @@ shim は読み込み前に動き、`PublicKeyCredential.isUserVerifyingPlatformA
 | pc-keeper-close | Slot.Held | last connection ends while a session or opening exists | Running | stop: blank page closed, Chromium stays | pc-keeper-close |
 | pc-slot-release | Slot.Held | last connection ends and no session or opening exists | Stopped | stop: blank page and Chromium released, profile dir stays | pc-slot-release |
 | rm-default | Idle | a session is created | Render.Video | none (pinned video; no DOM watch or snapshot until setRenderMode dom or auto) | rm-default |
+| rm-dom-error-retry | Render.Video | auto session: the DOM watch or capture fails, then the URL changes to another non-login page | Running | error: dom_render_error falls back to video for that page only | rm-dom-error-retry |
 | rm-close | Render.Video | the session closes, or the CDP socket fails | Stopped | stop: every stream and DOM watch of the session stops | rm-close |
 <!-- stateful-table:end -->
 
