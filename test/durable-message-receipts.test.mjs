@@ -4,6 +4,7 @@ import { mkdtemp, rm, readFile, writeFile, appendFile, mkdir } from 'node:fs/pro
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { DurableMessageReceipts } from '../src/durable-message-receipts.mjs'
+import { BellTeamMessenger } from '../src/messenger.mjs'
 import { createConversationParentEffects } from '../src/conversation-parent-effects.mjs'
 import { validateConversationEffect } from '../src/conversation/effects.mjs'
 import { createConversationDispatcher } from '../src/conversation/dispatcher.mjs'
@@ -237,4 +238,28 @@ test('settleRepeatable closes only queued repeatable rows, also against an attem
   assert.deepEqual(delivered, ['news', 'plain'])
   for (const { delivery_id } of [inFlight, waiting]) assert.equal((await receipts.store.durableOf(delivery_id))[0].delivery, 'stopped')
   assert.deepEqual(await receipts.settleRepeatable(), [])
+})
+
+// Production 2027-01-02: a fork's answer to a busy seat ended failed and was never sent again.
+test('a fork relay refused as not_started stays queued and is delivered once after the turn ends', async t => {
+  let busy = true
+  const sent = [], pending = []
+  const f = await fixture(t, { onPending: id => pending.push(id), dispatch: async ({ record, callbacks }) => {
+    sent.push(record)
+    if (busy) throw Object.assign(new Error('SEAT_TURN_RUNNING'), { code: 'BOT_AWAITING_USER', status: 409, effect: 'not_started' })
+    await callbacks.onStatus('delivered'); return { delivery: 'delivered' }
+  } })
+  // The conversation child's relay: its log append reaches the Body as this effect.
+  const effect = createConversationParentEffects({ getServices: () => ({ directReceipts: f.service }) })
+  const context = { generation: 'gen-1', operationId: 'op-1', actor: { kind: 'observer' }, continuation: false }
+  const child = new BellTeamMessenger({ bots: f.bots, transport: {}, logPath: f.service.logPath })
+  child.append = record => effect('direct.log.append', { record }, context)
+  const relay = await child.relayForkAnswer({ from: 'bot-a', target: 'bot-b', message: 'X is Y.', forkId: 'fork-1', deliveryId: 'inquiry-1' })
+  assert.deepEqual(pending, [relay.delivery_id], 'the Body is told to send it')
+  assert.equal((await f.service.drain())[0].delivery, 'queued')
+  busy = false
+  assert.equal((await f.service.drain())[0].delivery, 'delivered')
+  assert.deepEqual(await f.service.drain(), [])
+  assert.equal(sent.length, 2, 'one refused attempt, one delivery')
+  assert.deepEqual([sent[1].message, sent[1].from_seat, sent[1].in_reply_to], ['X is Y.', { kind: 'fork', fork_id: 'fork-1' }, 'inquiry-1'])
 })
