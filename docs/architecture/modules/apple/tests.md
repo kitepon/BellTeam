@@ -403,6 +403,7 @@ goalの直接4件は、`Core/GoalViewModel.swift:4`のGoalLoadCallContext（`tes
 | [testSecureConnectionFailureIsADeadConnectionOnlyWhenReused](../../../../ios/BellBot/BellBotTests/NetworkRecoveryTests.swift#L90) | -1200を取り直すのは再利用した接続の上だけ |
 | [testEarlyTimedOutGETIsRetriedOnceLikeALostConnection](../../../../ios/BellBot/BellBotTests/NetworkRecoveryTests.swift#L88) | 計時より早いGET timeout（死んだ共有接続）は接続喪失と同じく1回だけ再取得、回復は報告無し。計時を使い切るtimeoutは試験の短い計時（0.2秒）で再現 |
 | [testRepeatedLostGETReportsOnceAndIncludesAnonymousContext](../../../../ios/BellBot/BellBotTests/NetworkRecoveryTests.swift#L88) | 連続GET喪失は2試行・診断1件、既存値保持と匿名化した各試行記録 |
+| [testEventsGatewayWithoutServerIsNotFiledAtOnceAndAnotherCodeIs](../../../../ios/BellBot/BellBotTests/NetworkRecoveryTests.swift#L115) | 更新の接続でも 503 GATEWAY_UPSTREAM_UNAVAILABLE はすぐ届けず、他の503はその場で届ける |
 | [testBrokenMemberListReadIsFiledOnlyOnceItHasLasted](../../../../ios/BellBot/BellBotTests/NetworkRecoveryTests.swift#L142) | 自動の読み直し中の接続切れは、120秒続いてから1件だけ届ける |
 | [testGatewayWithoutServerWaitsLikeABrokenConnectionAndOtherAnswersDoNot](../../../../ios/BellBot/BellBotTests/NetworkRecoveryTests.swift#L162) | 503 GATEWAY_UPSTREAM_UNAVAILABLE も同じ。応答で数え直し、他の503と自動の読み直し無しはその場で届ける |
 | [testServerErrorAndOwnTimeoutAreNotABrokenConnection](../../../../ios/BellBot/BellBotTests/NetworkRecoveryTests.swift#L162) | サーバーが返した失敗は初回に届ける。60秒の計時を使い切った時間切れは接続切れに数えない |

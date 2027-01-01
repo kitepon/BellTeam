@@ -112,6 +112,20 @@ final class NetworkRecoveryTests: XCTestCase {
         for path in paths { XCTAssertEqual(scenario.count(path), 1, path) }
     }
 
+    func testEventsGatewayWithoutServerIsNotFiledAtOnceAndAnotherCodeIs() async {
+        for (code, filed) in [("GATEWAY_UPSTREAM_UNAVAILABLE", 0), ("AI_UNAVAILABLE", 1)] {
+            let scenario = NetworkScenario(failures: 0, events502ThenReady: true, eventsFirstStatus: 503,
+                                           eventsFirstCode: code, holdEventsOpen: true, skipAvatarVersion: true)
+            let store = AppStore(api: makeAPI(scenario))
+            store.phase = .ready
+            store.startEvents()
+            for _ in 0..<300 where scenario.count("/api/events") < 2 { try? await Task.sleep(nanoseconds: 10_000_000) }
+            store.stopEvents()
+            XCTAssertEqual(scenario.count("/api/events"), 2, code)
+            XCTAssertEqual(scenario.reports.count, filed, code)
+        }
+    }
+
     func testEarlyTimedOutGETIsRetriedOnceLikeALostConnection() async throws {
         let scenario = NetworkScenario(failures: 1, failureCode: .timedOut, earlyTimeout: true)
         let api = makeAPI(scenario)
@@ -1003,6 +1017,7 @@ private final class NetworkScenario {
     let events502ThenReady: Bool
     /// events502ThenReadyの初回の状態（既定502）。
     let eventsFirstStatus: Int
+    let eventsFirstCode: String
     let readyOnlyAfterReconnect: Bool
     let eventStream: String?
     let holdEventsOpen: Bool
@@ -1015,7 +1030,8 @@ private final class NetworkScenario {
     init(failures: Int, failureCode: URLError.Code = .networkConnectionLost,
          failurePath: String? = nil, earlyTimeout: Bool = false,
          avatars: Bool = false, accessExpired: Bool = false, httpStatus: Int = 200,
-         events502ThenReady: Bool = false, eventsFirstStatus: Int = 502, holdEventsOpen: Bool = false,
+         events502ThenReady: Bool = false, eventsFirstStatus: Int = 502, eventsFirstCode: String = "MOCK_UNAVAILABLE",
+         holdEventsOpen: Bool = false,
          skipAvatarVersion: Bool = false, readyOnlyAfterReconnect: Bool = false,
          eventStream: String? = nil, holdPath: String? = nil) {
         self.holdPath = holdPath
@@ -1028,6 +1044,7 @@ private final class NetworkScenario {
         self.httpStatus = httpStatus
         self.events502ThenReady = events502ThenReady
         self.eventsFirstStatus = eventsFirstStatus
+        self.eventsFirstCode = eventsFirstCode
         self.readyOnlyAfterReconnect = readyOnlyAfterReconnect
         self.eventStream = eventStream
         self.holdEventsOpen = holdEventsOpen
@@ -1054,7 +1071,7 @@ private final class NetworkScenario {
             return (Data(eventStream.utf8), "text/event-stream")
         }
         if events502ThenReady, path == "/api/events" {
-            if count == 1 { return (Data("{\"error\":\"MOCK_UNAVAILABLE\"}".utf8), "application/json") }
+            if count == 1 { return (Data("{\"error\":\"\(eventsFirstCode)\"}".utf8), "application/json") }
             if readyOnlyAfterReconnect {
                 return (Data("event: ready\ndata: {\"type\":\"ready\"}\n\n".utf8), "text/event-stream")
             }

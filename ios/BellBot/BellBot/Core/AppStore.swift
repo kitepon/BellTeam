@@ -1113,11 +1113,12 @@ final class AppStore: ObservableObject {
                 } catch let error where BellAPIError.isAuthenticationError(error) {
                     if !Task.isCancelled { requireLogin(for: error) }
                     return
-                } catch BellAPIError.httpStatus(let status, _, let trace) where status == 429 || status >= 500 {
+                } catch BellAPIError.httpStatus(let status, let code, let trace) where status == 429 || status >= 500 {
                     if Task.isCancelled { return }
                     eventsError = String(localized: "更新へ接続できません。再接続しています。")
                     updateConnectionError()
-                    api.diagnostics.report(BellAPIError.httpStatus(status, nil, trace), path: "/api/events", method: "GET", observation: .reconnecting)
+                    // Only this code is passed on: it is what holds the report back during a server swap.
+                    api.diagnostics.report(BellAPIError.httpStatus(status, code == "GATEWAY_UPSTREAM_UNAVAILABLE" ? code : nil, trace), path: "/api/events", method: "GET", observation: .reconnecting)
                 } catch let error as URLError {
                     if Task.isCancelled { return }
                     // 切断1回は想定内。連続して失敗が続く時だけ、その連続を1件として報告する。
