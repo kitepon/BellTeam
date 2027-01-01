@@ -1,0 +1,128 @@
+{
+  "id": "linux-member-colour",
+  "version": "1",
+  "initial": "absent",
+  "on": {
+    "REMOVED": {
+      "target": ".absent",
+      "actions": [
+        {
+          "type": "drop"
+        }
+      ],
+      "description": "the member has no avatar, leaves the roster, or the server changes"
+    }
+  },
+  "states": {
+    "absent": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "no picture asked; the theme colour is shown; ends when the roster has an avatar address",
+      "on": {
+        "ASK": {
+          "target": "reading"
+        }
+      }
+    },
+    "reading": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "theme colour shown; ends when the picture of the latest address is read or fails",
+      "on": {
+        "ASK": {
+          "target": "reading"
+        },
+        "COLOUR": {
+          "target": "coloured",
+          "actions": [
+            {
+              "type": "show"
+            }
+          ]
+        },
+        "GREY": {
+          "target": "grey"
+        },
+        "FAILED": {
+          "target": "failed"
+        }
+      }
+    },
+    "coloured": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the colour of the picture is shown; ends when the address changes",
+      "on": {
+        "ASK": {
+          "target": "recolouring"
+        }
+      }
+    },
+    "recolouring": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the previous colour is kept; ends when the picture of the latest address is read or fails",
+      "on": {
+        "ASK": {
+          "target": "recolouring"
+        },
+        "COLOUR": {
+          "target": "coloured",
+          "actions": [
+            {
+              "type": "show"
+            }
+          ]
+        },
+        "GREY": {
+          "target": "grey",
+          "actions": [
+            {
+              "type": "drop"
+            }
+          ]
+        },
+        "FAILED": {
+          "target": "kept"
+        }
+      }
+    },
+    "kept": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the load failed and the previous colour stays; the next roster read asks again",
+      "on": {
+        "ASK": {
+          "target": "recolouring"
+        }
+      }
+    },
+    "grey": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the picture gives no colour; theme colour shown; not read again until the address changes",
+      "on": {
+        "ASK": {
+          "target": "reading"
+        }
+      }
+    },
+    "failed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the load failed and there is no colour; the next roster read asks again",
+      "on": {
+        "ASK": {
+          "target": "reading"
+        }
+      }
+    }
+  }
+}

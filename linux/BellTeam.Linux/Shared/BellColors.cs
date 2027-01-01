@@ -1,4 +1,7 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Avalonia.Media;
+using BellTeam.Core;
 
 namespace BellTeam.Linux;
 
@@ -9,6 +12,9 @@ public static class BellColors
     private static readonly Dictionary<string, string> requested = [];
     private static readonly Dictionary<string, Color> tones = [];
     private static string server = "";
+    // member-colour.machine.json, one per member with a picture: it alone sets and removes a tone.
+    private static readonly Dictionary<string, StateMachineRunner> colours = [];
+    private static bool toneChanged;
 
     public static Color Accent(string? botId, string? name) => botId is not null && tones.TryGetValue(botId, out var tone) ? tone : Accent(name);
 
@@ -22,28 +28,57 @@ public static class BellColors
     // Called on every roster read with each member's avatar url (null without an avatar); changed runs as each colour appears, moves or goes.
     internal static Task ReadTonesAsync(string origin, IEnumerable<(string BotId, string? Source)> members, Func<string, Task<Avalonia.Media.Imaging.Bitmap>> load, Action changed)
     {
-        var dropped = false;
-        if (server != origin) { server = origin; dropped = tones.Count > 0; requested.Clear(); tones.Clear(); }
+        toneChanged = false;
+        if (server != origin) { server = origin; Forget(colours.Keys.ToArray()); }
         var current = members.Where(member => member.Source is not null).ToDictionary(member => member.BotId, member => member.Source!);
-        foreach (var id in requested.Keys.Where(id => !current.ContainsKey(id)).ToArray()) requested.Remove(id);
-        foreach (var id in tones.Keys.Where(id => !current.ContainsKey(id)).ToArray()) dropped |= tones.Remove(id);
-        if (dropped) changed();
+        Forget(colours.Keys.Where(id => !current.ContainsKey(id)).ToArray());
+        if (toneChanged) changed();
         return Task.WhenAll(current.Where(member => requested.GetValueOrDefault(member.Key) != member.Value).ToArray().Select(async member =>
         {
             var (id, source) = member;
             requested[id] = source;
+            var colour = colours.TryGetValue(id, out var running) ? running : colours[id] = Colour(id);
+            void Send(JsonObject message)
+            {
+                toneChanged = false;
+                colour.Send(message);
+                if (toneChanged) changed();
+            }
+            Send(new() { ["type"] = "ASK" });
             try
             {
                 var picture = await load(source);
                 if (requested.GetValueOrDefault(id) != source) return;
-                var had = tones.TryGetValue(id, out var before);
-                if (WorkGraphColors.Representative(picture) is { } tone) { tones[id] = tone; if (!had || before != tone) changed(); }
-                else if (tones.Remove(id)) changed();
+                Send(WorkGraphColors.Representative(picture) is { } tone ? new() { ["type"] = "COLOUR", ["argb"] = tone.ToUInt32() } : new() { ["type"] = "GREY" });
             }
             // An unreadable picture keeps the colour already shown; the next roster read asks again. The avatar tile reports the error.
-            catch (Exception) { if (requested.GetValueOrDefault(id) == source) requested.Remove(id); }
+            catch (Exception) { if (requested.GetValueOrDefault(id) == source) { requested.Remove(id); Send(new() { ["type"] = "FAILED" }); } }
         }));
     }
+
+    private static void Forget(string[] ids)
+    {
+        foreach (var id in ids)
+        {
+            colours[id].Send("REMOVED");
+            colours.Remove(id);
+            requested.Remove(id);
+        }
+    }
+
+    private static StateMachineRunner Colour(string id) => new(LinuxMachines.Load("member-colour"), new()
+    {
+        Actions = new Dictionary<string, Action<JsonObject, JsonElement?>>
+        {
+            ["show"] = (message, _) =>
+            {
+                var tone = Color.FromUInt32(message["argb"]!.GetValue<uint>());
+                if (tones.TryGetValue(id, out var before) && before == tone) return;
+                tones[id] = tone; toneChanged = true;
+            },
+            ["drop"] = (_, _) => toneChanged |= tones.Remove(id),
+        },
+    });
 
     // The accent as text: darkened until 4.5:1 on its own tint (alpha 46) over the darkest stop of ConversationBackground.
     public static Color Readable(Color accent)
