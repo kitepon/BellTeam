@@ -138,11 +138,11 @@ function scripted({ sends, observed = observation('idle_timeout'), launches = []
   return { client, calls, launchOptions }
 }
 
-async function deliver(t, script, harness = 'codex', reportError = undefined) {
+async function deliver(t, script, harness = 'codex', reportError = undefined, options = {}) {
   const root = await mkdtemp(join(tmpdir(), 'bellteam-failed-record-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   const { client, calls, launchOptions } = scripted(script)
-  const transport = new AitermTransport({ client, handoffContext: async () => '', waitProcess: async () => ({ outcome: 'done' }), ...(reportError ? { reportError } : {}) })
+  const transport = new AitermTransport({ client, handoffContext: async () => '', waitProcess: async () => ({ outcome: 'done' }), ...(reportError ? { reportError } : {}), ...options })
   const stderr = []
   t.mock.method(process.stderr, 'write', text => { stderr.push(String(text)); return true })
   const delivered = transport.turn({ id: 'bot-a', session: 'bot-a', harness, project: root }, '再現用の本文')
@@ -250,6 +250,14 @@ test('休止中の席は、断りの型によらず、閉じずに起こして�
   const run = await deliver(t, { sends: [secretsRequired, null], observed: hibernated }, 'claude')
   await run.delivered
   assert.deepEqual(run.names(), ['pty_send', 'pty_observe', 'agent_launch', 'pty_send', 'pty_read'])
+})
+
+test('a hibernated Claude seat is woken without a send that Aiterm would refuse', async t => {
+  const run = await deliver(t, { sends: [null], observed: hibernated }, 'claude', undefined,
+    { seatActivity: async () => ({ turns: 1, lastCompletedAt: Date.now() }) })
+  await run.delivered
+  // The verdict's observation, the recovery's, then the launch: wakeNow reuses the second one.
+  assert.deepEqual(run.names().slice(0, 4), ['pty_observe', 'pty_observe', 'agent_launch', 'pty_send'])
 })
 
 // BugHub 3beb1932-r11: Aiterm refuses a resume whose env name set differs from the saved one; a hibernated record is resumed without env names.

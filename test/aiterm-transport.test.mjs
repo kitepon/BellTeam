@@ -1562,7 +1562,8 @@ test('fresh-wake-after-cache: 休止記録は、200K超か、1時間超かつ20�
     const bot = { id: 'bot-a', session: 's1', project: '/p', harness: 'claude' }
     await transport.discardStaleHibernated(bot, transport.captureStopVersion(bot))
     assert.equal(closed.length, closes ? 1 : 0, JSON.stringify([state, activity, contextTokens]))
-    assert.equal(await transport.hibernatedPastResume(bot, 's1'), closes)
+    // Every hibernated record is woken rather than sent to; the verdict only decides whether it starts fresh.
+    assert.equal(await transport.hibernatedClaude(bot, 's1'), [state].flat().at(-1) === 'hibernated')
   }
 })
 
