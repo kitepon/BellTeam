@@ -545,7 +545,7 @@ export class AitermTransport {
         const settle = [this.seatFeed?.setAside(session), ...(this.remoteSeats?.routes?.setAside?.(session) ?? [])].filter(Boolean)
         return (ok, launchId) => { for (const done of settle) done(ok, launchId) }
       },
-      invalidateWork: id => { this.workState.invalidate(id); this.backgroundSummary?.invalidate(id) },
+      invalidateWork: (id, options) => { this.workState.invalidate(id, options); this.backgroundSummary?.invalidate(id) },
       activity: {
         configuration: id => this.activity.configurationChanges.has(id),
         waking: id => this.activity.waking.has(id),
@@ -639,11 +639,11 @@ export class AitermTransport {
 
   // While the observer runs, seat rows come from a waiting pty_list per machine, not from a timed read. onChange = rows changed.
   startSeatFeed(onChange) {
-    const feed = base => new SeatFeed({ mark: () => ++this.workState.seq, onChange,
+    const feed = (base, held = false) => new SeatFeed({ mark: () => ++this.workState.seq, onChange, held,
       call: async (args, { meta, ...options }) => this.client.call('pty_list', { ...await base(), include: ['turn', 'own_work'], ...args },
         { meta: meta ?? CALLER_META, ...options }) })
     this.seatFeed = feed(() => ({}))
-    this.remoteSeats?.routes?.startFeeds?.(route => feed(async () => ({ remote: (await route()).remote })))
+    this.remoteSeats?.routes?.startFeeds?.(route => feed(async () => ({ remote: (await route()).remote }), true))
   }
 
   async stopSeatFeed() {
@@ -882,7 +882,8 @@ export class AitermTransport {
   async applySavedModes(bot, session_id, harness, { turbo = true } = {}) {
     for (let modes = this.savedModes(bot); ;) {
       if (modes.interactionMode === 'plan' || modes.runtimeMode === 'supervised') await this.applyModesOrClose(bot, session_id, harness, modes)
-      else if (turbo && ASKING_ACP.has(harness)) await within(applyModes(this.client, session_id, harness, modes), TURBO_CONTROL_LIMIT_MS).catch(turboFailed(bot))
+      // A terminal's own Codex config may ask for approvals that nobody answers; the server's says never (harness-config.mjs).
+      else if (turbo && (ASKING_ACP.has(harness) || harness === 'codex-machine' && isRemoteBot(bot))) await within(applyModes(this.client, session_id, harness, modes), TURBO_CONTROL_LIMIT_MS).catch(turboFailed(bot))
       else return
       const now = this.savedModes(bot)
       if (now.interactionMode === modes.interactionMode && now.runtimeMode === modes.runtimeMode) return
@@ -985,11 +986,13 @@ export class AitermTransport {
     const acp = OPTIONAL_ACP.get(harness)
     const reservedFallback = fallback && fallbackSession(bot.id, currentSession) && activeRecord?.generation === null
       && !Object.hasOwn(activeRecord, 'launchId')
+    // Codex takes the machine harness on a terminal too: a TUI there follows the terminal's approval config, which nobody answers.
+    const remoteTui = Boolean(acp) && isRemoteBot(bot) && !reservedFallback
     const firstWake = allowFreshAcp && !setupTest && (!boundSession || boundSession === currentSession)
-      && (reservedFallback || !activeRecord && currentSession === bot.id && !isRemoteBot(bot))
+      && (reservedFallback || !activeRecord && currentSession === bot.id && !remoteTui)
     const observeShared = (acp || (harness === 'codex-cli' && !legacyResume))
       && (!activeRecord || reservedFallback) && !setupTest && allowFreshAcp
-      && (!boundSession || boundSession === currentSession) && (!isRemoteBot(bot) || reservedFallback)
+      && (!boundSession || boundSession === currentSession) && !remoteTui
     const sharedObservation = observeShared
       ? (priorObservation !== undefined ? priorObservation : await this.observeForDispatch(bot, () => this.requireStopVersion(bot.id, version)))
       : null
@@ -3926,7 +3929,7 @@ export class AitermTransport {
     const exit = this.#watchSeatExit(receipt.launch_id, session, client)
     const abandon = new AbortController() // ends the running wait once the CLI is proven gone
     const waitSignal = signal ? AbortSignal.any([signal, abandon.signal]) : abandon.signal
-    const exited = exit.seen.then(() => { abandon.abort(); if (job) this.workState.invalidate(job.bot.id); throw cliExitedTurn() })
+    const exited = exit.seen.then(() => { abandon.abort(); if (job && !job.clone) this.workState.invalidate(job.bot.id); throw cliExitedTurn() })
     exited.catch(() => {})
     try { while (!signal?.aborted) {
       let result
@@ -4246,14 +4249,32 @@ export class AitermTransport {
   }
 
   // A seat's own limit signal -> registry entry for the slot it runs on. Returns {slot, recorded} or null.
-  recordAccountLimit(bot, error) {
+  recordAccountLimit(bot, error, ran = null) {
     if (!this.claudeAccountBot(bot) || !(error?.waitOutcome === 'rate_limited' || error?.failureCategory === 'rate_limited'
       || error?.recoveryFailure?.category === 'rate_limited')) return null
-    const slot = this.accounts.seatSlot(bot.id) ?? '1st'
+    const slot = ran ?? this.accounts.seatSlot(bot.id) ?? '1st'
     const mark = () => this.accounts.recordLimit({ harness: 'claude', slot, model: bot.model, text: error.limitText ?? error.message })
     const recorded = isRemoteBot(bot) ? this.ownerAccountDomain(bot).then(owner => owner ? mark() : null) : mark()
     recorded.catch(() => {})
     return { slot, recorded }
+  }
+
+  // clone-seats.md "Usage limit": a clone turn's limit goes to the account it ran on, on the evidence a main turn needs.
+  // Resolves null for another failure, else { resetAt } (ISO, null = unknown).
+  async recordCloneLimit(bot, row, error) {
+    const failure = error?.recoveryFailure
+    if (![error?.waitOutcome, error?.failureCategory, failure?.category].includes('rate_limited')) return null
+    const use = { ...bot, harness: row.harness, model: row.model }, claude = this.claudeAccountBot(use)
+    const read = claude ? parseLimitText(error.limitText ?? '', { now: this.accounts.now?.() ?? Date.now(), timeZone: this.accounts.timeZone }).resetAt
+      : failure?.quotaResetAt ?? null
+    let recorded = null
+    // A Claude fallback step of another home needs a named reset time (recordFallbackClaudeLimit). A row without a slot is not guessed.
+    if (claude) {
+      if (row.slot && (read || this.claudeAccountBot(bot))) recorded = await this.recordAccountLimit(use, error, row.slot).recorded
+    } else if (failure?.quotaExceeded && this.homeAccountBot(use) && failure.vendor === use.harness && await this.ownerAccountDomain(use, use.harness)) {
+      recorded = await this.recordSharedQuota(use, failure)
+    }
+    return { resetAt: recorded?.resetAt ?? read }
   }
 
   // E6: the seat's login failed. Marks the slot signed out (or only this seat, when it ran an older token) and continues

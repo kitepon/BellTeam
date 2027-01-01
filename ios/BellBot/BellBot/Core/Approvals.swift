@@ -320,6 +320,18 @@ final class ApprovalsModel: ObservableObject {
         if state == .live { first.requesterBotId = "bot-one" }
         apply([first, record("p2", "古いブランチを削除してよいですか？")])
     }
+
+    /// A preview has no component to answer, so the record itself moves to answered (ApprovalsUITests).
+    private func previewAnswer(_ id: String, optionId: String?, text: String?) -> ApprovalWriteOutcome {
+        apply(records.map { r in
+            guard r.id == id else { return r }
+            let now = Date()
+            return PeerDecisionRecord(id: r.id, title: r.title, context: r.context, options: r.options, recommendation: r.recommendation, urgency: r.urgency, deadline: r.deadline,
+                                      client: r.client, sessionLabel: r.sessionLabel, via: r.via, status: "answered", answer: .init(optionId: optionId, text: text, answeredAt: now),
+                                      cancelReason: nil, createdAt: r.createdAt, updatedAt: now, version: r.version + 1, requesterBotId: r.requesterBotId, delivery: "delivered")
+        })
+        return .accepted
+    }
     #endif
 
     private func refreshGate() {
@@ -469,7 +481,12 @@ final class ApprovalsModel: ObservableObject {
     @discardableResult
     func answer(_ d: ApprovalDecision, optionId: String?, text: String?, files: [PendingFile] = []) async -> Bool {
         BellCrashContext.shared?.note(.approval_send)
-        let accepted = await send(d) { await self.link.answer(d.id, optionId: optionId, text: text, files: files) } accepted: { nil }  // the sentence is drawn from the live decision (answered(_:)), not saved from this pre-answer one
+        let accepted = await send(d) {
+            #if DEBUG
+            if self.previewing { return self.previewAnswer(d.id, optionId: optionId, text: text) }
+            #endif
+            return await self.link.answer(d.id, optionId: optionId, text: text, files: files)
+        } accepted: { nil }  // the sentence is drawn from the live decision (answered(_:)), not saved from this pre-answer one
         if accepted { inputs[d.id] = nil }
         return accepted
     }

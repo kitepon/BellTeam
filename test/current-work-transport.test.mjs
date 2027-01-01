@@ -89,3 +89,19 @@ test('one judgment: currentWork working/idle is runningState; a turn BellTeam ru
   const work = transport.currentWork(bot), { validateCurrentWork } = await import('../src/current-work-contract.mjs')
   assert.ok(Number.isFinite(Date.parse(work.observedAt))); assert.equal(validateCurrentWork(work).valid, true)
 })
+
+test('a held delivery reads working while our own launch is in progress, and after it before any read', async t => {
+  let finish
+  const { transport } = fixture(t, { client: { async call(name) {
+    if (name === 'pty_list') return response()
+    return new Promise(resolve => { finish = resolve })
+  } } })
+  await transport.seatTurns([bot])
+  transport.isIdle = () => false
+  const launching = transport.changeSession(bot, 'agent_launch', { session_name: bot.id })
+  assert.equal(transport.currentWork(bot).state, 'working')
+  await transport.seatTurns([bot]); assert.equal(transport.currentWork(bot).state, 'working')
+  await new Promise(done => setImmediate(done))
+  finish({ structuredContent: {} }); await launching
+  assert.equal(transport.currentWork(bot).state, 'working'); assert.equal(transport.runningState(bot.id), 'working')
+})

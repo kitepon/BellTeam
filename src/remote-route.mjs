@@ -208,7 +208,8 @@ export class RemoteRoutes {
     for (const [session, terminalId] of this.sessions) bySession.set(terminalId, [...(bySession.get(terminalId) ?? []), session])
     for (const [terminalId, feed] of this.feeds) if (!bySession.has(terminalId)) { this.feeds.delete(terminalId); void feed.stop() }
     const parts = await Promise.all([...bySession].map(([terminalId, sessions]) => {
-      const busy = this.viewing.get(terminalId)
+      // A fed read answers from the held table at once: it neither waits for a direct read of the machine nor blocks one.
+      const busy = !fed && this.viewing.get(terminalId)
       if (busy) return busy.then(() => ({ rows: [], unread: sessions, listed: [] }))
       const run = (async () => {
         try {
@@ -232,8 +233,8 @@ export class RemoteRoutes {
           return { rows: seen.rows.filter(row => sessions.includes(row.session_id)).map(row => since ? { ...row, route_since: since } : row), unread: seen.unread.filter(id => sessions.includes(id)),
             listed: listedRows.filter(row => sessions.includes(row?.session_id)), mark: table?.mark }
         } catch { return { rows: [], unread: sessions, listed: [] } }
-      })().finally(() => this.viewing.delete(terminalId))
-      this.viewing.set(terminalId, run)
+      })().finally(() => { if (!fed) this.viewing.delete(terminalId) })
+      if (!fed) this.viewing.set(terminalId, run)
       return run
     }))
     const marks = parts.map(part => part.mark).filter(Number.isInteger)

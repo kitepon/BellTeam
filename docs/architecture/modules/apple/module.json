@@ -79,7 +79,6 @@
     "test/fixtures/bughub-ui-probe.mjs",
     "test/helpers/apple-integration-server.md",
     "test/helpers/apple-integration-server.mjs",
-    "test/helpers/approvals-ui-server.mjs",
     "test/helpers/auth-ui-server.mjs",
     "test/helpers/conversation-images-server.mjs",
     "test/helpers/conversation-reply-server.mjs",

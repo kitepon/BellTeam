@@ -143,7 +143,7 @@
       "tags": [
         "open-ended"
       ],
-      "description": "One page call looks again, marks old replies, pastes and waits until the pictures have uploaded.",
+      "description": "One page call looks again, marks old replies, pastes and pastes; then short looks wait until the pictures have uploaded. A failed send with pictures or files reloads the page.",
       "on": {
         "CARD": {
           "target": "allowing"

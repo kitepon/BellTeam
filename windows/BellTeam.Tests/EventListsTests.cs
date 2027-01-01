@@ -55,6 +55,7 @@ public class EventListsTests
         public Func<string, int, Task>? Hold;
         public int Streams { get { lock (streams) return streams.Count; } }
         public int[] Reads => Lists.Select(path => reads.GetValueOrDefault(path)).ToArray();
+        public int Messages => reads.GetValueOrDefault("/api/bots/bot-a/messages");
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
             var path = request.RequestUri!.AbsolutePath;
@@ -139,6 +140,32 @@ public class EventListsTests
         // One more read, 1 s after the first: the two lists the later events named, and no other.
         await Until(() => changes() == 2);
         Assert.Equal([2, 2, 1, 2, 1, 1], server.Reads);
+    }
+
+    // The open conversation is read only for an event that names it (AppStore.applyTargetedEvent), and that need waits for the next read like the lists do.
+    [Fact]
+    public async Task TheOpenConversationIsReadOnlyForItsOwnEvents()
+    {
+        var (workspace, server, changes) = await ConnectAsync();
+        using var _ = workspace;
+        await workspace.SelectAsync(workspace.Entries.Single(entry => !entry.Target.IsRoom));
+        Assert.Equal(1, server.Messages);
+        await server.EventAsync("""{"all":false,"topics":["timeline"],"botIds":["bot-b"],"roomIds":["room-a"]}""");
+        await Until(() => changes() == 1);
+        Assert.Equal(1, server.Messages);
+        await server.EventAsync("""{"all":false,"topics":["timeline"],"botIds":["bot-a"],"roomIds":[]}""");
+        await Until(() => changes() == 2);
+        Assert.Equal(2, server.Messages);
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        server.Hold = (path, read) => path == "/api/bots" && read == 4 ? gate.Task : Task.CompletedTask;
+        await server.EventAsync("""{"all":false,"topics":["bots"],"botIds":[],"roomIds":[]}""");
+        await Until(() => server.Reads[0] == 4);
+        await server.EventAsync("""{"all":false,"topics":["queue"],"botIds":["bot-a"],"roomIds":[]}""");
+        await server.EventAsync("""{"all":false,"topics":["rooms"],"botIds":[],"roomIds":[]}""");
+        await Task.Delay(200);
+        gate.SetResult();
+        await Until(() => changes() == 4);
+        Assert.Equal(3, server.Messages);
     }
 
     [Fact]

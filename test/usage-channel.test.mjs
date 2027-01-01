@@ -263,6 +263,30 @@ test('usage carries 64 independent effects and drain callbacks under the same op
 })
 
 
+test('an install longer than the IPC default stays installing, and the login starts when it ends', async t => {
+  const entered = deferred(), installed = deferred(); let present = false
+  const f = await fixture(t, { effect: method => {
+    if (method === 'members.read') return [] // a first setup: no member yet
+    if (method === 'onboarding.ensureGuide') return { id: 'bot-guide', name: 'G', harness: 'codex' }
+    if (method === 'cli.probe') return { installed: present, version: present ? '1.0.0' : null, source: present ? 'user' : null }
+    if (method === 'cli.install') { entered.resolve(); return installed.promise }
+  } })
+  await f.initialize()
+  await f.request('onboarding.select', { harness: 'codex' })
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const pressed = f.request('onboarding.install', {}).catch(error => error.code)
+  await entered.promise
+  const turns = async () => { for (let i = 0; i < 20; i++) await new Promise(resolve => setImmediate(resolve)) }
+  t.mock.timers.tick(5 * 60_000); await turns()
+  const row = () => JSON.stringify(f.changes.filter(change => JSON.stringify(change.row).includes('"install"')).at(-1)?.row)
+  assert.match(row(), /"state":"installing"/)
+  assert.equal(f.effects.some(item => item.method === 'auth.call'), false)
+  present = true; installed.resolve({ version: '1.0.0' }); await turns()
+  assert.equal(f.effects.some(item => item.method === 'auth.call' && item.params.action === 'start'), true)
+  assert.match(row(), /"state":"installed"/)
+  assert.equal(await pressed, 'USAGE_IPC_TIMEOUT') // the parent's own wait; the HTTP boundary already answered
+})
+
 test('startup refresh finds a post-initialization member while missing and unauthorized targets stay refused', async t => {
   const members = [{ id: 'bot-a', name: 'A', harness: 'codex' }]
   const f = await fixture(t, { effect: method => method === 'members.read' ? members : undefined })
