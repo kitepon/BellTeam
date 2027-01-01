@@ -1,0 +1,142 @@
+{
+  "id": "gemini-reply",
+  "version": "1",
+  "initial": "unstarted",
+  "on": {
+    "STOP_SEEN": {
+      "target": ".stopped"
+    },
+    "CARD": {
+      "target": ".allowing"
+    },
+    "SIGNED_OUT": {
+      "target": ".signed_out"
+    },
+    "TIMEOUT": {
+      "target": ".failed",
+      "description": "replyTimeoutMs without progress (node count, text, thoughts, a press)"
+    },
+    "FAILED": {
+      "target": ".failed",
+      "description": "a page or CDP call threw"
+    }
+  },
+  "states": {
+    "unstarted": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No reply node and no Stop button seen yet. neverStartedMs ends it unless a card was seen.",
+      "on": {
+        "STARTED": {
+          "target": "generating"
+        },
+        "NEVER_STARTED": {
+          "target": "failed",
+          "description": "GEMINI_WEB_REPLY_TIMEOUT: generation never started"
+        }
+      }
+    },
+    "allowing": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Press the allow button; progress is not counted again for the same card from the second press. NOT_PRESSED: the card was opening or closing; it does not count as a card seen and does not renew the limit.",
+      "on": {
+        "PRESSED": [
+          {
+            "target": "generating",
+            "description": "a generation or a reply node was already seen",
+            "guard": {
+              "type": "generationSeen"
+            }
+          },
+          {
+            "target": "unstarted"
+          }
+        ],
+        "CARD_STUCK": {
+          "target": "failed",
+          "description": "GEMINI_WEB_CONNECTOR_CONSENT"
+        },
+        "NOT_PRESSED": [
+          {
+            "target": "generating",
+            "description": "a generation or a reply node was already seen",
+            "guard": {
+              "type": "generationSeen"
+            }
+          },
+          {
+            "target": "unstarted"
+          }
+        ]
+      }
+    },
+    "generating": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Text or Stop button still changing. TIMEOUT ends a frozen page.",
+      "on": {
+        "STEER": {
+          "target": "interrupting",
+          "description": "only while reply text is flowing (gw-steer-interrupt)"
+        },
+        "SETTLED": {
+          "target": "done",
+          "description": "text unchanged for settleMs and not busy, or only a ghost Stop is left"
+        },
+        "ENDED_WITHOUT_NODE": {
+          "target": "empty"
+        },
+        "NEVER_STARTED": {
+          "target": "failed",
+          "description": "GEMINI_WEB_REPLY_TIMEOUT: the reply node vanished before any Stop button was seen, neverStartedMs from the submit"
+        }
+      }
+    },
+    "empty": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The generation ended and no reply node appeared.",
+      "on": {
+        "STARTED": {
+          "target": "generating"
+        },
+        "NO_REPLY": {
+          "target": "failed",
+          "description": "GEMINI_WEB_SELECTOR_BROKEN with noReply after noReplyMs"
+        }
+      }
+    },
+    "interrupting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Press Stop, wait at most 3 s, return the partial text.",
+      "on": {
+        "INTERRUPTED": {
+          "target": "done"
+        }
+      }
+    },
+    "done": {
+      "type": "final",
+      "description": "the reply text"
+    },
+    "signed_out": {
+      "type": "final",
+      "description": "returns an empty string; the driver reports awaiting_login"
+    },
+    "failed": {
+      "type": "final",
+      "description": "thrown"
+    },
+    "stopped": {
+      "type": "final",
+      "description": "GEMINI_WEB_STOPPED"
+    }
+  }
+}
