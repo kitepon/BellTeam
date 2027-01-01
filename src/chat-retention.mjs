@@ -4,8 +4,10 @@ import { createHash } from 'node:crypto'
 import { open, readdir, rename, stat, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
+import { answerItem, markMovedAnswers } from './conversation-store.mjs'
 import { backward, forward, head, parseRecord, unzeroed, withMachineStreamWriteLock } from './machine-stream-file.mjs'
-import { roomLine } from './room-timeline.mjs'
+import { project } from './machine-stream.mjs'
+import { appendRoomEntries, roomEntry, roomLine } from './room-timeline.mjs'
 
 const BLOCK = 1 << 20
 const sizeOf = async path => { try { return (await stat(path)).size } catch (error) { if (error.code === 'ENOENT') return 0; throw error } }
@@ -79,8 +81,41 @@ async function rewrite(path, drop) {
   } finally { await output.close() }
 }
 
+// A turn's saved answer and its words row are written seconds to minutes apart, in either order (measured: 845 s at most).
+const ANSWER_NEAR = 15 * 60 * 1000
+
+// The saved answers of the Bot that no words row will draw once `seqs` are gone. The answer carries no row id, so its row is the
+// words row near it in time that holds its text, or a part of it. An answer with no such row goes with its own day.
+async function orphaned(logPath, streamPath, botId, day, seqs) {
+  const start = Date.parse(`${day}T00:00:00.000Z`), end = start + 86400000, answers = []
+  // shortcut: the direct log and the Bot's stream are read once per item, as the room logs are
+  const logSize = await sizeOf(logPath)
+  for await (const { line } of logSize ? forward(logPath, 0, logSize) : []) {
+    if (!line.includes('"stream":true')) continue
+    let record
+    try { record = JSON.parse(unzeroed(line)) } catch { continue } // the store reports a bad line of this log
+    const at = Date.parse(record.at)
+    if (record?.stream === true && record.from === botId && at >= start - ANSWER_NEAR && at < end + ANSWER_NEAR)
+      answers.push({ record, at, text: record.message.trim(), removed: false, kept: false })
+  }
+  if (!answers.length) return []
+  for await (const { line } of forward(streamPath, 0, await sizeOf(streamPath))) {
+    const found = head(line), at = Date.parse(found?.at)
+    if (!(at >= start - 2 * ANSWER_NEAR && at < end + 2 * ANSWER_NEAR)) continue
+    const record = parseRecord(line)
+    if (record?.type !== 'line') continue
+    for (const part of project(record.line, record.harness, record)) {
+      const text = part.view === 'words' && part.title !== 'input' ? part.text.trim() : ''
+      if (!text) continue
+      for (const answer of answers) if (Math.abs(answer.at - at) <= ANSWER_NEAR && (answer.text.includes(text) || text.includes(answer.text)))
+        answer[seqs.has(record.seq) ? 'removed' : 'kept'] = true
+    }
+  }
+  return answers.filter(({ record, removed, kept }) => !kept && (removed || record.at.startsWith(day))).map(answer => answer.record)
+}
+
 export function createChatRetention({ root, machineStream }) {
-  const roomsRoot = join(root, 'rooms')
+  const roomsRoot = join(root, 'rooms'), logPath = join(root, 'logs/direct-messages.jsonl')
   const parse = itemId => { const at = itemId.lastIndexOf('.'); return { botId: itemId.slice(0, at), day: itemId.slice(at + 1) } }
 
   async function roomPaths() {
@@ -152,7 +187,13 @@ export function createChatRetention({ root, machineStream }) {
       const { botId, day } = parse(itemId), found = await read(botId, day)
       if (!found.seqs.size) return 'gone'
       if (proof && proof.hash !== found.hash) return 'changed'
-      // Rooms first: once the records are gone their rows could not be found again.
+      // The saved answers first, then rooms, then the log: once the records are gone neither they nor their rows could be found again.
+      const answers = await orphaned(logPath, machineStream.path(botId), botId, day, found.seqs)
+      if (answers.length) {
+        await markMovedAnswers(logPath, answers.map(record => record.delivery_id))
+        const bot = { id: botId, name: machineStream.bots.get(botId)?.name ?? botId }
+        for (const path of found.rooms.values()) await appendRoomEntries(path, answers.map(record => roomEntry(bot, answerItem(record))))
+      }
       const matches = rowOf(botId, found.seqs)
       for (const path of found.rooms.values()) await rewrite(path, matches)
       await rewrite(machineStream.path(botId), line => found.seqs.has(head(line)?.seq))

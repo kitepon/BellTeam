@@ -14,11 +14,21 @@ Kept, although past the period: the records of a pending request (in use), the B
 
 | State \ event | remove | ingest | crash / restart |
 | --- | --- | --- | --- |
-| stored | rooms rewritten first, then the Bot's log | appends | stored |
+| stored | saved answers marked, then rooms, then the Bot's log | appends | stored |
 | rooms rewritten, log not | finishing the log | waits for the write lock | next run lists the day again; the records are still there and are copied again |
 | removed | `gone` | appends | removed; the first record in the file is the start of the history |
 
 A rewrite copies the file without the lock (it is append-only), then takes `withMachineStreamWriteLock` for the tail and an atomic rename, so writers wait only for the tail. `seq` is never renumbered, so row ids, cursors and page cursors of the remaining rows are unchanged. Direct messages, cards and saved images are not part of this kind.
+
+## The saved answer of a removed turn
+
+A machine seat's final answer is also a saved direct message labelled `stream: true`, which no page draws while the stream row is drawn ([machine-stream.md](machine-stream.md)). The message is kept, so `remove` makes it drawn before its row goes:
+
+- The answer carries no row id. Its row is a `words` row of the same Bot within 15 minutes of it, holding its text or a part of it (the two are written in either order). It is drawn when every such row is gone with this removal; an answer with no such row is drawn when its own day is removed. A row that is kept (the Bot's last record) keeps its answer undrawn until a later run removes it.
+- Its id is appended to `logs/direct-messages.moved-answers.jsonl`. `ConversationStore` reads that file with the log, so the Bot page, the full timeline and later room rows draw the saved message at its own time.
+- Room reads use the room log only, so the answer is appended there, as the member row, in the rooms that held rows of the removed records.
+
+The direct message itself and the row forms the apps read are unchanged.
 
 Focused test: `test/chat-retention.test.mjs`.
 
