@@ -25,7 +25,6 @@ Differences found in the code on 2027-01-02 that are not OpenCode's own. Each is
 
 | Feature the other AIs have | Where OpenCode is left out | Owner |
 |---|---|---|
-| Steer | Aiterm host option `refuseBusy`; `aiterm-transport.mjs` `sendToSession` | Aiterm (Elegg), execution (Kiro) |
 | Clone seats | `clone-seats.mjs` refuses `opencode` | execution (Kiro) |
 | Hooks: memory (Throughline), Ratchet, RTK, Lattice | `harness-entries.mjs` `HOOK_HARNESSES`; OpenCode takes a plugin instead of a hook file | runtime (Molly) |
 | MCP inventory and the list of user tools | `mcp-inventory.mjs`, `run-seat-runtime.mjs` | runtime (Molly) |

@@ -220,6 +220,7 @@ Marian→Maxwellの送信は`delivery=queued`で受け付けられた後、タ�
 | 起きたこと | すること |
 | --- | --- |
 | 生きた席が`state=busy`で、`pty_send`が型なしの`BOT_INPUT_NOT_READY`（本文未送信、`agentResumeResult`なし、再送上限まで断られた） | 出口`turn_running`。`BOT_AWAITING_USER`（409、`not_started`、`awaitingReason: SEAT_TURN_RUNNING`、元の断りを`cause`に持つ）を投げる。保存配送は同じIDを`queued`に残し、その席のターン終了（キューの変化・Botの待機）か60秒の見直しでもう一度届ける。失敗の状態も診断の記録も無い |
+| 生きた席が`state=busy`か`blocked`で、順番待ちの断り（`BOT_SEND_BUSY`。steerより前に起きた端末の host も含む）が再送にも続く | 上と同じ出口。ハーネス名では分けない |
 | 同じ席で、上の再送がAitermに受けられる | 通常の受付。待たない |
 | 型付き復帰拒否（`agentResumeResult`）、受付後の不明（`BOT_SEND_OUTCOME_UNKNOWN`）、動いていない席 | それぞれの出口（この規則の外） |
 

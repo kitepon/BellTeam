@@ -18,7 +18,9 @@ const QUOTA_REASONS = { 'google-ai-plan': 'allowance_used', google: 'quota_used'
 // bound evidence for a used-up quota of the model the turn ran on, else null.
 export function openCodeQuotaFailure(receipt, result, model) {
   const failure = result?.failure
-  if (receipt?.mode !== 'agent_dispatch' || receipt.harness !== OPENCODE_MACHINE || result.outcome !== 'rate_limited'
+  // A steer that became the next turn (woken or promptRequired) runs that turn like a dispatch.
+  const ownTurn = receipt?.mode === 'agent_dispatch' || receipt?.mode === 'agent_steer' && result?.steer?.placement === 'next_turn'
+  if (!ownTurn || receipt.harness !== OPENCODE_MACHINE || result.outcome !== 'rate_limited'
     || failure?.category !== 'rate_limited' || failure.terminal !== true
     || result.session_id !== receipt.session_id || !receipt.launch_id || result.launch_id !== receipt.launch_id
     || !Object.hasOwn(QUOTA_REASONS, providerOf(model) ?? '') || failure.reason !== QUOTA_REASONS[providerOf(model)]) return null

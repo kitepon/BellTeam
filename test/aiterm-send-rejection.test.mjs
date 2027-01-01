@@ -85,6 +85,27 @@ for (const [label, failure, status, code, { sends, relaunch }] of [
   })
 }
 
+// A turn is running (or asks for approval): the words stay queued and the seat is neither closed nor relaunched, on every harness.
+for (const state of ['busy', 'blocked']) {
+  test(`${state}の席の順番待ちの断りは、席を閉じずに本文を順番待ちに残す`, async t => {
+    const root = await mkdtemp(join(tmpdir(), 'bellteam-send-running-'))
+    t.after(() => rm(root, { recursive: true, force: true }))
+    const calls = []
+    const classifier = new AitermClient()
+    classifier.client = { async callTool({ name }) {
+      calls.push(name)
+      if (name === 'pty_send') return sendRefusal(busy, 'bot-a')
+      if (name === 'pty_observe') return { structuredContent: { schema: 'aiterm.pty-observe-result.v1', session_id: 'bot-a', exists: true, launch_id: 'a'.repeat(32), state, pane_alive: true } }
+      return { content: [{ type: 'text', text: '' }] }
+    } }
+    const transport = new AitermTransport({ client: { call: (name, args) => classifier.call(name, args) }, handoffContext: async () => '' })
+    await assert.rejects(transport.turn({ id: 'bot-a', session: 'bot-a', harness: 'codex', project: root }, '本文'),
+      { code: 'BOT_AWAITING_USER', effect: 'not_started' })
+    assert.equal(calls.some(name => name === 'pty_close' || name === 'agent_launch'), false)
+    await transport.idle('bot-a')
+  })
+}
+
 test('起動の準備が終わらなかった時のAitermの返事から、残った端末の名前と理由を受け取る', async () => {
   const launch = { schema: 'aiterm.agent-launch-result.v1', session_id: 'bot-a', startup: { status: 'blocked', reason: 'startup_dialog' } }
   const client = new AitermClient()
