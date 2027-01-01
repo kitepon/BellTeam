@@ -2,7 +2,7 @@
 
 ## 会話を残す中断方式への接続（開発中・本番未反映）
 
-オーナーの指定は各ハーネスで人が通常使う中断操作に相当する動作で、会話/sessionを閉じないこと。AIへ停止を頼む文を送らない。実行基盤はAiterm、Bridge/API/WebはBellTeam、Apple UIは別担当が持つ。
+オーナーの指定は各ハーネスで人が通常使う中断操作に相当する動作で、会話/sessionを閉じないこと。AIへ停止を頼む文を送らない。停止は、どのハーネスでもメンバーが実行中のコマンドも終わらせる。通常中断でコマンドが残るCodexは、Aitermが追加で終わらせる（オーナー裁定 2027-01-02）。実行基盤はAiterm、Bridge/API/WebはBellTeam、Apple UIは別担当が持つ。
 
 停止ボタンはtransportから`agent_stop({session_id})`を1回呼ぶ。全体停止は`{session_ids:[...]}`を1回渡し、Aitermが重複を除き、記録済みの呼出先を末端から親へ順に中断する。事前roots照会、旧v2の終了証明、journal保存、drain完了を待たせない。通常中断キーの選択もAitermが持つ。管理操作のrestart/configuration/shutdownは別の機能。
 
