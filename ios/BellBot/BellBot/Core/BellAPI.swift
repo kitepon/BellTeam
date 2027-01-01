@@ -126,6 +126,8 @@ final class BellAPI {
     var baseURL: URL?
     /// Last body and ETag of the conditional reads. A hit needs the same URL and token, so a sign-out or a server change never reuses one.
     private var conditionalReads: [URL: (token: String?, etag: String, body: Data)] = [:]
+    /// Message pages among them, oldest first: at most 4 are kept. The member and room lists always stay.
+    private var conditionalPages: [URL] = []
     private let conditionalLock = NSLock()
     /// サーバーのセッショントークン（app-sessions.md）。あれば全要求に`Authorization: Bearer`で付ける。
     var sessionToken: String? {
@@ -437,7 +439,7 @@ final class BellAPI {
             guard let http = response as? HTTPURLResponse else { throw BellAPIError.invalidResponse }
             if conditional, let url = request.url {
                 let etag = http.value(forHTTPHeaderField: "ETag")
-                conditionalLock.withLock { conditionalReads[url] = etag.map { (token, $0, data) } }
+                keep(etag.map { (token, $0, data) }, for: url)
             }
             if !(data.isEmpty || http.statusCode == 204),
                http.value(forHTTPHeaderField: "Content-Type")?.contains("application/json") != true {
@@ -447,6 +449,16 @@ final class BellAPI {
         } catch {
             try Task.checkCancellation()
             throw error
+        }
+    }
+
+    private func keep(_ read: (token: String?, etag: String, body: Data)?, for url: URL) {
+        conditionalLock.withLock {
+            conditionalReads[url] = read
+            guard url.path.hasSuffix("/messages") else { return }
+            conditionalPages.removeAll { $0 == url }
+            if read != nil { conditionalPages.append(url) }
+            if conditionalPages.count > 4 { conditionalReads[conditionalPages.removeFirst()] = nil }
         }
     }
 

@@ -27,11 +27,34 @@ final class LightMemberListTests: XCTestCase {
         XCTAssertTrue(BotEditor.textsReady(initial: nil, read: false))
     }
 
-    func testNotModifiedKeepsTheListAndAnotherTokenDoesNotReuseIt() async throws {
+    private func etagAPI(host: String = "light.example") -> BellAPI {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [ETagProtocol.self]
-        let api = BellAPI(baseURL: URL(string: "https://light.example"), session: URLSession(configuration: configuration))
         ETagProtocol.sent = []
+        return BellAPI(baseURL: URL(string: "https://\(host)"), session: URLSession(configuration: configuration))
+    }
+
+    func testServerWithoutETagIsReadInFullEveryTime() async throws {
+        let api = etagAPI(host: "old.example")
+        let path = "/api/rooms?avatar=omit"
+        let first: [String: String] = try await api.get(path, conditional: true)
+        let second: [String: String] = try await api.get(path, conditional: true)
+        XCTAssertEqual(second, first)
+        XCTAssertEqual(ETagProtocol.sent, [nil, nil])
+    }
+
+    func testFifthMessagePageDropsTheOldestAndKeepsTheLists() async throws {
+        let api = etagAPI()
+        let pages = (1...5).map { "/api/bots/bot-\($0)/messages?limit=10" }
+        let lists = "/api/rooms?avatar=omit"
+        for path in [lists] + pages { let _: [String: String] = try await api.get(path, conditional: true) }
+        ETagProtocol.sent = []
+        for path in [lists, pages[4], pages[1], pages[0]] { let _: [String: String] = try await api.get(path, conditional: true) }
+        XCTAssertEqual(ETagProtocol.sent, ["\"v1\"", "\"v1\"", "\"v1\"", nil])
+    }
+
+    func testNotModifiedKeepsTheListAndAnotherTokenDoesNotReuseIt() async throws {
+        let api = etagAPI()
         let path = "/api/bots?avatar=omit&profile=omit"
         let first: [String: String] = try await api.get(path, conditional: true)
         let second: [String: String] = try await api.get(path, conditional: true)
@@ -53,7 +76,8 @@ private final class ETagProtocol: URLProtocol {
         let tag = request.value(forHTTPHeaderField: "If-None-Match")
         Self.sent.append(tag)
         let response = HTTPURLResponse(url: request.url!, statusCode: tag == nil ? 200 : 304, httpVersion: nil,
-                                       headerFields: ["Content-Type": "application/json", "ETag": "\"v1\""])!
+                                       headerFields: ["Content-Type": "application/json"]
+                                           .merging(request.url!.host == "old.example" ? [:] : ["ETag": "\"v1\""]) { $1 })!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         if tag == nil { client?.urlProtocol(self, didLoad: Data(#"{"a":"b"}"#.utf8)) }
         client?.urlProtocolDidFinishLoading(self)
