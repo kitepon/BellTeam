@@ -36,6 +36,10 @@ export const MAX_WRITES = 4
 export const QUEUE_WAIT_MS = 50_000
 // Extension writes keep their place in the lane until sent, however long the lane was busy (L20: a queued ownerTask is not discarded by age).
 const NO_AGE_EXPIRY = new Set(['ownerTask', 'link', 'unlink'])
+// Seat-clone writes: nobody reads their error and they are asked again, so a queue expiry is not an outage.
+const CLONE_WRITES = new Set(['tasks.note', 'tasks.start', 'tasks.release'])
+// A tasks.note still unanswered this long after its IPC deadline is a hung child: above the child chain (120 s + 60 s), below seat-clones' 600 s effect budget.
+export const NOTE_HUNG_MS = 150_000
 // Seat writes: Claude Code aborts the MCP call at 60 s ("The operation timed out."), so the seat gets a definite answer first (a162).
 export const SEAT_ANSWER_MS = 40_000
 
@@ -80,7 +84,7 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
   // One server log line per refusal, swallowed on failure; the caller of the facade never waits on it.
   // Nobody is refused by the facade's own timers (nudge, deliver, the refresh loop): their errors carry the cause but are not filed; the next tick tries again (BugHub d0a42588).
   // Once the Body close has begun, its own close cuts reads and seals writes: the caller gets the error, nothing is filed (body-shutdown.md C).
-  const refuse = (cause, method) => { if (!stopped && !BACKGROUND.has(method) && method !== 'refresh') try { onUnavailable?.({ cause, method }) } catch {} return unavailable(cause) }
+  const refuse = (cause, method) => { if (!stopped && !BACKGROUND.has(method) && method !== 'refresh' && !(cause === 'QUEUE_WAIT_EXPIRED' && CLONE_WRITES.has(method))) try { onUnavailable?.({ cause, method }) } catch {} return unavailable(cause) }
   const fail = (error, method, params) => method === 'run' && error?.code === 'LATTICE_IPC_MESSAGE_LIMIT' ? tooLarge(naturalFor(params)) : PASS.has(error?.code) ? Object.assign(new Error(error.code), { code: error.code, status: error.status ?? 400 }) : keepOutcome(refuse(causeOf(error), method), error)
   // A cancelled read is not an outage: it is rethrown as it is and nothing is filed.
   const send = (method, params, signal) => Promise.resolve().then(() => controller.request(method, params, ...(signal ? [{ signal }] : [])))
@@ -110,7 +114,13 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
             settle(error); release()
           })
           else {
-            request.then(job.resolve, error => job.late && error?.code === 'LATTICE_IPC_TIMEOUT' && request.completion ? Promise.resolve(request.completion).then(job.resolve, settle) : settle(error))
+            // tasks.note waits for the child too: its caller retries, and a retry of a write that lands would write the note twice.
+            request.then(job.resolve, error => {
+              if (!(job.late || job.method === 'tasks.note') || error?.code !== 'LATTICE_IPC_TIMEOUT' || !request.completion) return settle(error)
+              // Filed once if the child never answers; the lane stays with the child until it does or exits.
+              const hung = job.method === 'tasks.note' ? setTimer(() => { refuse('CHILD_IPC_TIMEOUT', job.method) }, NOTE_HUNG_MS) : null
+              Promise.resolve(request.completion).finally(() => clearTimer(hung)).then(job.resolve, settle)
+            })
             release()
           }
         }
