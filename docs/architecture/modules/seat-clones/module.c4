@@ -54,6 +54,9 @@ model {
   seat-clones.workspace -[writes]-> seat-clones.folders { metadata { caller 'src/seat-clones/workspace.mjs#createWorkspace' } }
   seat-clones.workspace -[wire]-> system.p_programs 'git' { metadata { caller 'src/seat-clones/workspace.mjs' } }
 
+  seat-clones.body -[injected]-> terminals.p_connection 'workspace operations of a terminal member' {
+    metadata { caller 'src/seat-clones-parent.mjs#createCloneWorkspacePort' callee 'src/terminals/connection.mjs#createTerminalConnection' }
+  }
   seat-clones.body -[injected]-> lattice.p_lattice_clone_tasks {
     metadata { caller 'src/seat-clones-parent.mjs#createSeatClonesEffects' callee 'src/lattice/core.mjs#createLatticeCore' }
   }
@@ -98,6 +101,18 @@ views {
     seat-clones.body -> execution.p_clone_seats 'launch'
     seat-clones.body <- execution.p_clone_seats 'accepted, held or refused'
     seat-clones.manager -> throughline.p_clone_session_isolation 'turns filed as a clone'
+  }
+
+  dynamic view seat_clones_terminal {
+    title 'A terminal member gets a clone'
+    seat-clones.body -> seat-clones.child 'dispatch with the ordered ready tasks'
+    seat-clones.child -> seat-clones.manager 'demand tasks'
+    seat-clones.child -> seat-clones.body 'probe the terminal'
+    seat-clones.body -> terminals.p_connection 'node, git and memory'
+    seat-clones.body <- terminals.p_connection 'ready, or why not'
+    seat-clones.child -> seat-clones.body 'start one task, create the folder, run the clone'
+    seat-clones.body -> terminals.p_connection 'createWorkspace on the terminal'
+    seat-clones.body -> execution.p_clone_seats 'launch in the folder on the terminal'
   }
 
   dynamic view seat_clones_reserve {

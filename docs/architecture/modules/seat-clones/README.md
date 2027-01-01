@@ -147,7 +147,7 @@ Code owners: child publish and facade cache `seat-clones`; `/api/bots` field `me
   - A helper command / tool (`bellteam-clone-worktree <repoPath> [baseRef]`) creates a linked worktree on demand inside `<cloneDir>/repos/<name>` (detecting both `.git` directories AND `.git` files of linked worktrees, `M1`), recording `{ repoPath, worktreePath, branch: "clone/<cloneId>-<name>", baseSha, target }` (`target` = the branch checked out at `<repoPath>` as given, absent when detached) in `<cloneDir>/.bellteam-clone/worktrees.json` at creation time (`B5`). `repoPath` is the main repository (`--git-common-dir`), so removing the source worktree does not orphan the record. The clone seat can edit this file: capture and cleanup act only on records whose `worktreePath` is a direct child of `<cloneDir>/repos` (symlinks resolved).
   - **v6**: a reused clone creates worktrees again in the same folder. The name suffix is chosen so that neither `refs/heads/clone/<cloneId>-<name>` nor `refs/clone-kept/<cloneId>/<name>-*` exists, so a branch left unmerged or a pinned commit from an earlier assignment is never reused or overwritten.
   - Default `baseRef` is the tip of `target` (committed state only, never the main seat's uncommitted files); with no `target` it is the remote default branch (`M1`).
-- **Remote terminal seats**: Out of scope for v1 (`SC1` spawns nothing for remote Bots).
+- **Terminal members** (Owner `2027-01-01`): they get clones too, with the clone folder and its worktrees on the terminal ([§10](#10-clones-of-a-terminal-member)).
 
 ---
 
@@ -333,3 +333,95 @@ What the machine does not say:
 **v6 rollout (feat-clone-idle-standby-90s)**: all inside `seat-clones`: `manager` (states, settle, standby timer, reuse), `workspace` (`recycle`, worktree naming), `workspace-cli`, `seat-clones-parent` and `seat-clones-protocol` (effects `workspace.captureReadOnly`, `workspace.recycle`). No port shape of `lattice`, `execution`, `conversation`, `members` or `integration` changes: `held`/`dispatch`/`leaseOf` keep their shapes and values, and `claude.load` already counts working turns only. Ship order: any (a child with an old Body folds as in v5). `state.json` rolls forward only (an older child leaves `settling`/`standby` records untouched).
 
 **v5 rollout (fix-clone-fold-no-chat-handoff)**: Flora `tasks.note` (SC1c) -> `seat-clones` (`manager`, `workspace` integrate, parent/protocol) -> conversation (N102: remove `deliverFoldHandoff`) and integration (Molly: remove `clone_fold_ack`, wire `tasks.note`). The Body that answers `tasks.note` ships before or with the child; with an older Body the clone waits in `integrating` and nothing is lost. The Body side of `deliverFoldHandoff` (parent forwarding, effect list, application wiring, conversation facade) is removed **with or after** the new child: an old child still calls it. Undelivered v4 `handoff-` rows are dropped at Body start (N102), because they would start a main turn asking for a removed tool; the v5 fold writes the same facts to the task note. `state.json` rolls forward only (a v4 child would hold the leases of `integrating`/`kept`). Also removed: `foldAck` in protocol, dispatcher, IPC, parent and `mcp-tools`; the `execution.mainState` effect (its only caller was the handoff); the handoff diagram, port, records and envelope in `conversation/clone-route.md` (N102).
+
+---
+
+## 10. Clones of a terminal member
+
+Owner `2027-01-01 23:51 JST`: a member on a terminal gets clones like a member on the server, with nothing new to set. Sections 1-9 hold unchanged; this section says only what differs. A *terminal member* has a `terminalId`; `&lt;botDir&gt;` is its `projectRoot` on the terminal, `&lt;cloneDir&gt;` is `&lt;botDir&gt;/work/.clones/&lt;cloneId&gt;` in the terminal's own path form, and `clone.bot` also keeps `terminalId` and `projectRoot`. The clone state machines and `state.json` stay as they are; no timer and no count limit is added.
+
+### 10.1 Workspace on the terminal
+
+The member's repositories are on the terminal, so all workspace operations run there. The Body's workspace port runs the same `workspace.mjs` through `terminals.connection.runNodeOnTerminal({botId, terminalId, cwd:&lt;botDir&gt;, program})`; terminals adds no port and no operation.
+
+| Point | Contract |
+| --- | --- |
+| Program | The Body sends `workspace.mjs` and `json-file.mjs` as they are in its own tree, imported from `data:` URLs (the one relative import is rewritten to the second URL), with the operation and its input, and one JSON answer line as `workspace-cli.mjs` prints. Nothing is installed to run an operation, so program and manifest always match the Body |
+| `bellteam-clone-worktree` | `createWorkspace` also writes the script and the two modules, in their repository layout, under `&lt;cloneDir&gt;/.bellteam-clone/bin/` (never captured). `CLONE_TASK.md` and the reuse text name `node "&lt;cloneDir&gt;/.bellteam-clone/bin/scripts/bellteam-clone-worktree.mjs" &lt;repoPath&gt; [baseRef]` |
+| Needed on the terminal | `node` on the PATH of a non-interactive ssh command and of the seat, and `git` &gt;= 2.38 (`merge-tree --write-tree`). Measured `2027-01-01`: macbook git 2.56.0 / node 26.15.1, fox-windows git 2.56.1.windows.1 / node 24.23.0, rabbit-linux git 2.53.0 / node 24.22.1 (from seats on each; the non-interactive ssh PATH is confirmed by the first probe) |
+| Timeouts | `capture`, `integrate`, `recycle`, `cleanup`: the port's maximum (10 min); `createWorkspace`, `remove`, the probe: its default (20 s). The child's effect deadline is not shorter |
+| Windows | `out` is a directory junction (no symlink privilege needed). Paths are compared and split on both separators (`retained`, the capture walk, the "inside the Bot project" merge guard); the child joins terminal paths in the terminal's form |
+| Cited deliverables | `&lt;botDir&gt;/work/clone-out/&lt;cloneId&gt;/...`, on the terminal |
+
+### 10.2 Launch and resume
+
+`clone-seats` launches a terminal clone with the same `RemoteSeats.prepare` and `agent_launch` as the member's main seat, with these differences (execution's port).
+
+| Point | Contract |
+| --- | --- |
+| Accepted `cwd` | `project` = `&lt;botDir&gt;`, `cwd` = `&lt;cloneDir&gt;` |
+| Instructions | The launch context of the clone session followed by the clone's `addendumPrompt`. The main seat's files are not written or removed (no static-layer `AGENTS.md`, no stale-rules removal); the rule hooks the main seat gets are written under `&lt;cloneDir&gt;`. Short-term memory of the main seat is not passed |
+| Identity | The clone's own seat credential, issued for its session name (`kind:'clone'`), valid while `resolveSession` names that clone. The main seat's token is never reused or rotated |
+| Environment | The three `THROUGHLINE_*` values travel in the seat's private environment (`cloneEnv` stays a server-seat option) |
+| Resume | `clone-seats.json` rows keep `terminalId`, `cwd`, launch id, route and the MCP server names of the launch, so a Body restart, a hibernated seat and a woken terminal resume the same conversation with a fresh token |
+| Account | The login the terminal gives the main seat (`accountOwner`, slot) |
+| Server memory gate | Not applied and not counted: the seat does not run on the server |
+| Still unsupported | `opencode` members, and `gemini-web` members with a `terminalId`: `CLONE_UNSUPPORTED` |
+| Transcript | The completed turn goes to Throughline as the clone's record (10.6, Liveryn). A Throughline without that mode gets nothing for a clone: clone turns are never filed as main |
+
+### 10.3 When a new clone is offered: the probe
+
+`held` stays memory-only. Before a new clone of a terminal member is created (after the demand tasks are known, before any task is started), `dispatch` asks `workspace.probe({botId})` once. The Body answers from one `runNodeOnTerminal`: `{ready:true}`, or `{ready:false, reason}` with `unsupported` (the execution engine or Body cannot), `unreachable`, `tools` (no node, git too old) or `memory`. Not ready: no clone, no task start, asked again at the next dispatch. Reuse of a standby clone starts no process and is not probed.
+
+**Memory** (protects the terminal from running out of memory with the main seat's work on it). BellTeam has no reading of a terminal's memory today, so the probe reads the operating system's own, with the server's existing per-seat figure `SEAT_BYTES` (0.75 GiB):
+
+| OS | Reading | Held when | Measured `2027-01-01` |
+| --- | --- | --- | --- |
+| macOS | `sysctl -n kern.memorystatus_vm_pressure_level` | 2 (warning) or 4 (critical) | macbook: level 1; 63% free of 24 GiB, while `os.freemem()` says 2.0 GB, so free bytes are not used |
+| Linux | `MemAvailable` of `/proc/meminfo` | below `SEAT_BYTES` | rabbit-linux: 44 GiB of 60 GiB |
+| Windows | `os.freemem()` (available physical) | below `SEAT_BYTES` | fox-windows: 23 GiB of 62 GiB |
+
+A reading that cannot be taken holds nothing (unknown is not danger). There is no number of clones per member or terminal.
+
+### 10.4 Terminal not reachable
+
+The clone is **unknown**, never gone. Nothing is deleted, merged or started twice; the exit is the terminal answering again, found by the ordinary 60 s sweep.
+
+| Where | What happens |
+| --- | --- |
+| `cloneStatus`, `stopClone` | `unknown`. Execution never reads a failed observation of an unreachable terminal as `absent` |
+| A workspace operation | The port answers `WORKSPACE_UNREACHABLE` (every transport failure, and a changed terminal target). The clone keeps its state and lease; `capture` failing this way does **not** go to `kept`. A command that may have run is safe to run again (the operations are idempotent; git's own locks refuse an overlap) |
+| The sweep | After one unreachable answer, the other clones of that terminal are left for the next tick, so one sleeping machine does not hold the manager lock once per clone |
+| A launch or send | `not_started` or `unknown` as for any clone; a task already reserved for it is given back and held back 1, 5, 15 min (existing rule) |
+| The member was moved to another terminal or back to the server | The old folder can no longer be reached by the guarded port: the clone goes to `kept` with a note naming terminal and folder, and releases its lease. Nothing on the old terminal is touched |
+| Stop, Bot removal | Finished as for the member's main seat on that terminal; a clone folder on the terminal is left where it is |
+
+### 10.5 Things the machine has once
+
+No lock. `CLONE_TASK.md` of a terminal clone adds:
+
+> This machine is shared with your main seat and other clones. Build inside your own worktree, with its own build output folder (for example its own DerivedData). Take a free port instead of a fixed one, and boot your own simulator or emulator. Before you use the screen, signing, a shared build folder or a device that exists once, look whether it is in use; do not close, kill, reset or uninstall anything you did not start. In a terminal browser or desktop tool, work only in windows you opened. If it is busy, do other work, or write a `todo note` and `todo retract`.
+
+A terminal has no per-Bot BellTeam browser to protect; the `browser_*` refusal (§3) stays.
+
+### 10.6 Ports and code by owner
+
+| Owner | Port and contract | Code |
+| --- | --- | --- |
+| Blue (`seat-clones`) | New effect `workspace.probe`; workspace effects of a terminal clone also carry `botId` | `manager` (offer terminal members, probe, terminal paths, unreachable, moved member, task text), `workspace` (separators, junction), `seat-clones-parent` (terminal workspace port, probe), `child-ports`, `protocol` |
+| Crust (`terminals`) | `connection.runNodeOnTerminal` as it is, new consumer `seat-clones`. `runOnTerminalStdin` (`use_secret`) also accepts `cwd` = `&lt;botDir&gt;/work/.clones/&lt;12hex&gt;` | `connection.mjs#onBotTerminal` |
+| Kilo (`execution`) | `clone-seats` serves terminal members (10.2, 10.4); the generation says `supportsRemoteClones` | `clone-seats`, `remote-seats` (`kind:'clone'`, records read from clone rows), `aiterm-transport`, `execution-loader` |
+| Molly (`integration`) | A clone session's seat credential is issued and accepted; the terminal's seat MCP resolves it through `resolveSession` (`null` = 400, throw = 503), with the same `browser_*` refusal | `seat-mcp` (`seatCredentialMatches`, remote ingress), `seat-credentials`, `application-services` |
+| Liveryn (Throughline) | `remote-ingest --clone` with `cloneId`: filed under the Bot as a clone record, read by `detail --clone`, never part of `remote-handoff-context` | Throughline product |
+| Elegg (Aiterm) | No change expected. To confirm: `agent_launch` with `terminal` and a `cwd` below the Bot folder, hibernate and `require_existing_resume` there, and `pty_observe` of an unreachable terminal never answering `exists:false` | none |
+
+### 10.7 Mixed versions
+
+Ship order: any.
+
+| Pair | Result |
+| --- | --- |
+| Old child, new Body | The child offers nothing to terminal members, as today |
+| New child, old Body | `workspace.probe` is refused: no clone of a terminal member |
+| New child and Body, old execution engine | The probe answers `unsupported`: no clone |
+| Child or Body rolled back with live terminal clones | The older side cannot reach the folder: the clone ends `kept` or stays, and nothing on the terminal is deleted |
