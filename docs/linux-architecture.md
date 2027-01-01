@@ -91,6 +91,15 @@ The pattern cards read the account limits snapshot with `GET /api/accounts?limit
 
 The request and response follow the [Usage settings contract](architecture/modules/usage/rate-limit-fallback.md). The page saves only on an explicit action. A 409 or an unconfirmed PATCH keeps the draft and reads the latest server record before offering another write. When the latest ordered patterns and steps match the unconfirmed write, the page confirms the save. Otherwise the page shows the retained draft and the latest server settings. The Owner can use the server settings or explicitly replace them with the draft using the latest revision. Another 409 or unconfirmed write repeats the reconciliation. Failed reads retry with the shared connection backoff, and a manual retry advances the pending attempt. Selecting another settings page, closing Settings, or leaving the connection cancels pending requests. On Android, returning to the category list and reopening Fallback preserves the current draft.
 
+A closed selector shows the whole label of its choice and grows to a second line when it must: the end of an OpenCode model name says which fuel pays. Every selector of the Linux and Android views does the same.
+
+```mermaid
+flowchart LR
+  catalog["GET /api/models: label"] --> option[FormOption]
+  option --> closed["closed box: whole label, wrapped"]
+  option --> list["open list: whole label"]
+```
+
 Screens are checked on the real binary (no stored fixture screenshots).
 
 ## AI Authentication & Switch limits

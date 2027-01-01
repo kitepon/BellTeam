@@ -83,6 +83,7 @@ flowchart LR
 | two columns, any detail | New member, New room | Sheet over both columns (the pages stay) |
 | any | A page refuses to close (`SettingsWindow` while busy) | Keep `detail` and selection, show `LinuxStrings.MainWindow_Select_1`, as the Linux window does |
 | any | Share intake, join link, update notification | Same result as today; in two columns the settings page or the update page appears on the right |
+| any, a selector's list open | Back | Close the list; the page, sheet and unsaved draft stay |
 | any, overlay open | Back | Gallery, sheet, page, gate step, in that order (unchanged) |
 | one column, `conversation` / `settings` | Back | `detail = none` (the list) |
 | two columns, `settings` | Back | `detail = none` (welcome) |
