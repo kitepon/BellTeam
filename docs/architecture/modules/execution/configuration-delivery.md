@@ -60,6 +60,15 @@ DFD: member save → BotAdministration → `reconfigure` → (limit check: accou
 
 Focused tests for the implementation: (1) designed wait with a notice → no report, no failed view; without a notice, reachability code or refused close → today's report; continuation still sent; (2) fallback session + known-limited next home → no `pty_close`, `deferred`; not limited → restart.
 
+### A delivery moves past a change that waits for it
+
+A delivery can have to change its seat (`switchAccount` from `dispatch` or `routeGeminiWeb`) while a settings change is tracked. A restart-type change, a deferred change and `stopForConfiguration` wait for the running deliveries before they touch the seat (`awaitsDeliveries`). Waiting for such a change from inside a delivery is a circle: neither ends, every later message queues behind them, and a member restart cannot free them (production 2027-01-01, Tronie: two settings changes during an Antigravity limit).
+
+- A delivery is admitted only while no non-deferred change is tracked (`submit` reads the map again after each wait). So a restart-type change or `stopForConfiguration` seen from an admitted delivery always waits for it.
+- A deferred change tracked before admission waits only for the turns running then, not for this delivery. The move may still pass it: `dispatchInOrder` applies a ready deferred change before `dispatch`, and a move happens only when no other turn is active. In `routeGeminiWeb` the change is a no-op on a gemini-web home, and while it applies it holds the dispatch slot, so a fallback seat does not move.
+- The delivery's move then runs at once and does not replace the change in `configurationChanges`: later deliveries still wait for the change, and the change still runs when the delivery ends.
+- Any other change (hibernate, route resume, explicit restart, an account move already running) is replacing the seat now and ends by itself. The delivery's move waits for it as before.
+
 ## Guard and wait inventory
 
 The allowed protection names below are data loss, wrong target, secret exposure, privilege escalation, and overwriting state. A terminal rejection exits that request; it does not authorize replay or undo an explicit Owner stop. Existing component owners retain their own implementations.
@@ -76,6 +85,7 @@ The allowed protection names below are data loss, wrong target, secret exposure,
 | Register/admit job | Keep bookkeeping, not an acceptance prerequisite from a historical receipt | Released on completion/failure; failed projection is outside active jobs |
 | Explicit stop epoch/job stop check, executionStopping wait | Keep: privilege escalation by running canceled work; wrong target during stop/restart | Stop operation settles; canceled request ends, independent later request proceeds |
 | Nondeferred restart/reset barrier | Keep: wrong target and overwriting state while replacing a session | Explicit operation settles success/error; subsequent dispatch judges target afresh |
+| A delivery's own account move behind a change that waits for that delivery | Remove: a circular wait, no protection (the change has not touched the seat) | The move runs at once; the change stays tracked and runs when the delivery ends |
 | Restart path keeps a fallback seat whose next home is known-limited | Keep: overwriting existing state (a working seat closed for a launch that cannot answer) | The next delivery routes it; the limit reset, another save or an explicit restart also ends it |
 | Deferred model/effort/fast wait before current-turn message | Remove: no allowed protection from holding an authorized steer | Input goes to current turn; captured boundary applies settings before later BellTeam delivery |
 | Claude model/effort change waits for the running turn (b8) | Remove: no allowed protection; Claude's picker works mid-turn and a session-only pick leaves the new-session default untouched | Applied at once in dispatch order; a refusal while a turn runs falls to the a53 row; fast, goal, reapply and other harnesses keep the wait |

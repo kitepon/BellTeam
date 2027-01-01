@@ -1496,8 +1496,11 @@ export class AitermTransport {
   }
 
   reconfigure(current, next, options = {}) {
-    if (this.needsRestart(current, next, options.reapply))
-      return this.activity.configurationChanges.track(current.id, this.reconfigureNow(current, next, options))
+    if (this.needsRestart(current, next, options.reapply)) {
+      const restart = this.reconfigureNow(current, next, options)
+      restart.awaitsDeliveries = true
+      return this.activity.configurationChanges.track(current.id, restart)
+    }
     const version = this.captureStopVersion(current)
     // b8: Claude's picker switches the model mid-turn, so a model/effort-only change waits for no turn; a refusal while a turn
     // runs still lands in the a53 loop below. shortcut: Aiterm builds without the in-turn picker refuse once first, upgrade by capability.
@@ -1539,6 +1542,7 @@ export class AitermTransport {
       }
     })()
     pending.deferredSettings = true
+    pending.awaitsDeliveries = true
     pending.atBoundary = () => state.value !== 'waiting_boundary' || turns.every(turn => turn.nativeTerminal)
     pending.applyAtBoundary = apply
     return this.activity.configurationChanges.track(current.id, pending)
@@ -2030,8 +2034,10 @@ export class AitermTransport {
       return this.stop(bot, version, { membersLease, expected })
     }
     const previous = this.activity.configurationChanges.get(bot.id) ?? Promise.resolve()
+    const pending = previous.then(run, run)
+    pending.awaitsDeliveries = true
     // This map orders pending operations; failure state belongs to sessionState/application.
-    return this.activity.configurationChanges.track(bot.id, previous.then(run, run))
+    return this.activity.configurationChanges.track(bot.id, pending)
   }
 
   turn(bot, message, { images = [], files = [], queue = {}, onStatus = null, onInterim = null, onStreamReply = null, admissionCheck = () => {}, membersLease, conversationDelivery, summaryAuthority, durableReceipt = false } = {}) {
@@ -2213,9 +2219,10 @@ export class AitermTransport {
         this.backgroundSummary?.invalidate(bot.id)
         await this.executionStopping?.catch(() => {})
         job.assertNotStopped()
-        const configuration = this.activity.configurationChanges.get(bot.id)
-        // Wait for ordering, then judge the target independently of setting failure.
-        if (configuration && !configuration.deferredSettings) await configuration.catch(() => {})
+        // Wait for ordering, then judge the target independently of setting failure. Read again after each wait: admitted below
+        // with no such change under way, so a restart or stop change found later waits for this one (switchAccount).
+        for (let waited, configuration; (configuration = this.activity.configurationChanges.get(bot.id)) && configuration !== waited && !configuration.deferredSettings; waited = configuration)
+          await configuration.catch(() => {})
         check()
         if (recoveredExecution) {
           if (recoveredExecution.reservation.request.kind !== 'delivery'
@@ -3373,7 +3380,7 @@ export class AitermTransport {
           const held = !earlierFallback(current, fallback) && await this.limitHeldBoundary(bot)
           const atBoundary = fallbackIdle(observed) || held
           if (atBoundary && !this.activity.of(bot.id).some(turn => turn !== executionJob)) {
-            const moved = await this.switchAccount(bot, { admissionCheck: check, membersLease, refreshOrder })
+            const moved = await this.switchAccount(bot, { admissionCheck: check, membersLease, refreshOrder, job: executionJob })
             check()
             session = moved.session
           }
@@ -3890,7 +3897,7 @@ export class AitermTransport {
       if (this.activity.dispatches.has(bot.id) || this.activity.waking.has(bot.id)
         || this.activity.sessionInUse(bot.id, this.session(bot), job)) return
     }
-    await this.switchAccount(bot, { admissionCheck: check, membersLease, refreshOrder: true })
+    await this.switchAccount(bot, { admissionCheck: check, membersLease, refreshOrder: true, job })
     check()
   }
 
@@ -4196,7 +4203,7 @@ export class AitermTransport {
 
   // harness-accounts.md: a new seat on the selected slot; the old seat is left as it is (Owner 2026-11-09, "1stは放置").
   // It cannot use its limited slot anyway; its background processes keep running until closeOldSeats sees it quiet (a48).
-  switchAccount(bot, { admissionCheck, membersLease: lease, advance = null, refreshOrder = false } = {}) {
+  switchAccount(bot, { admissionCheck, membersLease: lease, advance = null, refreshOrder = false, job = null } = {}) {
     const version = this.captureStopVersion(bot)
     const run = () => this.memberOperation(bot, async membersLease => {
       this.requireStopVersion(bot.id, version)
@@ -4235,8 +4242,12 @@ export class AitermTransport {
       if (login) await this.accounts.setSeat(bot.id, login.slot, login.stamp ?? null).catch(() => {})
       return { botId: bot.id, session, slot }
     }, { membersLease: lease })
-    const previous = this.activity.configurationChanges.get(bot.id) ?? Promise.resolve()
-    return this.activity.configurationChanges.track(bot.id, previous.then(run, run))
+    const previous = this.activity.configurationChanges.get(bot.id)
+    // configuration-delivery.md "A delivery moves past a change that waits for it": waiting here would be a circle. The change stays tracked.
+    if (previous?.awaitsDeliveries && job && this.activity.active.has(job.id)) return run()
+    const pending = (previous ?? Promise.resolve()).then(run, run)
+    pending.awaitsDeliveries = previous?.awaitsDeliveries
+    return this.activity.configurationChanges.track(bot.id, pending)
   }
 
   // After a registry change: seats whose effective slot differs move at their next idle boundary. A running turn is never stopped.
