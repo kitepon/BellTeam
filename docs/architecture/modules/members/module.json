@@ -119,6 +119,7 @@
     "src/members/member-deletion.machine.json",
     "src/members/schedule.machine.json",
     "src/members/command-run.machine.json",
+    "src/members/pending-docs-drain.machine.json",
     "src/members/job-title-request.machine.json",
     "src/members/after-turn-schedule.machine.json",
     "src/members/process-waits-mcp.mjs",
