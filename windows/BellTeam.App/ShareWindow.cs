@@ -16,7 +16,7 @@ public sealed class ShareWindow : Window
     private readonly TextBox comment = new() { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 64, MaxHeight = 140, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(10, 8, 10, 8), FontSize = 16 };
     private readonly TextBlock status = new() { FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0) };
     private readonly Button send = new() { Content = AppStrings.RemoteImages_ImageGallery_5, MinWidth = 96, Padding = new Thickness(14, 7, 14, 7), IsDefault = true, IsEnabled = false };
-    private bool sending;
+    private readonly OneSend post = new();
     public Action? Completed { get; init; }
     public Func<string, Task>? SyncDevice { get; init; }
     public string StatusText => status.Text;
@@ -50,7 +50,7 @@ public sealed class ShareWindow : Window
     }
     private static TextBlock Header(string text) => new() { Text = text, FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = (Brush)Application.Current.FindResource("Muted"), Margin = new Thickness(0, 16, 0, 6) };
     private void Say(string text, bool error) { status.Text = text; status.Foreground = error ? new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C)) : (Brush)Application.Current.FindResource("Muted"); status.Visibility = text.Length == 0 ? Visibility.Collapsed : Visibility.Visible; }
-    private void UpdateButton() => send.IsEnabled = !sending && destinations.SelectedItem is not null && workspace.Connected;
+    private void UpdateButton() => send.IsEnabled = !post.Sending && destinations.SelectedItem is not null && workspace.Connected;
     // Render seam: what a person would have picked and typed, and a refusal.
     internal void SetForRender(int destination, string text, string? failure) { destinations.ItemsSource = workspace.Entries; destinations.DisplayMemberPath = nameof(ConversationEntry.Name); destinations.SelectedIndex = destination; comment.Text = text; Say(failure ?? "", failure is not null); }
 
@@ -66,14 +66,14 @@ public sealed class ShareWindow : Window
     }
     private async Task SendAsync()
     {
-        if (sending || destinations.SelectedItem is not ConversationEntry destination) return;
-        sending = true; send.Content = AppStrings.ShareWindow_SendAsync_1; Say("", false); UpdateButton();
+        if (post.Sending || destinations.SelectedItem is not ConversationEntry destination) return;
+        post.Begin(); send.Content = AppStrings.ShareWindow_SendAsync_1; Say("", false); UpdateButton();
         try
         {
             var refusal = await workspace.ShareAsync(destination.Target, comment.Text, content, images);
             if (refusal is null) { Completed?.Invoke(); Close(); return; }
             Say(refusal, true);
         }
-        finally { sending = false; send.Content = AppStrings.RemoteImages_ImageGallery_5; UpdateButton(); }
+        finally { post.End(); send.Content = AppStrings.RemoteImages_ImageGallery_5; UpdateButton(); }
     }
 }
