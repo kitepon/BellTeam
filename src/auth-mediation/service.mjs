@@ -23,7 +23,7 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, lab, 
   const withToken = async consume => {
     let got
     try { got = await current('secret.get', {}) } catch (error) { // the call failed: that is not "no token"
-      process.stderr.write(JSON.stringify({ component: 'auth-mediation', event: 'TOKEN_READ_FAILED', code: error?.code ?? 'unknown' }) + '\n')
+      process.stderr.write(`auth-mediation TOKEN_READ_FAILED code ${error?.code ?? 'unknown'}\n`) // no quotes: the module log masks quoted text
       throw itemUnreadable('token_unreachable')
     }
     if (got.unavailable) throw itemUnreadable('no_token')
@@ -91,7 +91,6 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, lab, 
     'browserLogin.acquire': (params, effect) => within(effect, () => core.browserLogin(params)),
     'browserLogin.acquireForBot': (params, effect) => within(effect, () => core.browserLoginForBot(params)),
     'repoRead.acquire': (params, effect) => within(effect, () => core.repoRead(params)),
-    'geminiKey.acquire': (params, effect) => within(effect, () => core.geminiKey()),
     http: (params, effect) => within(effect, () => core.http(params)),
     mail: (params, effect) => within(effect, () => core.mail(params)),
     gmail: (params, effect) => within(effect, () => core.gmail(params)),

@@ -77,7 +77,6 @@ export function createExecutionFactoryLoader({ prepareRelease = prepareExecution
       supportsTerminalsRegistry: namespace.EXECUTION_TERMINALS_REGISTRY === true,
       supportsRemoteUserTools: namespace.EXECUTION_REMOTE_USER_TOOLS === true,
       supportsHarnessCli: namespace.EXECUTION_HARNESS_CLI === true,
-      supportsOpenCodeKey: namespace.EXECUTION_OPENCODE_KEY === true,
       supportsGeminiWebSeat: namespace.EXECUTION_GEMINI_WEB_SEAT === true,
       supportsGeminiWebImageTray: namespace.EXECUTION_GEMINI_WEB_IMAGE_TRAY === true,
       supportsGeminiWebSteer: namespace.EXECUTION_GEMINI_WEB_STEER === true,

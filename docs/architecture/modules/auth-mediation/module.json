@@ -43,7 +43,6 @@
     "scripts/auth-mediation/opend-unlock.mjs",
     "scripts/auth-mediation/auth-admin",
     "test/auth-mediation-repo-read.test.mjs",
-    "test/auth-mediation-gemini-key.test.mjs",
     "test/auth-mediation-audit-tail.test.mjs",
     "test/auth-mediation-audit-bounded.test.mjs",
     "test/auth-mediation-audit-log.test.mjs",

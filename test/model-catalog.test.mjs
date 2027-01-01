@@ -20,7 +20,7 @@ test('5ハーネスを正規APIで取得し、Antigravityの個別取得にも�
   assert.equal(first.codex.models[0].id, 'model-1')
   assert.deepEqual(first.antigravity.models, [{ id: 'model-1', efforts: ['new-effort'] }])
   assert.deepEqual(first.claude.efforts, ['new-effort'])
-  assert.deepEqual(calls.map(call => call.harness).sort(), ['antigravity-cli', 'claude-code', 'codex-cli', 'cursor-cli', 'grok-cli'])
+  assert.deepEqual(calls.map(call => call.harness).sort(), ['antigravity-cli', 'claude-code', 'codex-cli', 'cursor-cli', 'grok-cli', 'opencode-machine'])
   assert.ok(calls.every(call => call.name === 'agent_models' && call.cwd === '/run/bellteam'))
   // a04: only the Claude list carries the slot name; other harnesses get no login option.
   assert.ok(calls.every(call => call.harness === 'claude-code' ? call.options.claudeLogin === '1st' : call.options.claudeLogin === undefined))
@@ -29,8 +29,8 @@ test('5ハーネスを正規APIで取得し、Antigravityの個別取得にも�
   assert.deepEqual(Object.keys(selected), ['antigravity'])
   assert.deepEqual(selected.antigravity.models, [{ id: 'model-2', efforts: ['new-effort'] }])
   assert.deepEqual(calls.at(-1), { name: 'agent_models', harness: 'antigravity-cli', cwd: '/run/bellteam', options: {} })
-  assert.equal(calls.length, 6)
-  assert.equal(closed, 6)
+  assert.equal(calls.length, 7)
+  assert.equal(closed, 7)
 })
 
 test('ファストモードの可否は、Aitermが返したモデルごとの項目とアカウントの理由をそのまま渡す', async () => {
@@ -151,7 +151,7 @@ test('F62: forHarnessCached reads one harness once a minute', async () => {
   assert.equal(opened, 2)
 })
 
-test('F47: listCached reads Aiterm once inside the ttl (5 connections, not 5 per call); list stays live', async () => {
+test('F47: listCached reads Aiterm once inside the ttl (one connection per harness, not per call); list stays live', async () => {
   let opened = 0, clock = 0
   const catalog = new LiveModelCatalog({ client: () => ({
     call: async (name, args) => { opened++; return response(args.harness, 'm') }, close: async () => {},
@@ -159,12 +159,12 @@ test('F47: listCached reads Aiterm once inside the ttl (5 connections, not 5 per
   const options = { now: () => clock }
   await Promise.all([catalog.listCached(undefined, options), catalog.listCached(undefined, options)])
   await catalog.listCached(undefined, options)
-  assert.equal(opened, 5, 'five harnesses, once')
+  assert.equal(opened, 6, 'every list, once')
   clock = 61_000
   await catalog.listCached(undefined, options)
-  assert.equal(opened, 10, 'after the ttl')
+  assert.equal(opened, 12, 'after the ttl')
   await catalog.list()
-  assert.equal(opened, 15, 'list is never cached')
+  assert.equal(opened, 18, 'list is never cached')
   await assert.rejects(catalog.listCached('nope', options), { code: 'MODEL_HARNESS_INVALID' })
 })
 

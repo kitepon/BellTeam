@@ -5,7 +5,6 @@ import { join } from 'node:path'
 import test from 'node:test'
 import guide from '../config/setup-guide.json' with { type: 'json' }
 import { LiveModelCatalog } from '../src/model-catalog.mjs'
-import { openCodeFailureRow } from '../src/opencode-fuel.mjs'
 import { createControlApi } from '../src/http-application-api.mjs'
 import { Onboarding } from '../src/onboarding.mjs'
 import { createUsageFacade } from '../src/usage/facade.mjs'
@@ -65,16 +64,16 @@ test('GET /api/models answers its errors in the caller language; ja and no heade
 
 test('GET /api/models names the OpenCode fuel in the caller language', async () => {
   const models = { list: async () => ({ opencode: { efforts: [], models: [
-    { id: 'a', fuel: 'trial', display_name: 'Gemini（お試し）' }, { id: 'b', fuel: 'credit', display_name: 'Gemini（100ドル枠）' }] } }) }
+    { id: 'a', fuel: 'trial', display_name: 'Gemini（Ultraお試し）' }, { id: 'b', fuel: 'credit', display_name: 'Gemini（APIキー）' }] } }) }
   const names = async language => {
     let body
     await createControlApi({ models })({ method: 'GET', headers: { 'accept-language': language } },
       { writeHead() {}, end(b) { body = b } }, new URL('http://x/api/models'))
     return JSON.parse(body).models.opencode.models.map(model => model.display_name)
   }
-  assert.deepEqual(await names('en'), ['Gemini (trial)', 'Gemini ($100 credit)'])
-  assert.deepEqual(await names('zh-TW'), ['Gemini（試用）', 'Gemini（100美元額度）'])
-  assert.deepEqual(await names('ja'), ['Gemini（お試し）', 'Gemini（100ドル枠）'])
+  assert.deepEqual(await names('en'), ['Gemini (Ultra trial)', 'Gemini (API key)'])
+  assert.deepEqual(await names('zh-TW'), ['Gemini（Ultra 試用）', 'Gemini（API 金鑰）'])
+  assert.deepEqual(await names('ja'), ['Gemini（Ultraお試し）', 'Gemini（APIキー）'])
 })
 
 test('the guide is started and instructed in the app language; ja stays as written', async t => {
@@ -117,9 +116,7 @@ test('GET /api/models names the sign-in step in the caller language', async () =
   const gemini = new LiveModelCatalog({})
   gemini.geminiWeb = { listModels: async () => { throw Object.assign(new Error('x'), { code: 'GEMINI_WEB_AUTH_REQUIRED' }) } }
   const thrown = async promise => promise.then(() => assert.fail('listed'), ({ code, message }) => ({ efforts: [], models: [], error: { code, message } }))
-  const row = reason => thrown(Promise.reject(Object.assign(new Error(`opencodeのモデル一覧を取得できません（${openCodeFailureRow('google-ai-plan/', reason).text}）`), { code: 'MODEL_CATALOG_UNAVAILABLE' })))
-  const lists = { opencode: await thrown(opencode.forOpenCode()), geminiWeb: await thrown(gemini.forGeminiWeb()),
-    opencodeNotSignedIn: await row('provider_unavailable'), opencodeExpired: await row('sign_in_required') }
+  const lists = { opencode: await thrown(opencode.forOpenCode()), geminiWeb: await thrown(gemini.forGeminiWeb()) }
   const read = async language => {
     let body
     await createControlApi({ models: { list: async () => structuredClone(lists) } })({ method: 'GET', headers: { 'accept-language': language } },

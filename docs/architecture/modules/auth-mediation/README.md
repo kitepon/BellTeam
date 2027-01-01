@@ -57,7 +57,6 @@ One exec contract with two transports (Tronie ruling on #2652), plus an admin po
 | **vendor** | Caller socket op `vendor`, grant `vendor <name>`; child method `vendor` and the vendor host process. | Seals a home's vendor keys and makes fixed vendor calls with them; no opened value is returned. See [yui-vendor-keys.md](yui-vendor-keys.md). |
 | **browser-login-seat** (built; the parent port is handed to the browser service alone) | Child IPC method `browserLogin.acquireForBot {botId, item, origin}` (F29). The body passes the Bot it authenticated; no seat, socket, MCP or CLI transport exists for it. | Returns the same answer as browser-login, for a login item that the Bot's own grant allows. See [Seat browser login](#seat-browser-login-f29-target-contract). |
 | **repo-read** | Child IPC method `repoRead.acquire {repository}` (F30). Identity fixed to the internal caller `internal:bellteam-diagrams`; no seat, socket, MCP or CLI transport exists for it. | Returns the account's read-only GitHub token for the diagram fetch. See [Repository read](#repository-read-f30). |
-| **gemini-key** | Child IPC method `geminiKey.acquire {}` (F31). Identity fixed to the internal caller `internal:bellteam-opencode`; no seat, socket, MCP or CLI transport exists for it. | Returns the Gemini API key for an OpenCode credit seat. See [Gemini key](#gemini-key-f31). |
 | **browser-login** | Child IPC method `browserLogin.acquire {item, origin}` (F27). Identity fixed to the internal caller `internal:bellteam-browser`; no seat, socket, MCP or CLI transport exists for it. | Returns username, password and a computed TOTP code for the one origin the item allows. See F27. |
 
 **Why the host identity is no weaker than today.** Today the broker reads `/proc/PID/cwd` of the peer, but any process of `kite` can `cd` into any registered folder and ask. The client-sent folder on the 0600 socket admits the same set of processes, so the check is equivalent. (Tronie accepted this on #2652.) Correction found with the relay: container seats are uid 1000 as well, so they can reach that socket too; see "Honest limit" under Socket relay.
@@ -335,7 +334,6 @@ Limits, stated: the ledger counts request bytes, not the parsed copies made whil
 | F26 | [Direct entry](#direct-entry-f26-target-contract) | Authenticated seat and registered device, account and field | Status only. See the receiver transitions above. |
 | F27 | Browser login (the built-in browser's Google auto-relogin; internal only) | Child IPC `browserLogin.acquire {item, origin}` from the body's browser code only (Owner approved Option A, Password + optional TOTP, 2026-12-17); item `browser-login <name>` (the parent names it: `install.json` `googleLoginItem`, else `browser-login google`) with lower-case fields `username`, `password`, `allowed_origin`, `account_scope` and an optional TOTP secret: a field labeled `totp_secret` (raw Base32 or an `otpauth://totp/...?secret=` URI) or the item's native 1Password One-Time Password field (type OTP, any label, read as `totp_secret`); the caller is fixed to `internal:bellteam-browser` (policy: Sakura's unit grant for that folder name and the command `browser-login <name>`) | `{ok: true, username, password, totpCode: string \| null}` or `{ok: false, outcome: denied \| stopped \| not-registered \| origin-mismatch \| error}`. Order: item name and origin shape, then grant (before any read), then the item: `account_scope` must be `internal-browser-autologin-only` (else `denied`), `allowed_origin` must equal the requested origin (else `origin-mismatch`), `username` and `password` must exist (else `error`). With `totp_secret`, the module computes the RFC 6238 code from the child's own clock (Base32: HMAC-SHA1, 30 s, 6 digits; an `otpauth` URI: its `secret`, and its `algorithm` SHA1/SHA256/SHA512, `period` 1-300 s and `digits` 6-8 when present, else those defaults) and returns only that code; a malformed secret or URI is `error`, never a password-only answer. Audit: `{caller: 'internal:bellteam-browser', item, origin, outcome, hasTotp}`; no value of the item ever reaches the audit, an error or a log. Not reachable from `auth_exec`, `auth_direct_entry`, `auth http`, a caller socket or the container and host sockets: the relay and the MCP tools have no op that maps to it, and the facade method `browserLogin` is for the body's browser code only. |
 | F30 | Repository read (the diagram gate's private fetch; internal only) | Child IPC `repoRead.acquire {repository}` from the body only; grant `repo-read <owner>` for `internal:bellteam-diagrams`; item `http github-<owner>` | `{ok: true, token}` or `{ok: false, outcome: denied \| stopped \| not-registered \| error}`; see [Repository read](#repository-read-f30). |
-| F31 | Gemini key (OpenCode credit seat; internal only) | Child IPC `geminiKey.acquire {}` from the body only; grant `geminikey opencode` for `internal:bellteam-opencode`; item of the same name | `{ok: true, key}` or `{ok: false, outcome: denied \| stopped \| not-registered \| error}`; see [Gemini key](#gemini-key-f31). |
 | F29 | Seat browser login | Child IPC `browserLogin.acquireForBot {botId, item, origin}` from the body only; the Bot's own grant `browser-login <name>`; item `account_scope` = `seat-browser-login` | Same answer as F27; order, outcomes and audit in [Seat browser login](#seat-browser-login-f29-target-contract). |
 
 ## Data flow
@@ -360,10 +358,9 @@ Limits, stated: the ledger counts request bytes, not the parsed copies made whil
 | A16 | body (built-in browser) -> child -> 1Password (browser login only) | `browserLogin.acquire {item, origin}` -> `{ok, username, password, totpCode}`; the child reads `op item get "browser-login <name>"` (same read as F4) | The password and the code leave only in this one reply on the private IPC channel, to the body's browser code, which types them into the page of `allowed_origin` and keeps nothing. `totp_secret` stays in the child. |
 | A17 | body (built-in browser, for a Bot's session) -> child -> 1Password | `browserLogin.acquireForBot {botId, item, origin}` -> `{ok, username, password, totpCode}`; the child reads `op item get "browser-login <name>"` (F4) | Values leave only in this reply on the private IPC channel; the body types them and keeps nothing. The seat gets a status. |
 | A18 | body (diagram gate) -> child -> 1Password | `repoRead.acquire {repository}` -> `{ok, token}`; the child reads `op item get "http github-<owner>"` (F4) | The raw token leaves only in this reply on the private IPC channel. It is the one case where an `http` item's credential leaves the module. |
-| A19 | body (OpenCode credit launch) -> child -> 1Password | `geminiKey.acquire {}` -> `{ok, key}`; the child reads `op item get "geminikey opencode"` (F4) | The key leaves only in this reply on the private IPC channel. |
 | A8 | members -> child | Registered Bot roots (for the container socket's peer-cwd match) | `members.registry` read; nothing written. |
 
-Secret values appear only in: the `op` process (during one `op item get`), the child's memory (cache and one request), the socket reply to a granted caller, the browser login reply on the private IPC channel (F27, F29), the repository read reply on the same channel and from there the body, the lattice child and the git environment of one fetch (F30), the Gemini key reply on the same channel and from there the body and the environment of one OpenCode credit seat (F31), and the run request to the seat runner. Never in files, argv, DTOs, logs, audit lines or diagnostics.
+Secret values appear only in: the `op` process (during one `op item get`), the child's memory (cache and one request), the socket reply to a granted caller, the browser login reply on the private IPC channel (F27, F29), the repository read reply on the same channel and from there the body, the lattice child and the git environment of one fetch (F30), and the run request to the seat runner. Never in files, argv, DTOs, logs, audit lines or diagnostics.
 
 ## Audit retention (F28, target contract; retention decided by Sakura 2026-12-29)
 
@@ -491,29 +488,6 @@ Every answer ends the request; the module keeps no state for it, so a restart ne
 
 **Entry.** Child IPC only, identity fixed to `internal:bellteam-diagrams`; no seat, socket, MCP or CLI transport. The method and its validators are in `auth-mediation-protocol.mjs` (this module). Parent (Molly, the wiring step): a facade object `createAuthMediationRepoRead({controller})` with the one method `repoRead({repository})`, separate like the F27 port and handed only to the effect `diagrams.credential`. The token must have Contents: read and Metadata: read only; Sakura confirms that on the token's own settings before the grant.
 
-## Gemini key (F31)
-
-An OpenCode seat on the paid credit needs the Gemini API key in its process. This module owns "may the key leave, and which item is it". The credit switch, the fuel check and the launch belong to usage, execution and runtime (`docs/architecture/opencode-seat.md`, "Key port").
-
-### Gemini key: state (one request)
-
-| State | Event | Next State |
-|---|---|---|
-| Requested | no grant | answered `denied` |
-| Requested | the grant and item name is stopped | answered `stopped` (cached item flushed) |
-| Requested | grant holds | Reading |
-| Reading | no such item | answered `not-registered` |
-| Reading | read failed, or `gemini_api_key` is missing or not printable ASCII | answered `error` |
-| Reading | item fits | answered with the key |
-
-Every answer ends the request; the module keeps no state for it, so a restart needs no recovery and the next launch asks again. A grant takes effect on the next call; an edited key after the item's cache time (default 1 hour) or a flush.
-
-**Entry.** Child IPC only. The parent's facade port is separate, like `createAuthMediationRepoRead`, and handed only to the OpenCode launch. A module release without this method makes the call reject with an error code, for that call only.
-
-**What Sakura writes.** An item titled `geminikey opencode` in the module's vault with the lower-case field `gemini_api_key`. Grant through the registered grant entry program: `unit` = `internal:bellteam-opencode`, `command` = `geminikey opencode`, no `cwd`.
-
-**This method only** (protection: secret exposure). `resolve` answers `denied` for the command `geminikey opencode` whatever a grant says, so a wrongly given grant or a wrongly labelled field cannot hand the key to a seat through exec.
-
 ## Seat browser login (F29)
 
 A Bot signs in to an approved site without seeing the password (Owner order 2026-12-30). The Bot calls a browser tool (browser module); the body asks this module for the credential and types it itself. This module owns the decision "may this Bot use this login on this origin" and nothing about pages. F27 (Google auto-login) is unchanged.
@@ -615,7 +589,7 @@ The audit line of a failed read (except direct-entry) is `outcome: 'error'` with
 
 Cause (2027-01-01): usage was busy, `secret.get` passed its 30 s limit, was reported as `no_token`, and every item past its cache period stopped working. Sakura's rule, audited by Eternity (bellteam/bug-auth-key-lost-usage-busy-20270101/a0-eternity-audit).
 
-**Two failures, told apart.** `secret.get` answered `{unavailable: true}` = `no_token` (custody holds none, or usage could not read its source). The call itself failed = `token_unreachable`, with one stderr line `{component: 'auth-mediation', event: 'TOKEN_READ_FAILED', code}`. Protocol v1 and effect shapes are unchanged. `status` answers `no-token` when the call fails (it is also the ready probe of a module exchange).
+**Two failures, told apart.** `secret.get` answered `{unavailable: true}` = `no_token` (custody holds none, or usage could not read its source). The call itself failed = `token_unreachable`, with one stderr line `auth-mediation TOKEN_READ_FAILED code <code>` (no quotes, so the module stderr mask leaves it readable; the same shape for the child's other error lines). Protocol v1 and effect shapes are unchanged. `status` answers `no-token` when the call fails (it is also the ready probe of a module exchange).
 
 **A readable key stays readable for one more period.** An item past its cache period starts (or joins) the one shared re-read and waits at most 2 s, counted from the start of that read. If the read has not succeeded by then, or failed with `no_token`, `token_unreachable`, `op_timeout` or `op_failed`, the held copy answers and the read goes on; after that, requests answer at once and keep one read running until one succeeds. The age (under twice the item's own period) is judged when the answer is given. `cache_seconds` 0 is never held. Memory only. Grant and stop are checked on every request, and a request is answered from the held copy only if no flush happened since its grant check. A one-use direct-entry release never takes a held copy.
 
