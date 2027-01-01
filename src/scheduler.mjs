@@ -8,7 +8,7 @@ import { scheduleRevision } from './schedule-mutations.mjs'
 import { completedThroughlineTurns, NIGHTLY_RESTART_TURNS } from './throughline-context.mjs'
 
 const MAINTENANCE_HOUR = 3
-const STOPPED = ['AI_GLOBAL_PAUSED', 'BOT_STOPPED']
+const STOPPED = ['AI_GLOBAL_PAUSED', 'BOT_STOPPED', 'BODY_STOPPING']
 const RETIRED_SCHEDULE_RETENTION_MS = 24 * 60 * 60 * 1000
 const NIGHTLY_RESTART_CONCURRENCY = 8
 const SELF_REMOVED_TTL_MS = 24 * 60 * 60 * 1000
@@ -175,6 +175,7 @@ export class BotScheduler {
                 if (!claimed) continue
                 try {
                   check()
+                  this.assertNotStopping()
                 } catch (error) {
                   // Nothing was sent yet: a once stopped here stays due for the resume. A claim keeps the revision.
                   if (claimed.kind === 'once' && STOPPED.includes(error.code)) await this.enableAfterDisable(owner, claimed, { options, bumps: 0 })
@@ -235,7 +236,13 @@ export class BotScheduler {
   }
 
   // manual is a flag beside options so the accepted operation context is passed on as the same object (its identity is checked).
+  // A stopping Body sends and starts nothing: shutdownCommands() has already taken its snapshot of the jobs.
+  assertNotStopping() {
+    if (this.stopping) throw Object.assign(new Error('BODY_STOPPING'), { code: 'BODY_STOPPING' })
+  }
+
   async dispatchBotSchedule(bot, schedule, options = {}, { manual = false } = {}) {
+    this.assertNotStopping()
     this.assertWorkAllowed()
     if (schedule.command) {
       // 正常commandはAIを起こさず、失敗だけ予定所有BotとOwnerへ届ける。notify=resultは成功も予定所有Botへ届ける。
@@ -281,6 +288,8 @@ export class BotScheduler {
       } catch (error) {
         result = { code: null, signal: null, stdout: '', stderr: error.message }
       }
+      // Only a run that says its processes may survive leaves the stop unconfirmed; with no process there is nothing to confirm.
+      job.stopUnconfirmed = result.stopConfirmed === false
     }
     if (job.controller.signal.aborted) {
       // A once schedule was disabled at claim, so this run is gone: say so while the messenger is still up. A manual run keeps its schedule.
@@ -463,8 +472,8 @@ export class BotScheduler {
   async interruptCommands() {
     const jobs = [...this.commandJobs]
     for (const job of jobs) job.controller.abort()
-    const [results, waitsConfirmed] = await Promise.all([Promise.allSettled(jobs.map(job => job.completion)), this.processWaits?.()?.interruptAll() ?? true])
-    return waitsConfirmed && results.every(result => result.status === 'fulfilled' && result.value?.stopConfirmed === true)
+    const [, waitsConfirmed] = await Promise.all([Promise.allSettled(jobs.map(job => job.completion)), this.processWaits?.()?.interruptAll() ?? true])
+    return waitsConfirmed && jobs.every(job => !job.stopUnconfirmed)
   }
 
   // Body stop (runtime/body-shutdown.md A1): kill live commands so they do not hold the event loop. AI pause state is not touched.
@@ -608,7 +617,11 @@ export async function runShellCommand({ command, cwd, signal: commandSignal, onS
         if (alive()) send('SIGKILL')
         for (let i = 0; i < 50 && alive(); i++) await new Promise(r => setTimeout(r, 20))
         return grouped && !alive()
-      })().catch(() => false)
+      })().catch(() => false).finally(() => {
+        // A process outside the group can keep a pipe open, so 'close' would never come.
+        child.stdout.destroy()
+        child.stderr.destroy()
+      })
     }
     signal?.addEventListener('abort', cancel, { once: true })
     if (signal?.aborted) cancel()
