@@ -336,6 +336,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         body ||= '(attachment)' // an empty composer cannot prove the submit
       })
       const pictures = images.map((i, n) => { const mime = IMAGE_EXT[i?.mime] ? i.mime : 'image/png'; return { data: typeof i === 'string' ? i : i.data, mime, name: `image-${n + 1}.${IMAGE_EXT[mime]}` } }) // g0e: { data, mime } or a legacy base64 string (png)
+      // No call here waits on the page for long: drivers.mjs cuts every CDP call at 20 s, so long waits are node-side loops of short looks.
       // dry: only look (card / generating) and paste nothing. gw48: a generating thread has Stop where Send should be, so nothing is pasted until it is idle.
       const prepare = dry => evaluate(`(async () => {
         const card = ${CONSENT_OF}
@@ -343,11 +344,11 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         if ((${BUSY_OF})(null)) { const n = [...document.querySelectorAll(${q(SEL.reply)})]; const last = n[n.length - 1]; return { busy: true, ghost: ${FINISHED_OF}(last), sig: n.length + ':' + (last?.innerText || '').length + ':' + ${THOUGHTS_OF} } }
         if (${!!dry}) return {}
         for (const n of document.querySelectorAll(${q(SEL.reply)})) n.setAttribute('data-bt-seen', '1') // awaitReply reads only nodes without this mark
-        // The composer can be absent for a moment after open() returned (the page re-renders it while it hydrates and after a mode switch): wait for it, bounded, before calling the selector broken.
-        const input = await (async () => { let el = document.querySelector(${q(SEL.input)}); for (let i = 0; !el && i < 50; i++) { await new Promise(r => setTimeout(r, 200)); el = document.querySelector(${q(SEL.input)}) } return el })()
+        // The composer can be absent for a moment after open() returned (the page re-renders it while it hydrates and after a mode switch): the caller looks again, bounded.
+        const input = document.querySelector(${q(SEL.input)})
         if (!input) return 'input'
         input.focus(); document.execCommand('selectAll'); document.execCommand('delete') // text left by a failed send must not join this message
-        const labelled = () => [...document.querySelectorAll('[aria-label]')], before = new Set(labelled())
+        globalThis.__btBefore = new Set(document.querySelectorAll('[aria-label]')) // ready() reads only what appeared after this
         const data = new DataTransfer(); data.setData('text/plain', ${q(body)})
         for (const f of ${q(pictures)}) { const bin = Uint8Array.fromBase64?.(f.data) ?? (raw => { const u = new Uint8Array(raw.length); for (let k = 0; k < raw.length; k++) u[k] = raw.charCodeAt(k); return u })(atob(f.data)); data.items.add(new File([bin], f.name, { type: f.mime })) }
         input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
@@ -355,19 +356,24 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         const len = () => (input.innerText || '').trim().length
         // Turn 2 on a reused tab: the synthetic paste can leave the composer empty (gw10n); type the text in instead.
         if (${q(body)} && !len()) { input.focus(); document.execCommand('insertText', false, ${q(body)}); await new Promise(r => setTimeout(r, 300)) }
-        // Send is enabled while pictures still upload (live 2027-01-02, 10 pictures: enabled at once, spinners for 1.8 s), and Enter does not submit then.
-        // Ready = a new element named after every picture (as attachInPage reads its chips) and no upload spinner on any tile.
-        const uploaded = () => { const now = labelled().filter(e => !before.has(e)); return ${q(pictures.map(f => f.name))}.every(n => now.some(e => e.getAttribute('aria-label').includes(n))) && !document.querySelector(${q(SEL.uploading)}) }
-        let waitingUpload = false
-        // The send button appears (and enables) after Angular has seen the input: poll for a visible, enabled one (gw10o: a hidden or stale match is not the button).
-        for (let i = 0; i < ${Math.max(50, pictures.length * 30 + docs.length * 150)}; i++) { // 10 s, 6 s more per extra image, 30 s per file
-          waitingUpload = !uploaded()
-          if (waitingUpload) { await new Promise(r => setTimeout(r, 200)); continue }
-          const send = ${SEND_BUTTON}
-          if (send) { const r = send.getBoundingClientRect(), e = input.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, ex: e.left + e.width / 2, ey: e.top + e.height / 2, inputLenBefore: len(), sendAria: send.getAttribute('aria-label'), sendClass: String(send.className) } }
-          await new Promise(r => setTimeout(r, 200))
-        }
-        return waitingUpload ? 'pictures' : 'send' })()`)
+        return {} })()`)
+      // Send is enabled while pictures still upload (live 2027-01-02, 10 pictures: enabled at once, spinners for 1.8 s), and Enter does not submit then.
+      // Ready = a new element named after every picture (as attachInPage reads its chips), no upload spinner on any tile, and a visible, enabled send button.
+      // The name is matched without its extension: Gemini renames some pictures (live 2027-01-02: image-7.png became image-7.jpg). The dot keeps image-1. apart from image-10.
+      const ready = () => evaluate(`(() => {
+        const input = document.querySelector(${q(SEL.input)})
+        const now = [...document.querySelectorAll('[aria-label]')].filter(e => !globalThis.__btBefore?.has(e))
+        if (!${q(pictures.map(f => f.name.replace(/[^.]+$/u, '')))}.every(n => now.some(e => e.getAttribute('aria-label').includes(n))) || document.querySelector(${q(SEL.uploading)})) return 'pictures'
+        const send = ${SEND_BUTTON}
+        if (!send || !input) return 'send'
+        const r = send.getBoundingClientRect(), e = input.getBoundingClientRect()
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2, ex: e.left + e.width / 2, ey: e.top + e.height / 2, inputLenBefore: (input.innerText || '').trim().length, sendAria: send.getAttribute('aria-label'), sendClass: String(send.className) } })()`)
+      // Looks again while the answer is the name of a missing part; returns the last answer.
+      const waitFor = async (look, tries) => {
+        let found = await look()
+        for (let i = 1; i < tries && typeof found === 'string'; i++) { await sleep(Math.min(pollMs, 200)); found = await look() }
+        return found
+      }
       // The states and what follows what: send.machine.json. A step below does one state's work and returns the event it ended with.
       const machine = createRunner(sendMachine, { guards: { cardPressed: () => afterClick, filesNotAttached: () => docs.length > 0 && !attached } })
       // gw48: an unanswered card poisons the thread: allow it, then wait out the generation it resumes (follow-up cards are allowed too). Right after a click Stop is not rendered yet, so idle counts only once it has lasted settleMs.
@@ -411,7 +417,8 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         for (const type of ['keyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, ...(type === 'keyDown' ? { text: '\r' } : {}) })
       }
       // Pictures or files left in the composer would leave with the next message: a reload drops them.
-      const dropAttachments = async () => { if (pictures.length || docs.length) await cdp.send('Page.reload').catch(() => {}) }
+      let loaded = false // something may be in the composer
+      const dropAttachments = async () => { if (loaded && (pictures.length || docs.length)) await cdp.send('Page.reload').catch(() => {}) }
       let diag
       const steps = {
         async looking() { look = await prepare(true); return seen() },
@@ -427,13 +434,14 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
           inTime(); await lookAgain()
           return look?.consent ? 'CARD' : look?.busy ? 'BUSY' : null
         },
-        async attaching() { await attach(); return 'ATTACHED' },
+        async attaching() { loaded = true; await attach(); return 'ATTACHED' },
         async pasting() {
-          prep = await prepare(false) // looks again in the same page call before pasting
+          loaded = true
+          prep = await waitFor(() => prepare(false), 50) // looks again in the same page call before pasting; the composer may be re-rendering
           if (prep?.consent || prep?.busy) { look = prep; return seen() } // r50: a card or a generation appeared since the dry look: nothing is pasted, back to the same bounded wait
+          if (typeof prep !== 'string' && prep) prep = await waitFor(ready, Math.max(50, pictures.length * 30 + docs.length * 150)) // 10 s, 6 s more per extra picture, 30 s per file
           if (typeof prep !== 'string' && prep) return 'PASTED'
           machine.send({ type: 'BROKEN' })
-          await dropAttachments()
           throw broken(PASTE_STEP[prep] ?? 'paste', SEL[prep] ?? String(prep))
         },
         // The foreground window: bringToFront + real mouse/key input + the short submit check, one tab at a time (README section 4). Both tries stay in one turn of that lock.
@@ -462,6 +470,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         }
       } catch (e) {
         machine.send({ type: e?.code === 'GEMINI_WEB_STOPPED' ? 'STOP_SEEN' : e?.code === 'GEMINI_WEB_CONNECTOR_CONSENT' ? 'CARD_STUCK' : 'FAILED' })
+        await dropAttachments()
         throw e
       }
       if (machine.value === 'sent') return
