@@ -25,17 +25,13 @@ The route is resolved before the row is marked `dispatching`, so waiting writes 
 
 The wait belongs to the lane `target#cloneId`, not to a row: the lane stops at its first row that stays queued, so saved order holds, with one 1s..60s timer per lane (`BOT_RATE_LIMIT_WAIT` keeps its `resetAt` wait instead).
 
-| State | Event | Next |
-| --- | --- | --- |
-| queued | `resolveTarget` = wait, throws or exceeds the deadline | queued; lane backoff |
-| queued | release for this clone, or process start | lane backoff cleared, resolved again |
-| queued (attempt in flight) | release for this clone, then the attempt leaves the row queued | resolved again at once (release counter per lane) |
-| queued | = clone | dispatching -> notify with `{clone:{cloneId,sessionName}}`, status from `onStatus` only (no Owner turn, no reply row) |
-| dispatching (clone) | accepted | running/steered -> terminal (existing) |
-| dispatching (clone) | refusal proven `not_started` (includes `CLONE_GONE`, held, `AI_STOPPED`, `CLONE_STATUS_UNKNOWN`, `BOT_AWAITING_USER`, `BOT_UPDATE_HOLD`, stale generation, remote proof) | queued with lane backoff; next attempt resolves again (gone then answers main). The main seat's awaiting-user hold is never set by a clone |
-| dispatching (clone) | failure without that proof | unknown, never replayed (existing rule) |
-| queued | = main, or port absent | the row moves to the main lane (in-memory mark with the banner; a restart resolves again); the main lane dispatches it in saved order under the main rules (awaiting-user hold, Owner row = `turn`, else `notify`) |
-| queued | target Bot deleted | failed (existing `BOT_NOT_FOUND`) |
+The states of the row are [conversation-receipt.machine.json](../../../../src/conversation-receipt.machine.json), its route [receipt-route.machine.json](../../../../src/receipt-route.machine.json) and its wait [receipt-wait.machine.json](../../../../src/receipt-wait.machine.json). What the files do not say:
+
+- `resolveTarget` answers wait, throws or exceeds the deadline: the row stays queued and the lane backs off. A release for this clone or a process start clears the backoff; a release that arrives during an attempt makes the row resolve again at once (release counter per lane).
+- The answer is the clone: dispatch with `{clone:{cloneId,sessionName}}`; the status comes from `onStatus` only (no Owner turn, no reply row).
+- A refusal proven `not_started` (includes `CLONE_GONE`, held, `AI_STOPPED`, `CLONE_STATUS_UNKNOWN`, `BOT_AWAITING_USER`, `BOT_UPDATE_HOLD`, stale generation, remote proof) puts the row back in the queue and resolves again next time (a gone clone then answers main). A clone never sets the main seat's awaiting-user hold. A failure without that proof is `unknown` and never replayed.
+- The answer is main, or the port is absent: the row moves to the main lane (in-memory mark with the banner; a restart resolves again), which dispatches it in saved order under the main rules (awaiting-user hold, Owner row = `turn`, else `notify`).
+- A deleted target Bot fails the row (`BOT_NOT_FOUND`).
 
 - Self-exit of the wait: a release, the next backoff tick, or a definite `main`/module-absent answer. A clone that stays unreachable keeps its rows queued by contract (never falls back on an unknown).
 - The main seat's holds apply only to the main lane, so a waiting main never delays clone rows, and a waiting clone never delays main rows.

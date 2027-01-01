@@ -105,18 +105,18 @@ The order is: observe (only a hibernated record goes on), read `age`, `turns` an
 
 The restart resume of a turn that was running (`resumePreviouslyActive`) is not a wake of a resting seat and takes no verdict.
 
-| Seat state | Event | Next state |
-|---|---|---|
-| live, idle | idle sweep, hibernate accepted | hibernated; `size` recorded or removed |
-| live, idle | idle sweep, `AGENT_BUSY` or no answer | live; the next sweep records again |
-| live, idle | idle sweep, hibernate refused | closed (unchanged); the next launch rewrites the entry |
-| live (idle or busy) | delivery, restart, configuration | unchanged behavior: no verdict, never closed by this rule |
-| hibernated | delivery or wake, verdict "resume" | live, same conversation |
-| hibernated | delivery or wake, verdict "fresh" | closed, then live with a new conversation and the same words |
-| hibernated | delivery, observation unreadable | no verdict: the ordinary send, as today |
-| hibernated | stop or admission change before the close | hibernated; nothing closed |
-| closed by the verdict | launch fails or has no answer | no record; the delivery fails as a launch failure and the next one launches fresh |
-| hibernated | body or engine restart | hibernated; `contextTokens` is read back from the file |
+| When | What happens |
+| --- | --- |
+| the idle sweep hibernates a live, idle seat | `size` is recorded or removed |
+| the idle sweep gets `AGENT_BUSY` or no answer | the seat stays live; the next sweep records again |
+| the hibernate is refused | the seat is closed (as before); the next launch rewrites the entry |
+| a live seat gets a delivery, restart or configuration change | no verdict; this rule never closes it |
+| a delivery or wake of a hibernated seat gets "resume" | the same conversation goes on |
+| it gets "fresh" | the seat is closed, then starts a new conversation with the same words |
+| the observation cannot be read at a delivery | no verdict: the ordinary send |
+| a stop or an admission change comes before the close | nothing is closed |
+| the launch after the close fails or gives no answer | no record is left; the delivery fails as a launch failure and the next one launches fresh |
+| the Body or the engine restarts | `contextTokens` is read back from the file |
 
 Known limit: `size` is as of the last sweep hibernate. A seat that `pty_send` resumed and something other than the sweep hibernated again keeps the earlier value.
 
@@ -199,13 +199,13 @@ Release condition: this consumer ships only in a Body whose pinned aiterm-mcp is
 
 Marian→Maxwellの送信は`delivery=queued`で受け付けられた後、ターンが`BOT_DELIVERY_FAILED`（原因`GEMINI_WEB_SELECTOR_BROKEN`）で終わったが、送り手には何も届かず、キューを読むまで分からなかった。失敗の状態は`onStatus('failed')`で会話の履歴へ保存されるだけで、送り手へ向かう辺が無かった。
 
-| 状態 × 出来事 | 次の状態 / 出口 |
+| 起きたこと | すること |
 | --- | --- |
-| 受付済みの配送（`queue.from`が登録済みのBot、宛先と別）× ターンが失敗で終わる（`onStatus('failed')`の保存後） | `failureNotice`が送り手へ**一通**（scheduler名義の`sendmessage`、配送ID・宛先・段階・原因コード・「必要なら送り直す」）。再送は送り手の判断で、自動では送らない |
-| 同じ配送ID・段階で再び失敗（耐久受付の再試行、二重の呼び出し） | `filedDeliveryFailureNotices`の鍵で何もしない（`recordDeliveryFailure`と同じ一回の規則） |
+| 受付済みの配送（`queue.from`が登録済みのBot、宛先と別）のターンが失敗で終わる（`onStatus('failed')`の保存後） | `failureNotice`が送り手へ**一通**（scheduler名義の`sendmessage`、配送ID・宛先・段階・原因コード・「必要なら送り直す」）。再送は送り手の判断で、自動では送らない |
+| 同じ配送ID・段階がもう一度失敗する（耐久受付の再試行、二重の呼び出し） | `filedDeliveryFailureNotices`の鍵で何もしない（`recordDeliveryFailure`と同じ一回の規則） |
 | 停止、起動前の待ち（`BOT_AWAITING_USER`、モジュール入れ替え、別端末の未開始の証明）、利用上限で配送済み扱い、画像・メモリの設計された断り | 知らせない（失敗ではない、または受付が続きを持つ） |
 | `queue.from`が利用者、scheduler、不明、または宛先自身 | 知らせない。通知自身の失敗も、送り手がschedulerなので連鎖しない |
-| `failureNotice`が無い、または送信が断られた | 配送の結果は変えない。標準エラー一行だけ |
+| `failureNotice`が無い、または送信が断られる | 配送の結果は変えない。標準エラー一行だけ |
 
 データの流れは[module.c4](modules/execution/module.c4)の`execution_failure_notice`。
 
@@ -217,11 +217,11 @@ Marian→Maxwellの送信は`delivery=queued`で受け付けられた後、タ�
 
 原因: 送信の断りの回復（上の`turn_running`出口）は「走っているターンの席は閉じない」で正しいが、断りをそのまま投げていた。保存配送は、受付の呼び出しが投げた失敗を未開始と証明できず、同じIDを`unknown`で終わらせて再送せず、診断も「起動／送信の失敗」として積む。待てば終わるだけの断り（ターンが終われば入力を受ける）が、失敗として扱われていた。
 
-| 状態 × 出来事 | 次の状態 / 出口 |
+| 起きたこと | すること |
 | --- | --- |
-| 生きた席、`state=busy`、`pty_send`が型なしの`BOT_INPUT_NOT_READY`（本文未送信、`agentResumeResult`なし、再送上限まで断られた） | 出口`turn_running`。`BOT_AWAITING_USER`（409、`not_started`、`awaitingReason: SEAT_TURN_RUNNING`、元の断りを`cause`に持つ）を投げる。保存配送は同じIDを`queued`に残し、その席のターン終了（キューの変化・Botの待機）か60秒の見直しでもう一度届ける。失敗の状態も診断の記録も無い |
-| 同じ席で、上の再送がAitermに受けられた | 通常の受付。待たない |
-| 型付き復帰拒否（`agentResumeResult`）、受付後の不明（`BOT_SEND_OUTCOME_UNKNOWN`）、動いていない席 | 変更なし（それぞれ従来の出口） |
+| 生きた席が`state=busy`で、`pty_send`が型なしの`BOT_INPUT_NOT_READY`（本文未送信、`agentResumeResult`なし、再送上限まで断られた） | 出口`turn_running`。`BOT_AWAITING_USER`（409、`not_started`、`awaitingReason: SEAT_TURN_RUNNING`、元の断りを`cause`に持つ）を投げる。保存配送は同じIDを`queued`に残し、その席のターン終了（キューの変化・Botの待機）か60秒の見直しでもう一度届ける。失敗の状態も診断の記録も無い |
+| 同じ席で、上の再送がAitermに受けられる | 通常の受付。待たない |
+| 型付き復帰拒否（`agentResumeResult`）、受付後の不明（`BOT_SEND_OUTCOME_UNKNOWN`）、動いていない席 | それぞれの出口（この規則の外） |
 
 この待ちの出口は、ターンの終了と60秒ごとの見直しで、期限は無い（質問画面の待ちと同じ。`BOT_AWAITING_USER`の既存の仕組みを使い、新しい符号・保存・port・試験用の分岐は足さない）。席が本当に壊れて入力を受けなくなった場合は、`observe`が`busy`でなくなり、通常の回復（起こす／閉じて起こす）に入る。
 
@@ -231,12 +231,12 @@ Primary evidence (BugHub b740c850 / 7681ba25, 2026-12-21 00:01Z, delivery `3ed27
 
 Cause: neither code was mapped (Aiterm's text puts ` foreground=<shell>` between the session id and the newline, which the first fix's client matcher missed, and a mapping in `aiterm-client.mjs` runs from the Body image, not from a hot-swapped execution release; found by rabbit pre-acceptance of 8c6d9a74), so the refusal reached the send-refusal recovery as an untyped error. A seat whose agent is stopped or in the background still reads `busy` in Aiterm's observation (its turn never ends), so the `turn_running` exit ("never close a seat whose turn runs") rethrew the raw refusal: `BOT_SEND_FAILED`, `error_type: unknown`, and no later delivery could leave that state. Reproduced in `test/aiterm-transport.test.mjs` (observed `busy` threw; observed `idle` already relaunched).
 
-| State x event | Next state / exit |
+| When | What happens |
 | --- | --- |
-| `pty_send` refused with `AGENT_TUI_BACKGROUNDED` or `AGENT_TTY_COOKED` (typed, see "Typed pty_send refusals") | `sendToSession` sets `error.code` from `aitermErrorCode`; the job never counts as input started |
-| that refusal, seat live (idle or busy, local or remote) | no `turn_running` and no `remote_seat_held`: Aiterm proved the input cannot reach the agent, so its turn cannot be progressing. `close_and_wake` (hibernate close keeps the conversation, else plain close; `AGENT_BUSY` with accepted work waits instead, see the recovery close table), then the same words once |
+| `pty_send` refuses with `AGENT_TUI_BACKGROUNDED` or `AGENT_TTY_COOKED` (typed, see "Typed pty_send refusals") | `sendToSession` sets `error.code` from `aitermErrorCode`; the job never counts as input started |
+| that refusal comes from a live seat (idle or busy, local or remote) | no `turn_running` and no `remote_seat_held`: Aiterm proved the input cannot reach the agent, so its turn cannot be progressing. `close_and_wake` (hibernate close keeps the conversation, else plain close; `AGENT_BUSY` with accepted work waits instead, see the recovery close table), then the same words once |
 | the send after the relaunch is refused again | the refusal is thrown as is (only `BOT_INPUT_NOT_READY` is resent after a wake): one relaunch, no loop |
-| any other refusal | unchanged |
+| any other refusal comes | the usual exit |
 
 Named protection kept: a running turn is still never closed on any other refusal; the hibernate close keeps the conversation. Self-exit: one relaunch per delivery, then the typed failure; the next delivery decides again from a new observation.
 

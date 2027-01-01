@@ -5,6 +5,9 @@ import { cloneMark, cloneName, splitCloneAddress } from './direct-log-record.mjs
 import { loadRoomCheckpoint, saveRoomCheckpoint, tailHashOf } from './conversation-index-checkpoint.mjs'
 import { appendLines, withMachineStreamWriteLock } from './machine-stream-file.mjs'
 import { TimelineIndex, roomPeerOf, roomPreviewRow } from './timeline-index.mjs'
+import { follow } from './conversation/step.mjs'
+import indexMachine from './room-timeline-index.machine.json' with { type: 'json' }
+import saveMachine from './room-checkpoint-save.machine.json' with { type: 'json' }
 
 // room-v2 (rooms.md "Unified room log"): one append-only log per room, written when a member's normal chat row appears or changes.
 // Reading a room reads only this file (no per-member fan-out). A later entry with the same row id replaces the earlier one (status, answer).
@@ -80,6 +83,7 @@ export class RoomTimeline {
     this.path = path; this.chunkBytes = chunkBytes; this.state = this.#empty(); this.queue = Promise.resolve()
     this.indexPath = path.replace(/\.jsonl$/u, '') + '.index.json'
     this.checkpointMinBytes = checkpointMinBytes; this.checkpointStepBytes = checkpointStepBytes; this.saving = null
+    this.save = follow(saveMachine) // room-checkpoint-save.machine.json; `saving` is its promise
   }
 
   snapshot() {
@@ -104,7 +108,7 @@ export class RoomTimeline {
   }
 
   #empty() {
-    const state = { ino: null, offset: 0, signature: null, keys: new Map(), fd: null, restored: false, suspect: false, checkpointOffset: 0, sends: new Map() }
+    const state = { ino: null, offset: 0, signature: null, keys: new Map(), fd: null, source: follow(indexMachine), checkpointOffset: 0, sends: new Map() }
     state.index = new TimelineIndex([], [], key => key.members ? this.#drawSend(key, state) : this.#draw(key, state))
     return state
   }
@@ -119,7 +123,7 @@ export class RoomTimeline {
     if (read === ref.len) try { record = JSON.parse(buffer.toString('utf8')) } catch { /* not a row of the log */ }
     if (record?.schema !== ROOM_TIMELINE_SCHEMA || record.item?.id !== ref.id) {
       // A wrong ref from a checkpoint would survive every restart. This runs outside the queue, so the next read drops the file.
-      if (state.restored) state.suspect = true
+      state.source.send({ type: 'DRAW_FAILED' })
       throw new TypeError('ROOM_TIMELINE_INVALID')
     }
     return withSender(record.item)
@@ -154,13 +158,14 @@ export class RoomTimeline {
   async #saveLater(file) {
     const state = this.state, { ino, offset } = state
     const step = Math.max(this.checkpointStepBytes, Math.min(ROOM_CHECKPOINT_MAX_STEP, offset / 16))
-    if (this.saving || offset < this.checkpointMinBytes || offset - state.checkpointOffset < step) return
+    if (this.save.value === 'saving' || offset < this.checkpointMinBytes || offset - state.checkpointOffset < step) return
     const tailHash = await this.#tailHash(file, offset)
     if (!tailHash) return
+    this.save.send({ type: 'SAVE' })
     this.saving = saveRoomCheckpoint(this.indexPath, { ino, offset, tailHash, refs: [...state.keys.values()] }, { stillCurrent: () => this.state === state })
       .then(done => { if (done) state.checkpointOffset = offset })
       .catch(() => {}) // a cache: a failed write costs only the next start's time
-      .finally(() => { this.saving = null })
+      .finally(() => { this.saving = null; this.save.send({ type: 'ENDED' }) })
   }
 
   // `bad` is in file order. The stderr line is the only report that names the room; it passes the module stderr mask (no quotes).
@@ -190,7 +195,7 @@ export class RoomTimeline {
   }
 
   async readAppended() {
-    if (this.state.suspect) { await rm(this.indexPath, { force: true }); this.#reset() }
+    if (this.state.source.value === 'suspect') { await rm(this.indexPath, { force: true }); this.#reset() }
     let file
     try { file = await open(this.path, 'r') }
     catch (error) { if (error.code !== 'ENOENT') throw error; return this.#reset() }
@@ -213,7 +218,7 @@ export class RoomTimeline {
           if (ref.off + ref.len > saved.offset) unconfirmed.add(ref)
         }
         offset = state.checkpointOffset = saved.offset
-        state.restored = true
+        state.source.send({ type: 'RESTORED' })
       }
       try {
         // Bounded pieces, never the whole file as one string: a log over 512 MiB (V8's string limit) made the first read throw ERR_STRING_TOO_LONG (rooms.md).

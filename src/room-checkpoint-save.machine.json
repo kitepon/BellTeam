@@ -1,0 +1,29 @@
+{
+  "id": "conversation-room-checkpoint-save",
+  "version": "1",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "no save runs; ends when a read leaves enough new log",
+      "on": {
+        "SAVE": {
+          "target": "saving"
+        }
+      }
+    },
+    "saving": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "one save writes the checkpoint in the background, no second one starts; ends when the write ends, also after a failure or a reset",
+      "on": {
+        "ENDED": {
+          "target": "idle"
+        }
+      }
+    }
+  }
+}

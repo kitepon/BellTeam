@@ -330,14 +330,14 @@ On every refresh of a conversation (change event, reconnect, return to the app),
 
 A failed extra page does not discard the merged base reads and shows no conversation error.
 
-| Held row | Event | Next |
-| --- | --- | --- |
-| unfinished, within the newest 10 or after the last held id | refresh | updated by the existing reads |
-| unfinished, older | refresh | read with `before=<successor>`; finished → no further reads for it |
-| unfinished, older | the page does not hold it, and brought rows not held | insert them; read again in this refresh with the new successor |
-| unfinished, older | the page does not hold it, and brought nothing new | read again in this refresh with the next held row after `S`; stop at the base reads' rows |
-| unfinished | the read fails | unchanged; asked again on the next refresh |
-| unfinished, older | `S` is no longer listed by the server (history replaced, or a thinking row after thinking display is turned off) | `before_at` cuts the machine rows at that time, so the answer is not simply the newest page: the row can still be in it, and is missed when 10 or more saved (non-machine) rows follow it. Step 4 moves on to the next `S` |
+| When a held row is | What a refresh does |
+| --- | --- |
+| unfinished, within the newest 10 or after the last held id | the existing reads update it |
+| unfinished and older | read it with `before=<successor>`; once it is finished it is not read again |
+| not in that page, which brought rows not held | insert them and read again in this refresh with the new successor |
+| not in that page, which brought nothing new | read again in this refresh with the next held row after `S`; stop at the base reads' rows |
+| not readable (the read fails) | nothing changes; the next refresh asks again |
+| next to an `S` the server no longer lists (history replaced, or a thinking row after thinking display is turned off) | `before_at` cuts the machine rows at that time, so the answer is not simply the newest page: the row can still be in it, and is missed when 10 or more saved (non-machine) rows follow it. Step 4 moves on to the next `S` |
 
 The cost is one bounded page per unfinished row outside the newest 10 (usually none or one; more only while step 4 is closing in).
 

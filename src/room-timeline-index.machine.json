@@ -1,0 +1,33 @@
+{
+  "id": "conversation-room-timeline-index",
+  "version": "1",
+  "initial": "built",
+  "states": {
+    "built": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the index in memory comes from the log itself, or nothing is read yet; ends when a checkpoint is taken over, or a reset drops the index",
+      "on": {
+        "RESTORED": {
+          "target": "restored"
+        }
+      }
+    },
+    "restored": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the index began from a checkpoint; ends when a row does not draw, or a reset drops the index",
+      "on": {
+        "DRAW_FAILED": {
+          "target": "suspect"
+        }
+      }
+    },
+    "suspect": {
+      "type": "final",
+      "description": "a ref of the checkpoint is wrong; the next read deletes the checkpoint file, drops this index and reads the log in full"
+    }
+  }
+}
