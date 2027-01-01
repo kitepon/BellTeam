@@ -1249,6 +1249,10 @@ internal static class LinuxStrings
     public static string GuidedAuth_CopyUrl => Get("GuidedAuth_CopyUrl");
     public static string GuidedAuth_PasteTitle => Get("GuidedAuth_PasteTitle");
     public static string GuidedAuth_CodePrompt => Get("GuidedAuth_CodePrompt");
+    public static string GuidedAuth_AddressCopy => Get("GuidedAuth_AddressCopy");
+    public static string GuidedAuth_AddressPasteTitle => Get("GuidedAuth_AddressPasteTitle");
+    public static string GuidedAuth_AddressPrompt => Get("GuidedAuth_AddressPrompt");
+    public static string GuidedAuth_AddressSubmit => Get("GuidedAuth_AddressSubmit");
     public static string GuidedAuth_Paste => Get("GuidedAuth_Paste");
     public static string GuidedAuth_Submit => Get("GuidedAuth_Submit");
     public static string GuidedAuth_Verifying => Get("GuidedAuth_Verifying");

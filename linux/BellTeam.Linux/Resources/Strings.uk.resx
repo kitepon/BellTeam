@@ -1282,4 +1282,8 @@
   <data name="Retention_failed" xml:space="preserve"><value>Помилка у сховищі</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Перевірте перед початком</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Погодитися й почати</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>Коли після входу з’явиться сторінка, яка не відкривається, скопіюйте її повну адресу.</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Вставте повну адресу цієї сторінки</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Вставте повну адресу сторінки</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Надіслати адресу</value></data>
 </root>

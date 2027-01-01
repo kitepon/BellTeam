@@ -1282,4 +1282,8 @@ Quero configurar isto</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Ocorreu um erro no destino</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Verifique antes de começar</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Aceitar e começar</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>Quando, depois de iniciar sessão, aparecer uma página que não abre, copie o endereço completo.</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Cole o endereço completo dessa página</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Cole o endereço completo da página</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Enviar o endereço</value></data>
 </root>

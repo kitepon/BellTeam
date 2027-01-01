@@ -1282,4 +1282,8 @@ Ezt szeretném beállítani</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Hiba történt a célhelyen</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Ellenőrizze a kezdés előtt</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Elfogadom és kezdés</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>Ha bejelentkezés után egy meg nem nyíló oldal jelenik meg, másolja ki a teljes címét.</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Illessze be az oldal teljes címét</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Illessze be az oldal teljes címét</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Cím küldése</value></data>
 </root>

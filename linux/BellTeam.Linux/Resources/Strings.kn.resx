@@ -1282,4 +1282,8 @@
   <data name="Retention_failed" xml:space="preserve"><value>ಗಮ್ಯಸ್ಥಾನದಲ್ಲಿ ದೋಷ ಸಂಭವಿಸಿದೆ</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>ಒಪ್ಪಿ ಪ್ರಾರಂಭಿಸಿ</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>ಲಾಗಿನ್ ನಂತರ ತೆರೆಯದ ಪುಟ ಕಾಣಿಸಿದಾಗ, ಅದರ ಸಂಪೂರ್ಣ ವಿಳಾಸವನ್ನು ನಕಲಿಸಿ.</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. ಆ ಪುಟದ ಸಂಪೂರ್ಣ ವಿಳಾಸವನ್ನು ಅಂಟಿಸಿ</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>ಪುಟದ ಸಂಪೂರ್ಣ ವಿಳಾಸವನ್ನು ಅಂಟಿಸಿ</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>ವಿಳಾಸ ಕಳುಹಿಸಿ</value></data>
 </root>

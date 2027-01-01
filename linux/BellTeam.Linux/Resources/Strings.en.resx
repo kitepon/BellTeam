@@ -1282,4 +1282,8 @@ Please set this up for me</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>The storage reported an error.</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Check before you start</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Agree and start</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>When a page that will not open appears after you sign in, copy its whole address.</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Paste the whole address of that page</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Paste the whole page address</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Send the address</value></data>
 </root>

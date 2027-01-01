@@ -45,6 +45,7 @@ public sealed class OpenCodeTests
             const string setting = """{"id":"openCodeApiKey","title":"Google APIキー","enabled":true,"status":"enabled","guide":{"steps":["手順1"],"link":{"label":"キーを作る","url":"https://aistudio.google.com/apikey"}},"fields":[{"key":"apiKey","label":"APIキー","secret":true,"configured":true,"required":true}]}""";
             var body = path switch
             {
+                "/api/harness-auth?terminalId=rabbit" => """{"harnesses":[]}""",
                 "/api/settings" => $$"""{"settings":[{{setting}}]}""",
                 "/api/settings/openCodeApiKey" => $$"""{"setting":{{setting}}}""",
                 _ when path.StartsWith("/api/harness-auth/opencode") => """{"harness":"opencode","terminalId":"rabbit","startTerms":"利用条件","auth":null}""",
@@ -87,6 +88,34 @@ public sealed class OpenCodeTests
         await window.StartAsync();
         Assert.Equal(["利用条件"], asked);
         Assert.Equal(agreed ? ["POST /api/harness-auth/opencode/start?terminalId=rabbit {\"terms_shown\":true}"] : [], server.Writes);
+        window.Close();
+    });
+
+    // An unreachable terminal: the list still carries the terms, the status is refused.
+    private sealed class Unreachable : HttpMessageHandler
+    {
+        public readonly List<string> Writes = [];
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var path = request.RequestUri!.PathAndQuery;
+            if (request.Method != HttpMethod.Get) Writes.Add(request.Method + " " + path + " " + await request.Content!.ReadAsStringAsync(cancellationToken));
+            if (path == "/api/harness-auth?terminalId=rabbit") return new(HttpStatusCode.OK) { Content = new StringContent("""{"harnesses":[{"id":"opencode","name":"OpenCode","members":0,"startTerms":"利用条件"}]}""", Encoding.UTF8, "application/json") };
+            return new(HttpStatusCode.ServiceUnavailable) { Content = new StringContent("""{"error":"端末に接続できませんでした。"}""", Encoding.UTF8, "application/json") };
+        }
+    }
+
+    [Fact]
+    public Task TheTermsShowFromATerminalThatAnswersNoStatus() => Ui.Run(async () =>
+    {
+        var server = new Unreachable();
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, server));
+        await workspace.ConnectAsync("http://localhost:1/", listen: false);
+        var asked = new List<string>();
+        var window = new HarnessAuthenticationWindow(workspace, new("opencode", "OpenCode", 0, null), confirm: text => { asked.Add(text); return Task.FromResult(false); }, terminalId: "rabbit");
+        await window.InitializeAsync();
+        await window.StartAsync();
+        Assert.Equal(["利用条件"], asked);
+        Assert.Empty(server.Writes);
         window.Close();
     });
 

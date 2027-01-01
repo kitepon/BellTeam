@@ -15,20 +15,21 @@ internal sealed class GuidedAuthPanel : StackPanel
     private readonly Action<AuthenticationUi, object> respond;
     private readonly Func<string, bool, Task> sendText;
     private readonly Action<string> fail;
-    private readonly TextBox code = new() { PasswordChar = '•', PlaceholderText = LinuxStrings.GuidedAuth_CodePrompt, FontSize = 13, Name = "harness-auth-input" };
+    private readonly TextBox code = new() { PasswordChar = '•', FontSize = 13, Name = "harness-auth-input" };
     private readonly LiveTerminalPanel live;
     private readonly Expander disclosure;
     private AuthenticationState? auth;
     private string? session;
     private bool enabled, automatic, sending;
     private Button? submit;
+    // The sign-in whose reply is the whole address of the page that does not open, not a code (OpenCode).
+    public bool PastesAddress { get; init; }
 
     public GuidedAuthPanel(Action<Uri> open, Action<AuthenticationUi, object> respond, Func<string, bool, Task> sendText, Func<string, Task> sendKey, Action<string> fail)
     {
         this.open = open; this.respond = respond; this.sendText = sendText; this.fail = fail;
         live = new(sendText, sendKey);
         disclosure = new Expander { Header = new TextBlock { Text = LinuxStrings.GuidedAuth_TerminalDisclosure, FontSize = 13, TextWrapping = TextWrapping.Wrap }, Content = live, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, Name = "auth-terminal-disclosure" };
-        AutomationProperties.SetName(code, LinuxStrings.GuidedAuth_CodePrompt);
         code.TextChanged += (_, _) => UpdateSubmit();
     }
 
@@ -45,6 +46,8 @@ internal sealed class GuidedAuthPanel : StackPanel
         if (auth is { } before && (before.AuthUi != next.AuthUi || before.SessionId != next.SessionId)) code.Clear();
         auth = next; this.enabled = enabled; if (enabled) sending = false; submit = null;
         (code.Parent as Panel)?.Children.Remove(code);
+        code.PlaceholderText = PastesAddress ? LinuxStrings.GuidedAuth_AddressPrompt : LinuxStrings.GuidedAuth_CodePrompt;
+        AutomationProperties.SetName(code, code.PlaceholderText);
         Children.Clear(); Spacing = 14;
         var ui = next.AuthUi;
         if (Guided(next)) Card(next, ui!, canReply);
@@ -75,13 +78,14 @@ internal sealed class GuidedAuthPanel : StackPanel
             if (!string.IsNullOrEmpty(ui.Message)) Children.Add(Words(ui.Message, 13, BellTheme.Muted));
         }
         if (ui.Stage == "device_code" && !string.IsNullOrEmpty(userCode)) Children.Add(Step(LinuxStrings.GuidedAuth_CopyCodeTitle, Code(userCode)));
-        if (ui.Stage is "open_url" or "waiting" or "paste_code" or "device_code")
+        // A "waiting" step of a login nobody started has neither a link nor anything to wait for.
+        if (ui.Stage is "open_url" or "paste_code" or "device_code" || ui.Stage == "waiting" && (official is not null || state.Status == "waiting"))
         {
             var step = new StackPanel { Spacing = 10 };
             if (official is not null) step.Children.Add(Links(official));
             else if (ui.Stage != "waiting") step.Children.Add(Words(LinuxStrings.OnboardingView_Instructions_2, 12, BellTheme.Red));
-            if (ui.Stage == "paste_code") step.Children.Add(Words(LinuxStrings.GuidedAuth_CopyAfterSignIn, 12, BellTheme.Muted));
-            if (ui.Stage is "open_url" or "waiting") step.Children.Add(Waiting(LinuxStrings.GuidedAuth_WaitingBrowser));
+            if (ui.Stage == "paste_code") step.Children.Add(Words(PastesAddress ? LinuxStrings.GuidedAuth_AddressCopy : LinuxStrings.GuidedAuth_CopyAfterSignIn, 12, BellTheme.Muted));
+            if (ui.Stage is "open_url" or "waiting" && state.Status == "waiting") step.Children.Add(Waiting(LinuxStrings.GuidedAuth_WaitingBrowser));
             if (ui.Stage == "device_code") step.Children.Add(Waiting(LinuxStrings.GuidedAuth_WaitingCode));
             Children.Add(Step(ui.Stage == "device_code" ? LinuxStrings.GuidedAuth_EnterCodeTitle : LinuxStrings.GuidedAuth_OpenTitle, step));
         }
@@ -94,14 +98,14 @@ internal sealed class GuidedAuthPanel : StackPanel
             var row = new DockPanel();
             var paste = MacUi.Bordered(LinuxStrings.GuidedAuth_Paste, () => _ = PasteAsync()); paste.Name = "harness-auth-paste"; paste.IsEnabled = enabled; paste.Margin = new Thickness(8, 0, 0, 0); paste.VerticalAlignment = VerticalAlignment.Center;
             DockPanel.SetDock(paste, Dock.Right); row.Children.Add(paste); code.IsEnabled = enabled; row.Children.Add(code); step.Children.Add(row);
-            submit = MacUi.Prominent(sending ? LinuxStrings.GuidedAuth_Verifying : LinuxStrings.GuidedAuth_Submit, () =>
+            submit = MacUi.Prominent(sending ? LinuxStrings.GuidedAuth_Verifying : PastesAddress ? LinuxStrings.GuidedAuth_AddressSubmit : LinuxStrings.GuidedAuth_Submit, () =>
             {
                 var value = (code.Text ?? "").Trim(); if (value.Length == 0 || auth is not { AuthUi: { } prompt } now) return;
                 code.Clear(); sending = true;
                 if (now.CanType) _ = sendText(value, true); else respond(prompt, new { kind = "authorization_code", value });
             });
             submit.Name = "harness-auth-submit"; submit.HorizontalAlignment = HorizontalAlignment.Stretch; step.Children.Add(submit); UpdateSubmit();
-            Children.Add(Step(LinuxStrings.GuidedAuth_PasteTitle, step));
+            Children.Add(Step(PastesAddress ? LinuxStrings.GuidedAuth_AddressPasteTitle : LinuxStrings.GuidedAuth_PasteTitle, step));
         }
         if (ui.Stage == "select" && canReply && ui.CanReply)
             foreach (var choice in ui.Choices ?? [])

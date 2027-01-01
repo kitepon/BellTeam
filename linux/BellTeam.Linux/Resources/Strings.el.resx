@@ -1282,4 +1282,8 @@
   <data name="Retention_failed" xml:space="preserve"><value>Παρουσιάστηκε σφάλμα στον προορισμό</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Ελέγξτε πριν ξεκινήσετε</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Αποδοχή και έναρξη</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>Όταν μετά τη σύνδεση εμφανιστεί μια σελίδα που δεν ανοίγει, αντιγράψτε ολόκληρη τη διεύθυνσή της.</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Επικολλήστε ολόκληρη τη διεύθυνση της σελίδας</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Επικολλήστε ολόκληρη τη διεύθυνση της σελίδας</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Αποστολή διεύθυνσης</value></data>
 </root>

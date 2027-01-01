@@ -1282,4 +1282,8 @@ Vull configurar-ho</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>S’ha produït un error a la destinació</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Comprova-ho abans de començar</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Accepta i comença</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>Quan després d’iniciar la sessió aparegui una pàgina que no s’obre, copieu-ne l’adreça sencera.</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Enganxeu l’adreça sencera d’aquesta pàgina</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Enganxeu l’adreça sencera de la pàgina</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Envia l’adreça</value></data>
 </root>

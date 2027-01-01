@@ -1282,4 +1282,8 @@
   <data name="Retention_failed" xml:space="preserve"><value>నిల్వ గమ్యంలో లోపం ఏర్పడింది</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>ప్రారంభించే ముందు చూసుకోండి</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>అంగీకరించి ప్రారంభించు</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>లాగిన్ తర్వాత తెరుచుకోని పేజీ కనిపిస్తే, దాని పూర్తి చిరునామాను కాపీ చేయండి.</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. ఆ పేజీ పూర్తి చిరునామాను అతికించండి</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>పేజీ పూర్తి చిరునామాను అతికించండి</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>చిరునామా పంపండి</value></data>
 </root>

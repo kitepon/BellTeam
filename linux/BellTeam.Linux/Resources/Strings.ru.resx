@@ -1282,4 +1282,8 @@
   <data name="Retention_failed" xml:space="preserve"><value>Ошибка в месте хранения</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Проверьте перед началом</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Принять и начать</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>Когда после входа появится страница, которая не открывается, скопируйте её адрес целиком.</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Вставьте полный адрес этой страницы</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Вставьте полный адрес страницы</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Отправить адрес</value></data>
 </root>

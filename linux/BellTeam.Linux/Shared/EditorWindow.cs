@@ -36,7 +36,8 @@ public class EditorWindow : Window
         Closed += (_, _) => End(); PageClosed += End;
         Title = title; Width = 700; Height = 800; MinWidth = 600; MinHeight = 500; WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = BellTheme.ConversationBackground;
         var footer = new DockPanel { Margin = new Thickness(16) };
-        Actions.Children.Add(CloseButton); Actions.Children.Add(SaveButton); DockPanel.SetDock(Actions, Dock.Right); footer.Children.Add(Actions); footer.Children.Add(Status);
+        Actions.Children.Add(CloseButton); Actions.Children.Add(SaveButton); // The message takes the whole width above the buttons; beside them a phone leaves it a narrow column.
+        DockPanel.SetDock(Status, Dock.Top); footer.Children.Add(Status); footer.Children.Add(Actions);
         var dock = new DockPanel(); DockPanel.SetDock(footer, Dock.Bottom); dock.Children.Add(footer); scroller.Content = Body; dock.Children.Add(scroller); Content = dock;
         SaveButton.Click += async (_, _) => { if (SaveAction is not null) await RunAsync(SaveAction); };
         CloseButton.Click += (_, _) => { if (closePage is { } returnToConversation) returnToConversation(); else Close(); };

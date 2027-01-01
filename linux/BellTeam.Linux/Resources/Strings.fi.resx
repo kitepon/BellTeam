@@ -1282,4 +1282,8 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Säilytyskohteessa tapahtui virhe</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Tarkista ennen aloittamista</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Hyväksy ja aloita</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>Kun kirjautumisen jälkeen näkyy sivu, joka ei avaudu, kopioi sen koko osoite.</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Liitä sivun koko osoite</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Liitä sivun koko osoite</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Lähetä osoite</value></data>
 </root>

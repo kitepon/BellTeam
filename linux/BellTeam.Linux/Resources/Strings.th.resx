@@ -1282,4 +1282,8 @@
   <data name="Retention_failed" xml:space="preserve"><value>เกิดข้อผิดพลาดที่ปลายทางจัดเก็บ</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>โปรดตรวจสอบก่อนเริ่ม</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>ยอมรับและเริ่ม</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>หลังเข้าสู่ระบบ เมื่อมีหน้าที่เปิดไม่ได้ปรากฏขึ้น ให้คัดลอกที่อยู่ทั้งหมดของหน้านั้น</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. วางที่อยู่ทั้งหมดของหน้านั้น</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>วางที่อยู่หน้าเว็บทั้งหมด</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>ส่งที่อยู่</value></data>
 </root>

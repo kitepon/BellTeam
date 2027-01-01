@@ -1282,4 +1282,8 @@ Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Došlo je do pogreške na odredištu</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Provjerite prije početka</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Prihvati i počni</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>Kad se nakon prijave pojavi stranica koja se ne otvara, kopirajte njezinu cijelu adresu.</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Zalijepite cijelu adresu te stranice</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Zalijepite cijelu adresu stranice</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Pošalji adresu</value></data>
 </root>

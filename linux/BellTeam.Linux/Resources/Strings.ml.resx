@@ -1282,4 +1282,8 @@
   <data name="Retention_failed" xml:space="preserve"><value>ലക്ഷ്യസ്ഥാനത്ത് പിശക് സംഭവിച്ചു</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>തുടങ്ങുന്നതിന് മുമ്പ് പരിശോധിക്കുക</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>സമ്മതിച്ച് തുടങ്ങുക</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>ലോഗിൻ ചെയ്ത ശേഷം തുറക്കാത്ത ഒരു പേജ് കാണുമ്പോൾ, അതിന്റെ മുഴുവൻ വിലാസവും പകർത്തുക.</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. ആ പേജിന്റെ മുഴുവൻ വിലാസവും ഒട്ടിക്കുക</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>പേജിന്റെ മുഴുവൻ വിലാസവും ഒട്ടിക്കുക</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>വിലാസം അയയ്ക്കുക</value></data>
 </root>

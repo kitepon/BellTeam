@@ -1282,4 +1282,8 @@
   <data name="Retention_failed" xml:space="preserve"><value>儲存位置發生錯誤</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>開始前請先確認</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>同意並開始</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>登入後出現打不開的頁面時，請複製該頁面的完整網址。</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. 貼上該頁面的完整網址</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>貼上頁面的完整網址</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>傳送網址</value></data>
 </root>

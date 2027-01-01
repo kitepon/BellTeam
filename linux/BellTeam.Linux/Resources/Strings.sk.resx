@@ -1282,4 +1282,8 @@ Chcem to nastaviť</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>V cieli nastala chyba</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Pred spustením skontrolujte</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Súhlasím a začať</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>Keď sa po prihlásení zobrazí stránka, ktorá sa neotvorí, skopírujte celú jej adresu.</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Prilepte celú adresu tej stránky</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Prilepte celú adresu stránky</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Odoslať adresu</value></data>
 </root>

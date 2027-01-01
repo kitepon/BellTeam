@@ -35,7 +35,7 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
     public HarnessAuthenticationWindow(LinuxWorkspace workspace, HarnessAuthenticationOption harness, Func<string, Task<bool>>? confirm = null, string? slot = null, string? terminalId = null, string? terminalLabel = null) : base(slot is null ? harness.Name : harness.Name + " " + AccountText.SlotName(slot), workspace.ConnectionToken)
     {
         api = new(workspace.Management.Api); guided = new(address => SettingsUi.OpenExternal(address.AbsoluteUri, message => ShowStatus(LinuxStrings.HarnessAuthenticationWindow_Render_10(message))),
-            (ui, response) => _ = PerformAsync(() => api.RespondAsync(harness.Id, ui, response, Token, slot: slot, terminalId: terminalId)), SendText, SendKey, ShowStatus); this.harness = harness; this.slot = slot; this.terminalId = terminalId; this.terminalLabel = terminalLabel; install = harness.Install;
+            (ui, response) => _ = PerformAsync(() => api.RespondAsync(harness.Id, ui, response, Token, slot: slot, terminalId: terminalId)), SendText, SendKey, ShowStatus) { PastesAddress = harness.Id == SeatControlApi.OpenCodeId }; this.harness = harness; this.slot = slot; this.terminalId = terminalId; this.terminalLabel = terminalLabel; install = harness.Install;
         if (install is not null && !HarnessCliInstall.Ready(install)) { panel = new HarnessInstallPanel(api, harness.Id, harness.Name, install, Token); panel.Changed += InstallChanged; } title = slot is null ? harness.Name : harness.Name + " " + AccountText.SlotName(slot);
         this.confirm = confirm ?? (async warning => await new AuthenticationConfirmationWindow(warning).ShowDialog<bool?>(this) == true);
         agree = confirm ?? (async terms => await new AuthenticationConfirmationWindow(terms, LinuxStrings.HarnessAuthentication_TermsTitle, go: LinuxStrings.HarnessAuthentication_TermsAgree).ShowDialog<bool?>(this) == true);
@@ -50,7 +50,13 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         // It can run now: the login state is read and the install panel is gone.
         panel?.Stop(); panel = null; _ = InitializeAsync();
     }
-    public Task InitializeAsync() => !HarnessCliInstall.Ready(install) ? Task.CompletedTask : PerformAsync(() => api.StatusAsync(harness.Id, Token, slot: slot, terminalId: terminalId), clearInput: false);
+    public Task InitializeAsync() => !HarnessCliInstall.Ready(install) ? Task.CompletedTask : PerformAsync(async () =>
+    {
+        // A terminal's login is opened without its list row, and an unreachable terminal answers no status: the terms must be here before either can start it.
+        if (terminalId is not null && harness.StartTerms is null)
+            harness = harness with { StartTerms = (await api.ListAsync(Token, terminalId)).Harnesses.FirstOrDefault(row => row.Id == harness.Id)?.StartTerms };
+        return await api.StatusAsync(harness.Id, Token, slot: slot, terminalId: terminalId);
+    }, clearInput: false);
 
     private static TextBlock CardBody(string text) => new() { Text = text, FontSize = 16, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4) };
     private static Button Pill(string label, bool primary = false, bool enabled = true)

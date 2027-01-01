@@ -1282,4 +1282,8 @@ Bitte richte das ein</value></data>
   <data name="Retention_failed" xml:space="preserve"><value>Fehler am Speicherziel</value></data>
   <data name="HarnessAuthentication_TermsTitle" xml:space="preserve"><value>Vor dem Start bitte prüfen</value></data>
   <data name="HarnessAuthentication_TermsAgree" xml:space="preserve"><value>Zustimmen und starten</value></data>
+  <data name="GuidedAuth_AddressCopy" xml:space="preserve"><value>Wenn nach der Anmeldung eine Seite erscheint, die sich nicht öffnet, kopieren Sie ihre vollständige Adresse.</value></data>
+  <data name="GuidedAuth_AddressPasteTitle" xml:space="preserve"><value>2. Vollständige Adresse dieser Seite einfügen</value></data>
+  <data name="GuidedAuth_AddressPrompt" xml:space="preserve"><value>Vollständige Seitenadresse einfügen</value></data>
+  <data name="GuidedAuth_AddressSubmit" xml:space="preserve"><value>Adresse senden</value></data>
 </root>
