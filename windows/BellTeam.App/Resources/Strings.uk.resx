@@ -1274,4 +1274,8 @@
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Не вдалося прочитати налаштування строку зберігання</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>У сховищі сталася помилка</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Нічого не видалимо, доки ви не виберете й не збережете спосіб.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>Коли після входу з’явиться сторінка, яка не відкривається, скопіюйте її повну адресу.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Вставте повну адресу цієї сторінки</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Вставте повну адресу сторінки</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Надіслати адресу</value></data>
 </root>

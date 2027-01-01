@@ -1274,4 +1274,8 @@
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>ಉಳಿಸುವ ಅವಧಿಯ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>ಸಂಗ್ರಹ ಸ್ಥಳದಲ್ಲಿ ದೋಷ ಸಂಭವಿಸಿದೆ</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>ವಿಧಾನವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ ಉಳಿಸುವವರೆಗೆ ಏನನ್ನೂ ಅಳಿಸಲಾಗುವುದಿಲ್ಲ.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>ಲಾಗಿನ್ ನಂತರ ತೆರೆಯದ ಪುಟ ಕಾಣಿಸಿದಾಗ, ಅದರ ಸಂಪೂರ್ಣ ವಿಳಾಸವನ್ನು ನಕಲಿಸಿ.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. ಆ ಪುಟದ ಸಂಪೂರ್ಣ ವಿಳಾಸವನ್ನು ಅಂಟಿಸಿ</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>ಪುಟದ ಸಂಪೂರ್ಣ ವಿಳಾಸವನ್ನು ಅಂಟಿಸಿ</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>ವಿಳಾಸ ಕಳುಹಿಸಿ</value></data>
 </root>

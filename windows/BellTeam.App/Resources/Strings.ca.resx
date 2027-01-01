@@ -1274,4 +1274,8 @@ Vull configurar-ho</value></data>
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>No es pot llegir la configuració del període de conservació</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>S'ha produït un error a la destinació</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>No s’esborrarà res fins que triïs un mètode i el desis.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>Quan després d’iniciar la sessió aparegui una pàgina que no s’obre, copieu-ne l’adreça sencera.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Enganxeu l’adreça sencera d’aquesta pàgina</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Enganxeu l’adreça sencera de la pàgina</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Envia l’adreça</value></data>
 </root>

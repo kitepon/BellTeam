@@ -1274,4 +1274,8 @@ Das möchte ich einrichten</value></data>
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Einstellungen zur Aufbewahrungsdauer nicht lesbar</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>Fehler am Zielort</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Erst wenn Sie eine Methode wählen und speichern, wird etwas gelöscht.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>Wenn nach der Anmeldung eine Seite erscheint, die sich nicht öffnet, kopieren Sie ihre vollständige Adresse.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Vollständige Adresse dieser Seite einfügen</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Vollständige Seitenadresse einfügen</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Adresse senden</value></data>
 </root>

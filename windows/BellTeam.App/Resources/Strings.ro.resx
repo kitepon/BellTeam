@@ -1274,4 +1274,8 @@ Vreau să configurez asta</value></data>
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Nu se pot citi setările perioadei de păstrare</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>A apărut o eroare la destinație</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Nu se șterge nimic până nu alegi și salvezi metoda.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>Când după conectare apare o pagină care nu se deschide, copiați adresa ei completă.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Lipiți adresa completă a paginii</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Lipiți adresa completă a paginii</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Trimite adresa</value></data>
 </root>

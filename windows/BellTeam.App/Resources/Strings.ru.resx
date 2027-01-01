@@ -1274,4 +1274,8 @@
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Не удалось прочитать настройки срока хранения</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>Ошибка хранилища</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Ничего не удалим, пока вы не выберете и не сохраните способ.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>Когда после входа появится страница, которая не открывается, скопируйте её адрес целиком.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Вставьте полный адрес этой страницы</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Вставьте полный адрес страницы</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Отправить адрес</value></data>
 </root>

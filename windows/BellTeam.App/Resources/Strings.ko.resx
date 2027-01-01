@@ -1274,4 +1274,8 @@
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>보관 기간 설정을 읽을 수 없습니다</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>저장 위치에서 오류가 발생했습니다</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>방식을 선택하고 저장할 때까지 아무것도 삭제하지 않습니다.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>로그인한 뒤 열리지 않는 페이지가 나타나면 그 페이지의 주소 전체를 복사하세요.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. 그 페이지의 주소 전체 붙여넣기</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>페이지 주소 전체를 붙여넣기</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>주소 보내기</value></data>
 </root>

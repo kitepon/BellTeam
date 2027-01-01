@@ -1274,4 +1274,8 @@
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Αδυναμία ανάγνωσης των ρυθμίσεων διατήρησης</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>Παρουσιάστηκε σφάλμα στον προορισμό</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Τίποτα δεν θα διαγραφεί μέχρι να επιλέξετε μέθοδο και να αποθηκεύσετε.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>Όταν μετά τη σύνδεση εμφανιστεί μια σελίδα που δεν ανοίγει, αντιγράψτε ολόκληρη τη διεύθυνσή της.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Επικολλήστε ολόκληρη τη διεύθυνση της σελίδας</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Επικολλήστε ολόκληρη τη διεύθυνση της σελίδας</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Αποστολή διεύθυνσης</value></data>
 </root>

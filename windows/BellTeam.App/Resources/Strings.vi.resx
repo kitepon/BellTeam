@@ -1274,4 +1274,8 @@ Muốn cài cái này</value></data>
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Không thể đọc cài đặt thời gian lưu</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>Đã xảy ra lỗi tại nơi lưu</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Chưa xóa gì cho đến khi bạn chọn cách và lưu.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>Sau khi đăng nhập, khi xuất hiện trang không mở được, hãy sao chép toàn bộ địa chỉ của trang.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Dán toàn bộ địa chỉ của trang đó</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Dán toàn bộ địa chỉ trang</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Gửi địa chỉ</value></data>
 </root>

@@ -1274,4 +1274,8 @@ Jeg vil sette opp dette</value></data>
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Kan ikke lese innstillingene for lagringstid</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>Det oppsto en feil på lagringsstedet</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Ingenting slettes før du har valgt en metode og lagret.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>Når det etter innlogging vises en side som ikke åpnes, kopierer du hele adressen.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Lim inn hele adressen til siden</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Lim inn hele sideadressen</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Send adressen</value></data>
 </root>

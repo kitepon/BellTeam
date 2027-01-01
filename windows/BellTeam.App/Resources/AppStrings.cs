@@ -1202,6 +1202,10 @@ internal static class AppStrings
     public static string AuthGuide_WaitingDevice => Get("AuthGuide_WaitingDevice");
     public static string AuthGuide_Step2Paste => Get("AuthGuide_Step2Paste");
     public static string AuthGuide_CodePrompt => Get("AuthGuide_CodePrompt");
+    public static string AuthGuide_AddressCopy => Get("AuthGuide_AddressCopy");
+    public static string AuthGuide_AddressPasteTitle => Get("AuthGuide_AddressPasteTitle");
+    public static string AuthGuide_AddressPrompt => Get("AuthGuide_AddressPrompt");
+    public static string AuthGuide_AddressSubmit => Get("AuthGuide_AddressSubmit");
     public static string AuthGuide_Paste => Get("AuthGuide_Paste");
     public static string AuthGuide_WaitingBrowser => Get("AuthGuide_WaitingBrowser");
     public static string AuthGuide_TerminalDisclosure => Get("AuthGuide_TerminalDisclosure");

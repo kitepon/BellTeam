@@ -1274,4 +1274,8 @@ Saya mahu sediakan ini</value></data>
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Tidak dapat membaca tetapan tempoh simpanan</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>Ralat berlaku di destinasi</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Tiada apa-apa dipadam sehingga anda memilih kaedah dan menyimpannya.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>Selepas log masuk, apabila halaman yang tidak boleh dibuka muncul, salin keseluruhan alamatnya.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Tampal keseluruhan alamat halaman itu</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Tampal keseluruhan alamat halaman</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Hantar alamat</value></data>
 </root>

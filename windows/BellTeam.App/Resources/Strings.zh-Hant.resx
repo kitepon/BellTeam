@@ -1274,4 +1274,8 @@
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>無法讀取保留期限設定</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>儲存位置發生錯誤</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>選擇方式並儲存前，不會刪除任何內容。</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>登入後出現打不開的頁面時，請複製該頁面的完整網址。</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. 貼上該頁面的完整網址</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>貼上頁面的完整網址</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>傳送網址</value></data>
 </root>

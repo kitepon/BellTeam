@@ -1274,4 +1274,8 @@ Chcę to skonfigurować</value></data>
   <data name="Retention_Reason_policy_unreadable" xml:space="preserve"><value>Nie można odczytać ustawień okresu przechowywania</value></data>
   <data name="Retention_Reason_failed" xml:space="preserve"><value>Wystąpił błąd w miejscu docelowym</value></data>
   <data name="Retention_NoChoice" xml:space="preserve"><value>Nic nie usuniemy, dopóki nie wybierzesz i nie zapiszesz metody.</value></data>
+  <data name="AuthGuide_AddressCopy" xml:space="preserve"><value>Gdy po zalogowaniu pojawi się strona, która się nie otwiera, skopiuj jej cały adres.</value></data>
+  <data name="AuthGuide_AddressPasteTitle" xml:space="preserve"><value>2. Wklej cały adres tej strony</value></data>
+  <data name="AuthGuide_AddressPrompt" xml:space="preserve"><value>Wklej cały adres strony</value></data>
+  <data name="AuthGuide_AddressSubmit" xml:space="preserve"><value>Wyślij adres</value></data>
 </root>

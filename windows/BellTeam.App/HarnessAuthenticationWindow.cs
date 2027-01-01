@@ -99,7 +99,8 @@ public sealed class HarnessAuthenticationWindow : EditorWindow
         var blocked = pollingFailed || Status.Text.Length != 0;
         switch (progress.Stage)
         {
-            case AuthenticationStage.Checking: card.Children.Add(SettingsUi.Text(AppStrings.HarnessAuthenticationWindow_Render_3, 13, SettingsUi.Secondary, null, new Thickness(0, 10, 0, 0))); break;
+            // A first read that failed (a terminal that cannot be reached) stays here: the press to read again.
+            case AuthenticationStage.Checking: card.Children.Add(SettingsUi.Text(AppStrings.HarnessAuthenticationWindow_Render_3, 13, SettingsUi.Secondary, null, new Thickness(0, 10, 0, 0))); if (blocked) card.Children.Add(Refresh()); break;
             case AuthenticationStage.Unknown: card.Children.Add(Refresh()); break;
             case AuthenticationStage.NeedsLogin: AddStart(AppStrings.HarnessAuthenticationWindow_Render_4, quiet: false); if (blocked) card.Children.Add(Refresh()); break;
             case AuthenticationStage.Failed:
