@@ -230,5 +230,7 @@ export function createChildStderrLog(file, { fs = { mkdir, writeFile, rename }, 
       timer.unref?.()
     },
     flush: () => { if (timer) clearTimeout(timer); return flush() },
+    // For close(): waits for what is still to be written, and writes nothing (no empty file) when nothing is.
+    settle: () => { if (!timer) return writing; clearTimeout(timer); return flush() },
   }
 }

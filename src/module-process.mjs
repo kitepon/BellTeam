@@ -527,6 +527,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
         }
         state('closed')
       } catch (error) { state(retainCloseFailure ? 'unavailable' : 'closed'); throw error }
+      finally { await stderrLog.settle() }
     })()
     return closing
   }
