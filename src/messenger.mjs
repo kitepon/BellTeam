@@ -43,13 +43,11 @@ export function userEnvelope(from, message, { replyTo = null, origin = null } = 
 }
 
 export class BellTeamMessenger extends ConversationWriter {
-  // onTurnEndは、Botのターンが終わった時にオーナーへの報告漏れを確かめる処理（turn-reports.mjs）を呼ぶ。
-  constructor({ bots, transport, logPath, store = new ConversationStore({ logPath }), assets = null, onMessage = () => {}, onTurnEnd = () => {}, requireAccess = async () => {}, admitWork = () => () => {}, now = () => new Date().toISOString(), deliveryId = randomUUID, failureFields, forwardSource = async () => null }) {
+  constructor({ bots, transport, logPath, store = new ConversationStore({ logPath }), assets = null, onMessage = () => {}, requireAccess = async () => {}, admitWork = () => () => {}, now = () => new Date().toISOString(), deliveryId = randomUUID, failureFields, forwardSource = async () => null }) {
     super({ logPath, now, id: deliveryId, onMessage, failureFields })
     this.bots = bots
     this.transport = transport
     this.assets = assets
-    this.onTurnEnd = onTurnEnd
     this.requireAccess = requireAccess
     this.forwardSource = forwardSource
     this.admitWork = admitWork
@@ -348,7 +346,6 @@ export class BellTeamMessenger extends ConversationWriter {
       onStatus: (status, error, tracking, mark) => this.appendDeliveryStatus(deliveryId, status, error, tracking, mark),
       onInterim: words => this.appendInterimWords(botId, deliveryId, words),
       onAnswer: text => this.appendInterimWords(botId, deliveryId, [{ text, kind: 'answer' }]),
-      onTurnEnd: window => this.onTurnEnd({ botId, context, ...window }),
       // peer rows show the request summary under their label (execution calls it once, when ready). Every Bot-to-Bot path (immediate, durable receipt, resume) builds its callbacks here, so the delivery.summary kind is registered the same way.
       ...(context === 'direct' ? { onSummary: text => this.appendDeliverySummary(deliveryId, text) } : {}),
     }
@@ -396,7 +393,6 @@ export class BellTeamMessenger extends ConversationWriter {
     if (replyQuote !== undefined && replyTo === undefined) throw Object.assign(new Error('REPLY_QUOTE_INVALID'), { code: 'REPLY_QUOTE_INVALID', status: 400 })
     const reply = replyTo === undefined ? null : await this.replyReference(target, replyTo, replyQuote)
     const deliveryId = this.deliveryId()
-    const startedAt = this.now()
     if (recordUser) {
       // 送った画像を会話の記録に残す。Botへ渡す一時ファイルはターンが終われば消える。
       const imageAssets = images.length && this.assets ? await this.assets.saveAll({ owner: 'user', id: deliveryId, images }) : []
@@ -408,7 +404,7 @@ export class BellTeamMessenger extends ConversationWriter {
         deliveryId, from: 'user', target, message, images, imageAssets: [...imageAssets, ...(copied?.assets ?? [])], fileAssets, delivery: 'running', replyTo: reply, origin: origin?.origin,
       }))
     }
-    return { target, message, images, files, bot, deliveryId, startedAt, check, replyTo: reply, origin: origin?.origin }
+    return { target, message, images, files, bot, deliveryId, check, replyTo: reply, origin: origin?.origin }
   }
 
   startUserTurn(prepared) {
@@ -428,11 +424,9 @@ export class BellTeamMessenger extends ConversationWriter {
   }
 
   async finishUserTurn(prepared, reply) {
-    const { target, deliveryId, startedAt } = prepared
+    const { target, deliveryId } = prepared
     if (reply?.delivery === 'steered') return { delivery: 'steered', delivery_id: deliveryId, from: target, target: 'user' }
     const result = await this.recordUserReply(prepared, reply)
-    // A saved Owner delivery hands onTurnEnd to execution, which calls it after the image tray (observation.md, r50 B4).
-    if (!prepared.turnEndByExecution) this.onTurnEnd({ botId: target, context: 'owner', startedAt, endedAt: this.now() })
     return result
   }
 

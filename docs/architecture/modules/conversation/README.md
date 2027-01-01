@@ -113,7 +113,7 @@ HTTPの機能固有handlerは`http-conversation-api.mjs`（Bot履歴/投稿/queu
 | --- | --- |
 | 実行担当の公開callback（status / interim / answer / turn-end） | Messengerが配送ID・配送先へ対応付ける |
 | 失敗の変換 | `deliveryFailureFields`が許可した失敗fieldだけへ変換する |
-| 保存 | `ConversationWriter`が直接JSONLへ追記した後に通知する。回答所有・明示返信の照合を通った回答と、SelfTurns / TurnReports / SeatTurnsの表示callbackもここへ保存する |
+| 保存 | `ConversationWriter`が直接JSONLへ追記した後に通知する。回答所有・明示返信の照合を通った回答と、SelfTurns / SeatTurnsの表示callbackもここへ保存する |
 | 部屋 | `RoomFanIn`がメンバーの行を所属する部屋の統合ログへ追記する（`RoomRegistry.appendEntries`、`rooms/ID/timeline.jsonl`） |
 | 読取り | `ConversationStore` / `RoomTimeline`が保存記録から表示用に読む（部屋は統合ログ一本）。`interim-word(kind=answer)`は`kind=message/incoming`。出力は履歴 / ページ / export と、SSEの変更topic / 対象ID |
 

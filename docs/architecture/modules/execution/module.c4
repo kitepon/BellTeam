@@ -864,8 +864,8 @@ views {
 
   dynamic view execution_conversation_delivery {
     title '会話からのnative配送とcallback'
-    conversation.parent -> execution.p_turn '固定adapter: execution.notify / turn / report (登録済みのdelivery付き)'
-    execution.lifetimes -> execution.turns 'transport.notify / turn / notifyReport'
+    conversation.parent -> execution.p_turn '固定adapter: execution.notify / turn (登録済みのdelivery付き)'
+    execution.lifetimes -> execution.turns 'transport.notify / turn'
     execution.turns -> execution.lifetimes 'claimNative: 配送一件につき一回'
     execution.turns -> execution.client 'native入力'
     execution.client -> aiterm.p_mcp_tools_stdio 'agent dispatch / steer'
@@ -883,15 +883,6 @@ views {
     execution.turns -> execution.lifetimes 'trackNativeContinuation: callbackを待つ前に実Promiseを登録'
     execution.client <- aiterm.p_mcp_tools_stdio 'native終端'
     execution.turns -> execution.lifetimes '失敗が未確認なら保持し、後の席観測でconfirmNativeSettled'
-  }
-
-  dynamic view execution_report_not_issued {
-    title '報告配送が発行前に断られた時'
-    conversation.parent -> execution.p_turn 'execution.report: notifyReport'
-    execution.turns -> execution.lifetimes 'claimNative(report)'
-    execution.turns -> execution.lifetimes 'onStatus: 失敗を保存'
-    execution.lifetimes -> runtime.p_module_runner 'delivery.status'
-    conversation.parent <- execution.p_turn '{report: unavailable, reason: not_issued}'
   }
 
   dynamic view execution_admission_diagnostic {

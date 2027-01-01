@@ -147,30 +147,11 @@ Tool images of one main turn (show_image, read_evidence_image) leave as ONE foll
 | gate passed, before `port.run` (main only; `forkInquiry` never) | `token = beginTurn(botId)` |
 | `onStatus('delivered')` returned | `completed = true` |
 | `finally`: tails, mains, ends and the refused re-drain cleared | `flushTurn(botId, token)` if completed, else `discardTurn` (stop, failure, login loss); then the turn-end report step below |
-| Owner turn (`transcript`) | the flush and the report step run one macrotask after the reply text is returned, so the reply row precedes the attachment row |
+| Owner turn (`transcript`) | the flush runs one macrotask after the reply text is returned, so the reply row precedes the attachment row |
 | flush / discard rejects | one stderr line; a delivered turn is never rejected |
 | `forget(botId)` | `forget(botId)` on the tray |
 
 The order (seat freed first) keeps the follow-up from meeting `SEAT_TURN_RUNNING`, which would strand its receipt `queued`.
-
-### Turn-end report (`onTurnEnd`) after the tray (bug-39f23a1d88ed-r50)
-
-`onTurnEnd` starts the turn report ([turn-reports.mjs](../../../../src/turn-reports.mjs)), which may send this seat a new delivery. The seat never calls it while the turn holds the seat, nor while the turn's image follow-up is still to be read: r50 called it before `tails` was cleared and before `flushTurn`, so the report request took the seat first and the 4-image follow-up was steered into the middle of it.
-
-State: `GeminiWebSeats.reports` botId -> `startedAt` of the oldest delivered turn whose report has not run (data only, memory only). No callback is kept: `onTurnEnd` of a delivery that came through the conversation child is a lease call, released when its job completes, so only the current turn's own `onTurnEnd` is called, inside its `finally`.
-
-| State | Event | Effect | Next |
-| --- | --- | --- | --- |
-| Empty | delivered turn with `onTurnEnd` | keep its `startedAt` (before the tray step) | Pending |
-| Pending | delivered turn | the older `startedAt` stays | Pending |
-| Pending | report step: `flushTurn` delivered > 0, or `tails` has the Bot | nothing is called | Pending |
-| Pending | report step otherwise (`delivered: 0`, stale, `discardTurn`, no tray, rejected flush, or a turn that failed for good, before or after `sent`) | the current turn's `onTurnEnd({startedAt: pending, endedAt: now})` | Empty |
-| Pending | the current turn has no `onTurnEnd` (the report request itself, an Owner turn outside saved deliveries) | nothing | Pending |
-| Pending | a `transcript` turn that did not complete | nothing (conversation drops a failed turn's callback); the next delivered turn takes it | Pending |
-| Pending | turn re-queued under the same ID (`BOT_AWAITING_USER` login or busy, `BOT_RATE_LIMIT_WAIT`, `BOT_BROWSER_WAIT`, `BOT_UPDATE_HOLD`), steer, fork | untouched | Pending |
-| any | `stop` (Owner, update, close), a stopped turn, `forget(botId)` | dropped / not called | Empty |
-
-An Owner turn (`transcript`) of a saved Owner delivery hands its `onTurnEnd` to the seat like any other turn (`AitermTransport.turn` forwards it); it is called after the tray step and **never awaited**, and conversation holds it until the reply row is saved ([conversation observation.md](../conversation/observation.md) "Owner turn report order"). Self-exit: the image follow-up is a delivery to this seat, and its end runs the pending report. Known limits: a follow-up that runs on a rate-limit fallback seat leaves the report pending until the next Gemini turn ends; a Body restart drops it (TurnReports' own state is memory only too).
 
 ## Entry points other than a delivery (Endless K4)
 

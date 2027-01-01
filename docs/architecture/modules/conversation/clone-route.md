@@ -30,7 +30,7 @@ The wait belongs to the lane `target#cloneId`, not to a row: the lane stops at i
 | queued | `resolveTarget` = wait, throws or exceeds the deadline | queued; lane backoff |
 | queued | release for this clone, or process start | lane backoff cleared, resolved again |
 | queued (attempt in flight) | release for this clone, then the attempt leaves the row queued | resolved again at once (release counter per lane) |
-| queued | = clone | dispatching -> notify with `{clone:{cloneId,sessionName}}`, status from `onStatus` only (no Owner turn, no reply row, no turn report) |
+| queued | = clone | dispatching -> notify with `{clone:{cloneId,sessionName}}`, status from `onStatus` only (no Owner turn, no reply row) |
 | dispatching (clone) | accepted | running/steered -> terminal (existing) |
 | dispatching (clone) | refusal proven `not_started` (includes `CLONE_GONE`, held, `AI_STOPPED`, `CLONE_STATUS_UNKNOWN`, `BOT_AWAITING_USER`, `BOT_UPDATE_HOLD`, stale generation, remote proof) | queued with lane backoff; next attempt resolves again (gone then answers main). The main seat's awaiting-user hold is never set by a clone |
 | dispatching (clone) | failure without that proof | unknown, never replayed (existing rule) |

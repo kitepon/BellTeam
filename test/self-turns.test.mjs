@@ -18,7 +18,6 @@ async function feed(pages, { changed = async () => true, state = null, shown = (
   if (state) await writeFile(statePath, JSON.stringify({ schema: 'bellteam.self-turns.v1', bots: state }))
   const reads = []
   const answers = []
-  const turns = []
   const reported = []
   const logged = []
   let generation = 0
@@ -34,13 +33,12 @@ async function feed(pages, { changed = async () => true, state = null, shown = (
     },
     read: async request => { reads.push(request); return read ? read(request) : pages.shift() },
     appendAnswer: async (...args) => answers.push(args),
-    afterTurn: value => turns.push(value),
     log: info => logged.push(info),
     report: (message, detail) => reported.push(detail ? { message, ...detail } : message),
     groupId: () => 'g-1', childResultPreface,
   })
   await service.initialize()
-  return { service, reads, answers, turns, reported, logged, statePath, cleanup: () => rm(dir, { recursive: true, force: true }) }
+  return { service, reads, answers, reported, logged, statePath, cleanup: () => rm(dir, { recursive: true, force: true }) }
 }
 
 test('初めて見るBotは今の位置から始め、過去のターンを画面へ出さない', async () => {
@@ -67,8 +65,8 @@ test('何も変わらない読みは状態ファイルを書き直さない (F34
   await cleanup()
 })
 
-test('自分から始まったターンの回答だけを出し、報告漏れの確認にかける', async () => {
-  const { service, reads, answers, turns, statePath, cleanup } = await feed([
+test('自分から始まったターンの回答だけを出す', async () => {
+  const { service, reads, answers, statePath, cleanup } = await feed([
     { status: 'delta', throughCursor: 'c2', page: { complete: true }, turns: [
       turn('b', 'prompt', '指揮官への返事', 2000),
       turn('c', 'self', '  導入まで終わりました。  ', 3000),
@@ -78,11 +76,6 @@ test('自分から始まったターンの回答だけを出し、報告漏れ�
   await service.poll()
   assert.deepEqual(reads, [{ project: '/srv/bellteam/bots/bot-r', afterCursor: 'c1', throughCursor: null, pageToken: null }])
   assert.deepEqual(answers, [['bot-r', 'g-1', '導入まで終わりました。']])
-  assert.equal(turns.length, 1)
-  assert.equal(turns[0].botId, 'bot-r')
-  assert.equal(turns[0].context, 'self')
-  assert.equal(turns[0].startedAt, new Date(2000).toISOString())
-  assert.ok(turns[0].endedAt >= new Date(3000).toISOString())
   const saved = JSON.parse(await readFile(statePath, 'utf8'))
   assert.equal(saved.bots['bot-r'].cursor, 'c2')
   assert.deepEqual(saved.bots['bot-r'].seen, ['a', 'b', 'c', 'd'])
@@ -94,7 +87,7 @@ test('Aitermの子の結果で始まったターンの回答も出す。配送�
   // 2026-10-13 22:22、リリーバイスの席の記録の形。Throughlineは改行を空白にして返す。
   const child = 'Aitermの子エージェントからの実行結果です。子の回答として扱ってください。 delivery_id=d-1 session=child harness=codex-cli launch_id=l-1 turn_id=t-1 outcome=done 担当の成果'
   const delivered = '「オーナー」からあなたへ次のメッセージが届いています。 進みを教えて'
-  const { service, answers, turns, cleanup } = await feed([
+  const { service, answers, cleanup } = await feed([
     { status: 'delta', throughCursor: 'c2', page: { complete: true }, turns: [
       { ...turn('b', 'prompt', '担当の成果を受け取ったよ。', 2000), user: child },
       { ...turn('c', 'prompt', '指揮官への返事', 3000), user: `${delivered} ${child}` },
@@ -103,7 +96,6 @@ test('Aitermの子の結果で始まったターンの回答も出す。配送�
   ], { state: { 'bot-r': { cursor: 'c1', seen: ['a'], lastCompletedAt: 1000 } } })
   await service.poll()
   assert.deepEqual(answers, [['bot-r', 'g-1', '担当の成果を受け取ったよ。']])
-  assert.deepEqual(turns.map(value => [value.context, value.startedAt]), [['self', new Date(1000).toISOString()]])
   await cleanup()
 })
 
@@ -208,7 +200,7 @@ test('書きかけの時は位置を進めず、記録が変わらなくても�
 })
 
 test('位置が古くなった時は読み直し、最後に見たターンより新しい分だけを出す', async () => {
-  const { service, answers, turns, reads, reported, logged, statePath, cleanup } = await feed([
+  const { service, answers, reads, reported, logged, statePath, cleanup } = await feed([
     { status: 'resync_required' },
     { status: 'since', throughCursor: 'c9', page: { complete: true }, turns: [
       turn('p', 'prompt', '配送したターンの回答', 5000),
@@ -217,8 +209,6 @@ test('位置が古くなった時は読み直し、最後に見たターンよ�
   ], { state: { 'bot-r': { cursor: 'c1', seen: ['old'], lastCompletedAt: 1000 } } })
   await service.poll()
   assert.deepEqual(answers, [['bot-r', 'g-1', '間に終わった報告']])
-  assert.equal(turns.length, 1)
-  assert.equal(turns[0].startedAt, new Date(5000).toISOString())
   assert.deepEqual(reads, [
     { project: '/srv/bellteam/bots/bot-r', afterCursor: 'c1', throughCursor: null, pageToken: null },
     { project: '/srv/bellteam/bots/bot-r', sinceCompletedAt: 1000 },

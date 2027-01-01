@@ -6,7 +6,7 @@ const failure = () => Object.assign(new Error('CONVERSATION_DELIVERY_PROTOCOL_IN
 })
 const key = value => JSON.stringify([value.generation, value.operationId, value.deliveryId, value.target])
 const callbackNames = { 'delivery.status': 'onStatus', 'delivery.words': 'onInterim',
-  'delivery.answer': 'onAnswer', 'delivery.summary': 'onSummary', 'turn.end': 'onTurnEnd' }
+  'delivery.answer': 'onAnswer', 'delivery.summary': 'onSummary' }
 
 // Child closures stay here; the parent owns native jobs, opaque leases and terminal proof.
 export class ConversationNative {
@@ -19,7 +19,7 @@ export class ConversationNative {
     this.awaitStarted = awaitStarted
   }
 
-  #register(bot, message, options, kind, reason) {
+  #register(bot, message, options, kind) {
     const state = this.current(), queue = options.queue
     const binding = { generation: state.context.generation, operationId: state.context.operationId,
       deliveryId: queue.groupId, target: bot.id }
@@ -30,8 +30,7 @@ export class ConversationNative {
     if (this.#deliveries.has(key(binding))) throw failure()
     this.#deliveries.set(key(binding), entry)
     const params = { deliveryId: binding.deliveryId, target: binding.target, message, queue, kinds,
-      ...(kind === 'report' ? { sourceDeliveryId: state.source?.deliveryId, reason }
-        : kind === 'fork' ? { forkId: options.forkId } : { images: options.images ?? [], ...(options.files?.length ? { files: options.files } : {}) }),
+      ...(kind === 'fork' ? { forkId: options.forkId } : { images: options.images ?? [], ...(options.files?.length ? { files: options.files } : {}) }),
       ...(options.recoveredExecution ? { recoveryId: options.recoveredExecution.recoveryId } : {}),
     }
     const accepted = this.invoke(`execution.${kind}`, params, state.context)
@@ -39,7 +38,6 @@ export class ConversationNative {
   }
 
   notify(bot, message, options) { return this.#register(bot, message, options, 'notify').accepted }
-  report(bot, message, options, reason) { return this.#register(bot, message, options, 'report', reason).accepted }
   forkInquiry(bot, message, options) { return this.#register(bot, message, options, 'fork').accepted }
 
   turn(bot, message, options) {
@@ -66,7 +64,7 @@ export class ConversationNative {
     entry.active++
     try {
       return await this.run({ ...entry.state, context,
-        source: { deliveryId: context.deliveryId, target: context.target }, inlineReport: method === 'turn.end' }, async () => {
+        source: { deliveryId: context.deliveryId, target: context.target }, }, async () => {
         if (method === 'user.complete') {
           if (entry.replied || !entry.reply || !entry.state.userSaved) throw failure()
           entry.replied = true
@@ -79,7 +77,6 @@ export class ConversationNative {
         else if (method === 'delivery.words') await entry.options.onInterim(params.words)
         else if (method === 'delivery.answer') await entry.options.onAnswer(params.text)
         else if (method === 'delivery.summary') await entry.options.onSummary(params.text)
-        else if (method === 'turn.end') await entry.options.onTurnEnd(params)
         const result = { applied: true }
         validateConversationCallbackResult(method, result)
         return result

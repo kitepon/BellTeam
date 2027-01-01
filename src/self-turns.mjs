@@ -71,11 +71,10 @@ export function resyncLogAppender(path) {
 }
 
 export class SelfTurns {
-  constructor({ bots, statePath, appendAnswer, afterTurn = () => {}, shown = () => null, consumeShown = null, observer = null, read = readObserverTurns, check = checkObserverProjects, report = message => process.stderr.write(`${message}\n`), log = info => process.stderr.write(`BellTeam self turns: resync ${JSON.stringify(info)}\n`), groupId = randomUUID, intervalMs = INTERVAL_MS, childResultPreface = readChildResultPreface }) {
+  constructor({ bots, statePath, appendAnswer, shown = () => null, consumeShown = null, observer = null, read = readObserverTurns, check = checkObserverProjects, report = message => process.stderr.write(`${message}\n`), log = info => process.stderr.write(`BellTeam self turns: resync ${JSON.stringify(info)}\n`), groupId = randomUUID, intervalMs = INTERVAL_MS, childResultPreface = readChildResultPreface }) {
     this.bots = bots
     this.statePath = statePath
     this.appendAnswer = appendAnswer
-    this.afterTurn = afterTurn
     this.shown = shown
     this.consumeShown = consumeShown
     this.observer = observer
@@ -267,9 +266,6 @@ export class SelfTurns {
       if ((stream || text !== whole) && !this.consumeShown) shown.words.length = 0
       current.seen = [...current.seen, key].slice(-SEEN_LIMIT)
       current.lastCompletedAt = Math.max(current.lastCompletedAt ?? 0, completedAt)
-      this.afterTurn({ botId: bot.id, context: 'self',
-        startedAt: new Date(startedAt ?? completedAt).toISOString(),
-        endedAt: new Date(Math.max(completedAt, Date.now())).toISOString() })
       if ((stream || text !== whole) && this.consumeShown) await this.consumeShown(bot.id, shown)
     } else {
       current.seen = [...current.seen, key].slice(-SEEN_LIMIT)

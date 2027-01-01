@@ -93,7 +93,7 @@ profiles.readのresultを全metadata配列から小さい`{revision}`へ変更�
 | `http-server.mjs`、`mcp-tools.mjs`、`seat-mcp.mjs`、`http-events.mjs` | refresh、caller資格、Map、watch | モリーの共通facade接続。SSE通知は再読込の契機で正本ではない |
 | `application-services.mjs`、`bot-administration.mjs` | preview/update、prepareStartup、session/fast保存、適用Map | async公開操作。稼働反映/receipt/停止はキロの所有を保つ |
 | `messenger.mjs`、`room-messenger.mjs`、`room-registry.mjs`、`identity.mjs`、`member-identity.mjs`、`mcp-conversation-tools.mjs` | 名簿照合・名前・room member検証 | 確定投影を読取り、変更は公開操作で再検証。対象削除の資材save停止はconversation所有 |
-| `self-turns.mjs`、`seat-turns.mjs`、`idle-sessions.mjs`、`turn-reports.mjs` | 観測対象/名前、定期処理 | 交換で停止/再生成しない。新session変更のadmissionだけ実行担当へ |
+| `self-turns.mjs`、`seat-turns.mjs`、`idle-sessions.mjs` | 観測対象/名前、定期処理 | 交換で停止/再生成しない。新session変更のadmissionだけ実行担当へ |
 | `http-{bot,conversation,goal}-api.mjs`、`call-bridge-server.mjs` | 存在/対象取得 | 公開async refresh又は確定投影。既受付の出力保存は名簿子の応答に依存させない |
 | `onboarding.mjs`、`harness-auth.mjs`、`owner-questions.mjs`、`secret-requests.mjs`、`card-timelines.mjs`、`usage/{http-api,application-features,notifications}.mjs` | create/update、資格、名前、一覧 | onboarding固定ID作成も専用認証済操作。通知/カード既保存のcallbackは投影で継続 |
 | `memory-service.mjs`、`seat-runtime.mjs`、`bot-environment.mjs`、`harness-config.mjs` | project列挙/名前解決/一回初期化 | runtime/記憶の公開操作へ必要fieldだけ渡す。再初期化やCLI writer複製をしない |
