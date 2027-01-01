@@ -184,10 +184,19 @@ export class JobTitles {
     return request
   }
 
-  async #requestIdsInHistory() {
+  // A history line is written before its master, so a failed write leaves a line that never happened. A line counts only
+  // while it is the last one for its version and the master reached that version. The master is read first: a commit
+  // that lands in between then only adds lines above it.
+  async #appliedRequestIds() {
+    const { version } = await this.current()
     let text
     try { text = await readFile(this.historyPath, 'utf8') } catch (error) { if (error.code === 'ENOENT') return new Set(); throw error }
-    return new Set(text.split('\n').filter(Boolean).map(line => JSON.parse(line).requestId).filter(Boolean))
+    const written = new Map()
+    for (const line of text.split('\n').filter(Boolean)) {
+      const { after, requestId } = JSON.parse(line)
+      written.set(after.version, requestId)
+    }
+    return new Set([...written].filter(([at, requestId]) => at <= version && requestId).map(([, requestId]) => requestId))
   }
 
   // A crash between the master rename and the request write is replayed here: approved is derived from the history line.
@@ -197,7 +206,7 @@ export class JobTitles {
     try { value = JSON.parse(await readFile(join(this.requestsPath, `${id}.json`), 'utf8')) }
     catch (error) { if (error.code === 'ENOENT') throw failure('JOB_TITLE_REQUEST_NOT_FOUND', 404); throw error }
     if (value?.schema !== REQUEST_SCHEMA || value.id !== id) throw failure('JOB_TITLE_REQUEST_FILE_INVALID', 503)
-    if (value.state === 'pending' && (applied ?? await this.#requestIdsInHistory()).has(id)) {
+    if (value.state === 'pending' && (applied ?? await this.#appliedRequestIds()).has(id)) {
       value = { ...value, state: decided('APPROVED'), decidedAt: value.decidedAt ?? this.now().toISOString() }
       await writeText(join(this.requestsPath, `${id}.json`), `${JSON.stringify(value)}\n`)
     }
@@ -207,7 +216,7 @@ export class JobTitles {
   async requests({ state } = {}) {
     let names
     try { names = await readdir(this.requestsPath) } catch (error) { if (error.code === 'ENOENT') return []; throw error }
-    const applied = await this.#requestIdsInHistory()
+    const applied = await this.#appliedRequestIds()
     const list = []
     for (const name of names) {
       const id = name.match(/^(.+)\.json$/u)?.[1]

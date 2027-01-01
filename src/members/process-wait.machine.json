@@ -60,7 +60,7 @@
       "tags": [
         "open-ended"
       ],
-      "description": "The 15 s tick retries until Lattice has settled the connection and the owner was told. Known fault kept as is: a resolve whose connection has vanished, with the owner already told, never closes (plan members-state-faults).",
+      "description": "The 15 s tick retries until Lattice has settled the connection and the owner was told. A connection that has vanished counts as settled, for remove and resolve alike.",
       "on": {
         "SETTLED": {
           "target": "closed"

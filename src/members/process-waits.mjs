@@ -319,7 +319,8 @@ export class ProcessWaitHost {
           : [...base, '--reason', record.reason]
         const out = await this.runLattice(record.ownerId, project, args)
         record.lastLatticeOutcome = out.ok ? 'ok' : out.reason ?? 'failed'
-        record.latticeDone = out.ok || (record.settleAction === 'remove' && NEVER_ADDED.test(refusalText(out)))
+        // A remove of a never-added target and a resolve of a vanished connection both have nothing left to settle.
+        record.latticeDone = out.ok || (record.settleAction === 'remove' ? NEVER_ADDED : /connection_not_found/).test(refusalText(out))
       }
       if (!record.told && this.registry.get(record.ownerId)) {
         try { await this.messenger.sendmessage({ from: 'scheduler', target: replyTo(record), message: finalNotice(record, this.now(), natural(this.registry.get(record.ownerId))) }); record.told = true }
