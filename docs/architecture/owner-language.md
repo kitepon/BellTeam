@@ -32,16 +32,13 @@ This is not the display language of the apps. That one stays per device (System 
 
 Item title 「AIが話す言語」, first choice 「自分が書いた言語に合わせる」, note 「会話、承認の申請、工程の表題に使います。AI同士のやりとりは英語です。作業中のAIは、その作業が終わった後の会話から変わります。」, translated in the apps' own catalogs.
 
-## State
-| State | Event | Next |
-|---|---|---|
-| not set | user picks a language | set: saved, instructions regenerated |
-| set | user picks another one | set to the new one |
-| set | user picks "match what I write" | not set |
-| any | invalid value | unchanged, 400 |
-| saved | regenerating the instructions fails | the existing error answer; the value stays saved and the next refresh writes it |
-| saved | next message to a running seat that is idle and not in use | the seat is relaunched with the new instructions first, then gets the message: that answer is already in the new language |
-| saved | message to a seat that is working or still in use | it goes on with the old instructions; the first message after that work ends is answered in the new language |
+## Changing the language
+| When | What happens |
+|---|---|
+| the user picks a language, another one, or "match what I write" | saved, instructions regenerated |
+| regenerating the instructions fails | the existing error answer; the value stays saved and the next refresh writes it |
+| next message to a running seat that is idle and not in use | the seat is relaunched with the new instructions first, then gets the message: that answer is already in the new language |
+| message to a seat that is working or still in use | it goes on with the old instructions; the first message after that work ends is answered in the new language |
 
 The relaunch is the existing contract `modules/execution/rules-relaunch.md`: the language line is part of the text `rulesRevision` hashes, so a changed choice changes the revision. Nothing new is built for it. If the revision cannot be read, the message is delivered on the old instructions and the next message checks again.
 

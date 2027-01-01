@@ -25,6 +25,7 @@ import { createRunner } from './diagrams/runner.mjs'
 import deletionMachine from './members/member-deletion.machine.json' with { type: 'json' }
 import scheduleMachine from './members/schedule.machine.json' with { type: 'json' }
 import afterTurnMachine from './members/after-turn-schedule.machine.json' with { type: 'json' }
+import docsDrainMachine from './members/pending-docs-drain.machine.json' with { type: 'json' }
 
 // The saved value is what is on disk (a removal's files, a schedule's enabled); each step of it goes through the machine.
 function step(machine, state, type) {
@@ -59,7 +60,6 @@ export class BotRegistry extends Map {
   #previewBases = new WeakMap()
   #instructionWrites = new Map()
   #removalOperations = new Map()
-  #rebinds = new Map()
   #docsDrains = new Map()
 
   constructor(options) {
@@ -310,7 +310,7 @@ export class BotRegistry extends Map {
         const sources = new Set([current.terminalId, ...(current[pendingDocsSources] ?? [])])
         sources.delete(profile.terminalId)
         profile[pendingDocsSources] = [...sources]
-        this.#rebinds.set(id, (this.#rebinds.get(id) ?? 0) + 1)
+        this.#docsDrains.get(id)?.runner.send({ type: 'REBOUND' })
       }
       await this.writeProfile(profile)
       await this.refresh()
@@ -430,21 +430,26 @@ export class BotRegistry extends Map {
   drainPendingDocs(id, proceed = () => true) {
     let job = this.#docsDrains.get(id)
     if (!job) {
-      job = this.#drainPendingDocs(id, proceed).finally(() => this.#docsDrains.delete(id))
+      job = { runner: createRunner(docsDrainMachine) }
       this.#docsDrains.set(id, job)
+      job.done = this.#drainPendingDocs(id, proceed, job.runner).finally(() => {
+        job.runner.send({ type: 'ENDED' })
+        job.runner.stop()
+        this.#docsDrains.delete(id)
+      })
     }
-    return job
+    return job.done
   }
 
-  async #drainPendingDocs(id, proceed) {
+  async #drainPendingDocs(id, proceed, runner) {
     let again = true
     while (again && proceed() && this.get(id)?.[pendingDocsSources]?.length && this.terminals.syncDocs) {
       again = false
-      let profile, rebinds
+      let profile
       await this.#mutateProfile(id, async () => {
         await this.refresh()
         profile = this.get(id)
-        rebinds = this.#rebinds.get(id)
+        runner.send({ type: 'SNAPSHOT' })
       })
       const sources = profile?.[pendingDocsSources]
       if (!sources?.length || profile.terminalId === 'container') return
@@ -464,7 +469,7 @@ export class BotRegistry extends Map {
         const latest = this.get(id)
         if (!latest) return
         // A rebind during the copy: the files may have gone to a former target, or a source was written again.
-        if (this.#rebinds.get(id) !== rebinds) { again = true; return }
+        if (runner.value === 'rebound') { again = true; return }
         if (!copied.size) return
         await this.writeProfile({ ...latest, [pendingDocsSources]: (latest[pendingDocsSources] ?? []).filter(source => !copied.has(source)) })
         await this.refresh()

@@ -82,20 +82,6 @@ The Settings name is the model catalog's `display_name` (`LiveModelCatalog`, `GE
 | wiring | Body passes the catalog to the Bot API; a label change sends `{all:false, topics:['bots'], botIds, roomIds:[]}` for the listed Bots whose harness or fallback harness (`readSeatFallback`) is that one, and nothing when there are none. Without `roomIds`, `http-events` widens the event to a full reload. | integration |
 | pill text | `nonEmpty(modelLabel) ?? model`; while `activeFallback` is present, `nonEmpty(activeFallback.modelLabel) ?? activeFallback.model` and never the configured `modelLabel`. Windows and Linux/Android share one `BellTeam.Core` helper. An empty model keeps today's default wording; effort and fast mark are appended as today. An older Body sends no key, so the raw ID shows. | each app |
 
-### State (one harness's labels)
-
-| State | Event | Next |
-| --- | --- | --- |
-| empty (Body start) | `labelOf` miss, CLI catalog harness | reading; the response has no key |
-| empty or held | `labelOf` miss, any other harness (`gemini-web`) | unchanged; the response has no key |
-| reading | `labelOf` miss | reading (no second read) |
-| reading | read succeeds | held; watchers called if the map changed |
-| reading | read fails | previous map (or empty); quiet for 10 minutes |
-| reading | `HARNESS_NOT_INSTALLED` / still checking | previous map (or empty); not quiet |
-| held / empty, quiet over | `labelOf` miss, CLI catalog harness | reading |
-| any | another successful catalog read | held with the newer map; watchers called if changed |
-| any | Body restart | empty |
-
 No persisted state and no guard: nothing is refused. Limits: the first list after a Body restart can show raw IDs until the background read ends and the `bots` event makes the app read again; a renamed model keeps its old label until some catalog read happens; a remote terminal seat is labelled from the Body's catalog and shows the raw ID when that catalog does not know it.
 
 ### Effort-suffixed Antigravity IDs
