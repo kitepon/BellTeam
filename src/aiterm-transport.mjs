@@ -2693,14 +2693,24 @@ export class AitermTransport {
     const sent = exclusions && exclusionsMeta(exclusions, read.targets)
     read.digest = sent?.digest ?? null
     const readAt = this.machineStreams.beginRead()
+    const meta = sent ? { ...CALLER_META, 'aiterm/own_work_exclusions': sent } : null
     let result, extra = null
-    try { result = await client.call('pty_list', { include: ['turn', 'own_work'] }, { meta: sent ? { ...CALLER_META, 'aiterm/own_work_exclusions': sent } : CALLER_META })
-    } catch (error) { this.workState.endRead(read, null); throw error }
+    try { result = await client.call('pty_list', { include: ['turn', 'own_work'] }, { meta: meta ?? CALLER_META })
+    } catch (error) {
+      // Seats on `remote` are read per machine, so a failed local list must not skip their rows or their lost-route resume.
+      const remote = await this.remoteSeats?.routes.views(meta).catch(() => null)
+      const answered = new Set([...(remote?.rows.map(row => row.session_id) ?? []), ...(remote?.unread ?? [])])
+      this.workState.endRead({ seq: read.seq, targets: read.targets.filter(target => answered.has(target.sessionId)) },
+        { schema: 'aiterm.seat-turns.v1', seats: remote?.rows, unread: remote?.unread })
+      this.workState.endRead({ seq: read.seq, targets: read.targets.filter(target => !answered.has(target.sessionId)) }, null)
+      if (this.seatMcpSeen) this.resumeLostRoutes(bots, remote?.rows ?? [])
+      throw error
+    }
     const aiterm = result?._meta?.['aiterm/seat_turns']
     let data = genericSeatData(aiterm, result?.structuredContent?.sessions)
     // remote-route.md: seats launched on `remote` are not in this relayed list; one pty_list per machine adds their rows (same shape).
     if (data && Array.isArray(data.seats) && this.remoteSeats) {
-      extra = await this.remoteSeats.routes.views(sent ? { ...CALLER_META, 'aiterm/own_work_exclusions': sent } : null).catch(() => null)
+      extra = await this.remoteSeats.routes.views(meta).catch(() => null)
       if (extra) data = { ...data, seats: [...data.seats, ...extra.rows], unread: [...(Array.isArray(data.unread) ? data.unread : []), ...extra.unread] }
     }
     // machine-stream.md "Readers after a body restart": listed rows (with or without a turn) offer their stream reader; never breaks the seat view.
