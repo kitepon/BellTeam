@@ -25,13 +25,15 @@ Flows: dynamic view `runtime_retention_run`, `runtime_retention_codex`, `runtime
 
 ## The run
 
-| State \ event | daily timer | step succeeds | destination error | item error | Body restart |
-| --- | --- | --- | --- | --- | --- |
-| Idle | Listing (unreadable policy or unusable destination: Idle, reported) | - | - | - | Idle |
-| Listing | unchanged | next item (delete: Removing; move: Copying); none: Idle | Idle, reported | kind skipped | Idle |
-| Copying | unchanged | Checking | Idle, reported; source kept | next item; source kept | Idle; next run copies again |
-| Checking | unchanged | Removing | Idle, reported; source kept | next item; source kept | Idle |
-| Removing | unchanged | next item | - | item kept, next item | Idle; repeating it is safe |
+Whether a run is in flight is [run.machine.json](../../../../src/retention/run.machine.json) (`diagrams show runtime-retention-run`). The steps inside a run are not saved, so a restart starts over.
+
+| When | What happens |
+| --- | --- |
+| the run starts with an unreadable policy or an unusable destination | nothing is listed or removed, reported |
+| a destination fails while listing, copying, checking or removing | the run ends, reported; the source is kept |
+| a kind cannot be listed | that kind is skipped |
+| one item fails | its source is kept, the next item goes on |
+| the Body restarts | the next run lists and copies again; repeating a removal is safe |
 
 - Checking reads the copy back at the destination (size and sha256) in the same run, directly before Removing. A copy from an earlier run is never taken as proof.
 - On a NAS, the marker file is read again for each item after Checking, directly before Removing: a destination that changed in between is a destination error.
@@ -89,11 +91,7 @@ Observed with codex-cli 0.177.3 on a scratch `CODEX_HOME`: the delete follows `t
 | Removal call | `thread/delete` on an app server of its own, `codex app-server --stdio`: only `initialize`, `initialized` and `thread/delete`, one member at a time in the order above. Never the shared daemon or its control socket: a server that has a thread open deletes it while open (`codex delete` goes through a running daemon) |
 | Failure reason | Only a `result` for the request id is success. An error, 120 s without an answer or an exit without one stops the family; `CODEX_DELETE_FAILED` is logged with the item id, the member id and `error.message` (a thread another process has open answers `already has an active writer`) |
 
-| Family state \ event | listed | copy checked | read again, same | read again, differs | delete fails | Body restart |
-| --- | --- | --- | --- | --- | --- | --- |
-| Present | Copying (delete mode: Removing) | - | - | - | - | Present |
-| Copying | - | Removing | - | - | - | Present; copied again |
-| Removing | - | - | members leave leaf first; none left: Removed | Present | Present (the remaining members) | Present (the remaining members) |
+Nothing about a family's progress is saved: each run lists it again, copies it (move mode), checks the copy, reads the family again and removes it leaf first. A differing second read, a failed delete or a Body restart leaves the remaining members for the next run.
 
 Test: the real CLI on a scratch `CODEX_HOME` (skipped where there is no codex CLI); a stub that removes one file cannot show the cascade. Cases: reverted thread, `.zst` child, database-only child with history rows, fork newer than its base, a thread held open by another process (refused, file kept, reason in the log).
 

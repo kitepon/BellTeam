@@ -36,15 +36,15 @@ Protects against a Body removed with no way back (production outage 2026-12-28 2
 
 `data_moves = (direction=to-legacy AND state-untouched absent) OR runtime/data is not a directory` (an interrupted migration leaves data sealed as a file).
 
-| state | event | next state |
-|---|---|---|
-| Body running (old) | preflight fails | Body running (old), nothing changed |
-| Body running (old) | preflight passes | stopped/removed, `state-untouched` present |
-| removed | writer check or later step fails | recovery |
-| recovery, data does not move | any unrelated container | previous Body running (no check, no maintenance) |
-| recovery, data moves | writer check fails | Body absent, named blocker; operator stops it and reruns `--recover` (self-exit) |
-| recovery, data moves | writer check passes | maintenance, previous Body running |
-| any, host reboot mid-swap | rerun `--recover <saved>` | same rows; `state-untouched` persists in the saved generation, a generation without it counts as mutated. Nothing reruns it automatically; the host watchdog task of this bug owns detecting a missing Body |
+| During a Body swap, when | What happens |
+|---|---|
+| the preflight fails | the old Body keeps running, nothing changed |
+| the preflight passes | the old Body is stopped and removed, `state-untouched` present |
+| the writer check or a later step fails after the removal | recovery |
+| recovery moves no data, any unrelated container | the previous Body runs (no check, no maintenance) |
+| recovery moves data and the writer check fails | the Body stays absent and the blocker is named; the operator stops it and reruns `--recover` (self-exit) |
+| recovery moves data and the writer check passes | maintenance, then the previous Body runs |
+| the host reboots mid-swap | rerun `--recover <saved>`: the same rows. `state-untouched` persists in the saved generation, and a generation without it counts as mutated. Nothing reruns it automatically; the host watchdog task of this bug owns detecting a missing Body |
 
 | point | contract |
 |---|---|
@@ -62,13 +62,14 @@ Rollout: the checker is extracted from the selected (target) image, so the missi
 
 `prepareServerStateRuntime` prepares whatever folder is mounted at `state-data` and keeps no record of which folder that was. It keeps no `.prepared.json` receipt, deletes one left by an older release, and always returns `prepared`.
 
-| State of `state-data` | Event | Next state |
-| --- | --- | --- |
-| Not prepared, prepared, restored copy, or same folder under a new device number | `prepare` (install, update, `migrateServerState`) | Prepared |
-| Any | `prepare` finds a symlink or a non-directory (`state-data`, `memory-code`, `home`), or a chown/chmod fails | Unchanged; installer halts (rerun after fixing the path) |
-| Any | Process or host dies during `prepare` | Partly prepared; the next `prepare` completes it (every step is repeatable) |
-| Prepared by this code | `prepare` of an older release | No receipt, so it writes its own and passes |
-| Prepared | Host restart or body start | Prepared (`prepare` does not run) |
+| When `prepare` (install, update, `migrateServerState`) | What happens |
+| --- | --- |
+| runs on a folder not yet prepared, already prepared, restored from a copy, or under a new device number | prepared |
+| finds a symlink or a non-directory (`state-data`, `memory-code`, `home`), or a chown/chmod fails | unchanged; the installer halts (rerun after fixing the path) |
+| is cut by a process or host death | partly prepared; the next `prepare` completes it (every step is repeatable) |
+| is the one of an older release, after this code prepared | no receipt, so it writes its own and passes |
+
+`prepare` does not run at a host restart or a body start.
 
 Kept: the directory-type checks, owner/mode setup, and the transaction record checks in `migrateServerState`.
 
@@ -120,16 +121,18 @@ Cursorのreaderは本体の環境を継承する`docker exec`をUID/GID1001で�
 
 `remove_image` (one target image). Every error releases `image_lock` and leaves the already healthy body in place; `rm` never uses `--force`.
 
-| State (`rm` run so far) | Event | Next |
-| --- | --- | --- |
-| none | image gone | error: disappeared before cleanup |
-| one or more | image gone | removed |
-| one or more | image present, no tags (containerd store keeps a parent image untagged) | removed; no further reference check |
-| any other | a container references the image | error: new container reference |
-| any other | tags not a subset of the planned ones, or family changed (includes no tags before any `rm`) | error: tags changed |
-| any other | no tag left that was not already tried | error: no progress |
-| any other | `rm --no-prune <ref>` exit 0 | print the command row, repeat |
-| any other | `rm`, inspect or reference query fails | error |
+Each round inspects the image again.
+
+| When | What happens |
+| --- | --- |
+| the image is gone before any `rm` | error: disappeared before cleanup |
+| the image is gone after an `rm` | removed |
+| after an `rm` it is present without tags (containerd store keeps a parent image untagged) | removed; no further reference check |
+| otherwise, a container references the image | error: new container reference |
+| otherwise, the tags are not a subset of the planned ones, or the family changed (includes no tags before any `rm`) | error: tags changed |
+| otherwise, no tag is left that was not already tried | error: no progress |
+| otherwise, `rm --no-prune <ref>` exits 0 | prints the command row and repeats |
+| otherwise, `rm`, inspect or the reference query fails | error |
 
 A later run does not list an untagged image (`image ls <repo>`), so the kept parent is ignored.
 

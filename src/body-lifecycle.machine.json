@@ -1,0 +1,50 @@
+{
+  "id": "integration-body-lifecycle",
+  "version": "1",
+  "initial": "starting",
+  "states": {
+    "starting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The Body starts. Ends when startup completes, or with SIGTERM or a close.",
+      "on": {
+        "STARTED": {
+          "target": "running"
+        },
+        "STOP": {
+          "target": "stopping_start"
+        }
+      }
+    },
+    "running": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The Body serves. Ends with SIGTERM or a close.",
+      "on": {
+        "STOP": {
+          "target": "stopping"
+        }
+      }
+    },
+    "stopping_start": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Stop asked during startup: no further startup step or remote seat bind. A startup that was already past its last check still completes.",
+      "on": {
+        "STARTED": {
+          "target": "stopping"
+        }
+      }
+    },
+    "stopping": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The Body stops: close steps run to their end; Docker kills the process when the grace expires. Ends with the process.",
+      "on": {}
+    }
+  }
+}

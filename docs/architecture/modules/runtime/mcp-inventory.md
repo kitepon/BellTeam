@@ -23,22 +23,24 @@ Flows: dynamic view `runtime_cli_installed` in [module.c4](module.c4).
 
 The boot pass cannot register products for a CLI that is not there (`claude mcp add` fails with ENOENT), and before these edges nothing ran the pass again. The button path finishes the pass before usage learns the CLI is ready, so a waiting Bot is not launched without its MCP entries and hooks; its failure is kept by McpInventorySync and never fails the install. The watch covers installs made outside the button. Owner of the trigger: `createCliRegistration` (`mcp-inventory.mjs`), mounted by `application-runtime.mjs`; the state it keeps is the last reported CLI state per harness other than `checking`, in memory, seeded from `harnessCli.installed()`. A harness already marked installed (an update, or the watch echo of the button path) does not run the pass again; `installed -> not_installed -> installed` runs it again. A restart needs none of it: the boot pass sees the installed CLI. Closing the Body unsubscribes and skips the pass. Without a usage window or without seats (no McpInventory) nothing is mounted.
 
-## McpInventorySync (state x event -> next state)
+## McpInventorySync
 
-| State | Event | Next state | Exit / persistence |
-| --- | --- | --- | --- |
-| Synced | add/remove valid | Applying | store written atomically before apply |
-| Synced | invalid, reserved, non-editable | Synced | rejected, nothing written |
-| Applying | another add/remove/sync | Applying | queued on the same chain, never interleaved |
-| Applying | configureHarnesses ok | Synced | lastAppliedAt set, idle seats stopped without waiting |
-| Applying | configureHarnesses throws | ApplyFailed | store kept, error is safeMessage only |
-| Applying | configureHarnesses returns `personalFailures` (a personal MCP write or removal failed on a harness; a CLI that is not installed is not a failure) | ApplyFailed | store kept, error names harness and id, idle seats still restart for the harnesses that succeeded |
-| ApplyFailed | POST /sync, next add/remove | Applying | self-exit: retry re-applies all harnesses including removal tombstones |
-| Synced or ApplyFailed (projected) | P5 `write_failed` | ApplyFailed (projected; the stored state is unchanged) | self-exit: the next successful pass (再同期 or the 60 s timer) returns to the stored state |
-| Synced or ApplyFailed | any other configure-harnesses pass completes (boot, members, feature switch) | Synced or ApplyFailed by its `personalFailures` | `SeatRuntime.watchRegistration`, the one funnel of every pass; during Applying the apply itself decides |
-| Synced or ApplyFailed | an AI CLI becomes usable after boot: the `cli.install` effect succeeded for a harness not marked installed, or `harnessCli.watch` reports `installed` after `not_installed`, `installing` or `failed` | Applying | the same serialized re-apply as 再同期, then idle seats restart; one pass per transition (an update of an installed CLI, `checking` and the first watched report of an installed CLI do not trigger) |
-| Applying | the same CLI transition | Applying, then Applying once more | queued on the same chain, so the pass that runs last has seen the new CLI |
-| any | Body restart | Synced, or ApplyFailed if the boot configure returned `personalFailures` | `watchRegistration` replays the last completed pass to a late subscriber |
+The states are [mcp-inventory-sync.machine.json](../../../../src/mcp-inventory-sync.machine.json) (`diagrams show runtime-mcp-inventory-sync`). The state is kept in memory only.
+
+| When | What happens |
+| --- | --- |
+| a valid add or remove | the store is written atomically before the apply |
+| the request is invalid, reserved or not editable | rejected, nothing written |
+| another add, remove or sync arrives during an apply | queued on the same chain, never interleaved |
+| the apply succeeds | `lastAppliedAt` is set, idle seats are stopped without waiting |
+| `configureHarnesses` throws | the store is kept, the error is `safeMessage` only |
+| it returns `personalFailures` (a personal MCP write or removal failed on a harness; a CLI that is not installed is not a failure) | the store is kept, the error names harness and id, idle seats still restart for the harnesses that succeeded |
+| `POST /sync` or the next add or remove after a failure | re-applies every harness including removal tombstones |
+| P5 `write_failed` | shown as failed without changing the stored state; the next successful pass (再同期 or the 60 s timer) shows the stored state again |
+| any other configure-harnesses pass completes (boot, members, feature switch) | judged by its `personalFailures` through `SeatRuntime.watchRegistration`, the one funnel of every pass; during an apply the apply itself decides |
+| an AI CLI becomes usable after boot: the `cli.install` effect succeeded for a harness not marked installed, or `harnessCli.watch` reports `installed` after `not_installed`, `installing` or `failed` | the same serialized re-apply as 再同期, then idle seats restart; one pass per transition (an update of an installed CLI, `checking` and the first watched report of an installed CLI do not trigger) |
+| the same CLI transition arrives during an apply | queued on the same chain, so the pass that runs last has seen the new CLI |
+| the Body restarts | `watchRegistration` replays the last completed pass to a late subscriber, so a failed boot configure is shown |
 
 ## Per-harness delta pruning
 

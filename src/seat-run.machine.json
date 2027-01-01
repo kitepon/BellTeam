@@ -1,0 +1,72 @@
+{
+  "id": "runtime-seat-run",
+  "version": "1",
+  "initial": "running",
+  "states": {
+    "running": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The seat command runs. Ends when it is stopped (abort, output over maxBuffer), the entry exits or the pipes close.",
+      "on": {
+        "STOP": {
+          "target": "stopping"
+        },
+        "EXIT": {
+          "target": "exited"
+        },
+        "CLOSE": {
+          "target": "settled"
+        }
+      }
+    },
+    "exited": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The entry has exited and its pipes are still read to the end. Ends when they close, or with a stop.",
+      "on": {
+        "STOP": {
+          "target": "released"
+        },
+        "CLOSE": {
+          "target": "settled"
+        }
+      }
+    },
+    "stopping": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "SIGTERM is sent to the entry. Ends when it exits; the wrapper escalates to SIGKILL.",
+      "on": {
+        "EXIT": {
+          "target": "released"
+        },
+        "CLOSE": {
+          "target": "settled"
+        }
+      }
+    },
+    "released": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Stopped and the entry is gone: the pipes are destroyed. Ends when close follows.",
+      "entry": [
+        {
+          "type": "release"
+        }
+      ],
+      "on": {
+        "CLOSE": {
+          "target": "settled"
+        }
+      }
+    },
+    "settled": {
+      "type": "final",
+      "description": "The run is resolved or rejected."
+    }
+  }
+}
