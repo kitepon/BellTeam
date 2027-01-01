@@ -202,6 +202,12 @@ test('b5159a79 (a401): a configuration failure Aiterm returned keeps only its sy
   assert.equal(failure(Object.assign(new Error('plain words'), { aitermResponseReturned: true })).aiterm_error_code, undefined)
 })
 
+test('a delivery_completion failure keeps only a listed send step', () => {
+  const step = failedStep => JSON.parse(executionFailureReport('bot-a', 'delivery_completion', Object.assign(new Error('x'), { failedStep })).diagnostic_log).failedStep
+  for (const name of ['no_input', 'no_send_button', 'pictures_not_uploaded', 'send_not_submitted']) assert.equal(step(name), name)
+  assert.equal(step('page text'), undefined)
+})
+
 // BugHub b5159a79: a confirmed stop that ends a model change is not a configuration failure; any other configuration failure still files.
 test('a confirmed stop during a model change files nothing; another failure still files', () => {
   assert.equal(executionFailureReport('bot-a', 'configuration', Object.assign(new Error('stopped'), { code: 'BOT_STOPPED' })), null)
