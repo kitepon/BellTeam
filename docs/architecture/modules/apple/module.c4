@@ -667,6 +667,12 @@ views {
     apple.screens <- apple.core 'text and online state; a failed read keeps the last text'
   }
 
+  dynamic view apple_window_sizes {
+    title 'Mac: numbers of the chart and approvals windows, for a width stop that was not reproduced'
+    apple.screens -> apple.screens 'a hand resize ends or the displays change, with a chart or approvals window open'
+    apple.screens -> system.p_programs 'frames, size limits, styleMask and visible screen area to the unified log; numbers only, no window is changed'
+  }
+
   dynamic view apple_export {
     title 'Export a conversation'
     apple.screens -> apple.core 'export'
