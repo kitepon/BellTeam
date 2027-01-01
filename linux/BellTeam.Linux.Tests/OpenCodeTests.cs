@@ -13,10 +13,11 @@ public sealed class OpenCodeTests
 {
     private const string Models = """{"models":{"codex":{"efforts":[],"models":[{"id":"gpt","efforts":[],"display_name":"GPT"}]},"opencode":{"efforts":[],"models":[{"id":"google-ai-plan/gemini","efforts":[],"fuel":"trial","display_name":"Gemini（お試し）"}]}}}""";
 
-    private sealed class Server(bool offered) : HttpMessageHandler
+    private sealed class Server(bool offered, bool silentRows = false) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
+            if (silentRows && request.RequestUri!.PathAndQuery == "/api/harness-auth") return new TaskCompletionSource<HttpResponseMessage>().Task.WaitAsync(cancellationToken);
             var body = request.RequestUri!.PathAndQuery switch
             {
                 "/api/session" => """{"authenticated":true,"authMode":"local"}""",
@@ -139,6 +140,18 @@ public sealed class OpenCodeTests
         await settings.InitializeAsync(SettingsPage.Ai);
         for (var round = 0; round < 20; round++) { Dispatcher.UIThread.RunJobs(); await Task.Delay(10); }
         Assert.Equal(offered, Shown(settings).Contains("100ドル枠を使う"));
+        settings.Close();
+    });
+
+    [Fact]
+    public Task TheOpenCodeCardDoesNotWaitForTheAiRows() => Ui.Run(async () =>
+    {
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, new Server(true, silentRows: true)));
+        await workspace.ConnectAsync("http://localhost:1/", listen: false);
+        var settings = new SettingsWindow(workspace); settings.Show();
+        _ = settings.InitializeAsync(SettingsPage.Ai);
+        for (var round = 0; round < 50; round++) { Dispatcher.UIThread.RunJobs(); await Task.Delay(10); }
+        Assert.Contains("100ドル枠を使う", Shown(settings));
         settings.Close();
     });
 }
