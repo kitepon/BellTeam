@@ -328,7 +328,7 @@ On every refresh of a conversation (change event, reconnect, return to the app),
 1. After merging the existing reads, take each held server row (not a local echo) that is unfinished and that neither read returned.
 2. `S` is the held server row right after it in the merged list. Read `<conversation>/messages?limit=10&before=<S.id>&before_at=<S.at>`. The page ends just before `S`, so it holds the unfinished row. A row already returned by such a page in this refresh needs no read of its own.
 3. Upsert the returned rows by `id`. Rows of this page that are not held are inserted, in page order, right before `S`; they do not count as new messages. This page changes only rows: not `has_more`, the older-page cursor, the scroll position or the unread mark.
-4. If the page does not hold the row, repeat in the same refresh: with the new successor when the page brought a row that was not held, otherwise with the next held row after `S`. Stop when the row is returned or the cursor reaches the rows of the base reads. Each step adds a row or moves the cursor forward, so it ends.
+4. If the page does not hold the row, repeat in the same refresh: with the new successor when the page brought a row that was not held, otherwise with the next held row after `S`. Stop when the row is returned or the cursor reaches the rows of the base reads. Each step adds a row or moves the cursor forward, so it ends. A row a whole walk did not return is gone from the server: the client may keep it and not walk for it again until it reloads the list (the Apple app does).
 
 A failed extra page does not discard the merged base reads and shows no conversation error.
 

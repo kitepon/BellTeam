@@ -1137,18 +1137,16 @@ private struct ConversationContent: View {
                     }
                 }
                 guard byPage else { return finishRefresh() }
-                // A server from before that read: one page per row. The re-read walks a copy and its pages reach `timeline` in one write after the last read.
-                var walked = timeline
-                var pages: [(rows: [TimelineMessage], before: String)] = []
-                await rereadUnfinishedRows(base: base, timeline: { walked },
-                                           upsert: { pages.append(($0, $1)); return walked.upsert($0, before: $1) }) { successor in
+                // A server from before that read: one page per row. The pages reach `timeline` in one write after the last read.
+                let walk = await rereadUnfinishedRows(base: base, timeline: timeline) { successor in
                     let path = historyPath("limit=\(ConversationHistoryPage.refreshPage)&before=\(ConversationHistoryPage.query(successor.id))&before_at=\(ConversationHistoryPage.query(successor.at))")
                     let older: ListResponse<TimelineMessage> = try await store.api.get(path, timeout: ConversationHistoryPage.readTimeout)
                     return older.items
                 }
                 var reread = timeline
-                for page in pages { _ = reread.upsert(page.rows, before: page.before) }
-                write(reread)
+                reread.apply(walk)
+                // A row found gone changes no drawn row, so it is kept even without a redraw of the list.
+                if reread.revision != timeline.revision || reread.goneRows != timeline.goneRows { timeline = reread }
             } else {
                 let page: ListResponse<TimelineMessage> = try await store.api.get(latestPath, timeout: ConversationHistoryPage.readTimeout, conditional: true)
                 let queued = try await waiting
