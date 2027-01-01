@@ -1,6 +1,6 @@
 # Harness list for the apps (server-app contract)
 
-Design of opencode-shared-20270102/d3-princess-apps. Agreed by Princess (apps) and Belorta (members, server side). Table: [harness-table.md](modules/members/harness-table.md). Code was read on origin/main c4d932b80; nothing here was run.
+Design of opencode-shared-20270102/d3-princess-apps. Belorta's read (members, server side), accepted by Princess (apps) with two changes: no `firstSetup` use, and `planMode` added. Table: [harness-table.md](modules/members/harness-table.md). Code was read on origin/main c4d932b80; nothing here was run.
 
 ## Port
 `GET /api/harnesses`, members. Same sign-in as `GET /api/models`. Derived from the harness table.
@@ -19,7 +19,7 @@ Design of opencode-shared-20270102/d3-princess-apps. Agreed by Princess (apps) a
 
 - Only harnesses this distribution serves, whatever is installed or signed in. Availability stays in `GET /api/models` and `/api/harness-auth`, both unchanged.
 - No `firstSetup` use: `GET /api/setup` already lists its own rows, and no app would read it here.
-- No account slots: the apps show them from `GET /api/harness-accounts`.
+- No account slots: the apps show them from `GET /api/accounts`.
 - New fields and uses may be added; a meaning never changes.
 
 ## Rules in every app
