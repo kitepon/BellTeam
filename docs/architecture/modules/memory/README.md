@@ -4,10 +4,11 @@
 
 短期/長期記憶・知識の内容、保存形式、検索と索引、業務factory/dispatcherを持つ。席proxy・起動停止・版交換はエピネル、親の安定facadeとassemblyはモリー。保存先とbackup運用の既存責任は変えない。
 
-接続の正本は[module.c4](module.c4)。全体の[機能図](../diagrams/README.md)と[担当・変更手順](../../module-ownership.md)から、呼出元と依存先を辿る。
+呼出元と依存先は[module.c4](module.c4)と[担当・変更手順](../../module-ownership.md)から辿る。
 
-## 現行図の正本
+## 図と説明の正本
 
+- 機能図・データの流れ・状態の有無：[module.c4](module.c4)
 - [保存・検索・索引](details.md)
 - [単体更新の業務factoryと処理完了](update.md)
 

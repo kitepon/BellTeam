@@ -47,15 +47,15 @@ export function createVendor({ host, open, record, now = () => new Date(), every
     const hour = Math.floor(now().getTime() / HOUR)
     for (const [key, sum] of sums) if (all || sum.hour !== hour) {
       sums.delete(key)
-      record({ time: now().toISOString(), request_id: randomUUID(), caller: sum.caller, item: sum.item, via: 'caller-socket', action: sum.action, count: sum.count, hour: new Date(sum.hour * HOUR).toISOString() }, sum.outcome)
+      record({ time: now().toISOString(), request_id: randomUUID(), caller: sum.caller, item: sum.item, held: sum.held, via: 'caller-socket', action: sum.action, count: sum.count, hour: new Date(sum.hour * HOUR).toISOString() }, sum.outcome)
     }
   }
   every(() => flush(false), 60000)?.unref?.()
   const count = (rec, action, outcome) => {
     flush(false)
-    const key = [rec.caller, rec.item, action, outcome].join('\0'), sum = sums.get(key)
+    const key = [rec.caller, rec.item, action, outcome, rec.held].join('\0'), sum = sums.get(key)
     if (sum) return void sum.count++
-    sums.set(key, { caller: rec.caller, item: rec.item, action, outcome, count: 1, hour: Math.floor(now().getTime() / HOUR) })
+    sums.set(key, { caller: rec.caller, item: rec.item, held: rec.held, action, outcome, count: 1, hour: Math.floor(now().getTime() / HOUR) })
     if (outcome !== 'granted') record({ ...rec, request_id: randomUUID(), action }, outcome)
   }
 
@@ -65,6 +65,7 @@ export function createVendor({ host, open, record, now = () => new Date(), every
     const rec = { time: now().toISOString(), request_id: randomUUID(), caller: null, item, via: request.via }
     const gate = await open(request, item) // identify, authorize, then the item read; nothing is read without the grant
     rec.caller = gate.caller
+    if (gate.held) rec.held = gate.held
     const line = (outcome, extra = {}) => record(rec, outcome, { action: request.action, ...extra })
     const failed = code => ({ outcome: 'error', code })
     if (gate.outcome !== 'granted') { line(gate.outcome, gate.opClass ? { op_class: gate.opClass } : {}); return gate.outcome === 'error' ? failed('unavailable') : { outcome: gate.outcome, code: 'refused' } }

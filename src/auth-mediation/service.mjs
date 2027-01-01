@@ -21,7 +21,11 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, lab, 
   let adminTail = Promise.resolve()
   const providers = new Map() // the parent's handle -> {session, ended, tail}; frames of one handle run in order
   const withToken = async consume => {
-    const got = await current('secret.get', {}).catch(() => ({ unavailable: true }))
+    let got
+    try { got = await current('secret.get', {}) } catch (error) { // the call failed: that is not "no token"
+      process.stderr.write(JSON.stringify({ component: 'auth-mediation', event: 'TOKEN_READ_FAILED', code: error?.code ?? 'unknown' }) + '\n')
+      throw itemUnreadable('token_unreachable')
+    }
     if (got.unavailable) throw itemUnreadable('no_token')
     return consume(got.value)
   }
@@ -71,9 +75,12 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, lab, 
       if (params.verb === 'token.set' || params.verb === 'token.clear') {
         if (!(await core.admin(params.botId, 'show')).policy) return { outcome: 'denied', error: 'Not an administrator.' }
         const value = params.args?.value
-        if (params.verb === 'token.set') await effect('secret.put', { value })
-        else await effect('secret.erase', {})
+        // Flushed before and after: a failing or slow store must not leave the old token's items usable.
         items.flush(); forgetTokens()
+        try {
+          if (params.verb === 'token.set') await effect('secret.put', { value })
+          else await effect('secret.erase', {})
+        } finally { items.flush(); forgetTokens() }
         return core.admin(params.botId, params.verb) // the audit line of the change; the value never goes further
       }
       return core.admin(params.botId, params.verb, params.args ?? {}, input.program)
@@ -119,6 +126,6 @@ export function createAuthMediationService({ policyPath, auditPath, opExe, lab, 
     maintainAudit: () => auditLog.maintain(),
     stopAudit: () => { core.flushVendor(); return auditLog.stop() },
     closeProviders: () => { core.flushVendor(); for (const entry of [...providers.values()]) entry.session.close() }, // also the quiesce point: the hourly vendor counts are written
-    status: (params, effect) => within(effect, async () => ({ state: (await effect('secret.get', {})).unavailable ? 'no-token' : 'ready' })),
+    status: (params, effect) => within(effect, async () => ({ state: (await effect('secret.get', {}).catch(() => ({ unavailable: true }))).unavailable ? 'no-token' : 'ready' })), // also the ready probe of a module exchange: a failing parent must not fail it
   }
 }

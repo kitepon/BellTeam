@@ -1,28 +1,12 @@
 # Linuxアプリの機能図と作業手順
 
-担当はネオン（`bot-208dcbab`）。この文書をLinux製品内部の機能図とデータの流れ図の正本とする。本体側の接続登録は[Linuxアプリ](architecture/modules/linux/README.md)、担当と変更手順は[機能担当と変更の手順](architecture/module-ownership.md)を参照する。
+担当はネオン（`bot-208dcbab`）。画面と操作の決まりはこの文書、機能図とデータの流れ図は[module.c4](architecture/modules/linux/module.c4)を正本とする。本体側の接続登録は[Linuxアプリ](architecture/modules/linux/README.md)、担当と変更手順は[機能担当と変更の手順](architecture/module-ownership.md)を参照する。
 
 オーナー裁定（2026-11-12、工程 t24）：見た目はMac、コードはWindows。画面・配置・部品・状態の印・操作の流れ・文言はMac版（`ios/`、Mac Catalyst）に揃える。コードはWindowsアプリの共通部品`windows/BellTeam.Core`（plain `net10.0`）をそのまま参照し、Linuxで新しく作るのは画面の層だけとする。画面の部品はAvalonia（.NET 10）。OSの違いだけをLinuxの作法へ置き換える（⌘→Ctrl、窓の操作はデスクトップ環境の装飾、通知はfreedesktop通知）。Mac版の購入とAPNsの登録は移植しない（Windowsと同じ）。
 
 ## 機能図
 
 ### BellTeam device roles
-
-```mermaid
-flowchart LR
-  Settings[Settings · Account] --> Role[Shared DeviceRoleCard]
-  Role --> Desktop[LoginBilling DesktopLocal and KeyholeClient]
-  Desktop --> Key[Registered BellTeam device key and role sign-in]
-  Desktop -->|Signed role read and recovery| Body[Selected BellTeam body · /api/device-roles]
-  Desktop -->|Sealed return link| Child[Device that issued the bound participation code]
-  Settings --> Billing[Existing purchase and receipt form]
-  Gate[LinuxAccountGate · first screen] --> Local[DesktopLocal with KeyholeSetup · DeviceKeys BellTeam.DeviceRoles]
-  Local -->|Parent's signed add from the QR or the pasted return link| Pending[pending-add.json in the app's data folder]
-  Enter[MainWindow.EnterAsync · Ready] --> Sync[LinuxAccountStore.SyncAsync]
-  Pending --> Sync
-  Sync -->|keys/accept, then keys/me| Body
-  Sync -->|401 not_signed_in with a kept reply = removed, once| Revoked[SignOutLocal, Revoked event, first screen returns]
-```
 
 The settings page fixes the selected body origin for this card's lifetime. A stored device key is enough to read its registered role even when the role form has no saved sign-in. A registered child confirms promotion and picks Apple or Google. The library verifies that fresh sign-in against the account bound to the original key. The body retains the entry and its remaining children, and removes the previous parent key. A parent can verify a bound code, confirm adding the child, and copy or show the sealed return link. Key and role sign-in storage are separate from the existing purchase and receipt form. A keyless installation keeps its current access and purchase state. [Body contract](architecture/modules/usage/device-roles.md).
 
@@ -36,42 +20,6 @@ Startup order and the AI gate (both Linux and Android): see the state table in [
 
 Cloudflare Access sign-in (F11): `LoginView` runs `DesktopAccessSession.LoginAsync` (`AccessLogin.cs`): read the application's AUD from the edge's login redirect (`kid`), open the system browser at `<app>/cdn-cgi/access/cli` with an ephemeral X25519 public key, poll `https://login.cloudflareaccess.org/transfer/<key>` (cloudflared's own flow; no loopback listener, no embedded browser), open the NaCl box answer with the private key (BouncyCastle X25519 and XSalsa20-Poly1305, own HSalsa20) and keep `app_token` as `CF_Authorization` in a 0600 file per host. `BellApi` sends it as the cookie (Core `AccessCookies`); it is read again before each connection while its own `exp` holds, and Sign Out and Delete Account remove it. Verified: the crypto against tweetnacl output, the URL, the polling and the token reading in `AccessLoginTests`; not verified: a live Access-protected server.
 The shared role card reads user-facing text and accessibility labels from the Linux resource catalog, which Android also links.
-
-```mermaid
-flowchart LR
-  user[利用者] --> ui[Linux画面・操作<br/>linux/BellTeam.Linux<br/>Avalonia]
-  ui --> ws[会話の状態・一覧・送信・SSE・再接続・下書き<br/>Workspace&lt;TImage&gt; in BellTeam.Core]
-  ui -->|Room message avatar| memberDm[MessageCard → MainWindow.Select]
-  memberDm -->|Sender's directory entry → DM history| ws
-  ui --> core[通信・モデル・工程表・相関図・更新・端末設定<br/>windows/BellTeam.Core]
-  ui --> chart[Chart window and shared toolbar<br/>LatticeWindow / LatticeChartPage]
-  chart -->|Settings gear in tree, lanes and history| reminders[Chart reminder sheet<br/>LatticeReminderSettings]
-  reminders -->|Existing authenticated BellApi and LatticeChart.BackoffMs| core
-  ui --> abx[決裁箱の入口の行と窓<br/>ApprovalsHub・ApprovalsWindow<br/>linux/BellTeam.Linux]
-  abx -->|Approvals（言葉と判定）・BellApi（by-decision・連携の接続）| core
-  abx -->|IApprovalSource：ClientApprovalSource＝Kitepon.ApprovalBox.Client（部品がGET /v1/auth/config のpeer_channelを読んで、/v1かこの端末の/pc/v1を選ぶ）| abxsrv[Approval Box&lt;br/&gt;approval-box.kitepon.dev /auth/v1・/v1・（/pc/v1）&lt;br/&gt;2つ目のログイン部品のpassをBearer]
-  ws --> core
-  ws -->|Messages: every loaded row| rows[会話の行の窓 MessageWindow<br/>Core。新しい方からN行だけ]
-  rows -->|drawn rows| card[MessageCard<br/>MainWindow・PhoneShell]
-  ui -->|IImageCodec&lt;Bitmap&gt;・UIスレッド| ws
-  core -->|HTTP API・SSE| integration[BellTeam共通入口<br/>モリー]
-  core --> local[このPCの設定・認証情報<br/>~/.local/share/BellTeam]
-  ui --> account[アカウント画面・最初の起動の関門<br/>LinuxAccountCard・LinuxAccountGate・QrView<br/>a540 契約1.36 §10 ローカル形式のデスクトップ部]
-  account -->|Google・Appleのサインイン・QRの要求・返事の確認・期間・サインアウト| lib[login-billing Desktop<br/>Kitepon.LoginBilling.Desktop DesktopLocal]
-  lib --> pass[ローカルの記録（提供元・本人の識別・受け取った返事）所有者だけ読める<br/>LocalStore.ForApp ~/.local/share/BellTeam/login-billing/local]
-  lib -->|Googleのサインインと公開鍵だけ| google[Google<br/>accounts.google.com・oauth2.googleapis.com・公開鍵]
-  lib -->|Appleのサインインと公開鍵だけ。戻りはライブラリの静的な戻りページ（https://login-billing.kitepon.dev/apple-return。トークンはURLの断片に載り、ページの置き場へは届かない）が127.0.0.1へ渡す| apple[Apple<br/>appleid.apple.com・公開鍵]
-  lib -->|Appleの戻り1行（時刻・届いた項目・Appleのエラーコード。トークン・code・subjectは入れない）| devlog[このアプリ自身のログファイル ~/.local/share/BellTeam/apple-return.log（0600）。どこへも送らない]
-  lib <-->|同じネットワーク（同じLAN）・直接・暗号化| phone[購読しているスマホ<br/>QRを読み、返事を直接送る]
-  ui --> notify[freedesktop通知<br/>org.freedesktop.Notifications]
-  ui --> seat[座席の許可待ちの入口（seat-approval-clients。契約 execution/seat-approvals.md）<br/>SeatApprovalBar：会話の列の上（起動できない理由の下）と、一覧の行の「承認待ち」<br/>linux/BellTeam.Linux、Androidへ共通リンク]
-  seat --> ws
-  ws -->|"GET /api/seat-approvals・POST …/:id/answer・SSE seat_approvals（アニスのCore SeatApprovals）"| integration
-  ui --> single[1利用者1窓<br/>$XDG_RUNTIME_DIR のUnixソケット]
-  release[公開版 linux-app<br/>GitHub Releases・publish-linux-app.yml] -->|tar.gz・SHA256SUMS| install[install-linux.sh]
-  install --> files[~/.local/lib/BellTeam・~/.local/bin/bellteam<br/>.desktop・アイコン]
-  integration --> server[BellTeam本体の各機能]
-```
 
 - `BellTeam.Core`の所有者はアニス。LinuxはそのままProject参照で使い、Coreを変える時は小さなPRでアニスをレビューに入れる。条件はWindowsの挙動を変えないこと、[Windowsアーキテクチャ](windows-architecture.md)のCoreの節を同じ差分で更新すること、実行したBellTeam.Testsの範囲をPRに書くこと（2026-11-12 アニス合意）。
 - `Workspace`（会話一覧・会話・送信・SSE・再接続・下書き）はWindowsの`BellTeam.App`からCoreへ移し、画像の型とUIスレッドへの戻りだけを各アプリが渡す。Windowsは`Workspace : Core.Workspace<BitmapSource>`で呼び出し側を変えない。
@@ -92,29 +40,9 @@ Linux and Android use the same `MemberEditorWindow` and `ModelPicker`. Changing 
 
 Linux and Android share the account rows and confirmation page. The Claude 1st/2nd rows and the Antigravity account row (a limit recorded from its individual quota, `harness: antigravity`, slot `1st`, scope `all`) use the same page; the route is `POST /api/accounts/:harness/:slot/limits/reset` ([contract](architecture/modules/integration/README.md#account-limit-reset)) and clients reach limits only through it. The action is available when the selected slot has recorded limits with IDs. The confirmation displays the selected slot and its observed limits, then sends the captured `(scope, limitId)` pairs exactly once per explicit confirmation. The response displays the remaining limits, including when nothing was cleared. A legacy endpoint shows that the action is unavailable. Closing a successful confirmation refreshes the existing account rows and settings summary.
 
-```mermaid
-flowchart LR
-  settings[AI authentication settings] -->|GET accounts| api[Shared HarnessAccountsApi]
-  api -->|Selected slot and identified limits| confirm[Shared limit reset confirmation]
-  confirm -->|POST selected slot with captured observations| api
-  api -->|Cleared scopes and remaining limits| confirm
-  confirm -->|Close after a result| settings
-```
-
 ## OpenCode seats (Linux and Android)
 
 The server owns every fact (`/api/models`, `/api/settings`, `/api/harness-auth`, failure texts); the client only draws them. The key `opencode` is listed only when the seat may use it, `display_name` names the fuel, and credit models are listed only while the switch is on. Install, sign-in and failure messages use the existing rows. Both platforms use the same views.
-
-### OpenCode functions and data
-
-```mermaid
-flowchart LR
-  models["GET /api/models"] -->|key opencode, display_name names the fuel| picker[ModelPicker: CLI and model]
-  settings["GET /api/settings item openCodeCredit"] --> row[Settings, AI page: OpenCode row]
-  row --> editor[FeatureEditor: one switch]
-  editor -->|"PATCH /api/settings/openCodeCredit {enabled}"| server[(BellTeam server)]
-  picker -->|"save harness=opencode, model"| server
-```
 
 ### OpenCode screen states
 
@@ -133,16 +61,6 @@ stateDiagram-v2
 
 The Linux main window and the Android phone shell attach the same `SeatControlBar` to the selected member. Rooms have no seat controls. The bar uses the Core `SeatControlApi` and the execution [capabilities contract](architecture/modules/execution/seat-capabilities.md). The existing inspector displays seat liveness from `seat.temporary_availability` and `seat.state`, separately from each operation’s capability status. The typed capability read distinguishes a legacy endpoint, a missing member, and an unavailable observation. Partial valid responses retain any known per-operation status. Saved settings come from the roster or the mode write receipt. Effective values come from the running seat and show as unconfirmed when the server has no observation. The mode write receipt alone determines whether the UI reports live application.
 
-```mermaid
-flowchart LR
-  shell["MainWindow / PhoneShell"] --> bar[SeatControlBar]
-  roster["Workspace roster"] -->|Saved model, effort, and modes| bar
-  bar -->|Capabilities, inspection, mode write, MCP reconnect| api[Core SeatControlApi]
-  api -->|Typed capability read, seat liveness, operation status, observed values, appliedLive| bar
-  bar -->|Read catalog, save profile fields| picker["ModelSelection and profile PATCH"]
-  picker -->|Catalog restrictions and localized effort| bar
-```
-
 ### Composer band layout
 
 In a direct chat the band under the message list reads, top to bottom: the working line, the input, the goal chip, the saved-settings strip. The working line (`WorkingLine`) is one small left-aligned line of the server's `workingWord` (Core `Workspace.DirectWorkingWord`; queued or plain "processing" when the server sends none) whose trailing dots are the only moving part; it has no pill, spinner or bot name, and rooms keep their per-member queue strip with stop buttons. An unset goal is a small quiet chip that keeps its tap target; a set goal is the full capsule; both open the existing goal card. The strip shows saved modes as `Plan オフ` / `Plan オン` (Plan and the Turbo / 確認あり approval axis are independent). A mode the seat cannot switch (capability `unsupported`, missing member, legacy server, or a harness without Plan) is plain text with no border or hit target; a switchable mode is a button with the existing write and receipt. There is no standing availability paragraph; only a failed capability read or a missing member shows a line.
@@ -155,36 +73,11 @@ The inline picker shares the profile editor's model and Fast rules. It keeps the
 
 Linux and Android share `MachineEntry` for the existing machine timeline and folds. The [history and SSE projection](architecture/modules/conversation/machine-stream.md#tool-details-edit-diffs-and-command-exit-codes-t3-tool-details) supplies optional `machine_event.tool.detail`, decoded by Core's `MachineTool.Detail`. The same row opens on either platform to show supplied file paths, patches or before/after text, and command exit codes. The server's truncation flag labels partial file text. A row without supported detail retains its existing summary or text.
 
-```mermaid
-flowchart LR
-  projection["Conversation history and SSE"] --> data["Core MachineTool.Detail"]
-  data --> row["Shared MachineEntry"]
-  row --> display["Collapsed history row → inline read-only details"]
-  row --> plain["Existing text when detail is absent"]
-```
-
 The inline activity disclosure adapts the interaction in T3 Code's [MessagesTimeline.tsx](https://github.com/pingdotgg/t3code/blob/c4afcda4a5b8a605e5a3160e9b2051e3f33f6bc2/apps/web/src/components/chat/MessagesTimeline.tsx). The Avalonia implementation uses BellTeam controls.
 
 ## Terminal workspace and member assignment
 
 Linux and Android share Terminal details and the Terminal and Member editors. The detail shows the registered workspace folder when the server supplies it and refreshes from the saved terminal record. Both editors use Core's localized folder errors with the selected terminal OS. The Terminal add form shows the workspace default for the selected OS and SSH user; the server resolves the default on registration. In the edit form, the existing folder picker reads the registered terminal's directories and can create a folder. Choosing a folder updates the draft; saving writes `workspaceRoot` to the terminal. The Member editor selects the terminal or This BellTeam and sends only `terminalId` for the assignment. The server derives the seat directory under the current workspace root.
-
-```mermaid
-flowchart LR
-  terminal[Shared Terminal editor] -->|Browse or create a folder| picker[Shared S6 folder picker]
-  picker -->|GET folders or POST folder for the registered terminal| terminals[Terminals HTTP API]
-  picker -->|Chosen absolute path| terminal
-  terminal -->|PUT terminal registration with workspaceRoot| terminals
-  terminals -->|Registered terminal with workspaceRoot| detail[Shared Terminal detail]
-  terminals -->|Folder refusal code| errors[Core localized terminal error text]
-  members -->|Folder refusal code| errors
-  errors -->|Message for the selected OS| terminal
-  errors -->|Message for the selected OS| member
-  member[Shared Member editor] -->|GET list of registered terminals| terminals
-  member -->|POST or PATCH profile with terminalId| members[Members HTTP API]
-  terminals -->|Current terminal workspace root| members
-  members -->|Derived workspaceRoot / bots / botId| cwd[Remote seat directory]
-```
 
 ## Rate-limit fallback settings
 
@@ -192,57 +85,15 @@ Linux and Android open the same Avalonia page from the Settings list. Each patte
 
 The pattern cards read the account limits snapshot with `GET /api/accounts?limitScopes=exact`. Shared Core evaluates the saved order using the snapshot's `knownLimited` for Claude and per-slot limits for the other harnesses. When the Claude field is missing, evaluation stops at a Claude step because its eligibility is unknown. When the home is limited, the first usable fallback row has a tinted surface, an accent edge and emphasized text. Accounts are read independently of the settings draft and save recovery.
 
-```mermaid
-flowchart LR
-  settings[SettingsWindow] --> editor[Fallback list and pattern editor]
-  editor -->|Read settings and choices| api[BellApi: authenticated owner connection]
-  api -->|GET rateLimitFallback and GET models| server[Public HTTP API]
-  editor -->|GET accounts with limitScopes=exact| api
-  api -->|Claude knownLimited and other harness slot limits| evaluate[Shared Core evaluates the saved order]
-  evaluate -->|First usable fallback, when determined| active[Active model row in saved pattern]
-  editor -->|Validate homes, then PATCH expectedRevision and patterns| api
-  api -->|Confirmed write| editor
-  api -->|409 or write outcome unknown| recover[Keep draft and read latest record]
-  recover -->|Unknown write and ordered patterns match| editor
-  recover -->|Latest record available for comparison| choice[Use server settings or save draft explicitly]
-  choice -->|Use server settings| editor
-  choice -->|Save draft against latest revision| api
-```
-
 The request and response follow the [Usage settings contract](architecture/modules/usage/rate-limit-fallback.md). The page saves only on an explicit action. A 409 or an unconfirmed PATCH keeps the draft and reads the latest server record before offering another write. When the latest ordered patterns and steps match the unconfirmed write, the page confirms the save. Otherwise the page shows the retained draft and the latest server settings. The Owner can use the server settings or explicitly replace them with the draft using the latest revision. Another 409 or unconfirmed write repeats the reconciliation. Failed reads retry with the shared connection backoff, and a manual retry advances the pending attempt. Selecting another settings page, closing Settings, or leaving the connection cancels pending requests. On Android, returning to the category list and reopening Fallback preserves the current draft.
 
 Screens are checked on the real binary (no stored fixture screenshots).
 
 ## AI Authentication & Switch limits
 
-```mermaid
-flowchart LR
-  settings[Shared AI Authentication & Switch] --> exact[Core HarnessAccountsApi]
-  exact -->|GET accounts with limitScopes=exact| server[Public owner HTTP API]
-  server -->|Harness, slot and individual scope records| rows[Per-scope local recovery time or unknown]
-  rows -->|Reflect Reset confirmation captures scope and limit ID| exact
-  exact -->|POST conditional reset for that harness and slot| server
-  server -->|Reset receipt| rows
-```
-
 ## Memory control settings
 
 Linux and Android open the same Avalonia page (`SettingsPage.Memory`, `SettingsMemory.cs`) from a button on the Advanced page. It is Owner only: the server answers 403 to an internal caller, and an older server answers 404 or 503, which the page shows as unavailable. The shared Core part (`windows/BellTeam.Core/MemoryBudget.cs`, `PlanningApi`) holds the models, the range checks and the five calls; the Windows and Apple screens use the same contract. The server contract is [memory-budget.md](architecture/modules/execution/memory-budget.md) (live-seat budget and "Applying container `mem_limit`").
-
-```mermaid
-flowchart LR
-  advanced[Advanced page button] --> page[SettingsMemory page]
-  page -->|read with capped back-off until it answers| api[BellApi: Owner connection]
-  api -->|GET memoryBudget and GET memoryBudget/container| server[Public HTTP API]
-  page -->|Validate ranges, then one PATCH with expectedRevision| api
-  api -->|409 or unknown outcome| reread[Read the latest record again, keep nothing sent twice]
-  reread --> page
-  page -->|Restart confirmation shown first| confirm[Confirm 'restart BellTeam']
-  confirm -->|One POST apply-container with a new requestId and confirmContainerRestart true| api
-  api -->|Operation| watch[Read apply-container/requestId every 2 s]
-  watch -->|Connection lost during the restart: wait with back-off, never stop| watch
-  watch -->|completed or failed, 404 means it never started| page
-```
 
 The budget saves only on the Save button. The container limit is applied only after the restart confirmation, with one POST; a lost answer is settled by reading the change by its `requestId` (a 404 means it never started), never by sending it again. While the server restarts the page keeps reading the operation with the shared back-off and shows that it is waiting; it ends only when the updater reports `completed` or `failed`, and a failure shows the code and what happened to the old limit (rollback). A change already running when the page opens is watched the same way, and a second one cannot be started until it ends.
 
@@ -251,43 +102,11 @@ The budget saves only on the Save button. The container limit is applied only af
 
 Settings / 接続と外部連携 / MCP (`SettingsPage.Mcp`, `McpInventoryView` in `SettingsMcp.cs`) follows the Windows view and the contract `docs/mcp-inventory-contract.md` Rev 2 §2.1 and §5 on the shared Core client `BellTeam.Core/McpInventory.cs` (owner Anis, not changed here). Android opens the same page through the shared `SettingsWindow`.
 
-```mermaid
-flowchart LR
-  page[SettingsWindow MCP page] --> view[McpInventoryView]
-  view --> core[Core McpInventory: ReadAsync, AddAsync, DeleteAsync, SyncAsync]
-  core --> api[BellApi: GET, POST /api/mcp-servers, DELETE /:id, POST /sync]
-  api --> core
-  core --> view
-  view --> commercial[商用標準: read-only rows, no add or delete]
-  view --> personal[個人用: rows, add form, delete in two presses]
-  personal --> badges[host_file = ホスト配置, cli_config = CLI直接登録: read-only]
-  view --> failed[sync.state apply_failed: error line and 再同期]
-  view --> read[Every write is followed by a read]
-```
-
 State x event -> next: Loading x read ok -> Shown; Loading x refused (401/403/404) -> Refused (no retry); Loading x other failure -> Retrying (capped backoff, then Loading); Shown x add/delete/再同期 -> Working -> read -> Shown (a failed write keeps the form and shows the server's reason); Shown x sync apply_failed -> 再同期 -> Working. Nothing is persisted on the client.
 
 ## Prohibition Rules settings
 
 Linux and Android open the same Avalonia view from the Profile page, below the team rules. It follows the Windows view ([Prohibition Rules in Settings](windows-architecture.md)) and the [web contract](architecture/modules/web/ratchet-rules-api.md), on the shared Core client `BellTeam.Core/RatchetRules.cs` (not changed here).
-
-```mermaid
-flowchart LR
-  profile[SettingsWindow Profile page] --> open[Prohibition Rules button]
-  open --> view[RatchetRulesEditor sub page]
-  view --> core[Core RatchetRules: ReadAsync, ValidateAsync, SaveAsync]
-  core --> api[BellApi: GET, POST validate, PUT /api/ratchet-rules]
-  api --> core
-  core --> view
-  view --> builtin[Built-in rules: read-only list]
-  view --> custom[Custom rules: one text box]
-  custom --> check[Validate: errors with line, nothing saved]
-  custom --> save[Save with expect = last hash]
-  save --> saved[Saved: new hash and a saved note]
-  save --> conflict[Conflict: keep the draft, reload or overwrite with the latest hash]
-  save --> invalid[Invalid: errors with line, nothing saved]
-  save --> lost[Reply lost: read, same text means saved, otherwise keep the draft]
-```
 
 The built-in rules sit in a collapsed list (id, level, reason, fix). Typing clears the last check result and the saved note only when the text really changed. A failed read retries on the shared capped backoff without a count limit; a refusal (owner only, old server) stops and shows why. Leaving the page, closing Settings or leaving the connection cancels the pending request. A write whose answer was lost is never resent. On Android the page is the compact Settings list's Profile page, so the view is the same.
 
@@ -296,15 +115,6 @@ The built-in rules sit in a collapsed list (id, level, reason, fix). Typing clea
 ## Member colour
 
 A member's colour is the representative colour of the avatar picture; the profile theme colour (`bot.Color`) is used without an avatar or when the picture gives no colour (grey or empty). This is the contract of [windows-architecture.md](windows-architecture.md) (`MemberAccent`). The sole holder is `BellColors`; drawing code calls `BellColors.Accent(botId, themeColour)`. Android compiles the same files and behaves the same. Nothing is persisted.
-
-```mermaid
-flowchart LR
-  R[LinuxWorkspace.RosterChanged] -->|server, botId, AvatarUrl| T[BellColors.ReadTonesAsync]
-  T -->|AvatarAsync url| C[Workspace image cache]
-  C -->|picture| P[WorkGraphColors.Representative] -->|colour or none| T
-  T -->|Accent botId| V[message cards, avatar tiles, profile, chart, work graph]
-  T -->|AccentsChanged| M[MessageCard, AvatarTile, ProfileView, LatticeWindow repaint]
-```
 
 | State (per botId) | Event | Next |
 |---|---|---|
@@ -323,26 +133,6 @@ Text in a member's colour uses `BellColors.Readable`: 4.5:1 against that colour'
 
 `EditorFormView.Labeled` is the one row that pairs a label with a control (settings pages, editors and the chart reminder panel). When both fit, the control sits at the right of the label. When they do not, the control goes under the label. The label is never covered or cut.
 
-### Labelled row function
-
-```mermaid
-flowchart LR
-  Pages[SettingsPages language and picker rows] --> Labeled[EditorFormView.Labeled]
-  Editors[Member, schedule, terminal and folder editors] --> Labeled
-  Reminder[Chart reminder panel] --> Labeled
-  Labeled --> Row[LabeledRow layout]
-```
-
-### Labelled row data
-
-```mermaid
-flowchart LR
-  Width[card width] --> Row[LabeledRow layout]
-  Label[label size, or the fixed label column] --> Row
-  Control[control natural size] --> Row
-  Row --> Placed[label and control bounds]
-```
-
 ### Labelled row states
 
 ```mermaid
@@ -355,55 +145,7 @@ stateDiagram-v2
 
 ## データの流れ
 
-```mermaid
-flowchart TD
-  input[キー入力・クリック・貼り付け画像] --> view[Avalonia画面]
-  view -->|送信・編集・操作| ws[Workspace / 各Api]
-  ws -->|HTTP要求| api[BellApi・ManagementApi ほか]
-  api -->|JSON| server[(BellTeam本体)]
-  server -->|SSE text/event-stream| sse[SseReader]
-  sse --> ws
-  chart[LatticeChartPage] -->|Open or reconnect with the current chart ID| reminders[LatticeReminderSettings]
-  reminders -->|"Read GET or one PUT {enabled} per switch change"| api
-  api <-->|"/api/lattice/charts/:projectId/reminders → saved state (Lattice L25)"| server
-  api -->|Confirmed value or read/save failure| reminders
-  ws -->|一覧・会話・状態の更新| view
-  api -->|画像のbyte列| codec[IImageCodec&lt;Bitmap&gt;]
-  codec --> view
-  api -->|"画像の原寸byte列（image_urls[i]。契約 image-original）"| viewer[画像ビューア ImageGallery・ZoomPane・ImageActions]
-  viewer -->|ダウンロード（保存ダイアログ）| file[(利用者が選んだファイル)]
-  viewer -->|ほかのアプリで開く（temp/bellteam-images に書いて xdg-open。失敗は平易な文で次の手を示し、終了コードはログだけ）| opener[既定のアプリ]
-  viewer -->|画像をコピー| clip[クリップボード]
-  ws -->|新着| notify[freedesktop通知]
-  view -->|返信を選ぶ・範囲を選んで引用| ws
-  view -->|Google・Appleのサインイン・QRの要求・返事の待機・期間の再確認（a540）| lbd[login-billing デスクトップ部 DesktopLocal]
-  lbd -->|ブラウザーを開く・戻りは127.0.0.1の待受け（Google。Appleは戻りページが渡す）| browser[既定のブラウザー]
-  lbd <-->|同じネットワーク（同じLAN）・直接・暗号化（QRに載せた私有アドレス・ポート・使い捨ての鍵）| phone[購読しているスマホ]
-  lbd <-->|ローカルの記録 0600| passfile[(~/.local/share/BellTeam のローカルの記録)]
-  lbd -->|MakeRequestAsync・AwaitPaidAsync・PaidUntil の結果| view
-  view -->|転送（発言の識別子と宛先）・他アプリからのドラッグイン（文章・リンク・画像）| ws
-  ws -->|"forward{source,message_id}・share{text,urls}+images（契約 conversation forward.md）"| api
-  server -->|"履歴の origin（転送・共有の印）"| ws
-  ws -->|"reply_to・reply_quote（送信本文。契約 conversation reply.md）"| api
-  server -->|"履歴の reply_to（引用の元）"| ws
-  server -->|"履歴の machine_event（機械席の質問・承認・畳む行。契約 conversation machine-stream.md）"| ws
-  server -->|"GET /api/seat-approvals（開いている求め。古い順。tool・command・reasonとchoices。card none/filed）"| ws
-  server -->|"SSE seat_approvals（botIds）。再取得の合図だけ。push owner_question は押すとそのBotを開く"| ws
-  ws -->|"一覧の行の「承認待ち」・会話の列のSeatApprovalBar（見出し「承認を待っています」・tool・コマンドの原文・理由・サーバーの2つのlabel）"| view
-  view -->|"1回だけ許可する／許可しない（approve_once・deny）"| ws
-  ws -->|"POST /api/seat-approvals/:id/answer {decision}。200で閉じる・409 SEAT_APPROVAL_CLOSED=別の場所で答えられた→読み直し・400/404/502は平易な文。自動再送はしない"| api
-  view -->|"カードで選ぶ・許可／拒否"| ws
-  ws -->|"POST /api/seat-requests/:id/answer（answers{indexes,other} または decision）"| api
-  api -->|"/api/approvals/by-decision・connection・connect（工程との結びつきと工程表との連携だけ。一覧・答え・保留・添付・events・summaryは新しい版は呼ばない。本体が消すのはa490h2）"| server
-  api -->|"by-decision（idと状態だけ）"| links[ApprovalLinks<br/>決裁のidごとの結びつき]
-  links --> hub[ApprovalsHub]
-  client[Kitepon.ApprovalBox.Client（ApprovalBoxClient、net10.0のNuGet）<br/>/v1：一覧・答え version+Idempotency-Key・保留・添付の読み取り・SSE／peer_channelがtrueの時だけこの端末の/pc/v1のセッション<br/>GET /v1/auth/config を起動時・つなぎ直しのたび・サインイン後に読んで選ぶ] -->|Decision（出どころは生のまま）・ClientState・AnswerResult| view[ClientApprovalSource<br/>DecisionView＋ApprovalOriginRule]
-  view -->|ViewDecision（出どころ＝クライアントの4規則）| hub
-  hub --> view
-  settings[(settings.json・cookie<br/>~/.local/share/BellTeam)] <--> local[LocalSettings・AccessCookies]
-  local --> api
-  second[2つ目の起動] -->|Unixソケット| first[起動中の窓を前へ]
-```
+データの流れは[module.c4](architecture/modules/linux/module.c4)の動的ビューにある（`diagrams show`で一覧、`diagrams show linux_input`のように開く）。
 
 - 一覧の畳み（sidebar-collapsible-approval-top-20261209。オーナー2026-12-09「ルーム一覧と、メンバー一覧は畳めるようにしろ。決裁箱はルーム一覧の上に設置しろ」）：サイドバー（Android は一覧の頁）の「ルーム」「メンバー」の見出しは`SidebarGroups.Header`で、押すと畳み・開く（山形の印）。畳んだ印は`LocalSettings.CollapsedGroups`（`rooms`・`members`。空＝どちらも開く）に保存して次の起動も保つ。畳んでも見出しと件数は残り、承認待ちの行（`SeatApproval`）があれば橙の件数を見出しに出す（既読の数はクライアントに無いので出さない）。決裁箱の入口は、どちらも一覧の外（Linuxは検索の下の固定部、Androidは検索の下の入口の並びの先頭）に置き、一覧が畳まれても、スクロールしても常に見える。
 - アプリ内の言語選び（in-app-language-picker-20261209。オーナー2026-12-09「アプリの中にも作って」）：「表示」の頁の「言語」に、既定の「システムの言語に合わせる」と対応43言語（`config/i18n-locales.json`のid順）を各言語の自称で並べる（共通部品`SettingsLanguage`、自称表はCore`AppLanguage`）。選びは`LocalSettings.Language`（nullならOSの言語）に保存し、その場で`AppLanguage.Apply`が`CurrentUICulture`へ適用する。再起動は要らない：画面の文言は組む時に一度だけ引くため、`AppLanguage.Changed`を受けた`Launcher`が新しい`MainWindow`と`LinuxWorkspace`（新しい`BellApi`＝新しい言語の`Accept-Language`）を開いて古い窓を閉じ、「表示」の頁へ戻る。起動の最初にも`AppLanguage.Start`が保存した選びを適用する。言語ごとに変わる静的な文言（保持される定数）は`PerLanguage<T>`か式本体のプロパティにし、言語を変えても最初の言語のまま残らないようにする。選んだ言語は`BellApi`が全API呼び出しの`Accept-Language`として送る。OS任せの時は、読み取り（`GetAsync`）と`POST /api/setup/harness`だけがその時のUIの言語を送る。日本語以外の言語の資源ファイル（43言語×`.resx`）に日本語を残さない（試験`LiveLanguageTests`が検査する。かな・漢字を含むのは`ja`と`zh-*`だけ）。設定ファイルが壊れていれば起動はOSの言語のまま、頁が理由を出す。
@@ -489,7 +231,6 @@ Mac版・Windows版と同じ共通6セクション設定構造（最上段「要
 - 過去ログの読み込み（a471-scrollback。契約は[machine-stream.md](architecture/modules/conversation/machine-stream.md)「History pages of a long stream」、Coreの`HistoryPaging`・`Workspace.LoadOlderAsync`は[Windowsアーキテクチャ](windows-architecture.md)が正本）：最初のページも古いページも`limit=1000`（Coreの`HistoryPaging.FirstPageLimit`・`OlderPageLimit`。古いページは`&before=<id>&before_at=<そのidの行のat>`付き）。最新の頁の取り直しは`limit=10`（Coreの`Workspace.RefreshMessagesAsync`）。`MainWindow`が`ScrollChanged`・表示領域と大きさの変化・最初の読み込みの終わりから`PrefetchOlderAsync`を動かし、表示の上に読み込み済みの分が`HistoryPaging.NeedsOlderPage`（描いた高さで1画面と、上向きのスクロール速度の2秒分の大きい方。行の数では判断しない。速度は0.5秒止まれば0。11/21裁定で3画面から1画面）に満たず`HasMore`が真なら次のページを読む。開いた直後（最新に追従していて何もスクロールしていない間）は、この余白ではなく`HistoryPaging.NeedsFirstScreen`（描いた行が1画面に満たない間だけ）で読む。読み込みは同時に1件で、1ページごとに描画と入力へ譲り、届くたびにまた確かめる。行が増えない（失敗を含む）と止まり、次のスクロールで再び読む。最初の表示の後に、スクロールが無いまま古いページを背景で読むことはしない（`ReadOlderAfterFirstPaintAsync`は廃止）。行が上に足されても、見ている行は各`MessageCard`のスクロール固定が保つ（下の「見ている行が動かないこと」）。再接続・取り直しでも保たれる（Coreの再接続は開いている会話と読んだ行を残す）。画面が埋まらない短い最初のページもこの規則で埋まる（a471-thinking-linux）。
 - 機械席の画面（a471。契約は[画面の観測](architecture/modules/execution/screen-observation.md)、計画はKiroの`plan_claude-machine-interface-20261120`の契約6）：`GET /api/bots/:id/screen`の応答の`machine`（真偽値。機械モードで起動したClaudeの席だけ`true`、端末の席は`false`、無ければ`false`として今まで通り）をCoreの`Workspace.ScreenMachine`が持つ（画面を開くたびに`false`から読み直す）。`true`の間、`ScreenView`は鍵のバー（取消・Tab・決定・中断・矢印・数字）を出さず、画面の文字と状態行は今まで通り出す。許可の帯は今まで通り`GET …/screen/approval`の読みだけで動き、求めが来ている間だけ帯を単独で出す。
 - 会話の画像を押すと窓いっぱいの画像ビューア（`ImageGallery`。task a278、Mac a275に倣う）が開く。画像は契約`image-original`の`image_urls[i]`（原寸のまま）を1回だけ読み、ホイール（ポインターの位置を中心に拡大）・ピンチで拡大（フィットの1〜8倍、フィット以下には縮めない）、拡大中はドラッグで動かし、ダブルクリックでフィット⇔等倍（等倍が2倍未満なら2倍）に切り替え、`+` `-` `0`でも操作できる（`ZoomView`が計算。ピンチは`PinchGestureRecognizer`でタッチ操作の実機確認はまだ）。右上の3つのボタンが「ダウンロード」（Ctrl+S。保存ダイアログで、名前はURL末尾に画像の型の拡張子を合わせたもの）、「ほかのアプリで開く」（Ctrl+O。`$TMPDIR/bellteam-images/`へ原寸を書き`xdg-open`。失敗は「開けるアプリが見つかりません。ダウンロードして開いてください」と平易に示し、xdg-open名と終了コードは標準エラーのログにだけ出す）、「画像をコピー」（Ctrl+C）。LinuxにはOS共通の共有シートが無いため、共有はこの2つで代える。結果と失敗は画面下の帯に出し、握りつぶさない。
-- Cloudflare Accessのブラウザーでのログイン（WindowsはWebView2）はLinuxにまだ無い。ログインが必要な接続先では、その旨と「接続先を変更」を出す。LANのHTTP接続には要らない。
 - 返信（task a272。契約は[reply.md](architecture/modules/conversation/reply.md)、Windowsのa271と同じCore：`ReplyReference`・`StartQuote`・`CancelQuote`・`JumpToAsync`・`ScrollToMessage`）：吹き出しの右下の下に常に見える小さな3つのアイコン（返信・転送（箱から真上へ出る矢印。返信の矢印と見分けるため。a310）・コピー。a304、Owner 2026-11-17、全プラットフォーム共通の仕様。コピーは発言の全文）の返信か、本文の右クリック「返信」「引用して返信」（選んだ範囲だけ。1つの段落の中だけで、段落をまたぐ選択は最初の段落）で、入力欄の上に「◯◯への返信／◯◯の発言の一部への返信」の帯を出す（×で取り消し。送信できたら空にし、失敗したら下書きと一緒に戻す）。送った行は本文の上に引用の箱を出し、押すと元の行へ移って短く光らせる。範囲の引用は元の本文の中で見つかれば選択の色で3秒塗る（見つからなくても移動はする）。元が消えている時は固定文「元のメッセージを表示できません」だけで押せず、範囲の引用なら保存された抜粋の下にその固定文を出す。引用は履歴の`reply_to`の保存済みの写しだけから描き、読み直して結び直さない。引用の箱は不透明の`#E6E2F8`（白の上のViolet薄塗り。Windowsと同じ）で、名前は`Violet`、本文と注記は`Muted`（吹き出しの色によらず4.5:1以上。`ReplyTests`が確かめる）。
 - 決裁箱の答え（ab-linand、2026-12-06、Kitepon.ApprovalBox.Client 0.9.0、SHA-256 f532ac2f…03e3。Androidも同じ画面と部品）：選択肢・コメント・添付を1回の答えで送る。`IApprovalSource.AnswerAsync(…, attachmentIds)`が`option_id`＋`text`＋`attachment_ids`を運び、添付は答えの下書きとして`UploadDraftAsync`／`DeleteDraftAsync`で決裁箱側に置く（1つ20MB、画像と文書だけ。拒否は`refused:too_large`・`refused:unsupported_type`として画面に出す）。選択肢を選ぶ段にコメント欄とファイルの添付・外すが並び、「選ばずに、指示を書いて返す」でも添付できる。部品の添付の口はV1だけで、ピアの道では`Refused("attachments_unsupported")`（ナユタ裁定）。BellTeamの拡張部品（デルタ #3470）の経路は通らない。
 - 決裁箱の秘密入力（t03c、2026-12-16、Kitepon.ApprovalBox.Client 0.10.0、SHA-256 dfcc3d97…758d。Androidも同じ画面と部品）：`input_mode: "secret"`の決裁は選択肢を持たず、詳細の「答える」の段に、伏せ字の欄（「秘密の値」。「表示」「隠す」で切り替え）と「答える」「入力を断る」を出す（選ぶ・指示を書く・添付は出さない）。口`IApprovalSource`に`IsSecret(id)`と`AnswerSecretAsync(id, secret?, version)`を足し、`ClientApprovalSource`が部品の`Decision.IsSecret`と`ApprovalBoxClient.AnswerSecretAsync(decision, secret)`（/v1だけ。`{version, secret}`か`{version, secret_cancelled:true}`。ピアの道は`Refused("secret_unsupported")`）へ渡す。値の持ち主は画面の1つの`TextBox`だけ（同じ決裁の再描画では同じ欄を使い、別の決裁・戻る・送信後は空にして捨てる）で、ログ・ファイル・履歴・`ViewDecision`には置かない。送ったあとは結果（Accepted／Refused／Unknown／Conflict）によらず欄を空にし、やり直しは打ち直す。答え済みの秘密の決裁は選択肢の代わりに「秘密の値を入力しました」の1行（値は部品も持たない。`DecisionAnswer.SecretSubmitted`）。BellTeam本体の`/api/approvals`は通らない（Web・Appleは別の経路）。部品は`Decision.InputMode`と`AnswerSecretAsync`をインディビリアが0.10.0で足した（工程 t03c0）。試験は`ApprovalsSecretTests`。
@@ -508,22 +249,7 @@ Mac版・Windows版と同じ共通6セクション設定構造（最上段「要
 
 The window may be 900 px wide. The sidebar, a 5 px splitter, the conversation and the detail panel must fit in that width at every sidebar size, so the sidebar's maximum follows the window width and the panel.
 
-### Column functions
-
-```mermaid
-flowchart LR
-  Fit[Keep the four columns inside the window] --> Limit[Limit the sidebar width]
-```
-
-### Column data
-
-```mermaid
-flowchart LR
-  Width[window width] --> Rule["sidebar max = clamp(width - 5 - conversation min 290 - panel 280 or 0, 320, 420)"]
-  Panel[panel shown] --> Rule
-  Drag[splitter drag] --> Sidebar[sidebar column]
-  Rule --> Sidebar
-```
+sidebar max = clamp(width - 5 - conversation min 290 - panel 280 (or 0 when hidden), 320, 420). The splitter drag sets the sidebar column within it.
 
 ### Column states
 
@@ -568,29 +294,6 @@ installerは公開版`linux-app`から、このCPUの`BellTeam-linux-<x64|arm64>
 
 公開は`.github/workflows/publish-linux-app.yml`を既定ブランチで手動実行する（担当はネオン）。Linuxの試験を通してから`scripts/package-linux-app.sh`で2つのCPUの配布物・`SHA256SUMS`・`install-linux.sh`を作り、GitHubの公開版`linux-app`（タグも同名で、公開した版のcommitへ動かす）の中身を置き換える。題名に`linux/BellTeam.Linux`の`Version`を出す。版はWindowsと同じく手で上げる：利用者に見える変更を公開する時は同じPRで`Version`を上げ、設定の「アプリの版」が新旧で変わるようにする（0.1.0の再公開を繰り返さない。a324）。導入済みのアプリに新しい版を知らせる仕組み（アプリ自身の更新通知）はWindows・Macにも無い共通の未定仕様で、今は利用者が導入の1行を再実行して取る。ロゴ横の「Update」バッジと設定の「アップデート」はBellTeam本体の更新で、アプリ自身の版は扱わない。公開の実行（トロニー裁定 2026-11-23）：CIのシークレットは無い（オーナーのGitHubトークンはカードの外にある）ため、公開はネオンの席から行う。手順はワークフローと同じ：`linux/fetch-login-billing.sh`でピン留めの`Kitepon.LoginBilling.Desktop`（sha256照合つき）を`linux/packages-local`へ、`linux/fetch-approval-box-client.sh`でピン留めの`Kitepon.ApprovalBox.Client`を`linux/packages-approval-box`へ置き、`dotnet test linux/BellTeam.Linux.slnx -c Release`、`scripts/package-linux-app.sh dist`（Googleのデスクトップ用クライアントのJSONはコミットしないビルド設定の`config/google-desktop-oauth.json`にあり、CIには置かないので、CIのワークフローではなくこの席で行う）、`gh release upload`／`gh release edit`（`--latest=false`）。ワークフローの取得の一手（`LOGIN_BILLING_READ_TOKEN`）は、あとでトークンができた時のために残す。本番のWorker（ブレッディ）が`product.json`に入るまで、ストア用・ローリング用の公開はしない（それまでmainのビルドはテストWorkerを向く）。この公開版は「Latest」にしない。「Latest」は本体の更新カタログが使い（`scripts/container-update-host.py`）、カタログの選び方は`updates-`で始まるタグだけを読むため、`linux-app`はカタログに混ざらない。
 
-### App release functions
-
-```mermaid
-flowchart LR
-  Bump[Raise Version in the Linux and Android csproj] --> Test[Linux tests]
-  Test --> Pack[package-linux-app.sh: x64 and arm64]
-  Test --> Aab[android/build-release.sh: signed AAB]
-  Pack --> Rolling[Replace GitHub release linux-app]
-  Aab --> Play[Google Play upload, owned by Cielo]
-```
-
-### App release data
-
-```mermaid
-flowchart LR
-  Main[main commit with the raised Version] --> Pack[packages, SHA256SUMS, install-linux.sh]
-  Main --> Aab[AAB, versionCode = build time]
-  Secrets[untracked Google client JSON, upload key, google-services.json] --> Pack
-  Secrets --> Aab
-  Pack --> Rolling[release linux-app, titled with Version]
-  Aab --> Play[Google Play track]
-```
-
 ### App release states
 
 ```mermaid
@@ -606,21 +309,6 @@ stateDiagram-v2
 
 ## まだ無いものと計画
 
-```mermaid
-flowchart LR
-  subgraph G1[Cloudflare Accessのログイン]
-    a1[ログインが必要と判定<br/>StartupRoute.SignIn] --> a2[既定のブラウザーでAccessのログインを開く<br/>xdg-open]
-    a2 --> a3[ログイン後のtokenを<br/>127.0.0.1の一時的な待受けで受け取る]
-    a3 --> a4[AccessCookiesへCF_Authorizationとして入れる<br/>~/.local/share/BellTeamへ保存]
-    a4 --> a5[BellApiのcookieで接続を再開]
-  end
-  subgraph G2[このPCを追加 16c]
-    b1[Core IThisPcにOSごとの実装を足す<br/>アニスのレビュー] --> b2[Linux: /etc/ssh/ssh_host_*_key.pub・sshdの稼働・ネットワークの一覧]
-    b2 --> b3[設定の「端末」に「このPCを追加」「このPCを確かめる」を出す]
-  end
-```
-
-- Cloudflare Accessのログイン：今はログインが必要な接続先でその旨と「接続先を変更」を出すだけで、LANの外からは使えない。WindowsはWebView2の中でログインしてcookieを取り出す。Linuxは埋め込みのブラウザーを持たないため、既定のブラウザーでログインし、Accessがログイン後に渡すtokenを手元の一時的な待受けで受け取る方式を計画する（`cloudflared access login`と同じ受け渡し）。受け取り方はAccess側の実際の動きで確かめてから作る。
 - このPCを追加（16c）：Coreの`ThisPcSystem`がWindowsのOpenSSHの鍵の置き場を読むため、Linuxは`NoThisPc`で出していない。Coreの`IThisPc`にLinuxの実装（ホスト鍵の公開鍵・sshdの稼働・インターフェースの一覧）を足すPRをアニスのレビューで出し、Windowsの動きは変えない。
 
 ## 開発と確認
