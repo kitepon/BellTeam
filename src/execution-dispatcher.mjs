@@ -1,4 +1,6 @@
 import { dirname, join } from 'node:path'
+import engineMachine from './execution-engine.machine.json' with { type: 'json' }
+import { createRunner } from './diagrams/runner.mjs'
 import { diagnosticFailureDetails } from './diagnostic-report-context.mjs'
 import { ModelHandoff } from './model-handoff.mjs'
 import { createManagedTransport } from './aiterm-transport.mjs'
@@ -110,7 +112,9 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   }
   for (const [name, allowed] of Object.entries(groups))
     if (ports[name] && Object.keys(ports[name]).some(key => !allowed.includes(key))) throw failure('EXECUTION_PORTS_INVALID')
-  let phase = 'created', initialized = false, initialization = null, draining = null, observerStarted = false, idleStarted = false
+  // execution-engine.machine.json holds the phase of this engine.
+  const life = createRunner(engineMachine), go = type => life.send({ type })
+  let initialized = false, initialization = null, draining = null, observerStarted = false, idleStarted = false
   let handedOver = null
   const pending = new Set()
   // Operations whose results land in cloned metadata; they must finish before a handover export.
@@ -118,14 +122,14 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   // Turns and watches the previous engine still follows in a shared registry belong to that engine's drain.
   const inherited = new Set(handoff?.activity ? [...handoff.activity.jobs, ...handoff.activity.watches.values()] : [])
   const own = items => [...items].filter(item => !inherited.has(item))
-  const retired = () => ['discarding', 'retired'].includes(phase)
+  const retired = () => ['discarding', 'retired'].includes(life.value)
   const alive = () => { if (retired()) throw failure('EXECUTION_GENERATION_RETIRED') }
   // body-shutdown.md A4: a retired generation drops its report; a throw here would surface in an unawaited promise and skip close().
   const reporter = sink => report => retired() ? Promise.resolve() : track(sink(report))
-  const enter = () => { if (phase !== 'running') throw failure('EXECUTION_NOT_ACCEPTING') }
+  const enter = () => { if (life.value !== 'running') throw failure('EXECUTION_NOT_ACCEPTING') }
   // Reads stay available while an exchange drains; the old state is a valid (possibly stale) view.
   const readable = request => request.type === 'project' || ['transport.runningBots', 'transport.seatCapabilities', 'transport.seatInspect', 'accounts.effectiveSlot'].includes(request.method)
-  const enterFor = request => { if (!(readable(request) ? ['running', 'quiescing', 'quiesced'].includes(phase) : phase === 'running')) throw failure('EXECUTION_NOT_ACCEPTING') }
+  const enterFor = request => { if (!(readable(request) ? ['running', 'quiescing', 'quiesced'].includes(life.value) : life.value === 'running')) throw failure('EXECUTION_NOT_ACCEPTING') }
   const track = value => {
     if (!value || typeof value.then !== 'function') return value
     pending.add(value)
@@ -247,21 +251,21 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     alive()
     // After a handover the successor owns capacity recovery for turns that finish here.
     if (handedOver) { handedOver.activity.recoverCapacity?.(context); return }
-    if (phase !== 'running') { deferredRecovery.push(context); return }
+    if (life.value !== 'running') { deferredRecovery.push(context); return }
     recover(context)
   }
   transport.continuation = continuation
   if (ports.continuation?.messenger) transport.failureNotice = ({ from, message }) => ports.continuation.messenger.sendmessage({ from: 'scheduler', target: from, message })
-  transport.accountRecoveryAllowed = () => phase === 'running'
+  transport.accountRecoveryAllowed = () => life.value === 'running'
   const originalWatch = transport.watchSeatTurns.bind(transport)
-  transport.watchSeatTurns = (bots, options) => originalWatch(bots, { ...options, allowNew: () => phase === 'running' })
+  transport.watchSeatTurns = (bots, options) => originalWatch(bots, { ...options, allowNew: () => life.value === 'running' })
   const observer = new SeatTurns({ bots: ports.bots, transport,
     appendInterimWords: (...args) => { alive(); return track(ports.observer?.appendInterimWords?.(...args)) },
     // A retired engine drops it, as reportError does (body-shutdown.md A4): a throw here rejects the unawaited poll and observer.stop().
     report: message => { if (!retired()) ports.observer?.report?.(message) },
   })
   // bd03: the Approval Box capability is in the seat user's home; read it as the seat user (lab Z4: uid 1001 got EACCES).
-  const idle = new IdleSessions({ bots: ports.bots, transport, pressure, soft: softThreshold, idleMs: idleCloseMs, record: memoryRecord, allowClose: () => phase === 'running',
+  const idle = new IdleSessions({ bots: ports.bots, transport, pressure, soft: softThreshold, idleMs: idleCloseMs, record: memoryRecord, allowClose: () => life.value === 'running',
     ...(typeof ports.seat?.waitProcess === 'function'
       ? { pendingDecisions: approvalBoxWakeDecisions({ run: approvalBoxVersionAsSeat(ports.seat.waitProcess, runtimeHome()) }) } : {}),
     report: message => { if (!retired()) ports.observer?.report?.(message) },
@@ -281,7 +285,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     for (const key of ['active', 'jobs', 'watches', 'followedTurns', 'configurationChanges', 'dispatches', 'waking']) transport[key] = activity[key]
   }
   transport.activity.recoverCapacity = continuation ? context => {
-    if (phase === 'running') recover(context)
+    if (life.value === 'running') recover(context)
     else (transport.activity.deferredCapacity ??= []).push(context)
   } : null
   const recoverDeferred = () => {
@@ -338,13 +342,13 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     track(transport.resumeMachineStreams().catch(error => process.stderr.write(`BellTeam machine stream resume: ${error?.message}\n`)))
   }
   async function quiesce(timeoutMs = 60_000, { handover = false } = {}) {
-    if (phase === 'quiesced') return { quiesced: true }
+    if (life.value === 'quiesced') return { quiesced: true }
     // Module update (Owner 2026-11-08): never wait for or fail on running work. The old engine keeps finishing what
     // it already started on the shared live state; only the producers stop. Close/dispose keep the full drain.
     const ready = handover ? () => !initialization : idleNow
-    if (phase !== 'running' && phase !== 'quiescing') throw failure('EXECUTION_NOT_ACCEPTING')
+    if (life.value !== 'running' && life.value !== 'quiescing') throw failure('EXECUTION_NOT_ACCEPTING')
     if (!Number.isFinite(timeoutMs) || timeoutMs < 0 || timeoutMs > 60_000) throw failure('EXECUTION_REQUEST_INVALID')
-    phase = 'quiescing'
+    go('QUIESCE')
     if (draining) return draining
     draining = (async () => {
       // Keep completion observation, but stop the producer that can close a seat.
@@ -364,13 +368,13 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       // A shutdown retire took the engine over; this drain must not write 'quiesced' over it.
       if (leaving() || !ready()) throw failure('EXECUTION_BUSY')
       clearTimeout(transport.workState.timer); transport.workState.timer = null
-      phase = 'quiesced'
+      go('QUIESCED')
       return { quiesced: true }
     })().finally(() => { draining = null })
     return draining
   }
   function exportState({ handover = false } = {}) {
-    if (phase !== 'quiesced' || !(handover ? !initialization : idleNow())) throw failure('EXECUTION_BUSY')
+    if (life.value !== 'quiesced' || !(handover ? !initialization : idleNow())) throw failure('EXECUTION_BUSY')
     const state = transport.sessionState
     // Handover passes the live objects, so writes from work the old engine is still finishing reach the successor.
     // Otherwise clone the entire evidence graph once: rejected.original must remain pending's object.
@@ -446,12 +450,12 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
   }
   // shutdown: the parent is closing for good; running work is not waited for (recorded interrupted by update-hold, resumed by the next Body).
   async function retire({ shutdown = false } = {}) {
-    if (phase === 'retired') return { closed: true }
+    if (life.value === 'retired') return { closed: true }
     if (shutdown) transport.endTurnWaits() // first: every wait ends before the parent closes the Aiterm client
     const settled = () => shutdown || (handedOver ? !pending.size && !continuation?.pending.size : idleNow())
     // Shutdown also leaves a running or draining engine; only a handover or cold retire needs it quiesced first.
-    if (!['created', 'failed', 'quiesced', ...(shutdown ? ['running', 'quiescing'] : [])].includes(phase) || !settled()) throw failure('EXECUTION_BUSY')
-    phase = 'discarding'
+    if (!['created', 'failed', 'quiesced', ...(shutdown ? ['running', 'quiescing'] : [])].includes(life.value) || !settled()) throw failure('EXECUTION_BUSY')
+    go('DISCARD')
     try {
       transport.machineStreams.stopAll()
       await Promise.all([...(observerStarted ? [observer.stop()] : []), ...(idleStarted ? [idle.stop()] : [])])
@@ -466,22 +470,22 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
       clearTimeout(transport.moveRetryTimer); transport.moveRetryTimer = null
       clearTimeout(transport.workState.timer); transport.workState.timer = null
       // Never call Transport.close(): it closes the shared native client and aborts watches.
-      phase = 'retired'
+      go('RETIRED')
       // harness-accounts.md: a retired engine's reset timer must not write its stale registry at a later reset.
       accounts.close()
       await accounts.writing // a queued registry write (an accepted input) lands before this engine reports closed
       if (continuation) { const closing = continuation.close(); if (!shutdown) await closing }
       return { closed: true }
     } catch (error) {
-      if (phase !== 'retired') phase = 'failed'
+      go('FAILED') // a retired engine stays retired: its state takes no FAILED
       throw error
     }
   }
   async function control(action, options = {}) {
     alive()
     if (action === 'initialize') {
-      if (initialized || phase !== 'created') throw failure('EXECUTION_NOT_ACCEPTING')
-      phase = 'initializing'
+      if (initialized || life.value !== 'created') throw failure('EXECUTION_NOT_ACCEPTING')
+      go('INITIALIZE')
       initialization = (async () => {
         // Re-arm the exact-time reset timers from the registry (restart and engine exchange alike).
         await accounts.load()
@@ -523,7 +527,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
             })
           }
         }
-        initialized = true; phase = 'running'; transport.workState.schedule(); startProducers()
+        initialized = true; go('INITIALIZED'); transport.workState.schedule(); startProducers()
         recoverDeferred()
         // Account moves and recovery send messages through the parent, so they start once this engine accepts work.
         void transport.reviewAccounts()
@@ -532,13 +536,13 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
         return { stateCompatibility: COMPATIBILITY }
       })()
       try { return await initialization }
-      catch (error) { phase = 'failed'; throw error }
+      catch (error) { go('FAILED'); throw error }
       finally { initialization = null }
     }
     if (action === 'resume') {
-      if (!draining && initialized && phase === 'running') return { resumed: true }
-      if (draining || !initialized || !['quiescing', 'quiesced'].includes(phase)) throw failure('EXECUTION_BUSY')
-      phase = 'running'; transport.workState.schedule(); startProducers()
+      if (!draining && initialized && life.value === 'running') return { resumed: true }
+      if (draining || !initialized || !['quiescing', 'quiesced'].includes(life.value)) throw failure('EXECUTION_BUSY')
+      go('RESUME'); transport.workState.schedule(); startProducers()
       recoverDeferred()
       return { resumed: true }
     }
