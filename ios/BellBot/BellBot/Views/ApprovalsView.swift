@@ -263,6 +263,7 @@ private struct ApprovalsScreen: View {
         .navigationTitle("決裁箱")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: tab) { if tab == .done, !model.doneLoaded { await model.loadDone(more: false) } }
+        .task(id: selected) { if let id = selected { await model.refreshLink(id, api: store.api) } }
         .onChange(of: model.openRequest, initial: true) { _, id in
             guard let id else { return }
             model.openRequest = nil

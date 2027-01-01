@@ -22,23 +22,36 @@ final class ApprovalLinkResolver {
 
     private var charts: [String: (snapshot: LatticeChartSnapshot, at: Date)] = [:]
     private let chartTTL: TimeInterval = 20
+    /// decision id -> the engine's answer the last chart read was for, and the link it gave (nil = the chart had no such card).
+    private var drawn: [String: (found: ApprovalByDecision, link: ApprovalLink?)] = [:]
+
+    /// A chart read is one Lattice process on the server (a whole chart for one card), so the timer asks for it only when the engine's
+    /// answer is new or changed. A `linked` decision whose card is not on the chart yet is asked again: the engine writes its row before the task.
+    /// Opening a decision always reads, so the card it shows is the chart's state at that moment.
+    static func readsChart(found: ApprovalByDecision, last: (found: ApprovalByDecision, link: ApprovalLink?)?, opened: Bool) -> Bool {
+        guard !opened, let last, last.found == found else { return true }
+        return last.link == nil && found.state == "linked"
+    }
 
     static func path(_ decisionId: String) -> String {
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
         return "/api/approvals/by-decision?id=\(decisionId.addingPercentEncoding(withAllowedCharacters: allowed) ?? decisionId)"
     }
 
-    func lookup(_ decisionId: String, api: BellAPI) async -> Outcome {
+    func lookup(_ decisionId: String, api: BellAPI, opened: Bool = false) async -> Outcome {
         let found: ApprovalByDecision
         do { found = try await api.get(Self.path(decisionId)) }
-        catch BellAPIError.httpStatus(404, _, _) { return .notLinked }
+        catch BellAPIError.httpStatus(404, _, _) { drawn[decisionId] = nil; return .notLinked }
         catch { return .unknown }
-        guard let snapshot = await chart(found.project, api: api), let link = Self.link(found, in: snapshot) else { return .unknown }
-        return .linked(link)
+        if !Self.readsChart(found: found, last: drawn[decisionId], opened: opened) { return drawn[decisionId]?.link.map(Outcome.linked) ?? .unknown }
+        guard let snapshot = await chart(found.project, api: api, fresh: opened) else { return .unknown }
+        let link = Self.link(found, in: snapshot)
+        drawn[decisionId] = (found, link)
+        return link.map(Outcome.linked) ?? .unknown
     }
 
-    private func chart(_ project: String, api: BellAPI) async -> LatticeChartSnapshot? {
-        if let cached = charts[project], Date().timeIntervalSince(cached.at) < chartTTL { return cached.snapshot }
+    private func chart(_ project: String, api: BellAPI, fresh: Bool) async -> LatticeChartSnapshot? {
+        if !fresh, let cached = charts[project], Date().timeIntervalSince(cached.at) < chartTTL { return cached.snapshot }
         let encoded = project.addingPercentEncoding(withAllowedCharacters: CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))) ?? project
         guard let snapshot: LatticeChartSnapshot = try? await api.get("/api/lattice/charts/\(encoded)") else { return nil }
         charts[project] = (snapshot, Date())
