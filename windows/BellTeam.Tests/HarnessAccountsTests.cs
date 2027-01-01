@@ -232,6 +232,31 @@ public sealed class HarnessAccountsTests
                 _ => ApiTests.Page
             });
         })));
+    [Fact]
+    public void TheOpenCodeKeyCardDoesNotWaitForTheAiRows()
+    {
+        RunSta(() =>
+        {
+            var never = new TaskCompletionSource<HttpResponseMessage>();
+            using var workspace = new Workspace(address => new BellApi(address, new StubHandler((request, token) => request.RequestUri!.AbsolutePath switch
+            {
+                "/api/harness-auth" => never.Task.WaitAsync(token),
+                "/api/settings" => Task.FromResult(StubHandler.Json("""{"settings":[{"id":"openCodeCredit","title":"OpenCodeでGemini APIキーを使う","enabled":false,"status":"disabled","fields":[]}]}""")),
+                var path => Task.FromResult(StubHandler.Json(path switch
+                {
+                    "/api/session" => """{"authenticated":true,"authMode":"local"}""", "/api/bots" => ApiTests.Bots, "/api/queue" => ApiTests.EmptyQueue, "/api/rooms" => ApiTests.Rooms, "/api/owner" => ApiTests.Owner,
+                    _ => ApiTests.Page
+                }))
+            })));
+            Await(workspace.ConnectAsync("http://localhost", listen: false));
+            var window = new SettingsWindow(workspace);
+            var shown = window.InitializeAsync(SettingsPage.Ai);
+            for (var i = 0; i < 200 && !Texts(window).Contains("OpenCodeでGemini APIキーを使う"); i++) { Pump(); Thread.Sleep(5); }
+            Assert.Contains("OpenCodeでGemini APIキーを使う", Texts(window));
+            Assert.False(shown.IsCompleted);
+            window.Close();
+        });
+    }
     private static SettingsWindow OpenCard(Workspace workspace) { Await(workspace.ConnectAsync("http://localhost", listen: false)); var window = new SettingsWindow(workspace); Await(window.InitializeAsync(SettingsPage.Ai)); Pump(); return window; }
     private static string[] Texts(DependencyObject root) => Descendants<TextBlock>(root).Select(text => text.Text).ToArray();
 
