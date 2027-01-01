@@ -94,6 +94,7 @@
     "services/notifications/index.mjs",
     "services/notifications/relay.mjs",
     "src/usage/olrw-auth-consumer.mjs",
+    "src/usage/olrw-login-run.machine.json",
     "src/usage/services.mjs",
     "src/usage-projection.machine.json",
     "src/usage/home-login.mjs",

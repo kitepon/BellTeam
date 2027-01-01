@@ -6,6 +6,7 @@ import { setImmediate } from 'node:timers/promises'
 import { SecretRequests } from '../src/secret-requests.mjs'
 import { createOlrwAuthConsumer } from '../src/usage/olrw-auth-consumer.mjs'
 import { AitermClient } from '../src/aiterm-client.mjs'
+import machine from '../src/usage/olrw-login-run.machine.json' with { type: 'json' }
 
 const binding = { session_id: 'auth-synthetic', launch_id: 'synthetic-launch', metadata_identity: 'synthetic-metadata', native_id: '$10', pane_id: '%10', server_pid: 100, server_started: 'birth1', pane_pid: 101, pane_started: 'birth2' }
 const url = 'https://claude.ai/oauth/authorize?synthetic=owner-only'
@@ -431,4 +432,42 @@ test('final issue gate: interrupt after issue remains unknown', async t => {
   assert.deepEqual(await f.pending, { runId: f.context.runId, outcome: 'unknown', reason: 'native_unconfirmed' })
   assert.equal(issued, 1)
   assert.deepEqual(f.calls.map(x => x.action), ['start'])
+})
+
+test('olrw-login-run: every row of the machine, seen through the journal and the receipts', async t => {
+  const seen = new Set()
+  const row = (from, event, to) => { assert.equal(machine.states[from].on[event].target, to, `${from} ${event}`); seen.add(`${from}.${event}`) }
+  const phases = async f => (await f.journal()).map(x => x.phase).filter((phase, i, all) => phase !== all[i - 1])
+
+  const done = await fixture(t)
+  const item = await done.request(); await done.guide(item); await done.secrets.submit(item.id, 'SYNTHETIC-CODE')
+  assert.equal((await done.pending).outcome, 'confirmed')
+  assert.deepEqual(await phases(done), ['running', 'awaiting_secret', 'running', 'complete'])
+  row('new', 'EXECUTE', 'running'); row('running', 'URL_SHOWN', 'awaiting_secret'); row('awaiting_secret', 'SUBMITTED', 'running'); row('running', 'AUTHENTICATED', 'complete')
+  assert.equal((await done.consumer.execute()).reason, 'already_closed')
+
+  const unused = done.make(); unused.close()
+  assert.deepEqual(await unused.execute(), { runId: done.context.runId, outcome: 'not_issued', reason: 'already_closed' })
+  row('new', 'CLOSE', 'closed')
+
+  const refused = await fixture(t, { authorization: () => { throw Error('synthetic-denial') } })
+  assert.equal((await refused.pending).outcome, 'not_issued')
+  assert.deepEqual(await phases(refused), ['running', 'not_issued'])
+  row('running', 'STOP_NOT_ISSUED', 'not_issued')
+  const broken = await fixture(t, { native: { start() { throw Error('synthetic-transport') } } })
+  assert.equal((await broken.pending).outcome, 'unknown')
+  assert.deepEqual(await phases(broken), ['running', 'unknown'])
+  row('running', 'STOP_UNKNOWN', 'unknown')
+  const cancelled = await fixture(t)
+  const card = await cancelled.request(); await cancelled.guide(card); await cancelled.secrets.cancel(card.id)
+  assert.equal((await cancelled.pending).outcome, 'not_issued')
+  assert.deepEqual(await phases(cancelled), ['running', 'awaiting_secret', 'not_issued'])
+  row('awaiting_secret', 'STOP_NOT_ISSUED', 'not_issued')
+  const failed = await fixture(t)
+  failed.secrets.notifyOwnerGuide = () => { throw Error('synthetic-guide') }
+  assert.equal((await failed.pending).outcome, 'unknown')
+  assert.deepEqual(await phases(failed), ['running', 'awaiting_secret', 'unknown'])
+  row('awaiting_secret', 'STOP_UNKNOWN', 'unknown')
+
+  for (const [from, state] of Object.entries(machine.states)) for (const event of Object.keys(state.on ?? {})) assert.ok(seen.has(`${from}.${event}`), `${from} ${event}`)
 })
