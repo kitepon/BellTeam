@@ -8,6 +8,8 @@ import { connect, createServer as createHttp2Server } from 'node:http2'
 import { generateKeyPair, jwtVerify } from 'jose'
 import { createSign, generateKeyPairSync } from 'node:crypto'
 import { createServer as createNetServer } from 'node:net'
+import { createRunner } from '../src/diagrams/runner.mjs'
+import relaySendMachine from '../src/relay-send.machine.json' with { type: 'json' }
 import { APNsProvider, NotificationRelayProvider, PushNotifications, authSign } from '../src/push-notifications.mjs'
 import { BellTeamMessenger } from '../src/messenger.mjs'
 import { SecretRequests } from '../src/secret-requests.mjs'
@@ -554,6 +556,16 @@ test('the repeats are bounded and the diagnostic keeps the transport code', asyn
   const { provider, calls } = scriptedRelay(transport(['EHOSTUNREACH', 'connect'], ['ENETUNREACH', 'connect']))
   await assert.rejects(provider.send(device, {}, 'x'), { diagnostic: 'PUSH_RELAY_CONNECTION_FAILED_EHOSTUNREACH' })
   assert.equal(calls.length, 7)
+})
+
+test('every row of the relay-send machine', () => {
+  const machine = retry => createRunner(relaySendMachine, { guards: { retry: () => retry } })
+  for (const [retry, events, value] of [[true, [], 'sending'], [true, ['ACCEPTED'], 'done'], [false, ['FAILED'], 'failed'], [true, ['FAILED'], 'waiting'],
+    [true, ['FAILED', 'ELAPSED'], 'sending'], [true, ['FAILED', 'STOP'], 'failed']]) {
+    const run = machine(retry)
+    for (const type of events) run.send({ type })
+    assert.equal(run.value, value, events.join())
+  }
 })
 
 test('the relay status GET is never repeated', async () => {
