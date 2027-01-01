@@ -1,0 +1,63 @@
+{
+  "id": "member-deletion",
+  "version": "1",
+  "initial": "active",
+  "states": {
+    "active": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "state/bots/<id> exists and there is no receipt. Nothing of a removal is saved. A split state root only: without it nothing is saved and this machine is not used.",
+      "on": {
+        "RECORD": {
+          "target": "recorded",
+          "description": "remove(id): the receipt .deleting/<id>.json is written"
+        }
+      }
+    },
+    "recorded": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Receipt written, state/bots/<id> not yet moved. Left behind only by a crash or a failed rename; the member stays usable, but hasPendingRemoval stays true and the image-save lease taken for the removal is not cancelled while the receipt exists.",
+      "on": {
+        "RECORD": {
+          "target": "recorded",
+          "description": "remove(id) again: the receipt is rewritten"
+        },
+        "RETIRE": {
+          "target": "pending",
+          "description": "state/bots/<id> renamed to .deleting/<id>"
+        },
+        "ABANDON": {
+          "target": "active",
+          "description": "the next Body start deletes the receipt"
+        },
+        "RETIRE_FAILED": {
+          "target": "recorded",
+          "description": "the rename failed: the member is put back in memory, the receipt stays on disk"
+        }
+      }
+    },
+    "pending": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Not active, and .deleting/<id> or the receipt exists. Both state/bots/<id> and .deleting/<id> present is BOT_DELETE_CONFLICT, thrown before a state is derived (the registry itself does not write that). Cleanup is running or failed (BOT_DELETE_PENDING). Resumed by remove(id) again (Owner DELETE) or the next Body start; the native seat is not stopped or started again. Known fault kept as is: the Body start awaits this cleanup, so one member whose cleanup keeps failing stops the Body from starting, and then the Owner DELETE cannot be reached (plan members-state-faults).",
+      "on": {
+        "RESUME": {
+          "target": "pending",
+          "description": "run the cleanup again"
+        },
+        "CLEANED": {
+          "target": "gone",
+          "description": "project folder, .deleting/<id> and the receipt are removed"
+        }
+      }
+    },
+    "gone": {
+      "type": "final",
+      "description": "Nothing is saved; the id no longer lists."
+    }
+  }
+}
