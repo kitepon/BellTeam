@@ -15,6 +15,8 @@ export const SEL = {
   // Thinking models render their reasoning in model-thoughts (also a .markdown): only the final answer counts.
   // gw23: the new frontend has no .markdown: each reply is section[data-test-id=model-response] (text div + an action-button div). The older .markdown form is kept.
   reply: 'section[data-test-id="model-response"], model-response .markdown:not(model-thoughts *), message-content .markdown:not(model-thoughts *)',
+  // The spinner on a composer attachment tile while it uploads (live 2027-01-02, signed in).
+  uploading: '[data-test-id="attachment-tile"] [role="progressbar"]',
   // The signed-out gemini.google.com landing page carries a sign-in link instead of the input.
   signin: 'a[href*="accounts.google.com/ServiceLogin"]',
   // Chat / Task switch and the mode picker (live signed-in probe, gw12). In Task mode the picker has only the three models; the menu's uploader menuitems sit outside it.
@@ -97,6 +99,11 @@ export const ITEMS_OF = `[...document.querySelectorAll(${JSON.stringify(SEL.menu
 export const SIGNED_OUT = `(!!document.querySelector(${JSON.stringify(SEL.signin)}) || [...document.querySelectorAll('a,button')].some(e => /^(?:Sign in|ログイン)$/iu.test((e.innerText ?? '').trim())))`
 const fail = (code, what) => Object.assign(new Error(`${code}: ${what}`), { code })
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+// In-page: the visible, enabled send button, or undefined (gw10o: a hidden or stale match is not the button).
+const SEND_BUTTON = `(() => { const classed = [...document.querySelectorAll(${JSON.stringify(SEL.send)})]; return [...(classed.length ? classed : document.querySelectorAll(${JSON.stringify(SEL.sendLabel)}))].find(b => { const r = b.getBoundingClientRect(); return b.offsetParent !== null && r.width > 0 && r.height > 0 && !b.disabled && b.getAttribute('aria-disabled') !== 'true' && !/disabled/u.test(String(b.className)) }) })()`
+// failedStep: the closed name of the send step that failed, for the failure report (never page text).
+const PASTE_STEP = { input: 'no_input', send: 'no_send_button', pictures: 'pictures_not_uploaded' }
+const broken = (failedStep, what) => Object.assign(fail('GEMINI_WEB_SELECTOR_BROKEN', what), { failedStep })
 
 // One lock for every tab of the seat driver: the short windows that bring a tab to the front and send it real mouse/key input run one at a time (README section 4).
 // Nothing slow runs inside it (awaitReply, open, tools), and stop() never waits for it.
@@ -340,6 +347,7 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         const input = await (async () => { let el = document.querySelector(${q(SEL.input)}); for (let i = 0; !el && i < 50; i++) { await new Promise(r => setTimeout(r, 200)); el = document.querySelector(${q(SEL.input)}) } return el })()
         if (!input) return 'input'
         input.focus(); document.execCommand('selectAll'); document.execCommand('delete') // text left by a failed send must not join this message
+        const labelled = () => [...document.querySelectorAll('[aria-label]')], before = new Set(labelled())
         const data = new DataTransfer(); data.setData('text/plain', ${q(body)})
         for (const f of ${q(pictures)}) { const bin = Uint8Array.fromBase64?.(f.data) ?? (raw => { const u = new Uint8Array(raw.length); for (let k = 0; k < raw.length; k++) u[k] = raw.charCodeAt(k); return u })(atob(f.data)); data.items.add(new File([bin], f.name, { type: f.mime })) }
         input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
@@ -347,17 +355,19 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         const len = () => (input.innerText || '').trim().length
         // Turn 2 on a reused tab: the synthetic paste can leave the composer empty (gw10n); type the text in instead.
         if (${q(body)} && !len()) { input.focus(); document.execCommand('insertText', false, ${q(body)}); await new Promise(r => setTimeout(r, 300)) }
+        // Send is enabled while pictures still upload (live 2027-01-02, 10 pictures: enabled at once, spinners for 1.8 s), and Enter does not submit then.
+        // Ready = a new element named after every picture (as attachInPage reads its chips) and no upload spinner on any tile.
+        const uploaded = () => { const now = labelled().filter(e => !before.has(e)); return ${q(pictures.map(f => f.name))}.every(n => now.some(e => e.getAttribute('aria-label').includes(n))) && !document.querySelector(${q(SEL.uploading)}) }
+        let waitingUpload = false
         // The send button appears (and enables) after Angular has seen the input: poll for a visible, enabled one (gw10o: a hidden or stale match is not the button).
-        for (let i = 0; i < ${Math.max(50, pictures.length * 30 + docs.length * 150)}; i++) { // 10 s, 6 s more per extra image, 30 s per file: Send stays disabled while an upload runs
-          const classed = [...document.querySelectorAll(${q(SEL.send)})]
-          for (const send of classed.length ? classed : document.querySelectorAll(${q(SEL.sendLabel)})) {
-            const r = send.getBoundingClientRect()
-            if (send.offsetParent !== null && r.width > 0 && r.height > 0 && !send.disabled && send.getAttribute('aria-disabled') !== 'true' && !/disabled/u.test(String(send.className)))
-              { const e = input.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, ex: e.left + e.width / 2, ey: e.top + e.height / 2, inputLenBefore: len(), sendAria: send.getAttribute('aria-label'), sendClass: String(send.className) } }
-          }
+        for (let i = 0; i < ${Math.max(50, pictures.length * 30 + docs.length * 150)}; i++) { // 10 s, 6 s more per extra image, 30 s per file
+          waitingUpload = !uploaded()
+          if (waitingUpload) { await new Promise(r => setTimeout(r, 200)); continue }
+          const send = ${SEND_BUTTON}
+          if (send) { const r = send.getBoundingClientRect(), e = input.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, ex: e.left + e.width / 2, ey: e.top + e.height / 2, inputLenBefore: len(), sendAria: send.getAttribute('aria-label'), sendClass: String(send.className) } }
           await new Promise(r => setTimeout(r, 200))
         }
-        return 'send' })()`)
+        return waitingUpload ? 'pictures' : 'send' })()`)
       // The states and what follows what: send.machine.json. A step below does one state's work and returns the event it ended with.
       const machine = createRunner(sendMachine, { guards: { cardPressed: () => afterClick, filesNotAttached: () => docs.length > 0 && !attached } })
       // gw48: an unanswered card poisons the thread: allow it, then wait out the generation it resumes (follow-up cards are allowed too). Right after a click Stop is not rendered yet, so idle counts only once it has lasted settleMs.
@@ -395,6 +405,13 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       const errs = {}
       const failed = d => d && typeof d === 'object' // the verify script answers null (or anything non-object) when submitted
       const press = (x, y) => (async () => { for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 }) })()
+      // A real click focuses the composer, then Enter.
+      const enter = async (x, y) => {
+        await press(x, y)
+        for (const type of ['keyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, ...(type === 'keyDown' ? { text: '\r' } : {}) })
+      }
+      // Pictures or files left in the composer would leave with the next message: a reload drops them.
+      const dropAttachments = async () => { if (pictures.length || docs.length) await cdp.send('Page.reload').catch(() => {}) }
       let diag
       const steps = {
         async looking() { look = await prepare(true); return seen() },
@@ -416,7 +433,8 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
           if (prep?.consent || prep?.busy) { look = prep; return seen() } // r50: a card or a generation appeared since the dry look: nothing is pasted, back to the same bounded wait
           if (typeof prep !== 'string' && prep) return 'PASTED'
           machine.send({ type: 'BROKEN' })
-          throw fail('GEMINI_WEB_SELECTOR_BROKEN', SEL[prep] ?? String(prep))
+          await dropAttachments()
+          throw broken(PASTE_STEP[prep] ?? 'paste', SEL[prep] ?? String(prep))
         },
         // The foreground window: bringToFront + real mouse/key input + the short submit check, one tab at a time (README section 4). Both tries stay in one turn of that lock.
         entering: () => foreground(async () => {
@@ -425,12 +443,15 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
           onReady?.()
           try {
             await cdp.send('Page.bringToFront') // a background tab ignores input
-            await press(prep.ex, prep.ey) // focus the composer with a real click
-            for (const type of ['keyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, ...(type === 'keyDown' ? { text: '\r' } : {}) })
+            await enter(prep.ex, prep.ey)
           } catch (e) { errs.keyErr = String(e?.message ?? e); await evaluate(`document.querySelector(${q(SEL.send)})?.click()`) } // shortcut: a handle without Input.* can only click from the page (isTrusted false, ignored on turn 2); no such handle exists today
           if (!failed(diag = await verify())) return 'EMPTIED'
           machine.send({ type: 'NOT_EMPTIED' })
-          try { await press(prep.x, prep.y) } catch (e) { errs.mouseErr = String(e?.message ?? e) }
+          // Second try: Enter again (the way that submits), then the button, both where they are now (the picture tiles move the composer).
+          const now = await evaluate(`(() => { const mid = e => { const r = e?.getBoundingClientRect(); return r && [r.left + r.width / 2, r.top + r.height / 2] }; return { input: mid(document.querySelector(${q(SEL.input)})), send: mid(${SEND_BUTTON}) } })()`)
+          try { await enter(...(now?.input ?? [prep.ex, prep.ey])) } catch (e) { errs.keyErr = String(e?.message ?? e) }
+          if (!failed(diag = await verify())) return 'EMPTIED'
+          try { await press(...(now?.send ?? [prep.x, prep.y])) } catch (e) { errs.mouseErr = String(e?.message ?? e) }
           return failed(diag = await verify()) ? 'NOT_EMPTIED' : 'EMPTIED'
         }),
       }
@@ -447,7 +468,8 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       // One untruncated line for docker logs: the CDP errors and what the page shows at the button (gw10p).
       const dom = await evaluate(`(() => { const c = document.querySelector(${q(SEL.input)}); return { topEl: document.elementFromPoint(${prep.x}, ${prep.y})?.outerHTML?.slice(0, 160), inputText: c?.innerText?.slice(0, 100), bodyTail: document.body?.innerText?.slice(-300) } })()`).catch(() => ({}))
       console.warn('gemini-web: send not submitted', JSON.stringify({ ...errs, prep, ...dom }))
-      throw fail('GEMINI_WEB_SELECTOR_BROKEN', 'send not submitted ' + JSON.stringify(diag))
+      await dropAttachments()
+      throw broken('send_not_submitted', 'send not submitted ' + JSON.stringify(diag))
     },
     // Done when the stop button is gone and the text of the new (unmarked) reply node is non-empty and has not changed for settleMs.
     // steer: { interrupt() -> true while a steer waits, onInterrupt() } (gw-steer-interrupt).
