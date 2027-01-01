@@ -74,7 +74,6 @@ private struct ConversationContent: View {
     @State private var olderPagesRead = 0
     @State private var reader = ReadCoordinator()
     @State private var olderTask: Task<Void, Never>?
-    @State private var sending = false
     @State private var stoppingBotID: String?
     @State private var stopNotice: StopNotice?
     private var draft: String {
@@ -651,7 +650,7 @@ private struct ConversationContent: View {
             if let replyingTo { replyBar(replyingTo) }
             ConversationInput(draft: store.draft(for: target),
                               placeholder: bot.map { String(localized: "\($0.displayName)にメッセージを入力…") } ?? String(localized: "メッセージを入力…"),
-                              sending: sending, hasAttachments: hasAttachments,
+                              sending: awaitingSendResponse, hasAttachments: hasAttachments,
                               onSend: { Task { await send() } },
                               canStop: currentBotCanStop, stopping: stoppingBotID != nil,
                               onStop: { if case .bot(let id) = target { Task { await stopBot(id, name: title) } } },
@@ -922,7 +921,7 @@ private struct ConversationContent: View {
 
     private var hasAttachments: Bool { !attachments.isEmpty || !files.isEmpty }
 
-    private var canSend: Bool { !sending && (store.draft(for: target).hasText || hasAttachments) }
+    private var canSend: Bool { !awaitingSendResponse && (store.draft(for: target).hasText || hasAttachments) }
 
     @discardableResult
     private func load() async -> ConversationLoadCallResult {
@@ -1147,8 +1146,6 @@ private struct ConversationContent: View {
     private func send() async {
         guard canSend else { return }
         BellKeyboard.dismissOnSubmit()
-        sending = true
-        defer { sending = false }
         let message = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         let sent = attachments
         let sentFiles = files
