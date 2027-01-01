@@ -69,6 +69,18 @@ async function request(api, method, input, contentType = 'application/json') {
   return res
 }
 
+test('opencode saves at the home and at every target position', async t => {
+  const root = await temporaryRoot(t)
+  const service = new RateLimitFallbackSettings({ root })
+  await service.initialize()
+  const trial = { harness: 'opencode', model: 'google-ai-plan/gemini-4-neon' }, credit = { harness: 'opencode', model: 'google/gemini-4-neon' }
+  const saved = await service.update({ expectedRevision: null, patterns: [{ steps: [trial, home, credit] }, { steps: [target, credit] }] })
+  assert.equal(rateLimitFallbackRecordValid(saved), true)
+  const restored = new RateLimitFallbackSettings({ root })
+  await restored.initialize()
+  assert.deepEqual(restored.configuration(), saved)
+})
+
 test('public HTTP and Execution share one settings record over Usage IPC', async t => {
   const root = await temporaryRoot(t)
   const parentEndpoint = new EventEmitter(), childEndpoint = new EventEmitter()
