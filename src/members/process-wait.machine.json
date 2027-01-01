@@ -1,0 +1,78 @@
+{
+  "id": "process-wait",
+  "version": "1",
+  "initial": "connecting",
+  "states": {
+    "connecting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The record is saved and the Lattice condition add is in flight; nothing runs yet. Ends when the add answers, or at the next Body start (boot reconciliation).",
+      "on": {
+        "ADDED": {
+          "target": "running",
+          "description": "add accepted and no stop arrived meanwhile: spawn"
+        },
+        "REFUSED": {
+          "target": "refused",
+          "description": "add not accepted: the record is deleted, so this state is never saved or shown"
+        },
+        "END": {
+          "target": "settling",
+          "description": "add unknown, or add accepted while a stop or a Body shutdown arrived; applied only when the add answers (a leftover of an earlier boot goes the same way). Never spawned"
+        }
+      }
+    },
+    "running": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The command runs. Ends by its exit, by a stop, or by the 15 s tick once checkAfter has passed.",
+      "on": {
+        "EXPIRED": {
+          "target": "needs_decision",
+          "description": "lease over and the process alive: one notice, the process is not signalled"
+        },
+        "EXTENDED": {
+          "target": "running"
+        },
+        "END": {
+          "target": "settling",
+          "description": "exit, cancel, task ended, Bot deleted, clone stopped, global pause, Body stop, earlier boot"
+        }
+      }
+    },
+    "needs_decision": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "Waits for the owner: extend, cancel, or the exit of the command. The 15 s tick repeats the notice until one is accepted.",
+      "on": {
+        "EXTENDED": {
+          "target": "running"
+        },
+        "END": {
+          "target": "settling"
+        }
+      }
+    },
+    "settling": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "The 15 s tick retries until Lattice has settled the connection and the owner was told. Known fault kept as is: a resolve whose connection has vanished, with the owner already told, never closes (plan members-state-faults).",
+      "on": {
+        "SETTLED": {
+          "target": "closed"
+        }
+      }
+    },
+    "closed": {
+      "type": "final",
+      "description": "The record is pruned at 03:00 JST after 24 h."
+    },
+    "refused": {
+      "type": "final"
+    }
+  }
+}
