@@ -45,7 +45,7 @@ model {
       metadata { source ['src/olrw-management-caller.mjs', 'src/olrw-rabbit-auth.mjs', 'src/olrw-management-loader.mjs'] }
     }
     tooling = part 'Repository tooling' {
-      metadata { source ['scripts/dev-home-server.mjs', 'scripts/i18n/', 'scripts/who-owns.mjs', 'scripts/validate-stateful-tables.mjs', 'scripts/deploy.sh', 'scripts/deploy-host.sh', 'scripts/deploy-cleanup.sh'] }
+      metadata { source ['scripts/dev-home-server.mjs', 'scripts/i18n/', 'scripts/who-owns.mjs', 'scripts/validate-fixtures.mjs', 'scripts/deploy.sh', 'scripts/deploy-host.sh', 'scripts/deploy-cleanup.sh'] }
     }
   }
 
@@ -229,7 +229,7 @@ model {
     metadata { caller 'scripts/i18n/translate.mjs' }
   }
   integration.tooling -[wire]-> system.p_programs 'git' {
-    metadata { caller 'scripts/validate-stateful-tables.mjs' }
+    metadata { caller 'scripts/validate-fixtures.mjs' }
   }
   integration.assembly -[injected]-> terminals.p_assembly {
     metadata { caller 'src/application-services.mjs#createApplicationServices' callee 'src/terminals/core.mjs#createTerminalsCore' }
@@ -956,13 +956,5 @@ views {
     integration.assembly <- execution 'calls in: summary changed notice'
     integration.assembly -> integration.http 'bots and rooms refresh event'
     integration.assembly -> execution 'close at shutdown and after a failed startup'
-  }
-
-  dynamic view integration_stateful_gate {
-    title 'Stateful tables are checked against tests'
-    integration.tooling -> system.p_programs 'also run by PR CI: git ls-files lists tables, tests and fixtures'
-    system.p_programs <- integration.tooling 'missing table, unmatched test glob, bad row or private fixture text exits 1'
-    integration.tooling -> system.p_programs 'diff gate: git merge-base, diff and show of base and HEAD'
-    system.p_programs <- integration.tooling 'a watched change needs a changed table block, or Stateful-Contract-Rows and a matching test, else 1'
   }
 }
