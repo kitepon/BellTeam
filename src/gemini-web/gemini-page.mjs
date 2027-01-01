@@ -1,5 +1,8 @@
 // Gemini page adapter over browser-gemini-tab's tab-scoped CDP handle (README §3).
 // The selectors below are each one constant; GEMINI_WEB_SELECTOR_BROKEN names the one that missed. Input, send button and reply nodes were seen on the live service (gw10 probe).
+import { createRunner } from '../diagrams/runner.mjs'
+import sendMachine from './send.machine.json' with { type: 'json' }
+
 export const SEL = {
   input: 'rich-textarea .ql-editor, div[contenteditable="true"][role="textbox"]',
   // Send and stop are looked up only inside the composer: a notebook title with 送信 / Send / Stop labels a sidebar button too. Both page forms are live:
@@ -354,14 +357,20 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
           await new Promise(r => setTimeout(r, 200))
         }
         return 'send' })()`)
+      // The states and what follows what: send.machine.json. A step below does one state's work and returns the event it ended with.
+      const machine = createRunner(sendMachine, { guards: { cardPressed: () => afterClick, filesNotAttached: () => docs.length > 0 && !attached } })
       // gw48: an unanswered card poisons the thread: allow it, then wait out the generation it resumes (follow-up cards are allowed too). Right after a click Stop is not rendered yet, so idle counts only once it has lasted settleMs.
       const giveUpAt = Date.now() + replyTimeoutMs // self-exit: a Stop button that never goes away must not hang the seat turn
       // gw49: Stop can stay on screen after the reply has finished (ghost): when the last reply is finished and the page has not changed for settleMs, press Stop (2 tries).
-      let quietSince = Date.now(), afterClick = false, look = await prepare(true), ghostSig = null, ghostSince = 0, ghostPresses = 0, prep
-      for (;;) {
-      while (look?.consent || look?.busy || (afterClick && Date.now() - quietSince < settleMs)) {
-        if (Date.now() >= giveUpAt) throw fail('GEMINI_WEB_REPLY_TIMEOUT', 'thread still busy after ' + replyTimeoutMs + 'ms, nothing sent')
-        if (look?.consent && await allowConsent(look.consent, ' in the thread, nothing sent')) afterClick = true
+      let quietSince = Date.now(), afterClick = false, look, ghostSig = null, ghostSince = 0, ghostPresses = 0, prep
+      const seen = () => (look?.consent ? 'CARD' : look?.busy ? 'BUSY' : 'IDLE')
+      const inTime = () => {
+        if (Date.now() < giveUpAt) return
+        machine.send({ type: 'TIMEOUT' })
+        throw fail('GEMINI_WEB_REPLY_TIMEOUT', 'thread still busy after ' + replyTimeoutMs + 'ms, nothing sent')
+      }
+      // Takes in the last look, waits one poll and looks again.
+      const lookAgain = async () => {
         if (look?.consent || look?.busy) quietSince = Date.now()
         if (!look?.busy) afterStop = false
         // gw-steer-ghost: a reply cut by our own Stop has no thumb_up; only the send right after that Stop treats it as a ghost.
@@ -372,12 +381,6 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
         await sleep(pollMs)
         look = await prepare(true)
       }
-      if (docs.length && !attached) await attach()
-      prep = await prepare(false) // looks again in the same page call before pasting
-      if (!prep?.consent && !prep?.busy) break
-      look = prep // r50: a card or a generation appeared since the dry look: nothing is pasted, back to the same bounded wait
-      }
-      if (typeof prep === 'string' || !prep) throw fail('GEMINI_WEB_SELECTOR_BROKEN', SEL[prep] ?? String(prep))
       // Submitted = the composer emptied; a click on a dead composer must not count as sent. Null when submitted, else the diagnostic.
       const verify = () => prep.inputLenBefore ? evaluate(`(async () => {
         const composer = document.querySelector(${q(SEL.input)}); const len = () => ((composer && composer.innerText) || '').trim().length
@@ -392,22 +395,54 @@ export function createGeminiPage({ cdp, foreground = fn => fn(), onLoginDone = (
       const failed = d => d && typeof d === 'object' // the verify script answers null (or anything non-object) when submitted
       const press = (x, y) => (async () => { for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 }) })()
       let diag
-      // The foreground window: bringToFront + real mouse/key input + the short submit check, one tab at a time (README section 4).
-      const submitted = await foreground(async () => {
-        // r50: the point of no return. Both stay ahead of any await and outside the try: a stop during the lock wait sends nothing, and the fallback click never sends without onReady.
-        if (signal?.aborted) throw stopped()
-        onReady?.()
-        try {
-          await cdp.send('Page.bringToFront') // a background tab ignores input
-          await press(prep.ex, prep.ey) // focus the composer with a real click
-          for (const type of ['keyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, ...(type === 'keyDown' ? { text: '\r' } : {}) })
-        } catch (e) { errs.keyErr = String(e?.message ?? e); await evaluate(`document.querySelector(${q(SEL.send)})?.click()`) } // shortcut: a handle without Input.* can only click from the page (isTrusted false, ignored on turn 2); no such handle exists today
-        if (!failed(diag = await verify())) return true
-        try { await press(prep.x, prep.y) } catch (e) { errs.mouseErr = String(e?.message ?? e) }
-        if (!failed(diag = await verify())) return true
-        return false
-      })
-      if (submitted) return
+      const steps = {
+        async looking() { look = await prepare(true); return seen() },
+        async waiting_free() { inTime(); await lookAgain(); return seen() },
+        async allowing() {
+          inTime()
+          if (!(await allowConsent(look.consent, ' in the thread, nothing sent'))) return 'NOT_ALLOWED'
+          afterClick = true
+          return 'ALLOWED'
+        },
+        async settling() {
+          if (!look?.consent && !look?.busy && Date.now() - quietSince >= settleMs) return 'SETTLED'
+          inTime(); await lookAgain()
+          return look?.consent ? 'CARD' : look?.busy ? 'BUSY' : null
+        },
+        async attaching() { await attach(); return 'ATTACHED' },
+        async pasting() {
+          prep = await prepare(false) // looks again in the same page call before pasting
+          if (prep?.consent || prep?.busy) { look = prep; return seen() } // r50: a card or a generation appeared since the dry look: nothing is pasted, back to the same bounded wait
+          if (typeof prep !== 'string' && prep) return 'PASTED'
+          machine.send({ type: 'BROKEN' })
+          throw fail('GEMINI_WEB_SELECTOR_BROKEN', SEL[prep] ?? String(prep))
+        },
+        // The foreground window: bringToFront + real mouse/key input + the short submit check, one tab at a time (README section 4). Both tries stay in one turn of that lock.
+        entering: () => foreground(async () => {
+          // r50: the point of no return. Both stay ahead of any await and outside the try: a stop during the lock wait sends nothing, and the fallback click never sends without onReady.
+          if (signal?.aborted) throw stopped()
+          onReady?.()
+          try {
+            await cdp.send('Page.bringToFront') // a background tab ignores input
+            await press(prep.ex, prep.ey) // focus the composer with a real click
+            for (const type of ['keyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, ...(type === 'keyDown' ? { text: '\r' } : {}) })
+          } catch (e) { errs.keyErr = String(e?.message ?? e); await evaluate(`document.querySelector(${q(SEL.send)})?.click()`) } // shortcut: a handle without Input.* can only click from the page (isTrusted false, ignored on turn 2); no such handle exists today
+          if (!failed(diag = await verify())) return 'EMPTIED'
+          machine.send({ type: 'NOT_EMPTIED' })
+          try { await press(prep.x, prep.y) } catch (e) { errs.mouseErr = String(e?.message ?? e) }
+          return failed(diag = await verify()) ? 'NOT_EMPTIED' : 'EMPTIED'
+        }),
+      }
+      try {
+        while (machine.value !== 'sent' && machine.value !== 'failed') {
+          const ended = await steps[machine.value]()
+          if (ended) machine.send({ type: ended })
+        }
+      } catch (e) {
+        machine.send({ type: e?.code === 'GEMINI_WEB_STOPPED' ? 'STOP_SEEN' : e?.code === 'GEMINI_WEB_CONNECTOR_CONSENT' ? 'CARD_STUCK' : 'FAILED' })
+        throw e
+      }
+      if (machine.value === 'sent') return
       // One untruncated line for docker logs: the CDP errors and what the page shows at the button (gw10p).
       const dom = await evaluate(`(() => { const c = document.querySelector(${q(SEL.input)}); return { topEl: document.elementFromPoint(${prep.x}, ${prep.y})?.outerHTML?.slice(0, 160), inputText: c?.innerText?.slice(0, 100), bodyTail: document.body?.innerText?.slice(-300) } })()`).catch(() => ({}))
       console.warn('gemini-web: send not submitted', JSON.stringify({ ...errs, prep, ...dom }))
