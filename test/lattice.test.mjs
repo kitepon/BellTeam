@@ -1412,6 +1412,19 @@ test('core: a write that moves the token does not list every chart again (d0a425
   assert.deepEqual([x.count('list'), x.count(READ)], [lists, 2])
 })
 
+test('core: a read that brings no catalogue row does not list every chart for the name either, once the token moved', async () => {
+  const x = rig()
+  await x.chart()
+  const lists = x.count('list')
+  x.cli.tokens.alpha = 2
+  await x.core['tasks.state']({ taskKeys: ['alpha/p1/t1'] }, x.effect)
+  assert.deepEqual([x.count('list'), x.count(READ)], [lists, 2])
+  // A chart no list has shown yet still asks once: only a list has its name and creator.
+  x.cli.charts.push('beta'); x.cli.reads.beta = chartRead(); x.cli.tokens.beta = 1
+  await x.core['tasks.state']({ taskKeys: ['beta/p1/t1'] }, x.effect)
+  assert.equal(x.count('list'), lists + 1)
+})
+
 test('cli: code chart maintenance runs one at a time beside seat runs (d0a42588)', async t => {
   const home = await mkdtemp(join(tmpdir(), 'lattice-home-')); t.after(() => rm(home, { recursive: true, force: true }))
   const held = []
