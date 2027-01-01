@@ -20,7 +20,7 @@ BellTeam本体のソースコードはMITライセンスです。サーバーに
 開発・運営：[Quo](https://x.com/QLyun35332)（[kitepon.dev](https://kitepon.dev)）
 
 > - **自分のマシンと自分のAI契約で動かせます。** ビルド済みマルチアーキテクチャのDockerサーバー（`ghcr.io/kitepon/bellteam-server`）は、非商用なら無料で使えます。
-> - **5種のAIハーネスを1つのチームに混成できます。** **Claude Code・Codex・Grok・Cursor・Antigravity** を役割ごとに割り当て、DM・グループルーム・自動実行予定・依存グラフ（Lattice）で連携させられます。
+> - **6種のAIハーネスを1つのチームに混成できます。** **Claude Code・Codex・Grok・Cursor・Antigravity・OpenCode** を役割ごとに割り当て、DM・グループルーム・自動実行予定・依存グラフ（Lattice）で連携させられます。
 > - **会話の隣でワークスペースと隔離ライブブラウザを開けます。** ファイル閲覧・ETagロック付き編集・Git Diff確認・行指定の修正指示・隔離Chromiumブラウザのライブ確認と操作引き継ぎまで1画面で完結します。
 > - **どのサーバーにも顧客PIIを置きません（`login-billing`）。** 持っていない個人情報は漏れません。Stripeも顧客DBも使わず、App StoreまたはGoogle Playの共通月額購読1つで全6OSのネイティブアプリを同一LANのQR確認から利用できます。
 
@@ -40,7 +40,7 @@ flowchart LR
   end
   subgraph Harnesses["常駐AI席（Aiterm経由）"]
     H1["Claude Code · Codex · Grok"]
-    H2["Cursor · Antigravity (ACP)"]
+    H2["Cursor · Antigravity · OpenCode (ACP)"]
   end
   Apps -- "LAN 直接接続または Cloudflare Access" --> GW
   GW --> WS
@@ -51,8 +51,8 @@ flowchart LR
 
 ## 主な機能
 
-### 1. 5種のAIハーネス混成と自律チーム連携
-- **メンバーごとに最適なAIを選べます**：**Claude Code・Codex・Grok・Cursor・Antigravity**（公式 `agy acp` 接続）を役割ごとに混成し、ローカル席と登録済みリモート端末上で稼働させられます。初回オンボーディングではコンテナ内へ自動導入できる Claude・Codex・Grok・Cursor から開始でき、設定の「AI の認証」やメンバー編集から Antigravity を含む 5 種を管理し、利用上限時のフォールバック切替まで行えます。
+### 1. 6種のAIハーネス混成と自律チーム連携
+- **メンバーごとに最適なAIを選べます**：**Claude Code・Codex・Grok・Cursor・Antigravity**（公式 `agy acp` 接続）・**OpenCode**（Gemini のモデル）を役割ごとに混成し、ローカル席と登録済みリモート端末上で稼働させられます。初回オンボーディングではコンテナ内へ自動導入できる Claude・Codex・Grok・Cursor から開始でき、設定の「AI の認証」やメンバー編集から Antigravity を含む 5 種を管理し、利用上限時のフォールバック切替まで行えます。OpenCode は初期設定の後に、設定から追加します（[OpenCodeを使う](docs/onboarding.md#opencodeを使う)）。
 - **AI同士が自律的に相談・分担します**：1対1チャットに加え、複数メンバーのルーム会話、Bot間ダイレクトメッセージ、定期・単発の自動実行予定に対応しています。Aiterm（永続端末・実行中ターンへの `Steer` 差し込み）、Throughline（セッション間の文脈引き継ぎ）、[Lattice](docs/architecture/modules/lattice/README.md)（競合境界の工程表と依存管理）、リアルタイム[相関図](docs/architecture/modules/work-graph/README.md)、人間判断を工程へつなぐ[決裁箱（Approval Box）拡張](docs/architecture/modules/approval-box-extension/README.md)が一体で動きます。
 - **ルームの返信者を自動で振り分けます**：発言は全メンバーへ共有しつつ、TypeSafe（Jev）による返信者自動判定または送信時の手動指定で、必要な担当者だけが発言し他のメンバーは文脈を静かに把握します（発言履歴は Throughline の公開 `room-context --json` で直近3ターンを取得し、APIキーはリポジトリやBotへ渡しません）。
 
@@ -135,7 +135,7 @@ BellTeam は [kitepon.dev](https://kitepon.dev/) エコシステムの独立し�
 
 ### 通話ブリッジの接続
 
-通話を設定すると、BellTeam は対応ハーネス（Claude・Codex・Grok・Cursor・Antigravity）の全Botへ `call-bridge` MCP を登録します。各CLIは BellTeam 本体の内部入口（コンテナ内の loopback）へ HTTP で接続し、本体がメインサーバーの HTTP MCP へ中継します。Bearer 認証値は CLI 設定にも BellTeam の設定にも置かず、本体が認証仲介の呼び出し元ソケット（項目 `http call-bridge-mcp-bellteam`）へ要求を渡し、認証仲介が付けます。接続先URLは設定画面または案内役との会話で登録し、未設定時は無効になります。
+通話を設定すると、BellTeam は対応ハーネス（Claude・Codex・Grok・Cursor・Antigravity・OpenCode）の全Botへ `call-bridge` MCP を登録します。各CLIは BellTeam 本体の内部入口（コンテナ内の loopback）へ HTTP で接続し、本体がメインサーバーの HTTP MCP へ中継します。Bearer 認証値は CLI 設定にも BellTeam の設定にも置かず、本体が認証仲介の呼び出し元ソケット（項目 `http call-bridge-mcp-bellteam`）へ要求を渡し、認証仲介が付けます。接続先URLは設定画面または案内役との会話で登録し、未設定時は無効になります。
 
 着信口は `BELLTEAM_CALL_BRIDGE_SOCKET` の UNIX ソケット（既定 `/srv/bellteam/shared/tools/call-bridge/bellteam.sock`）で、BellTeam が作成し、ブリッジは親ディレクトリを `/run/bellteam` へマウントして `CALL_BRIDGE_BELLTEAM_UNIX=/run/bellteam/bellteam.sock` で接続します。通話の公開操作は `grokbot-bridge` MCP に置き、BellTeam MCP へ通話ツールを追加しません。外部の通話相手は通話ブリッジ経由の送信者として表示し、ユーザーや BellTeam Bot の ID に置き換えません。
 
@@ -146,7 +146,7 @@ BellTeam は [kitepon.dev](https://kitepon.dev/) エコシステムの独立し�
 
 ### BellTeam MCP
 
-BellTeam MCP はコンテナ内の対応ハーネス（Claude・Codex・Grok・Cursor・Antigravity）へ登録されます（通話 MCP は通話設定時に登録）。
+BellTeam MCP はコンテナ内の対応ハーネス（Claude・Codex・Grok・Cursor・Antigravity・OpenCode）へ登録されます（通話 MCP は通話設定時に登録）。
 
 ```text
 sendmessage(target, message, image?)
@@ -191,5 +191,5 @@ Bot は共通 MCP の `request_secret` でアプリの会話へ専用の入力�
 ### 起動・AI CLI 導入・本番反映
 
 - **新規設置**：[一般配布サーバーの installer](distribution/server/README.md) を使います。追加機能の設定は不要で、起動後にアプリから接続し、ハーネス選択・CLI 導入・公式認証・案内役との会話を行います。接続先は同一マシンなら `http://localhost:18891`、LAN 上なら `http://<LANアドレス>:18891` です。Cloudflare Access を有効にした公開ドメインでは Access JWT の署名・発行元・audience・期限を検証し、LAN 直接接続も維持します。
-- **AI CLI と認証**：サーバー image には AI CLI 本体を同梱しません（a451）。初回セットアップではコンテナ内へ自動導入できる Claude Code・Codex・Grok・Cursor から最初の AI を選んで `/home/bell/.local` へ最新版を導入し、Aiterm の公開認証入口経由で公式サイトにて認証します（初期設定後は設定の「AI の認証」およびメンバー編集から Antigravity［公式 `agy acp`］を含む 5 ハーネスを管理できます）。BellTeam はハーネスごとの認証コマンドや資格情報を所有しません。Node.js・Corepack・Aiterm・Throughline・GitHub CLI・1Password CLI・mcp-lazy 等の基盤はコンテナ image 構築時に公式現行版を導入します（`Dockerfile` 参照）。
+- **AI CLI と認証**：サーバー image には AI CLI 本体を同梱しません（a451）。初回セットアップではコンテナ内へ自動導入できる Claude Code・Codex・Grok・Cursor から最初の AI を選んで `/home/bell/.local` へ最新版を導入し、Aiterm の公開認証入口経由で公式サイトにて認証します（初期設定後は設定の「AI の認証」およびメンバー編集から Antigravity［公式 `agy acp`］を含む 5 ハーネスを管理できます。[OpenCode](docs/onboarding.md#opencodeを使う) も同じ画面から追加します）。BellTeam はハーネスごとの認証コマンドや資格情報を所有しません。Node.js・Corepack・Aiterm・Throughline・GitHub CLI・1Password CLI・mcp-lazy 等の基盤はコンテナ image 構築時に公式現行版を導入します（`Dockerfile` 参照）。
 - **本番反映**：オーナーのサーバーは、更新の仕組み（`/api/updates`）で開発者用置き場からサーバーの版を入れます。入れ替え前の確認と、誰が入れてよいかは `AGENTS.md` の「本番と反映」に従います。本番側で commit は作りません。
