@@ -136,3 +136,17 @@ test('AGENT_RESUME_REQUIRED は休止席への適用を保留にし、失敗を�
   assert.equal(logs.some(line => line.includes('SERVER_MODEL_CONFIGURATION_FAILED')), false)
   assert.equal(admin.applications.size, 0)
 })
+
+test('停止は分身の停止を待たずに返り、後の失敗はログに残る', async () => {
+  let fail
+  const logged = [], tracked = []
+  const admin = new BotAdministration({
+    bots: new Map(), rooms: {}, writeLog: line => logged.push(line), trackCompletion: promise => tracked.push(promise),
+    transport: { async interrupt() { return { botId: 'bot-a', status: 'stop_sent' } } },
+    seatClones: { stopBot: () => new Promise((_, reject) => { fail = reject }) },
+  })
+  assert.deepEqual(await admin.stop({ id: 'bot-a' }), { botId: 'bot-a', status: 'stop_sent' })
+  fail(new Error('down'))
+  await Promise.all(tracked)
+  assert.match(logged.join(''), /seat-clones error: bot-a: down/)
+})
