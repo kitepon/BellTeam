@@ -1,0 +1,47 @@
+{
+  "id": "windows-account-sign-in",
+  "version": "1",
+  "initial": "idle",
+  "description": "one try to join this PC: the browser sign-in, then the request the paying phone reads",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the person starts a try",
+      "on": {
+        "START": {
+          "target": "browser"
+        }
+      }
+    },
+    "browser": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the request is made, or the try is cancelled or fails",
+      "on": {
+        "SHOWN": {
+          "target": "request"
+        },
+        "END": {
+          "target": "idle"
+        }
+      }
+    },
+    "request": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the phone answers, the try is cancelled or fails, or a new try starts",
+      "on": {
+        "START": {
+          "target": "browser"
+        },
+        "END": {
+          "target": "idle"
+        }
+      }
+    }
+  }
+}

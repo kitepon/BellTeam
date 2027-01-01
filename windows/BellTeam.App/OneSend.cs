@@ -2,7 +2,7 @@ using BellTeam.Core;
 
 namespace BellTeam.App;
 
-// one-send.machine.json: whether one card or sheet is waiting for the answer to what it sent.
+// one-send.machine.json: whether one card, sheet or screen is waiting for the answer to a request.
 internal sealed class OneSend
 {
     private readonly StateMachineRunner machine = new(StateMachines.Load("one-send", typeof(OneSend).Assembly));
