@@ -22,6 +22,7 @@
     "src/browser/google-login.mjs",
     "src/browser/login-steps.mjs",
     "src/browser/site-login.mjs",
+    "src/browser/sign-in.machine.json",
     "src/browser/handover.machine.json",
     "src/browser/live-subscriber.machine.json",
     "src/browser/runtime-monitor.mjs",

@@ -9,6 +9,7 @@ import { createRunner } from '../diagrams/runner.mjs'
 import renderModeMachine from './render-mode.machine.json' with { type: 'json' }
 import domPictureMachine from './dom-picture.machine.json' with { type: 'json' }
 import handoverMachine from './handover.machine.json' with { type: 'json' }
+import signInMachine from './sign-in.machine.json' with { type: 'json' }
 import liveSubscriberMachine from './live-subscriber.machine.json' with { type: 'json' }
 import { runSiteLogin } from './site-login.mjs'
 import { allocateBotDownloadPath, decodeInlineUploadPayload, readBotDownloadChunk, resolveBotUploadFile } from './file-transfer.mjs'
@@ -713,12 +714,13 @@ export function createBrowserService({
       // After a timeout or failure with the password sent, the account may be signed in: show the Owner the current state.
       const mayBeSignedIn = submitted && (reason === 'timeout' || reason === 'failed')
       console.warn('[browser] sign-in:', reason)
+      session.signingIn.send({ type: 'HANDOFF' })
       if (mayBeSignedIn) await quiet(session.driver.reload(session.activeTargetId))
       await handOver(session, botId, `「${login}」のサインインを手で操作してください（${reason}${mayBeSignedIn ? '。すでにサインインできている可能性があります' : ''}）`)
       return { sessionId, status, ...(status === 'handoff' ? { reason } : {}), ...(mayBeSignedIn ? { mayBeSignedIn } : {}) }
     }
 
-    session.signingIn = true
+    session.signingIn = createRunner(signInMachine) // one call at a time: set while it runs
     const deadline = now() + SIGN_IN_MS
     const alive = () => sessions.get(sessionId) === session && !session.handoffReason && now() < deadline
     let tab = null, cdp = null, adopted = false
@@ -742,7 +744,7 @@ export function createBrowserService({
         await cdp.send('Network.enable')
         await cdp.send('Network.setBypassServiceWorker', { bypass: true })
         await cdp.send('Network.setCacheDisabled', { cacheDisabled: true })
-        out = await siteLogin({ cdp, url, acquire, alive })
+        out = await siteLogin({ cdp, url, acquire, alive, send: event => session.signingIn.send(event) })
       } catch { out = { end: 'handoff', reason: 'failed' } }
 
       if (sessions.get(sessionId) !== session) throw browserError('BROWSER_SESSION_NOT_FOUND', 404, `Browser session not found: ${sessionId}`)
@@ -778,7 +780,8 @@ export function createBrowserService({
       cdp?.dispose()
       if (tab && !adopted) { await closePopups(); await quiet(session.driver.closeTab(tab)) }
       signInTabs.delete(tab)
-      session.signingIn = false
+      session.signingIn.send({ type: 'END' })
+      session.signingIn = null
       touch(session)
     }
   }

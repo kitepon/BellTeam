@@ -18,7 +18,7 @@ model {
     }
     service = part 'Browser service' {
       description 'Sessions, tabs, the live view, sign-in, files and settings'
-      metadata { source ['src/browser/engine.mjs', 'src/browser/render-mode.machine.json', 'src/browser/dom-picture.machine.json', 'src/browser/settings.mjs', 'src/browser/dom-mirror.mjs', 'src/browser/webrtc.mjs', 'src/browser/login.mjs', 'src/browser/login-steps.mjs', 'src/browser/google-login.mjs', 'src/browser/site-login.mjs', 'src/browser/handover.machine.json', 'src/browser/live-subscriber.machine.json', 'src/browser/ax-snapshot.mjs', 'src/browser/interact.mjs', 'src/browser/file-transfer.mjs', 'src/browser/ux-audit.mjs'] }
+      metadata { source ['src/browser/engine.mjs', 'src/browser/render-mode.machine.json', 'src/browser/dom-picture.machine.json', 'src/browser/settings.mjs', 'src/browser/dom-mirror.mjs', 'src/browser/webrtc.mjs', 'src/browser/login.mjs', 'src/browser/login-steps.mjs', 'src/browser/google-login.mjs', 'src/browser/site-login.mjs', 'src/browser/sign-in.machine.json', 'src/browser/handover.machine.json', 'src/browser/live-subscriber.machine.json', 'src/browser/ax-snapshot.mjs', 'src/browser/interact.mjs', 'src/browser/file-transfer.mjs', 'src/browser/ux-audit.mjs'] }
     }
     drivers = part 'Drivers' {
       description 'The sidecar Chromium over CDP, or an external Chrome over chrome-ops'
