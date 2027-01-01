@@ -63,6 +63,7 @@
     "test/character-sheets.test.mjs",
     "test/fixtures/job-titles/",
     "test/fixtures/members-saved-state/",
+    "test/helpers/expire-exchange-hold.mjs",
     "test/helpers/members-real-boundary.py",
     "test/helpers/members-runtime-guest.mjs",
     "test/identity.test.mjs",

@@ -21,6 +21,7 @@
     "src/auth-http-stream.mjs",
     "src/remote-seat-port.mjs",
     "src/remote-user-tools.mjs",
+    "src/remote-user-tool-host.machine.json",
     "src/http-errors.mjs",
     "src/http-application-api.mjs",
     "src/diagnostic-request-context.mjs",
