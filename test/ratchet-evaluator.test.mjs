@@ -451,7 +451,7 @@ baseTest('PR gates: local CI stands in only for jobs GitHub never started, on th
   const notice = (message) => ({ annotationLevel: 'NOTICE', message })
   assert.equal(merge({ nodes: [run('FAILURE', [never, notice('Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.')])] }), null) // kiterecall#1 macOS
   assert.match(merge({ nodes: [run('FAILURE', [notice(never)])] }), /checks are not green/) // no FAILURE annotation
-  for (const o of [{ tg: 1, tgOut: '{"ok":false}' }, { tg: null, tgOut: '' }, { tg: 2, tgOut: 'crash' }]) assert.match(merge(o), new RegExp('no testgate pass for the PR head ' + oid + '.*testgate run'))
+  for (const o of [{ tg: 1, tgOut: '{"ok":false}' }, { tg: null, tgOut: '' }, { tg: 2, tgOut: 'crash' }]) assert.match(merge(o), new RegExp('no testgate pass for the PR head ' + oid + '.*npm test, and if testgate refuses it, TESTGATE_FULL=1 TESTGATE_FULL_LIMIT_SEC=1500 npm test.*TESTGATE_FULL=1 TESTGATE_FULL_LIMIT_SEC=1500 testgate run'))
   for (const o of [
     { nodes: [run('FAILURE', ['Process completed with exit code 1.'])] }, { nodes: [run('FAILURE', [never, 'Process completed with exit code 1.'])] }, { nodes: [run('FAILURE', [])] },
     { nodes: [blocked, run('', [], { status: 'IN_PROGRESS' })] }, { nodes: [blocked, { __typename: 'StatusContext', state: 'FAILURE' }] }, { nodes: [] }, { more: true },
