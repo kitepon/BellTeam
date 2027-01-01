@@ -264,16 +264,7 @@ A task a seat handed back (`todo retract`) is kept from **other** clones for 30 
 - **Self-exit**: 30 minutes pass, or any accepted start (main seat or the retracting clone, at once). A clock stepped back (`retractedAt` > now) holds nothing. No path blocks the main seat.
 - **Not covered**: a retract run by the standalone Lattice CLI (not a seat of this module) makes no row; a retract whose CLI ended without an exit code makes none (fail open).
 
-```mermaid
-stateDiagram-v2
-  [*] --> Free
-  Free --> Held: accepted todo retract (row: retractedAt, session)
-  Held --> Held: other clone's todo start refused / dispatch skips the task
-  Held --> Held: accepted todo retract again (new time, new session)
-  Held --> Free: accepted todo start (main seat or retracting clone), row deleted
-  Held --> Free: 30 min passed
-  Held --> Held: plan revision, body or child restart (row persisted)
-```
+The states are [retract-hold.machine.json](../../../../src/lattice/retract-hold.machine.json), which the code runs (`diagrams show lattice-retract-hold`).
 
 | Caller of `todo start` on a held task | Retracted by the main seat | Retracted by clone A |
 | --- | --- | --- |
