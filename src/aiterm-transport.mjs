@@ -494,7 +494,7 @@ export class AitermTransport {
       emitChange: () => this.activity.emitChange({ all: false, topics: ['bots'], botIds: [], roomIds: [] }),
       imageFiles: (images, files) => this.imageFiles(images, files), removeImages: files => this.removeTemporaryImages(files),
       jobsOf: botId => [...this.activity.jobs].filter(job => job.bot.id === botId),
-      onWork: id => { this.activity.emit({ bot: { id } }); this.#stampEnded(id) },
+      onWork: (id, row) => { this.activity.emit({ bot: { id }, info: row }); this.#stampEnded(id) },
       limits: { current: bot => this.accounts ? this.providerLimit(bot) : null, record: (bot, error) => this.recordGeminiWebLimit(bot, error) } })
     // t29 (remote-seat.md "Resume after the route came back"): SM10 last seat-MCP request (ms) and refusals per (session, route).
     this.seatMcpSeen = seatMcpSeen; this.routeResumes = new Map(); this.routeWakes = new Map(); this.routeReported = new Set()
@@ -2340,7 +2340,7 @@ export class AitermTransport {
           }
           const webInputFrom = this.accountMember(bot) ? new Date(this.accounts.now?.() ?? Date.now()).toISOString() : null
           const answer = await this.geminiWebSeats.turn(job, message, { check, images, files, onStatus, onAnswer, transcript,
-            accepted: (value = { delivery: 'running' }) => { acknowledged = true; this.activity.failed.delete(bot.id); this.clearLimitWait(bot.id); if (webInputFrom) void this.accounts.recordInput?.(bot.id, webInputFrom).catch(() => {}); accept(value); endAdmission() } })
+            accepted: (value = { delivery: 'running' }) => { acknowledged = true; this.activity.clearFailure(bot.id); this.clearLimitWait(bot.id); if (webInputFrom) void this.accounts.recordInput?.(bot.id, webInputFrom).catch(() => {}); accept(value); endAdmission() } })
           if (answer !== REROUTE) return answer
         }
         // harness-accounts.md "later turn, durable": taken before the input is typed, so this turn's own limit end is after it.
@@ -2395,7 +2395,7 @@ export class AitermTransport {
         job.step = 'completion'
         await job.checkpoint()
         acknowledged = true
-        this.activity.failed.delete(bot.id)
+        this.activity.clearFailure(bot.id)
         this.clearLimitWait(bot.id)
         accept({ delivery: steered ? 'steered' : 'running' })
         endAdmission()
@@ -3205,7 +3205,7 @@ export class AitermTransport {
             if (conversationDelivery) this.conversationAdmission.trackCompletion(conversationDelivery, background)
             background.then(finishDelivery, finishDelivery)
           } })
-        this.activity.emit({ bot })
+        this.activity.emit({ bot, info: row })
         return result
       } catch (error) { finishDelivery(); throw error }
     }
@@ -3222,7 +3222,7 @@ export class AitermTransport {
       native.release()
       if (remote) await this.remoteSeats.revoke(sessionName)
       this.activity.forks.delete(sessionName)
-      this.activity.emit({ bot })
+      this.activity.emit({ bot, info: row })
     }
     try {
       const runtime = await this.captureLaunchRuntime()
@@ -3353,7 +3353,7 @@ export class AitermTransport {
       this.conversationAdmission.trackCompletion(conversationDelivery, background)
       background.then(finishDelivery, finishDelivery)
     }
-    this.activity.emit({ bot })
+    this.activity.emit({ bot, info: row })
     return { delivery: 'running', forkId }
   }
 

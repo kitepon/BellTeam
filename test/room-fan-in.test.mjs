@@ -67,3 +67,13 @@ test('Botの発言（message/interim/machine_event, incoming）は、読む時�
     ['bot-b:d1', { id: 'bot-b', name: 'BOT-B' }], ['bot-b:d2', { id: 'bot-b', name: 'BOT-B' }], ['bot-b:d3', { id: 'bot-b', name: '席の名' }],
     ['bot-b:d4', null], ['bot-b:d5', null]])
 })
+
+test('the step to dispatching writes no room row and reads none; running does', async t => {
+  let reads = 0
+  const f = await fixture(t, async () => { reads++; return [{ botId: 'bot-a', item: row('d6', { delivery: 'running' }) }] })
+  const status = delivery => ({ schema: 'bellteam.delivery-status.v1', delivery_id: 'd6', delivery })
+  await f.fanIn.record(status('dispatching'), f.publish)
+  assert.deepEqual([reads, f.events.length], [0, 0])
+  await f.fanIn.record(status('running'), f.publish)
+  assert.deepEqual((await f.rooms.messages('room-ab')).map(item => item.id), ['bot-a:d6'])
+})

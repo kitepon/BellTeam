@@ -14,13 +14,13 @@ const serve = async (t, options) => {
   return `http://127.0.0.1:${server.address().port}`
 }
 
-test('F7: only Owner reads outside /api/rooms use the cached roster', async t => {
+test('F7: only Owner reads use the cached roster', async t => {
   let used
   const bots = Object.assign(new Map(), { refresh: async () => { used = 'refresh' }, readCached: async () => { used = 'cached' } })
   const owner = await serve(t, { bots }), seat = await serve(t, { bots, internal: true })
   for (const [base, method, path, expected] of [
     [owner, 'GET', '/api/bots/bot-a/screen', 'cached'], [owner, 'POST', '/api/bots/bot-a/screen', 'refresh'],
-    [owner, 'GET', '/api/rooms', 'refresh'], [owner, 'GET', '/api/rooms/room-a', 'refresh'], [seat, 'GET', '/api/bots/bot-a/screen', 'refresh'],
+    [owner, 'GET', '/api/rooms', 'cached'], [owner, 'GET', '/api/rooms/room-a', 'cached'], [seat, 'GET', '/api/bots/bot-a/screen', 'refresh'],
   ]) {
     used = null
     await (await fetch(base + path, { method })).text()

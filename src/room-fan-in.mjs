@@ -9,7 +9,11 @@ export class RoomFanIn {
 
   // The saved record's rows go to the rooms; calls run one at a time so a room log keeps the order the rows were saved in.
   // publish carries the caller's own context (a queued run does not inherit it).
-  record(record, publish) { return this.#serial(async () => this.#write(await this.rowsOf(record), publish)) }
+  record(record, publish) {
+    // rooms.md: no app draws `dispatching` apart from `queued`, and a room row is appended whole, so that step writes none.
+    if (record?.schema === 'bellteam.delivery-status.v1' && record.delivery === 'dispatching') return Promise.resolve()
+    return this.#serial(async () => this.#write(await this.rowsOf(record), publish))
+  }
 
   async #write(rows, publish) {
     if (!rows.length) return

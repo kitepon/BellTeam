@@ -1,9 +1,6 @@
 import { readCurrentWork } from '../current-work-contract.mjs'
 import { readSeatAccount, readSeatLaunch, readSeatFallback } from '../http-accounts-api.mjs'
-import { createHash } from 'node:crypto'
-import { gzip as gzipCallback } from 'node:zlib'
-import { promisify } from 'node:util'
-import { json, readJson } from '../http-response.mjs'
+import { json, readJson, sendList } from '../http-response.mjs'
 import { resolveLocale } from '../usage/messages.mjs'
 import { shownTitle } from './job-title-presets.mjs'
 import { recentTimeline } from '../timeline-index.mjs'
@@ -13,31 +10,6 @@ import { avatarVersion, sendAvatar } from '../http-assets.mjs'
 export const listRecent = last => last.kind === 'machine_event'
   ? { id: last.id, kind: 'message', direction: 'incoming', message: last.message, image: false, at: last.at }
   : { id: last.id, kind: last.kind, direction: last.direction, message: last.message, image: last.image, at: last.at }
-
-// The list repeats every Bot's profile text on each read: gzip it when the client accepts, and answer 304 for an unchanged body (F10).
-const gzipAsync = promisify(gzipCallback)
-// etag -> the gzip of that body: apps read in pairs a few ms apart and most reads repeat an unchanged body, so one gzip serves them.
-// It runs off the Body's main loop; gzipSync held every other request for the length of each list.
-const zipped = new Map()
-export async function sendList(request, response, value) {
-  const body = Buffer.from(JSON.stringify(value))
-  const etag = `W/"${createHash('sha1').update(body).digest('base64url')}"`
-  const headers = { etag, 'cache-control': 'no-store', vary: 'accept-encoding, accept-language' }
-  if (request.headers['if-none-match'] === etag) { response.writeHead(304, headers); return response.end() }
-  const gzip = /\bgzip\b/u.test(request.headers['accept-encoding'] ?? '')
-  let out = body
-  if (gzip) {
-    let work = zipped.get(etag)
-    if (!work) {
-      zipped.set(etag, work = gzipAsync(body))
-      work.catch(() => zipped.delete(etag))
-      if (zipped.size > 4) zipped.delete(zipped.keys().next().value)
-    }
-    out = await work
-  }
-  response.writeHead(200, { ...headers, 'content-type': 'application/json; charset=utf-8', 'content-length': out.length, ...(gzip ? { 'content-encoding': 'gzip' } : {}) })
-  response.end(out)
-}
 
 // Requests accept position or assignment (assignment wins); a job title is never written here (PUT /api/bots/:id/job-title).
 function profileInput(body) {

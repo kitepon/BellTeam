@@ -455,6 +455,7 @@ export class MachineStream {
     // Every pair the machine does not list leaves the card as it is.
     const next = statusAfter(request.status, REQUEST_EVENTS[status] ?? 'EXPIRE', Boolean(request.binding?.permission))
     if (next === request.status) return
+    bot.cardChanges = (bot.cardChanges ?? 0) + 1
     if (next === 'expired' && request.status === 'answered') Object.assign(request, { status: next, decision: null, answeredAt: null, expiredAt: at })
     else Object.assign(request, next === 'answered' ? { status: next, answers: record?.answers ?? null, decision: record?.decision ?? null, answeredAt: at } : next === 'expired' ? { status: next, expiredAt: at } : { status: next })
     const source = bot.sources.get(id)
@@ -574,11 +575,15 @@ export class MachineStream {
     const locals = closing.filter(id => !fresh.has(id)).map(id => ({ seq: ++seq, type: 'local', at, local: 'expired', request_id: id }))
     locals.push(...boundLocals.map(local => ({ seq: ++seq, type: 'local', at, ...local })))
     if (records.length + locals.length) await this.write(botId, [...records, ...locals])
-    const changed = []
+    const changed = [], cards = bot.cardChanges
     for (const record of [...records, ...locals]) changed.push(...this.apply(bot, botId, record))
+    // A stored line with nothing to draw wakes no app (execution machine-stream.md): read before trim drops old entries.
+    const index = this.thinkingShown() ? bot.rows : bot.quiet
+    const drawn = changed.some(item => index.indexOfId(item.id) >= 0) || locals.length > 0 || bot.cardChanges !== cards
+      || records.length > 0 && stored?.launch_id !== launch_id
     this.trim(bot)
     this.rowsChanged(bot, botId, changed)
-    if (changed.length || records.length) this.notify([botId])
+    if (drawn) this.notify([botId])
     const relist = waiting ? [...bot.requests.keys()].filter(id => bot.requests.get(id).status === 'auto' && waiting.has(id)) : []
     if (state?.state !== 'exited') for (const id of fresh) if (bot.requests.get(id)?.status === 'pending') this.onRequest({ id, botId })
     if (relist.length) { await this.expire(bot, botId, relist, 'listed'); for (const id of relist) this.onRequest({ id, botId }) }

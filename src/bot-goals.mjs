@@ -71,7 +71,7 @@ const validNativeGoal = (goal, result) => goal === null || (
   || goal?.kind === 'grok-cli' && result.harness === 'grok-cli' && keysOnly(goal, ['kind', 'native', 'current_status'])
     && grokSnapshot(goal.native) && (!Object.hasOwn(goal, 'current_status') || grokCurrent(goal.current_status))
 )
-const goalStatus = goal => goal?.kind === 'codex-cli' ? goal.native.status : goal?.kind === 'claude-code' ? goal.phase
+export const goalStatus = goal => goal?.kind === 'codex-cli' ? goal.native.status : goal?.kind === 'claude-code' ? goal.phase
   : goal?.kind === 'grok-cli' ? goal.current_status ? ['UserPaused', 'Paused'].includes(goal.current_status.status) ? 'paused' : 'active'
     // Saved status is open (Grok 1.0.77: budget_limited and more); only active/user_paused allow pause/resume.
     : grokPhaseOf.get(goal.native.status) ?? goal.native.status : goal?.status

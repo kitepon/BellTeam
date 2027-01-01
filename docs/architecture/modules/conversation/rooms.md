@@ -16,6 +16,8 @@ Bot間（peer）の行の`requestSummary`（依頼の要約）も、要約の記
 
 図は[module.c4](module.c4)の`conversation_c_room_fan_in`。
 
+行は自分の時刻の位置に入る。参加前の行の配送状態が後から変わった時と、保存期間の処理が移した回答は、画面が持つ行より前に増えるので、開いたままの会話の`?after=`には出ず、次に最初の頁か古い頁を読んだ時に出る（2027-01-02、直さない: `?after=`で古い行を返すと、配布済みのAppleアプリは末尾へ足し、次の位置がその古い行に戻る）。
+
 - 書き手は二つ: 会話の子（自分の書き込み。dispatcherの`emit`）と、本体の持久受付（Ownerの直接発言・本体が走らせるターンの状態。`application-services`の`onMessage`→`RoomRowFanIn.records`）。
 - 行は`ConversationStore.rowsOf(record)`（そのBotの画面と同じ行）から作り、`RoomFanIn.record`がそのメンバーの入っている部屋ごとに`RoomRegistry.appendEntries`で`rooms/ID/timeline.jsonl`へ一行ずつ足す。
 - Bot間の受信側の行は、送信者も同じ部屋にいる時は省く（一通は一行）。
@@ -47,7 +49,7 @@ Botの発言の行（`message`/`interim`/`machine_event`で`direction: incoming`
 
 ## 部屋からの送信（4つの宛先）
 
-部屋の投稿は宛先を選ぶ入口にすぎない（複数宛先の一回分の見せ方は[一回の送信は一行](#一回の送信は一行owner決定-k-vrq7g22026-12-31設計)）。宛先ごとに通常の直接送信をする（Ownerは直接のuser turn、予定は`sendmessage`）。部屋専用の返信ラウンド・silent・routing状態・Throughline文脈・部屋ごとの配送状態行は無い。Botは部屋へ投稿できない（`ROOM_SENDER_INVALID`）。
+部屋の投稿は宛先を選ぶ入口にすぎない（複数宛先の一回分の見せ方は[一回の送信は一行](#一回の送信は一行owner決定-k-vrq7g22026-12-31設計)）。宛先ごとに通常の直接送信をする（Ownerは直接のuser turn、予定は`sendmessage`）。部屋専用の返信ラウンド・silent・routing状態・Throughline文脈・部屋ごとの配送状態行は無い。配送状態が変わるとメンバーの行を部屋のログへ全体で書き直すが、`dispatching`への一歩では書かない（アプリは`queued`と同じに描くので、部屋の行は`running`まで`queued`のまま）。Botは部屋へ投稿できない（`ROOM_SENDER_INVALID`）。
 
 | mode | 宛先 | `routedBy` |
 | --- | --- | --- |
@@ -59,6 +61,8 @@ Botの発言の行（`message`/`interim`/`machine_event`で`direction: incoming`
 部屋投稿の応答は各宛先の耐久受領が保存された時点（親の`enqueueUserTurn`、`delivery:'queued'`と`delivery_id`。旧: 子の`userTurn().saved`の`running`）で返す。Ownerの宛先は子の`room.route`で決め、送信は親の耐久受領へ通す（[delivery.md](delivery.md#ownerの部屋投稿は親の耐久受領へ通すbot_awaiting_user2026-12-20)）。席が使用中でも`failed`にならず`queued`のまま届く。Ownerの部屋投稿は子から`execution.turn`を呼ばない（送信は親の耐久受領）。予定の部屋投稿（`scheduler`、子の`room.post`→`sendmessage`）の`execution.notify`だけが、根の返答より後に親へ届く。そのため親の`execution.notify`（`conversation-execution-effects.mjs`）は、`room.post`の根では新しい鍵で入り直す（#3299は入り直さず、本番の部屋投稿が`running`のまま席へ届かなかった。2026-12-04）。席が受けない／失敗する場合は配送状態行（queued→running→failed）が統合ログへ出る。直接チャットの`user.post`は従来どおり`accepted`で返す。
 
 HTTPの`POST /api/rooms/:id/messages`（`http-room-api.mjs`、会話の所有）は本文の`mode`（`default`/`member`/`all`/`auto`）、`targetBotId`、旧`targets`をそのまま渡す。省略は`default`。返却は `{ok, room, id?, mode, recipients, routedBy, deliveries, failed?}`。`id`は最初に保存できた宛先の統合ログ行のid（`<botId>:<delivery_id>`）で、既存クライアント（iOS/Mac/Windows）が部屋の履歴と突き合わせるために読む。消さない。Ownerの部屋投稿は子の`room.route`（宛先決定だけ。`images`/`files`は持たず、AI全体停止でも止めない）で宛先を決め、保存と配送は親の耐久受領が行う。親の許可表（`conversation-ipc.mjs`）は`usage.routing.read`（`auto`のJev）の根メソッドに`room.route`を含める（含まないと`mode: auto`の投稿が`CONVERSATION_CHANNEL_INVALID`で503になる）。予定の部屋投稿は従来どおり子の`room.post`で、`execution.notify`（と`execution.background.begin`）の根メソッドに`room.post`を含める。全員が拒否された時は`postResult`が最初の拒否を`code`/`status`のまま投げ、`http-room-api.mjs`の`originFailure`が400/404/413/415を保つ。契約は[delivery.md](delivery.md#部屋の投稿は宛先を選んで通常の直接送信にするルームv2)と[flow.md](flow.md)。
+
+`GET /api/rooms`と二つの`GET .../messages`（部屋・Bot）は、Bot一覧と同じ返し方をする（`src/http-response.mjs`の`sendList`）: 本文のhashを弱いETagにし、一致する`If-None-Match`には304、受け付けるアプリにはgzip。`cache-control: no-store`のままで、tagを送らないアプリの応答は変わらない。保つgzipは16本までで、古いページ・`ids`の読みと512 KiB超の本文は保たない（[read-light.md](read-light.md) D7）。
 
 HTTPの`GET /api/rooms/:id/messages`は、部屋の有無を先に確かめない（2027-01-02）。ページの読み取り（会話子の`history.page`）が`authorizeRoom`で部屋の有無を確かめ、その`ROOM_NOT_FOUND`を従来と同じ`404 {"error":"ROOM_NOT_FOUND"}`で返す。それ以外の失敗は従来どおりそのまま上げる。変更前は毎回`rooms.list`（全部屋とそのアバター）を子へ問い合わせてから同じページを読んでおり、会話を1つ開いたアプリ2台で毎秒3回の読み取りが子の仕事を2倍にしていた。`POST`・部屋1件の読み書き・`/queue`は従来どおり先に`rooms.list`で確かめる。
 
