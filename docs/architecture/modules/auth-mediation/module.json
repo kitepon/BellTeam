@@ -17,6 +17,8 @@
     "src/auth-mediation/gmail.mjs",
     "src/auth-mediation/run.mjs",
     "src/auth-mediation/run.machine.json",
+    "src/auth-mediation/held-item.machine.json",
+    "src/auth-mediation/audit-archive-item.machine.json",
     "src/auth-mediation/httpstream.mjs",
     "src/auth-mediation/mail.mjs",
     "src/auth-mediation/direct-entry.mjs",

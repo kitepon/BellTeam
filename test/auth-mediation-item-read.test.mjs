@@ -190,3 +190,20 @@ test('the child error lines stay readable through the module stderr mask', async
   const lines = written.join('').split('\n').map(maskStderrLine)
   for (const line of ['auth-mediation TOKEN_READ_FAILED code MODULE_IPC_TIMEOUT', 'auth-mediation AUTH_OWNER_FILE_INVALID reason json', 'auth-mediation VENDOR_HOST_UNAVAILABLE reason ENOENT']) assert.ok(lines.includes(line), line)
 })
+
+// held-item.machine.json: kept -> held by a failed re-read, held -> kept by a good one, empty by a flush.
+test('a held copy answers at once until a read succeeds, and a flush empties it', async () => {
+  let at = 0, fail = false, reads = 0
+  const cache = createItemCache({ now: () => at, runOp: async () => { reads++; if (fail) throw itemUnreadable('op_failed'); return JSON.stringify({ fields: [{ label: 'password', value: 'v' + reads }] }) } })
+  await cache.get('a', 'vault', 10)
+  at = 11000; fail = true
+  assert.equal((await cache.get('a', 'vault', 10)).stale, 'op_failed')
+  assert.equal((await cache.get('a', 'vault', 10)).stale, 'op_failed')
+  await new Promise(setImmediate) // the second call's own re-read has failed too
+  fail = false
+  await cache.get('a', 'vault', 10) // answers from the held copy while its re-read succeeds
+  await new Promise(setImmediate)
+  assert.deepEqual(await cache.get('a', 'vault', 10), { fields: { password: 'v4' }, hit: true })
+  cache.flush()
+  assert.equal((await cache.get('a', 'vault', 10)).fields.password, 'v5')
+})
