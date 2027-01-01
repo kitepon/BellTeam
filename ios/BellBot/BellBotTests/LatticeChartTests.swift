@@ -350,6 +350,20 @@ final class LatticeChartTests: XCTestCase {
                      "空きが無ければ置かない")
     }
 
+    func testLineTilesCoverTheBoardOnceAndEdgesStayInTheirBox() {
+        let size = CGSize(width: 3868, height: 10006)
+        let tiles = LatticeTile.covering(size)
+        XCTAssertEqual(tiles.count, 2 * 5)
+        XCTAssertTrue(tiles.allSatisfy { $0.rect.width <= LatticeTile.side && $0.rect.height <= LatticeTile.side })
+        XCTAssertEqual(tiles.reduce(0) { $0 + $1.rect.width * $1.rect.height }, size.width * size.height)
+        XCTAssertEqual(tiles.reduce(CGRect.null) { $0.union($1.rect) }, CGRect(origin: .zero, size: size))
+        XCTAssertEqual(Set(tiles.map(\.id)).count, tiles.count)
+        XCTAssertEqual(LatticeTile.covering(.zero), [])
+        // A backward edge: the control points lie outside the endpoints and the box still holds the whole curve.
+        let curve = LatticeCurve(from: CGRect(x: 500, y: 3000, width: 100, height: 100), to: CGRect(x: 100, y: 0, width: 100, height: 100))
+        XCTAssertTrue(stride(from: 0.0, through: 1.0, by: 0.05).allSatisfy { curve.box.contains(curve.point($0)) })
+    }
+
     func testTimesAndCompletionDiff() throws {
         XCTAssertEqual(LatticeTime.since("2026-11-11T09:00:00Z", now: now), "3時間")
         XCTAssertEqual(LatticeTime.since("bad", now: now), "1分未満")
