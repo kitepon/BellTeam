@@ -15,11 +15,11 @@
         },
         "REFUSED": {
           "target": "refused",
-          "description": "add not accepted: the record is removed"
+          "description": "add not accepted: the record is deleted, so this state is never saved or shown"
         },
         "END": {
           "target": "settling",
-          "description": "add unknown, a stop that arrived during the add, or a leftover of an earlier boot; never spawned"
+          "description": "add unknown, or add accepted while a stop or a Body shutdown arrived; applied only when the add answers (a leftover of an earlier boot goes the same way). Never spawned"
         }
       }
     },
@@ -46,7 +46,7 @@
       "tags": [
         "open-ended"
       ],
-      "description": "Waits for the owner: extend, cancel, or the exit of the command.",
+      "description": "Waits for the owner: extend, cancel, or the exit of the command. The 15 s tick repeats the notice until one is accepted.",
       "on": {
         "EXTENDED": {
           "target": "running"
@@ -60,7 +60,7 @@
       "tags": [
         "open-ended"
       ],
-      "description": "The 15 s tick retries until Lattice has settled the connection and the owner was told.",
+      "description": "The 15 s tick retries until Lattice has settled the connection and the owner was told. Known fault kept as is: a resolve whose connection has vanished, with the owner already told, never closes (plan members-state-faults).",
       "on": {
         "SETTLED": {
           "target": "closed"
