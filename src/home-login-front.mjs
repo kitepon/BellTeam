@@ -5,6 +5,7 @@ import { chmod, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:net'
 import { dirname } from 'node:path'
 import { guard } from './vendor/login-billing-home-guard.mjs'
+import modeMachine from './home-login-mode.machine.json' with { type: 'json' }
 
 export const HOME_PREFIX = '/api/home'
 const MAX_BODY = 16 * 1024
@@ -18,15 +19,17 @@ const unavailable = response => json(response, 503, { error: 'SESSION_STORE_UNAV
 
 export function createHomeFront({ call, enabled = true, markerPath, print = line => process.stderr.write(line), now = Date.now, setTimer = setInterval, clearTimer = clearInterval }) {
   let row = null // the last homeLogin row the child published; null = none yet (Legacy)
-  let marker = false // durable: once enforced, never Legacy again
+  let mode = modeMachine.initial // home-login-mode.machine.json; durable as the marker file
   let loaded = false
   let lastPrint = 0
+  const takes = type => modeMachine.states[mode].on?.[type]?.target
   const used = new Set()
   const streams = new Map() // session id -> open /api/events responses: they count as use, and end with the session
 
   const readMarker = async () => {
     if (loaded) return
-    marker = await readFile(markerPath).then(() => true, error => { if (error.code === 'ENOENT') return false; throw error })
+    const marked = await readFile(markerPath).then(() => true, error => { if (error.code === 'ENOENT') return false; throw error })
+    if (marked) mode = takes('ENFORCED') ?? mode
     loaded = true
   }
   const accept = async next => {
@@ -35,17 +38,17 @@ export function createHomeFront({ call, enabled = true, markerPath, print = line
     row = next
     const after = new Set(Object.values(next.hashes))
     for (const id of before) if (!after.has(id)) for (const response of streams.get(id) ?? []) response.destroy() // an ended session's stream is closed
-    if (next.enforced && !marker) {
+    if (next.enforced && takes('ENFORCED')) {
       await mkdir(dirname(markerPath), { recursive: true, mode: 0o700 })
       await writeFile(markerPath, `${new Date(now()).toISOString()}\n`, { mode: 0o600 })
-      marker = true
+      mode = takes('ENFORCED') ?? mode
     }
   }
 
   /** 'legacy' (today's path), { sessionId }, 'none' (401) or 'unavailable' (503: cannot judge, never 401). */
   async function judge(headers) {
     await readMarker()
-    if (!marker && !row?.enforced) return 'legacy'
+    if (mode === 'legacy' && !row?.enforced) return 'legacy'
     if (!row) return 'unavailable'
     const answer = await guard({ v: row.v, hashes: row.hashes }, headers)
     if (answer.cannotJudge) return 'unavailable'
@@ -116,7 +119,7 @@ export function createHomeFront({ call, enabled = true, markerPath, print = line
     async start(consoleSocketPath) {
       await readMarker()
       if (consoleSocketPath && (enabled || marker)) closeConsole = await this.listenConsole(consoleSocketPath)
-      if (enabled || marker) await tick() // a usage child that is not up yet leaves the row empty: Legacy, or 503 when the marker says Enforced; the timer tries again
+      if (enabled || mode === 'enforced') await tick() // a usage child that is not up yet leaves the row empty: Legacy, or 503 when the marker says Enforced; the timer tries again
       if (enabled || marker) { timer = setTimer(() => { void tick() }, TICK_MS); timer.unref?.() }
     },
     async stop() { if (timer) clearTimer(timer); timer = null; await closeConsole?.(); closeConsole = null },

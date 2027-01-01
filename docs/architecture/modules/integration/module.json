@@ -5,6 +5,7 @@
   "source": [
     "src/application-services.mjs",
     "src/home-login-front.mjs",
+    "src/home-login-mode.machine.json",
     "src/terminal-key-holder.machine.json",
     "src/terminal-key-holder.mjs",
     "src/application-runtime.mjs",

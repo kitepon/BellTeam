@@ -68,13 +68,15 @@ FCM message the server sends (HTTP v1):
 
 ## State and protection
 
-| State / transition | Meaning and self-exit |
+送る接続の状態は [`push-provider.machine.json`](../../../../src/push-provider.machine.json) にある。
+
+| When | What happens |
 | --- | --- |
-| no relay URL -> configured | each apply checks the relay (`GET /v1/notifications/status` with `android:true`). Self-exit: set the relay URL, or the relay gets its credential, then the next apply. |
-| configured -> off | The notification setting is off, or no key. `publish` does nothing; registrations are kept. |
+| the relay URL is set | each apply checks the relay (`GET /v1/notifications/status` with `android:true`); once the relay has its credential, the next apply connects |
+| the notification setting is off, or there is no key | `publish` does nothing; registrations are kept |
 | register | Row saved (`state/fcm-devices.json`, schema `bellteam.fcm-devices.v1`, 0600, tmp + rename, serialized) before `{registered:true}`. |
-| send fails | A fixed code `FCM_*` is recorded once as `SERVER_PUSH_SEND_FAILED`; no automatic retry (same as APNs). `UNREGISTERED` removes the row silently; `SENDER_ID_MISMATCH` (the token belongs to another Firebase project: wrong server credential or another app) removes it and is reported once. The app registers again at its next start. |
-| relay / state unusable | `error` on `GET /api/notifications/android` with a fixed code and a plain message: `FCM_RELAY_UNSUPPORTED`, `PUSH_RELAY_*`; `FCM_STATE_INVALID` when `fcm-devices.json` is unreadable (never replaced by an empty list). Exactly one report per cause (`SERVER_PUSH_UNAVAILABLE`). |
+| a send fails | A fixed code `FCM_*` is recorded once as `SERVER_PUSH_SEND_FAILED`; no automatic retry (same as APNs). `UNREGISTERED` removes the row silently; `SENDER_ID_MISMATCH` (the token belongs to another Firebase project: wrong server credential or another app) removes it and is reported once. The app registers again at its next start. |
+| the relay or the saved file is unusable | `error` on `GET /api/notifications/android` with a fixed code and a plain message: `FCM_RELAY_UNSUPPORTED`, `PUSH_RELAY_*`; `FCM_STATE_INVALID` when `fcm-devices.json` is unreadable (never replaced by an empty list). Exactly one report per cause (`SERVER_PUSH_UNAVAILABLE`). |
 
 Protection named: secret exposure (the service account private key and the OAuth token live only in the child's memory; never in DTOs, status, diagnostics or logs; the token URL is fixed), wrong target (`SENDER_ID_MISMATCH`), data loss (atomic device file; an unreadable file is an error, not an empty list). No guard stops APNs or Web push.
 

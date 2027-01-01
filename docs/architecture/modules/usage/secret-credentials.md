@@ -43,14 +43,7 @@ Fact: until now a value entered usage only through an Owner `secrets.submit` on 
 | SecretCredentials.erase | Serialized. For every module handle of the scope: revoke if live (revision n+1, `unbound` event), then delete its value file (missing is fine). Nothing live and nothing to delete is also success, so a retry after a partial failure finishes the erase and an erase of an absent scope is a no-op. |
 | Read | Unchanged for consumers: `current(scope)` then `withResolved(handle, {terminalId, memberId:null, purpose}, consume)`. For a `module` handle `resolve` reads its value file instead of a request source; a missing or unreadable file is the fixed `SECRET_SOURCE_UNAVAILABLE` (no availability event: the module's own 401 / unavailable path erases and reconnects). |
 
-State and protection:
-
-| State / transition | Meaning and self-exit |
-| --- | --- |
-| none -> live (put) | New handle, revision 1. Persist value, then record, then event. A failed record save removes the new value file. |
-| live -> live revision n+1 (put) | Same handle, new value, the previous value is replaced atomically. The consumer reads the new value at its next `withResolved`. |
-| live -> revoked, value deleted (erase) | Handle revoked (`unbound`), file deleted. A later `put` creates a new handle (revoked handles never revive), so the module reconnects without any Owner action. |
-| value file missing / unreadable while live | `withResolved` fails with `SECRET_SOURCE_UNAVAILABLE`; the module treats it like a 401: `erase`, then connect again. Not a lock. |
+State and protection: the handle's states are [`secret-handle.machine.json`](../../../../src/usage/secret-handle.machine.json). `put` persists the value, then the record, then the event; a failed record save removes the new value file, and a later value replaces the previous one atomically (the consumer reads it at its next `withResolved`). A value file missing or unreadable while the handle is live fails `withResolved` with `SECRET_SOURCE_UNAVAILABLE`; the module treats it like a 401: `erase`, then connect again.
 
 Protection named: secret exposure (the value lives only in a 0600 file under BellTeam state and inside the consumer callback; never in DTOs, events, diagnostics, logs, projections or requests) and overwriting existing state (the scope allowlist keeps a module write from replacing an Owner terminal key). Self-exit: erase (401 / unlink) and `put` after a new grant. The local erase never waits on a remote revoke; the module may call the remote revoke first, best effort.
 
@@ -62,14 +55,15 @@ Public request JSON and private source records are separate. Existing stored fil
 
 ## State and protection
 
-| State / transition | Meaning and self-exit |
+The request card is [`secret-request.machine.json`](../../../../src/secret-request.machine.json); a handle and the availability of its value are [`secret-handle.machine.json`](../../../../src/usage/secret-handle.machine.json).
+
+| When | What happens |
 | --- | --- |
-| pending -> submitted | Source registration succeeds before submitted metadata and completion notification. A failed notification remains submitted. Existing source/file is never overwritten by repeated submission. |
-| available -> unavailable | Provider/read failure emits availability=false and a fixed error. No alternative credential is chosen automatically: wrong-account/target protection. Stored input remains an explicit Owner choice. |
-| unavailable -> available | Provider recovery helper or trusted refresh emits available=true for the same handle/revision, allowing consumer-owned pending work to retry. A failed read never permanently disables its handle. |
-| revision n -> n+1 | Trusted replacement binds another submitted request to the same target, persists first, then emits revision event. Consumer decides reconnect; secret input does not replay an operation. |
-| submitted -> cancelled (erased) | Bot requests only (`botId` set). The requesting Bot (`withdraw`, MCP `cancel_secret_request`) or the Owner (`cancel`) closes a submitted request: handles bound to that request are revoked (`unbound` event), then the stored value file, the private source record and any one-shot memory value are deleted (missing files are fine, so a retry after a partial failure finishes the erase), then the request is saved `cancelled` without `path`. Later `use_secret` / `resolveRequest` / `bind` get `SECRET_REQUEST_CLOSED`. Protection: secret exposure. Terminal-key requests (`botId` null) and other requests are unchanged. Self-exit: the Bot files a new `request_secret`. |
-| wrong target / malformed reference | Reject before secret read to prevent wrong-target use and secret exposure. Correct authorized context or corrected Owner submission can proceed immediately; no persistent lock. |
+| a value is submitted | Source registration succeeds before submitted metadata and completion notification. A failed notification remains submitted. An existing source/file is never overwritten by repeated submission. |
+| a provider or a read fails | availability=false and a fixed error. No alternative credential is chosen automatically (wrong-account/target protection); stored input remains an explicit Owner choice. The recovery helper or a trusted refresh brings the same handle/revision back, so consumer-owned pending work retries. |
+| a trusted replacement binds another submitted request to the same target | It persists first, then emits the revision event. The consumer decides reconnect; secret input does not replay an operation. |
+| a submitted Bot request (`botId` set) is withdrawn (MCP `cancel_secret_request`) or cancelled by the Owner | Its handles are revoked (`unbound`), then the stored value file, the private source record and any one-shot memory value are deleted (missing files are fine, so a retry after a partial failure finishes the erase), then the request is saved `cancelled` without `path`. Later `use_secret` / `resolveRequest` / `bind` get `SECRET_REQUEST_CLOSED`. Terminal-key requests (`botId` null) are unchanged. The Bot files a new `request_secret`. |
+| wrong target / malformed reference | Rejected before the secret is read; the corrected context or submission proceeds at once, no lock. |
 
 ## Change and validation scope
 

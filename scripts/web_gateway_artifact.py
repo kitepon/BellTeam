@@ -217,7 +217,8 @@ BUSINESS_FILES = {
         # Machine files of the usage child arrive one by one; the packager takes whichever the source carries.
         *(path.relative_to(Path(__file__).resolve().parents[1]).as_posix()
           for name in ('cli-install', 'usage-projection', 'projection-copy', 'auth-login', 'setup', 'secret-request',
-                       'relay-send', 'push-provider', 'notifications-apply-retry', 'olrw-login-run')
+                       'relay-send', 'push-provider', 'notifications-apply-retry', 'olrw-login-run',
+                       'harness-auth-queue', 'secret-handle')
           for path in (Path(__file__).resolve().parents[1] / 'src').rglob(f'{name}.machine.json')),
     )},
     'diagnostics': {'payload/' + name for name in (

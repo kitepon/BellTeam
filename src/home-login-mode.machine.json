@@ -1,0 +1,23 @@
+{
+  "id": "home-login-mode",
+  "version": "1",
+  "description": "Whether this server has ever enforced app sign-in (createHomeFront, body). Saved as the file state/login-enforced: present = enforced. In legacy a published row that already says enforced is judged as enforced, also when writing the file failed.",
+  "initial": "legacy",
+  "states": {
+    "legacy": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "today's path: local mode or Cloudflare Access; ends when a published row says enforced (the owner bound the server)",
+      "on": {
+        "ENFORCED": {
+          "target": "enforced"
+        }
+      }
+    },
+    "enforced": {
+      "type": "final",
+      "description": "nothing leaves it: a restart, a usage rollback or an owner reset never returns to legacy"
+    }
+  }
+}
