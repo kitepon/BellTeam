@@ -15,27 +15,24 @@ struct WorkspacePanelView: View {
     var onClose: (() -> Void)? = nil
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
-    @State private var phase: Phase = .loading
+    @StateObject private var machine = StateMachineRunner("workspace-panel.machine.json")
+    @State private var failureReason = ""
     @State private var panel: PanelWebCache.Panel?
-    @State private var reloadedAfterCrash = false
     /// The finished page draws its own ×.
     @State private var panelHasClose = false
-
-    enum Phase: Equatable { case loading, ready, failed(String) }
 
     var body: some View {
         NavigationStack {
             Group {
-                switch phase {
-                case .loading:
+                if machine.isIn("page.loading") {
                     ProgressView("ワークスペースを開いています").frame(maxWidth: .infinity, maxHeight: .infinity)
-                case .ready:
+                } else if machine.isIn("page.ready") {
                     // The page runs to the bottom edge; the keyboard safe area still pushes it up.
                     if let panel { PanelWebView(panel: panel, cache: store.panelCache).id(ObjectIdentifier(panel)).ignoresSafeArea(.container, edges: .bottom) }
-                case .failed(let reason):
+                } else {
                     VStack(spacing: 12) {
                         Text("ワークスペースを開けませんでした").font(.headline)
-                        Text(reason).font(.footnote).foregroundStyle(BellTheme.muted).multilineTextAlignment(.center)
+                        Text(failureReason).font(.footnote).foregroundStyle(BellTheme.muted).multilineTextAlignment(.center)
                         Button("再試行") { Task { await open() } }.buttonStyle(.borderedProminent)
                     }
                     .padding().frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -54,7 +51,7 @@ struct WorkspacePanelView: View {
         .task { await open() }
     }
 
-    private var headerHidden: Bool { phase == .ready && panelHasClose }
+    private var headerHidden: Bool { machine.isIn("page.ready") && panelHasClose }
 
     /// The panel's own `--bg` (workspace panel CSS), so the inset looks like part of its top bar.
     private static let panelBackground = Color(UIColor { $0.userInterfaceStyle == .dark
@@ -64,10 +61,10 @@ struct WorkspacePanelView: View {
     private func close() { onClose?() ?? dismiss() }
 
     private func open() async {
-        phase = .loading
+        machine.take("OPEN")
         // Taken before the ticket request, so the key names the language that request carries.
         let cacheKey = PanelWebCache.key(botId: botId, roomId: roomId, rail: rail)
-        guard let origin = store.serverURL else { phase = .failed(String(localized: "接続先が設定されていません")); return }
+        guard let origin = store.serverURL else { fail(String(localized: "接続先が設定されていません")); return }
         if keep, let kept = store.panelCache.panel(for: cacheKey, requestID: requestID, navigates: path != nil || tab != nil) {
             show(kept)
             return
@@ -83,23 +80,28 @@ struct WorkspacePanelView: View {
             if keep { loading.onLoaded = { [weak cache = store.panelCache] in cache?.insert($0) } }
             show(loading)
         }
-        catch { phase = .failed(error.localizedDescription) }
+        catch { fail(error.localizedDescription) }
+    }
+
+    private func fail(_ reason: String) {
+        failureReason = reason
+        machine.take("FAILED")
     }
 
     private func show(_ next: PanelWebCache.Panel) {
         // `next` is weak: these closures are stored on the page itself (F94).
-        next.onFailure = { [weak cache = store.panelCache, weak next] reason in if let next { cache?.discard(next) }; phase = .failed(reason) }
+        next.onFailure = { [weak cache = store.panelCache, weak next] reason in if let next { cache?.discard(next) }; fail(reason) }
         // A dead WebContent process is read again once; a page that keeps dying shows the retry button.
         next.onTerminate = { [weak cache = store.panelCache, weak next] in
             if let next { cache?.discard(next) }
-            if reloadedAfterCrash { phase = .failed(URLError(.networkConnectionLost).localizedDescription) }
-            else { reloadedAfterCrash = true; Task { await open() } }
+            if machine.take("DIED") { Task { await open() } }
+            else { fail(URLError(.networkConnectionLost).localizedDescription) }
         }
         next.onHeader = { panelHasClose = $0 }
         next.onClose = { close() }
         panelHasClose = next.hasClose
         panel = next
-        phase = .ready
+        machine.take("SHOWN")
     }
 }
 

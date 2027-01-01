@@ -1,0 +1,131 @@
+{
+  "id": "apple-lattice-chart-connection",
+  "version": "1",
+  "initial": "connecting",
+  "description": "the stream of one chart while it is open; the waits between the tries are in LatticeChartModel.run",
+  "states": {
+    "connecting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends with the first snapshot or the first failure",
+      "on": {
+        "DATA": {
+          "target": "live"
+        },
+        "LOST": {
+          "target": "reconnecting"
+        },
+        "NOT_FOUND": {
+          "target": "notFound"
+        },
+        "NO_ROUTE": {
+          "target": "unsupported"
+        },
+        "SIGN_IN": {
+          "target": "failed"
+        }
+      }
+    },
+    "live": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the stream ends, fails or is silent",
+      "on": {
+        "LOST": {
+          "target": "reconnecting"
+        },
+        "NOT_FOUND": {
+          "target": "notFound"
+        },
+        "NO_ROUTE": {
+          "target": "unsupported"
+        },
+        "SIGN_IN": {
+          "target": "failed"
+        }
+      }
+    },
+    "reconnecting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the last snapshot stays, faded; ends with the next snapshot",
+      "on": {
+        "DATA": {
+          "target": "live"
+        },
+        "NOT_FOUND": {
+          "target": "notFound"
+        },
+        "NO_ROUTE": {
+          "target": "unsupported"
+        },
+        "SIGN_IN": {
+          "target": "failed"
+        }
+      }
+    },
+    "notFound": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the chart does not exist and the reading has stopped; ends when the screen reads again and the stream answers",
+      "on": {
+        "DATA": {
+          "target": "live"
+        },
+        "LOST": {
+          "target": "reconnecting"
+        },
+        "NO_ROUTE": {
+          "target": "unsupported"
+        },
+        "SIGN_IN": {
+          "target": "failed"
+        }
+      }
+    },
+    "unsupported": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a server without charts; asked again once a minute",
+      "on": {
+        "DATA": {
+          "target": "live"
+        },
+        "LOST": {
+          "target": "reconnecting"
+        },
+        "NOT_FOUND": {
+          "target": "notFound"
+        },
+        "SIGN_IN": {
+          "target": "failed"
+        }
+      }
+    },
+    "failed": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "a sign-in is needed and the reading has stopped; ends when the screen reads again and the stream answers",
+      "on": {
+        "DATA": {
+          "target": "live"
+        },
+        "LOST": {
+          "target": "reconnecting"
+        },
+        "NOT_FOUND": {
+          "target": "notFound"
+        },
+        "NO_ROUTE": {
+          "target": "unsupported"
+        }
+      }
+    }
+  }
+}

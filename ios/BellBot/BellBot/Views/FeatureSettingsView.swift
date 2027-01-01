@@ -217,11 +217,12 @@ struct OnePasswordSettingEditor: View {
     @State private var enabled = true
     @State private var token = ""
     @State private var guideOpen = true
-    @State private var saving = false
     @State private var loading = true
     @State private var loaded = false
     @State private var errorText: String?
-    @State private var result = OnePasswordResult.none
+    @StateObject private var check = OnePasswordCheck()
+    private var saving: Bool { check.saving }
+    private var result: OnePasswordResult { check.result }
 
     private var current: FeatureSetting { store.featureSettings.first { $0.id == setting.id } ?? setting }
     private var state: OnePasswordState { OnePasswordState(current) }
@@ -305,7 +306,7 @@ struct OnePasswordSettingEditor: View {
         .task { await load() }
         // The guide opens while not connected and folds once connected; a reader's own toggle is kept between changes.
         .onChange(of: state == .connected) { _, connected in guideOpen = !connected }
-        .onChange(of: store.featureSettings) { _, _ in result = result.refreshed(by: current) }
+        .onChange(of: store.featureSettings) { _, _ in check.refreshed(by: current) }
         .onDisappear { token = "" }
     }
 
@@ -317,7 +318,7 @@ struct OnePasswordSettingEditor: View {
             guard let item = store.featureSettings.first(where: { $0.id == setting.id }) else { throw BellAPIError.invalidResponse }
             enabled = item.enabled || item.status == "unconfigured"
             guideOpen = OnePasswordState(item) != .connected
-            result = result.refreshed(by: item)
+            check.refreshed(by: item)
             loaded = true
             errorText = nil
         } catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
@@ -330,19 +331,18 @@ struct OnePasswordSettingEditor: View {
     private func save() async {
         let pasted = token.trimmingCharacters(in: .whitespacesAndNewlines)
         if enabled, !pasted.isEmpty || tokenField?.configured != true, let problem = OnePasswordState.tokenProblem(pasted) { errorText = problem; return }
-        saving = true
-        defer { saving = false }
+        check.begin()
+        defer { check.end() }
         token = ""
         errorText = nil
-        result = .checking
         do {
             let response = try await store.api.updateSetting(id: setting.id, body: FeatureSettingUpdate(enabled: enabled, values: pasted.isEmpty ? [:] : ["token": pasted]))
-            result = .saved(response.setting)
+            check.saved(response.setting)
         } catch let error where BellAPIError.isAuthenticationError(error) {
-            result = .none
+            check.noAnswer()
             store.requireLogin(for: error); return
         } catch {
-            result = .none
+            check.noAnswer()
             errorText = BellAPIError.operationFailureMessage(error)
             store.api.diagnostics.report(error, path: "/api/settings/\(setting.id)", method: "PATCH", observation: .secretWrite)
             return
