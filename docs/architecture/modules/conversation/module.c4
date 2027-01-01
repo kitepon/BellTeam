@@ -161,6 +161,9 @@ model {
     messaging = part 'Direct messages and receipts' {
       metadata { source [
         'src/messenger.mjs',
+        'src/fork-notices.mjs',
+        'src/fork-notice.machine.json',
+        'src/fork-sweep.machine.json',
         'src/conversation-writer.mjs',
         'src/delivery-tracking.mjs',
         'src/direct-log-record.mjs',
