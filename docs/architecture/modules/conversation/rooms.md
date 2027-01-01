@@ -47,7 +47,7 @@ Botの発言の行（`message`/`interim`/`machine_event`で`direction: incoming`
 
 ## 部屋からの送信（4つの宛先）
 
-部屋の投稿は宛先を選ぶ入口にすぎない（複数宛先の一回分の見せ方は[一回の送信は一行](#一回の送信は一行owner決定-k-vrq7g22026-12-31設計)）。宛先ごとに通常の直接送信をする（Ownerは直接のuser turn、予定は`sendmessage`）。部屋専用の返信ラウンド・silent・routing状態・Throughline文脈・部屋ごとの配送状態行は無い。Botは部屋へ投稿できない（`ROOM_SENDER_INVALID`）。
+部屋の投稿は宛先を選ぶ入口にすぎない（複数宛先の一回分の見せ方は[一回の送信は一行](#一回の送信は一行owner決定-k-vrq7g22026-12-31設計)）。宛先ごとに通常の直接送信をする（Ownerは直接のuser turn、予定は`sendmessage`）。部屋専用の返信ラウンド・silent・routing状態・Throughline文脈・部屋ごとの配送状態行は無い。配送状態が変わるとメンバーの行を部屋のログへ全体で書き直すが、`dispatching`への一歩では書かない（アプリは`queued`と同じに描くので、部屋の行は`running`まで`queued`のまま）。Botは部屋へ投稿できない（`ROOM_SENDER_INVALID`）。
 
 | mode | 宛先 | `routedBy` |
 | --- | --- | --- |

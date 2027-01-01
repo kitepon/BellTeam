@@ -150,7 +150,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
 
   // Appends and fsyncs the directory, which also commits a newly created log name.
   async appendDurable(record) {
-    await this.append(record)
+    await this.append(record, { sync: true })
     const directory = await open(dirname(this.logPath), 'r')
     try { await directory.sync() } finally { await directory.close() }
   }
