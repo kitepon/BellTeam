@@ -1,8 +1,17 @@
 import { isMachineHarness } from './agent-launch-error.mjs'
+import readerMachine from './machine-stream-reader.machine.json' with { type: 'json' }
+import { createRunner } from './diagrams/runner.mjs'
 // a471 (execution machine-stream.md): ONE reader per machine seat relays Aiterm's stream_read lines to conversation, unchanged.
 // Execution routes and interprets nothing; conversation stores the events and owns the cursor.
 const WAIT_MS = 30_000, MAX_LINES = 1000, BACKOFF_FIRST_MS = 2000, BACKOFF_MAX_MS = 30_000
 const codeOf = error => error?.code ?? error?.aitermErrorCode ?? /^(?:aiterm: )?([A-Z][A-Z0-9_]+):/u.exec(String(error?.message ?? ''))?.[1]
+
+// The state is what the maps and flags already say; the machine only gives the next one.
+function next(state, type) {
+  const runner = createRunner(readerMachine, { saved: { id: readerMachine.id, version: readerMachine.version, value: state, timers: [] } })
+  runner.send({ type })
+  return runner.value
+}
 
 export class MachineStreamReaders {
   // client.call('stream_read', ...); port = { cursor(botId), ingest(envelope) } from conversation (null = no relay, the seat just keeps its stream).
@@ -21,25 +30,35 @@ export class MachineStreamReaders {
 
   // Offered by a listed live machine row, so it may repeat on every seat-view read.
   resume(bot, session, identity, readAt) {
-    if (this.closed || this.readers.get(session)?.stopped === false || readAt < (this.stoppedAt.get(session) ?? 0)) return
-    if (this.ended.has(session) && this.ended.get(session) === (identity?.launchId ?? null)) return
-    this.start(bot, session, identity)
+    if (readAt < (this.stoppedAt.get(session) ?? 0)) return
+    const state = this.#stateOf(session)
+    if (state === 'ended' && this.ended.get(session) === (identity?.launchId ?? null)) return
+    if (next(state, 'ROW') !== state) this.start(bot, session, identity)
   }
 
   open() { this.closed = false; this.ended.clear(); this.stoppedAt.clear() }
 
+  // One session's state in machine-stream-reader.machine.json. A running reader comes first: it may have been launched while closed.
+  #stateOf(session) {
+    if (this.readers.get(session)?.stopped === false) return 'reading'
+    if (this.closed) return 'closed'
+    if (this.ended.has(session)) return 'ended'
+    return this.stoppedAt.has(session) ? 'stopped' : 'idle'
+  }
+
+  // A reader that was stopped or replaced marks nothing.
   #selfEnded(session, reader, launchId) {
-    if (!reader.stopped && this.readers.get(session) === reader) this.ended.set(session, launchId ?? null)
+    if (this.readers.get(session) === reader && next(reader.stopped ? 'stopped' : 'reading', 'SELF_ENDED') === 'ended') this.ended.set(session, launchId ?? null)
   }
 
   start(bot, session, identity = null) {
     // The legacy conversation reader consumes Claude only; other machine seats keep the normal words path until opt-in.
     if (!this.port || isMachineHarness(identity?.harness) && identity.harness !== 'claude-machine' && this.port.harnessIdentity !== true) return
+    const state = this.#stateOf(session)
     this.ended.delete(session)
-    const existing = this.readers.get(session)
     const binding = isMachineHarness(identity?.harness) && /^[a-f0-9]{32}$/u.test(identity.launchId ?? '') ? identity : null
-    if (existing?.stopped === false) {
-      if (binding) existing.binding = binding
+    if (next(state, 'LAUNCH') === state) { // already reading: only rebind
+      if (binding) this.readers.get(session).binding = binding
       return
     }
     const reader = { stopped: false, binding }
@@ -59,9 +78,10 @@ export class MachineStreamReaders {
   }
 
   stop(session) {
+    const state = this.#stateOf(session)
     this.stoppedAt.set(session, ++this.reads)
     const reader = this.readers.get(session)
-    if (reader) reader.stopped = true
+    if (reader && next(state, 'STOP') === 'stopped') reader.stopped = true
   }
 
   // An engine that quiesces or retires gives up every reader: its native calls are refused from then on, and the successor (or its own resume) starts them again.

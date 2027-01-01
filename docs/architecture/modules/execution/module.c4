@@ -102,7 +102,7 @@ model {
     accounts = part 'Harness accounts, limits and fuel' { metadata { source ['src/harness-accounts.mjs', 'src/account-limit.machine.json', 'src/claude-limit-text.mjs', 'src/opencode-fuel.mjs'] } }
     remote = part 'Remote seats' { metadata { source ['src/remote-seats.mjs', 'src/remote-route.mjs'] } }
     clones = part 'Clone seats' { metadata { source ['src/clone-seats.mjs'] } }
-    observation = part 'Current work, screen and machine stream' { metadata { source ['src/current-work.mjs', 'src/machine-stream-reader.mjs', 'src/seat-view-shadow.mjs', 'src/execution-seat-capabilities.mjs', 'src/running-exclusions.mjs', 'src/running-exclusions-mcp.mjs', 'src/http-running-exclusions-api.mjs', 'src/http-screen-input-api.mjs', 'src/bot-goals.mjs', 'src/throughline-context.mjs'] } }
+    observation = part 'Current work, screen and machine stream' { metadata { source ['src/current-work.mjs', 'src/machine-stream-reader.mjs', 'src/machine-stream-reader.machine.json', 'src/seat-view-shadow.mjs', 'src/execution-seat-capabilities.mjs', 'src/running-exclusions.mjs', 'src/running-exclusions-mcp.mjs', 'src/http-running-exclusions-api.mjs', 'src/http-screen-input-api.mjs', 'src/bot-goals.mjs', 'src/throughline-context.mjs'] } }
     digest = part 'Background summary' { metadata { source ['src/team-background-summary.mjs', 'src/background-summary-runner.mjs', 'src/background-summary-worker.mjs', 'src/run-summary-claude.mjs'] } }
     stop = part 'Stop' { metadata { source ['src/ai-control.mjs', 'src/ai-control-state-transfer.mjs', 'src/session-interruption.mjs'] } }
     resources = part 'Idle close, memory and waits' { metadata { source ['src/idle-sessions.mjs', 'src/memory-pressure.mjs', 'src/memory-budget-record.mjs', 'src/launch-gate.mjs', 'src/seat-oom-bias.mjs', 'src/harness-cli-wait.mjs'] } }
@@ -240,6 +240,7 @@ model {
   execution.lifetimes -[calls]-> execution.stop
   execution.observation -[calls]-> execution.client
   execution.observation -[calls]-> execution.remote
+  execution.observation -[calls]-> diagrams.p_runner
   execution.remote -[calls]-> execution.client
   execution.turns -[calls]-> execution.accounts
   execution.turns -[calls]-> execution.client
