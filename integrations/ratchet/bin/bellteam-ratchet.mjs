@@ -102,6 +102,8 @@ function moved(dir, module, io, join) {
   const c4 = text('module.c4')
   return c4 !== null && !/\[unclassified\]/.test(c4) && !module.stateful && !/^\s*```\s*mermaid/m.test(text('README.md') ?? '')
 }
+// Same test-file set as diagrams/lib/model.mjs TESTS (pure regex, no matchesGlob, so ratchet-hook/ stays portable on older Node).
+const TEST_FILE = /(^|\/)(tests?|__tests__|[^/]*Tests)\/|\.(test|spec)\.[^/]+$|_test\.[^/]+$|(^|\/)(test_[^/]*\.py|conftest\.py)$/
 // readCheck(id, path) says whether that module's diagram was read in this session; id is c4:<id> for its module.c4
 export function diagramIssue(file, readCheck, io = { existsSync, readdirSync, readFileSync }) { // io: injectable so tests can fake a Windows tree on Linux
   const { existsSync, readdirSync, readFileSync } = io
@@ -111,7 +113,7 @@ export function diagramIssue(file, readCheck, io = { existsSync, readdirSync, re
   let root = dirname(file)
   while (!existsSync(join(root, MODS))) { const up = dirname(root); if (up === root) return null; root = up } // not a BellTeam-style repo: no diagrams to demand
   const rel = relative(root, resolve(file)).replaceAll('\\', '/')
-  if (rel.startsWith(MODS + '/') || !CODE.test(rel)) return null
+  if (rel.startsWith(MODS + '/') || rel.startsWith('rag/') || !CODE.test(rel) || TEST_FILE.test(rel)) return null
   const owners = [], manifests = {}
   for (const id of readdirSync(join(root, MODS))) {
     let m; try { m = JSON.parse(readFileSync(join(root, MODS, id, 'module.json'), 'utf8')) } catch { continue }
@@ -331,12 +333,13 @@ export function activeBugLocks(io = lockIo) {
     return j.locks.filter((l) => typeof l?.plan === 'string' && typeof l?.task === 'string')
   } catch { return [] }
 }
-const OPEN_FILE = /(^|[\\/])(docs|tests?|__tests__)[\\/]|\.(test|spec)\.[^\\/.]+$/ // docs, tests and probes stay editable
+const OPEN_FILE = new RegExp('(^|\\/)docs\\/|' + TEST_FILE.source) // docs, tests and probes stay editable
+const isOpenFile = (file) => OPEN_FILE.test(file.replaceAll('\\', '/'))
 const lockDeny = (locks) => 'bellteam: [bug-cause-lock] ' + locks.map((l) => l.plan + '/' + l.task).join(', ') + ' is a kind:"bug" task with no recorded cause, so product code is locked (reads, probes, tests and docs stay open). Record the upstream mechanism with primary evidence, then edit: lattice todo cause --plan ' + locks[0].plan + ' --task ' + locks[0].task + ' --cause "<upstream mechanism & primary evidence>" (emergency: --mitigation "<stopgap>" --followup "<plan/task>"), via the bellteam MCP lattice tool; repeat for each locked task.'
 // every currently failing gate in one deny (none weakened): one reason keeps its exact text; several are listed one per line, duplicates once
 export const denyAll = (reasons) => [...new Set(reasons.filter(Boolean))].join('\n') || null
 export function bugLockIssue(file, io = lockIo) {
-  if (typeof file !== 'string' || !CODE.test(file) || OPEN_FILE.test(file)) return null
+  if (typeof file !== 'string' || !CODE.test(file) || isOpenFile(file)) return null
   const locks = activeBugLocks(io)
   return locks.length ? lockDeny(locks) : null
 }
@@ -351,7 +354,7 @@ export function bugLockCommandIssue(command, io = lockIo) {
       if (m) { const x = m[1] || w[k + 1]; if (x) t.push(x) }
       else if (w[k] === 'tee' || ((w[k] === 'sed' || w[k] === 'perl') && w.slice(k + 1).some((a) => /^-[a-zA-Z]*i/.test(a)))) t.push(...w.slice(k + 1).filter((a) => !a.startsWith('-')))
     }
-    if (t.some((f) => CODE.test(f) && !OPEN_FILE.test(f))) return lockDeny(locks)
+    if (t.some((f) => CODE.test(f) && !isOpenFile(f))) return lockDeny(locks)
   }
   return null
 }
