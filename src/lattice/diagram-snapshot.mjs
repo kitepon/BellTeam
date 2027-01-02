@@ -12,6 +12,8 @@ import machine from './diagram-snapshot.machine.json' with { type: 'json' }
 
 export const SNAPSHOT_SCHEMA = 'diagrams.snapshot.v1'
 export const DIAGRAMS_BIN = '/usr/local/bin/diagrams'
+export const MAX_BUNDLE_BLOB_BYTES = 2 * 1024 * 1024
+const TIP_MARKER = 'bellteam-diagram-tip:'
 const DUE_MS = 120000, RUN_MS = 600000, MAX_BYTES = 16 * 1024 * 1024, MESSAGE_MAX = 4000
 const SEAT_EXEC = '/usr/local/libexec/bellteam-seat-exec'
 // $1 = diagrams binary, $2 = work directory, $3 = clean HTTPS repo URL, $4 = branch, $5 = optional read-only git bundle path.
@@ -41,11 +43,19 @@ fi
 git checkout -q -f --detach FETCH_HEAD
 git clean -q -f -d -x
 HEAD="$(git rev-parse HEAD)"
-grep -q "\\"commit\\": *\\"$HEAD\\"" "$2/snapshot.json" 2>/dev/null || "$1" snapshot --out "$2/snapshot.json"
-if [ -f "$2/snapshot.json" ] && ! grep -q "\\"commit\\": *\\"$HEAD\\"" "$2/snapshot.json" 2>/dev/null; then
+TARGET="$HEAD"
+if [ -n "\${5:-}" ]; then
+  MARKER="$(git log -1 --format=%s HEAD | sed -n 's/^${TIP_MARKER}\\([0-9a-f]\\{40\\}\\)$/\\1/p')"
+  [ -n "$MARKER" ] && TARGET="$MARKER"
+fi
+grep -q "\\"commit\\": *\\"$TARGET\\"" "$2/snapshot.json" 2>/dev/null || "$1" snapshot --out "$2/snapshot.json"
+if [ "$TARGET" != "$HEAD" ] && [ -f "$2/snapshot.json" ]; then
+  sed "s/\\"commit\\": *\\"$HEAD\\"/\\"commit\\":\\"$TARGET\\"/g" "$2/snapshot.json" > "$2/snapshot.json.tmp" && mv "$2/snapshot.json.tmp" "$2/snapshot.json"
+fi
+if [ -f "$2/snapshot.json" ] && ! grep -q "\\"commit\\": *\\"$TARGET\\"" "$2/snapshot.json" 2>/dev/null; then
   rm -f "$2/snapshot.json"
 fi
-echo "HEAD=$HEAD"
+echo "HEAD=$TARGET"
 `
 
 // Resolves {code, stdout, stderr}; code null = it could not start or was stopped at the limit (sudo forwards SIGTERM to the seat wrapper).
@@ -62,25 +72,98 @@ function runAsSeat(args, { spawnImpl = spawn, limitMs = RUN_MS } = {}) {
   })
 }
 
-// Tip commit only: a full-history bundle of a multi-GB repo outlasts the limit. The bundle comes from a depth-1 clone (no prerequisites);
-// the seat script marks that tip shallow before it fetches the bundle, so the missing parents are not demanded.
-export function createBundle(storePath, ref, outPath, { spawnImpl = spawn, limitMs = 60000 } = {}) {
+// Tip commit only: a full-history bundle (or a tip carrying multi-GB media blobs) outlasts the limit.
+// When the tip tree has blobs over maxBlobBytes, pack only the kept small blobs into a synthetic orphan commit whose message
+// records the real commit SHA (${TIP_MARKER}<sha>); SCRIPT maps that commit SHA back into snapshot.json and HEAD=.
+export function createBundle(storePath, ref, outPath, { spawnImpl = spawn, limitMs = 60000, maxBlobBytes = MAX_BUNDLE_BLOB_BYTES } = {}) {
   const env = { PATH: '/usr/local/bin:/usr/bin:/bin', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_TERMINAL_PROMPT: '0' }
   const shallow = `${outPath}.shallow`
-  let stderr = '', timedOut = false, current = null
-  const timer = setTimeout(() => { timedOut = true; current?.kill('SIGTERM') }, limitMs)
-  const git = args => new Promise(resolve => {
+  let stderr = '', timedOut = false
+  const active = new Set()
+  const timer = setTimeout(() => { timedOut = true; for (const child of active) child.kill('SIGTERM') }, limitMs)
+  const git = (args, { input, captureStdout = false, extraEnv } = {}) => new Promise(resolve => {
+    if (timedOut) return resolve({ code: null, stdout: Buffer.alloc(0) })
+    const child = spawnImpl('git', args, { env: extraEnv ? { ...env, ...extraEnv } : env, stdio: [input === undefined ? 'ignore' : 'pipe', captureStdout ? 'pipe' : 'ignore', 'pipe'] })
+    active.add(child)
+    const chunks = []
+    if (captureStdout) child.stdout?.on('data', chunk => chunks.push(chunk))
+    child.stderr?.on('data', chunk => { stderr = (stderr + chunk).slice(-500) })
+    const done = code => { active.delete(child); resolve({ code, stdout: Buffer.concat(chunks) }) }
+    child.once('error', () => done(null))
+    child.once('close', code => done(code))
+    if (input !== undefined) { child.stdin?.on('error', () => {}); child.stdin?.end(input) }
+  })
+  const gitPipe = (srcArgs, srcInput, dstArgs) => new Promise(resolve => {
     if (timedOut) return resolve(null)
-    current = spawnImpl('git', args, { env, stdio: ['ignore', 'ignore', 'pipe'] })
-    current.stderr?.on('data', chunk => { stderr = (stderr + chunk).slice(-500) })
-    current.once('error', () => resolve(null))
-    current.once('close', code => resolve(code))
+    const src = spawnImpl('git', srcArgs, { env, stdio: ['pipe', 'pipe', 'pipe'] })
+    const dst = spawnImpl('git', dstArgs, { env, stdio: ['pipe', 'ignore', 'pipe'] })
+    active.add(src); active.add(dst)
+    src.stderr?.on('data', chunk => { stderr = (stderr + chunk).slice(-500) })
+    dst.stderr?.on('data', chunk => { stderr = (stderr + chunk).slice(-500) })
+    dst.stdin?.on('error', () => {})
+    src.stdout?.on('error', () => {})
+    src.stdin?.on('error', () => {})
+    src.stdout?.pipe(dst.stdin)
+    src.stdin?.end(srcInput)
+    let left = 2, srcCode = null, dstCode = null
+    const finish = () => { if (--left === 0) { active.delete(src); active.delete(dst); resolve(srcCode === 0 && dstCode === 0 ? 0 : (srcCode !== 0 ? srcCode : dstCode)) } }
+    src.once('error', () => { srcCode = null; dst.stdin?.destroy(); finish() })
+    src.once('close', code => { srcCode = code; finish() })
+    dst.once('error', () => { dstCode = null; src.kill('SIGTERM'); finish() })
+    dst.once('close', code => { dstCode = code; finish() })
   })
   return (async () => {
     try {
-      let code = await git(['init', '-q', '--bare', shallow])
-      if (code === 0) code = await git(['-C', shallow, 'fetch', '-q', '--depth=1', `file://${storePath}`, `${ref}:refs/heads/tip`])
-      if (code === 0) code = await git(['-C', shallow, 'bundle', 'create', outPath, 'refs/heads/tip'])
+      const tipRes = await git(['-C', storePath, 'rev-parse', '--verify', '-q', `${ref}^{commit}`], { captureStdout: true })
+      if (tipRes.code !== 0) return { code: tipRes.code, stderr }
+      const realTip = tipRes.stdout.toString('utf8').trim()
+      const treeList = await git(['-C', storePath, 'ls-tree', '-r', '-l', '-z', realTip], { captureStdout: true })
+      if (treeList.code !== 0) return { code: treeList.code, stderr }
+      let hasLarge = false
+      const keepShas = new Set(), indexInfo = []
+      let start = 0
+      const buf = treeList.stdout
+      while (start < buf.length) {
+        const end = buf.indexOf(0, start)
+        if (end === -1) break
+        const rec = buf.subarray(start, end)
+        start = end + 1
+        const tab = rec.indexOf(9)
+        if (tab === -1) continue
+        const [mode, type, sha, sizeText] = rec.subarray(0, tab).toString('utf8').split(/\s+/u)
+        if (type !== 'blob') continue
+        if (Number(sizeText) > maxBlobBytes) { hasLarge = true; continue }
+        keepShas.add(sha)
+        indexInfo.push(Buffer.from(`${mode} ${sha}\t`), rec.subarray(tab + 1), Buffer.from([0]))
+      }
+      let code = (await git(['init', '-q', '--bare', shallow])).code
+      if (code === 0 && !hasLarge) {
+        code = (await git(['-C', shallow, 'fetch', '-q', '--depth=1', `file://${storePath}`, `${ref}:refs/heads/tip`])).code
+      } else if (code === 0) {
+        if (keepShas.size > 0) {
+          code = await gitPipe(
+            ['-C', storePath, 'pack-objects', '-q', '--stdout'],
+            Buffer.from(`${[...keepShas].join('\n')}\n`),
+            ['-C', shallow, 'index-pack', '--stdin'],
+          )
+          if (code === 0) code = (await git(['-C', shallow, 'update-index', '-z', '--index-info'], { input: Buffer.concat(indexInfo) })).code
+        }
+        let treeSha = ''
+        if (code === 0) {
+          const wt = await git(['-C', shallow, 'write-tree'], { captureStdout: true })
+          code = wt.code; treeSha = wt.stdout.toString('utf8').trim()
+        }
+        let commitSha = ''
+        if (code === 0) {
+          const ct = await git(
+            ['-c', 'user.name=diagrams', '-c', 'user.email=diagrams@localhost', '-C', shallow, 'commit-tree', treeSha, '-m', `${TIP_MARKER}${realTip}`],
+            { extraEnv: { GIT_AUTHOR_DATE: '@0 +0000', GIT_COMMITTER_DATE: '@0 +0000' }, captureStdout: true },
+          )
+          code = ct.code; commitSha = ct.stdout.toString('utf8').trim()
+        }
+        if (code === 0) code = (await git(['-C', shallow, 'update-ref', 'refs/heads/tip', commitSha])).code
+      }
+      if (code === 0) code = (await git(['-C', shallow, 'bundle', 'create', outPath, 'refs/heads/tip'])).code
       return { code, stderr }
     } finally { clearTimeout(timer); await rm(shallow, { recursive: true, force: true }).catch(() => {}) }
   })()
