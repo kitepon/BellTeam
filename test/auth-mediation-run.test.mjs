@@ -116,6 +116,23 @@ test('run through the core: needs the grant "run <name>", reads the item, hands 
 const alive = pid => { try { process.kill(pid, 0); return true } catch { return false } }
 const until = async (check, ms = 5000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await check()) return true; await new Promise(r => setTimeout(r, 50)) } return false }
 
+test('run: a grant or resume ends no live run; a revoke ends only the run whose caller lost the grant; stop ends the rest', async () => {
+  const A = '/home/kite/a', B = '/home/kite/b', C = '/home/kite/c', lines = []
+  const store = { policy: { ...emptyPolicy(), vault: 'v', admins: ['bot-x'], units: { [A]: { grants: [{ command: 'run shared' }] }, [B]: { grants: [{ command: 'run shared' }] } } }, read: async () => structuredClone(store.policy), write: async p => { store.policy = p } }
+  const fields = { run_argv: JSON.stringify(['/bin/sh', '-c', 'sleep 60']), run_parallel: '1' }
+  const items = createItemCache({ runOp: async () => JSON.stringify({ fields: Object.entries(fields).map(([label, value]) => ({ label, value })) }) })
+  const side = await relaySide(() => {}), root = join(side.dir, 'runs')
+  const core = createAuthCore({ store, items, audit: l => lines.push(l), roots: () => ({}), runner: (plan, options) => startRun(plan, { ...options, root }) })
+  const ended = () => lines.filter(l => l.outcome === 'run-ended').map(l => l.cwd)
+  for (const unit of [A, B]) assert.equal((await core.run({ name: 'shared', via: 'host-socket', cwd: unit, unit, stream: side.path })).outcome, 'granted')
+  for (const [verb, args] of [['grant', { unit: C }], ['resume', {}]]) assert.equal((await core.admin('bot-x', verb, { ...args, command: 'run shared' })).outcome, 'ok')
+  assert.equal(liveRuns().length, 2)
+  await core.admin('bot-x', 'revoke', { unit: A, command: 'run shared' })
+  assert.ok(await until(() => ended().length === 1)); assert.deepEqual(ended(), [A]); assert.equal(liveRuns().length, 1)
+  await core.admin('bot-x', 'stop', { command: 'run shared' })
+  assert.ok(await until(() => ended().length === 2)); side.server.close()
+})
+
 test('run: the child\'s own end stops every run and removes its folder', async () => {
   const side = await relaySide(() => {}), root = join(side.dir, 'runs')
   await startRun(planRun({ run_argv: JSON.stringify(['/bin/sh', '-c', 'sleep 120']), run_env_SECRETX: 'secret-value-xyz', run_max_seconds: '0' }), { item: 'run end', stream: side.path, root })
