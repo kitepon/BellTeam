@@ -402,7 +402,7 @@ export function createTerminalsCore({ stateRoot, credentials = null, report = nu
     workspace: request => connection.workspace(request),
     docs: { sync: request => connection.docsSync(request) },
     tools: { mirror: request => connection.toolsMirror(request) },
-    project: { writeInstructions: request => connection.writeInstructions(request), writeClaudeHooks: request => connection.writeClaudeHooks(request), writeHarnessHooks: request => connection.writeHarnessHooks(request) },
+    project: { writeInstructions: request => connection.writeInstructions(request), writeClaudeHooks: request => connection.writeClaudeHooks(request), writeHarnessHooks: request => connection.writeHarnessHooks(request), writeCodeModeManifest: request => connection.writeCodeModeManifest(request) },
     folders: request => connection.folders(request),
     trust: { attest },
     connection,

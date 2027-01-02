@@ -28,7 +28,7 @@
   "secret.label": "{kind} терминала {id}",
   "secret.loginLabel": "Пароль для входа на устройстве {os} терминала {id}",
   "folder.insideGit": "Эта папка на {os} находится внутри репозитория Git. Выберите папку вне любого репозитория.",
-  "products.node": "Обновите Node.js на этом терминале до версии 22 или новее.",
+  "products.node": "Обновите Node.js на этом терминале до версии {version} или новее.",
   "products.install": "Не удалось выполнить установку на этом терминале. Повтор при следующем запуске.",
   "products.addon": "Чтобы настроить KiteTab: выполните npx kitetab@latest setup на этом терминале, добавьте KiteTab в Chrome со страницы https://chromewebstore.google.com/detail/kitetab/ondgfinoneeljdegepkelifjkkhloleg и дайте согласие во всплывающем окне расширения.",
   "products.openChrome": "KiteTab работает, когда Chrome открыт и дано согласие в расширении KiteTab.",

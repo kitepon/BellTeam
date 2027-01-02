@@ -77,7 +77,7 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
     createMemberDeletionApi({ administration, resolveSeat: internal ? request => resolveInternalSeat(request, bots, forkSeat, cloneSeat) : null }),
     createBotApi({ bots, transport, memory, characterSheets, aiControl, notify: event => server.notify(event), sources, store, messagePage, messenger,
       administration: seatAdministration, beforeRestart, internal, seatClones, models }),
-    createRoomApi({ bots, rooms, transport, sources, messagePage, roomMessenger }),
+    createRoomApi({ bots, rooms, transport, sources, messagePage, roomMessenger, internal }),
     createDeliveryApi({ messenger, roomMessenger, transport, internal }),
     createScheduleApi({ bots, rooms, scheduler }),
     createGoalApi({ bots, goals, aiControl, ownerActions: !internal, notify: event => server.notify(event) }),

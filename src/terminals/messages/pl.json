@@ -28,7 +28,7 @@
   "secret.label": "{kind} terminala {id}",
   "secret.loginLabel": "Hasło logowania urządzenia {os} terminala {id}",
   "folder.insideGit": "Ten folder znajduje się w repozytorium Git na urządzeniu {os}. Wybierz folder poza jakimkolwiek repozytorium.",
-  "products.node": "Zaktualizuj Node.js na tym terminalu do wersji 22 lub nowszej.",
+  "products.node": "Zaktualizuj Node.js na tym terminalu do wersji {version} lub nowszej.",
   "products.install": "Instalacja na tym terminalu nie powiodła się. Zostanie ponowiona przy następnym uruchomieniu.",
   "products.addon": "Aby skonfigurować KiteTab: uruchom npx kitetab@latest setup na tym terminalu, dodaj KiteTab do Chrome z https://chromewebstore.google.com/detail/kitetab/ondgfinoneeljdegepkelifjkkhloleg i wyraź zgodę w jego wyskakującym okienku.",
   "products.openChrome": "KiteTab działa, gdy Chrome jest otwarty, a na dodatek KiteTab wyrażono zgodę.",

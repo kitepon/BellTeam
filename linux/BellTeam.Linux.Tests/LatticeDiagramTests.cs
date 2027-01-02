@@ -1,6 +1,7 @@
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using BellTeam.Core;
@@ -49,6 +50,9 @@ public sealed class LatticeDiagramTests
             Assert.Equal(3, All("lattice-diagram-node").Count());
             var label = window.GetVisualDescendants().OfType<Border>().Single(border => AutomationProperties.GetName(border) == "読む");
             Assert.True(label.Bounds.Height > 0 && label.Bounds.Bottom <= 88);   // the fixture's line is level at y = 88
+            var pill = (Border)label;
+            Assert.Equal(Colors.White, ((ISolidColorBrush)pill.Background!).Color);
+            Assert.Equal(LatticeLook.Ink, ((ISolidColorBrush)((TextBlock)pill.Child!).Foreground!).Color);
             Press(All("lattice-diagram-node").First());            // 工程表 opens its inside
             await Until(() => Title() == "工程表");
             Assert.True(window.GoBack());
@@ -66,8 +70,8 @@ public sealed class LatticeDiagramTests
             await Until(() => All("lattice-diagram-task").Any());
             Press(All("lattice-diagram-task").Single());
             await Until(() => chart.SelectedCard == "p1/t04");
+            Assert.Empty(All("lattice-diagram-sheet"));            // only the 詳細 is left on top
             Assert.True(window.GoBack());                          // 詳細
-            Assert.True(window.GoBack());                          // the part's list
             Assert.True(window.GoBack());                          // first diagram of the visit: back to the task's 詳細
             await Until(() => chart.SelectedCard == "p1/t04" && Title() == "全体");
         }

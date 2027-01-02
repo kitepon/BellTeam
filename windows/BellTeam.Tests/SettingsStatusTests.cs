@@ -91,7 +91,11 @@ public sealed class SettingsStatusTests
         Assert.True(open.CanType);
         Assert.True(open.InProgress);
         Assert.Equal(AuthenticationProgress.Confirming, AuthenticationProgress.From(open));
-        var closed = open with { SessionId = null };
+        // A live screen with no session id is still the open login (requests-and-auth.md), but nothing can be typed into it.
+        var unbound = open with { SessionId = null };
+        Assert.True(unbound.InProgress);
+        Assert.False(unbound.CanType);
+        var closed = unbound with { Terminal = new(Alive: false) };
         Assert.False(closed.CanType);
         Assert.False(closed.InProgress);
         Assert.Equal(AuthenticationProgress.NeedsLogin, AuthenticationProgress.From(closed));

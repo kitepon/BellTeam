@@ -28,7 +28,7 @@
   "secret.label": "{kind} του τερματικού {id}",
   "secret.loginLabel": "Κωδικός σύνδεσης του {os} του τερματικού {id}",
   "folder.insideGit": "Αυτός ο φάκελος βρίσκεται μέσα σε αποθετήριο Git στο {os}. Επιλέξτε φάκελο εκτός οποιουδήποτε αποθετηρίου.",
-  "products.node": "Ενημερώστε το Node.js σε αυτό το τερματικό στην έκδοση 22 ή νεότερη.",
+  "products.node": "Ενημερώστε το Node.js σε αυτό το τερματικό στην έκδοση {version} ή νεότερη.",
   "products.install": "Η εγκατάσταση απέτυχε σε αυτό το τερματικό. Θα γίνει νέα προσπάθεια στην επόμενη εκκίνηση.",
   "products.addon": "Για να ρυθμίσετε το KiteTab: εκτελέστε npx kitetab@latest setup σε αυτό το τερματικό, προσθέστε το KiteTab στο Chrome από το https://chromewebstore.google.com/detail/kitetab/ondgfinoneeljdegepkelifjkkhloleg και συναινέστε στο αναδυόμενο παράθυρό του.",
   "products.openChrome": "Το KiteTab λειτουργεί όταν το Chrome είναι ανοιχτό και έχετε συναινέσει στο πρόσθετο KiteTab.",

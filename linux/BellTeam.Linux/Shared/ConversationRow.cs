@@ -51,11 +51,11 @@ public sealed class ConversationRow : Button
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("57.6,*"), Children = { tile, texts } };
         Grid.SetColumn(texts, 1); Content = grid;
         Click += (_, _) => select(Entry);
-        // a480: right-click (a long press on Android) pins or unpins a member; the order then comes back from the server's roster.
+        // a480: right-click (a long press on Android) pins or unpins a member or a room; the order then comes back from the server's list.
         menu.Items.Add(pin);
         pin.Click += async (_, _) =>
         {
-            try { await workspace.SetPinnedAsync(Entry.Target.Id, !Entry.Pinned); }
+            try { await (Entry.IsMember ? workspace.SetPinnedAsync(Entry.Target.Id, !Entry.Pinned) : workspace.SetRoomPinnedAsync(Entry.Target.Id, !Entry.Pinned)); }
             catch (Exception error) when (error is not OperationCanceledException) { workspace.ReportActionError(LinuxStrings.ConversationRow_ConversationRow_1(error.Message)); }
         };
         Update(entry);
@@ -67,12 +67,11 @@ public sealed class ConversationRow : Button
         Entry = entry;
         if (avatar.Entry?.AvatarUrl != entry.AvatarUrl || avatar.Entry?.Name != entry.Name || avatar.Entry?.Bot?.Color != entry.Bot?.Color || avatar.Entry?.Bot?.Avatar != entry.Bot?.Avatar) avatar.Entry = entry;
         name.Text = entry.OwnName(); position.Text = entry.Bot?.Position is { Length: > 0 } held ? "  " + held : ""; badge.Text = entry.FastModeBadge; pinMark.Text = entry.Pinned ? "  📌" : "";
-        pin.Header = entry.Pinned ? LinuxStrings.ConversationRow_Update_1 : LinuxStrings.ConversationRow_Update_2; ContextMenu = entry.IsMember ? menu : null;
+        pin.Header = entry.Pinned ? LinuxStrings.ConversationRow_Update_1 : LinuxStrings.ConversationRow_Update_2; ContextMenu = entry.CanPin ? menu : null;
         cloneText.Text = entry.CloneBadge ?? ""; cloneBadge.IsVisible = entry.CloneBadge is not null;
         summary.Text = entry.PreviewText; summary.MaxLines = entry.IsMember ? 2 : 1;
         seatLaunch.Text = entry.SeatLaunchLine; seatLaunch.IsVisible = entry.SeatLaunchLine is not null;
         seatApproval.Text = entry.SeatApprovalBadge ?? ""; seatApproval.IsVisible = entry.SeatApprovalBadge is not null;
-        presence.IsVisible = entry.IsMember;
         presence.Fill = entry.PresenceTone switch { PresenceTone.Working => BellTheme.Red, PresenceTone.Online => BellTheme.Mint, _ => BellTheme.Line };
         AutomationProperties.SetName(presence, entry.PresenceLabel);
         // Mac BotPresenceDot: pulsing 0.8 s while the member is working.
@@ -85,6 +84,8 @@ public sealed class ConversationRow : Button
         };
         pulse = new CancellationTokenSource(); _ = animation.RunAsync(presence, pulse.Token);
     }
+    // A touch hold opens the menu while the finger is still down; its release must not also open the conversation.
+    protected override void OnClick() { if (!menu.IsOpen) base.OnClick(); }
     public Task LoadTask => avatar.LoadTask;
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) { pulse?.Cancel(); base.OnDetachedFromVisualTree(e); }
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) { base.OnAttachedToVisualTree(e); if (Entry.Working) Update(Entry); }

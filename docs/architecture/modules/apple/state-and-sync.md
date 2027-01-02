@@ -27,7 +27,7 @@ goalのGoalLoadCallContextとGoalForegroundLoadは`Core/GoalViewModel.swift:4,28
 
 `refresh`は3応答（bots・rooms・owner）と必要な画像解決が揃うまで共通一覧を書き換えない。Bot cacheの保存は適用後。対象限定の`refreshResourcesFromEvent`は指定資源だけGETし、画像を解決してから適用する。一覧の「仕事中」は`Bot.isWorking`（`currentWork.state == working`）だけで決め、AppStoreは`/api/queue`を読まない。「処理中」の行は会話画面が対象の`/queue`から作る。
 
-`AppStore.applyFetchedBots`は前の一覧から消えたIDについてナビゲーション、会話draft、Bot編集draft、画像選択draftを消す。前と同じ一覧では公開フィールドへ何も書かない（同じ値の書き込みでも、storeを読む全画面が作り直されるため）。`applySavedRoom`は保存応答のroomを入れ替えるが、`recent`は前回一覧の値を保持してID順に並べる。両者とも画面状態への適用であり、本体の処理実行を担わない。
+`AppStore.applyFetchedBots`は前の一覧から消えたIDについてナビゲーション、会話draft、Bot編集draft、画像選択draftを消す。前と同じ一覧では公開フィールドへ何も書かない（同じ値の書き込みでも、storeを読む全画面が作り直されるため）。`applySavedRoom`は保存応答のroomを入れ替えるが、`recent`・`summary`・`online`・`working`は前回一覧の値を保持してID順に並べる。両者とも画面状態への適用であり、本体の処理実行を担わない。
 
 ## SSEの適用
 

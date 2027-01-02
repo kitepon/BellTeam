@@ -3,6 +3,18 @@ import XCTest
 
 /// 古いデータ (data-retention.md "Settings screen and HTTP"): the wire formats that must survive a save.
 final class DataRetentionTests: XCTestCase {
+    @MainActor
+    func testThePageFailsOnlyAfterAReadFails() async {
+        let store = AppStore()
+        store.api.baseURL = URL(string: "http://127.0.0.1:9")
+        let home = SettingsHomeState()
+        await home.loadRetention()
+        XCTAssertFalse(home.retentionFailed)
+        home.attach(store)
+        await home.loadRetention()
+        XCTAssertTrue(home.retentionFailed)
+    }
+
     func testStatusReadsNeverAndAnUnreadablePolicy() throws {
         let json = #"{"policy":{"version":1,"mode":"move","destination":"nas","days":{"chat":90,"workdirs":"never"}},"destinations":{"nas":{"ready":false,"reason":"auth_failed","server":"s"}},"lastRun":null,"waiting":null}"#
         let status = try JSONDecoder().decode(RetentionStatus.self, from: Data(json.utf8))

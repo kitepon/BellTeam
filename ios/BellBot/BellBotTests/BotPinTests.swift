@@ -26,3 +26,38 @@ final class BotPinTests: XCTestCase {
         XCTAssertEqual(list.pinnedFirst().map(\.id), ["x", "y"])
     }
 }
+
+/// Room pins and the room row's lamp.
+final class RoomPinTests: XCTestCase {
+    private func rooms(_ extra: [(String, String)]) throws -> [Room] {
+        let body = extra.map { id, fields in
+            #"{"id":"\#(id)","name":"\#(id)","purpose":"","memberIds":["a","b"],"avatar":""\#(fields)}"#
+        }.joined(separator: ",")
+        return try JSONDecoder().decode(RoomsResponse.self, from: Data("{\"rooms\":[\(body)]}".utf8)).rooms
+    }
+
+    private func bot(_ id: String, online: Bool, working: Bool = false, deleting: Bool = false) throws -> Bot {
+        try JSONDecoder().decode(Bot.self, from: Data("""
+        {"id":"\(id)","name":"n","displayName":"\(id)","harness":"h","model":"m","reasoningEffort":"e","fastMode":false,
+         "color":"c","position":"","avatar":"","online":\(online),"deleting":\(deleting)\(working ? ",\"currentWork\":{\"state\":\"working\"}" : "")}
+        """.utf8))
+    }
+
+    func testPinnedRoomsComeFirstAndOldBodiesHaveNoPin() throws {
+        let list = try rooms([("c", ""), ("b", #","pinned":true,"pinnedAt":"2027-01-02T10:00:00Z""#),
+                              ("d", #","pinned":false,"pinnedAt":null"#), ("a", #","pinned":true,"pinnedAt":"2027-01-02T11:00:00Z""#)])
+        XCTAssertEqual(list.pinnedFirst().map(\.id), ["b", "a", "c", "d"])
+        XCTAssertNil(list[0].pinned)
+        XCTAssertEqual(list[2].pinned, false)
+    }
+
+    func testLampFollowsMembersAndFallsBackUntilTheyAreRead() throws {
+        let room = try rooms([("r", #","online":true,"working":true"#)])[0]
+        XCTAssertTrue(room.presence(bots: []).working)
+        let idle = room.presence(bots: [try bot("a", online: true), try bot("z", online: true, working: true)])
+        XCTAssertEqual([idle.online, idle.working], [true, false])
+        XCTAssertTrue(room.presence(bots: [try bot("b", online: true, working: true)]).working)
+        let gone = room.presence(bots: [try bot("a", online: true, working: true, deleting: true)])
+        XCTAssertEqual([gone.online, gone.working], [false, false])
+    }
+}

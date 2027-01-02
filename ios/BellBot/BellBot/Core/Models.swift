@@ -118,6 +118,13 @@ struct LimitWait: Decodable, Equatable {
     }
 }
 
+extension Array where Element == Room {
+    /// Pinned rooms first by pinnedAt (then id), the rest keep their order.
+    func pinnedFirst() -> [Room] {
+        filter(\.isPinned).sorted { ($0.pinnedAt ?? "", $0.id) < ($1.pinnedAt ?? "", $1.id) } + filter { !$0.isPinned }
+    }
+}
+
 extension Array where Element == Bot {
     /// Pinned members first by pinnedAt (then id), the rest keep their order (the members contract's order rule).
     func pinnedFirst() -> [Bot] {
@@ -268,7 +275,7 @@ extension Bot {
 
 extension Room {
     private enum CodingKeys: String, CodingKey {
-        case id, name, purpose, defaultBotId, memberIds, avatar, avatarVersion, recent, summary
+        case id, name, purpose, defaultBotId, memberIds, avatar, avatarVersion, recent, summary, pinned, pinnedAt, online, working
     }
 
     init(from decoder: Decoder) throws {
@@ -282,6 +289,10 @@ extension Room {
         avatarVersion = try c.decodeIfPresent(String.self, forKey: .avatarVersion)
         recent = try c.decodeIfPresent(RecentMessage.self, forKey: .recent)
         summary = try? c.decodeIfPresent(RoomSummary.self, forKey: .summary)
+        pinned = try? c.decodeIfPresent(Bool.self, forKey: .pinned)
+        pinnedAt = try? c.decodeIfPresent(String.self, forKey: .pinnedAt)
+        online = try? c.decodeIfPresent(Bool.self, forKey: .online)
+        working = try? c.decodeIfPresent(Bool.self, forKey: .working)
     }
 }
 
@@ -317,6 +328,19 @@ struct Room: Decodable, Identifiable, Equatable {
     var defaultBotId: String? = nil
     /// The newest work summary among the members. Optional: older servers send none.
     var summary: RoomSummary? = nil
+    /// Room pins (conversation/rooms.md). nil = a server without room pins: no pin action is offered.
+    var pinned: Bool? = nil
+    var pinnedAt: String? = nil
+    var isPinned: Bool { pinned == true }
+    /// Running state, sent by `GET /api/rooms` only. Used until the member list is read.
+    var online: Bool? = nil
+    var working: Bool? = nil
+    /// The member list's lamp predicate over this room's members, those being deleted left out.
+    func presence(bots: [Bot]) -> (online: Bool, working: Bool) {
+        guard !bots.isEmpty else { return (online ?? false, working ?? false) }
+        let members = bots.filter { memberIds.contains($0.id) && $0.deleting != true }
+        return (members.contains(where: \.online), members.contains(where: \.isWorking))
+    }
     /// Display only: a room with no avatar of its own shows the default Bot's; settings still see `avatar` as unset.
     func displayAvatar(bots: [Bot]) -> String {
         if !avatar.isEmpty || !(avatarVersion ?? "").isEmpty { return avatar } // a custom image still loading is not "unset"

@@ -207,6 +207,7 @@
     "test/room-send-fold.test.mjs",
     "test/log-bad-line.test.mjs",
     "test/room-summary.test.mjs",
+    "test/room-pin.test.mjs",
     "test/room-timeline-checkpoint.test.mjs",
     "test/room-watch-dialects.test.mjs",
     "test/self-turns-concurrent.test.mjs",

@@ -15,7 +15,7 @@ struct HomeView: View {
 
     private var rooms: [Room] {
         let filtered = store.rooms.filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
-        return recentFirst(filtered) { $0.recent?.at }
+        return recentFirst(filtered) { $0.recent?.at }.pinnedFirst()
     }
 
     private func recentFirst<Item>(_ items: [Item], at: (Item) -> String?) -> [Item] {
@@ -143,6 +143,7 @@ struct HomeView: View {
                         RoomRow(room: room)
                     }
                     .buttonStyle(.plain)
+                    .roomPinMenu(room)
                 }
             }
         } label: {
@@ -238,7 +239,7 @@ struct HomeSectionHeader<Label: View>: View {
     }
 }
 
-/// a480: the pin glyph on a pinned member's row.
+/// a480: the pin glyph on a pinned member's or room's row.
 struct PinMark: View {
     var body: some View {
         Image(systemName: "pin.fill").font(.system(size: 11, weight: .semibold)).foregroundStyle(BellTheme.violet)
@@ -249,6 +250,8 @@ struct PinMark: View {
 extension View {
     /// a480: long-press / right-click a member row to pin or unpin it; a failure shows in an alert.
     func botPinMenu(_ bot: Bot) -> some View { modifier(BotPinMenu(bot: bot)) }
+    /// The same on a room row; nothing is offered by a server without room pins.
+    func roomPinMenu(_ room: Room) -> some View { modifier(RoomPinMenu(room: room)) }
     func pinErrorAlert(_ store: AppStore) -> some View {
         alert("ピン留めを変えられませんでした", isPresented: Binding(get: { store.pinError != nil }, set: { if !$0 { store.pinError = nil } })) {
             Button("閉じる") { store.pinError = nil }
@@ -262,9 +265,31 @@ private struct BotPinMenu: ViewModifier {
 
     func body(content: Content) -> some View {
         content.contextMenu {
-            Button(bot.isPinned ? "ピン留めを外す" : "ピン留めする", systemImage: bot.isPinned ? "pin.slash" : "pin") {
-                Task { await store.setPinned(bot, !bot.isPinned) }
+            PinButton(pinned: bot.isPinned) { await store.setPinned(bot, !bot.isPinned) }
+        }
+    }
+}
+
+private struct RoomPinMenu: ViewModifier {
+    let room: Room
+    @EnvironmentObject private var store: AppStore
+
+    func body(content: Content) -> some View {
+        content.contextMenu {
+            if room.pinned != nil {
+                PinButton(pinned: room.isPinned) { await store.setPinned(room, !room.isPinned) }
             }
+        }
+    }
+}
+
+private struct PinButton: View {
+    let pinned: Bool
+    let toggle: () async -> Void
+
+    var body: some View {
+        Button(pinned ? "ピン留めを外す" : "ピン留めする", systemImage: pinned ? "pin.slash" : "pin") {
+            Task { await toggle() }
         }
     }
 }
@@ -310,7 +335,13 @@ struct RoomRow: View {
     var body: some View {
         HomeRow(name: room.name, at: room.recent?.at) {
             AvatarView(name: room.name, avatar: room.displayAvatar(bots: store.bots), color: BellTheme.violet, size: BotRow.avatarSize, isRoom: true)
+                .overlay(alignment: .bottomTrailing) {
+                    let presence = room.presence(bots: store.bots)
+                    BotPresenceDot(online: presence.online, working: presence.working, size: 13)
+                        .offset(x: 2, y: 2)
+                }
         } marks: {
+            if room.isPinned { PinMark() }
         } detail: {
             Text(room.listSubtitle)
                 .font(.system(size: BotRow.summaryFontSize))

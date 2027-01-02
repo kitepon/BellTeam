@@ -10,6 +10,7 @@ import { RoomTimeline, appendRoomEntries } from './room-timeline.mjs'
 import { roomForwardSource } from './origin-reference.mjs'
 import { mutateSchedules, nextScheduleRevision, scheduleRevision } from './schedule-mutations.mjs'
 import { step } from './conversation/step.mjs'
+import { validPinnedAt } from './conversation/results.mjs'
 import scheduleMachine from './room-schedule.machine.json' with { type: 'json' }
 
 const ROOM_ID = /^[a-z0-9][a-z0-9-]{0,63}$/u
@@ -81,7 +82,8 @@ export class RoomRegistry extends Map {
     await this.bots.refresh?.()
     const id = this.roomId()
     validateId(id)
-    const room = normalizeRoom({ ...input, id }, this.bots)
+    const { pinnedAt: _ignored, ...definition } = input
+    const room = normalizeRoom({ ...definition, id }, this.bots)
     const root = this.roomPath(id)
     await mkdir(root, { recursive: true, mode: 0o700 })
     await writeAtomic(join(root, 'room.json'), { schema: 'bellteam.room.v1', ...room })
@@ -91,13 +93,16 @@ export class RoomRegistry extends Map {
   }
 
   async update(id, input) {
-    const changes = withoutRepresentative(input)
+    const { pinned, ...changes } = withoutRepresentative(input)
+    if (pinned !== undefined && typeof pinned !== 'boolean') throw new Error('ROOM_PINNED_INVALID')
     await this.refresh()
     await this.bots.refresh?.()
     const current = this.get(id)
     if (!current) throw new Error(`ROOM_NOT_FOUND: ${id}`)
     for (const key of Object.keys(changes ?? {})) if (!FIELDS.has(key)) throw new Error(`ROOM_UPDATE_FIELD_INVALID: ${key}`)
     const merged = { ...current, ...changes }
+    // Pinning a pinned room keeps its place.
+    if (pinned !== undefined) merged.pinnedAt = pinned ? current.pinnedAt ?? this.now().toISOString() : null
     // A removed default member falls back to the first remaining member.
     if (!Object.hasOwn(changes, 'defaultBotId') && !merged.memberIds.includes(current.defaultBotId)) merged.defaultBotId = null
     const room = normalizeRoom(merged, this.bots)
@@ -344,7 +349,8 @@ function normalizeRoom(value, bots, avatarChecked = false) {
   if (value.defaultBotId && !memberIds.includes(value.defaultBotId)) throw new Error('ROOM_DEFAULT_BOT_INVALID')
   const defaultBotId = value.defaultBotId || memberIds[0] || null
   if (!avatarChecked) validateAvatar(value.avatar ?? '', 'ROOM_AVATAR_INVALID')
-  return { id: value.id, name: value.name.trim(), purpose: value.purpose ?? '', defaultBotId, memberIds, avatar: value.avatar ?? '' }
+  return { id: value.id, name: value.name.trim(), purpose: value.purpose ?? '', defaultBotId, memberIds, avatar: value.avatar ?? '',
+    ...(validPinnedAt(value.pinnedAt) ? { pinnedAt: value.pinnedAt } : {}) }
 }
 
 function uniqueMembers(values, allowed) {

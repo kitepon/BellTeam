@@ -1,4 +1,4 @@
-// KiteTab / agent-desktop upkeep of a registered terminal (README "Terminal products"). The terminal's program is products-remote.cjs; this side
+// KiteTab / agent-desktop / Code Mode gateway upkeep of a registered terminal (README "Terminal products"). The terminal's program is products-remote.cjs; this side
 // starts it (never awaited), keeps the last result and says what to hand to a launch. Nothing here refuses or delays a launch.
 import { readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { createRunner } from '../diagrams/runner.mjs'
@@ -9,10 +9,11 @@ import { HARNESS_TABLE } from '../members/harness-table.mjs'
 const PROGRAM = readFileSync(new URL('./products-remote.cjs', import.meta.url), 'utf8')
 const KITETAB_MINIMUM = '1.0.2'
 const AGENT_DESKTOP = '1.4.1'
+const CODEMODE = '0.1.0' // mcp-lazy-codemode, Leona's release
 const RUN_MS = 10 * 60_000
-const PRODUCTS = ['kitetab', 'agentDesktop', 'kiterecall']
+const PRODUCTS = ['kitetab', 'agentDesktop', 'codemode', 'kiterecall']
 // Raised when a stored result of an earlier program must no longer be handed to a launch.
-const RESULT_FORM = 2
+const RESULT_FORM = 3
 const ACTIONS = { NODE_TOO_OLD: 'products.node', NPM_INSTALL_FAILED: 'products.install', 
   KITETAB_ADDON: 'products.addon', ACCESSIBILITY: 'products.access', NO_DESKTOP_SESSION: 'products.desktop',
   UV_MISSING: 'products.uv', KITERECALL_INSTALL_FAILED: 'products.install', KITERECALL_REMOVED: 'products.recallRun', KITERECALL_OLD: 'products.recallRun', KITERECALL_PATH: 'products.recallRun',
@@ -56,7 +57,7 @@ export function createProductUpkeep({ native, registry, remoteFor, file = null, 
       const built = await remoteFor(terminalId)
       if (!built.remote) { reason = built.reason; state = 'unknown' }
       else {
-        const result = await native.runRemote({ remote: built.remote, os: record.os, cwd: '/', command: 'node', args: ['-', kitetabPin(pin), AGENT_DESKTOP], input: PROGRAM, timeoutMs: RUN_MS, maxBuffer: 65536 })
+        const result = await native.runRemote({ remote: built.remote, os: record.os, cwd: '/', command: 'node', args: ['-', kitetabPin(pin), AGENT_DESKTOP, CODEMODE], input: PROGRAM, timeoutMs: RUN_MS, maxBuffer: 65536 })
         const parsed = result.exitCode === 0 ? JSON.parse(String(result.stdout).trim().split('\n').at(-1)) : null
         if (parsed?.busy) { reason = 'BUSY'; state = 'unknown' }
         else if (PRODUCTS.every(name => typeof parsed?.[name]?.state === 'string')) answer = parsed
@@ -84,10 +85,10 @@ export function createProductUpkeep({ native, registry, remoteFor, file = null, 
       const show = name => {
         const { state = 'unknown', reason, lastRunReason, note, version, installer } = entry?.[name] ?? {}
         const why = lastRunReason ?? reason
-        return { state, ...(why ? { reason: why } : {}), ...(Object.hasOwn(ACTIONS, why ?? '') ? { action: message(ACTIONS[why], { command: installer ?? '' }) } : {}),
+        return { state, ...(why ? { reason: why } : {}), ...(Object.hasOwn(ACTIONS, why ?? '') ? { action: message(ACTIONS[why], { command: installer ?? '', version: name === 'codemode' ? 24 : 22 }) } : {}),
           ...(note ? { note: message(note === 'TYPESAFE' ? 'products.typesafe' : 'products.openChrome') } : {}), ...(version ? { version } : {}) }
       }
-      return { observedAt: entry?.observedAt ?? null, running: busy, kitetab: show('kitetab'), agentDesktop: show('agentDesktop'), kiterecall: show('kiterecall') }
+      return { observedAt: entry?.observedAt ?? null, running: busy, kitetab: show('kitetab'), agentDesktop: show('agentDesktop'), codemode: show('codemode'), kiterecall: show('kiterecall') }
     },
     // `aiterm`: the versions this launch saw, {container, terminal}; read only for a gated harness.
     mcpServers(record, harness, aiterm = {}) {
@@ -98,6 +99,12 @@ export function createProductUpkeep({ native, registry, remoteFor, file = null, 
       if (agentDesktop.command && agentDesktop.state === 'ready') servers['agent-desktop'] = { command: agentDesktop.command, args: agentDesktop.args }
       if (kiterecall?.command && kiterecall.state === 'ready') servers.kiterecall = { command: kiterecall.command, args: kiterecall.args }
       return Object.keys(servers).length ? servers : null
+    },
+    // The Code Mode gateway's start command, under the same stdio gate as mcpServers.
+    codeMode(record, harness, aiterm = {}) {
+      const gateway = current(record)?.codemode
+      if (!takesStdio(harness, aiterm) || !gateway?.command || gateway.state !== 'ready') return null
+      return { command: gateway.command, args: gateway.args }
     },
     drop(terminalId) { if (delete stored[terminalId]) save() }
   }

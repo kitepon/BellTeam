@@ -67,12 +67,27 @@ function importBundle(fs, path, crypto, dir, bundle, limits) {
 
 // Instructions file (terminals.project.writeInstructions): one regular file replaced whole by temp + rename, so a reader sees the old or the new text, never half.
 // A symlink or directory at the target is refused, not followed. The same function runs on the terminal.
-function writeFileAtomic(fs, path, crypto, file, data, limits) {
+function writeFileAtomic(fs, path, crypto, file, data, limits, mode = 0o644) {
   if (data.length > limits.file) throw Object.assign(new Error('DOCS_TOO_LARGE'), { code: 'DOCS_TOO_LARGE' })
   try { if (!fs.lstatSync(file).isFile()) throw Object.assign(new Error('DOCS_NOT_FILE'), { code: 'DOCS_NOT_FILE' }) } catch (error) { if (error.code !== 'ENOENT') throw error }
   const temp = path.join(path.dirname(file), `.bellteam-tmp-${crypto.randomBytes(6).toString('hex')}`)
-  try { fs.writeFileSync(temp, data, { flag: 'wx', mode: 0o644 }); fs.renameSync(temp, file) } finally { fs.rmSync(temp, { force: true }) }
+  try { fs.writeFileSync(temp, data, { flag: 'wx', mode }); fs.renameSync(temp, file) } finally { fs.rmSync(temp, { force: true }) }
   return { bytes: data.length }
+}
+
+// terminals.project.writeCodeModeManifest: <botDir>/.bellteam/codemode/<sha256 of the text, 16 hex>.json, owner-only. The same function runs on the terminal.
+// Needs writeFileAtomic beside it.
+function writeCodeModeFile(fs, path, crypto, botDir, data, limits) {
+  let dir = botDir
+  for (const part of ['.bellteam', 'codemode']) {
+    dir = path.join(dir, part)
+    try { fs.mkdirSync(dir, { mode: 0o700 }) } catch (error) { if (error.code !== 'EEXIST') throw error }
+    // lstat: a linked folder on the way would put the write outside the Bot folder
+    if (!fs.lstatSync(dir).isDirectory()) throw Object.assign(new Error('DOCS_NOT_DIRECTORY'), { code: 'DOCS_NOT_DIRECTORY' })
+  }
+  const file = path.join(dir, `${crypto.createHash('sha256').update(data).digest('hex').slice(0, 16)}.json`)
+  writeFileAtomic(fs, path, crypto, file, data, limits, 0o600)
+  return { path: file }
 }
 
 // terminals.connection.removeInstructions: deletes the file only when it is a regular one holding `data`, so a file the user wrote stays. The same function runs on the terminal.
@@ -279,15 +294,15 @@ function ensureLayout(fs, path, crypto, botDir) {
   return { dirs: dirs.length }
 }
 
-// The terminal's program: argv = <layout|export|import|mirror|write|remove|hooks|codex-home|harness-hooks> <dir>; the bundle comes in on stdin (import/mirror/write/remove/hooks/harness-hooks) or out on stdout (export/codex-home), one JSON line, exit 0.
+// The terminal's program: argv = <layout|export|import|mirror|write|remove|hooks|codex-home|harness-hooks|code-mode> <dir>; the bundle comes in on stdin (import/mirror/write/remove/hooks/harness-hooks/code-mode) or out on stdout (export/codex-home), one JSON line, exit 0.
 // A failure is {"error":CODE} on stdout with exit 0, so ssh's own failure (255) stays distinguishable.
-const REMOTE_FNS = { export: ['exportDir', exportDir], import: ['importBundle', importBundle], mirror: ['importBundle', importBundle], write: ['writeFileAtomic', writeFileAtomic], hooks: ['mergeHooksFile', mergeHooksFile], 'codex-home': ['prepareCodexHome', prepareCodexHome], 'harness-hooks': ['writeHarnessHooksFile', writeHarnessHooksFile], layout: ['ensureLayout', ensureLayout], remove: ['removeMarkedFile', removeMarkedFile] }
+const REMOTE_FNS = { export: ['exportDir', exportDir], import: ['importBundle', importBundle], mirror: ['importBundle', importBundle], write: ['writeFileAtomic', writeFileAtomic], hooks: ['mergeHooksFile', mergeHooksFile], 'codex-home': ['prepareCodexHome', prepareCodexHome], 'harness-hooks': ['writeHarnessHooksFile', writeHarnessHooksFile], layout: ['ensureLayout', ensureLayout], 'code-mode': ['writeCodeModeFile', writeCodeModeFile], remove: ['removeMarkedFile', removeMarkedFile] }
 export const remoteScript = mode => {
   const [fnName, fn] = REMOTE_FNS[mode]
   // only the function this mode runs: the Windows cmd line is short. 'mirror' is import that may replace a differing file, so it also carries writeFileAtomic.
   return `const fs=require('fs'),path=require('path'),crypto=require('crypto'),os=require('os'),L=${JSON.stringify(LIMITS)};`
     + `const ${fnName}=${fn.toString()};`
-    + (mode === 'mirror' || mode === 'hooks' || mode === 'harness-hooks' ? `const writeFileAtomic=${writeFileAtomic.toString()};` : '')
+    + (mode === 'mirror' || mode === 'hooks' || mode === 'harness-hooks' || mode === 'code-mode' ? `const writeFileAtomic=${writeFileAtomic.toString()};` : '')
     + (mode === 'harness-hooks' ? `const cp=require('child_process');const mergeHooksFile=${mergeHooksFile.toString()};const trustCodexHooks=${trustCodexHooks.toString()};` : '')
     + `const fail=e=>{process.stdout.write(JSON.stringify({error:e&&/^(DOCS_|FOLDER_MISSING)/.test(e.code)?e.code:'DOCS_IO_FAILED'})+'\\n')};`
     + `const dir=process.argv[2],out=r=>process.stdout.write(JSON.stringify({ok:r})+'\\n');`
@@ -295,7 +310,7 @@ export const remoteScript = mode => {
       : mode === 'layout' ? `try{out(ensureLayout(fs,path,crypto,dir))}catch(e){fail(e)}`
       : mode === 'codex-home' ? `try{out(prepareCodexHome(fs,path,os,dir))}catch(e){fail(e)}`
       : mode === 'harness-hooks' ? `const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>new Promise(r=>r(writeHarnessHooksFile(fs,path,crypto,os,cp,dir,Buffer.concat(c),L))).then(out,fail))`
-        : `const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{try{const b=Buffer.concat(c);out(${mode === 'write' ? 'writeFileAtomic(fs,path,crypto,dir,b,L)' : mode === 'remove' ? 'removeMarkedFile(fs,dir,b,L)' : mode === 'hooks' ? 'mergeHooksFile(fs,path,crypto,dir,b,L)' : 'importBundle(fs,path,crypto,dir,JSON.parse(b.toString()),L)'})}catch(e){fail(e)}})`)
+        : `const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{try{const b=Buffer.concat(c);out(${mode === 'write' ? 'writeFileAtomic(fs,path,crypto,dir,b,L)' : mode === 'remove' ? 'removeMarkedFile(fs,dir,b,L)' : mode === 'hooks' ? 'mergeHooksFile(fs,path,crypto,dir,b,L)' : mode === 'code-mode' ? 'writeCodeModeFile(fs,path,crypto,dir,b,L)' : 'importBundle(fs,path,crypto,dir,JSON.parse(b.toString()),L)'})}catch(e){fail(e)}})`)
 }
 
 // The one command line the terminal runs; the script travels deflated and base64 so no shell (sh, cmd) has anything to interpret.

@@ -331,6 +331,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     // A read Lattice could not verify still exits 0: its inconsistency code is the only record of why a plan list was refused (d0a42588).
     const fault = read?.state !== 'verified' && read?.inconsistency?.code ? `${read.inconsistency.code} ${read.inconsistency.detail?.reason ?? '-'}` : null
     if (fault && memo.logged !== fault) log(`lattice-read ${id} ${fault}`)
+    if (memo.token !== null && memo.token !== current) staleDeclarations(id)
     Object.assign(memo, { token: current, state: step(memoMachine, memo.state, 'READ'), logged: fault, read, meta, ready, focus, readAt: now(), readMs: now() - began })
     return project(id, memo, read, meta, rosterBad, viewKey)
   }
@@ -541,15 +542,30 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
         ownerOf: projectId => { const bot = laneOf(rows.get(projectId)?.createdBy); return bot === 'owner' ? null : bot } })
     } catch (error) { log(`lattice-late-notice ${error?.code ?? 'FAILED'}`) }
   }
-  async function readChart(projectId, effect, limit) {
+  async function readChart(projectId, effect, limit, fresh = false) {
     // One K2 probe answers both the existence check and the read's change token.
     const wanted = [projectId, ...othersOf(memos.get(projectId) ?? {})]
-    // Held tokens need no process (README L4d); otherwise the chart and its external predecessors in one, as the round does.
-    const sources = cli.held?.(wanted) ?? await cli.sources(wanted).catch(() => null)
+    // Held tokens need no process for `chart` (README L4d); `diagrams.feed` probes as before.
+    const sources = (fresh ? null : cli.held?.(wanted)) ?? await cli.sources(wanted).catch(() => null)
     if (!sources) await mustExist(projectId) // a failed probe: the existence check reports it as before
     else if (sources.get(projectId) == null) throw latticeError('LATTICE_CHART_NOT_FOUND', 404)
     const [memo] = sources ? await syncAll([projectId], effect, new Map([[projectId, { id: projectId, source: sources.get(projectId) }]]), sources, false, limit) : await syncAll([projectId], effect, undefined, undefined, false, limit)
     return snapshotOf(projectId, memo)
+  }
+  // At the deadline the answer is the failed-read answer, never a parent IPC timeout: queued merged probes are not waited for.
+  async function chartWithDeadline(projectId, effect, fresh = false) {
+    const limit = new AbortController()
+    let timer
+    const late = new Promise(resolve => {
+      timer = setTimeout(() => {
+        limit.abort(latticeError('LATTICE_CLI_TIMEOUT', 503))
+        const memo = memos.get(projectId)
+        if (memo) invalidate(memo)
+        log(`lattice-read ${projectId} LATTICE_CHART_DEADLINE`)
+        resolve(snapshotOf(projectId, { version: memo?.version || 1, content: unreadable(memo?.content) }))
+      }, chartDeadlineMs)
+    })
+    try { return await Promise.race([readChart(projectId, effect, limit.signal, fresh), late]) } finally { clearTimeout(timer) }
   }
   let listRefresh, pendingList, listPaused = false
   function refreshList(charts, rows, byId, rosterBad) {
@@ -634,21 +650,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       }
       return { schema: 'bellteam.lattice-charts.v1', at: iso(now()), charts }
     },
-    // At the deadline the answer is the failed-read answer, never a parent IPC timeout: queued merged probes are not waited for.
-    async chart({ projectId }, effect) {
-      const limit = new AbortController()
-      let timer
-      const late = new Promise(resolve => {
-        timer = setTimeout(() => {
-          limit.abort(latticeError('LATTICE_CLI_TIMEOUT', 503))
-          const memo = memos.get(projectId)
-          if (memo) invalidate(memo)
-          log(`lattice-read ${projectId} LATTICE_CHART_DEADLINE`)
-          resolve(snapshotOf(projectId, { version: memo?.version || 1, content: unreadable(memo?.content) }))
-        }, chartDeadlineMs)
-      })
-      try { return await Promise.race([readChart(projectId, effect, limit.signal), late]) } finally { clearTimeout(timer) }
-    },
+    chart: ({ projectId }, effect) => chartWithDeadline(projectId, effect),
     // One page of the closed trees' finished cards, read from Lattice only now (README L24, a457); nothing is kept, so a closed card never sits in the memo.
     // L31, port `lattice-retention`: a Lattice refusal is returned as its code.
     async 'retention.charts'() {
@@ -671,6 +673,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       const { answer, refused } = await offload(projectId, args, { limitMs: 10 * 60_000, write: true })
       const memo = memos.get(projectId)
       if (memo) invalidate(memo)
+      staleDeclarations(projectId)
       return refused ? { refused } : { outcome: answer.outcome, ...answer.state && { state: answer.state }, ...answer.removed && { digest: answer.removed.digest } }
     },
     async history({ projectId, before, limit }, effect) {
@@ -896,7 +899,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       const answer = { schema: 'bellteam.lattice-diagram-feed.v1', projectId, repository: null, snapshot: null, tasks: [], degraded: [] }
       const entry = codeCharts.get?.(projectId)
       if (!entry) return answer
-      const chart = await this.chart({ projectId }, effect)
+      const chart = await chartWithDeadline(projectId, effect, true)
       const diagrams = memos.get(projectId)?.projection?.diagrams
       const kept = await declarationsOf(projectId)
       const open = new Set(chart.cards.filter(card => card.state !== 'done' && card.state !== 'retired').map(card => card.plan))
@@ -923,12 +926,14 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     async 'repoBinding.set'({ projectId, url, branch, noCodeLanes }, effect) {
       const prev = codeCharts.get?.(projectId) ?? null
       const repo = codeCharts.set(projectId, { url, branch, ...(noCodeLanes !== undefined && { noCodeLanes }) })
+      staleDeclarations(projectId)
       if (prev && prev.url !== repo.url) await snapshots?.clear?.(projectId)
       await queueBuilds([projectId], effect).catch(error => log(`lattice-diagram-snapshot ${projectId} ${error?.code ?? 'FAILED'}`))
       return { projectId, repo }
     },
     async 'repoBinding.delete'({ projectId }) {
       codeCharts.remove?.(projectId)
+      declared.delete(projectId)
       await snapshots?.clear?.(projectId)
       return { projectId, repo: null }
     },
@@ -1007,6 +1012,9 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
           const code = parse(archived.stderr)?.code ?? parse(archived.stdout)?.code
           if (!['PLAN_ARCHIVED', 'PLAN_NOT_FOUND', 'STORE_UNINITIALIZED'].includes(code)) throw latticeError(latticeCliCode(archived.exitCode, archived.stderr), 503)
         }
+        const memo = memos.get(botId)
+        if (memo) invalidate(memo)
+        staleDeclarations(botId)
         return { archived: true }
       })
     },
@@ -1104,6 +1112,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       const result = await cli.run({ id: projectId, args: ['todo', 'unblock', '--plan', stop.plan, '--task', stop.taskId, '--json'], env: { LATTICE_SEAT_ID: 'owner' }, input: null })
       const memo = memos.get(projectId)
       if (memo) invalidate(memo)
+      staleDeclarations(projectId)
       if (result.exitCode === 0) await syncChartEntries(projectId, effect)
       const out = parse(result.stdout)
       if (result.exitCode === 0 && effect) {

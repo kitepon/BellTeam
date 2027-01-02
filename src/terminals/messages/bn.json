@@ -28,7 +28,7 @@
   "secret.label": "টার্মিনাল {id}-এর {kind}",
   "secret.loginLabel": "টার্মিনাল {id}-এর {os}-এর লগইন পাসওয়ার্ড",
   "folder.insideGit": "{os}-এ এই ফোল্ডারটি একটি Git রিপোজিটরির ভেতরে আছে। রিপোজিটরির বাইরের একটি ফোল্ডার বেছে নিন।",
-  "products.node": "এই টার্মিনালের Node.js সংস্করণ 22 বা তার পরেরটিতে আপডেট করুন।",
+  "products.node": "এই টার্মিনালের Node.js সংস্করণ {version} বা তার পরেরটিতে আপডেট করুন।",
   "products.install": "এই টার্মিনালে ইনস্টল ব্যর্থ হয়েছে। পরের বার চালুর সময় আবার চেষ্টা করা হবে।",
   "products.addon": "KiteTab সেট আপ করতে: এই টার্মিনালে npx kitetab@latest setup চালান, https://chromewebstore.google.com/detail/kitetab/ondgfinoneeljdegepkelifjkkhloleg থেকে Chrome-এ KiteTab যোগ করুন, তারপর এর পপআপে সম্মতি দিন।",
   "products.openChrome": "Chrome খোলা থাকলে এবং KiteTab অ্যাড-অনে সম্মতি দেওয়া থাকলে KiteTab কাজ করে।",

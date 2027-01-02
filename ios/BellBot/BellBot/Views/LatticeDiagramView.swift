@@ -161,7 +161,7 @@ struct LatticeDiagramView: View {
     private var legend: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 14) {
-                Label("作業中", systemImage: "hammer.fill").foregroundStyle(BellTheme.violet)
+                Label("作業中", systemImage: "hammer.fill").foregroundStyle(BellTheme.violetText)
                 ForEach(DiagramMark.allCases.reversed(), id: \.self) { mark in
                     Label(mark.word, systemImage: mark.symbol).foregroundStyle(mark.color)
                 }
@@ -225,7 +225,7 @@ struct LatticeDiagramView: View {
             }
             .navigationTitle(Text(verbatim: listing.title))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("閉じる") { self.listing = nil }.keyboardShortcut(.cancelAction) } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("閉じる") { self.listing = nil }.keyboardShortcut(.cancelAction) } }
         }
         .presentationDetents([.medium, .large])
     }

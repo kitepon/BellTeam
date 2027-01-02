@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import BellBot
 
@@ -49,6 +50,24 @@ final class LatticeDiagramTests: XCTestCase {
         let focus = DiagramViewport.opening(large, in: view, focus: CGRect(x: 1900, y: 2000, width: 100, height: 40), top: nil)
         XCTAssertEqual(focus.offset.x, 2000 * 0.65 - 400, accuracy: 0.001)
         XCTAssertEqual(focus.offset.y, 2020 * 0.65 - 300, accuracy: 0.001)
+    }
+
+    /// Legend words are read as text: 4.5:1 and up on the light and the dark canvas.
+    func testMarkColorsStayReadable() {
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let traits = UITraitCollection(userInterfaceStyle: style)
+            func luminance(_ color: Color) -> Double {
+                var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+                UIColor(color).resolvedColor(with: traits).getRed(&r, green: &g, blue: &b, alpha: &a)
+                let v = [r, g, b].map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+                return Double(0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2])
+            }
+            let canvas = luminance(LatticePalette.canvas)
+            for color in DiagramMark.allCases.map(\.color) + [BellTheme.violetText] {
+                let text = luminance(color)
+                XCTAssertGreaterThanOrEqual((max(text, canvas) + 0.05) / (min(text, canvas) + 0.05), 4.5)
+            }
+        }
     }
 
     func testMarkOrderAndUnknownMarks() {

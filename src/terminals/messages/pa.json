@@ -28,7 +28,7 @@
   "secret.label": "ਟਰਮੀਨਲ {id} ਦੀ {kind}",
   "secret.loginLabel": "ਟਰਮੀਨਲ {id} ਦੇ {os} ਦਾ ਲਾਗਇਨ ਪਾਸਵਰਡ",
   "folder.insideGit": "{os} ਉੱਤੇ ਇਹ ਫੋਲਡਰ ਇੱਕ Git ਰਿਪੌਜ਼ਟਰੀ ਦੇ ਅੰਦਰ ਹੈ। ਕਿਸੇ ਵੀ ਰਿਪੌਜ਼ਟਰੀ ਤੋਂ ਬਾਹਰ ਦਾ ਫੋਲਡਰ ਚੁਣੋ।",
-  "products.node": "ਇਸ ਟਰਮੀਨਲ ’ਤੇ Node.js ਨੂੰ ਵਰਜਨ 22 ਜਾਂ ਨਵੇਂ ’ਤੇ ਅੱਪਡੇਟ ਕਰੋ।",
+  "products.node": "ਇਸ ਟਰਮੀਨਲ ’ਤੇ Node.js ਨੂੰ ਵਰਜਨ {version} ਜਾਂ ਨਵੇਂ ’ਤੇ ਅੱਪਡੇਟ ਕਰੋ।",
   "products.install": "ਇਸ ਟਰਮੀਨਲ ’ਤੇ ਇੰਸਟਾਲ ਅਸਫਲ ਰਿਹਾ। ਅਗਲੀ ਵਾਰ ਸ਼ੁਰੂ ਹੋਣ ’ਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਹੋਵੇਗੀ।",
   "products.addon": "KiteTab ਸੈੱਟ ਅੱਪ ਕਰਨ ਲਈ: ਇਸ ਟਰਮੀਨਲ 'ਤੇ npx kitetab@latest setup ਚਲਾਓ, https://chromewebstore.google.com/detail/kitetab/ondgfinoneeljdegepkelifjkkhloleg ਤੋਂ Chrome ਵਿੱਚ KiteTab ਜੋੜੋ ਅਤੇ ਇਸ ਦੇ ਪੌਪਅੱਪ ਵਿੱਚ ਸਹਿਮਤੀ ਦਿਓ।",
   "products.openChrome": "Chrome ਖੁੱਲ੍ਹਾ ਹੋਵੇ ਅਤੇ KiteTab ਐਡ-ਆਨ ਨੂੰ ਸਹਿਮਤੀ ਦਿੱਤੀ ਹੋਵੇ ਤਾਂ KiteTab ਕੰਮ ਕਰਦਾ ਹੈ।",

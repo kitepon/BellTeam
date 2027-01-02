@@ -28,7 +28,7 @@
   "secret.label": "{kind} terminal {id}",
   "secret.loginLabel": "Kata laluan log masuk {os} bagi terminal {id}",
   "folder.insideGit": "Folder ini berada di dalam repositori Git pada {os}. Pilih folder di luar mana-mana repositori.",
-  "products.node": "Kemas kini Node.js pada terminal ini kepada versi 22 atau lebih baharu.",
+  "products.node": "Kemas kini Node.js pada terminal ini kepada versi {version} atau lebih baharu.",
   "products.install": "Pemasangan gagal pada terminal ini. Ia akan dicuba semula pada pelancaran seterusnya.",
   "products.addon": "Untuk menyediakan KiteTab: jalankan npx kitetab@latest setup pada terminal ini, tambahkan KiteTab ke Chrome daripada https://chromewebstore.google.com/detail/kitetab/ondgfinoneeljdegepkelifjkkhloleg , kemudian berikan persetujuan dalam tetingkap timbulnya.",
   "products.openChrome": "KiteTab berfungsi apabila Chrome dibuka dan alat tambah KiteTab telah dipersetujui.",
