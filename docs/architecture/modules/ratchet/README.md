@@ -163,7 +163,7 @@ State directory: `<BELLTEAM_ROOT, else two above BELLTEAM_PROJECT>/state/diagram
 
 1. Read `config.json`. Missing or empty, or `listedRepos` empty: nothing.
 2. Read the session entry. Any task with `recorded: true`: open, nothing more runs (no git process for open sessions).
-3. Find what the call writes, then keep it only if it is a code file (not a diagram file, `*.md` or `*.c4`) of a listed repository. `*.c4` is the diagram itself, so refusing it for lack of diagrams would be circular. `*.machine.json` stays judged: running code loads it, so changing it changes behaviour.
+3. Find what the call writes, then keep it only if it is a code file (not a diagram file, `*.md`, `*.c4` or `*.machine.json`) of a listed repository. `*.c4` and `*.machine.json` are the diagrams themselves, so refusing them for lack of diagrams would be circular (`todo diagrams set --state` needs the machine file pushed first). The code that loads a machine is still judged.
 
 | Place | Writes | Repository |
 | --- | --- | --- |
@@ -202,7 +202,7 @@ The Body cannot see the terminal's repository. The terminal hook runs the same p
 | The list is missing or empty | silent |
 | A code write, and the list or entry is unreadable, not JSON, or of another schema or seat | passes with a warning (stderr log too) -> re-read at the next call |
 | A code write in a listed repository while the session is locked (no entry, no task, or no recorded set) | refused (`warnOnly`: passes with the warning) -> `todo start` / `diagrams set` / `diagrams need` |
-| A locked session writes a diagram file (`*.md`, `*.c4`), reads, or writes another folder or an unlisted repository | silent |
+| A locked session writes a diagram file (`*.md`, `*.c4`, `*.machine.json`), reads, or writes another folder or an unlisted repository | silent |
 | Any write while the session is open (a held task has a recorded set) | silent |
 | git, origin or diff cannot be read | that call is not judged, passes |
 | The seat or the Body restarts | nothing kept in Ratchet; next call re-reads the files |
