@@ -256,7 +256,7 @@ Play Console の「読み込んでいます」が `snapshot.text` の先頭に�
 | サイドカー → 外 | 起動時に `entrypoint.sh` が iptables の OUTPUT で 10/8・172.16/12・192.168/16・169.254/16・100.64/10・127/8（lo 以外）・0/8・multicast を拒否し、確認してから uid 1002・権限なしに落とす。失敗すれば終了する（規則なしで Chromium は起動しない） |
 | 配布 | 商用配布の `distribution/server/compose.yaml` に含み、標準で起動する（2026-12-27 Owner指定。既存の設置への追加は[runtime の図](../runtime/container-update-bundled.md)）。画像 `ghcr.io/kitepon/bellteam-browser` は `publish-browser-sidecar.yml`（main の手動実行）。本体のサービスへは制御ソケットの volume `browser-control` と接続先の環境変数を足す。プロファイルは専用 volume `browser-profiles` |
 
-**プロファイル volume の上限**（設計済み・未実装）: キャッシュの上限と、止まっているスロットの掃除は [profile-cache.md](profile-cache.md)。
+**プロファイル volume の上限**: キャッシュの上限と、止まっているスロットの掃除は [profile-cache.md](profile-cache.md)。
 
 既知の限り：Chromium のサンドボックスは Docker 既定の seccomp で動かないため `--no-sandbox`（コンテナを境界とする）。制御口は `browser-control` volume の unix ソケット。TCP 7788 はサイドカーの loopback だけで聞く（下の SEC-359。反映前の設置は下の「制御口の呼び手の確認」のまま）。
 
