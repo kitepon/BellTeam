@@ -18,7 +18,7 @@ const PATH_ENV = '/srv/bellteam/shared/tools/age/bin:/srv/bellteam/shared/tools/
 const refuse = message => Object.assign(new Error(message), { code: 'RUN_REFUSED' })
 const live = new Map() // run id -> { item, run (state machine auth-run), done, survive, holder }
 
-export const stopRuns = item => { for (const slot of live.values()) if (!item || slot.item === item) slot.run.send({ type: 'STOP' }) }
+export const stopRuns = (item, ends = () => true) => { for (const slot of live.values()) if ((!item || slot.item === item) && ends(slot.holder)) slot.run.send({ type: 'STOP' }) }
 // The child's own end (disconnect, SIGTERM, a row exchange): every command dies and its folder is removed before the process goes.
 // A run_survive run (README F25) lives in the run host and outlives its caller's stream; the host lists them for the child's reconcile.
 export const liveRuns = () => [...live.values()].map(({ item, holder, survive }) => ({ item, holder, survive }))
