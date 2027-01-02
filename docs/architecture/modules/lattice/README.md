@@ -278,6 +278,8 @@ The contract of record is [seat-clones](../seat-clones/README.md) §3; this sect
 | `tasks.note` (child method, project write lane, never behind the sweep) | `{botId, taskKey, text}` (`text` 1-8000 characters) -> `{ok:true}` or `{refused}`: one plain `todo note` on the task, any status | Lattice store | `CHART_NOT_FOUND`, `STORE_UNINITIALIZED`, `PLAN_NOT_FOUND`, `NOTE_TASK_NOT_FOUND` are refusals (permanent; the facade throws `permanent: true`); the CLI's `PLAN_ARCHIVED` is answered as `PLAN_NOT_FOUND` ([Clone fold note](#clone-fold-note-sc1c)); anything else is a retryable error. A repeated note after a lost answer is harmless |
 | `tasks.start` (child method, project write lane) | `{botId, sessionName, taskKey}` -> `{started:true}`, `{refused: code}` or `{unknown:true}`: `todo start` through the same gate as that clone's own start ([prestart](#the-task-is-started-before-the-clone-exists-goal-diagrams-clone-prestarted-task)) | Lattice store | a function split is `FUNCTION_SPLIT_HELD`; no exit code is `unknown` |
 | `tasks.release` (child method, project write lane) | `{botId, sessionName, taskKey, reason}` -> `{released:true}`, `{refused: code}` or `{unknown:true}`: `todo retract` only while exactly that session holds the task, with no retract hold | Lattice store | another holder or a gone task is `TASK_NOT_HELD_BY_SESSION`; an unreadable task is `unknown` |
+| `tasks.createAdhoc` (child method, project write lane `project:<botId>`, proposed for `routing-ai-and-clone-offload-20270102`) | `{botId, planKey, title, prompt, sessionName}` -> `{started:true, taskKey}`, `{refused: code}` or `{unknown:true}`: creates a single-task plan (`task_id: 'run'`, `lane: botId`) strictly on personal chart `<botId>` and starts it under `sessionName` ([Ad-hoc clone tasks](#ad-hoc-clone-tasks-design-v7)) | Lattice store (personal chart `<botId>`) | strict validation rejects bad `botId`/`planKey`; existing closed plan refuses `PLAN_ALREADY_CLOSED`; no exit code is `unknown` |
+| `tasks.archiveAdhoc` (child method, project write lane `project:<botId>`, proposed for `routing-ai-and-clone-offload-20270102`) | `{botId, planKey}` -> `{archived:true}` or `{refused: code}`: idempotently closes and archives an ad-hoc plan strictly on personal chart `<botId>` ([Ad-hoc clone tasks](#ad-hoc-clone-tasks-design-v7)) | Lattice store (personal chart `<botId>`) | absent chart/plan or already archived returns `{archived:true}`; transient CLI error throws for 60 s `tick` retry |
 
 Refusals travel as values, not effect errors, so the IPC error list does not grow. `run` takes an optional `session` (the clone's `sessionName`, from the seat the MCP entrance resolved, never from tool arguments). Such a run sets `LATTICE_TODO_ACTOR_SESSION`, and its late `LATTICE_WRITE_PENDING` answer goes to `<botId>#<cloneId>`. `from` stays the Bot.
 
@@ -413,6 +415,53 @@ One task and the clone that is to do it.
 | any other declare answer, or an unreadable read | the lease stays unverified |
 
 The clone record that pairs with these rules is seat-clones' [clone.machine.json](../../../../src/seat-clones/clone.machine.json).
+
+### Ad-hoc clone tasks (Design v7, `routing-ai-and-clone-offload-20270102`)
+
+Design-only contract matching [seat-clones §11.6](../seat-clones/README.md#116-neighbor-ports--protocol-additions) (`blue/routing-ai-seat-clones-design @ 9bf21b6c27b9aee34c3d61fa04a27f092e890980`), for `p_lattice_clone_tasks` (`diagrams show lattice_clone_adhoc`). Enables `seat-clones` to run busy-seat DM offload (`dm-*`) and manual `spawn_clone` (`manual-*`) work under the existing Lattice-task lifecycle without touching any product chart.
+
+#### Validation and isolation invariants
+
+- **Zero product-chart pollution**: neither method accepts a `projectId` parameter. The target chart is always the seat's personal chart `<botId>`, and `latticeWriteLane` routes both methods to `project:<botId>`.
+- **`botId`**: non-empty string (`1..128` chars) matching `LATTICE_PROJECT_ID` (`^[a-z0-9][a-z0-9-]{0,62}$`). Rejected with `LATTICE_INVALID` / `LATTICE_PROJECT_INVALID` otherwise.
+- **`planKey`**: must match `^(dm|manual)-[a-z0-9][a-z0-9-]{0,56}$` (max 64 chars, `[a-z0-9-]`). Rejects any non-adhoc plan key so these methods can never create, overwrite, retire, or archive a user- or coordinator-authored plan even on the seat's personal chart.
+- **`title`**: trimmed non-empty plain text (`1..120` chars, no control characters).
+- **`prompt`**: non-empty string (`1..16000` chars), passed only inside `plan create` JSON `input` (never as CLI argv flags).
+- **`sessionName`** (`tasks.createAdhoc` only): must match `CLONE_SESSION` (`^.{0,45}-clone-[0-9a-f]{12}$`).
+- **Task address**: fixed `taskId = 'run'`, `lane = botId`, `phase_id = 'main'`, `taskKey = <botId>/<planKey>/run`.
+
+#### `tasks.createAdhoc({ botId, planKey, title, prompt, sessionName })`
+
+Runs in write lane `project:<botId>` under `written(botId, ...)`.
+
+1. **Idempotency / pre-existing `planKey`**: if chart `<botId>` exists, probe `todo show --plan <planKey> --task run --json`:
+   - `in-progress` under the same `sessionName` -> `{ started: true, taskKey }` (idempotent retry).
+   - `in-progress` under a different or unknown session -> `{ refused: 'TASK_IN_PROGRESS_ELSEWHERE' }`.
+   - `ready` (plan exists from a prior attempt interrupted before `start`) -> proceed to step 3 (`todo start`).
+   - `done`, `retired`, or `PLAN_ARCHIVED` -> `{ refused: 'PLAN_ALREADY_CLOSED' }` (never resurrect a closed ad-hoc plan).
+2. **Create single-task plan** (when `planKey` is absent or chart `<botId>` does not exist yet): invoke `plan create` with `LATTICE_SEAT_ID = botId` and JSON `input` defining `{ plan_key: planKey, title, phases: [{ phase_id: 'main', title }], tasks: [{ task_id: 'run', title, lane: botId, phase_id: 'main', design_memo: prompt, done_condition: 'Complete the assigned work with todo done, or write a todo note and todo retract.' }] }`. Lattice creates the personal chart store on first write (K5). A definite CLI refusal returns `{ refused: code }`; a missing exit code returns `{ unknown: true }`.
+3. **Start under clone session**: call `runOnce({ from: botId, projectId: botId, session: sessionName, args: ['todo', 'start', '--plan', planKey, '--task', 'run'], input: null }, ...)`, passing through the same `startGate` / `bind` path as `tasks.start`.
+   - Exit 0 and `status === 'in-progress'` -> `{ started: true, taskKey }`.
+   - Definite refusal (`exitCode !== 0`) -> `{ refused: result?.code ?? 'LATTICE_CLI_FAILED' }`.
+   - Function split hold (`status === 'pending'`) -> `{ refused: 'FUNCTION_SPLIT_HELD' }`.
+   - No exit code or thrown runtime error -> `{ unknown: true }` (caller reconciles via `tasks.state` / retry).
+
+#### `tasks.archiveAdhoc({ botId, planKey })`
+
+Runs in write lane `project:<botId>` under `written(botId, ...)`.
+
+1. **Idempotent early exit**: if chart `<botId>` does not exist (`CHART_NOT_FOUND` / `STORE_UNINITIALIZED`) or `planKey` is absent or already archived (`PLAN_NOT_FOUND` / `PLAN_ARCHIVED`), return `{ archived: true }`.
+2. **Close open task on non-`done` teardown**: inspect `todo show --plan <planKey> --task run --json`. If `state.status` is not `done` or `retired` (for example after `todo retract`, `kept`, `stopped`, or `releasing` abort), run `todo retire --plan <planKey> --task run --reason "ad-hoc clone ended"` (`LATTICE_SEAT_ID = botId`). Safe because validation guarantees personal chart `<botId>` and `^(dm|manual)-` `planKey`.
+3. **Close unaudited phase & archive**: if phase `main` is `audit_pending`, run `todo phase close-unaudited --plan <planKey> --phase main --reason "ad-hoc clone plan closed"`. Then run `todo archive --json` (`LATTICE_SEAT_ID = 'scheduler'`).
+4. **Return / retry**: return `{ archived: true }` on success; return `{ refused: code }` only for permanent contract refusals (e.g. invalid `botId`/`planKey`). Transient CLI failures throw so `seat-clones` retries on its 60 s `tick`.
+
+#### Mixed-version compatibility
+
+| Pair | Behaviour |
+| --- | --- |
+| Old `lattice` child without `tasks.createAdhoc` / `tasks.archiveAdhoc` | Rejects the unknown IPC method (`LATTICE_INVALID` / `SEAT_CLONES_UNAVAILABLE`). `seat-clones` refuses `mode: "adhoc"` cleanly while `mode: "task"` continues unaffected. |
+| New `lattice` child with old `seat-clones` | Existing `tasks.state`, `tasks.note`, `tasks.start`, and `tasks.release` signatures and behaviour remain unchanged. |
+| Old Body validator with new `lattice` child | New methods are strictly additive to `LATTICE_METHODS`; no existing method or effect schema changes. |
 
 ## Seat tool `lattice` (public contract for seats)
 

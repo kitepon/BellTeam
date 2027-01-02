@@ -226,12 +226,24 @@ views {
   }
 
   dynamic view lattice_clone_tasks {
-    title 'Seat clones start, release and read tasks'
-    seat-clones -> lattice.p_lattice_clone_tasks 'tasks.start, tasks.release, tasks.state'
+    title 'Seat clones start, release, read and manage ad-hoc tasks'
+    seat-clones -> lattice.p_lattice_clone_tasks 'tasks.start, tasks.release, tasks.state, tasks.createAdhoc, tasks.archiveAdhoc'
     lattice.child -> lattice.core 'root call'
     lattice.child -> seat-clones.p_clone_lease 'clones.leaseOf, clones.bind'
-    lattice.core -> lattice.runner 'todo show, start, retract, note'
+    lattice.core -> lattice.runner 'todo show, start, retract, note, plan create, todo retire, todo archive'
     lattice.runner -> lattice-product.p_contract_lattice_cli_only_k1_k8_a102_charts_list 'lattice CLI'
+  }
+
+  dynamic view lattice_clone_adhoc {
+    title 'Ad-hoc clone task on a seat personal chart'
+    seat-clones -> lattice.p_lattice_clone_tasks 'tasks.createAdhoc (botId, planKey, title, prompt, sessionName)'
+    lattice.child -> lattice.core 'project write lane: project:<botId>'
+    lattice.core -> lattice.runner 'plan create (single task run, lane=botId) and todo start (sessionName)'
+    lattice.runner -> lattice-product.p_contract_lattice_cli_only_k1_k8_a102_charts_list 'lattice CLI on personal chart <botId>'
+    seat-clones <- lattice.p_lattice_clone_tasks 'started + taskKey, refused or unknown'
+    seat-clones -> lattice.p_lattice_clone_tasks 'tasks.archiveAdhoc (botId, planKey) on settle/fold/retract/abort'
+    lattice.core -> lattice.runner 'retire open task if needed, close phase if audit_pending, todo archive'
+    seat-clones <- lattice.p_lattice_clone_tasks 'archived (idempotent) or refused'
   }
 
   dynamic view lattice_diagram_gate {
