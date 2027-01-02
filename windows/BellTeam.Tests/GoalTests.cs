@@ -428,4 +428,31 @@ public sealed class GoalTests
         using var document = JsonDocument.Parse(json);
         Assert.Equal(reloads, GoalEvents.ShouldReload(document.RootElement, refreshFailing));
     }
+
+    [Theory]
+    [InlineData("messages", """{"at":1,"all":false,"topics":["timeline"],"botIds":["b"],"roomIds":[]}""", false, false)]
+    [InlineData("messages", """{"at":1,"all":false,"topics":["timeline"],"botIds":["b"],"roomIds":[]}""", true, true)]
+    [InlineData("messages", """{"at":1,"all":false,"topics":["browser"],"botIds":[],"roomIds":[]}""", false, false)]
+    [InlineData("messages", """{"at":1,"all":true,"topics":["timeline"],"botIds":[],"roomIds":[]}""", false, true)]
+    [InlineData("messages", """{"at":1,"all":false,"topics":[],"botIds":[],"roomIds":[]}""", false, true)]
+    [InlineData("messages", """{"type":"goals","all":false,"topics":["timeline"],"botIds":["b"],"roomIds":[]}""", false, true)]
+    [InlineData("bots", """{"at":1}""", false, false)]
+    [InlineData("updates", """{"at":1}""", false, false)]
+    public void SseEventNameFallbackMatchesServerMessagesShape(string eventName, string json, bool refreshFailing, bool reloads)
+    {
+        using var document = JsonDocument.Parse(json);
+        Assert.Equal(reloads, GoalEvents.ShouldReload(document.RootElement, refreshFailing, eventName));
+    }
+
+    [Fact]
+    public async Task SseReaderReadNamedAsyncPreservesEventName()
+    {
+        var raw = "event: messages\ndata: {\"at\":1,\"all\":false,\"topics\":[\"timeline\"],\"botIds\":[\"b\"],\"roomIds\":[]}\n\n";
+        using var stream = new System.IO.MemoryStream(System.Text.Encoding.UTF8.GetBytes(raw));
+        var items = new List<(string? Name, JsonElement Payload)>();
+        await foreach (var item in SseReader.ReadNamedAsync(stream)) items.Add(item);
+        var single = Assert.Single(items);
+        Assert.Equal("messages", single.Name);
+        Assert.False(GoalEvents.ShouldReload(single.Payload, false, single.Name));
+    }
 }
