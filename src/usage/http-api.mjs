@@ -283,7 +283,7 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
       const locale = resolveLocale(request.headers?.['accept-language'])
       const composeRuntime = routing => {
         const hasAnyKey = Boolean(routing.providers?.typesafe?.configured || routing.providers?.gemini?.configured)
-        const enabled = hasAnyKey && Boolean(routing.features?.roomRouting || routing.features?.cloneOffload)
+        const enabled = hasAnyKey && Object.values(routing.features ?? {}).some(Boolean)
         const effectivePrimary = !enabled ? null : routing.providers?.[routing.priority]?.configured ? routing.priority : routing.priority === 'typesafe' ? 'gemini' : 'typesafe'
         let snap = null
         try { snap = readRoutingRuntime?.() ?? null } catch { snap = null }

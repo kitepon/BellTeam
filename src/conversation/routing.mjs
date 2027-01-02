@@ -44,7 +44,7 @@ function normalizeRead(value) {
       enabled: value.enabled,
       epoch: value.epoch,
       priority: 'typesafe',
-      features: { roomRouting: value.enabled, cloneOffload: false },
+      features: { roomRouting: value.enabled, cloneOffload: false, connectionCheck: true },
       apiKey: value.apiKey,
       providers: {
         typesafe: { configured: Boolean(value.apiKey), apiKey: value.apiKey },
@@ -60,6 +60,7 @@ function normalizeRead(value) {
     || !value.features || typeof value.features !== 'object'
     || typeof value.features.roomRouting !== 'boolean'
     || typeof value.features.cloneOffload !== 'boolean'
+    || Object.hasOwn(value.features, 'connectionCheck') && typeof value.features.connectionCheck !== 'boolean'
     || !value.providers || typeof value.providers !== 'object')
     throw failure('CONVERSATION_ROUTING_INPUT_INVALID')
   const readProvider = name => {
@@ -80,7 +81,8 @@ function normalizeRead(value) {
     enabled: value.enabled,
     epoch: value.epoch,
     priority: value.priority,
-    features: { roomRouting: value.features.roomRouting, cloneOffload: value.features.cloneOffload },
+    features: { roomRouting: value.features.roomRouting, cloneOffload: value.features.cloneOffload,
+      connectionCheck: value.features.connectionCheck ?? true },
     apiKey,
     providers: { typesafe, gemini },
   }
@@ -374,7 +376,9 @@ export class ConversationRouting {
 
   async decide(context, { state, questions, timeoutMs = DEFAULT_ROUTING_TIMEOUT_MS, feature = null }) {
     return this.withRouting(context, async config => {
-      if (!config.enabled || (feature && !config.features[feature])) {
+      // A switched-off feature must not overwrite the status of the features in use.
+      if (config.enabled && feature && !config.features[feature]) return { unavailable: true, reason: null, lastErrorCode: null }
+      if (!config.enabled) {
         this.#runtime = { state: 'inactive', activeProvider: null, fallbackFrom: null, fallbackReason: null, cooldownUntil: null, lastErrorCode: null }
         return { unavailable: true, reason: null, lastErrorCode: null }
       }
@@ -423,8 +427,10 @@ export class ConversationRouting {
           failedFrom ??= name
           continue
         }
-        this.#providers.get(name).machine.send({ type: 'PROBE_OK' })
-        this.#providers.get(name).cooldownUntilMs = 0
+        const entry = this.#providers.get(name)
+        entry.machine.send({ type: 'PROBE_OK' })
+        // A late success of an earlier request must not end a cooldown that started meanwhile.
+        if (entry.machine.value !== 'coolingDown') entry.cooldownUntilMs = 0
         const isFallback = name !== primary
         const cooldownUntil = isFallback ? this.#earliestCooldownIso([primary]) : null
         this.#runtime = {

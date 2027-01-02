@@ -130,26 +130,44 @@ export function createMembersAssembly({ root, seatRuntime, aiterm, settings, mod
     if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(id)) throw new Error('BOT_ID_INVALID')
     return join(root, 'bots', id)
   }
-  // a164: members saves a schedule with `connect`; the parent adds the Lattice 接続 right after the save (lattice README L21).
-  // Lattice REOPENS a settled 接続 on a later `condition add` (Flora, real 0.104.0), so the add runs only for a new schedule or a changed `connect`:
-  // an editor echoing the whole schedule back or re-enabling a disabled connected one never reopens it. No scheduler yet (startup window): refuse BEFORE the save.
-  // Only a definitive refusal removes a schedule this call created, so no half-linked schedule stays; an update keeps the stored one.
+  // a164: members saves a schedule with `connect`; the parent adds the Lattice 接続 (lattice README L21, integration/routing-decide-wiring.md).
+  // Lattice can refuse the add (connection check), and a saved `connect` cannot be taken off again: an update adds BEFORE it saves,
+  // a new schedule saves first (the id comes from the save) and is removed on a refusal. A connected one is never added again
+  // (Lattice REOPENS a settled 接続; the registry refuses a changed `connect`). No scheduler yet (startup window): refuse BEFORE the save.
   const saveSchedule = facade.bots.setSchedule
-  const sameConnect = (a, b) => a?.project === b?.project && a?.plan === b?.plan && a?.task === b?.task
-  const connectFailed = reason => Object.assign(new Error(`SCHEDULE_CONNECT_FAILED: ${reason}`), { code: 'SCHEDULE_CONNECT_FAILED', status: 502 })
+  const connectFailed = (reason, next) => Object.assign(new Error(`SCHEDULE_CONNECT_FAILED: ${reason}${next ? `. ${next}` : ''}`),
+    { code: 'SCHEDULE_CONNECT_FAILED', status: 502, ...(next && { next_action: next }) })
   facade.bots.setSchedule = async (botId, input, context) => {
     if (!input?.connect) return saveSchedule(botId, input, context)
     const scheduler = dependencies().scheduler
     if (!scheduler) throw connectFailed('LATTICE_UNAVAILABLE')
     const stored = input.id ? (await facade.bots.listSchedules(botId, context)).find(item => item.id === input.id) : null
+    // Unknown id: the save refuses it. Already connected: the save keeps or refuses the `connect`.
+    if (input.id && (!stored || stored.connect != null)) return saveSchedule(botId, input, context)
+    const lattice = (scheduleId, { project, plan, task }, verb, reason) => scheduler.runLattice(botId, project,
+      ['todo', 'connect', 'condition', verb, '--plan', plan, '--task', task, '--to', `schedule:${scheduleId}`, '--reason', reason])
+    // Never the command: Lattice records the reason and sends it to the decision provider.
+    const add = (scheduleId, connect, name) => lattice(scheduleId, connect, 'add', name?.trim() || 'command schedule')
+    const refusal = added => connectFailed(added.reason, added.value?.result?.next_action ?? added.value?.result?.detail?.next_action)
+    const unknown = (added, scheduleId) => connectFailed(`${added.reason} (connection unknown, schedule:${scheduleId} retained)`)
+    if (input.id) {
+      const added = await add(input.id, input.connect, typeof input.name === 'string' && input.name.trim() ? input.name : stored.name)
+      if (!added.ok && added.outcome === 'not_accepted') throw refusal(added)
+      let schedule
+      try { schedule = await saveSchedule(botId, input, context) } catch (error) {
+        await lattice(input.id, input.connect, 'remove', 'schedule not saved')
+        throw error
+      }
+      if (!added.ok) throw unknown(added, input.id)
+      return schedule
+    }
     const schedule = await saveSchedule(botId, input, context)
-    if (!schedule?.connect || (stored && sameConnect(stored.connect, schedule.connect))) return schedule
-    const { project, plan, task } = schedule.connect
-    const added = await scheduler.runLattice(botId, project, ['todo', 'connect', 'condition', 'add', '--plan', plan, '--task', task, '--to', `schedule:${schedule.id}`, '--reason', schedule.name || schedule.command])
+    if (!schedule?.connect) return schedule
+    const added = await add(schedule.id, schedule.connect, schedule.name)
     if (added.ok) return schedule
-    if (added.outcome !== 'not_accepted') throw connectFailed(`${added.reason} (connection unknown, schedule:${schedule.id} retained)`)
-    if (!input.id) await facade.bots.removeSchedule(botId, schedule.id, context)
-    throw connectFailed(added.reason)
+    if (added.outcome !== 'not_accepted') throw unknown(added, schedule.id)
+    await facade.bots.removeSchedule(botId, schedule.id, context)
+    throw refusal(added)
   }
   facade.bots.watch = listener => { listeners.add(listener); return () => listeners.delete(listener) }
   function refreshTerminalWorkspace(terminalId) {

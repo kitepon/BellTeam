@@ -50,6 +50,13 @@ model {
         'src/http-delivery-api.mjs#readForkUnavailableDiagnostic'
       ] }
     }
+    p_decision = port 'decision' {
+      description 'Typed questions to the one Body-parent ConversationRouting (shared fallback and cooldown); no keys cross it'
+      metadata { entry [
+        'src/conversation-services.mjs#createConversationRouting',
+        'src/conversation/routing.mjs#ConversationRouting.decide'
+      ] }
+    }
     p_conversation_read_arm = port 'conversation-read-arm' {
       metadata { entry 'src/conversation/send-gate.mjs' }
     }
@@ -155,7 +162,10 @@ model {
       metadata { source [
         'src/conversation/background.mjs',
         'src/conversation/observer.mjs',
-        'src/conversation/restore.mjs',
+        'src/conversation/restore.mjs'
+      ] } }
+    decision = part 'Decision AI client in the Body' {
+      metadata { source [
         'src/conversation/routing.mjs',
         'src/conversation/routing-provider.machine.json'
       ] } }
@@ -250,7 +260,6 @@ model {
   }
 
   conversation.background -[calls]-> conversation.channel
-  conversation.background -[calls]-> diagrams.p_runner
   conversation.background -[calls]-> conversation.history
   conversation.background -[calls]-> conversation.rooms
   conversation.channel -[calls]-> conversation.background
@@ -472,6 +481,20 @@ model {
     metadata { caller 'src/self-turns.mjs#SelfTurns.write' }
   }
   conversation.channel -[calls]-> execution.p_errors
+  conversation.decision -[calls]-> diagrams.p_runner
+  conversation.parent -[calls]-> conversation.decision
+  conversation.rooms -[injected]-> decision {
+    metadata { caller 'src/room-routing.mjs#chooseRoomMember' callee 'src/conversation/routing.mjs#ConversationRouting.decide' }
+  }
+  conversation.messaging -[injected]-> decision {
+    metadata { caller 'src/durable-message-receipts.mjs#DurableMessageReceipts' callee 'src/conversation/routing.mjs#ConversationRouting.decide' }
+  }
+  conversation.decision -[injected]-> usage.p_routing_config {
+    metadata { caller 'src/conversation/routing.mjs#ConversationRouting.withRouting' callee 'src/feature-settings.mjs' }
+  }
+  conversation.decision -[wire]-> system.p_internet 'Decision AI request (TypeSafe or Gemini)' {
+    metadata { caller 'src/conversation/routing.mjs#ConversationRouting.decide' }
+  }
 }
 
 views {
@@ -1057,10 +1080,19 @@ dynamic view conversation_c_image_original {
   dynamic view conversation_e_decision_routing {
     title 'Shared decision client in Body parent (TypeSafe / Gemini mutual fallback and cooldown)'
     conversation.rooms -> conversation.channel 'routing.roomEnabled / routing.chooseRoomMember (no API keys in child)'
-    conversation.background -> conversation.rooms 'Body parent ConversationRouting.decide(state, questions, 1500ms)'
-    conversation.rooms -> system.p_internet 'primary: TypeSafe /v1/systemone or Gemini /v1beta/decisions'
-    conversation.rooms -> system.p_internet 'fallback on 402/429/auth/request_invalid/timeout/5xx (bounded cooldown on 402/429/auth)'
-    conversation.background <- conversation.rooms 'normalized noul/choice or unavailable -> defaultBotId'
+    conversation.rooms -> conversation.decision 'decide(state, questions, 1500ms, roomRouting)'
+    conversation.decision -> usage.p_routing_config 'read: enabled, epoch, priority, features, keys'
+    conversation.decision -> system.p_internet 'primary: TypeSafe /v1/systemone or Gemini /v1beta/decisions'
+    conversation.decision -> system.p_internet 'fallback on 402/429/auth/request_invalid/timeout/5xx (bounded cooldown on 402/429/auth)'
+    conversation.rooms <- conversation.decision 'normalized noul/choice or unavailable -> defaultBotId'
+  }
+
+  dynamic view conversation_e_decision_port {
+    title 'Decision port: another module asks through the same client (feature connectionCheck)'
+    conversation.decision -> usage.p_routing_config 'read per call: features.connectionCheck (omitted = true), priority, keys'
+    conversation.decision -> diagrams.p_runner 'same per-provider cooldown machines as roomRouting and cloneOffload'
+    conversation.decision -> system.p_internet 'state + noul/choice questions to the first provider not cooling down'
+    conversation.decision <- system.p_internet 'answers, or 402/429/auth (cooldown) / timeout / 5xx: try the other provider'
   }
 
   dynamic view conversation_e_dm_offload {

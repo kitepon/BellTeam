@@ -43,14 +43,15 @@ test('L21 waits once only for add and distinguishes refusal from ambiguous compl
     assert.deepEqual(await run(args), { ok: true, value: answer })
   }
   for (const [reply, reason, outcome] of [
-    [{ exitCode: 2, result: { code: 'INVALID' } }, 'INVALID', 'not_accepted'],
+    [{ exitCode: 2, result: { code: 'INVALID', next_action: 'link the wait' } }, 'INVALID', 'not_accepted'],
     [new Error('unavailable', { cause: 'CHILD_NOT_ACCEPTED' }), 'unavailable', 'not_accepted'],
     [new Error('transport'), 'transport', 'unknown'],
     [null, 'LATTICE_RESULT_MISSING', 'unknown'],
     [{ exitCode: null, result: { code: 'LATTICE_WRITE_PENDING' } }, 'LATTICE_WRITE_PENDING', 'unknown'],
   ]) {
     answer = reply
-    assert.deepEqual(await run(args), { ok: false, reason, outcome })
+    // A refusal keeps Lattice's answer: the set_schedule caller is told its next_action.
+    assert.deepEqual(await run(args), { ok: false, reason, outcome, ...(reply?.exitCode === 2 && { value: reply }) })
   }
   assert.equal(calls.length, 7)
   for (const call of calls) assert.deepEqual(call, [{ from: bot.id, projectId: connect.project, args }, { waitForCompletion: true }])
@@ -328,20 +329,4 @@ test('manual run-now of a connected once schedule disables before announcing sto
   assert.equal(stored.enabled, false)
   assert.equal(sent.length, 2)
   assert.match(sent[1].message, /この予定は停止中のまま/u)
-})
-
-test('releaseConnection remembers only schedules removed by their own Bot, for one day, bounded', async () => {
-  let clock = Date.parse('2026-12-16T00:00:00Z')
-  const h = harness({ outcome: done })
-  h.scheduler.now = () => new Date(clock)
-  await h.scheduler.releaseConnection(bot.id, { ...schedule, id: 'self' }, undefined, bot.id)
-  await h.scheduler.releaseConnection(bot.id, { ...schedule, id: 'owner' }, undefined, 'owner')
-  await h.scheduler.releaseConnection(bot.id, { ...schedule, id: 'system' }, undefined, 'system')
-  await h.scheduler.releaseConnection(bot.id, { ...schedule, id: 'unknown' })
-  await h.scheduler.releaseConnection(bot.id, { ...schedule, id: 'other-bot' }, undefined, 'bot-other')
-  assert.deepEqual(h.scheduler.selfRemovedIds(), ['self'])
-  clock += 24 * 60 * 60 * 1000 + 1
-  assert.deepEqual(h.scheduler.selfRemovedIds(), [])
-  for (let i = 0; i < 1100; i++) await h.scheduler.releaseConnection(bot.id, { ...schedule, id: 's' + i }, undefined, bot.id)
-  assert.equal(h.scheduler.selfRemovedIds().length, 1000)
 })

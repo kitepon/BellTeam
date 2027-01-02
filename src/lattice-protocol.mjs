@@ -3,7 +3,7 @@ export const LATTICE_STATE_COMPATIBILITY = Object.freeze({ state: 'none' })
 export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'tasks.note', 'tasks.start', 'tasks.release', 'tasks.createAdhoc', 'tasks.archiveAdhoc', 'retention.charts', 'retention.list', 'retention.export', 'retention.remove', 'repoBinding.get', 'repoBinding.set', 'repoBinding.delete', 'diagrams.read', 'diagrams.feed', 'diagrams.build'])
 // Roots that never wait behind a write lane (README L3, L20): chart reads and the extension's L20 observations, so a receipt is readable while its write is queued or running.
 export const LATTICE_READ_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'retention.charts', 'retention.list', 'retention.export', 'repoBinding.get', 'diagrams.read', 'diagrams.feed', 'diagrams.build'])
-export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'turns.lastEndedAt', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards', 'processWaits.taskEnded', 'schedules.selfRemoved', 'clones.held', 'clones.dispatch', 'clones.leaseOf', 'clones.bind', 'clones.confirm', 'clones.unbind', 'aiControl.read', 'diagrams.credential', 'lane.release'])
+export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'turns.lastEndedAt', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards', 'processWaits.taskEnded', 'clones.held', 'clones.dispatch', 'clones.leaseOf', 'clones.bind', 'clones.confirm', 'clones.unbind', 'aiControl.read', 'diagrams.credential', 'routing.decide', 'lane.release'])
 // A seat clone's session (seat-clones README §3): any name of at most 64 characters ending -clone-<12 hex>.
 export const CLONE_SESSION = /^.{0,45}-clone-[0-9a-f]{12}$/u
 // Lease states that keep the main seat off a task (SC3 lease).
@@ -219,15 +219,25 @@ export function validateLatticeRequest(method, params, context) {
 
 const sendText = (value, max) => str(value) && value.length >= 1 && value.length <= max
 const PROCESS_WAIT_ROW_KEYS = Object.freeze(['source', 'waitState', 'ownerId', 'leaseCount', 'startedAt', 'connect'])
+// What a connection check may say about a schedule (README "Connection checks"): never its command or template params.
+const SCHEDULE_ROW_KEYS = Object.freeze(['kind', 'at', 'until', 'templateKind'])
 const processWaitRow = item => item.source === 'process_wait' && ['connecting', 'running', 'needs_decision', 'settling'].includes(item.waitState)
   && item.id.startsWith('pw-') && item.enabled === true && str(item.nextRunAt) && sendText(item.ownerId, 128) && Number.isInteger(item.leaseCount) && item.leaseCount >= 1
   && str(item.startedAt) && (item.cloneId === undefined || sendText(item.cloneId, 128)) && latticeObject(item.connect, ['project', 'plan', 'task']) && ['project', 'plan', 'task'].every(key => sendText(item.connect[key], 128))
+// The limits of the Body's decision port (integration/routing-decide-wiring.md); the parent handler does not check them again.
+const routingParams = params => latticeObject(params, ['state', 'questions', 'timeoutMs', 'feature']) && params.feature === 'connectionCheck'
+  && Number.isInteger(params.timeoutMs) && params.timeoutMs >= 100 && params.timeoutMs <= 5000
+  && plain(params.state) && new TextEncoder().encode(JSON.stringify(params.state)).length <= 16384
+  && plain(params.questions) && Object.keys(params.questions).length >= 1 && Object.keys(params.questions).length <= 3
+  && Object.values(params.questions).every(question => latticeObject(question, ['type', 'instructions', 'criteria']) && question.type === 'noul' && str(question.instructions)
+    && latticeObject(question.criteria, ['true', 'false']) && str(question.criteria.true) && str(question.criteria.false))
 export function validateLatticeEffect(method, params) {
   if (!LATTICE_EFFECTS.includes(method)) throw latticeError('LATTICE_INVALID')
   if (method.startsWith('clones.') ? !cloneParams(method, params)
     : method === 'diagrams.credential' ? !latticeObject(params, ['repository']) || !sendText(params.repository, 200)
     : method === 'members.list' ? !latticeObject(params, [], ['jobTitle', 'sessions']) || !['jobTitle', 'sessions'].every(key => params[key] === undefined || typeof params[key] === 'boolean')
-    : method === 'claude.load' || method === 'reminders.read' || method === 'schedules.read' || method === 'schedules.selfRemoved' || method === 'aiControl.read' || method === 'lane.release' ? !latticeObject(params, [])
+    : method === 'claude.load' || method === 'reminders.read' || method === 'schedules.read' || method === 'aiControl.read' || method === 'lane.release' ? !latticeObject(params, [])
+    : method === 'routing.decide' ? !routingParams(params)
     : method === 'decisions.file' ? !latticeObject(params, ['title', 'context', 'options', 'requester', 'session_label']) || !sendText(params.title, 120)
       || !sendText(params.context, 20000) || !sendText(params.requester, 60) || !sendText(params.session_label, 200)
       || !Array.isArray(params.options) || params.options.length < 2 || params.options.length > 6
@@ -269,13 +279,15 @@ export function validateLatticeEffectResult(method, value) {
   // The body's reminder switches (README L25): the global default and the explicit per-chart values; a chart with no value follows the default.
   else if (method === 'reminders.read') need(latticeObject(value, ['default', 'charts']) && typeof value.default === 'boolean' && plain(value.charts)
     && Object.values(value.charts).every(on => typeof on === 'boolean'))
-  // Every Bot's schedules (README L28, dead schedule 接続): id, display name, switch and next run; never the command.
+  // Every Bot's schedules (README L28, dead schedule 接続): id, display name, switch, next run and kind; never the command.
   // A process-wait row (L30) carries all six optional keys or none: a half row would be neither a schedule nor a wait. A clone's wait also carries cloneId.
-  else if (method === 'schedules.read') need(latticeObject(value, ['schedules']) && list(value.schedules, item => latticeObject(item, ['id', 'name', 'enabled', 'nextRunAt'], [...PROCESS_WAIT_ROW_KEYS, 'cloneId'])
+  else if (method === 'schedules.read') need(latticeObject(value, ['schedules']) && list(value.schedules, item => latticeObject(item, ['id', 'name', 'enabled', 'nextRunAt'], [...PROCESS_WAIT_ROW_KEYS, 'cloneId', ...SCHEDULE_ROW_KEYS])
+    && SCHEDULE_ROW_KEYS.every(key => item[key] === undefined || strOrNull(item[key]))
     && sendText(item.id, 128) && typeof item.name === 'string' && typeof item.enabled === 'boolean' && strOrNull(item.nextRunAt)
     && (PROCESS_WAIT_ROW_KEYS.every(key => item[key] === undefined) && item.cloneId === undefined || processWaitRow(item))))
-  // Connected schedules their own Bot removed (README L26): the child advances their schedule_removed news silently.
-  else if (method === 'schedules.selfRemoved') need(latticeObject(value, ['ids']) && list(value.ids, id => sendText(id, 128)))
+  // README "Connection checks": the Body's answer to one decision request.
+  else if (method === 'routing.decide') need(value?.unavailable === true ? latticeObject(value, ['unavailable']) : latticeObject(value, ['answers']) && plain(value.answers)
+    && Object.values(value.answers).every(answer => latticeObject(answer, ['noul']) && Number.isFinite(answer.noul)))
   else if (method === 'processWaits.taskEnded') need(latticeObject(value, ['accepted']) && list(value.accepted, id => sendText(id, 128) && id.startsWith('pw-')))
   else if (method === 'claude.load') need(latticeObject(value, ['cap', 'claude', 'working'], ['geminiWeb']) && Number.isInteger(value.cap) && value.cap >= 1
     && list(value.claude, id => sendText(id, 128)) && list(value.working, id => sendText(id, 128)) && (value.geminiWeb === undefined || list(value.geminiWeb, id => sendText(id, 128))))

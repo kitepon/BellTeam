@@ -96,10 +96,14 @@ export function routingError(code, status = 400, routing = undefined) {
 }
 const routingKeyValueValid = value => typeof value === 'string' && !value.includes('\0')
   && (value.trim() === '' || ROUTING_KEY_PATTERN.test(value.trim()))
+const switchesValid = (value, keys) => object(value) && Object.keys(value).length === keys.length
+  && keys.every(key => typeof value[key] === 'boolean')
 export function routingFeaturesValid(value) {
-  return object(value) && Object.keys(value).length === 2
-    && typeof value.roomRouting === 'boolean' && typeof value.cloneOffload === 'boolean'
+  return switchesValid(value, ['roomRouting', 'cloneOffload', 'connectionCheck'])
 }
+// connectionCheck is optional on input: apps that predate it send the two older switches only.
+const routingInputFeaturesValid = value => switchesValid(value,
+  ['roomRouting', 'cloneOffload', ...(object(value) && Object.hasOwn(value, 'connectionCheck') ? ['connectionCheck'] : [])])
 export function routingInputValid(input) {
   if (!object(input)) return false
   const keys = Object.keys(input)
@@ -109,7 +113,7 @@ export function routingInputValid(input) {
   if (hasStructured) {
     if (keys.some(key => !ROUTING_STRUCTURED_KEYS.includes(key))) return false
     if (typeof input.revision !== 'string' || !input.revision || input.revision.includes('\0')) return false
-    if (!ROUTING_PROVIDERS.includes(input.priority) || !routingFeaturesValid(input.features)) return false
+    if (!ROUTING_PROVIDERS.includes(input.priority) || !routingInputFeaturesValid(input.features)) return false
     if (Object.hasOwn(input, 'typesafeApiKey') && !routingKeyValueValid(input.typesafeApiKey)) return false
     if (Object.hasOwn(input, 'geminiApiKey') && !routingKeyValueValid(input.geminiApiKey)) return false
     return true
@@ -146,6 +150,13 @@ export function routingRuntimeConfigValid(value) {
     && providerValid(value.providers.typesafe) && providerValid(value.providers.gemini)
 }
 
+// The old single on/off: off turns every switch off; on turns room routing on, and connectionCheck too when all were off.
+function legacyRoutingFeatures(features, enabled) {
+  if (enabled === false) return { roomRouting: false, cloneOffload: false, connectionCheck: false }
+  if (enabled !== true) return { ...features }
+  return { ...features, roomRouting: true, connectionCheck: features.connectionCheck || !Object.values(features).some(Boolean) }
+}
+
 export class FeatureSettings {
   constructor({ root, environment = process.env, onChange = async () => {} }) {
     this.root = root
@@ -156,7 +167,7 @@ export class FeatureSettings {
     this.onChange = onChange
     this.errors = new Map()
     this.routingEpoch = 0
-    this.routingConfig = { revision: '', priority: 'typesafe', features: { roomRouting: false, cloneOffload: false } }
+    this.routingConfig = { revision: '', priority: 'typesafe', features: { roomRouting: false, cloneOffload: false, connectionCheck: false } }
     this.routingGeminiKey = { apiKey: '', revision: '' }
     this.settings = Object.fromEntries(features.map(feature => [feature.id, {
       enabled: false, ...Object.fromEntries(feature.fields.map(field => [field.key, ''])),
@@ -241,15 +252,18 @@ export class FeatureSettings {
     const migrated = {
       revision: this.routingConfig.revision || randomUUID(),
       priority: 'typesafe',
-      features: { roomRouting: Boolean(this.settings.routing.enabled), cloneOffload: false },
+      features: { roomRouting: Boolean(this.settings.routing.enabled), cloneOffload: false, connectionCheck: Boolean(this.settings.routing.enabled) },
     }
     try {
       const saved = JSON.parse(await readFile(this.routingConfigPath, 'utf8'))
       if (saved?.schema !== ROUTING_CONFIG_SCHEMA || typeof saved.revision !== 'string' || !saved.revision
-        || !ROUTING_PROVIDERS.includes(saved.priority) || !routingFeaturesValid(saved.features)) {
+        || !ROUTING_PROVIDERS.includes(saved.priority) || !switchesValid(saved.features, ['roomRouting', 'cloneOffload'])
+        || saved.connectionCheck !== undefined && typeof saved.connectionCheck !== 'boolean') {
         throw new Error('ROUTING_CONFIG_SHAPE')
       }
-      this.routingConfig = { revision: saved.revision, priority: saved.priority, features: { ...saved.features } }
+      const { roomRouting, cloneOffload } = saved.features
+      this.routingConfig = { revision: saved.revision, priority: saved.priority,
+        features: { roomRouting, cloneOffload, connectionCheck: saved.connectionCheck ?? (roomRouting || cloneOffload) } }
     } catch (error) {
       this.routingConfig = migrated
       if (error.code !== 'ENOENT') this.setError('routing', { code: 'ROUTING_CONFIG_UNREADABLE' })
@@ -272,7 +286,7 @@ export class FeatureSettings {
   }
 
   routingEffectiveEnabled(settings = this.settings, config = this.routingConfig, geminiKey = this.routingGeminiKey) {
-    return this.routingHasAnyKey(settings, geminiKey) && (config.features.roomRouting || config.features.cloneOffload)
+    return this.routingHasAnyKey(settings, geminiKey) && Object.values(config.features).some(Boolean)
   }
 
   routingPublic() {
@@ -339,11 +353,12 @@ export class FeatureSettings {
 
   configuration(id) {
     definition(id)
-    return { ...this.settings[id] }
+    // settings.routing.enabled is the on-disk rollback value; readers get the effective one.
+    return id === 'routing' ? { ...this.settings[id], enabled: this.routingEffectiveEnabled() } : { ...this.settings[id] }
   }
 
   routingState() {
-    return { enabled: this.settings.routing.enabled, epoch: this.routingEpoch }
+    return { enabled: this.routingEffectiveEnabled(), epoch: this.routingEpoch }
   }
 
   setError(id, error) {
@@ -397,11 +412,7 @@ export class FeatureSettings {
       } else await this.save(settings)
       this.settings = settings
       if (id === 'routing') {
-        const nextFeatures = input.enabled === false
-          ? { roomRouting: false, cloneOffload: false }
-          : input.enabled === true
-            ? { ...this.routingConfig.features, roomRouting: true }
-            : { ...this.routingConfig.features }
+        const nextFeatures = legacyRoutingFeatures(this.routingConfig.features, input.enabled)
         this.routingConfig = { ...this.routingConfig, revision: this.routingConfig.revision || randomUUID(), features: nextFeatures }
         this.routingEpoch += 1
       }
@@ -434,13 +445,17 @@ export class FeatureSettings {
         if (Object.hasOwn(input, 'typesafeApiKey')) nextTypesafeKey = input.typesafeApiKey.trim()
         if (Object.hasOwn(input, 'geminiApiKey')) nextGeminiKey = input.geminiApiKey.trim()
         nextPriority = input.priority
-        nextFeatures = { ...input.features }
+        nextFeatures = { ...nextFeatures, ...input.features }
       } else {
         if (input.values && Object.hasOwn(input.values, 'apiKey')) nextTypesafeKey = input.values.apiKey.trim()
-        if (input.enabled === false) nextFeatures = { roomRouting: false, cloneOffload: false }
-        else if (input.enabled === true) nextFeatures = { ...nextFeatures, roomRouting: true }
+        nextFeatures = legacyRoutingFeatures(nextFeatures, input.enabled)
       }
       const hasAnyKey = Boolean(nextTypesafeKey || nextGeminiKey)
+      const firstKey = !this.routingHasAnyKey() && hasAnyKey
+      if (!Object.hasOwn(input.features ?? {}, 'connectionCheck')) {
+        if (structured && !nextFeatures.roomRouting && !nextFeatures.cloneOffload) nextFeatures.connectionCheck = false
+        else if (firstKey && nextFeatures.roomRouting) nextFeatures.connectionCheck = true
+      }
       if ((nextFeatures.roomRouting || nextFeatures.cloneOffload) && !hasAnyKey) {
         throw routingError('ROUTING_KEY_REQUIRED', 400)
       }
@@ -448,8 +463,10 @@ export class FeatureSettings {
         ? this.routingGeminiKey
         : { apiKey: nextGeminiKey, revision: nextGeminiKey ? randomUUID() : '' }
       const nextConfig = { revision: randomUUID(), priority: nextPriority, features: nextFeatures }
+      const { connectionCheck, ...diskFeatures } = nextFeatures
+      // connectionCheck stays out of both older shapes: an older reader rejects a third feature and must not see it as room routing.
       const diskEnabled = Boolean(nextTypesafeKey) && (nextFeatures.roomRouting || nextFeatures.cloneOffload)
-      const nextSettings = { ...this.settings, routing: { enabled: hasAnyKey && (nextFeatures.roomRouting || nextFeatures.cloneOffload), apiKey: nextTypesafeKey } }
+      const nextSettings = { ...this.settings, routing: { enabled: diskEnabled, apiKey: nextTypesafeKey } }
       const geminiChanged = nextGeminiRecord !== this.routingGeminiKey
       const readPrev = async file => {
         try { return await readFile(file, 'utf8') }
@@ -467,9 +484,9 @@ export class FeatureSettings {
         else await rm(this.routingGeminiKeyPath, { force: true })
       }
       try {
-        await writeAtomic(this.routingConfigPath, { schema: ROUTING_CONFIG_SCHEMA, ...nextConfig })
+        await writeAtomic(this.routingConfigPath, { schema: ROUTING_CONFIG_SCHEMA, ...nextConfig, features: diskFeatures, connectionCheck })
         try {
-          await this.save({ ...nextSettings, routing: { enabled: diskEnabled, apiKey: nextTypesafeKey } })
+          await this.save(nextSettings)
         } catch (error) {
           await restorePrev(this.routingConfigPath, prevConfig)
           throw error

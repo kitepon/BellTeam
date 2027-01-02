@@ -14,7 +14,7 @@ export const SEAT_COMMANDS = ['plan', 'todo', 'status', 'session-context', 'help
 const STDOUT_LIMIT = 64 * 1024 * 1024, STDERR_LIMIT = 64 * 1024
 // Age at which a list starts a full read behind the kept catalogue (README L6a); above the 60 s sweep, whose own read normally replaces the copy first.
 const KEPT_LIST_MS = 90000
-// Age up to which a token already learned answers a chart open and the late-task notice with no K2 (README L4d).
+// Age up to which a token already learned answers a chart open and the daily connection check with no K2 (README L4d).
 const HELD_MS = 60000
 // Who asked for a K1 / K2 / K3 run, for the one count line a minute. A run shared by several callers counts for the one that started it.
 const caller = new AsyncLocalStorage()
@@ -82,7 +82,8 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     } catch (error) { await rm(temp, { force: true }); throw error }
   }
   // BellTeam's own record (README L18), in BellTeam's own state dir, never inside Lattice's charts root (a102).
-  const recordFile = join(stateDir, 'owner-decisions.json'), newsFile = join(stateDir, 'connection-news.json'), waitAlertFile = join(stateDir, 'wait-alerts.json') // README L26, L28
+  const recordFile = join(stateDir, 'owner-decisions.json'), newsFile = join(stateDir, 'connection-news.json'), waitAlertFile = join(stateDir, 'wait-alerts.json') // README L28
+  const auditFile = join(stateDir, 'connection-audit.json') // README "Connection checks"
   const archiveFile = join(stateDir, 'archived-charts.json') // README L4c
   const retractHoldFile = join(stateDir, 'retract-holds.json') // README "Retract hold"
   // Only a missing path means "nothing yet"; any other I/O error is LATTICE_UNAVAILABLE and nothing is cached.
@@ -305,14 +306,15 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     },
     readOwnerRecord: () => readRecord(recordFile),
     writeOwnerRecord: value => writeRecord(recordFile, value),
-    // Connection news record (README L26): {<project>/<plan>/<task>/<ref>: {state, content}}, same file rules.
     // README L4c: which charts have had their finished trees moved out of the working store once.
     readArchiveRecord: () => readRecord(archiveFile),
     writeArchiveRecord: value => writeRecord(archiveFile, value),
     readRetractHoldRecord: () => readRecord(retractHoldFile),
     writeRetractHoldRecord: value => writeRecord(retractHoldFile, value),
-    readNewsRecord: () => readRecord(newsFile),
-    writeNewsRecord: value => writeRecord(newsFile, value),
+    readAuditRecord: () => readRecord(auditFile),
+    writeAuditRecord: value => writeRecord(auditFile, value),
+    // The record of the retired connection news.
+    removeNewsRecord: () => rm(newsFile, { force: true }),
     // README L28: the whole chain of a wait alert (todo waits), and the told record {<id>: {to: [Bot ids]}}.
     waits: id => host(id, ['todo', 'waits', '--all-charts', '--json']),
     readWaitAlertRecord: () => readRecord(waitAlertFile),

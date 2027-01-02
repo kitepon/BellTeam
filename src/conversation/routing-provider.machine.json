@@ -21,7 +21,7 @@
       "tags": [
         "open-ended"
       ],
-      "description": "skipped after 402 (30m), 429 (clamped 10s-10m, default 60s), or auth (5m); ends when timer expires or settings change resets cooldown",
+      "description": "skipped after 402 (30m), 429 (clamped 10s-10m, default 60s), or auth (5m); shared by every feature that asks; ends only when timer expires or settings change resets cooldown, not by a late success",
       "on": {
         "TIMER_EXPIRED": {
           "target": "probeDue"
