@@ -11,6 +11,7 @@ model {
     p_lattice_effect_schedules_read_extended_process_w = port 'lattice-effect: schedules.read (extended, process_wait entries)' { metadata { entry 'src/lattice-facade.mjs#createLatticeFacade' } }
     p_lattice_effect_schedules_selfremoved = port 'lattice-effect: schedules.selfRemoved' { metadata { entry 'src/lattice-facade.mjs#createLatticeFacade' } }
     p_lattice_effect_aicontrol_read = port 'lattice-effect: aiControl.read' { metadata { entry 'src/lattice-facade.mjs#createLatticeFacade' } }
+    p_lattice_effect_routing_decide = port 'lattice-effect: routing.decide' { metadata { entry 'src/lattice-facade.mjs#createLatticeEffects' } }
     p_work_graph_facade = port 'work-graph facade: snapshot/subscribe' { metadata { entry 'src/work-graph-facade.mjs' } }
     p_members_facade = port 'members facade and owner proxy' { metadata { entry ['src/members-facade.mjs', 'src/members-owner-proxy.mjs'] } }
     p_current_work = port 'current-work contract' { metadata { entry 'src/current-work-contract.mjs' } }
@@ -735,6 +736,10 @@ views {
     integration.facades -> conversation 'messages.send notice; user refused, AI pause answers stopped'
     integration.facades <- conversation 'receipt, or refused for an unknown sender or target'
     integration.facades -> conversation 'late outcome of a PENDING write, sent once from scheduler'
+    integration.facades <- lattice 'calls in: effect routing.decide { state, questions }, no keys'
+    integration.facades -> conversation 'ConversationRouting.decide, feature connectionCheck'
+    integration.facades <- conversation 'answers, or unavailable (every failure, fail open)'
+    integration.facades -> lattice 'answers or unavailable'
   }
 
   dynamic view integration_work_graph {
