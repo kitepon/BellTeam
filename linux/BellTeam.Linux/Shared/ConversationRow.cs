@@ -84,6 +84,8 @@ public sealed class ConversationRow : Button
         };
         pulse = new CancellationTokenSource(); _ = animation.RunAsync(presence, pulse.Token);
     }
+    // A touch hold opens the menu while the finger is still down; its release must not also open the conversation.
+    protected override void OnClick() { if (!menu.IsOpen) base.OnClick(); }
     public Task LoadTask => avatar.LoadTask;
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) { pulse?.Cancel(); base.OnDetachedFromVisualTree(e); }
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) { base.OnAttachedToVisualTree(e); if (Entry.Working) Update(Entry); }
