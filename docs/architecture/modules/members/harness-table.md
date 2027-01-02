@@ -44,7 +44,7 @@ A module filters the table for the list it needs. What is a function on the wire
 | `clone` | true | true | true | true | true | true | true (own port) |
 | `planMode` | true | true | false | true | true | true | false |
 | `fallbackTarget` (a fallback step other than home) | true | true | true | true | true | true | false |
-| `nativeCodeMode` (the CLI itself offers MCP Code Mode) | false | false | false | false | false | true | false |
+| `nativeCodeMode` (the CLI itself offers MCP Code Mode) | true | false | false | false | false | true | false |
 
 Hook file places (`hooks.via = 'file'`), `home` on the server, `project` on a terminal or clone; the file shape is a runtime/terminals driver:
 
@@ -67,15 +67,15 @@ Reasons of every "cannot", kept in the row as `why.<field>`:
 | cursor, antigravity: `goal` | the CLI has no goal |
 
 ### Code Mode
-`nativeCodeMode` is a boolean in every row (`row()` default `false`, `true` on `opencode` only). It states a fact about the CLI, not whether BellTeam's gateway is switched on. Read it as `HARNESS_TABLE[id].nativeCodeMode` through port `registry`; no reader compares the harness id with `opencode`.
+`nativeCodeMode` is a boolean in every row (`row()` default `false`, `true` on `claude` and `opencode`). It states a fact about the CLI, not whether BellTeam's gateway is switched on. Read it as `HARNESS_TABLE[id].nativeCodeMode` through port `registry`; no reader compares harness ids instead.
 
-- `runsCli && !nativeCodeMode`: the seat gets the Code Mode gateway (the external `mcp-lazy` product).
+- `runsCli && !nativeCodeMode`: a candidate for the Code Mode gateway (the external `mcp-lazy` product). Which of these seats and servers go through it is decided in the consumer modules' designs (some stay direct).
 - `nativeCodeMode`: the seat keeps its MCP servers registered directly, so two Code Mode layers never nest.
 - `runsCli: false` (gemini-web): no MCP registration either way; `false` here does not ask for a gateway.
 
 The gateway's registration, manifest, per-server `codemode: false` and rollback switch belong to their consumer modules (runtime, execution, terminals); turning the gateway off does not edit this table. The field crosses no wire and is not in `GET /api/harnesses` (`appHarnessRows` picks its fields).
 
-Check: `test/members-harnesses.test.mjs` asserts that `opencode` is the only row with `nativeCodeMode: true` and every other row holds `false`; the existing same-fields test covers presence.
+Check: `test/members-harnesses.test.mjs` asserts that `claude` and `opencode` are the only rows with `nativeCodeMode: true` and every other row holds `false`; the existing same-fields test covers presence.
 
 `module.c4` of members does not change: port `registry` already lists `harness-table.mjs`, and a field adds no part, port, wire or state. Each new reader draws its own edge to `members.p_registry` in its module's `module.c4`.
 
