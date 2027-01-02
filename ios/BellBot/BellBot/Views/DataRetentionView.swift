@@ -19,8 +19,6 @@ struct DataRetentionPage: View {
     @State private var errorText: String?
     @State private var savedNotice = false
 
-    private static let kinds = ["chat", "workdirs", "transcripts", "projects", "lattice"]
-
     var body: some View {
         SettingsCardPage(page: .retention) {
             if home.retention != nil {
@@ -73,7 +71,7 @@ struct DataRetentionPage: View {
             if choice == "delete", status.waiting != "no_choice" {
                 note(String(localized: "期間より古いデータは消します。元に戻せません。"))
             } else if !choice.isEmpty, choice != "delete" {
-                note(String(localized: "期間より古いデータは保存先へコピーし、確認してからこのサーバーから消します。ダウンロードしたライブラリと生成物はコピーせずに消します。保存先を開ける人は中身を読めます。保存先のコピーが唯一の控えになることがあります。認証の監査記録（呼び出し元、項目名、フォルダ、APIのパス。秘密の値は含みません）も保存先へコピーします。"))
+                note(String(localized: "期間より古いデータは保存先へコピーし、確認してからこのサーバーから消します。「コピーせずに消すもの」は保存先へ移さず削除します。保存先を開ける人は中身を読めます。保存先のコピーが唯一の控えになることがあります。認証の監査記録（呼び出し元、項目名、フォルダ、APIのパス。秘密の値は含みません）も保存先へコピーします。"))
             }
         }
     }
@@ -98,23 +96,50 @@ struct DataRetentionPage: View {
 
     private var daysCard: some View {
         card(String(localized: "残す期間")) {
-            ForEach(Self.kinds.filter { draft?.days[$0] != nil }, id: \.self) { kind in
-                VStack(alignment: .leading, spacing: 4) {
-                    // A menu picker hides its own title outside a Form.
-                    LabeledContent(kindTitle(kind)) {
-                        Picker(kindTitle(kind), selection: Binding(
-                            get: { draft?.days[kind] ?? RetentionPeriod(days: nil) },
-                            set: { draft?.days[kind] = $0; savedNotice = false })) {
-                            ForEach(RetentionPeriod.choices, id: \.self) { Text($0.label).tag($0) }
-                        }
-                        .labelsHidden()
-                        .accessibilityIdentifier("retention-days-\(kind)")
-                    }
-                    if kind == "lattice" { note(String(localized: "期間を過ぎた完了済みの工程は、詳細とメモを外します。題名と日付は残ります。工程表のGit履歴にある控えは残ります。")) }
-                    if kind == "chat" { note(String(localized: "古い会話の履歴は画面に表示されなくなります。")) }
-                    if kind == "workdirs", choice != "delete" { note(String(localized: "使っていない作業フォルダは保存先へ移します。必要になったらBotが戻します。")) }
-                }
+            ForEach(RetentionGroup.groups(deleting: choice == "delete", days: draft?.days ?? [:]), id: \.fate) { group in
+                Text(groupTitle(group.fate))
+                    .font(BellTheme.detailFont.weight(.semibold)).foregroundStyle(BellTheme.ink)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(group.kinds, id: \.self) { periodRow($0, fate: group.fate) }
             }
+        }
+    }
+
+    private func periodRow(_ kind: String, fate: RetentionGroup.Fate) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            // A menu picker hides its own title outside a Form.
+            LabeledContent(kindTitle(kind)) {
+                Picker(kindTitle(kind), selection: Binding(
+                    get: { draft?.days[kind] ?? RetentionPeriod(days: nil) },
+                    set: { draft?.days[kind] = $0; savedNotice = false })) {
+                    ForEach(RetentionPeriod.choices, id: \.self) { Text($0.label).tag($0) }
+                }
+                .labelsHidden()
+                .disabled(fate == .untouched)
+                .accessibilityIdentifier("retention-days-\(kind)")
+            }
+            if kind == "lattice" { note(String(localized: "期間を過ぎた完了済みの工程は、詳細とメモを外します。題名と日付は残ります。工程表のGit履歴にある控えは残ります。")) }
+            if kind == "chat" { note(String(localized: "古い会話の履歴は画面に表示されなくなります。")) }
+            if kind == "workdirs" {
+                note(fate == .untouched
+                    ? String(localized: "「消す」を選んでいる間は、作業フォルダには手を付けません。")
+                    : String(localized: "使っていない作業フォルダは保存先へ移します。必要になったらBotが戻します。"))
+            }
+            if kind == "projects" { note(String(localized: "また作れるので、控えは取りません。")) }
+            if kind == "throughline" {
+                Text("退避せずに消します。期間を過ぎた古い作業セッションの記録（やり取りの本文・要約・道具の入出力・控え）をまとめて消します。進行中のセッション、BellTeamの会話画面の履歴、長期メモリ・ナレッジは残ります。")
+                    .font(BellTheme.detailFont).foregroundStyle(BellTheme.danger).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("retention-throughline-warning")
+            }
+        }
+    }
+
+    private func groupTitle(_ fate: RetentionGroup.Fate) -> String {
+        switch fate {
+        case .moved: String(localized: "保存先へ移すもの")
+        case .deletedWithoutCopy: String(localized: "コピーせずに消すもの")
+        case .deleted: String(localized: "消すもの")
+        case .untouched: String(localized: "対象外（消しません）")
         }
     }
 
@@ -187,6 +212,7 @@ struct DataRetentionPage: View {
         case "workdirs": String(localized: "作業フォルダ")
         case "transcripts": String(localized: "AIの作業記録")
         case "projects": String(localized: "ダウンロードしたライブラリと生成物")
+        case "throughline": String(localized: "AIの作業記憶（Throughline）")
         default: String(localized: "工程表の履歴")
         }
     }

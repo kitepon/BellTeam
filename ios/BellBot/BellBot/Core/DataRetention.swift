@@ -42,6 +42,23 @@ struct RetentionPeriod: Codable, Hashable {
     var label: String { days.map { String(localized: "\($0)日") } ?? String(localized: "消さない") }
 }
 
+/// The groups of the period card: what the chosen mode does to each kind's data.
+struct RetentionGroup: Equatable {
+    enum Fate: Equatable { case moved, deletedWithoutCopy, deleted, untouched }
+    let fate: Fate
+    let kinds: [String]
+
+    /// A kind the server does not send (an older server has no `throughline`) is left out, and so is an empty group.
+    static func groups(deleting: Bool, days: [String: RetentionPeriod]) -> [RetentionGroup] {
+        let layout: [(Fate, [String])] = deleting
+            ? [(.deleted, ["chat", "transcripts", "lattice", "projects", "throughline"]), (.untouched, ["workdirs"])]
+            : [(.moved, ["chat", "workdirs", "transcripts", "lattice"]), (.deletedWithoutCopy, ["projects", "throughline"])]
+        return layout
+            .map { RetentionGroup(fate: $0.0, kinds: $0.1.filter { days[$0] != nil }) }
+            .filter { !$0.kinds.isEmpty }
+    }
+}
+
 struct RetentionDestination: Decodable, Equatable {
     struct SignIn: Decodable, Equatable {
         let userCode: String
