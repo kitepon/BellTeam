@@ -28,7 +28,7 @@
   "secret.label": "{kind} ของเทอร์มินัล {id}",
   "secret.loginLabel": "รหัสผ่านเข้าสู่ระบบของ {os} ของเทอร์มินัล {id}",
   "folder.insideGit": "โฟลเดอร์นี้อยู่ภายในที่เก็บ Git บน {os} โปรดเลือกโฟลเดอร์ที่อยู่นอกที่เก็บทุกแห่ง",
-  "products.node": "อัปเดต Node.js บนเทอร์มินัลนี้เป็นเวอร์ชัน 22 ขึ้นไป",
+  "products.node": "อัปเดต Node.js บนเทอร์มินัลนี้เป็นเวอร์ชัน {version} ขึ้นไป",
   "products.install": "ติดตั้งบนเทอร์มินัลนี้ไม่สำเร็จ จะลองอีกครั้งเมื่อเริ่มครั้งถัดไป",
   "products.addon": "วิธีตั้งค่า KiteTab: เรียกใช้ npx kitetab@latest setup บนเทอร์มินัลนี้ เพิ่ม KiteTab ใน Chrome จาก https://chromewebstore.google.com/detail/kitetab/ondgfinoneeljdegepkelifjkkhloleg แล้วกดยอมรับในป๊อปอัปของส่วนเสริม",
   "products.openChrome": "KiteTab ใช้งานได้เมื่อเปิด Chrome และยอมรับในส่วนเสริม KiteTab แล้ว",

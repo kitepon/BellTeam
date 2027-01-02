@@ -136,7 +136,7 @@ test('KiteRecall: needs uv; a removed or unset-up copy asks a person; a set-up o
   assert.equal((await run()).reason, 'KITERECALL_REMOVED')
   listed = 'kiterecall v0.4.0\n'
   assert.equal((await run()).reason, 'KITERECALL_OLD')
-  const { products } = upkeepFor(() => ({ kitetab: { state: 'failed' }, agentDesktop: { state: 'failed' }, kiterecall: { ...set, note: 'TYPESAFE' } }))
+  const { products } = upkeepFor(() => ({ kitetab: { state: 'failed' }, agentDesktop: { state: 'failed' }, codemode: { state: 'failed' }, kiterecall: { ...set, note: 'TYPESAFE' } }))
   products.start(record); await products.settled()
   assert.deepEqual(products.mcpServers(record, 'claude-code'), { kiterecall: { command: join(bin, 'kiterecall'), args: ['mcp'] } })
   assert.match(products.view(record).kiterecall.note, /TypeSafe/)
@@ -152,11 +152,11 @@ function upkeepFor(answer, file = null) {
 
 test('the stored result shows a state and an action, and only a claude-code launch gets the MCP servers', async t => {
   const file = join(await temp(t), 'terminal-products.json')
-  let answer = { kitetab: { state: 'ready', command: '/n', args: ['k'] }, agentDesktop: { state: 'needs-person', reason: 'ACCESSIBILITY', command: '/a', args: ['mcp'] }, kiterecall: { state: 'failed' } }
+  let answer = { kitetab: { state: 'ready', command: '/n', args: ['k'] }, agentDesktop: { state: 'needs-person', reason: 'ACCESSIBILITY', command: '/a', args: ['mcp'] }, codemode: { state: 'failed' }, kiterecall: { state: 'failed' } }
   const { products, sent } = upkeepFor(() => answer, file)
   assert.equal(products.view(record), null)
   products.start(record); await products.settled()
-  assert.deepEqual(sent[0].args, ['-', '1.1.0', '1.4.1'])
+  assert.deepEqual(sent[0].args, ['-', '1.1.0', '1.4.1', '0.1.0'])
   assert.deepEqual(products.mcpServers(record, 'claude-code'), { kitetab: { command: '/n', args: ['k'] } })
   const at = version => ({ container: version, terminal: version })
   assert.equal(products.mcpServers(record, 'codex-cli'), null, 'versions unknown')
@@ -175,6 +175,37 @@ test('the stored result shows a state and an action, and only a claude-code laun
   assert.equal(products.view(record).agentDesktop.state, 'needs-person', 'a run that could not answer keeps the previous state')
   products.drop('mac')
   assert.equal(products.view(record), null)
+})
+
+test('the Code Mode gateway has its own folder per pin, needs Node 24 and passes the stdio gate', async t => {
+  const home = await temp(t), installs = []
+  const at = join(home, '.bellteam', 'products', 'codemode', '0.1.0'), dir = join(at, 'lib', 'node_modules', 'mcp-lazy-codemode')
+  const exec = (command, args) => {
+    if (args[0] === 'install' && args.at(-1) === 'mcp-lazy-codemode@0.1.0') {
+      installs.push(args[3])
+      mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, 'package.json'), JSON.stringify({ version: '0.1.0', bin: { 'mcp-lazy-codemode': 'src/cli.mjs' } }))
+      return { status: 0, stdout: '' }
+    }
+    return args[0] === join(dir, 'src', 'cli.mjs') ? { status: 0, stdout: 'mcp-lazy-codemode 0.1.0\n' } : { status: 1, stdout: '' }
+  }
+  const run = nodeVersion => upkeep({ kitetab: '1.0.2', agentDesktop: '1.4.1', codemode: '0.1.0' }, { platform: 'linux', arch: 'x64', home, env: {}, execPath: '/n', nodeVersion, exec })
+  const old = await run('22.1.0')
+  assert.deepEqual([old.codemode.reason, old.kitetab.reason, installs.length], ['NODE_TOO_OLD', 'NPM_INSTALL_FAILED', 0])
+  const ready = { state: 'ready', version: '0.1.0', command: '/n', args: [join(dir, 'src', 'cli.mjs')] }
+  assert.deepEqual((await run('24.0.0')).codemode, ready)
+  await run('24.0.0')
+  assert.deepEqual(installs, [at], 'installed once')
+
+  let answer = { kitetab: { state: 'failed' }, agentDesktop: { state: 'failed' }, codemode: ready, kiterecall: { state: 'failed' } }
+  const { products } = upkeepFor(() => answer)
+  products.start(record); await products.settled()
+  assert.deepEqual(products.codeMode(record, 'codex-cli', { container: '0.71.0', terminal: '0.71.0' }), { command: '/n', args: ready.args })
+  assert.equal(products.codeMode(record, 'codex-cli'), null, 'versions unknown')
+  assert.equal(products.mcpServers(record, 'claude-code'), null, 'the gateway is not a product MCP server')
+  answer = { ...answer, codemode: { state: 'failed', reason: 'NODE_TOO_OLD' } }
+  products.start(record); await products.settled()
+  assert.equal(products.codeMode(record, 'claude-code'), null)
+  assert.match(products.view(record).codemode.action, /24以上/)
 })
 
 test('a result stored by the earlier program is not handed out', async t => {

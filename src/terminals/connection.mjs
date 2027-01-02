@@ -599,6 +599,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       const container = harness === 'claude-code' ? null : await native.containerAitermVersion?.().catch(() => null)
       if (!current()) throw failure('TERMINAL_UNAVAILABLE')
       const mcpServers = products.mcpServers(record, harness, { container, terminal: aitermVersion })
+      const codeMode = products.codeMode(record, harness, { container, terminal: aitermVersion })
       return {
         terminal: { ref: binding.ref, target: { host: record.host, user: record.user, port: record.port }, trustRevision: record.hostTrust.revision,
           ...(binding.credential ? { credential: binding.credential } : { credentialRevision: binding.credentialRevision }),
@@ -610,6 +611,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
         ...(codexHomeFallback ? { codexHomeFallback } : {}),
         ...(aitermVersion ? { aitermVersion } : {}),
         ...(mcpServers ? { mcpServers } : {}),
+        ...(codeMode ? { codeMode } : {}),
         ...inputFields
       }
     } catch (error) { if (error.code !== 'TARGET_MISMATCH' && error.code !== 'AGENT_AUTH_REQUIRED' && current()) want(terminalId); throw error }
@@ -765,7 +767,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     if (!built.remote) return { reason: built.reason }
     if (!await docsPinned(place.record.terminalId, place)) return { reason: 'TERMINAL_TARGET_CHANGED' }
     const answer = await native.runRemote({ remote: built.remote, os: place.record.os, cwd: place.cwd, ...remoteCommand(mode, place.dir),
-      input: mode === 'import' || mode === 'mirror' ? JSON.stringify(bundle) : mode === 'write' || mode === 'remove' || mode === 'hooks' || mode === 'harness-hooks' ? bundle : '', timeoutMs: mode === 'remove' ? 20_000 : DOCS_MAX_MS, maxBuffer: Math.ceil(LIMITS.bytes * 1.4) + 65536 })
+      input: mode === 'import' || mode === 'mirror' ? JSON.stringify(bundle) : mode === 'write' || mode === 'remove' || mode === 'hooks' || mode === 'harness-hooks' || mode === 'code-mode' ? bundle : '', timeoutMs: mode === 'remove' ? 20_000 : DOCS_MAX_MS, maxBuffer: Math.ceil(LIMITS.bytes * 1.4) + 65536 })
     if (answer.exitCode !== 0) return { reason: answer.exitCode === 127 ? 'DOCS_NODE_UNAVAILABLE' : 'DOCS_IO_FAILED' } // 127 = the shell found no node
     let parsed = null
     try { parsed = JSON.parse(String(answer.stdout).trim().split('\n').at(-1)) } catch {}
@@ -924,6 +926,27 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     }
   })
 
+  // terminals.project.writeCodeModeManifest: the seat's gateway manifest in the Bot folder, same guard and transport. The text is kept as given
+  // and the file name follows it, so a seat never has its manifest changed under it. Answers {path}; reasons, never throws.
+  const writeCodeModeManifest = request => track(async () => {
+    const { terminalId, botId, manifest } = request ?? {}
+    if (typeof terminalId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(terminalId) || typeof botId !== 'string' || !BOT_ID.test(botId) || manifest === null || typeof manifest !== 'object' || Array.isArray(manifest))
+      throw Object.assign(new Error('writeCodeModeManifest needs a terminal id, a botId and a manifest object'), { code: 'INVALID_CODE_MODE_MANIFEST', status: 400 })
+    const result = { terminalId, botId, observedAt: now().toISOString(), reason: null }
+    const data = Buffer.from(JSON.stringify(manifest))
+    if (data.length > LIMITS.file) return { ...result, reason: 'DOCS_TOO_LARGE' }
+    try {
+      const { botPath, failed, ...at } = await writePlace(terminalId, botId)
+      if (failed) return { ...result, ...failed }
+      const written = await docsRun({ ...at, dir: botPath }, 'code-mode', data)
+      if (written.reason && !NO_REMOTE_IO.has(written.reason)) remembered.delete(folderKey(terminalId, botId))
+      return written.reason ? { ...result, reason: written.reason } : { ...result, ...written.ok }
+    } catch (error) {
+      remembered.delete(folderKey(terminalId, botId))
+      return { ...result, reason: thrownReason(error) }
+    }
+  })
+
   // S6: the member editor's folder picker. Read only; an unreachable terminal is a reason, never an empty list.
   const folders = request => {
     const { terminalId, path = null } = request ?? {}
@@ -1052,6 +1075,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     removeInstructions,
     writeClaudeHooks,
     writeHarnessHooks,
+    writeCodeModeManifest,
     folders,
     authorize,
     generation: terminalId => generations.get(terminalId) ?? 0,

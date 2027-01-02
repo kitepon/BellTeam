@@ -28,7 +28,7 @@
   "secret.label": "端末 {id} の{kind}",
   "secret.loginLabel": "端末 {id} の{os}のログインパスワード",
   "folder.insideGit": "{os}のこのフォルダはGitリポジトリの中にあります。リポジトリの外のフォルダを選んでください。",
-  "products.node": "この端末のNode.jsを22以上に更新してください。",
+  "products.node": "この端末のNode.jsを{version}以上に更新してください。",
   "products.install": "この端末でのインストールに失敗しました。次の起動でもう一度試します。",
   "products.addon": "KiteTab の設定: この端末で npx kitetab@latest setup を実行し、 https://chromewebstore.google.com/detail/kitetab/ondgfinoneeljdegepkelifjkkhloleg から Chrome に KiteTab を追加して、そのポップアップで同意してください。",
   "products.openChrome": "Chrome を開き、KiteTab拡張で同意すると KiteTab が使えます。",

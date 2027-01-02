@@ -28,7 +28,7 @@
   "secret.label": "{id} terminál – {kind}",
   "secret.loginLabel": "{id} terminál – {os} bejelentkezési jelszava",
   "folder.insideGit": "Ez a mappa a(z) {os} eszközön egy Git-tárolón belül van. Válasszon tárolón kívüli mappát.",
-  "products.node": "Frissítse a Node.js-t ezen a terminálon 22-es vagy újabb verzióra.",
+  "products.node": "Frissítse a Node.js-t ezen a terminálon {version}-es vagy újabb verzióra.",
   "products.install": "A telepítés sikertelen volt ezen a terminálon. A következő indításkor újra megpróbáljuk.",
   "products.addon": "A KiteTab beállítása: futtassa ezen a terminálon a npx kitetab@latest setup parancsot, adja hozzá a KiteTabet a Chrome-hoz innen: https://chromewebstore.google.com/detail/kitetab/ondgfinoneeljdegepkelifjkkhloleg , majd adja meg a hozzájárulást a felugró ablakában.",
   "products.openChrome": "A KiteTab akkor működik, ha a Chrome nyitva van, és a KiteTab bővítményt elfogadták.",

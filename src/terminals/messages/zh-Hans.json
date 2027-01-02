@@ -28,7 +28,7 @@
   "secret.label": "终端 {id} 的{kind}",
   "secret.loginLabel": "终端 {id} 的 {os} 登录密码",
   "folder.insideGit": "此文件夹位于 {os} 上的 Git 仓库内。请选择任何仓库之外的文件夹。",
-  "products.node": "请将此终端的 Node.js 更新到 22 或更高版本。",
+  "products.node": "请将此终端的 Node.js 更新到 {version} 或更高版本。",
   "products.install": "在此终端上安装失败。下次启动时会重试。",
   "products.addon": "设置 KiteTab：在此终端上运行 npx kitetab@latest setup ，从 https://chromewebstore.google.com/detail/kitetab/ondgfinoneeljdegepkelifjkkhloleg 将 KiteTab 添加到 Chrome，并在其弹出窗口中同意。",
   "products.openChrome": "打开 Chrome 并在 KiteTab 扩展中同意后，即可使用 KiteTab。",
