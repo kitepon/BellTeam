@@ -434,6 +434,7 @@ views {
     system.p_internet <- integration.seat '400 unresolved seat, 403 FORK_USER_TOOL_NOT_ALLOWED on /mcp/user/<name>, 404 unknown session so the client initializes again, 405 GET'
     integration.seat -> integration.assembly '/mcp/user/<name>: resolveInternalSeat refuses owner/fork, forwards {botId, sessionName:"bridge:"+botId} to userToolRelay (idle TTL cleanup)'
     integration.seat -> integration.assembly 'tool call runs under the bot actor, or the owner actor'
+    integration.seat -> lattice 'read_diagrams (readOnlyHint: true, main/clone/fork): early 200 text/event-stream + 15s keepalive + 180s self-exit, delegates via lattice-facade with AbortSignal'
     integration.seat -> members 'Owner seat: list_bots'
     integration.seat -> conversation 'Owner seat: sendmessage from user (not to user, no image) and list_messages'
     system.p_internet <- integration.seat 'other Owner seat tools: OWNER_SEAT_TOOL_REFUSED'

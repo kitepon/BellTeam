@@ -129,6 +129,30 @@ BellTeamMCPは1つのコネクタのまま、既定席（`BELLTEAM_DEFAULT_SEAT`
 - 状態の持ち主: `userToolRelay`のメモリのみ（`lastUsedAt`・ホストMap。本体再起動で消え、永続状態や秘密を持たない）。
 - 協調的信頼境界（SEC-247）: Hop Bは単一の共有Owner OAuth 2.1トークン下で`seatId`を指定する。影響範囲は外部から再作成可能なNotebookLMソース操作（`notebook_delete`無効）に限定され、橋は`owner`と`*-fork-<12hex>`を拒否し、`internal-extras`側のtier制限で保護する。
 
+### Read-only `read_diagrams` MCP tool & early SSE header flush (design `diagrams-auditors-rollout-20270102/d2b-molly-design`)
+
+Design only (no code edits yet; ready for consolidated Eternity audit `a0-eternity-audit`). Coordinates with Flora (`d2a-flora-design`, `lattice` backend port & exact schema) and Sin (`d2d-sin-design`, `BellTeamMCP` passthrough).
+
+- **Tool surface & seat access (`src/seat-mcp.mjs` + `src/mcp-tools.mjs` + `src/lattice/mcp.mjs`)**:
+  - Name: `read_diagrams`, annotated `readOnlyHint: true` (registered in `latticeTools` / `latticeToolHandlers` alongside `lattice`, routed through `context.lattice`). Exact input/output schema is owned by Flora (`d2a-flora-design`).
+  - Allowed seats: registered main `bot-*`, active `*-clone-<12hex>`, and `ask_readonly` `*-fork-<12hex>` seats — including `gemini-web` (via `BellTeamMCP` passthrough) and remote-terminal seats (`/api/seat-mcp`).
+  - Refused seats: `owner` (`OWNER_SEAT`) -> `OWNER_SEAT_TOOL_REFUSED` (same as `lattice`: Owner seat exposes only `sendmessage`, `list_bots`, `list_messages`); unresolved seat -> `400 BELLTEAM_SEAT_UNRESOLVED`.
+  - `forkWritesProject`: `false`; `cloneRefusal`: `false` (strictly read-only). Never arms send/add gates or mutates charts/repositories.
+  - Missing/unavailable backend (`context.lattice` absent or throws): returns typed `LATTICE_UNAVAILABLE` with `cause`.
+- **Facade delegation (`src/lattice-facade.mjs`)**:
+  - Pass-through read method in `LATTICE_READ_METHODS` delegating to Flora's `d2a-flora-design` backend port, running outside the per-project write lane (parallel with other reads).
+  - Forwards `AbortSignal` (`{ signal }`) so client disconnect or timeout cancels the child read without logging an outage.
+- **Early `200 text/event-stream` SSE header flush (fixes `BELLTEAM_BRIDGE_TIMEOUT_SEC = 60` header wait)**:
+  - **Root constraint**: `StreamableHTTPServerTransport` (`src/seat-mcp.mjs:425,432`) uses `enableJsonResponse: true`, buffering HTTP response headers until `tools/call` finishes. During cold `diagrams` AST indexing (>60 s), `auth-mediation` F14 (`timeoutSec` capped at **60 s** for response headers) aborts the bridge request before headers arrive, even though `HTTP_IDLE_MS = 300 s` governs body streaming once headers are flushed.
+  - **Behavior**: Keep `enableJsonResponse: true` for all other tools (zero change to existing fast calls). For a `POST` `tools/call` with `params.name === 'read_diagrams'` where `Accept` includes `text/event-stream`:
+    1. Immediately flush `200 OK` with `content-type: text/event-stream; charset=utf-8`, `cache-control: no-cache`, `connection: keep-alive` (plus `mcp-session-id` when inside a session) via `response.flushHeaders()`.
+    2. Emit an SSE comment keepalive `: keepalive\n\n` every **15 s** while the call is pending (well under `HTTP_IDLE_MS = 300 s` and proxy idle timeouts).
+    3. On completion (or handler error, since headers are already sent), emit one MCP Streamable HTTP JSON-RPC frame `event: message\ndata: <JSON-RPC response>\n\n` and call `response.end()`.
+    4. **Bounded self-exit & cancellation**: On `response.once('close')` or request abort, clear the keepalive timer and abort the `AbortController` passed as `{ signal }` to `lattice-facade`. Enforce a bounded self-exit timer (`READ_DIAGRAMS_TIMEOUT_MS = 180_000`, well under `HTTP_ANSWER_SECONDS = 3600`) that aborts the signal, emits a JSON-RPC timeout error frame, and closes the stream.
+    5. When `Accept` omits `text/event-stream`, fall through to the existing `enableJsonResponse: true` path unchanged.
+  - **State owner**: none in `integration` (per-request timer + `AbortController` only, always cleaned up in `finally` / `close`).
+  - **Bridge compatibility (Sin `d2d-sin-design`)**: `BellTeamMCP` parses both `application/json` and `text/event-stream` (`event: message` / `data:`), keeping `auth-mediation` F14 `timeoutSec <= 60` unchanged because headers arrive immediately (<1 s).
+
 ## P-CDP upgrade route (browser README "P-CDP", 2026-12-28)
 
 Entry: WebSocket upgrade `/api/browser/cdp` with `X-Bellteam-Seat`, on the internal listener only, exact URL (no query). The parent resolves the seat (a fork is its Bot) and calls `browser.upgradeCdp(request, socket, head, {botId})`, with `botId` or null; the browser answers every refusal itself (`BELLTEAM_SEAT_UNRESOLVED` 403 and the rest). A failed seat resolution (execution unavailable) closes the socket. Every other upgrade on the internal listener stays 403; the public listener does not serve this path to a seat. State: none in the parent.
