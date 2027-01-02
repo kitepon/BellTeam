@@ -290,6 +290,14 @@ views {
     apple.screens <- apple.core 'the room in the list with its recent message kept; on a failure the input stays'
   }
 
+  dynamic view apple_room_pin {
+    title 'Pin a room and show whether its members are running'
+    apple.screens <- apple.core 'room row: lamp from the member list by memberIds (working, else online, else off), from the room list fields before the members are read; pin mark and pinned rooms on top'
+    apple.screens -> apple.core 'long press or right click: pin or unpin, only when the server sends pinned'
+    apple.core -> integration.p_http_sse 'PATCH /api/rooms/:id {pinned}, once'
+    apple.screens <- apple.core 'pinned and pinnedAt of the answer on the row; on a failure the row stays and an alert shows the reason'
+  }
+
   dynamic view apple_member_delete {
     title 'Delete a member or a room'
     apple.screens -> apple.core 'confirm the deletion'

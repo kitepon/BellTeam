@@ -242,6 +242,8 @@ BellBotTests 26ファイル、BellBotUITests 19ファイル、Tests 2ファイ�
 | --- | --- |
 | testPinnedFirstOrdersByPinTimeThenIdAndKeepsTheRest | ピン済みを`pinnedAt`昇順・同時刻は`id`で先頭へ、残りは元の順（a480）。`isPinned`は`pinnedAt`の有無 |
 | testBodyWithoutPinsIsUnchanged | `pinnedAt`の無い（旧本体の）名簿は並びを変えない |
+| RoomPinTests.testPinnedRoomsComeFirstAndOldBodiesHaveNoPin | ピン済みの部屋を`pinnedAt`昇順で先頭へ。`pinned`の無い本体ではnil |
+| RoomPinTests.testLampFollowsMembersAndFallsBackUntilTheyAreRead | 稼働丸は参加メンバー（削除中を除く）から。名簿を読む前は部屋の`online`・`working` |
 
 ### BotStopTests.swift
 
