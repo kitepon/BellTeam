@@ -33,7 +33,9 @@ ARG NPM_BUNDLED_MINIMATCH_VERSION=11.0.31
 ARG NPM_BUNDLED_TAR_VERSION=7.5.24
 ARG NPM_BUNDLED_POSTCSS_SELECTOR_PARSER_VERSION=7.1.8
 COPY scripts/patch-npm-bundled.sh /usr/local/share/patch-npm-bundled.sh
-RUN npm install --global npm@latest corepack@latest throughline@latest mcp-lazy-codemode@latest "aiterm-mcp@${AITERM_MCP_VERSION}" "kitetab@${KITETAB_VERSION}" \
+# Floors for fixes a Body must not ship without (throughline prune lock, aiterm Stop); npm still takes the latest release that satisfies them.
+RUN aiterm="$AITERM_MCP_VERSION"; if [ "$aiterm" = latest ]; then aiterm='>=0.70.223'; fi; \
+  npm install --global npm@latest corepack@latest 'throughline@>=0.32.1' mcp-lazy-codemode@latest "aiterm-mcp@$aiterm" "kitetab@${KITETAB_VERSION}" \
   && npm --version && corepack --version && throughline --version && kitetab --version && mcp-lazy-codemode --version \
   && node -e 'for (const name of ["aiterm-mcp"]) console.log(name, require("/usr/local/lib/node_modules/" + name + "/package.json").version)' \
   && node -e 'const e=require("/usr/local/lib/node_modules/aiterm-mcp/package.json").exports;if(!e["./native-entry"])process.exit(1)' \
