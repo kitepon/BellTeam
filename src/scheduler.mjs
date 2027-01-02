@@ -442,7 +442,7 @@ export class BotScheduler {
       if (value?.exitCode === 0 && code !== 'LATTICE_WRITE_PENDING') return { ok: true, value }
       if (add) {
         const refused = Number.isInteger(value?.exitCode) && value.exitCode !== 0 && code !== 'LATTICE_WRITE_PENDING'
-        return { ok: false, reason: code ?? (refused ? `exit ${value.exitCode}` : 'LATTICE_RESULT_MISSING'), outcome: refused ? 'not_accepted' : 'unknown' }
+        return { ok: false, reason: code ?? (refused ? `exit ${value.exitCode}` : 'LATTICE_RESULT_MISSING'), outcome: refused ? 'not_accepted' : 'unknown', ...(refused && { value }) }
       }
       return { ok: false, reason: code ?? `exit ${value?.exitCode}`, value }
     } catch (error) {

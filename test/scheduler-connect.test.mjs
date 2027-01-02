@@ -43,14 +43,15 @@ test('L21 waits once only for add and distinguishes refusal from ambiguous compl
     assert.deepEqual(await run(args), { ok: true, value: answer })
   }
   for (const [reply, reason, outcome] of [
-    [{ exitCode: 2, result: { code: 'INVALID' } }, 'INVALID', 'not_accepted'],
+    [{ exitCode: 2, result: { code: 'INVALID', next_action: 'link the wait' } }, 'INVALID', 'not_accepted'],
     [new Error('unavailable', { cause: 'CHILD_NOT_ACCEPTED' }), 'unavailable', 'not_accepted'],
     [new Error('transport'), 'transport', 'unknown'],
     [null, 'LATTICE_RESULT_MISSING', 'unknown'],
     [{ exitCode: null, result: { code: 'LATTICE_WRITE_PENDING' } }, 'LATTICE_WRITE_PENDING', 'unknown'],
   ]) {
     answer = reply
-    assert.deepEqual(await run(args), { ok: false, reason, outcome })
+    // A refusal keeps Lattice's answer: the set_schedule caller is told its next_action.
+    assert.deepEqual(await run(args), { ok: false, reason, outcome, ...(reply?.exitCode === 2 && { value: reply }) })
   }
   assert.equal(calls.length, 7)
   for (const call of calls) assert.deepEqual(call, [{ from: bot.id, projectId: connect.project, args }, { waitForCompletion: true }])
