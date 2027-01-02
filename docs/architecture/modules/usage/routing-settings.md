@@ -75,19 +75,19 @@ Supports two mutually exclusive request shapes:
      "features": { "roomRouting": true, "cloneOffload": false, "connectionCheck": true }
    }
    ```
-   - `features.roomRouting` and `features.cloneOffload` are required. `features.connectionCheck` is an optional boolean: omitted (apps that predate it) keeps the saved value. Any other `features` key, or a non-boolean, returns `400 ROUTING_INPUT_INVALID`.
+   - `features.roomRouting` and `features.cloneOffload` are required. `features.connectionCheck` is an optional boolean: omitted (apps that predate it) is resolved in this order: `false` if `roomRouting` and `cloneOffload` are both `false`; `true` if this save is the first-key setup (no key before, at least one after) and `roomRouting` is `true`; otherwise the saved value. An explicit value always wins, also with both other switches off. Any other `features` key, or a non-boolean, returns `400 ROUTING_INPUT_INVALID`.
    - Values are trimmed; empty string after trim clears that key.
    - `geminiApiKey` and `typesafeApiKey` must be strings without `\0`; non-empty `geminiApiKey` matches `/^[\x21-\x7e]{1,512}$/u` (same rule as `openCodeCredit`).
    - Mixing legacy keys (`enabled`, `values`, `secretRequestId`) with structured keys (`revision`, `typesafeApiKey`, `geminiApiKey`, `priority`, `features`) returns `400 ROUTING_INPUT_INVALID`.
    - Stale `revision` returns `409 ROUTING_REVISION_CONFLICT` with the current `{ routing }` payload.
-   - If `(features.roomRouting || features.cloneOffload)` is `true` and zero keys remain configured after edits, returns `400 ROUTING_KEY_REQUIRED`. `connectionCheck` never requires a key (it is on by default and inert without one), so removing the last key still works.
+   - If `(features.roomRouting || features.cloneOffload)` is `true` and zero keys remain configured after edits, returns `400 ROUTING_KEY_REQUIRED`. `connectionCheck` never requires a key (it is inert without one), so removing the last key still works.
    - One configured key allows either `priority` value; runtime uses the configured provider.
 2. **Legacy compatibility (`1.0.27` apps)**:
    ```json
    { "enabled": true, "values": { "apiKey": "<optional>" } }
    ```
    - No structured keys or `revision`.
-   - Updates `typesafeApiKey` (if `values.apiKey` is present) and updates `features.roomRouting` (`enabled === false` sets `roomRouting`, `cloneOffload` and `connectionCheck` to `false`), preserving `geminiApiKey`, `priority`, and (when `enabled !== false`) `cloneOffload` and `connectionCheck`. Exception: `enabled === true` while all three features are `false` also sets `connectionCheck` back to its default `true`, so switching off and on in an app without the new toggle does not lose it.
+   - Updates `typesafeApiKey` (if `values.apiKey` is present) and updates `features.roomRouting` (`enabled === false` sets `roomRouting`, `cloneOffload` and `connectionCheck` to `false`), preserving `geminiApiKey`, `priority`, and (when `enabled !== false`) `cloneOffload` and `connectionCheck`. Exceptions: the first-key setup that ends with `roomRouting: true` also sets `connectionCheck: true`, and so does `enabled === true` while all three features are `false`, so switching off and on in an app without the new toggle does not lose it.
    - The generic `settings.update` path for `routing` applies the same three-feature rule.
    - Enforces the same zero-key rule (`400 ROUTING_KEY_REQUIRED`).
 
@@ -105,7 +105,7 @@ All files live under `shared/tools/bellteam-settings/` (directory mode `0700`, f
 | File | Contents | Purpose |
 | --- | --- | --- |
 | `settings.json` | `routing: { enabled, apiKey }` | Existing shape kept untouched for older servers. `apiKey` is the TypeSafe key (`""` if unset). On disk, `enabled` is `Boolean(typesafeApiKey.trim()) && (features.roomRouting || features.cloneOffload)` so a rolled-back older server never throws `FEATURE_SETTINGS_UNCONFIGURED` when only a Gemini key is configured. `connectionCheck` is deliberately not part of this on-disk value: an older server must not read it as room routing being on. |
-| `routing-config.json` | `{ schema: "bellteam.routing-config.v1", revision, priority, features: { roomRouting, cloneOffload }, connectionCheck }` | Non-secret structured routing config. `connectionCheck` is a top-level field, not inside `features`: the reader before this feature rejects any third `features` key (`routingFeaturesValid` requires exactly two), which after a rollback would discard `priority` and `cloneOffload`. Older servers ignore the top-level field; if one saves the file, the field is dropped and reads as `true` again after upgrading. |
+| `routing-config.json` | `{ schema: "bellteam.routing-config.v1", revision, priority, features: { roomRouting, cloneOffload }, connectionCheck }` | Non-secret structured routing config. `connectionCheck` is a top-level field, not inside `features`: the reader before this feature rejects any third `features` key (`routingFeaturesValid` requires exactly two), which after a rollback would discard `priority` and `cloneOffload`. Older servers ignore the top-level field; if one saves the file, the field is dropped, and after upgrading it follows the other two switches again. |
 | `routing-gemini-key.json` | `{ apiKey, revision }` | Google Gemini **Paid** API key for routing only, completely separate from `openCodeCredit`'s `opencode-key.json`. Deleted via `rm(..., { force: true })` when cleared. Ignored by older servers. |
 
 ### Migration on `initialize()`
@@ -113,11 +113,11 @@ All files live under `shared/tools/bellteam-settings/` (directory mode `0700`, f
 1. Read `routing-gemini-key.json`. `ENOENT` means no Gemini key. An unreadable/malformed file yields no Gemini key and records `FEATURE_KEY_UNREADABLE` on `routing` without failing startup.
 2. Read `routing-config.json`. `ENOENT` migrates from existing `settings.routing`:
    - `priority`: `"typesafe"`
-   - `features`: `{ roomRouting: settings.routing.enabled, cloneOffload: false, connectionCheck: true }`
+   - `features`: `{ roomRouting: settings.routing.enabled, cloneOffload: false, connectionCheck: settings.routing.enabled }`
    - `revision`: generated UUID v4 (persisted on first structured/legacy write or lazily if writable).
    An unreadable/malformed file falls back to the migrated defaults and records `ROUTING_CONFIG_UNREADABLE` on `routing` without failing startup.
-   A readable file without `connectionCheck` (written before this feature) reads as `connectionCheck: true`, with the same `revision`; a non-boolean value makes the file malformed.
-3. In memory, `enabled = hasAnyKey && (features.roomRouting || features.cloneOffload || features.connectionCheck)`. So a server that has a key and had both older switches off becomes `enabled` after upgrading, because `connectionCheck` defaults to on.
+   A readable file without `connectionCheck` (written before this feature) reads as `connectionCheck: roomRouting || cloneOffload`, with the same `revision`; a non-boolean value makes the file malformed.
+3. In memory, `enabled = hasAnyKey && (features.roomRouting || features.cloneOffload || features.connectionCheck)`. An absent `connectionCheck` follows the older switches, so upgrading never starts provider calls on a server that had routing off.
 4. Write order on save (same rollback discipline as `FeatureSettings.saveKey` for `openCodeCredit`): snapshot previous bytes -> write `routing-gemini-key.json` (if changed) -> write `routing-config.json` -> write `settings.json`. If a later write fails, restore prior files so disk state stays consistent.
 
 ### Secret handling
@@ -147,7 +147,7 @@ No credentials are read at `conversation` startup/ready, no credentials travel i
 | When | What `usage` does |
 | --- | --- |
 | no routing key is configured | `enabled: false`, no key leaves `usage`; `connectionCheck` keeps its value |
-| `routing-config.json` is unreadable | migrated defaults (`connectionCheck: true`) and `ROUTING_CONFIG_UNREADABLE`; startup goes on |
+| `routing-config.json` is unreadable | migrated defaults (`connectionCheck` following `roomRouting`) and `ROUTING_CONFIG_UNREADABLE`; startup goes on |
 | `routing-gemini-key.json` is unreadable | no Gemini key and `FEATURE_KEY_UNREADABLE`; startup goes on |
 | a write fails during `PATCH` | previous files are restored, memory and `revision` are unchanged, the request fails |
 | `routing.changed` is not acknowledged | the saved value stays, `FEATURE_APPLY_FAILED` is recorded on `routing` |
