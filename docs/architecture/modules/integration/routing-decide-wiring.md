@@ -39,6 +39,7 @@ The connection check can refuse `todo connect condition add` (`LATTICE_CONNECTIO
 | Update of a connected schedule | save only; the registry refuses a changed `connect` | - | - |
 
 - An update adds first because a saved `connect` cannot be taken off again (`SCHEDULE_CONNECT_CHANGE_REFUSED`), so restoring after the save is not possible.
+- The add's `--reason` is `schedule.name || 'command schedule'`, never `schedule.command`: Lattice records the reason and sends it to the provider as `connectionReason`, and on an update it sees only the old stored row, so it cannot filter a command out.
 - A save that fails after an accepted add is followed by `todo connect condition remove`.
 - `SCHEDULE_CONNECT_FAILED` carries the refusal's `next_action` in its message and as a property. `members` must return it from `BotScheduler.runLattice` for a refused add (`src/scheduler.mjs`, today dropped).
 - shortcut: a parent that stops between the add and the save leaves a connection to an unconnected schedule; `todo connect condition remove` clears it. Make it durable only if this is ever seen.
