@@ -81,7 +81,7 @@ public sealed class RoutingSettingsEditorTests
         ById<TextBox>(page, "routing-gemini-key").Text = "";  Dispatcher.UIThread.RunJobs();
         Save(page);
         await Until(() => server.Writes.Count == 1);
-        Assert.Equal("""/api/settings/routing {"revision":"r1","typesafeApiKey":"","features":{"roomRouting":false,"cloneOffload":false}}""", server.Writes[0]);
+        Assert.Equal("""/api/settings/routing {"revision":"r1","typesafeApiKey":"","priority":"typesafe","features":{"roomRouting":false,"cloneOffload":false}}""", server.Writes[0]);
         window.Close();
     });
 
@@ -100,7 +100,7 @@ public sealed class RoutingSettingsEditorTests
         Assert.Equal("gemini", Assert.IsType<FormOption>(ById<ComboBox>(page, "routing-priority").SelectedItem).Id);
         Save(page);
         await Until(() => server.Writes.Count == 2);
-        Assert.Equal("""/api/settings/routing {"revision":"r2","geminiApiKey":"paid-key","features":{"roomRouting":true,"cloneOffload":true}}""", server.Writes[1]);
+        Assert.Equal("""/api/settings/routing {"revision":"r2","geminiApiKey":"paid-key","priority":"gemini","features":{"roomRouting":true,"cloneOffload":true}}""", server.Writes[1]);
         await Until(() => string.IsNullOrEmpty(key.Text));
         window.Close();
     });
