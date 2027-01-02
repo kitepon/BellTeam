@@ -250,7 +250,7 @@ const headOf = stdout => {
 // A process that ends mid-run never reaches `finally`; a live bundle is gone within RUN_MS, so older files are orphans.
 export async function sweepBundles(dir, { now = Date.now(), maxAgeMs = 3600000 } = {}) {
   for (const name of await readdir(dir).catch(() => [])) {
-    if (!/\.bundle(\.tmp(\.shallow)?)?$/u.test(name)) continue
+    if (!/\.bundle(\.tmp(\.shallow)?)?(\.lock)?$/u.test(name)) continue
     const found = await stat(join(dir, name)).catch(() => null)
     if (found && now - found.mtimeMs > maxAgeMs) await rm(join(dir, name), { recursive: true, force: true }).catch(() => {})
   }

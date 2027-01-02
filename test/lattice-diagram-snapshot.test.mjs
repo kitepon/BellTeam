@@ -388,7 +388,7 @@ test('sweepBundles removes only old bundle leftovers', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'bundle-sweep-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   await mkdir(join(dir, 'a.1.2.bundle.tmp.shallow'))
-  for (const name of ['a.1.2.bundle.tmp', 'a.bundle', 'keep.txt']) await writeFile(join(dir, name), '')
+  for (const name of ['a.1.2.bundle.tmp', 'a.1.2.bundle.tmp.lock', 'a.bundle', 'keep.txt']) await writeFile(join(dir, name), '')
   await sweepBundles(dir)
   assert.equal(existsSync(join(dir, 'a.bundle')), true, 'a live bundle stays')
   await sweepBundles(dir, { now: Date.now() + 7200000 })
