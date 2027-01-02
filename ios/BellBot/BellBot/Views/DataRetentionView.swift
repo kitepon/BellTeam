@@ -26,7 +26,7 @@ struct DataRetentionPage: View {
                     Task { await save() }
                 }
                 .disabled(choice.isEmpty)
-            } else {
+            } else if home.retentionFailed {
                 SettingsMainButton(title: String(localized: "読み直す"), identifier: "retention-reload") { Task { await home.loadRetention() } }
             }
         } content: {
@@ -45,8 +45,10 @@ struct DataRetentionPage: View {
                 if choice == "drive" { driveCard(status.destinations["drive"]) }
                 daysCard
                 if let run = status.lastRun { lastRunCard(run) }
-            } else {
+            } else if home.retentionFailed {
                 SettingsBanner(message: String(localized: "古いデータの設定を読み込めませんでした。"))
+            } else {
+                ProgressView().frame(maxWidth: .infinity).accessibilityIdentifier("retention-loading")
             }
         }
         .task {
@@ -210,7 +212,7 @@ struct DataRetentionPage: View {
         switch kind {
         case "chat": String(localized: "会話の履歴")
         case "workdirs": String(localized: "作業フォルダ")
-        case "transcripts": String(localized: "AIの作業記録")
+        case "transcripts": String(localized: "AIの実行記録")
         case "projects": String(localized: "ダウンロードしたライブラリと生成物")
         case "throughline": String(localized: "AIの作業記憶（Throughline）")
         default: String(localized: "工程表の履歴")
