@@ -1,0 +1,13 @@
+# The same check for another repository's pull requests. How to use it: writing.md, "Check pull requests".
+name: Diagrams check
+description: Refuses a pull request that adds a mismatch between the diagrams and the code.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: '26'
+    - shell: bash
+      run: |
+        npm ci --prefix "$GITHUB_ACTION_PATH" --no-audit --no-fund
+        node "$GITHUB_ACTION_PATH/bin/diagrams.mjs" check --base "origin/$GITHUB_BASE_REF"

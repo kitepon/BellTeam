@@ -14,7 +14,7 @@ Opaque authorization, leases, callbacks, SDK request context and actual-completi
 
 The product boundary includes the body and its separately versioned updater companions. Requests and responses are separate from SSE invalidation and provider/native outcomes.
 
-The connections of each module are drawn in its `module.c4`: `diagrams show` lists the views (see the [guide](modules/diagrams/writing.md)).
+The connections of each module are drawn in its `module.c4`: `diagrams show` lists the views (see the [guide](../../diagrams/writing.md)).
 
 ## External product connections (Owner 2026-11-14, task a105)
 

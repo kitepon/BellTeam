@@ -44,6 +44,8 @@ model {
     bugLocks = store 'bug lock files'
     gateEntries = store 'diagram gate entries'
     snapshot = store 'diagram snapshot'
+    codeChartsStore = store 'code-charts.json'
+    diagramBundles = store 'diagram-bundles'
   }
 
   lattice.body -[wire]-> lattice.child 'private IPC: root calls' {
@@ -75,6 +77,8 @@ model {
   lattice.body -[writes]-> lattice.bugLocks { metadata { caller 'src/lattice/bug-lock.mjs#recordBugLock' } }
   lattice.diagram -[writes]-> lattice.gateEntries { metadata { caller 'src/lattice/diagram-gate.mjs#apply' } }
   lattice.diagram -[writes]-> lattice.snapshot { metadata { caller 'src/lattice/diagram-snapshot.mjs#replace' } }
+  lattice.core -[writes]-> lattice.codeChartsStore { metadata { caller 'src/lattice/code-chart.mjs#writeMap' } }
+  lattice.diagram -[writes]-> lattice.diagramBundles { metadata { caller 'src/lattice/diagram-snapshot.mjs#buildWithBundle' } }
 
   lattice.runner -[wire]-> lattice-product.p_contract_lattice_cli_only_k1_k8_a102_charts_list 'lattice CLI' {
     metadata { caller 'src/lattice/cli.mjs#createLatticeCli' }
@@ -235,7 +239,9 @@ views {
     lattice.core -> lattice.diagram 'held tasks of every chart'
     lattice.diagram -> lattice.gateEntries 'one file per seat session'
     lattice.child -> auth-mediation.p_repo_read_parent_only_reporead_acquire_the_body_ 'diagrams.credential (private repository)'
-    lattice.diagram -> system.p_programs 'git fetch, diagrams snapshot'
-    lattice.diagram -> lattice.snapshot 'snapshot.json'
+    lattice.core -> lattice.codeChartsStore 'per-chart repo bindings (code-charts.json)'
+    lattice.diagram -> lattice.diagramBundles 'credential-free git bundle (private repository)'
+    lattice.diagram -> system.p_programs 'git fetch, /usr/local/bin/diagrams snapshot'
+    lattice.diagram -> lattice.snapshot 'diagram-snapshots/<projectId>.json'
   }
 }

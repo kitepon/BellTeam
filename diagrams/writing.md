@@ -1,8 +1,79 @@
 # How to write and check a diagram
 
-For the owner of a module. The contract behind it is in [README.md](README.md). A complete example is this module itself: [module.c4](module.c4). A module with a saved state machine and several processes: [seat-clones](../seat-clones/module.c4).
+For the owner of a module. When to read, change and check a diagram is in [SKILL.md](SKILL.md), beside this page.
 
-Run the command inside your clone: `node /srv/bellteam/shared/tools/diagrams/bin/diagrams.mjs <command>`, below written as `diagrams`. On a remote seat use the clone's own copy: once `npm ci --prefix diagrams`, then `node diagrams/bin/diagrams.mjs`. When to read, change and check a diagram is in the skill [`diagrams`](../../../../diagrams/SKILL.md).
+Run `diagrams <command>` inside your clone; `diagrams --help` lists the commands. Where it is not installed, for example on a remote terminal, see [Without the installed command](#without-the-installed-command).
+
+## Start in a new repository
+
+1. Create `docs/architecture/house.c4` at the root of the repository with this text, unchanged:
+
+```likec4
+// The kinds every module.c4 may use. Meaning and rules: the guide of the diagrams command
+specification {
+  element module {
+    notation 'Module'
+  }
+  element external {
+    notation 'App or other product'
+    style { color muted }
+  }
+  element port {
+    notation 'Public entry'
+    style { color secondary }
+  }
+  element part {
+    notation 'Inner function block'
+  }
+  element store {
+    notation 'Saved or shared data'
+    style { shape cylinder }
+  }
+  relationship calls
+  relationship injected { line dotted }
+  relationship wire { line solid }
+  relationship reads
+  relationship writes
+  relationship unclassified { color red }
+}
+
+// Where a connection ends when no module here owns the other side.
+model {
+  system = external 'Operating system and internet' {
+    p_programs = port 'other programs, for example git'
+    p_internet = port 'services on the internet without a module here'
+  }
+}
+
+views {
+  view index {
+    title 'All modules'
+    include *
+  }
+}
+```
+
+2. For each module, a directory `docs/architecture/modules/<id>/` with two files. `module.json`:
+
+```json
+{ "owner": "name of the owner", "botId": "bot-...", "external": false, "source": ["src/example/"] }
+```
+
+   `botId` may be missing; then nobody is told of a mismatch on main. An app or product whose code is elsewhere has `"external": true` and no `source`. `module.c4` begins with `model { example = module 'Example' { description '...' } }`.
+
+3. `diagrams check --all` lists what each module still lacks. Draw one module after the other; nothing that was there before is refused.
+4. Add the [pull request check](#check-pull-requests).
+
+- **Every path starts at the root of the repository**, also when the product lies in a directory of it: `"source": ["apps/shop/src/"]`.
+- The command reads what Git tracks or would add. If `.gitignore` admits only listed paths, admit `docs/architecture/` and the `*.machine.json` files.
+- Tests are left out: `test/`, `tests/`, `__tests__/`, `...Tests/`, `*.test.*`, `*.spec.*`, `*_test.*`, `test_*.py`, `conftest.py`. So are copies of outside documents below `rag/`.
+- How much is compared depends on the language:
+
+| Language | Compared |
+|---|---|
+| JavaScript, TypeScript, Python | imports in both directions, connections to other processes and the network, `path#symbol`, machines |
+| C#, Swift | the same, but not every use is certain; what is not is counted as "not judged" |
+| C, C++, Java, Kotlin, Go, Rust, Ruby, PHP, Dart and others | `path#symbol` and machines. A connection that nobody drew is **not found** |
 
 ## The files
 
@@ -21,7 +92,7 @@ Every fact stands in one of them. Do not draw a second picture in a README, `dia
 1. Edit `module.c4` or the machine file, and the code.
 2. Run `diagrams check`. It compares your working tree, committed or not, and lists only what your change adds.
 3. For each entry, do what the line with `->` says, or change the code.
-4. `diagrams show` lists the views; `diagrams show <id>` prints one as Mermaid. `npx likec4 start docs/architecture` shows them in a browser.
+4. `diagrams show` lists the views; `diagrams show <id>` prints one as Mermaid. `npx likec4@1.62.0 start docs/architecture` shows them in a browser.
 
 The same check runs on the pull request. A change that alters no connection, flow or state asks nothing of you.
 
@@ -71,7 +142,7 @@ The names are invented. The id of a module is the name of its directory. The id 
 
 | Kind | Meaning | You write | What is checked |
 |---|---|---|---|
-| `module`, `external` | a BellTeam module; an app or another product | `description` | it has a `module.json` with the same `external` |
+| `module`, `external` | a module of this repository; an app or another product | `description` | it has a `module.json` with the same `external` |
 | `port` | a public entry. Its id begins with `p_` | `entry`: `path#symbol`, a whole file `path`, or a directory `path/`; one or several. A file or directory says that everything in it is public, so keep that for shared libraries. A product without code here has no `entry` | the entry exists and belongs to the module |
 | `part` | an inner block; optional | `source`: files or directories of the module | with parts, every code file of the module is in exactly one, also a script under `docs/` |
 | `store` | saved or shared data | - | only one module writes to it |
@@ -85,7 +156,7 @@ The names are invented. The id of a module is the name of its directory. The id 
 - A connection starts at the module or at one of its parts. It ends at a port of another module, at a part of the same module, or at a store.
 - A connection to a part or store of the same module starts at a part, also in a flow. LikeC4 refuses it from the module itself, and from a part to itself ("Invalid parent-child relationship"). So a module with a store has at least one part.
 - When both ends of a process or IPC connection stand in the same part, give the side that runs in the other process its own part, for example its entry file. A part is made of whole files: when one file holds both ends, draw from its part to the part with the entry file of the other process.
-- **A call that passes through another process or module.** When your own code receives it there and calls on, draw both: a `wire` to that part of yours, and from it the connection to the provider (`seat-clones`: child to body, body to `lattice`). When another module only passes it on, draw one `wire` to the module that answers, with the name of the message as its label (`work-graph`: `'IPC effect members.list'`).
+- **A call that passes through another process or module.** When your own code receives it there and calls on, draw both: a `wire` to that part of yours, and from it the connection to the provider. When another module only passes it on, draw one `wire` to the module that answers, with the name of the message as its label.
 - When no module owns the other side, end it at `system.p_programs` (git, tar and so on) or `system.p_internet`.
 - A step of a flow needs a drawn connection of any kind. An answer is written with `<-` and needs none of its own. A step that comes in from another module needs the connection that its owner draws; until it exists, begin the flow at your own side and ask that owner.
 - `caller` and `callee` name the function that really does it. The check proves that it exists, not that it is the right one. Only where top-level code does the work, as in the entry file of a process, name the file without `#symbol`; a directory is refused.
@@ -126,34 +197,33 @@ A port and its `entry` belong to the owner of that module; do not edit their fil
 }
 ```
 
-```js
-import definition from './job.machine.json' with { type: 'json' }
-import { createRunner } from '../diagrams/runner.mjs'
+The running code loads this file, so the diagram cannot say anything else. There are two ways:
 
-const runner = createRunner(definition, {
-  guards: { hasRoom: event => event.count < 3 },
-  actions: { launch: event => start(event.job), stop: () => kill(), report: event => tell(event.error) },
-  saved: await readSaved(),                     // null at the first start
-  onChange: saved => writeSaved(saved),         // after every step
-  onSaveRejected: (saved, reason) => adopt(saved, reason), // look at what really runs and send the matching event
-})
-runner.send({ type: 'START', job, count })
-```
+- **In any language**: the program looks the next state up in the file. The machine is then [flat](#a-flat-machine-in-any-language).
+- **In JavaScript or TypeScript**: [XState](https://stately.ai/docs) v5 runs it, with everything that is allowed below: `createActor(createMachine(definition).provide({ guards, actions })).start()`. An actor restored from a saved snapshot does not start its `after` timers again, so keep a deadline of your own where a restart matters.
+
+A repository can have a runner of its own; its design page then says how to use it. In BellTeam that is `docs/architecture/modules/diagrams/README.md`, "Write a machine for the runner".
 
 - **Allowed**: `id`, `version`, `initial`, `states`, `type` (`parallel`, `final`), `on`, `always`, `after` in milliseconds, `onDone` of a state with states, `entry`, `exit`, `tags`, `description`; in a transition `target`, `guard`, `actions`, `reenter`, `description`. A transition is always an object. A guard or action is `{ "type": "name", "params": { } }`.
 - **Not allowed**: `invoke`, `context`, assignments, history, built-in `xstate.` actions. An action starts the work, and its result comes back as an event. Data stays in your store.
-- **Guards and actions** get `(event, params)`: the event that started the step, `{ "type": "after", "state", "delay" }` for a timer, or `{ "type": "start" }`.
 - **A way out**: every state that is not final has `after` on itself or a parent, or the tag `open-ended` and a `description` that says what ends it.
-- **An event without a transition in the current state changes nothing and reports nothing.** When the code you replace refused or logged such a case, keep that: look at `on` of the current state and its parents in the definition before you send, as `nextState` in [`manager.mjs`](../../../../src/seat-clones/manager.mjs) does.
-- **A store that was written without a machine** can stay as it is. Build `saved` from its fields: `{ id, version, value, timers: [{ state, delay, dueAt }] }`, with `id` and `version` of the definition, `value` the name of the state, `state` in a timer `<machine id>.<state name>`, and `dueAt` in milliseconds since 1970. No `migrate` is needed. Test a restart from a file of the old format, with every state and a timer that is half over.
-- **Raise `version`** when a saved state of the old definition no longer fits, and pass `migrate(saved)`, which returns `{ value, timers }`. Without it such a save is rejected and the machine starts at `initial`.
-- A module has states when what it does next depends on what happened before, saved or only in memory: a job that runs or ends, a connection that is open or lost, a retry, a timer. A cache or a counter is not a state. The start, resume, quiesce and exit that every module child answers belong to the module controller of `runtime`, so they are not a state of yours. A module without states writes `metadata { stateless 'the reason' }` in its `module` element.
-- **A state kept by a shell script or a Python program** is a state too, for example a mark file that the next run looks at. The program loads the machine file itself; see [below](#a-state-machine-in-shell-or-python).
-- **The first machine in a module**: `xstate` is in the root `package.json`. If the module is packaged on its own, its payload also needs `src/diagrams/` and the machine file. Molly (distribution) owns those lists. `npm test` and `diagrams check` stay green without the entries; `python3 test/business-artifact.test.py`, which the pull request runs too, names a missing file for each module it calls `assert_relative_imports_listed` with, so yours must be among them. The server image with the new list ships before the first release of the module that needs it.
+- A module has states when what it does next depends on what happened before, saved or only in memory: a job that runs or ends, a connection that is open or lost, a retry, a timer. A cache or a counter is not a state. A module without states writes `metadata { stateless 'the reason' }` in its `module` element.
+- **A state kept by a shell script or a Python program** is a state too, for example a mark file that the next run looks at. The program loads the machine file itself; see [below](#a-flat-machine-in-any-language).
 
-### A state machine in shell or Python
+### A flat machine in any language
 
-No runner is needed: the program looks the next state up in the same file. The machine must be flat ([what that allows](README.md#public-contract)): events with one `target` each, no guard, no action, no timer. Two results of one check are two events, not a guard. A time limit is an event that the program sends; the state has the tag `open-ended` and says so in its `description`. A state in which the work has ended for good has `"type": "final"`.
+The program looks one thing up with the JSON reader it has: `states[state].on[event].target`. The answer is the next state or nothing. It reads nothing else, so the file may hold nothing else, or the diagram would say what the program does not do:
+
+| Where | Allowed |
+|---|---|
+| the machine | `id`, `version`, `initial`, `states`, `tags`, `description` |
+| a state | `on`, `"type": "final"`, `tags`, `description` |
+| an event | its full name, without `*`; one transition, not a list |
+| a transition | `target`, which must be there and is the plain name of a state; `description` |
+
+`diagrams check` refuses more as `machine_not_flat` when a program of the machine's module loads it in a language other than JavaScript, TypeScript, C# or Swift. In C# and Swift it cannot tell whether a runner reads the file: without one, keep it flat yourself. The program names the file by its name, `"job.machine.json"`; the full path from the root of the repository counts as a packing list.
+
+Two results of one check are two events, not a guard. A time limit is an event that the program sends; the state has the tag `open-ended` and says so in its `description`. A state in which the work has ended for good has `"type": "final"`.
 
 ```sh
 # next <state> <event>: the state after it as job.machine.json says, or nothing; an unknown state fails
@@ -170,7 +240,6 @@ def next_state(state, event): return machine['states'][state].get('on', {}).get(
 - `$here` is the absolute directory of the script. Install the machine file wherever the script is installed, and add it to that list or copy command.
 - The store stays as it is. A mark file can stand for a state: read it into the name of a state at the start, and set or remove it after each step.
 - Send an event only when the thing has happened: `DONE` after the work, not before. A run that breaks off then leaves the old state, and the next run tries again.
-- Where a program has neither `node` nor Python, ask Red.
 
 ## Move a module from the old diagrams
 
@@ -196,12 +265,48 @@ A table with a column for an event and one for a state or what comes next is a s
 
 Do not rename the columns of a state that the code keeps: the check is silent then, and the table is as unproven as before.
 
+## Check pull requests
+
+On GitHub, add this file as `.github/workflows/diagrams.yml`:
+
+```yaml
+name: Diagrams
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  diagrams:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the check compares with the target branch
+          persist-credentials: false
+      - uses: kitepon/BellTeam/diagrams@<commit>
+```
+
+- `<commit>` is a full commit of that public repository. It pins the command and everything it uses, so a new rule reaches you only when you change it. Make the check `diagrams` required for the target branch.
+- The pull request that brings `house.c4` in passes, whatever it lists. From then on a change is refused only for what it adds.
+- The check installs Lattice, which is licensed for noncommercial use. An active BellTeam subscription covers this check in your own repositories, also for business.
+
+### Without the installed command
+
+The same three lines serve another CI, a remote terminal and any other machine with Node 24 or later. They need the history of the target branch:
+
+```sh
+git clone -q https://github.com/kitepon/BellTeam <tool> && git -C <tool> checkout -q <commit>
+npm ci --prefix <tool>/diagrams
+node <tool>/diagrams/bin/diagrams.mjs check --base origin/main
+```
+
+In a clone of BellTeam itself, use its own copy: `npm ci --prefix diagrams`, then `node diagrams/bin/diagrams.mjs <command>`.
+
 ## Messages
 
 | Message | What to do |
 |---|---|
 | exit 1, "added by this change" | correct the diagram or the code, as the line with `->` says |
 | exit 1, `model_invalid` | LikeC4 cannot read a `.c4` file, or a `module.json` is not JSON, so nothing was compared. Correct that first |
-| exit 2 | the tool could not work, for example without network at the first run. Run it again; if it stays, send the text to Arkranger Red (bot-3109fb01) |
+| exit 2 | the tool could not work, for example without network at the first run. Run it again; if it stays, send the text to whoever maintains the diagrams command for you (in BellTeam: Arkranger Red) |
 | "not judged" | nothing. It is only counted |
 | "read again" | your change edits a function that this flow passes through. Look whether the flow still says the truth |

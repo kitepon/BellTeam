@@ -19,7 +19,7 @@ async function place(path, data) {
 // SKILL.md goes last, after the marker: a failure in between leaves no SKILL.md (copied again next time), never an unmarked copy that would look like the install's own.
 const SKILLS = [
   { name: 'assign-owner', from: 'integrations/assign-owner', extra: ['who-owns.mjs'] },
-  { name: 'diagrams-skill', from: 'diagrams', extra: [] },
+  { name: 'diagrams-skill', from: 'diagrams', extra: ['writing.md'] },
 ]
 
 export async function installBundledSkills(root, { source = SOURCE, report = message => process.stderr.write(`${message}\n`) } = {}) {

@@ -21,6 +21,7 @@ test('assign-owner is placed once, refreshed while ours, and never overwrites an
   assert.equal(await readFile(join(own, 'shared/tools/assign-owner/SKILL.md'), 'utf8'), 'mine')
   // one folder being the install's own does not stop the other
   assert.match(await readFile(join(own, 'shared/tools/diagrams-skill/SKILL.md'), 'utf8'), /name: diagrams/u)
+  assert.ok((await readFile(join(own, 'shared/tools/diagrams-skill/writing.md'), 'utf8')).length > 0)
 })
 
 test('a failure on one skill folder does not stop the other; an own diagrams skill stays', async () => {

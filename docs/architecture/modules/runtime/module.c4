@@ -462,7 +462,7 @@ views {
     title 'Bundled skills are placed at CLI setup'
     runtime.seat -> runtime.seatEntry 'run-seat-runtime action configure-harnesses (not write-harness-config)'
     runtime.seatEntry -> runtime.environment 'installBundledSkills, before the CLI settings are written'
-    runtime.environment -> runtime.skills 'assign-owner and diagrams-skill under shared/tools: extra files, then marker .bellteam-bundled, then SKILL.md; a folder with SKILL.md and no marker is left alone; a failed one (a symlink too) is reported and the next goes on'
+    runtime.environment -> runtime.skills 'assign-owner and diagrams-skill (SKILL.md + writing.md) under shared/tools: extra files, then marker .bellteam-bundled, then SKILL.md; a folder with SKILL.md and no marker is left alone; a failed one (a symlink too) is reported and the next goes on'
   }
 
   dynamic view runtime_cli_registration {

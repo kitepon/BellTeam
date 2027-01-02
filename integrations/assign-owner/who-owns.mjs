@@ -21,10 +21,9 @@ const mods = paths.map(p => ({ id: p.split('/').at(-2), ...JSON.parse(git('show'
 // A product with module.c4 files keeps title, scope and connections in the model; `diagrams model` reads it. Never answer "none" when it cannot.
 let unread = ''
 if (git('ls-tree', '-r', '--name-only', REF, DIR).split('\n').some(p => p.endsWith('/module.c4'))) {
-  const here = dirname(fileURLToPath(import.meta.url))
-  const bin = [join(here, '../diagrams/bin/diagrams.mjs'), resolve(REPO, 'diagrams/bin/diagrams.mjs')].find(existsSync)
+  const bin = [resolve(REPO, 'diagrams/bin/diagrams.mjs'), '/usr/local/bin/diagrams'].find(existsSync)
   try {
-    if (!bin) throw new Error('no diagrams command beside this tool or in the repo')
+    if (!bin) throw new Error('no diagrams command in the repo or at /usr/local/bin/diagrams')
     const model = JSON.parse(execFileSync(process.execPath, [bin, 'model', '--ref', REF], { cwd: REPO, encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'pipe'] }))
     // Model ids are "<module>.<port>"; a port's title is the name members use for it.
     const titles = new Map(model.modules.flatMap(x => (x.ports || []).map(p => [p.id, p.title || p.id])))

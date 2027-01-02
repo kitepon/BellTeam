@@ -1,5 +1,6 @@
 import { createLatticeCore } from './lattice/core.mjs'
 import { createLatticeCli } from './lattice/cli.mjs'
+import { createCodeCharts } from './lattice/code-chart.mjs'
 import { createDiagramGate } from './lattice/diagram-gate.mjs'
 import { createDiagramSnapshots } from './lattice/diagram-snapshot.mjs'
 import { createLatticeDispatcher } from './lattice-dispatcher.mjs'
@@ -10,11 +11,13 @@ try {
   if (process.argv.length !== 3 || process.argv[2] !== 'builtin' && !/^[a-f0-9]{64}$/u.test(process.argv[2]))
     throw new Error('LATTICE_ENTRY_INVALID')
   verifyLatticeLocks()
-  const diagramGate = createDiagramGate()
+  const log = line => process.stderr.write(line + '\n')
+  const diagramGate = createDiagramGate({ log })
   let snapshots
-  const cli = createLatticeCli({ diagramEnv: () => ({ ...diagramGate.env(), ...snapshots.env() }) })
-  snapshots = createDiagramSnapshots({ cli, diagramGate, log: line => process.stderr.write(line + '\n') })
-  const dispatcher = createLatticeDispatcher({ core: createLatticeCore({ cli, diagramGate, snapshots }) })
+  const cli = createLatticeCli({ diagramEnv: id => ({ ...diagramGate.env(), ...snapshots.env(id) }) })
+  const codeCharts = createCodeCharts({ cli, log })
+  snapshots = createDiagramSnapshots({ cli, codeCharts, diagramGate, log })
+  const dispatcher = createLatticeDispatcher({ core: createLatticeCore({ cli, codeCharts, diagramGate, snapshots, log }) })
   createLatticeChildChannel({ dispatcher })
 } catch {
   process.stderr.write('LATTICE_START_FAILED\n')

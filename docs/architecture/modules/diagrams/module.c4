@@ -10,7 +10,7 @@ model {
       metadata { source ['diagrams/bin/', 'diagrams/lib/commands.mjs'] }
     }
     reader = part 'Reader: .c4, module.json and machines of one commit' {
-      metadata { source ['diagrams/lib/git.mjs', 'diagrams/lib/model.mjs', 'diagrams/lib/machines.mjs', 'diagrams/lib/mermaid.mjs'] }
+      metadata { source ['diagrams/lib/git.mjs', 'diagrams/lib/guide.mjs', 'diagrams/lib/model.mjs', 'diagrams/lib/machines.mjs', 'diagrams/lib/mermaid.mjs'] }
     }
     comparison = part 'Comparison with the code' {
       metadata { source 'diagrams/lib/compare.mjs' }

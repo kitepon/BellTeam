@@ -1,7 +1,7 @@
-// The kinds every module.c4 may use. Meaning and rules: modules/diagrams/writing.md
+// The kinds every module.c4 may use. Meaning and rules: the guide of the diagrams command
 specification {
   element module {
-    notation 'BellTeam module'
+    notation 'Module'
   }
   element external {
     notation 'App or other product'
@@ -36,7 +36,7 @@ model {
 
 views {
   view index {
-    title 'BellTeam: all modules'
+    title 'All modules'
     include *
   }
 }

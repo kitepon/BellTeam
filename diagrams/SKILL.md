@@ -1,20 +1,20 @@
 ---
 name: diagrams
-description: Use for every code or design task, before you design, edit or dispatch it. How to read, change and check the function, data-flow and state diagrams of the code you touch, both in BellTeam's diagram system and by hand where a module or product is not in it yet.
+description: Use for every code or design task, before you design, edit or dispatch it. How to read, change and check the function, data-flow and state diagrams of the code you touch, both in the diagram system (`docs/architecture/house.c4`) and by hand where a module or product is not in it yet.
 ---
 
 # Diagrams of the code you work on
 
-A repository without the file `diagrams/bin/diagrams.mjs` is outside the system, also when it has a directory `diagrams/` of its own. The command and `writing.md` are not for it, and its diagrams are kept by hand as [section 5](#5-a-module-that-has-not-moved-or-a-product-outside-the-system) says. Sections 1 to 3 then apply to those drawings.
+A repository is in the system when it has the file `docs/architecture/house.c4`. Any other is outside: its diagrams are kept by hand as [section 5](#5-a-module-that-has-not-moved-or-a-product-outside-the-system) says, and sections 1 to 3 apply to those drawings. To bring one in, see "Start in a new repository" in [writing.md](writing.md), beside this page.
 
-In a repository that has the file, run the command inside your clone: `node /srv/bellteam/shared/tools/diagrams/bin/diagrams.mjs <command>`. This page writes it as `diagrams <command>`. On a remote seat, or where that shared copy is missing, use the clone's own copy: once `npm ci --prefix diagrams`, then `node diagrams/bin/diagrams.mjs <command>`.
+The command is `diagrams <command>`, run inside your clone. On a remote terminal it is not installed: the pull request check gives the same answer, and [writing.md](writing.md#without-the-installed-command) says how to run it there.
 
 Every `todo ...` below is a Lattice command: `bellteam` MCP tool `lattice`, never the shell.
 
 ## 1. Before you design or edit: read
 
 1. Run `todo start`. It shows the diagrams of the modules the task touches, as they are on main, with their neighbours and open findings.
-2. If it shows none, or only names: `diagrams show` lists every view and machine of your clone, `diagrams show <id>` prints one. The function view of module `seat-clones` is `seat_clones_function`. The owner of a file: `node /srv/bellteam/shared/tools/assign-owner/who-owns.mjs --repo . --file <path>`.
+2. If it shows none, or only names: `diagrams show` lists every view and machine of your clone, `diagrams show <id>` prints one. The function view of module `order-intake` is `order_intake_function`. The owner of a file: `node /srv/bellteam/shared/tools/assign-owner/who-owns.mjs --repo . --file <path>`.
 3. Read the same for each module that calls the code you change, and each one it calls.
 4. Know before you go on: what the module is responsible for, what goes in and out, who owns the state and how it changes, who depends on it, and what happens when it fails.
 
@@ -22,7 +22,7 @@ A module that has not moved has only its connections there. Its flows and states
 
 ## 2. Change the diagram first, then the code
 
-- Change `module.c4` or the `*.machine.json` before you code or hand out the work. How to write them: `docs/architecture/modules/diagrams/writing.md` in the BellTeam repository.
+- Change `module.c4` or the `*.machine.json` before you code or hand out the work. How to write them: [writing.md](writing.md).
 - For a new or changed port, settle its entry, input, output, owner of the state and behaviour on failure with the modules that use it, before coding. They stand in the README of the module that offers it.
 - **Several steps or several owners**: the diagram change is a task of its own in front of the coding tasks. Each owner pushes the change of their own module, and the coordinator joins them into the branch the code will be built on. `diagrams check` there lists what is drawn and not coded yet: that is the work list. Diagram and code reach main in one pull request, because main refuses a drawn call that no code makes.
 - **A bug in a flow or state**: add the missing step or transition to the diagram, then correct the code.
@@ -49,8 +49,8 @@ The check cannot see the following. Keep it true yourself:
 
 ## 5. A module that has not moved, or a product outside the system
 
-- **A BellTeam module**: `diagrams check --all --module <id>` says `moved` or `not moved, missing: ...` in its first line. Ports and connections already belong in its `module.c4`. The flows and states it names as missing are still kept by hand; its owner may as well write them in the system now.
-- **A repository without `diagrams/bin/diagrams.mjs`** is outside the system: function, data-flow and state diagrams are all kept by hand, and `diagrams check` does not apply.
+- **A module of a repository in the system**: `diagrams check --all --module <id>` says `moved` or `not moved, missing: ...` in its first line. Ports and connections already belong in its `module.c4`. The flows and states it names as missing are still kept by hand; its owner may as well write them in the system now.
+- **A repository without `docs/architecture/house.c4`** is outside the system: function, data-flow and state diagrams are all kept by hand, and `diagrams check` does not apply.
 
 What is kept by hand changes in the same diff as the code, and only as far as your change reaches:
 

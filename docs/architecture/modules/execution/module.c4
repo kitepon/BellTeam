@@ -208,15 +208,6 @@ model {
   execution -[wire]-> system.p_programs 'git' {
     metadata { caller 'runtime-live-delivery-adoption/package.py#build' }
   }
-  execution -[wire]-> system.p_programs 'git and python3 (test)' {
-    metadata { caller 'runtime-live-delivery-adoption/test/adopter.test.mjs' }
-  }
-  execution -[wire]-> system.p_programs 'node (test)' {
-    metadata { caller 'runtime-live-delivery-adoption/test/bootstrap-selfcheck.mjs' }
-  }
-  execution -[wire]-> system.p_programs 'git (test)' {
-    metadata { caller 'runtime-live-delivery-adoption/test/package_test.py' }
-  }
   execution.client -[calls]-> execution.accounts
   execution.turns -[calls]-> diagrams.p_runner { metadata { caller 'src/aiterm-transport.mjs#AitermTransport' callee 'src/diagrams/runner.mjs#createRunner' } }
   execution.client -[calls]-> execution.configuration

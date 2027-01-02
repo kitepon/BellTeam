@@ -4,15 +4,17 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { dirname, join, matchesGlob, posix, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { LikeC4 } from 'likec4'
+import { fromWorkspace } from '@likec4/language-services/node'
 import { filesOf, readFiles } from './git.mjs'
 import { readMachine } from './machines.mjs'
 import { machineToMermaid, viewToMermaid } from './mermaid.mjs'
 
 const ROOT = 'docs/architecture', MODULES = `${ROOT}/modules`
-// shortcut: BellTeam's test folders are fixed here; move them to a config file when a second product uses the tool.
-const TESTS = ['test/**', 'diagrams/test/**', '**/*Tests/**']
-const CODE = /\.(?:mjs|cjs|js|jsx|ts|tsx|py|cs|swift)$/u
+// shortcut: no setting for other test folders; add one when a product keeps its tests where none of these matches.
+const TESTS = ['**/test/**', '**/tests/**', '**/__tests__/**', '**/*Tests/**', '**/*.{test,spec}.*', '**/*_test.*', '**/test_*.py', '**/conftest.py']
+const CODE = /\.(?:mjs|cjs|js|jsx|ts|tsx|py|cs|swift|c|cc|cpp|cxx|h|hh|hpp|m|mm|java|kt|kts|go|rs|rb|php|dart|scala|lua)$/u
+// Languages without a runner of ours: such a program reads only a flat machine.
+const NO_RUNNER = /\.(?:sh|ps1|py|c|cc|cpp|cxx|h|hh|hpp|m|mm|java|kt|kts|go|rs|rb|php|dart|scala|lua)$/u
 const list = value => value === undefined ? [] : [value].flat()
 const isIn = (id, parent) => id === parent || id.startsWith(`${parent}.`)
 const related = (a, b) => isIn(a, b) || isIn(b, a)
@@ -46,7 +48,7 @@ async function parse(files) {
   const directory = realpathSync(mkdtempSync(join(tmpdir(), 'diagrams-c4-')))
   try {
     for (const [path, text] of files) { mkdirSync(dirname(join(directory, path)), { recursive: true }); writeFileSync(join(directory, path), text) }
-    const likec4 = await LikeC4.fromWorkspace(directory, { printErrors: false, throwIfInvalid: false, logger: false, graphviz: 'wasm', watch: false, mcp: false })
+    const likec4 = await fromWorkspace(directory, { printErrors: false, throwIfInvalid: false, logger: false, graphviz: 'wasm', watch: false, mcp: false })
     try {
       const local = path => relative(directory, path).replaceAll('\\', '/')
       const errors = likec4.getErrors().map(({ message, line, sourceFsPath }) => ({ message, path: local(sourceFsPath), line: line + 1 }))
@@ -77,9 +79,11 @@ export async function readModel(repo, commit) {
   const manifests = tracked.filter(path => path.startsWith(`${MODULES}/`) && path.endsWith('/module.json') && path.split('/').length === 5)
   const machineFiles = tracked.filter(path => path.endsWith('.machine.json'))
   // rag/ keeps copies of outside documents; the README files at the root introduce the product to visitors. Neither is a design diagram of ours.
-  const pages = tracked.filter(path => path.endsWith('.md') && !path.startsWith('rag/') && !/^README(?:\.\w+)?\.md$/u.test(path))
+  const isCopy = path => path.startsWith('rag/')
+  const pages = tracked.filter(path => path.endsWith('.md') && !isCopy(path) && !/^README(?:\.\w+)?\.md$/u.test(path))
   const isTest = path => TESTS.some(glob => matchesGlob(path, glob))
-  const scripts = tracked.filter(path => /\.(?:sh|py)$/u.test(path) && !isTest(path))
+  const isCode = path => CODE.test(path) && !isTest(path) && !isCopy(path)
+  const scripts = machineFiles.length ? tracked.filter(path => NO_RUNNER.test(path) && !isTest(path) && !isCopy(path)) : []
   const text = readFiles(repo, commit, [...c4, ...manifests, ...machineFiles, ...pages, ...scripts])
 
   const findings = []
@@ -96,7 +100,7 @@ export async function readModel(repo, commit) {
   const elements = Object.values(data.elements), childrenOf = (id, kind) => elements.filter(one => one.kind === kind && one.id.startsWith(`${id}.`))
   const isModule = one => one.kind === 'module' || one.kind === 'external'
   const units = [...owners].map(([id, manifest]) => ({ id, source: [...manifest.source, `${MODULES}/${id}/`] }))
-  const hasCode = new Set(tracked.filter(path => CODE.test(path) && !isTest(path)).map(path => ownerIn(units, path)))
+  const hasCode = new Set(tracked.filter(isCode).map(path => ownerIn(units, path)))
 
   // Elements
   for (const one of elements) {
@@ -121,7 +125,7 @@ export async function readModel(repo, commit) {
     stores: childrenOf(one.id, 'store').map(store => ({ id: store.id })),
   }))
   for (const { id, parts } of modules) if (parts.length) {
-    for (const file of tracked) if (CODE.test(file) && !isTest(file) && ownerIn(units, file) === id && !ownerIn(parts, file)) add('file_without_part', [id, file], { module: id, path: file, detail: 'this file belongs to no part, or to two', write: `add it to the source of one part of ${id}` })
+    for (const file of tracked) if (isCode(file) && ownerIn(units, file) === id && !ownerIn(parts, file)) add('file_without_part', [id, file], { module: id, path: file, detail: 'this file belongs to no part, or to two', write: `add it to the source of one part of ${id}` })
     for (const part of parts) for (const entry of part.source) if (!tracked.some(file => covers(entry, file) && ownerIn(units, file) === id)) add('part_source_wrong', [part.id, entry], { module: id, ...at.element[part.id], detail: `"${entry}" is no file of module ${id}`, write: 'name files or directories of this module' })
   }
 
@@ -160,7 +164,7 @@ export async function readModel(repo, commit) {
 
   // State machines
   const machines = [], machineText = new Map(), machineIds = new Map()
-  // A script that writes the full path only lists the file, for example for packing; any other naming loads it.
+  // A program that writes the full path only lists the file, for example for packing; any other naming loads it.
   const loads = (script, path) => text.get(script).replaceAll(path, '').split(/[^\w.-]+/u).includes(posix.basename(path))
   for (const path of machineFiles) {
     const module = ownerIn(units, path) ?? '', withoutRunner = scripts.some(script => loads(script, path) && (ownerIn(units, script) ?? '') === module)
