@@ -367,6 +367,21 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       else if (code !== AUTH_FAILED && step(fetchMachine, next, 'RETRY') === 'anonymous') stored.delete(repo)
     }))
   }
+  // Acquire one read-only GitHub token per account while the root RPC is still active, never inside detached background work.
+  async function acquireRepoTokens(repos, effect) {
+    const accounts = new Map(), tokens = new Map()
+    for (const repo of repos) {
+      if (!repo || !repo.includes('/')) continue
+      const owner = repo.split('/')[0].toLowerCase()
+      if (!accounts.has(owner)) accounts.set(owner, repo)
+    }
+    await Promise.all([...accounts].map(async ([owner, repo]) => {
+      const { token, outcome } = await credentialOf(repo, effect, 25_000)
+      if (token !== undefined) tokens.set(owner, token)
+      else log(`lattice-code-credential ${repo} ${outcome ?? 'unavailable'}`)
+    }))
+    return tokens
+  }
   // Asked once per account, within the sweep's own call: a background fetch has no root to ask in.
   async function fetchPrivate(repos, effect) {
     const accounts = new Map()
@@ -659,7 +674,10 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       // One K1 per tick (215 charts, 3.5-8 s each): after the entry sync has listed, the sweep takes the kept copy of that answer, which this child's own writes keep current (L6a).
       const entriesListed = diagramGate.active() && !(await aiControl(effect))?.paused && await syncEntries(effect)
       const tickList = () => listed(entriesListed ? { forSummary: true } : undefined)
-      void (snapshots?.refreshAll ? snapshots.refreshAll(effect) : snapshots?.refresh())
+      const wantedRepos = [...new Set([...(snapshots?.pendingAuthRepos?.() ?? []), ...(codeCharts.pendingAuthRepos?.() ?? [])])]
+      const tokens = wantedRepos.length && effect ? await acquireRepoTokens(wantedRepos, effect) : null
+      for (const id of codeCharts.needsCredentialIds?.() ?? []) maintaining = Promise.all([maintaining, codeCharts.maintain(id, tokens)])
+      void (snapshots?.refreshAll ? snapshots.refreshAll(tokens) : snapshots?.refresh())
       if (!tagged(warmupMachine, now() - startedAt < firstNudgeMs ? 'warming' : 'sweeping', 'sweeps')) return empty
       const control = await aiControl(effect)
       if (control?.paused) return empty
@@ -1020,10 +1038,16 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     const memo = memos.get(projectId)
     if (memo && !read) invalidate(memo)
     if (args.length === 0) { await cli.setName(projectId, name, from); catalogueRows.delete(projectId); return { exitCode: 0, result: { name }, stdout: null, stderr: '' } }
+    // Pre-fetch per-account credentials while this root RPC is still active so detached maintain/refresh never call an expired effect.
+    const wantedRepos = !read && effect ? [...new Set([
+      ...(codeCharts.needsAuth?.(projectId) ? [codeCharts.repoOf?.(projectId)] : []),
+      ...(codeCharts.isCode?.(projectId) ? snapshots?.authReposFor?.(projectId) ?? [] : []),
+    ].filter(Boolean))] : []
+    const tokens = wantedRepos.length ? await acquireRepoTokens(wantedRepos, effect) : null
     // Not awaited: a repo and sensor sync takes up to a minute and no write waits for it.
-    if (!read) maintaining = Promise.all([maintaining, codeCharts.maintain(projectId, effect)])
+    if (!read) maintaining = Promise.all([maintaining, codeCharts.maintain(projectId, tokens)])
     // Not awaited: a snapshot takes half a minute.
-    if (!read && codeCharts.isCode?.(projectId)) void snapshots?.refresh(projectId, effect)
+    if (!read && codeCharts.isCode?.(projectId)) void snapshots?.refresh(projectId, tokens)
     // Owner 2026-11-28 (six charts renamed 'x'): a name given with a command only names a chart this command makes; an existing chart is renamed by `args: []` + name alone.
     const existed = !naming || await cli.exists(projectId)
     const start = !read && effect ? todoStartTarget(projectId, args) : null

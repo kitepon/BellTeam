@@ -7,6 +7,7 @@ import { LATTICE_PROJECT_ID, VALID_NO_CODE_LANE, validRepoBranch, validRepoUrl }
 export const CODE_CHARTS_SCHEMA = 'bellteam.code-charts.v1'
 const DUE_MS = 120000
 const AUTH_FAILURE = /DIAGRAM_REPO_AUTH_FAILED|AUTH_FAILED|Authentication failed|could not read Username|\b401\b|\b403\b/iu
+export const ownerOfRepo = repo => typeof repo === 'string' && repo.includes('/') ? repo.split('/')[0].toLowerCase() : null
 
 export function repoSlugOf(url) {
   if (typeof url !== 'string' || !/^https:\/\/github\.com\//iu.test(url)) return null
@@ -40,7 +41,7 @@ const isAuthFailure = result => result?.status === 'failed' && AUTH_FAILURE.test
 export function createCodeCharts({ cli, root = process.env.BELLTEAM_ROOT ?? '/srv/bellteam', stateDir = join(root, 'state', 'lattice-module'), charts, now = () => Date.now(), log = () => {}, dueMs = DUE_MS }) {
   const file = join(stateDir, 'code-charts.json')
   const staticCharts = charts ? Object.freeze(normalizeMap(charts)) : null
-  const last = new Map(), bound = new Map(), needsCredential = new Set()
+  const last = new Map(), bound = new Map(), needsCredential = new Set(), publicCharts = new Set()
   let cachedKey = null, cachedMap = staticCharts ?? {}, loggedBadKey = null
 
   function loadMap() {
@@ -105,11 +106,10 @@ export function createCodeCharts({ cli, root = process.env.BELLTEAM_ROOT ?? '/sr
     const entry = get(id)
     return entry ? repoSlugOf(entry.url) : null
   }
-  async function credentialOf(repo, effect) {
-    try {
-      const value = await effect('diagrams.credential', { repository: repo })
-      return value?.ok ? value.token : null
-    } catch { return null }
+  const isDue = id => now() - (last.get(id) ?? -Infinity) >= dueMs
+  const needsAuth = id => {
+    const repo = repoOf(id)
+    return Boolean(repo && isDue(id) && (needsCredential.has(id) || !publicCharts.has(id)))
   }
 
   return {
@@ -117,13 +117,16 @@ export function createCodeCharts({ cli, root = process.env.BELLTEAM_ROOT ?? '/sr
     get,
     isCode: id => get(id) !== null,
     repoOf,
+    needsAuth,
+    needsCredentialIds: () => [...needsCredential].filter(id => get(id) !== null && isDue(id)),
+    pendingAuthRepos: () => [...needsCredential].filter(id => isDue(id)).map(repoOf).filter(Boolean),
     set(id, spec) {
       if (!LATTICE_PROJECT_ID.test(id)) throw Object.assign(new Error('LATTICE_PROJECT_INVALID'), { code: 'LATTICE_PROJECT_INVALID', status: 400 })
       const clean = normalizeEntry(spec)
       if (!clean) throw Object.assign(new Error('LATTICE_INVALID'), { code: 'LATTICE_INVALID', status: 400 })
       const next = { ...loadMap(), [id]: clean }
       writeMap(next)
-      bound.delete(id); last.delete(id); needsCredential.delete(id)
+      bound.delete(id); last.delete(id); needsCredential.delete(id); publicCharts.delete(id)
       return clean
     },
     remove(id) {
@@ -134,16 +137,18 @@ export function createCodeCharts({ cli, root = process.env.BELLTEAM_ROOT ?? '/sr
         delete next[id]
         writeMap(next)
       }
-      bound.delete(id); last.delete(id); needsCredential.delete(id)
+      bound.delete(id); last.delete(id); needsCredential.delete(id); publicCharts.delete(id)
       return null
     },
     // Before a seat run on a code chart; at most once per dueMs. Never throws: the seat command runs on the checkout as it is.
-    async maintain(id, effect = null) {
+    // `tokens` is an optional Map<githubOwnerLower, token> pre-fetched while the root RPC was active (never pass a live RPC effect here).
+    async maintain(id, tokens = null) {
       const entry = get(id)
-      if (!entry || now() - (last.get(id) ?? -Infinity) < dueMs) return null
+      if (!entry || !isDue(id)) return null
       last.set(id, now())
       const bindingKey = `${entry.url}\n${entry.branch}\n${entry.noCodeLanes.join(',')}`
       const repo = repoSlugOf(entry.url)
+      const token = repo && tokens instanceof Map ? tokens.get(ownerOfRepo(repo)) ?? null : null
       try {
         if (bound.get(id) !== bindingKey) {
           await cli.repoBind(id, entry.url, entry.branch)
@@ -151,19 +156,22 @@ export function createCodeCharts({ cli, root = process.env.BELLTEAM_ROOT ?? '/sr
           bound.set(id, bindingKey)
         }
         let result
-        if (needsCredential.has(id) && repo && effect) {
-          const token = await credentialOf(repo, effect)
-          result = token !== null ? await cli.repoSync(id, token, repo) : await cli.repoSync(id)
+        if (needsCredential.has(id) && repo && token !== null) {
+          result = await cli.repoSync(id, token, repo)
           if (result?.status === 'current' || result?.status === 'synced') needsCredential.delete(id)
         } else {
           result = await cli.repoSync(id)
-          if (isAuthFailure(result) && repo) {
-            if (effect) {
-              const token = await credentialOf(repo, effect)
-              if (token !== null) result = await cli.repoSync(id, token, repo)
+          if (result?.status === 'current' || result?.status === 'synced') {
+            publicCharts.add(id); needsCredential.delete(id)
+          } else if (isAuthFailure(result) && repo) {
+            if (token !== null) {
+              result = await cli.repoSync(id, token, repo)
               if (result?.status === 'current' || result?.status === 'synced') needsCredential.delete(id)
               else needsCredential.add(id)
-            } else needsCredential.add(id)
+            } else {
+              needsCredential.add(id)
+              log(`lattice-code ${id} auth-no-token ${repo}`)
+            }
           }
         }
         const status = typeof result?.status === 'string' ? result.status : 'failed'

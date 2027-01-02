@@ -60,8 +60,8 @@ test('code chart: default stateDir with no file has zero hardcoded repos, valida
   assert.deepEqual(codes.ids(), [])
 })
 
-test('code chart: private repoSync retries once with diagrams.credential token in process env only', async () => {
-  const calls = [], creds = []
+test('code chart: private repoSync retries once with pre-fetched tokens Map, logs auth-no-token if missing', async () => {
+  const calls = [], logs = []
   const cli = {
     repoBind: async () => ({ status: 'bound' }),
     setNoCodeLanes: async () => ({}),
@@ -70,11 +70,54 @@ test('code chart: private repoSync retries once with diagrams.credential token i
       return token ? { status: 'synced' } : { status: 'failed', failure: { step: 'fetch', message: 'Authentication failed' } }
     },
   }
-  const effect = async (method, params) => { creds.push([method, params]); return { ok: true, token: 'ghp_test' } }
-  const codes = createCodeCharts({ cli, charts: { books: { url: 'https://github.com/quolu/kitepon-dev-business.git', branch: 'main' } } })
-  assert.equal(await codes.maintain('books', effect), 'synced')
-  assert.deepEqual(creds, [['diagrams.credential', { repository: 'quolu/kitepon-dev-business' }]])
+  const codes = createCodeCharts({ cli, log: line => logs.push(line), charts: { books: { url: 'https://github.com/quolu/kitepon-dev-business.git', branch: 'main' } } })
+  const tokens = new Map([['quolu', 'ghp_test']])
+  assert.equal(await codes.maintain('books', tokens), 'synced')
   assert.deepEqual(calls, [['books', null, null], ['books', 'ghp_test', 'quolu/kitepon-dev-business']])
+  assert.deepEqual(logs, [])
+
+  const noTokLogs = []
+  const codesNoTok = createCodeCharts({ cli, log: line => noTokLogs.push(line), charts: { books: { url: 'https://github.com/quolu/kitepon-dev-business.git', branch: 'main' } } })
+  assert.equal(await codesNoTok.maintain('books', null), 'failed')
+  assert.ok(noTokLogs.includes('lattice-code books auth-no-token quolu/kitepon-dev-business'))
+})
+
+test('core: first-write private code-chart sync succeeds even when root RPC effect expires immediately after core.run returns', async () => {
+  const syncCalls = [], credCalls = [], logs = []
+  let releaseSync, rpcActive = true
+  const syncStarted = new Promise(resolve => { releaseSync = resolve })
+  const cli = {
+    coordinator: async () => ({ state: 'absent' }),
+    exists: async () => true,
+    repoBind: async () => ({ status: 'bound' }),
+    setNoCodeLanes: async () => ({}),
+    repoSync: async (id, token = null, repo = null) => {
+      syncCalls.push([id, token, repo, rpcActive])
+      if (!token) { releaseSync(); await new Promise(r => setTimeout(r, 20)); return { status: 'failed', failure: { step: 'fetch', message: 'Authentication failed' } } }
+      return { status: 'synced' }
+    },
+    run: async () => ({ exitCode: 0, stdout: '{}', stderr: '' }),
+  }
+  const codeCharts = createCodeCharts({ cli, log: line => logs.push(line), charts: { oltranslator: { url: 'https://github.com/kitepon/OLTranslator.git', branch: 'main' } } })
+  const core = createLatticeCore({ cli, codeCharts, log: line => logs.push(line) })
+  const effect = async (method, params) => {
+    if (!rpcActive) throw Object.assign(new Error('LATTICE_IPC_INVALID'), { code: 'LATTICE_IPC_INVALID' })
+    if (method === 'diagrams.credential') { credCalls.push(params.repository); return { ok: true, token: 'ghp_olt' } }
+    if (method === 'members.list') return { members: [] }
+    return {}
+  }
+  const res = await core.run({ from: 'bot-a', projectId: 'oltranslator', args: ['todo', 'note', '--plan', 'p', '--task', 't', '--message', 'hi'], input: null }, effect)
+  assert.equal(res.exitCode, 0)
+  rpcActive = false // Root RPC has returned; any further effect() call throws LATTICE_IPC_INVALID.
+  await syncStarted
+  await new Promise(r => setTimeout(r, 50))
+  assert.deepEqual(credCalls, ['kitepon/OLTranslator'])
+  assert.deepEqual(syncCalls.map(([id, tok, repo]) => [id, tok, repo]), [
+    ['oltranslator', null, null],
+    ['oltranslator', 'ghp_olt', 'kitepon/OLTranslator'],
+  ])
+  assert.equal(syncCalls[1][3], false, 'retry ran after root RPC completed without touching expired effect')
+  assert.deepEqual(logs, [])
 })
 
 test('http-api: GET/PUT/DELETE /api/lattice/charts/:id/repo enforces Owner auth, validates spec, maps older child LATTICE_INVALID to 503', async () => {

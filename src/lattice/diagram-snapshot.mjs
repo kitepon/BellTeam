@@ -7,7 +7,7 @@ import { chmod, mkdir, open, rename, rm, rmdir, writeFile } from 'node:fs/promis
 import { dirname, join } from 'node:path'
 import { createRunner } from '../diagrams/runner.mjs'
 import { LATTICE_PROJECT_ID } from '../lattice-protocol.mjs'
-import { repoSlugOf } from './code-chart.mjs'
+import { ownerOfRepo, repoSlugOf } from './code-chart.mjs'
 import machine from './diagram-snapshot.machine.json' with { type: 'json' }
 
 export const SNAPSHOT_SCHEMA = 'diagrams.snapshot.v1'
@@ -139,23 +139,22 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
     await rename(`${path}.tmp`, path)
   }
 
-  async function fetchStore(repository, effect) {
+  async function fetchStore(repository, tokens) {
     const listed = diagramGate.config().repos
     const repos = listed.some(item => item.toLowerCase() === repository.toLowerCase()) ? listed : [...listed, repository]
     const extraEnv = { LATTICE_DIAGRAM_STORES: storesDir, LATTICE_DIAGRAM_REPOS: repos.join(',') }
     const first = await cli.fetchDiagrams(repository, 120, null, extraEnv)
-    if (first.code !== 'DIAGRAM_REPO_AUTH_FAILED' || !effect) return first
-    let token = null
-    try {
-      const value = await effect('diagrams.credential', { repository })
-      if (value?.ok) token = value.token
-    } catch {}
-    if (token === null) return first
+    if (first.code !== 'DIAGRAM_REPO_AUTH_FAILED') return first
+    const token = tokens instanceof Map ? tokens.get(ownerOfRepo(repository)) ?? null : null
+    if (token === null) {
+      log(`lattice-diagram-snapshot fetch-no-token ${repository}`)
+      return first
+    }
     return cli.fetchDiagrams(repository, 120, token, extraEnv)
   }
 
-  async function buildWithBundle(id, entry, repository, effect) {
-    const fetched = await fetchStore(repository, effect)
+  async function buildWithBundle(id, entry, repository, tokens) {
+    const fetched = await fetchStore(repository, tokens)
     if (fetched.exitCode !== 0) {
       log(`lattice-diagram-snapshot ${id} fetch ${fetched.exitCode}`)
       return { code: null, stdout: '', stderr: 'fetch failed' }
@@ -197,10 +196,16 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
     return true
   }
 
-  const last = new Map(), privateCharts = new Set()
+  const last = new Map(), privateCharts = new Set(), publicCharts = new Set()
   let running = null
+  const isDue = id => now() - (last.get(id) ?? -Infinity) >= DUE_MS
+  const authRepoOf = id => {
+    const entry = codeCharts.get(id)
+    const repo = entry ? repoSlugOf(entry.url) : null
+    return repo && isDue(id) && (privateCharts.has(id) || !publicCharts.has(id)) ? repo : null
+  }
 
-  async function build(id, effect) {
+  async function build(id, tokens) {
     const entry = codeCharts.get(id)
     if (!entry) return
     const repository = repoSlugOf(entry.url) ?? entry.url
@@ -211,12 +216,14 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
       if (await place(id, repository, current)) return
       let result
       if (privateCharts.has(id) && repoSlugOf(entry.url)) {
-        result = await buildWithBundle(id, entry, repository, effect)
+        result = await buildWithBundle(id, entry, repository, tokens)
       } else {
         result = await run([tool, workOf(id), entry.url, entry.branch])
-        if (result.code !== 0 && repoSlugOf(entry.url) && effect) {
+        if (result.code === 0) {
+          publicCharts.add(id)
+        } else if (repoSlugOf(entry.url)) {
           privateCharts.add(id)
-          result = await buildWithBundle(id, entry, repository, effect)
+          result = await buildWithBundle(id, entry, repository, tokens)
         }
       }
       if (result.code !== 0) {
@@ -251,24 +258,32 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
     async clear(id) {
       if (!id || !LATTICE_PROJECT_ID.test(id)) return
       privateCharts.delete(id)
+      publicCharts.delete(id)
       last.delete(id)
       await rm(placedOf(id), { force: true }).catch(() => {})
       await rm(recordOf(id), { force: true }).catch(() => {})
     },
-    // Never awaited by a seat: one build at a time, at most once per DUE_MS per chart. An install without /usr/local/bin/diagrams does nothing.
-    refresh(id, effect = null) {
-      if (!id || !LATTICE_PROJECT_ID.test(id) || !codeCharts.isCode(id) || !existsSync(tool)) return running
-      if (now() - (last.get(id) ?? -Infinity) < DUE_MS) return running
-      last.set(id, now())
-      return enqueue(() => build(id, effect).catch(error => log(`lattice-diagram-snapshot ${id} ${error?.code ?? 'FAILED'}`)))
+    authReposFor: id => {
+      if (!existsSync(tool)) return []
+      const repo = authRepoOf(id)
+      return repo ? [repo] : []
     },
-    refreshAll(effect = null) {
+    pendingAuthRepos: () => existsSync(tool) ? codeCharts.ids().map(authRepoOf).filter(Boolean) : [],
+    // Never awaited by a seat: one build at a time, at most once per DUE_MS per chart. An install without /usr/local/bin/diagrams does nothing.
+    // `tokens` is an optional Map<githubOwnerLower, token> pre-fetched while the root RPC was active (never pass a live RPC effect here).
+    refresh(id, tokens = null) {
+      if (!id || !LATTICE_PROJECT_ID.test(id) || !codeCharts.isCode(id) || !existsSync(tool)) return running
+      if (!isDue(id)) return running
+      last.set(id, now())
+      return enqueue(() => build(id, tokens).catch(error => log(`lattice-diagram-snapshot ${id} ${error?.code ?? 'FAILED'}`)))
+    },
+    refreshAll(tokens = null) {
       if (!existsSync(tool)) return running
-      const ids = codeCharts.ids().filter(id => now() - (last.get(id) ?? -Infinity) >= DUE_MS)
+      const ids = codeCharts.ids().filter(isDue)
       if (!ids.length) return running
       for (const id of ids) last.set(id, now())
       return enqueue(async () => {
-        for (const id of ids) await build(id, effect).catch(error => log(`lattice-diagram-snapshot ${id} ${error?.code ?? 'FAILED'}`))
+        for (const id of ids) await build(id, tokens).catch(error => log(`lattice-diagram-snapshot ${id} ${error?.code ?? 'FAILED'}`))
       })
     },
     // Inside a sweep (effects need a root call). A stop between a send and its record repeats that message once.

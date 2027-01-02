@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { createCodeCharts } from '../src/lattice/code-chart.mjs'
+import { createLatticeCore } from '../src/lattice/core.mjs'
 import { createDiagramSnapshots, readSnapshot } from '../src/lattice/diagram-snapshot.mjs'
 
 const snapshot = (repo, commit, news = [0]) => JSON.stringify({ schema: 'diagrams.snapshot.v1', repository: repo, commit: commit.repeat(40),
@@ -86,9 +87,9 @@ test('private repo creates credential-free git bundle from refs/remotes/origin/<
   await mkdir(stateDir, { recursive: true, mode: 0o700 })
   await chmod(stateDir, 0o700)
   await mkdir(legacyDir, { recursive: true })
-  const effect = async (method, params) => method === 'diagrams.credential' && params.repository === 'o/r' ? { ok: true, token: 'tok_priv' } : { ok: false, outcome: 'error' }
+  const tokens = new Map([['o', 'tok_priv']])
   const snapshots = make()
-  await snapshots.refresh('books', effect)
+  await snapshots.refresh('books', tokens)
   assert.equal(world.bundles.length, 1)
   assert.equal(world.bundles[0].ref, 'refs/remotes/origin/main')
   assert.equal(world.fetched[1].token, 'tok_priv')
@@ -96,6 +97,53 @@ test('private repo creates credential-free git bundle from refs/remotes/origin/<
   assert.equal(existsSync(join(root, 'state', 'diagram-bundles', 'books.bundle')), false, 'bundle unlinked in finally')
   assert.equal(existsSync(legacyDir), false, 'empty legacy state/lattice-module/diagram-bundles removed')
   assert.deepEqual(snapshots.env('books'), { LATTICE_DIAGRAM_SNAPSHOT: placedOf('books') })
+})
+
+test('multi-chart refreshAll via core.nudge pre-fetches one token per account and finishes all private charts after nudge returns', async t => {
+  const { make, placedOf, codeCharts } = await fixture(t, {
+    gateRepos: [],
+    charts: {
+      books: { url: 'https://github.com/quolu/books.git', branch: 'main' },
+      oltranslator: { url: 'https://github.com/kitepon/OLTranslator.git', branch: 'main' },
+      license: { url: 'https://github.com/quolu/license.git', branch: 'main' },
+    },
+    fetchImpl: (repo, token) => token ? { exitCode: 0 } : { exitCode: 1, code: 'DIAGRAM_REPO_AUTH_FAILED' },
+    runImpl: async (id, args) => {
+      await new Promise(r => setTimeout(r, 15))
+      if (!args[4]) return { code: 128, stdout: '', stderr: 'Authentication failed' }
+      const repo = codeCharts.repoOf(id)
+      await mkdir(args[1], { recursive: true })
+      await writeFile(join(args[1], 'snapshot.json'), snapshot(repo, '4', []))
+      return { code: 0, stdout: `HEAD=${'4'.repeat(40)}\n`, stderr: '' }
+    },
+  })
+  const snapshots = make(), creds = [], logs = []
+  let nudgeActive = true
+  const core = createLatticeCore({
+    cli: { coordinator: async () => ({ state: 'absent' }) },
+    codeCharts,
+    snapshots,
+    diagramGate: { active: () => false, config: () => ({ state: 'off', repos: [] }) },
+    firstNudgeMs: 100000,
+    log: line => logs.push(line),
+  })
+  const effect = async (method, params) => {
+    if (!nudgeActive) throw Object.assign(new Error('LATTICE_IPC_INVALID'), { code: 'LATTICE_IPC_INVALID' })
+    if (method === 'diagrams.credential') {
+      creds.push(params.repository)
+      const owner = params.repository.split('/')[0].toLowerCase()
+      return { ok: true, token: `tok_${owner}` }
+    }
+    return {}
+  }
+  await core.nudge({ projectIds: [] }, effect)
+  nudgeActive = false // nudge returned; detached refreshAll must never call effect().
+  await new Promise(r => setTimeout(r, 200))
+  assert.equal(creds.length, 2, 'one credential call per GitHub account (quolu, kitepon)')
+  assert.ok(existsSync(placedOf('books')))
+  assert.ok(existsSync(placedOf('oltranslator')))
+  assert.ok(existsSync(placedOf('license')))
+  assert.deepEqual(logs, [])
 })
 
 test('no .c4 repo exits 0 with no snapshot and clears stale placed snapshot; clear() unlinks on delete', async t => {
