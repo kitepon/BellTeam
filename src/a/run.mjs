@@ -1,1 +1,2 @@
-export function run() { return 1 }
+import { run as other } from '../b/run.mjs'
+export function run() { return other() }
