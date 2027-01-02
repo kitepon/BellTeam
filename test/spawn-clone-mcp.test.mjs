@@ -70,6 +70,27 @@ test('spawn_clone validates mutually exclusive task/adhoc args and forwards to s
   assert.equal('dmOffload' in calls[1], false)
 })
 
+test('spawn_clone generates a unique requestId when omitted in adhoc mode', async () => {
+  const calls = []
+  const seatClones = () => ({ launch: async input => { calls.push(input); return { accepted: true, cloneId: 'c1' } } })
+  await callBellTeamTool({
+    name: 'spawn_clone',
+    arguments: { mode: 'adhoc', title: 'Auto 1', prompt: 'Do work 1', reportBack: false },
+    from: BOT_ID, callerSession: BOT_ID, registry, seatClones,
+  })
+  await callBellTeamTool({
+    name: 'spawn_clone',
+    arguments: { mode: 'adhoc', title: 'Auto 2', prompt: 'Do work 2' },
+    from: BOT_ID, callerSession: BOT_ID, registry, seatClones,
+  })
+  assert.equal(calls.length, 2)
+  assert.match(calls[0].adhoc.requestId, /^[0-9a-f-]{36}$/u)
+  assert.match(calls[1].adhoc.requestId, /^[0-9a-f-]{36}$/u)
+  assert.notEqual(calls[0].adhoc.requestId, calls[1].adhoc.requestId)
+  assert.equal(calls[0].reportBack, false)
+  assert.equal(calls[1].reportBack, true)
+})
+
 test('spawn_clone returns SEAT_CLONES_UNAVAILABLE when facade is absent', async () => {
   await assert.rejects(
     () => callBellTeamTool({ name: 'spawn_clone', arguments: { mode: 'adhoc', title: 't', prompt: 'p' }, from: BOT_ID, registry, seatClones: () => null }),

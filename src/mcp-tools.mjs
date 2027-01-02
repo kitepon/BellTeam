@@ -9,6 +9,7 @@ import { botScheduleTools, scheduleToolHandlers } from './members/schedules-mcp.
 import { processWaitTools, processWaitToolHandlers } from './members/process-waits-mcp.mjs'
 import { memberReadTools, memberWriteTools, callMemberTool } from './members/profiles-mcp.mjs'
 
+import { randomUUID } from 'node:crypto'
 import { posix, win32 } from 'node:path'
 import { resolveBotImagePath } from './bot-image-path.mjs'
 export { resolveBotImagePath }
@@ -264,7 +265,7 @@ async function runBellTeamTool(context) {
     if (args.project !== undefined || args.plan !== undefined || args.task !== undefined || args.note !== undefined) throw Object.assign(new Error('CLONE_LAUNCH_INVALID'), { code: 'CLONE_LAUNCH_INVALID', status: 400, effect: 'not_started' })
     return clones.launch({
       botId: from, callerSession, origin: 'manual', mode: 'adhoc',
-      adhoc: { title: args.title, prompt: args.prompt, ...(args.requestId !== undefined ? { requestId: args.requestId } : {}) },
+      adhoc: { title: args.title, prompt: args.prompt, requestId: args.requestId ?? randomUUID() },
       reportBack: args.reportBack ?? true,
     })
   }
