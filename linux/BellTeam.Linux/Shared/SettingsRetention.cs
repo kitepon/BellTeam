@@ -147,8 +147,12 @@ internal sealed class RetentionView : StackPanel
     private static string KindName(string kind) => kind switch
     {
         "chat" => LinuxStrings.Retention_KindChat, "workdirs" => LinuxStrings.Retention_KindWorkdirs, "transcripts" => LinuxStrings.Retention_KindTranscripts,
-        "projects" => LinuxStrings.Retention_KindProjects, "lattice" => LinuxStrings.Retention_KindLattice, _ => kind
+        "projects" => LinuxStrings.Retention_KindProjects, "lattice" => LinuxStrings.Retention_KindLattice,
+        "throughline" => LinuxStrings.Retention_KindThroughline, _ => kind
     };
+
+    // "Settings contract": the order of the kinds inside a group; a kind the app does not know goes after them.
+    private static readonly string[] KindOrder = ["chat", "workdirs", "transcripts", "lattice", "projects", "throughline"];
 
     private static string PeriodName(RetentionPeriod period) => period.Days is { } count ? LinuxStrings.Retention_Days(count) : LinuxStrings.Retention_Never;
 
@@ -174,19 +178,12 @@ internal sealed class RetentionView : StackPanel
         if (days.Count > 0)
         {
             Children.Add(Text(LinuxStrings.Retention_Periods, 16, Ink, FontWeight.SemiBold, new Thickness(0, 14, 0, 0)));
-            foreach (var (kind, period) in days)
-            {
-                var row = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
-                var picker = FormKit.Popup(KindName(kind), RetentionPeriod.Choices.Select(option => new FormOption(option.Days?.ToString(CultureInfo.InvariantCulture) ?? "never", PeriodName(option))), period.Days?.ToString(CultureInfo.InvariantCulture) ?? "never");
-                picker.IsEnabled = !working;
-                picker.SelectionChanged += (_, _) => { if (picker.SelectedId() is { } id) { days[kind] = id == "never" ? RetentionPeriod.Never : new(int.Parse(id, CultureInfo.InvariantCulture)); saved = false; } };
-                DockPanel.SetDock(picker, Dock.Right); row.Children.Add(picker);
-                var label = Text(KindName(kind), 14, Ink); label.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(label);
-                Children.Add(row);
-                if (kind == "chat") Children.Add(Note(LinuxStrings.Retention_ChatNote));
-                if (kind == "lattice") Children.Add(Note(LinuxStrings.Retention_LatticeNote));
-                if (kind == "workdirs" && choice is Retention.Nas or Retention.Drive) Children.Add(Note(LinuxStrings.Retention_WorkdirsNote));
-            }
+            // Grouped by what the chosen mode does to the data: moved / deleted without a copy, or deleted / left alone.
+            var move = choice != Retention.DeleteMode;
+            var kinds = days.Keys.OrderBy(kind => Array.IndexOf(KindOrder, kind) is var at && at < 0 ? KindOrder.Length : at)
+                .ToLookup(kind => move ? kind is "projects" or "throughline" : kind == "workdirs");
+            Group(move ? LinuxStrings.Retention_GroupMoved : LinuxStrings.Retention_GroupDeleted, kinds[false], move);
+            Group(move ? LinuxStrings.Retention_GroupNoCopy : LinuxStrings.Retention_GroupKept, kinds[true], move);
         }
 
         if (message is not null) Children.Add(Banner(message));
@@ -200,6 +197,30 @@ internal sealed class RetentionView : StackPanel
             Children.Add(Note(run.LastRunAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)));
             if (run.Blocked is { } why) Children.Add(Note(ReasonText(why)));
             Children.Add(Note(LinuxStrings.Retention_Counts(run.Removed, run.Moved, run.Failed.Length)));
+        }
+    }
+
+    private void Group(string title, IEnumerable<string> kinds, bool move)
+    {
+        if (!kinds.Any()) return;
+        Children.Add(Text(title, 13, Secondary, FontWeight.SemiBold, new Thickness(0, 14, 0, 0)));
+        foreach (var kind in kinds)
+        {
+            var period = days[kind];
+            var row = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
+            var picker = FormKit.Popup(KindName(kind), RetentionPeriod.Choices.Select(option => new FormOption(option.Days?.ToString(CultureInfo.InvariantCulture) ?? "never", PeriodName(option))), period.Days?.ToString(CultureInfo.InvariantCulture) ?? "never");
+            // Delete mode never touches work folders; the saved period is still sent.
+            picker.IsEnabled = !working && (move || kind != "workdirs");
+            picker.SelectionChanged += (_, _) => { if (picker.SelectedId() is { } id) { days[kind] = id == "never" ? RetentionPeriod.Never : new(int.Parse(id, CultureInfo.InvariantCulture)); saved = false; } };
+            DockPanel.SetDock(picker, Dock.Right); row.Children.Add(picker);
+            var label = Text(KindName(kind), 14, Ink); label.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(label);
+            Children.Add(row);
+            if (kind == "chat") Children.Add(Note(LinuxStrings.Retention_ChatNote));
+            if (kind == "lattice") Children.Add(Note(LinuxStrings.Retention_LatticeNote));
+            if (kind == "workdirs") Children.Add(Note(move ? LinuxStrings.Retention_WorkdirsNote : LinuxStrings.Retention_WorkdirsKeptNote));
+            if (kind == "projects") Children.Add(Note(LinuxStrings.Retention_ProjectsNote));
+            // Red in both modes: it is deleted without a copy.
+            if (kind == "throughline") Children.Add(Text(LinuxStrings.Retention_ThroughlineNote, 13, Red, null, new Thickness(0, 6, 0, 0)));
         }
     }
 

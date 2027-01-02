@@ -1239,7 +1239,7 @@
   <data name="Retention_NasChoice" xml:space="preserve"><value>NAS પર ખસેડો</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Google Drive પર ખસેડો</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>અવધિ કરતાં જૂનો ડેટા કાઢી નાખવામાં આવશે. તેને પાછો મેળવી શકાશે નહીં.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>અવધિ કરતાં જૂનો ડેટા સંગ્રહ સ્થાને કૉપી કરી, ચકાસ્યા પછી આ સર્વરમાંથી કાઢી નાખવામાં આવશે. ડાઉનલોડ કરેલી લાઇબ્રેરીઓ અને જનરેટ કરેલી સામગ્રી કૉપી કર્યા વિના કાઢી નાખવામાં આવશે. સંગ્રહ સ્થાન ખોલી શકતી કોઈપણ વ્યક્તિ તેની સામગ્રી વાંચી શકે છે. ત્યાંની કૉપી જ એકમાત્ર બૅકઅપ હોઈ શકે છે. પ્રમાણીકરણના ઓડિટ રેકોર્ડ (કૉલર, આઇટમના નામ, ફોલ્ડર, API પાથ; કોઈ ગુપ્ત મૂલ્ય નહીં) પણ ત્યાં કૉપિ થાય છે.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>અવધિ કરતાં જૂનો ડેટા સંગ્રહ સ્થાને કૉપી કરી, ચકાસ્યા પછી આ સર્વરમાંથી કાઢી નાખવામાં આવશે. “કૉપી કર્યા વિના કાઢી નખાશે” હેઠળની આઇટમ્સ સંગ્રહ સ્થાને કૉપી કર્યા વિના કાઢી નખાય છે. સંગ્રહ સ્થાન ખોલી શકતી કોઈપણ વ્યક્તિ તેની સામગ્રી વાંચી શકે છે. ત્યાંની કૉપી જ એકમાત્ર બૅકઅપ હોઈ શકે છે. પ્રમાણીકરણના ઓડિટ રેકોર્ડ (કૉલર, આઇટમના નામ, ફોલ્ડર, API પાથ; કોઈ ગુપ્ત મૂલ્ય નહીં) પણ ત્યાં કૉપિ થાય છે.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>જૂની વાતચીતનો ઇતિહાસ હવે સ્ક્રીન પર દેખાશે નહીં.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>ન વપરાતા કાર્ય ફોલ્ડર સંગ્રહ સ્થાને ખસેડવામાં આવશે. જરૂર પડ્યે Bot તેમને પાછાં લાવશે.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>કશું કાઢ્યું નથી. કારણ: {0}. તેમ છતાં પ્રમાણીકરણના ઓડિટ રેકોર્ડ 90 દિવસ પછી સમાપ્ત થાય છે.</value></data>
@@ -1248,9 +1248,17 @@
   <data name="Retention_KindChat" xml:space="preserve"><value>વાતચીતનો ઇતિહાસ</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>કાર્ય ફોલ્ડર</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI અમલ રેકોર્ડ</value></data>
-  <data name="Retention_KindProjects" xml:space="preserve"><value>લાઇબ્રેરીઓ અને જનરેટ કરેલી સામગ્રી</value></data>
+  <data name="Retention_KindProjects" xml:space="preserve"><value>ડાઉનલોડ કરેલી લાઇબ્રેરીઓ અને જનરેટ કરેલી સામગ્રી</value></data>
   <data name="Retention_KindLattice" xml:space="preserve"><value>પૂર્ણ થયેલી યોજનાઓ</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>સમયગાળા કરતાં જૂની પૂર્ણ થયેલી યોજનાઓની વિગતો અને નોંધો દૂર થાય છે; શીર્ષકો અને તારીખો રહે છે. ચાર્ટના Git ઇતિહાસમાંની નકલ રહે છે.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>સંગ્રહ સ્થાને ખસેડાશે</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>કૉપી કર્યા વિના કાઢી નખાશે</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>કાઢી નખાશે</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>લાગુ પડતું નથી (કાઢી નખાશે નહીં)</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>“કાઢી નાખો” પસંદ હોય ત્યાં સુધી કાર્ય ફોલ્ડરને હાથ લગાડાતો નથી.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>તે ફરી બનાવી શકાય છે, તેથી કોઈ કૉપી રખાતી નથી.</value></data>
+  <data name="Retention_KindThroughline" xml:space="preserve"><value>AI ના કાર્ય સત્રના રેકોર્ડ (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>કૉપી કર્યા વિના કાઢી નખાય છે. અવધિ કરતાં જૂના, પૂરા થયેલા કાર્ય સત્રના રેકોર્ડ (વાતચીતનું લખાણ, સારાંશ, ટૂલના ઇનપુટ/આઉટપુટ અને મૂળ ટ્રાન્સક્રિપ્ટની કૉપી) એકસાથે કાઢી નખાય છે. ચાલુ સત્રો, BellTeam નો ચેટ ઇતિહાસ અને લાંબા ગાળાની મેમરી તથા નોલેજ રહે છે.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} દિવસ</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>ક્યારેય નહીં</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>સર્વર</value></data>
