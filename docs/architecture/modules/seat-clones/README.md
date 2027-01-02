@@ -1,6 +1,7 @@
 # Seat Clones (`seat-clones`) — Architecture & Public Contracts (Design v6)
 
 - **v6 (Owner-approved Option 2, `2026-12-29 22:37-22:46 JST`, design audit CONDITIONAL_PASS with C1-C4 folded in)**: a finished clone is integrated at once, then stays unfolded in a 90 s idle standby that Lattice can reuse (§6.1). Everything marked **v6** is the delta; the rest is v5.
+- **On-demand launch (Design v7, Owner-approved `2027-01-02 14:22-14:35 JST`)**: unified `clone-launch` port (`p_clone_launch`) serving both busy-seat incoming DM offload (`conversation`) and manual `spawn_clone` MCP (`integration`), supporting existing own-lane tasks and personal-chart ad-hoc plans, `reportBack`, recursion guard, and DM retract hand-back (§11). Everything in §11 is the delta; §§1-10 remain unchanged.
 - **Clone authority (Owner ruling `2026-12-30 JST`)**: a clone has the same authority as its main seat; the only clone refusal is `browser_*` (§3).
 - **Base status**: **Design v5** (Owner ruling `2026-12-29 19:27-19:30 JST`: a finished clone never wakes the main seat; the runtime folds and merges Lattice-verified work itself). Eternity audit at `53f3be52b`: conditional pass; C1-C10 are folded in as written, so no re-audit is needed. Sections 1-5 keep audited v4 except where they name folding. Owner: **Ark Ranger Blue (`bot-debf0bcb`, BellTeam席分身)**. Neighbor ports are hosted as in §1 "Child hosting".
 - **Author**: Trony (`bot-7b140b27`, BellTeam Coordinator), `2026-12-28 JST`.
@@ -440,3 +441,147 @@ Ship order: any.
 | New child and Body, old execution engine | The probe answers `unsupported`: no clone |
 | Execution engine rolled back with live `remote`-route clones | The older engine cannot find them, may read `absent` and drop the row, leaving the seat running on the terminal. No file is touched |
 | Child or Body rolled back with live terminal clones | The older side cannot reach the folder: the clone ends `kept` or stays, and nothing on the terminal is deleted |
+
+---
+
+## 11. On-demand clone launch (`spawn_clone` & busy-seat DM offload)
+
+Design delta for `routing-ai-and-clone-offload-20270102/d3-blue-seat-clones-design` (Owner-approved `2027-01-02 14:22-14:35 JST`). No new states or events are added to [`clone.machine.json`](../../../../src/seat-clones/clone.machine.json) or [`key.machine.json`](../../../../src/seat-clones/key.machine.json); on-demand clones run through the exact existing `reserving -> spawning -> running -> settling -> standby -> folding_prepare -> integrating -> folded -> cleaned` lifecycle (plus `releasing` and `kept`).
+
+### 11.1 Public port: `p_clone_launch` (`launch`)
+
+New facade method and child IPC method `launch(input)` (added to `SEAT_CLONES_METHODS` alongside `dispatch`), shared by both callers:
+
+- **`conversation`** (busy-seat incoming `sendmessage` auto-offload, `origin: "dm_offload"`)
+- **`integration`** (manual `spawn_clone` MCP tool, `origin: "manual"`)
+
+**Input** (closed keys, validated in Body and child):
+
+```json
+{
+  "botId": "bot-...",
+  "callerSession": "<calling session name, required for manual; omitted or main for server DM offload>",
+  "origin": "dm_offload" | "manual",
+  "mode": "task" | "adhoc",
+  "task": {
+    "project": "<projectId>",
+    "plan": "<planKey>",
+    "task": "<taskId>",
+    "note": "<optional initial context>"
+  },
+  "adhoc": {
+    "requestId": "<idempotency key: deliveryId for dm_offload, UUID/caller id for manual>",
+    "title": "<short task title>",
+    "prompt": "<work prompt / DM body>",
+    "from": "<optional sender label for dm_offload>"
+  },
+  "reportBack": true | false,
+  "dmOffload": {
+    "deliveryId": "<durable message deliveryId, required when origin === 'dm_offload'>"
+  }
+}
+```
+
+- Exactly one of `task` (`mode: "task"`) or `adhoc` (`mode: "adhoc"`) is required.
+- `reportBack` defaults to `false` for `dm_offload` (DM replies use the normal clone/main chat route unless requested) and is caller-controlled for `manual`.
+- `dmOffload` is required when `origin === "dm_offload"` and forbidden when `origin === "manual"`.
+
+**Output**:
+
+- Accepted: `{ accepted: true, cloneId, sessionName, taskKey, reused: boolean, adhocPlan: boolean }`
+- Refused (no task started, no folder created, no side effect): throws / returns `{ accepted: false, code, effect: "not_started", reason? }`:
+  - `CLONE_RECURSION_REFUSED` — `callerSession` matches a clone or fork session (`/-clone-[0-9a-f]{12}$/u` or `/-fork-/u`).
+  - `AI_STOPPED` — `data.stopped` (`AiControl` pause flag) is true.
+  - `BOT_REMOVING` — `barred.has(botId)` is true.
+  - `BOT_NOT_FOUND` — Bot is absent from registry or terminal member lacks `projectRoot`.
+  - `CLONE_PROBE_FAILED` — terminal member `workspace.probe` returned `ready: false` (carries `reason`: `unsupported|unreachable|tools|memory`).
+  - `TASK_NOT_STARTABLE` — `tasks.start` refused (not `ready`, wrong lane, unmet predecessor/connection, or already leased/in-progress).
+  - `TASK_LEASED_TO_CLONE` — another live clone holds the task lease.
+  - `CLONE_LAUNCH_HELD_MEMORY` / `CLONE_LAUNCH_HELD_SEAT` / `BOT_RATE_LIMIT_WAIT` / `CLONE_UNSUPPORTED` / `CLONE_LAUNCH_FAILED` — forwarded directly from `execution.runClone` / `sendClone` (existing `LaunchGate` memory budget & global limits stay in force; **no per-Bot concurrency cap is added**).
+  - `SEAT_CLONES_UNAVAILABLE` — child restarting or neighbor port missing.
+
+**Idempotency**: for `mode: "adhoc"`, `planKey` is deterministic from `origin` and `requestId` (`dm-<deliveryId>` for `dm_offload`, `manual-<requestId>` for `manual`), sanitized to valid Lattice key chars (`[a-z0-9-]`, max 64 chars). Repeating the same `launch` while an active clone already owns that `taskKey` returns the existing `{ accepted: true, cloneId, sessionName, taskKey, reused: true, adhocPlan: true }` instead of spawning a second clone.
+
+### 11.2 Two launch modes and personal-chart lifecycle
+
+| Mode | Chart & task | Start & lease | Cleanup / archive |
+| --- | --- | --- | --- |
+| `task` | Existing own-lane startable task `<project>/<plan>/<task>` on its product chart | Same `reserving` -> `lattice.taskStart` -> `spawning` (or `standby` reuse) path as §5.2 | Never archived by `seat-clones`; product chart owns its plan lifecycle |
+| `adhoc` | Single-task lightweight plan on the seat's **personal chart `<botId>`** (`projectId = botId`, `planKey = dm-<deliveryId>` or `manual-<requestId>`, single `taskId = "run"`, lane `botId`, title & prompt from `adhoc`) | `reserving` -> `lattice.taskCreateAdhoc({ botId, planKey, title, prompt, sessionName })` (creates plan + single task and starts it atomically under `sessionName`, returning `{ started: true, taskKey }`) | Auto-archived once the assignment ends and notes/reports are written (`lattice.taskArchiveAdhoc({ botId, planKey })`) so product charts stay clean and personal chart stays uncluttered |
+
+- **No product-chart pollution**: ad-hoc plans live strictly in the seat's personal chart (`<botId>`), never in `bellteam` or any product chart.
+- **Unfinished ad-hoc plan**: if `runClone` / `sendClone` certainly never started (`releasing`), `lattice.taskRelease` puts the task back, then `taskArchiveAdhoc` archives the unused plan before `abandon`.
+- **Reusing a standby clone**: like §6.1, `launch` checks `standbys(botId)` first and reuses the warmest idle `standby` clone with matching `harness` (`standby -> reserving -> running`). Only when none is reusable does it allocate a new clone record (and probe if terminal). Unlike automatic sweep `dispatch`, `launch` does **not** wait for other running clones to finish starting, because the request is explicit (human/caller-initiated or DM offload).
+
+### 11.3 Unified closing trigger & `CLONE_TASK.md`
+
+- Closing stays unified on Lattice `todo done` / `todo retract` (same `ended()` / `handedBack()` rules in §5.1).
+  - `todo done` -> `complete = true` -> `SETTLE` -> worktree merge (if eligible) -> `tasks.note` -> archive ad-hoc plan (if `adhoc`) -> `reportBack` notice (if enabled) -> `recycle` -> `standby` (90 s) -> `FOLD` -> `cleaned`.
+  - `todo retract` (task returns to `ready` with no holder, or `pending`/`blocked`) -> `handedBack` -> `SETTLE` (or `FOLD` if not clean / `usage_limit` / `stopped`) -> `tasks.note` -> archive ad-hoc plan (if `adhoc`) -> **DM hand-back hook** (if `dmOffload`) -> `reportBack` notice (if enabled) -> `recycle` -> `standby` / `cleaned`.
+- **Prompt note in `CLONE_TASK.md`**:
+  - For `dmOffload`: states that this clone was given an offloaded DM; reply directly via the task work / `todo done`, or write a `todo note` and `todo retract` to hand the original DM back to the main seat.
+  - For `reportBack: true`: states that the runtime automatically sends one completion/retract notice with evidence to the parent seat — never send a manual `sendmessage` to your own `botId`.
+
+### 11.4 Durable `reportBack` notice (zero duplicates, zero drops)
+
+Stored on the clone record (persisted in `state.json` before sending):
+
+```json
+"reportBack": {
+  "enabled": true,
+  "origin": "manual" | "dm_offload",
+  "taskKey": "<project>/<plan>/<task>",
+  "outcome": null | "done" | "retracted" | "kept" | "usage_limit" | "stopped",
+  "pending": false,
+  "sent": false
+}
+```
+
+- When the assignment ends (`settling` after `writeNotes`, `integrating` after `writeNotes`, or `keep` after `writeNotes`), if `reportBack.enabled && !reportBack.sent`, set `outcome` and `pending = true`, persist, and call Body effect `conversation.deliverCloneReport({ botId, cloneId, cloneNumber, taskKey, outcome, evidence, summary, note })`.
+- `summary` is the same bounded plain text as `noteText(clone)` (branch/head/merged-or-left, `out/` folder, retained folder if any, `throughline detail --clone <cloneId>`).
+- **Exactly-once delivery**: `conversation` deduplicates on `(cloneId, taskKey, outcome)`. `seat-clones` marks `sent = true, pending = false` (and deletes it at `recycle` / `cleaned`) once accepted; any retryable error leaves `pending = true` and is retried on the 60 s `tick`. Permanent refusal (`BOT_NOT_FOUND`, `MESSAGE_INPUT_INVALID`) logs and clears `pending` so it never spins.
+- When `reportBack.enabled` is `false`, nothing is sent (preserving the v5 "no main-seat wake on ordinary sweep fold" invariant).
+
+### 11.5 DM offload retract hand-back (`conversation.returnOffloadedDm`)
+
+Stored on the clone record (persisted in `state.json`):
+
+```json
+"dmOffload": {
+  "deliveryId": "<deliveryId>",
+  "taskKey": "<project>/<plan>/<task>",
+  "returned": false,
+  "pending": false
+}
+```
+
+- Triggered **only** when `dmOffload` is present, `!dmOffload.returned`, and the task ended **without** `status === 'done'` (`handedBack` / `retracted`, `pending`/`blocked`, `usage_limit`, `kept` before `done`, or `stopped` before `done`).
+- Calls Body effect `conversation.returnOffloadedDm({ botId, cloneId, deliveryId, taskKey, reason, note })` so `conversation` routes the original DM back to the main seat via `routeToMain`.
+- Persisted and retried on the 60 s `tick` until accepted (idempotent on `deliveryId`); permanent refusal (`MESSAGE_INPUT_INVALID`, `BOT_NOT_FOUND`, or unknown `deliveryId`) logs and clears `pending`.
+- When the DM task closes with `todo done`, `returnOffloadedDm` is **never** called.
+
+### 11.6 Neighbor ports & protocol additions
+
+| Owner | Module / Port | Addition |
+| --- | --- | --- |
+| Blue (`seat-clones`) | `p_clone_launch`, `SEAT_CLONES_METHODS`, `SEAT_CLONES_EFFECTS` | Method `launch`; effects `lattice.taskCreateAdhoc`, `lattice.taskArchiveAdhoc`, `conversation.deliverCloneReport`, `conversation.returnOffloadedDm` |
+| Flora (`lattice`) | `p_lattice_clone_tasks` | `tasks.createAdhoc({ botId, planKey, title, prompt, sessionName }) -> { started: true, taskKey } \| { refused } \| { unknown: true }`; `tasks.archiveAdhoc({ botId, planKey }) -> { archived: true } \| { refused }` (idempotent if already archived or absent) |
+| N102 (`conversation`) | `p_clone_delivery` | `deliverCloneReport({ botId, cloneId, cloneNumber, taskKey, outcome, evidence, summary, note }) -> { accepted: true }` (deduped on `(cloneId, taskKey, outcome)`); `returnOffloadedDm({ botId, cloneId, deliveryId, taskKey, reason, note }) -> { accepted: true }` (calls `routeToMain` idempotently). Also calls `seat-clones.p_clone_launch` for busy-seat DM offload |
+| Molly (`integration`) | `spawn_clone` MCP tool | Validates caller is not `-clone-` / `-fork-`, validates mode (`task` or `adhoc`), calls `seat-clones.p_clone_launch`, forwards new effects in `createSeatClonesEffects` |
+
+### 11.7 Safety guards & self-exit (§8 additions)
+
+| Guard | Named Protection | Self-Exit Proof |
+| --- | --- | --- |
+| Recursion guard (`CLONE_RECURSION_REFUSED`) on both `integration` (`spawn_clone`) and `seat-clones` (`launch`) | **Runaway spawn / resource exhaustion** | Only refuses clone/fork callers; main-seat and server callers pass |
+| Personal-chart `adhoc` plan auto-archive (`taskArchiveAdhoc`) | **Chart bloat / stale open tasks** | Archived automatically on `settling`, `folded`, `kept` (after notes), and `releasing` abort; idempotent retry on 60 s `tick` |
+| `reportBack.pending` / `dmOffload.pending` durable flags | **Dropped reports / dropped DM hand-backs** | Retried every 60 s `tick` until accepted or permanent refusal |
+| Stop (`AI_STOPPED`), removal (`BOT_REMOVING`), terminal probe (`CLONE_PROBE_FAILED`), existing `LaunchGate` / `BOT_RATE_LIMIT_WAIT` | **Data loss / host OOM / wrong target** | Refusal leaves no lease or folder; retry succeeds once pause/memory/reachability clears |
+
+### 11.8 Mixed versions
+
+| Pair | Result |
+| --- | --- |
+| Old `lattice` without `tasks.createAdhoc` | `mode: "adhoc"` refuses cleanly with `SEAT_CLONES_UNAVAILABLE` (no folder, no task); `mode: "task"` continues to work |
+| Old `conversation` without `deliverCloneReport` / `returnOffloadedDm` | `pending` stays set and retries on `tick` until Body/neighbor upgrades; no task or worktree is lost |
+| Old `seat-clones` child without `launch` | `spawn_clone` and DM offload receive `SEAT_CLONES_IPC_INVALID` -> `not_started` (DM falls back to main seat as today) |
