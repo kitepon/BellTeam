@@ -94,7 +94,8 @@ export function createConversationParentChannel(child, { generation, admission, 
     if (method === 'runtime.observer.read' || method.startsWith('execution.shown.')) check(record.allowedBots?.has(params.botId))
     if (method === 'runtime.observer.check') check(params.projects.every(item => record.allowedBots?.has(item.id)))
     if (method === 'execution.observation.source') check(record.allowedBots?.has(params.target))
-    if (method === 'usage.routing.read') check(['room.post', 'room.route', 'user.post', 'user.turn', 'observation.poll'].includes(rootMethod))
+    if (method === 'usage.routing.read' || method === 'routing.roomEnabled' || method === 'routing.chooseRoomMember')
+      check(['room.post', 'room.route', 'user.post', 'user.turn', 'observation.poll'].includes(rootMethod))
     let value, delivery
     if (method === 'execution.background.begin') {
       const source = admission.deliveryFor(record.lease, params)

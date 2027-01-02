@@ -38,6 +38,11 @@ const samples = {
   'execution.background.begin': [{ deliveryId: 'delivery-a', target: 'bot-a' }, { backgroundId: 'background-a' }],
   'execution.background.end': [{ backgroundId: 'background-a' }, { requested: true }],
   'execution.observation.source': [{ target: 'bot-a' }, { deliveryId: 'delivery-a', target: 'bot-a' }],
+  'routing.roomEnabled': [{}, { enabled: true }],
+  'routing.chooseRoomMember': [
+    { room: { name: 'r', purpose: 'p' }, message: 'hi', members: [{ id: 'bot-a', name: 'A' }, { id: 'bot-b', name: 'B' }], defaultBotId: 'bot-a' },
+    { botId: 'bot-b', routedBy: 'jev' },
+  ],
 }
 
 test('all fixed effects/results reject authority, path, secret and arbitrary result extras', () => {

@@ -38,7 +38,7 @@ export function remoteSeatNotStarted(error, deliveryId, botId) {
 export const RATE_LIMIT_WAIT = 'BOT_RATE_LIMIT_WAIT' // execution error code, effect=not_started, resetAt ISO string
 const MAX_WAIT_MS = 6 * 60 * 60 * 1000 // unknown/too-far resetAt re-asks once per 6 h; execution answers the wait again if still limited
 export class DurableMessageReceipts extends BellTeamMessenger {
-  constructor({ root, dispatch, onPending = () => {}, onError = error => console.error(error), onLogCorruption = null, machineRow = null, deferred = () => false, cloneRoute = null, cloneRouteDeadlineMs, judgeLimitWait = null, judgeLimitWaitMs = 1000, ...options }) {
+  constructor({ root, dispatch, onPending = () => {}, onError = error => console.error(error), onLogCorruption = null, machineRow = null, deferred = () => false, cloneRoute = null, cloneRouteDeadlineMs, judgeLimitWait = null, judgeLimitWaitMs = 1000, routing = null, seatClones = null, dmOffloadEnabled = null, offloadTimeoutMs = 1500, ...options }) {
     const logPath = options.logPath ?? join(root, 'logs/direct-messages.jsonl')
     // log-append.md: the parent's reads report an isolated bad line to diagnostics, not only stderr.
     super({ ...options, logPath, // a471-reply-bubble-not-found: the parent holds the machine stream, so its store reads a me-<seq>-<part> row (reply / forward of a seat's bubble).
@@ -62,6 +62,177 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     this.toMain = new Map() // receipt-route.machine.json in main: deliveryId -> { state, route }; the row then belongs to the main lane
     this.releases = new Map() // clone lane -> release count, so a release during an attempt is not lost
     this.cloneTurns = new Map()
+    this.routing = routing
+    this.seatClones = seatClones
+    this.dmOffloadEnabled = dmOffloadEnabled
+    this.offloadTimeoutMs = offloadTimeoutMs
+    this.recentOutbound = new Map() // botId -> bounded ring of { toId, toName, toRole, excerpt }
+    this.cloneReports = new Set() // fallback in-memory dedup for (cloneId, taskKey, outcome)
+  }
+
+  recordOutboundSummary(fromBotId, targetBotId, message) {
+    if (!fromBotId || !targetBotId || fromBotId === 'user' || fromBotId === 'scheduler' || targetBotId === 'user') return
+    const target = memberIdentity(this.bots, targetBotId)
+    const excerpt = typeof message === 'string' ? message.slice(0, 240) : ''
+    const list = this.recentOutbound.get(fromBotId) ?? []
+    list.push({ toId: targetBotId, toName: target.name ?? targetBotId, toRole: target.role ?? '', excerpt })
+    if (list.length > 5) list.splice(0, list.length - 5)
+    this.recentOutbound.set(fromBotId, list)
+  }
+
+  // Stage 1 deterministic rules + Stage 2 minimal-context atomic noul questions + Stage 3 seatClones.launch.
+  async tryOffloadDm(record) {
+    // Stage 1: Always main if missing ports, disabled, clone-addressed, returned, media/file, Owner, system/schedule/approval/call/reply, or main idle.
+    if (!this.seatClones || typeof this.seatClones.launch !== 'function') return null
+    if (!this.routing || typeof this.routing.decide !== 'function') return null
+    if (record.to_seat || this.toMain.has(record.delivery_id)) return null
+    if (record.image_assets?.length || record.file_assets?.length || record.offload_returned_from) return null
+    if (record.from === 'user' || record.from === 'scheduler' || record.from === 'approval-box') return null
+    if (record.session_id || record.call_event || record.reply_to) return null
+    if (typeof this.transport?.isIdle !== 'function' || this.transport.isIdle(record.target)) return null
+    if (typeof this.dmOffloadEnabled === 'function' && !this.dmOffloadEnabled()) return null
+    if (typeof this.routing.cloneOffloadEnabled === 'function') {
+      try { if (!(await this.routing.cloneOffloadEnabled(null))) return null } catch { return null }
+    }
+    // Stage 2: Minimal-context atomic Yes/No questions (no regex divert on <plan>/<task> substrings in peer DM prose).
+    const sender = memberIdentity(this.bots, record.from)
+    const activeTask = this.transport.activeTask?.(record.target) ?? null
+    const currentPrompt = String(this.transport.currentPrompt?.(record.target) ?? '').slice(0, 300)
+    const recentOutbound = (this.recentOutbound.get(record.target) ?? []).slice(-5)
+    const incomingExcerpt = typeof record.message === 'string' ? record.message.slice(0, 1500) : ''
+    const state = {
+      activeTask,
+      currentPrompt,
+      recentOutbound,
+      incoming: {
+        fromId: record.from,
+        fromName: sender.name ?? record.from_identity?.name ?? record.from,
+        fromRole: sender.role ?? '',
+        excerpt: incomingExcerpt,
+      },
+    }
+    const questions = {
+      isReplyOrReport: {
+        type: 'noul',
+        instructions: 'Is `incoming` a reply, answer, ACK, or result/failure report to a request or wait from the main seat (see `recentOutbound` or `currentPrompt`)?',
+        criteria: {
+          true: 'Replies to, answers, acknowledges, or reports status/failure for something the main seat asked or waited on.',
+          false: 'Introduces a brand-new topic or request unrelated to `recentOutbound` or `currentPrompt`.',
+        },
+      },
+      touchesSameTarget: {
+        type: 'noul',
+        instructions: 'Does `incoming` refer to, inspect, or change the same file, branch, PR, task, service, or decision target as `activeTask` or `currentPrompt`?',
+        criteria: {
+          true: 'Mentions or depends on the same task, file, branch, PR, or decision the main seat is actively working on.',
+          false: 'Targets a clearly different task, module, PR, or topic with no shared target.',
+        },
+      },
+      isStandaloneRequest: {
+        type: 'noul',
+        instructions: 'Is `incoming` a self-contained new work request that another copy of this seat could carry out independently without reading the main seat\'s in-progress turn?',
+        criteria: {
+          true: 'Contains enough concrete scope to start independent work on its own.',
+          false: 'Depends on unstated context from the active turn, is pure chat/notice, or asks a quick question tied to live state.',
+        },
+      },
+    }
+    let decision
+    try { decision = await this.routing.decide(null, { state, questions, timeoutMs: this.offloadTimeoutMs, feature: 'cloneOffload' }) }
+    catch { return null }
+    if (!decision || decision.unavailable || !decision.answers) return null
+    const isReplyOrReport = decision.answers.isReplyOrReport?.noul
+    const touchesSameTarget = decision.answers.touchesSameTarget?.noul
+    const isStandaloneRequest = decision.answers.isStandaloneRequest?.noul
+    // Strict safety-biased truth table in code: any uncertain/missing/out-of-range value stays on main.
+    if (typeof isReplyOrReport !== 'number' || typeof touchesSameTarget !== 'number' || typeof isStandaloneRequest !== 'number') return null
+    if (!(isReplyOrReport <= 0.3 && touchesSameTarget <= 0.3 && isStandaloneRequest >= 0.7)) return null
+    // Stage 3: re-check busy right before launching so an idle main seat never unnecessarily spawns a clone.
+    if (this.transport.isIdle(record.target)) return null
+    const title = incomingExcerpt.split(/\r?\n/u)[0]?.slice(0, 80) || `DM from ${state.incoming.fromName}`
+    let launched
+    try {
+      launched = await this.seatClones.launch({
+        botId: record.target,
+        origin: 'dm_offload',
+        mode: 'adhoc',
+        adhoc: { requestId: record.delivery_id, title, prompt: record.message, from: state.incoming.fromName },
+        reportBack: false,
+        dmOffload: { deliveryId: record.delivery_id },
+      })
+    } catch { return null }
+    if (!launched?.accepted) return null
+    return launched
+  }
+
+  // C4: idempotent durable main-lane handback receipt on clone retract/failure before done.
+  async returnOffloadedDm({ botId, cloneId, deliveryId, taskKey, reason, note = '' }) {
+    if (typeof botId !== 'string' || !botId || typeof cloneId !== 'string' || !CLONE_ID.test(cloneId)
+      || typeof deliveryId !== 'string' || !deliveryId || typeof taskKey !== 'string' || !taskKey
+      || typeof reason !== 'string' || !reason) {
+      fail('MESSAGE_INPUT_INVALID')
+    }
+    await this.bots.refresh?.()
+    if (!this.bots.has(botId)) throw Object.assign(new Error('BOT_NOT_FOUND'), { code: 'BOT_NOT_FOUND', status: 404 })
+    const handbackId = `retract-${deliveryId}`
+    if ((await this.store.byId(handbackId)).length > 0) return { accepted: true, delivery_id: handbackId, duplicate: true }
+    const originals = await this.store.byId(deliveryId)
+    if (!originals.length) throw Object.assign(new Error('DELIVERY_NOT_FOUND'), { code: 'DELIVERY_NOT_FOUND', status: 404 })
+    const original = originals[0]
+    const header = `[Clone ${cloneId} retracted ${taskKey}: ${reason}]${note ? ` ${note}` : ''}`
+    const message = `${header}\n\n${original.message ?? ''}`
+    const record = {
+      schema: 'bellteam.direct-message.v1',
+      delivery_id: handbackId,
+      offload_returned_from: deliveryId,
+      at: this.now(),
+      from: original.from,
+      ...(original.from_identity ? { from_identity: original.from_identity } : {}),
+      target: botId,
+      message,
+      ...(original.reply_to ? { reply_to: original.reply_to } : {}),
+      ...(original.reply_quote ? { reply_quote: original.reply_quote } : {}),
+      ...(original.room_send ? { room_send: original.room_send } : {}),
+      ...(original.execution_source ? { execution_source: original.execution_source } : {}),
+      durable_receipt: true,
+      delivery: 'queued',
+    }
+    await this.appendDurable(record)
+    this.routeToMain(handbackId, { route: 'main', taskKeys: [taskKey], state: 'retracted' })
+    this.report(() => this.onPending(handbackId))
+    return { accepted: true, delivery_id: handbackId }
+  }
+
+  // Idempotent clone completion/retract report notice to parent seat (matches seat-clones §11.4).
+  async deliverCloneReport({ botId, cloneId, cloneNumber, taskKey, outcome, evidence, summary, note }) {
+    if (typeof botId !== 'string' || !botId || typeof cloneId !== 'string' || !CLONE_ID.test(cloneId)
+      || typeof taskKey !== 'string' || !taskKey || typeof outcome !== 'string' || !outcome) {
+      fail('MESSAGE_INPUT_INVALID')
+    }
+    await this.bots.refresh?.()
+    if (!this.bots.has(botId)) throw Object.assign(new Error('BOT_NOT_FOUND'), { code: 'BOT_NOT_FOUND', status: 404 })
+    const dedupKey = `${cloneId}\0${taskKey}\0${outcome}`
+    const reportId = `clone-report-${cloneId}-${outcome}-${Buffer.from(taskKey).toString('base64url').slice(0, 48)}`
+    if (this.cloneReports.has(dedupKey) || (await this.store.byId(reportId)).length > 0) {
+      this.cloneReports.add(dedupKey)
+      return { accepted: true, id: reportId, duplicate: true }
+    }
+    const label = cloneNumber === undefined ? cloneId : `#${cloneNumber} (${cloneId})`
+    const lines = [`[Clone ${label} ${outcome}: ${taskKey}]`, summary, evidence, note].filter(Boolean)
+    const record = {
+      schema: 'bellteam.direct-message.v1',
+      delivery_id: reportId,
+      at: this.now(),
+      from: 'scheduler',
+      target: botId,
+      message: lines.join('\n'),
+      durable_receipt: true,
+      delivery: 'queued',
+    }
+    await this.appendDurable(record)
+    this.cloneReports.add(dedupKey)
+    this.report(() => this.onPending(reportId))
+    return { accepted: true, id: reportId }
   }
 
   async appendFromChild(record) {
@@ -319,6 +490,16 @@ export class DurableMessageReceipts extends BellTeamMessenger {
         return { delivery_id: deliveryId, delivery: 'queued', dispatched: false }
       }
       if (route.route === 'clone') cloneLane = lane
+    } else {
+      const offloaded = await this.tryOffloadDm(record)
+      if (offloaded) {
+        await this.appendDeliveryStatus(deliveryId, receiptNext({ type: 'DISPATCH' }, record.delivery))
+        await this.appendDeliveryStatus(deliveryId, receiptNext({ type: 'RESULT', value: 'delivered' }, 'dispatching'))
+        this.executionSources.delete(deliveryId)
+        this.endWait(deliveryId, 'SETTLED')
+        this.settleRoute(deliveryId)
+        return { delivery_id: deliveryId, delivery: 'delivered', dispatched: true, offloaded: true, cloneId: offloaded.cloneId, taskKey: offloaded.taskKey }
+      }
     }
     await this.appendDeliveryStatus(deliveryId, receiptNext({ type: 'DISPATCH' }, record.delivery))
     let observed = false
@@ -381,6 +562,7 @@ export class DurableMessageReceipts extends BellTeamMessenger {
     // A synchronous completion callback may already have saved a terminal status.
     const latest = (await this.store.byId(deliveryId))[0]
     if (latest.delivery === 'dispatching') await this.appendDeliveryStatus(deliveryId, receiptNext({ type: 'RESULT', value: result.delivery }, latest.delivery))
+    this.recordOutboundSummary(record.from, record.target, record.message)
     this.executionSources.delete(deliveryId)
     this.endWait(cloneLane ?? deliveryId, 'SETTLED') // accepted: the wait ends
     this.settleRoute(deliveryId)

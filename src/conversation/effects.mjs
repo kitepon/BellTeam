@@ -6,7 +6,8 @@ import { isObserverProjectScope } from './observer.mjs'
 import { validateObserverCheckResult } from '../observer-check.mjs'
 
 export const CONVERSATION_EFFECT_METHODS = Object.freeze([
-  'direct.log.append', 'members.profiles.read', 'usage.routing.read', 'usage.notify.direct', 'usage.notify.room',
+  'direct.log.append', 'members.profiles.read', 'usage.routing.read', 'routing.roomEnabled', 'routing.chooseRoomMember',
+  'usage.notify.direct', 'usage.notify.room',
   'assets.beginSave', 'assets.endSave', 'assets.read', 'runtime.image.read',
   'runtime.observer.snapshot', 'runtime.observer.check', 'runtime.observer.read', 'execution.notify', 'execution.turn', 'execution.fork',
   'execution.background.begin', 'execution.background.end', 'execution.observation.source',
@@ -52,8 +53,18 @@ export function validateConversationEffect(method, params, capturedContext) {
   context(capturedContext)
   switch (method) {
     case 'direct.log.append': return fields(params, { record: value => { validateDirectLogRecord(value); return true } })
-    case 'members.profiles.read': case 'usage.routing.read': case 'runtime.observer.snapshot':
+    case 'members.profiles.read': case 'usage.routing.read': case 'routing.roomEnabled': case 'runtime.observer.snapshot':
     case 'execution.assertAccess': return fields(params, {})
+    case 'routing.chooseRoomMember':
+      return fields(params, {
+        room: value => fields(value, { name: text, purpose: text }),
+        message: text,
+        members: array(item => fields(item, { id, name: text }, {
+          position: text, assignment: text, role: text,
+          jobTitle: value => value === null || value === undefined || fields(value, { name: text }, { id: text, key: text }),
+        })),
+        defaultBotId: id,
+      })
     case 'execution.reconcile': case 'execution.closeLaunch': return fields(params, { botId: id, deliveryId: identity, target: launch })
     case 'execution.shown.read': case 'execution.shown.consume':
       if (capturedContext.actor?.kind !== 'observer') invalid()
@@ -136,6 +147,8 @@ export function validateConversationEffectResult(method, result, params) {
       fields(result, { enabled: bool, epoch: integer, apiKey: nullable(nonempty) })
       if (!result.enabled && result.apiKey !== null) invalid()
       return true
+    case 'routing.roomEnabled': return fields(result, { enabled: bool })
+    case 'routing.chooseRoomMember': return fields(result, { botId: id, routedBy: oneOf('jev', 'jev-fallback') })
     case 'machine.rowSource': return fields(result, { source: nullable(value => fields(value, { sender: value => fields(value, { id }, { name: text }), at: text, text })) })
     case 'machine.recentRows': return fields(result, { rows: array(value => fields(value, { at: text, text })) })
     case 'usage.notify.direct': case 'usage.notify.room': return fields(result, { accepted: value => value === true })
