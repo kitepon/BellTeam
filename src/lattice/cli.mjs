@@ -135,9 +135,9 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
   // Every call addresses the chart by id (K8): Lattice resolves it under LATTICE_CHARTS_ROOT; BellTeam never builds the chart path.
   const envOf = (id, env) => ({ PATH: process.env.PATH, HOME: home, LATTICE_DASHBOARD_AUTOSTART: '0', LATTICE_CHARTS_ROOT: chartsRoot, GIT_CONFIG_NOSYSTEM: '1', ...diagramEnv(id),
     ...(id ? { LATTICE_PROJECT_ID: id } : {}), ...env })
-  async function host(id, args, env = {}, limitMs, spawnHost = spawnOne) {
+  async function host(id, args, env = {}, limitMs, spawnHost = spawnOne, signal) {
     await mkdir(home, { recursive: true, mode: 0o700 })
-    const result = await spawnHost(args, home, envOf(id, env), limitMs)
+    const result = await spawnHost(args, home, envOf(id, env), limitMs, signal)
     let value
     try { value = JSON.parse(result.stdout) } catch {}
     if (result.exitCode !== 0 || value === undefined) throw Object.assign(latticeError(latticeCliCode(result.exitCode, result.stderr), 503), { detail: result.exitCode === null ? result.stderr.trim().slice(0, 64) : `EXIT_${result.exitCode}` })
@@ -286,9 +286,9 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     },
     // K7: a code chart bound to its repo, kept current on request (fast-forward only; Lattice's own git and sensor).
     // K4 (0.107.0): lanes whose tasks skip the enforced start gates 1-3; the same value again answers `unchanged`.
-    setNoCodeLanes: (id, lanes) => hostWrite(id, ['chart', 'set', '--no-code-lane', lanes.join(','), '--json'], {}, undefined, spawnMaintenance),
-    repoBind: (id, url, branch) => hostWrite(id, ['chart', 'repo', 'bind', '--url', url, '--branch', branch, '--json'], {}, undefined, spawnMaintenance),
-    repoSync: (id, token = null, repo = null) => hostWrite(id, ['chart', 'repo', 'sync', '--json'], token !== null && repo ? gitAuthEnv(repo, token) : {}, 120000, spawnMaintenance),
+    setNoCodeLanes: (id, lanes, signal) => hostWrite(id, ['chart', 'set', '--no-code-lane', lanes.join(','), '--json'], {}, undefined, spawnMaintenance, signal),
+    repoBind: (id, url, branch, signal) => hostWrite(id, ['chart', 'repo', 'bind', '--url', url, '--branch', branch, '--json'], {}, undefined, spawnMaintenance, signal),
+    repoSync: (id, token = null, repo = null, signal) => hostWrite(id, ['chart', 'repo', 'sync', '--json'], token !== null && repo ? gitAuthEnv(repo, token) : {}, 120000, spawnMaintenance, signal),
     // Owner-lane filing record (README L18): one JSON object. Missing = {}.
     // A symlink or malformed file is moved aside (`.invalid-<ms>`) and starts empty; the body adopts a request already filed for the task by its session_label (L18), so nothing is filed twice.
     // README "Coordinator setting": operator-written, read only (never renamed or rewritten).
@@ -343,10 +343,10 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
       return moved
     },
     // README "Diagram gate": one listed repository into its bare store; the exit code and Lattice's refusal code. No chart is read.
-    async fetchDiagrams(repo, seconds, token = null, extraEnv = {}) {
+    async fetchDiagrams(repo, seconds, token = null, extraEnv = {}, signal) {
       await mkdir(home, { recursive: true, mode: 0o700 })
       const { exitCode, stderr } = await spawnOne(['diagrams', 'fetch', '--repo', repo, '--limit-seconds', String(seconds), '--json'], home,
-        envOf(null, { ...extraEnv, ...(token === null ? {} : gitAuthEnv(repo, token)) }), (seconds + 5) * 1000)
+        envOf(null, { ...extraEnv, ...(token === null ? {} : gitAuthEnv(repo, token)) }), (seconds + 5) * 1000, signal)
       let code
       try { code = JSON.parse(stderr.trim().split('\n').at(-1)).code } catch {}
       return { exitCode, ...(typeof code === 'string' && { code }) }

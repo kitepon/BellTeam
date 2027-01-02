@@ -241,3 +241,44 @@ test('createBundle omits oversized media blobs at tip and SCRIPT maps the synthe
   assert.equal(readFileSync(join(workDir, 'repo', 'docs', 'sub dir', 'model.c4'), 'utf8'), 'specification {}\n')
   assert.equal(JSON.parse(readFileSync(join(workDir, 'snapshot.json'), 'utf8')).commit, realTip)
 })
+
+test('createBundle and refreshAll respect AbortSignal without spawning or logging spurious failures', async t => {
+  const { createBundle } = await import('../src/lattice/diagram-snapshot.mjs')
+  const ac = new AbortController()
+  ac.abort()
+  let spawned = false
+  const abortedBundle = await createBundle('/nonexistent', 'refs/remotes/origin/main', '/tmp/unused.bundle', {
+    spawnImpl: () => { spawned = true; throw new Error('must not spawn') },
+    signal: ac.signal,
+  })
+  assert.equal(abortedBundle.code, null)
+  assert.equal(spawned, false)
+
+  const logs = []
+  const { make, world } = await fixture(t, {
+    charts: { books: { url: 'https://github.com/o/r.git', branch: 'main' }, olt: { url: 'https://github.com/o/olt.git', branch: 'main' } },
+    runImpl: async (id, args) => {
+      if (id === 'books') ac2.abort()
+      return { code: null, stdout: '', stderr: '' }
+    },
+  })
+  const ac2 = new AbortController()
+  const dsRoot = await mkdtemp(join(tmpdir(), 'ds-abort-'))
+  const dsState = await mkdtemp(join(tmpdir(), 'ds-abort-s-'))
+  t.after(() => rm(dsRoot, { recursive: true, force: true }))
+  t.after(() => rm(dsState, { recursive: true, force: true }))
+  const snapshots = createDiagramSnapshots({
+    root: dsRoot,
+    codeCharts: createCodeCharts({ cli: {}, stateDir: dsState, charts: { books: { url: 'https://github.com/o/r.git', branch: 'main' }, olt: { url: 'https://github.com/o/olt.git', branch: 'main' } } }),
+    cli: { fetchDiagrams: async () => ({ exitCode: 0 }) },
+    diagramGate: { config: () => ({ state: 'off', repos: [] }) },
+    log: line => logs.push(line),
+  })
+  assert.equal(snapshots.refreshAll(null, ac.signal), null)
+  assert.equal(logs.length, 0)
+  // Also confirm fixture's refresh stops before the second chart when aborted.
+  const snap2 = make()
+  world.runs.length = 0
+  await snap2.refreshAll(null, ac2.signal)
+  assert.equal(world.runs.length, 1, 'refreshAll stops after abort signal fires')
+})

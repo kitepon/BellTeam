@@ -75,7 +75,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     if (follow) await Promise.all([Promise.resolve().then(() => effect?.('lane.release', {})).catch(() => {}), follow()])
     return value
   }
-  let maintaining = Promise.resolve()
+  let maintaining = Promise.resolve(), snapshotting = Promise.resolve(), backgroundController = new AbortController()
   // README "Retract hold": one object per child generation and queued writes (as archiveOnce: projects run at once and share one temp file name).
   let holdRecord, holdWrite = Promise.resolve()
   const holdFailed = error => log(`lattice-retract-hold ${error?.code ?? 'FAILED'}`)
@@ -331,7 +331,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
   const rowsOf = (id, memo) => chartRows(id, memo.content, memo.projection, sessionOf)
   // README "Private repositories": anonymous first; the token is asked only after GitHub refuses, inside a live root call.
   const AUTH_FAILED = 'DIAGRAM_REPO_AUTH_FAILED'
-  const fetchOne = (repo, seconds, token) => cli.fetchDiagrams(repo, seconds, token)
+  const fetchOne = (repo, seconds, token, signal) => cli.fetchDiagrams(repo, seconds, token, {}, signal)
     .then(result => ({ repo, ...result }), () => ({ repo, exitCode: null }))
   async function credentialOf(repo, effect, ms) {
     let timer
@@ -358,8 +358,12 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
   const stored = new Set(), needsCredential = new Set()
   let background = Promise.resolve()
   function fetchInBackground(repos, token) {
-    background = background.then(() => pool(repos, async repo => {
-      const result = await fetchOne(repo, 600, token), { exitCode, code } = result
+    const { signal } = backgroundController
+    background = background.then(() => signal.aborted ? undefined : pool(repos, async repo => {
+      if (signal.aborted) return
+      const result = await fetchOne(repo, 600, token, signal).catch(() => null)
+      if (!result || signal.aborted) return
+      const { exitCode, code } = result
       const next = step(fetchMachine, token === undefined ? 'anonymous' : 'authenticated', fetched(result))
       if (next === 'done') return
       log(`lattice-diagram-fetch ${repo} ${exitCode}${token !== undefined && code === AUTH_FAILED ? ' refused' : ''}`)
@@ -535,14 +539,18 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
 
   const api = {
     epoch,
-    resumeListRefresh() { listPaused = false },
-    drainAcks: () => Promise.all([notices.idle(), maintaining]),
+    resumeListRefresh() {
+      listPaused = false
+      if (backgroundController.signal.aborted) backgroundController = new AbortController()
+    },
+    drainAcks: () => Promise.all([notices.idle(), maintaining, background, snapshotting]),
     // A move outlives a chart deadline or a cancelled list refresh: the generation ends only after it.
     drainArchives: async () => { await Promise.allSettled([...archiving.values()]); await recordWrite },
     acksPending: () => notices.busy(),
     async stopListRefresh() {
       listPaused = true
       pendingList = undefined
+      backgroundController.abort()
       listRefresh?.controller.abort()
       await listRefresh?.completion
     },
@@ -676,8 +684,10 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       const tickList = () => listed(entriesListed ? { forSummary: true } : undefined)
       const wantedRepos = [...new Set([...(snapshots?.pendingAuthRepos?.() ?? []), ...(codeCharts.pendingAuthRepos?.() ?? [])])]
       const tokens = wantedRepos.length && effect ? await acquireRepoTokens(wantedRepos, effect) : null
-      for (const id of codeCharts.needsCredentialIds?.() ?? []) maintaining = Promise.all([maintaining, codeCharts.maintain(id, tokens)])
-      void (snapshots?.refreshAll ? snapshots.refreshAll(tokens) : snapshots?.refresh())
+      const bgSignal = backgroundController.signal
+      for (const id of codeCharts.needsCredentialIds?.() ?? []) maintaining = Promise.all([maintaining, codeCharts.maintain(id, tokens, bgSignal)])
+      const snap = snapshots?.refreshAll ? snapshots.refreshAll(tokens, bgSignal) : snapshots?.refresh?.(undefined, tokens, bgSignal)
+      if (snap) snapshotting = Promise.all([snapshotting, snap.catch(() => {})])
       if (!tagged(warmupMachine, now() - startedAt < firstNudgeMs ? 'warming' : 'sweeping', 'sweeps')) return empty
       const control = await aiControl(effect)
       if (control?.paused) return empty
@@ -1131,9 +1141,13 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     ].filter(Boolean))] : []
     const tokens = wantedRepos.length ? await acquireRepoTokens(wantedRepos, effect) : null
     // Not awaited: a repo and sensor sync takes up to a minute and no write waits for it.
-    if (!read) maintaining = Promise.all([maintaining, codeCharts.maintain(projectId, tokens)])
+    const bgSignal = backgroundController.signal
+    if (!read) maintaining = Promise.all([maintaining, codeCharts.maintain(projectId, tokens, bgSignal)])
     // Not awaited: a snapshot takes half a minute.
-    if (!read && codeCharts.isCode?.(projectId)) void snapshots?.refresh(projectId, tokens)
+    if (!read && codeCharts.isCode?.(projectId)) {
+      const snap = snapshots?.refresh(projectId, tokens, bgSignal)
+      if (snap) snapshotting = Promise.all([snapshotting, snap.catch(() => {})])
+    }
     // Owner 2026-11-28 (six charts renamed 'x'): a name given with a command only names a chart this command makes; an existing chart is renamed by `args: []` + name alone.
     const existed = !naming || await cli.exists(projectId)
     const start = !read && effect ? todoStartTarget(projectId, args) : null
