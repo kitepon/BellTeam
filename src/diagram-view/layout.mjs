@@ -1,5 +1,5 @@
-// Places boxes and lines. Pure and deterministic; a box that was placed keeps its place while it still fits (module README "Layout").
-const GAP = 48, PAD = 24, HEADER = 32, PER_ROW = 4
+// Places boxes and lines. Pure and deterministic; a box that was placed keeps its slot while it still fits (module README "Layout").
+const GAP = 48, PAD = 24, HEADER = 32
 
 // Layout units, about 8 per narrow letter and 16 per wide one; a title takes at most two lines.
 export function boxSize(title) {
@@ -35,137 +35,178 @@ function distances(items, edges) {
   return new Map(items.map(item => [item.id, rank.get(item.id) ?? 0]))
 }
 
-const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
-
-// Siblings in rows (function views) or columns (machines), by rank then id.
-function fresh(items, rank, sizes, horizontal, between) {
-  const lanes = []
-  for (const item of [...items].sort((a, b) => rank.get(a.id) - rank.get(b.id) || (a.id < b.id ? -1 : 1))) {
-    let lane = lanes.at(-1)
-    if (!lane || lane.rank !== rank.get(item.id) || lane.ids.length >= PER_ROW) lanes.push(lane = { rank: rank.get(item.id), ids: [] })
-    lane.ids.push(item.id)
-  }
-  const along = horizontal ? 'h' : 'w', across = horizontal ? 'w' : 'h'
-  const length = lane => lane.ids.reduce((sum, id) => sum + sizes.get(id)[along] + GAP, -GAP)
-  const widest = Math.max(0, ...lanes.map(length))
-  const places = new Map()
-  let depth = 0
-  for (const lane of lanes) {
-    let offset = (widest - length(lane)) / 2
-    for (const id of lane.ids) {
-      places.set(id, horizontal ? { x: depth, y: Math.round(offset) } : { x: Math.round(offset), y: depth })
-      offset += sizes.get(id)[along] + GAP
-    }
-    depth += Math.max(...lane.ids.map(id => sizes.get(id)[across])) + between
-  }
-  return places
-}
-
-// Kept boxes stay; a new one goes after the last box of its band. Any overlap means the group no longer holds them: null.
-function keep(items, places, sizes, previous, horizontal) {
-  if (!items.some(item => previous.has(item.id))) return null
-  const boxes = items.filter(item => previous.has(item.id)).map(item => ({ id: item.id, ...previous.get(item.id), ...sizes.get(item.id) }))
-  for (const item of items) {
-    if (previous.has(item.id)) continue
-    const box = { id: item.id, ...places.get(item.id), ...sizes.get(item.id) }
-    for (let hit; (hit = boxes.find(other => overlaps(box, other)));) {
-      if (horizontal) box.y = hit.y + hit.h + GAP
-      else box.x = hit.x + hit.w + GAP
-    }
-    boxes.push(box)
-  }
-  if (boxes.some((a, i) => boxes.slice(i + 1).some(b => overlaps(a, b)))) return null
-  return new Map(boxes.map(box => [box.id, { x: box.x, y: box.y }]))
-}
-
-/**
- * nodes: [{ id, parent, title, kind, initial }], edges: [{ from, to }]; previous: Map id -> place inside its parent.
- * between: the space from one rank to the next, wide enough for the line labels.
- * Returns { boxes: Map id -> absolute {x,y,w,h}, places: Map id -> place inside its parent, width, height }.
- */
-export function layered(nodes, edges, { horizontal = false, previous = new Map(), between = GAP } = {}) {
-  const byId = new Map(nodes.map(node => [node.id, node]))
-  const parentOf = node => byId.has(node.parent) ? node.parent : null
-  const children = new Map()
-  for (const node of nodes) (children.get(parentOf(node)) ?? children.set(parentOf(node), []).get(parentOf(node))).push(node)
-  const sizes = new Map(), places = new Map()
-  // The ancestor of `id` (or itself) that is a direct child of `group`.
-  const under = (id, group) => {
-    for (let node = byId.get(id); node; node = byId.get(parentOf(node))) if (parentOf(node) === group) return node.id
-    return null
-  }
-  const arrange = group => {
-    const items = children.get(group) ?? []
-    for (const item of items) {
-      if (!children.has(item.id)) { sizes.set(item.id, boxSize(item.title)); continue }
-      const inner = arrange(item.id)
-      sizes.set(item.id, { w: Math.max(boxSize(item.title).w, inner.w + 2 * PAD), h: inner.h + HEADER + PAD })
-    }
-    const lifted = edges.map(edge => [under(edge.from, group), under(edge.to, group)]).filter(([from, to]) => from && to && from !== to)
-    const rank = horizontal ? distances(items, lifted) : ranks(items.map(item => item.id), lifted)
-    const first = fresh(items, rank, sizes, horizontal, between)
-    const chosen = keep(items, first, sizes, previous, horizontal) ?? first
-    for (const [id, place] of chosen) places.set(id, place)
-    return { w: Math.max(0, ...items.map(item => chosen.get(item.id).x + sizes.get(item.id).w)), h: Math.max(0, ...items.map(item => chosen.get(item.id).y + sizes.get(item.id).h)) }
-  }
-  const total = arrange(null)
-  const boxes = new Map()
-  const put = (group, x, y) => {
-    for (const item of children.get(group) ?? []) {
-      const box = { x: x + places.get(item.id).x, y: y + places.get(item.id).y, ...sizes.get(item.id) }
-      boxes.set(item.id, box)
-      put(item.id, box.x + PAD, box.y + HEADER)
-    }
-  }
-  put(null, PAD, PAD)
-  return { boxes, places, width: total.w + 2 * PAD, height: total.h + 2 * PAD }
-}
-
-// Where the line from one centre to the other leaves a box.
-function border(box, towards) {
-  const cx = box.x + box.w / 2, cy = box.y + box.h / 2, dx = towards.x + towards.w / 2 - cx, dy = towards.y + towards.h / 2 - cy
-  const scale = Math.min(1, dx ? box.w / 2 / Math.abs(dx) : 1, dy ? box.h / 2 / Math.abs(dy) : 1)
-  return [Math.round(cx + dx * scale), Math.round(cy + dy * scale)]
-}
-
 // Line labels are one line of small text; the apps centre them on the middle of the middle segment.
 const LABEL_H = 16
 export const labelWidth = label => [...label].reduce((sum, char) => sum + (char.codePointAt(0) > 0x2e7f ? 11.5 : 6.5), 8)
 export const labelBox = ([x, y], label) => ({ x: x - labelWidth(label) / 2, y: y - LABEL_H / 2, w: labelWidth(label), h: LABEL_H })
-const covered = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y))
-const ALONG = [.5, .38, .62, .26, .74, .14, .86], ASIDE = [0, -18, 18, -36, 36, -54, 54]
+// Boxes stand in a grid of equal columns; lines run only in the channels between rows and the gutters between columns,
+// where no box is. Every level piece of a line has its own place in a channel, so labels cannot meet a box or each other.
+const GUTTER = 48, TRACK = 28, CHANNEL = 40
+
+// Siblings by rank then id, a group expanded in its place: [{ id, chain }], chain = the groups around the box.
+function leaves(children, edges, byId, parentOf, machine) {
+  const under = (id, group) => {
+    for (let node = byId.get(id); node; node = byId.get(parentOf(node))) if (parentOf(node) === group) return node.id
+    return null
+  }
+  const walk = (group, chain) => {
+    const items = children.get(group) ?? []
+    const lifted = edges.map(edge => [under(edge.from, group), under(edge.to, group)]).filter(([from, to]) => from && to && from !== to)
+    const rank = machine ? distances(items, lifted) : ranks(items.map(item => item.id), lifted)
+    return [...items].sort((a, b) => rank.get(a.id) - rank.get(b.id) || (a.id < b.id ? -1 : 1))
+      .flatMap(item => children.has(item.id) ? walk(item.id, [...chain, item.id]) : [{ id: item.id, chain }])
+  }
+  return walk(null, [])
+}
+
+// id -> [row, column]. A box keeps its slot, a new one takes a free slot of its group; null when that cannot be done.
+function keep(all, previous, cols) {
+  if (!all.some(one => previous[one.id])) return null
+  const slots = new Map(), rows = []
+  const put = (one, row, col) => { (rows[row] ??= { key: one.chain.join(' '), used: new Set() }).used.add(col); slots.set(one.id, [row, col]) }
+  for (const one of all) if (previous[one.id]) {
+    const [row, col] = previous[one.id]
+    if (col >= cols || rows[row] && (rows[row].key !== one.chain.join(' ') || rows[row].used.has(col))) return null
+    put(one, row, col)
+  }
+  for (const one of all) if (!previous[one.id]) {
+    let row = rows.findIndex(other => other && other.key === one.chain.join(' ') && other.used.size < cols)
+    if (row < 0) row = rows.length
+    let col = 0
+    while (rows[row]?.used.has(col)) col++
+    put(one, row, col)
+  }
+  return slots
+}
+
+function fresh(all, cols) {
+  const slots = new Map()
+  let row = 0, col = 0, key = null
+  for (const one of all) {
+    const own = one.chain.join(' ')
+    if (key !== null && (own !== key || col === cols)) { row++; col = 0 }
+    key = own
+    slots.set(one.id, [row, col++])
+  }
+  return slots
+}
+
+// Every group holds one unbroken run of rows.
+const unbroken = (groups, all, slots) => groups.every(group => {
+  const rows = new Set(all.filter(one => one.chain.includes(group)).map(one => slots.get(one.id)[0]))
+  return Math.max(...rows) - Math.min(...rows) + 1 === rows.size
+})
 
 /**
- * The points of each line ([{ from, to, label }]), so that a label covers no box and no other label where there is room:
- * a label leaves the middle by two extra points around its place. A line to itself goes over its box.
+ * nodes: [{ id, parent, title, kind, initial }], edges: [{ from, to, label }]; previous: what `places` returned last time.
+ * Returns { boxes: Map id -> {x,y,w,h}, paths: one list of points per edge, places, width, height }.
+ * A line has an even number of points and its label belongs on the level middle segment.
  */
-export function route(edges, boxes, obstacles) {
-  const taken = [...obstacles], loops = new Map()
-  return edges.map(({ from, to, label }) => {
-    const a = boxes.get(from), b = boxes.get(to)
-    if (from === to) {
-      const k = loops.get(from) ?? 0, x = Math.round(a.x + a.w / 2), half = 32 + 4 * k, top = a.y - 24 - 20 * k
-      loops.set(from, k + 1)
-      if (label) taken.push(labelBox([x, top], label))
-      return [[x + half, a.y], [x + half, top], [x - half, top], [x - half, a.y]]
-    }
-    const start = border(a, b), end = border(b, a)
-    if (!label) return [start, end]
-    const dx = end[0] - start[0], dy = end[1] - start[1], length = Math.hypot(dx, dy) || 1, ux = dx / length, uy = dy / length
-    // Apps may lift a label off a level line, so there it takes the room of both places.
-    const roomAt = at => { const box = labelBox(at, label); return start[1] === end[1] ? { ...box, y: box.y - 9, h: box.h + 9 } : box }
-    let best = null
-    for (const aside of ASIDE) for (const t of ALONG) {
-      if (best?.cost === 0) break
-      const at = [Math.round(start[0] + dx * t - uy * aside), Math.round(start[1] + dy * t + ux * aside)]
-      const box = roomAt(at), cost = taken.reduce((sum, other) => sum + covered(box, other), 0)
-      if (!best || cost < best.cost) best = { at, box, cost, straight: t === .5 && !aside }
-    }
-    taken.push(best.box)
-    if (best.straight) return [start, end]
-    const step = [Math.round(ux * 2), Math.round(uy * 2)]
-    return [start, [best.at[0] - step[0], best.at[1] - step[1]], [best.at[0] + step[0], best.at[1] + step[1]], end]
+export function grid(nodes, edges, { machine = false, previous = {} } = {}) {
+  const byId = new Map(nodes.map(node => [node.id, node]))
+  const parentOf = node => byId.has(node.parent) ? node.parent : null
+  const children = new Map()
+  for (const node of nodes) (children.get(parentOf(node)) ?? children.set(parentOf(node), []).get(parentOf(node))).push(node)
+  const all = leaves(children, edges, byId, parentOf, machine), groups = [...children.keys()].filter(Boolean)
+  const cols = previous.cols ?? Math.min(8, Math.max(2, Math.ceil(Math.sqrt(all.length * 1.5))))
+  let slots = keep(all, previous.slots ?? {}, cols)
+  if (!slots || !unbroken(groups, all, slots)) slots = fresh(all, cols)
+
+  const size = new Map(nodes.map(node => [node.id, boxSize(node.title)]))
+  const cell = Math.max(160, ...all.map(one => size.get(one.id).w)), pitch = cell + GUTTER
+  const count = Math.max(0, ...[...slots.values()].map(([row]) => row + 1))
+  // The rows and columns each group covers, and how many groups nest inside it.
+  const span = new Map(groups.map(group => {
+    const inside = all.filter(one => one.chain.includes(group))
+    const rows = inside.map(one => slots.get(one.id)[0]), columns = inside.map(one => slots.get(one.id)[1])
+    const depth = Math.max(...inside.map(one => one.chain.length - one.chain.indexOf(group)))
+    return [group, { top: Math.min(...rows), bottom: Math.max(...rows), left: Math.min(...columns), right: Math.max(...columns), depth }]
+  }))
+  const end = id => {
+    const group = span.get(id)
+    if (group) return { top: group.top, bottom: group.bottom, col: group.left, x: group.left * pitch + GUTTER, w: (group.right - group.left) * pitch + cell }
+    const [row, col] = slots.get(id), w = size.get(id).w
+    return { top: row, bottom: row, col, x: col * pitch + GUTTER + (cell - w) / 2, w }
+  }
+
+  // Where each line leaves and arrives: the channel (the one above row c is c) and the side of the box.
+  const plan = edges.map(({ from, to }) => {
+    const a = end(from), b = end(to)
+    if (b.top > a.bottom) return { a, b, out: a.bottom + 1, in: b.top, down: true, up: false }
+    if (b.bottom < a.top) return { a, b, out: a.top, in: b.bottom + 1, down: false, up: true }
+    return { a, b, out: Math.min(a.top, b.top), in: Math.min(a.top, b.top), down: false, up: false }
   })
+  // Ends on one side of a box are spread along it, in the order of where they go.
+  const sides = new Map()
+  const port = (id, box, bottom, towards, set) => {
+    const key = `${bottom} ${id}`
+    ;(sides.get(key) ?? sides.set(key, { box, list: [] }).get(key)).list.push({ towards, set })
+  }
+  plan.forEach((line, k) => {
+    const { from, to } = edges[k]
+    port(from, line.a, line.down, from === to ? line.a.x : line.b.x, x => { line.sx = x })
+    port(to, line.b, line.up, from === to ? line.b.x + 1 : line.a.x, x => { line.tx = x })
+  })
+  for (const { box, list } of sides.values()) list.sort((a, b) => a.towards - b.towards).forEach((one, i) => one.set(Math.round(box.x + box.w * (i + 1) / (list.length + 1))))
+
+  // The level pieces of each channel, each on the first track that is free over its line and its label.
+  const tracks = Array.from({ length: count + 1 }, () => [])
+  const level = (channel, x1, x2, label) => {
+    const middle = (x1 + x2) / 2, half = label ? labelWidth(label) / 2 : 0
+    const left = Math.min(x1, x2, middle - half), right = Math.max(x1, x2, middle + half)
+    let track = tracks[channel].findIndex(taken => taken.every(([l, r]) => right + 8 < l || left > r + 8))
+    if (track < 0) track = tracks[channel].push([]) - 1
+    tracks[channel][track].push([left, right])
+    return { channel, track }
+  }
+  plan.forEach((line, k) => {
+    if (line.out === line.in) { line.first = level(line.out, line.sx, line.tx, edges[k].label); return }
+    const col = line.sx < line.b.x + line.b.w / 2 ? line.b.col : line.b.col + 1
+    // Beside the column of the target; a group's other columns have no room there, its left gutter has.
+    line.gx = col * pitch + GUTTER / 2 + (k % 5 - 2) * 8
+    line.first = level(line.out, line.sx, line.gx, edges[k].label)
+    line.last = level(line.in, line.gx, line.tx, null)
+  })
+
+  // Channel heights only grow, so that a new line moves as little as possible.
+  const opens = Array.from({ length: count + 1 }, (_, row) => Math.max(0, ...[...span.values()].filter(group => group.top === row).map(group => group.depth)))
+  const heights = tracks.map((used, c) => Math.max(previous.heights?.[c] ?? 0, CHANNEL, used.length * TRACK + 16))
+  const channelTop = [], rowTop = [], rowHeight = []
+  let y = 0
+  for (let c = 0; c <= count; c++) {
+    channelTop[c] = y
+    y += heights[c] + opens[c] * HEADER
+    if (c === count) break
+    rowTop[c] = y
+    rowHeight[c] = Math.max(56, ...all.filter(one => slots.get(one.id)[0] === c).map(one => size.get(one.id).h))
+    y += rowHeight[c]
+  }
+
+  const boxes = new Map()
+  for (const { id, chain } of all) {
+    const [row] = slots.get(id), { x, w } = end(id)
+    boxes.set(id, { x: Math.round(x), y: rowTop[row], w, h: size.get(id).h })
+  }
+  for (const [id, group] of span) {
+    const pad = 4 + 4 * group.depth, starts = [...span.values()].filter(other => other.top === group.top && other.depth < group.depth).length
+    const top = rowTop[group.top] - (starts + 1) * HEADER, { x, w } = end(id)
+    const wide = Math.max(w + 2 * pad, size.get(id).w)
+    boxes.set(id, { x: Math.round(x - pad), y: top, w: wide, h: rowTop[group.bottom] + rowHeight[group.bottom] + pad - top })
+  }
+
+  const at = ({ channel, track }) => channelTop[channel] + 22 + track * TRACK
+  const paths = plan.map((line, k) => {
+    const { from, to } = edges[k], a = boxes.get(from), b = boxes.get(to), y1 = at(line.first)
+    const start = [line.sx, line.down ? a.y + a.h : a.y], finish = [line.tx, line.up ? b.y + b.h : b.y]
+    if (!line.last) return [start, [line.sx, y1], [line.tx, y1], finish]
+    // Two points on the first stub make the level piece with the label the middle segment.
+    const step = t => [line.sx, Math.round(start[1] + (y1 - start[1]) * t)]
+    return [start, step(1 / 3), step(2 / 3), [line.sx, y1], [line.gx, y1], [line.gx, at(line.last)], [line.tx, at(line.last)], finish]
+  })
+  return {
+    boxes, paths, places: { cols, slots: Object.fromEntries(slots), heights },
+    width: cols * pitch + GUTTER, height: y,
+  }
 }
 
 const LANE = 240, STEP = 56

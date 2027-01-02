@@ -1324,9 +1324,9 @@
   <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>図面の機能が応答していません。自動でつなぎ直します。</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>最新の図面を読めないため、前の内容を表示しています。</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>この工程が触る部分は、図面にありません。</value></data>
-  <data name="LatticeDiagram_Working" xml:space="preserve"><value>着手中</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>変更予定</value></data>
-  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>変更あり</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>作業中</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>予定</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>変更</value></data>
   <data name="LatticeDiagram_Removed" xml:space="preserve"><value>削除</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>この工程</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>どの状態からも</value></data>

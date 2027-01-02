@@ -1325,8 +1325,8 @@ Muốn cài cái này</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Không thể đọc sơ đồ mới nhất nên đang hiển thị bản trước.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Phần liên quan đến nhiệm vụ này không có trên sơ đồ.</value></data>
   <data name="LatticeDiagram_Working" xml:space="preserve"><value>Đang làm</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Dự kiến sửa</value></data>
-  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Có thay đổi</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Dự kiến</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Đã đổi</value></data>
   <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Đã xóa</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Nhiệm vụ này</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Từ mọi trạng thái</value></data>

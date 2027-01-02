@@ -1325,8 +1325,8 @@ Quero configurar isto</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Não foi possível ler o diagrama mais recente. É apresentada a versão anterior.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>A parte afetada por esta tarefa não consta do diagrama.</value></data>
   <data name="LatticeDiagram_Working" xml:space="preserve"><value>Em curso</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Alteração prevista</value></data>
-  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Com alterações</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Planeada</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Alterado</value></data>
   <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Removido</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Esta tarefa</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>De qualquer estado</value></data>

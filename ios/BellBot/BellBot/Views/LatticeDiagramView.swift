@@ -16,6 +16,8 @@ struct LatticeDiagramView: View {
     let leaveVisit: () -> Void
     let openTask: (String) -> Void
     @State private var listing: Listing?
+    /// Counts presses of the zoom-out button.
+    @State private var fits = 0
 
     struct Listing: Identifiable {
         let id: String
@@ -33,8 +35,11 @@ struct LatticeDiagramView: View {
             if let text = notice { Text(text).font(.system(size: 12.5)).foregroundStyle(LatticePalette.muted).padding(.horizontal, 12) }
             ZStack {
                 if let diagram {
+                    let boxes = diagram.nodes.filter { $0.kind != "group" }
                     DiagramCanvas(level: model.path.current, size: CGSize(width: diagram.width, height: diagram.height),
-                                  keep: { model.keep($0, level: $1) }) {
+                                  focus: (boxes.first { $0.focus == true } ?? diagram.nodes.first { $0.focus == true })?.frame,
+                                  top: boxes.min { ($0.frame.minY, $0.frame.minX) < ($1.frame.minY, $1.frame.minX) }?.frame,
+                                  fits: fits, keep: { model.keep($0, level: $1) }) {
                         DiagramBoard(diagram: diagram, reduceMotion: reduceMotion, press: press)
                     }
                     .id(model.path.current.uid)
@@ -76,28 +81,43 @@ struct LatticeDiagramView: View {
     }
 
     private var header: some View {
-        HStack(spacing: 8) {
-            if canLeave {
-                if detailOpen { backButton } else { backButton.keyboardShortcut(.cancelAction) }
-            }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    // The levels above, as the server names them (a 「図面で見る」 visit starts below the top).
-                    ForEach(model.snapshot?.path ?? []) { crumb in
-                        Button(crumb.title ?? "") { model.open(crumb.id, title: crumb.title) }
-                            .font(.system(size: 12.5)).buttonStyle(.bordered).controlSize(.small)
-                        Image(systemName: "chevron.right").font(.system(size: 9)).foregroundStyle(LatticePalette.muted)
+        VStack(alignment: .leading, spacing: 4) {
+            let crumbs = model.snapshot?.path ?? []
+            if canLeave || !crumbs.isEmpty {
+                HStack(spacing: 8) {
+                    if canLeave {
+                        if detailOpen { backButton } else { backButton.keyboardShortcut(.cancelAction) }
                     }
-                    Text(verbatim: diagram?.title ?? "").font(.system(size: 14, weight: .bold)).foregroundStyle(LatticePalette.ink)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            // The levels above, as the server names them (a 「図面で見る」 visit starts below the top).
+                            ForEach(crumbs) { crumb in
+                                Button(crumb.title ?? "") { model.open(crumb.id, title: crumb.title) }
+                                    .font(.system(size: 12.5)).buttonStyle(.bordered).controlSize(.small)
+                                Image(systemName: "chevron.right").font(.system(size: 9)).foregroundStyle(LatticePalette.muted)
+                            }
+                        }
+                    }
                 }
             }
-            Spacer(minLength: 0)
-            if let diagram, diagram.hasList {
-                Button {
-                    listing = Listing(id: diagram.id, title: diagram.title ?? "", related: diagram.related ?? [], tasks: diagram.tasks ?? [])
-                } label: { Label("一覧", systemImage: "list.bullet") }
-                    .buttonStyle(.bordered).controlSize(.small)
-                    .accessibilityIdentifier("diagram-list")
+            // The title has its own line and wraps, so a long one is never clipped.
+            HStack(spacing: 8) {
+                Text(verbatim: diagram?.title ?? "").font(.system(size: 14, weight: .bold)).foregroundStyle(LatticePalette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if let diagram {
+                    Button { fits += 1 } label: { Image(systemName: "arrow.down.right.and.arrow.up.left") }
+                        .buttonStyle(.bordered).controlSize(.small)
+                        .accessibilityLabel("縮小")
+                        .accessibilityIdentifier("diagram-fit")
+                    if diagram.hasList {
+                        Button {
+                            listing = Listing(id: diagram.id, title: diagram.title ?? "", related: diagram.related ?? [], tasks: diagram.tasks ?? [])
+                        } label: { Label("一覧", systemImage: "list.bullet") }
+                            .buttonStyle(.bordered).controlSize(.small)
+                            .accessibilityIdentifier("diagram-list")
+                    }
+                }
             }
         }
         .padding(.horizontal, 12)
@@ -340,6 +360,9 @@ private struct DiagramBlink: View {
 struct DiagramCanvas<Content: View>: UIViewRepresentable {
     let level: DiagramLevel
     let size: CGSize
+    let focus: CGRect?
+    let top: CGRect?
+    let fits: Int
     let keep: (DiagramViewport, UUID) -> Void
     @ViewBuilder let content: () -> Content
 
@@ -354,6 +377,7 @@ struct DiagramCanvas<Content: View>: UIViewRepresentable {
         hosted.backgroundColor = .clear
         view.addSubview(hosted)
         view.hosted = hosted
+        view.fits = fits
         return view
     }
 
@@ -361,7 +385,13 @@ struct DiagramCanvas<Content: View>: UIViewRepresentable {
         context.coordinator.host.rootView = AnyView(content())
         context.coordinator.keep = { [keep, uid = level.uid] in keep($0, uid) }
         view.start = level.viewport
+        view.focus = focus
+        view.top = top
         view.natural = size
+        if view.fits != fits {
+            view.fits = fits
+            view.setZoomScale(view.minimumZoomScale, animated: true)
+        }
     }
 
     final class Coordinator: NSObject, UIScrollViewDelegate {
@@ -386,6 +416,9 @@ struct DiagramCanvas<Content: View>: UIViewRepresentable {
 final class DiagramSurface: UIScrollView {
     weak var hosted: UIView?
     var start: DiagramViewport?
+    var focus: CGRect?
+    var top: CGRect?
+    var fits = 0
     var natural = CGSize.zero { didSet { if natural != oldValue { setNeedsLayout() } } }
     private var laid = CGSize.zero
 
@@ -399,13 +432,13 @@ final class DiagramSurface: UIScrollView {
             zoomScale = 1
             hosted.frame = CGRect(origin: .zero, size: natural)
             contentSize = natural
-            let fit = min(1, bounds.width / natural.width, bounds.height / natural.height)
-            // A diagram opens whole; pinch to read closer.
-            minimumZoomScale = fit
-            zoomScale = start?.scale ?? scale ?? fit
+            // Opens readable; pinch or the button shows the whole.
+            minimumZoomScale = DiagramViewport.fit(natural, in: bounds.size)
+            let opening = start ?? .opening(natural, in: bounds.size, focus: focus, top: top)
+            zoomScale = scale ?? opening.scale
             laid = natural
             centre()
-            if first { contentOffset = start?.offset ?? CGPoint(x: -contentInset.left, y: -contentInset.top) }
+            if first { contentOffset = opening.offset }
         } else {
             centre()
         }

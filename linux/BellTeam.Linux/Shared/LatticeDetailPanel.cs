@@ -35,7 +35,7 @@ internal sealed class LatticeDetailPanel : Border
     public LatticeDetailPanel(string cardId, LatticeDetailActions actions)
     {
         CardId = cardId; this.actions = actions;
-        CornerRadius = new CornerRadius(22); Background = Brush(Colors.White, 0xFA); BorderBrush = Brush(Colors.White, 0xF0); BorderThickness = new Thickness(1);
+        CornerRadius = new CornerRadius(22); Background = Brush(Colors.White); BorderBrush = Brush(Colors.White, 0xF0); BorderThickness = new Thickness(1);
         BoxShadow = new BoxShadows(new BoxShadow { OffsetY = 6, Blur = 22, Color = Color.FromArgb(18, Ink.R, Ink.G, Ink.B) });
         var scroll = new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*"), Children = { header, scroll } };

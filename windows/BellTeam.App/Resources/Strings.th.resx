@@ -1325,8 +1325,8 @@
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>โหลดแผนภาพล่าสุดไม่ได้ จึงแสดงแผนภาพก่อนหน้า</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>ส่วนที่งานนี้เกี่ยวข้องไม่มีในแผนภาพ</value></data>
   <data name="LatticeDiagram_Working" xml:space="preserve"><value>กำลังทำ</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>มีแผนแก้ไข</value></data>
-  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>มีการแก้ไข</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>วางแผน</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>เปลี่ยนแล้ว</value></data>
   <data name="LatticeDiagram_Removed" xml:space="preserve"><value>ลบแล้ว</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>งานนี้</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>จากทุกสถานะ</value></data>

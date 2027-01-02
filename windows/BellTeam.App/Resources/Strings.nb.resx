@@ -1325,9 +1325,9 @@ Jeg vil sette opp dette</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Kunne ikke lese det nyeste diagrammet. Viser forrige versjon.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Delene denne oppgaven berører, finnes ikke i diagrammet.</value></data>
   <data name="LatticeDiagram_Working" xml:space="preserve"><value>Pågår</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Planlagt endring</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Planlagt</value></data>
   <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Endret</value></data>
-  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Fjernes</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Fjernet</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Denne oppgaven</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Fra alle tilstander</value></data>
   <data name="LatticeDiagram_Related" xml:space="preserve"><value>Relaterte flyter og tilstander</value></data>

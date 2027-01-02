@@ -138,6 +138,11 @@ test('line labels cover no box or each other, nothing is cut off, and another pr
     return labelBox([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], label)
   })
   const over = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+  const inside = ({ x, y }, node) => x > node.x && x < node.x + node.w && y > node.y && y < node.y + node.h
+  for (const { points } of diagram.edges) for (const [i, [x, y]] of points.slice(1).entries()) {
+    const middle = { x: (points[i][0] + x) / 2, y: (points[i][1] + y) / 2 }
+    assert.ok(!diagram.nodes.some(node => inside(middle, node)), 'a line crosses a box')
+  }
   for (const [i, one] of labels.entries()) {
     assert.ok(![...diagram.nodes, ...labels.slice(i + 1)].some(other => over(one, other)), diagram.edges[i].label)
     assert.ok(one.x >= 0 && one.y >= 0 && one.x + one.w <= diagram.width && one.y + one.h <= diagram.height, diagram.edges[i].label)

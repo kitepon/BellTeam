@@ -1324,10 +1324,10 @@
   <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>নকশা পরিষেবা সাড়া দিচ্ছে না। স্বয়ংক্রিয়ভাবে আবার সংযোগ করা হবে।</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>সর্বশেষ নকশা পড়া যাচ্ছে না বলে আগেরটি দেখানো হচ্ছে।</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>এই কাজের আওতাধীন অংশ নকশায় নেই।</value></data>
-  <data name="LatticeDiagram_Working" xml:space="preserve"><value>চলমান</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>পরিবর্তন হবে</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>চলছে</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>পরিকল্পিত</value></data>
   <data name="LatticeDiagram_Changed" xml:space="preserve"><value>পরিবর্তিত</value></data>
-  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>অপসারিত</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>মুছে ফেলা</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>এই কাজ</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>যেকোনো অবস্থা থেকে</value></data>
   <data name="LatticeDiagram_Related" xml:space="preserve"><value>সংশ্লিষ্ট প্রবাহ ও অবস্থা</value></data>
