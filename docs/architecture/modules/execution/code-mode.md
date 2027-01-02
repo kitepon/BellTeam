@@ -10,7 +10,7 @@ Execution changes only the launches whose MCP set it already passes in `agent_la
 
 | Launch | Today's `mcp_config` | With Code Mode | Who makes the gateway entry |
 | --- | --- | --- | --- |
-| Remote seat and remote clone: claude, codex, cursor, grok, antigravity | terminal products, user tools, `bellteam`, `call-bridge` | `codemode` (+ `call-bridge`, below) | execution |
+| Remote seat and remote clone: claude, codex, cursor, grok, antigravity | terminal products, user tools, `bellteam`, `call-bridge` | `codemode` (+ `call-bridge` and `codemode: false` servers) | execution |
 | Container grok, antigravity | `bellteam`, `call-bridge` | `codemode` | execution |
 | Container claude, codex, cursor | none | none | runtime (d1, harness config) |
 | `nativeCodeMode: true` (opencode) | unchanged | unchanged | nobody |
@@ -40,17 +40,28 @@ codemode: { type: 'stdio', command, args: ['--config', <manifest path>], replace
   `${AITERM_SESSION_ID}`, `${AITERM_AGENT_LAUNCH_ID}`). No value is written. The gateway expands them in its own
   process; Aiterm resolves the env values into its 0600 seat files, as it does for headers today.
 - A server's `replace` and `approve` keys are Aiterm's, not the manifest's: they are not copied into it.
-- The path is stable per seat (Bot, kind, clone). The file is rewritten before every launch and resume, so a changed
-  forward port reaches a resumed seat.
+- The file is written before every launch and resume, and its name follows its content (d4), so a seat never has its
+  file changed under it. claude, codex and antigravity take a new path on resume; grok and cursor keep the saved one,
+  as they keep their saved server set today.
+- A server marked `codemode: false` (the opt-out is d1's) stays a direct entry with its own name and is left out of the
+  manifest. The `codemode` key is never sent to Aiterm, which refuses unknown keys.
+- Terminal products go into the manifest with their plain `command` / `args` (no `mcp-lazy` on a terminal, d4).
+
+## Permissions
+
+`search` and `execute` run like any other MCP tool of a seat that is not supervised: codex gets `approve: true` on the
+`codemode` entry (and keeps it on direct ones), ACP and claude seats keep today's automatic approval. Execution adds no
+allowlist. Server-side guards (owner check, Owner-only refusals) stay in the servers.
 
 ## Ports execution needs
 
 | Port | Provider | Shape |
 | --- | --- | --- |
-| Terminal gateway | terminals (d4) | `(bot, seatKey, mcpServers) -> { command, args } or null`. Writes manifest v1 on the terminal. null = no gateway there (artifact missing, Aiterm below stdio support). |
+| Terminal gateway | terminals (d4, `a46ae3134398e611ee091841f1d5852966f3e782`) | `target()` receipt `codeMode?: {command, args}`; execution appends `--config <path>`. `project.writeCodeModeManifest({terminalId, botId, manifest}) -> {reason, path?}`. Execution composes the manifest (version 1). |
 | Container gateway | runtime (d1) | `(bot, harness) -> { command, args } or null`. The manifest holds `bellteam`, `call-bridge`, aiterm and every other server this seat has today. Carried on the existing `localSeatMcp` port. null = switched off. |
 
-null means the launch carries today's direct entries: every server stays available. The reason is logged.
+No `codeMode` in the receipt, no `path`, or null means the launch carries today's direct entries: every server stays
+available. The reason is logged.
 
 ## call-bridge on a terminal
 
