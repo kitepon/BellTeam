@@ -184,6 +184,13 @@ views {
     linux.screens -> windows 'sign-in start with terms_shown after the user agrees; terminal sign-in only when the list has opencode'
   }
 
+  dynamic view linux_live_events {
+    title 'Server events on Android'
+    android.shell -> linux 'gives BellApi the phone HTTP handler wrapped in LiveEvents'
+    linux.screens -> windows 'an event-stream body passes one byte a read: the handler buffer never waits for more bytes while it holds the end of an event'
+    windows -> integration 'server events'
+  }
+
   dynamic view linux_diagrams {
     title 'Chart 図面 tab'
     linux.screens -> windows 'while 図面 is on screen: one stream for the open diagram (chart id, diagram id, task id)'
