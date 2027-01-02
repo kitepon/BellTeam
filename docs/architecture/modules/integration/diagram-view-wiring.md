@@ -13,7 +13,7 @@ The body side of the [diagram-view](../diagram-view/README.md) child, after the 
 
 ## onChange (audit a1 H2)
 
-It fires at the child's real completion of `run` (writes only), `ownerTask`, `unblock`, `tasks.start|release|createAdhoc|archiveAdhoc` and `repoBinding.set|delete`, also when the caller was already answered `LATTICE_WRITE_PENDING`. Notes and reads fire nothing. Joining a build again after a timeout or `interrupted` is the handler's.
+It fires at the child's real completion of `run` (writes only), `ownerTask`, `unblock`, `tasks.start|release|createAdhoc|archiveAdhoc`, `repoBinding.set|delete` and `retention.remove` (also when the caller was already answered `LATTICE_WRITE_PENDING`), and once whenever `refresh` or `chart` observes a chart snapshot version advance that no write here already announced (such as an external predecessor chart, roster change, declaration card-button bump, or CLI write). Notes and reads fire nothing. Joining a build again after a timeout or `interrupted` is the handler's.
 
 ## Tab offered (audit a1 L1)
 

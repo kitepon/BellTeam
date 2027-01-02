@@ -385,6 +385,70 @@ test('diagrams.feed and diagrams.build: declared files, deletes and recorded dia
   assert.deepEqual((await core['diagrams.feed']({ projectId: 'unbound' }, effect)).repository, null)
 })
 
+test('diagrams.feed probes fresh K2 tokens past cli.held and refreshes witness declarations on token moves or repoBinding.set', async t => {
+  const { make, codeCharts } = await fixture(t)
+  const snapshots = make()
+  let sourceToken = 'tok-1', taskStatus = 'in_progress', witnessOwns = ['src/a.mjs'], witnessCalls = 0, existsCalls = 0
+  const cli = {
+    coordinator: async () => ({ state: 'absent' }),
+    exists: async () => { existsCalls++; return true },
+    readArchiveRecord: async () => ({ books: { at: '2027-01-02T00:00:00Z' } }),
+    writeArchiveRecord: async () => {},
+    held: ids => new Map(ids.map(id => [id, 'tok-1'])),
+    sources: async ids => new Map(ids.map(id => [id, sourceToken])),
+    list: async () => [{ id: 'books', name: 'b', createdBy: null, source: sourceToken }],
+    run: async ({ args }) => {
+      if (args[2] === 'witness') {
+        witnessCalls++
+        return { exitCode: 0, stderr: '', stdout: JSON.stringify({
+          schema: 'lattice.todo_witness_list_result.v1', project_id: 'books', unreadable: [],
+          plans: [{ plan_key: 'p', tasks: [{ task_id: 't1', declaration: { owns: witnessOwns, reads: [], writes: [] }, deletes: null, diagrams: null }] }],
+        }) }
+      }
+      if (args[1] === 'display') {
+        return { exitCode: 0, stderr: '', stdout: JSON.stringify({
+          state: 'verified', next_ready: [],
+          store: { members: [{
+            plan: { plan_key: 'p', tasks: [{ task_id: 't1', title: 'one', lane: 'bot-a' }, { task_id: 't2', title: 'two', lane: 'bot-a' }] },
+            tasks: [{ task_id: 't1', status: taskStatus }, { task_id: 't2', status: 'pending' }],
+            activity: { tasks: [{ task_id: 't1', started: { agent: 'bot-a', at: '2027-01-02T12:00:00Z' }, changed_at: '2027-01-02T12:00:00Z' }] },
+          }] },
+        }) }
+      }
+      return { exitCode: 0, stderr: '', stdout: JSON.stringify({ next_ready: [] }) }
+    },
+  }
+  const core = createLatticeCore({ cli, codeCharts, snapshots, diagramGate: { active: () => false, config: () => ({ state: 'off', repos: [] }) }, log: () => {} })
+  const effect = async () => ({ members: [{ id: 'bot-a', name: 'A', color: '#fff', avatarVersion: '1', deleting: false }] })
+  await core['diagrams.build']({ projectId: 'books' }, effect)
+
+  const feed1 = await core['diagrams.feed']({ projectId: 'books' }, effect)
+  validateLatticeResult('diagrams.feed', feed1)
+  assert.equal(feed1.tasks.find(x => x.taskId === 't1').state, 'in-progress')
+  assert.equal(witnessCalls, 1)
+
+  sourceToken = 'tok-2'
+  taskStatus = 'done'
+  witnessOwns = ['src/a.mjs', 'src/b.mjs']
+
+  const heldChart = await core.chart({ projectId: 'books' }, effect)
+  assert.equal(heldChart.cards.find(c => c.taskId === 't1').state, 'in-progress', 'chart() keeps L4d cli.held')
+
+  existsCalls = 0
+  const feed2 = await core['diagrams.feed']({ projectId: 'books' }, effect)
+  assert.equal(existsCalls, 0, 'a successful source probe needs no existence check')
+  validateLatticeResult('diagrams.feed', feed2)
+  assert.equal(feed2.tasks.find(x => x.taskId === 't1').state, 'done')
+  assert.deepEqual(feed2.tasks.find(x => x.taskId === 't1').files, { owns: ['src/a.mjs', 'src/b.mjs'], reads: [] })
+  assert.equal(witnessCalls, 2)
+
+  witnessOwns = ['src/a.mjs', 'src/b.mjs', 'src/c.mjs']
+  await core['repoBinding.set']({ projectId: 'books', url: 'https://github.com/o/r.git', branch: 'main' }, effect)
+  const feed3 = await core['diagrams.feed']({ projectId: 'books' }, effect)
+  assert.deepEqual(feed3.tasks.find(x => x.taskId === 't1').files, { owns: ['src/a.mjs', 'src/b.mjs', 'src/c.mjs'], reads: [] })
+  assert.equal(witnessCalls, 3)
+})
+
 test('sweepBundles removes only old bundle leftovers', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'bundle-sweep-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
