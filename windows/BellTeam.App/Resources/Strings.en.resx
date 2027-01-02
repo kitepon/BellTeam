@@ -1313,4 +1313,30 @@ Please set this up for me</value></data>
   <data name="Routing_Save" xml:space="preserve"><value>Save</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>Saving…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>Diagram</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>View Diagram</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>Back to {0}</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>Task Details</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>Building the diagram. It will appear when ready.</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>This repository has no diagram yet. It will appear here when ready.</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>Couldn't build the diagram. Select “Retry” to try again.</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>The diagram service isn't responding. Reconnecting automatically.</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Couldn't load the latest diagram. Showing the previous version.</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>The parts this task affects aren't shown in the diagram.</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>In Progress</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Planned</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Changed</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Removed</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>This Task</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>From Any State</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>Related Flows and States</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>Tasks</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>No related flows or tasks.</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>Entire Diagram</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>Close List</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>Zoom In</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>Zoom Out</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>Fit to View</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>Task not found.</value></data>
 </root>

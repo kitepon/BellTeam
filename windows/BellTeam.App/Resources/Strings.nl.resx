@@ -1313,4 +1313,30 @@ Dit wil ik instellen</value></data>
   <data name="Routing_Save" xml:space="preserve"><value>Opslaan</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>Opslaan…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>Opgeslagen.</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>Diagram</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>Bekijk in diagram</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>Terug naar {0}</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>Taakdetails</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>Het diagram wordt gemaakt en verschijnt automatisch zodra het klaar is.</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>Deze repository heeft nog geen diagram. Zodra het klaar is, verschijnt het hier.</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>Kon het diagram niet maken. Kies ‘Opnieuw’ om het opnieuw te maken.</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>Opnieuw</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>De diagramfunctie reageert niet. De verbinding wordt automatisch hersteld.</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Kan het nieuwste diagram niet laden. De vorige versie wordt getoond.</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>De onderdelen die deze taak wijzigt, staan niet in het diagram.</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>In uitvoering</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Wijziging gepland</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Gewijzigd</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Verwijderd</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Deze taak</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Vanuit elke toestand</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>Gerelateerde stromen en toestanden</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>Taken</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>Geen gerelateerde stromen of taken.</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>Hele diagram</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>Lijst sluiten</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>Inzoomen</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>Uitzoomen</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>Alles tonen</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>Deze taak is niet gevonden.</value></data>
 </root>

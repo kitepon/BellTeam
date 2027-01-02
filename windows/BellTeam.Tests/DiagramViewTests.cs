@@ -48,6 +48,8 @@ public sealed class DiagramViewTests
         Assert.Null(DiagramView.Apply(Snapshot(), Change(13, "other")));
         Assert.Null(DiagramView.Apply(Snapshot() with { Status = "building", Diagram = null }, Change(13)));
         Assert.Null(DiagramView.Apply(null, Change(13)));
+        var waiting = Snapshot() with { Status = "building", Diagram = null };
+        Assert.Equal(13, DiagramView.Apply(waiting, new() { Epoch = "e", Version = 13, Degraded = ["source"] })!.Version);
     }
 
     [Fact]

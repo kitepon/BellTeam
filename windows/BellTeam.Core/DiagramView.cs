@@ -97,7 +97,10 @@ public static class DiagramView
     /// <summary>The diagram after one change, or null when it does not follow (other epoch, a skipped version, no diagram): reconnect.</summary>
     public static DiagramSnapshot? Apply(DiagramSnapshot? snapshot, DiagramChange change)
     {
-        if (snapshot?.Diagram is not { } diagram || change.Epoch != snapshot.Epoch || change.Version != snapshot.Version + 1) return null;
+        if (snapshot is null || change.Epoch != snapshot.Epoch || change.Version != snapshot.Version + 1) return null;
+        // While there is no diagram the server still tells a change of `degraded`.
+        if (snapshot.Diagram is not { } diagram)
+            return change.Nodes.Length == 0 && change.Edges.Length == 0 ? snapshot with { Version = change.Version, At = change.At, Degraded = change.Degraded } : null;
         return snapshot with
         {
             Version = change.Version, At = change.At, Degraded = change.Degraded,

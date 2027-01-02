@@ -1313,4 +1313,30 @@ Jag vill sätta upp det här</value></data>
   <data name="Routing_Save" xml:space="preserve"><value>Spara</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>Sparar…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>Sparat.</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>Diagram</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>Visa i diagrammet</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>Tillbaka till {0}</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>Uppgiftsinformation</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>Diagrammet skapas. Det visas när det är klart.</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>Det här repositoriet har inget diagram ännu. Det visas här när det är klart.</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>Det gick inte att skapa diagrammet. Välj ”Försök igen”.</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>Försök igen</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>Diagramtjänsten svarar inte. Återansluter automatiskt.</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Det senaste diagrammet kunde inte läsas. Den tidigare versionen visas.</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Delarna som uppgiften berör finns inte i diagrammet.</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>Pågår</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Planerad ändring</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Ändrad</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Tas bort</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Den här uppgiften</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Från alla tillstånd</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>Relaterade flöden och tillstånd</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>Uppgifter</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>Inga relaterade flöden eller uppgifter.</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>Hela diagrammet</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>Stäng listan</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>Zooma in</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>Zooma ut</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>Anpassa till vyn</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>Uppgiften hittades inte.</value></data>
 </root>

@@ -1313,4 +1313,30 @@ Vreau să configurez asta</value></data>
   <data name="Routing_Save" xml:space="preserve"><value>Salvează</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>Se salvează…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>Salvat.</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>Diagramă</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>Vezi în diagramă</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>Înapoi la {0}</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>Detaliile sarcinii</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>Diagrama se creează. Va apărea când este gata.</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>Acest depozit nu are încă o diagramă. Va apărea aici când este gata.</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>Diagrama nu a putut fi creată. Selectați „Reîncearcă”.</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>Reîncearcă</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>Serviciul de diagrame nu răspunde. Reconectare automată.</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Cea mai nouă diagramă nu a putut fi citită. Se afișează versiunea anterioară.</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Părțile afectate de această sarcină nu apar în diagramă.</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>În lucru</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Modificare planificată</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Modificat</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Eliminare</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Această sarcină</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Din orice stare</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>Fluxuri și stări asociate</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>Sarcini</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>Nu există fluxuri sau sarcini asociate.</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>Întreaga diagramă</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>Închide lista</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>Mărește</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>Micșorează</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>Potrivește în fereastră</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>Sarcina nu a fost găsită.</value></data>
 </root>

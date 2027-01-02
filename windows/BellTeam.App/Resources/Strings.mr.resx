@@ -1313,4 +1313,30 @@
   <data name="Routing_Save" xml:space="preserve"><value>जतन करा</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>जतन करत आहे…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>जतन केले.</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>आकृती</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>आकृतीत पाहा</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>{0} वर परत जा</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>कामाचा तपशील</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>आकृती तयार होत आहे. तयार झाल्यावर आपोआप दिसेल.</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>या रिपॉझिटरीत अद्याप आकृती नाही. तयार झाल्यावर ती येथे दिसेल.</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>आकृती तयार करता आली नाही. पुन्हा तयार करण्यासाठी «पुन्हा प्रयत्न करा» निवडा.</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>पुन्हा प्रयत्न करा</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>आकृती सुविधा प्रतिसाद देत नाही. आपोआप पुन्हा जोडले जाईल.</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>नवीनतम आकृती वाचता येत नसल्याने आधीची आकृती दाखवत आहोत.</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>या कामाशी संबंधित भाग आकृतीत नाही.</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>काम सुरू</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>बदल नियोजित</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>बदल झाले</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>हटवले</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>हे काम</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>कोणत्याही स्थितीतून</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>संबंधित प्रवाह व स्थिती</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>कामे</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>संबंधित प्रवाह किंवा कामे नाहीत.</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>संपूर्ण आकृती</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>यादी बंद करा</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>मोठे करा</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>लहान करा</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>संपूर्ण दाखवा</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>हे काम सापडले नाही.</value></data>
 </root>

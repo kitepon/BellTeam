@@ -1313,4 +1313,30 @@ Szeretném ezt beállítani.</value></data>
   <data name="Routing_Save" xml:space="preserve"><value>Mentés</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>Mentés…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>Elmentve.</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>Ábra</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>Megtekintés az ábrán</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>Vissza: {0}</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>Feladat részletei</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>Az ábra készül. Ha elkészült, itt megjelenik.</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>Ehhez a tárolóhoz még nincs ábra. Ha elkészül, itt jelenik meg.</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>Az ábrát nem sikerült elkészíteni. Az „Újra” gombbal megpróbálhatja ismét.</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>Újra</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>Az ábraszolgáltatás nem válaszol. Automatikus újracsatlakozás.</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>A legfrissebb ábra nem olvasható be. Az előző változat látható.</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>A feladat által érintett részek nem szerepelnek az ábrán.</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>Folyamatban</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Tervezett módosítás</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Módosult</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Törlés</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Ez a feladat</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Bármely állapotból</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>Kapcsolódó folyamatok és állapotok</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>Feladatok</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>Nincs kapcsolódó folyamat vagy feladat.</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>A teljes ábra</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>Lista bezárása</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>Nagyítás</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>Kicsinyítés</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>Teljes nézet</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>A feladat nem található.</value></data>
 </root>
