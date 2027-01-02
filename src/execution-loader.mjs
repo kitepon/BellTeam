@@ -72,6 +72,7 @@ export function createExecutionFactoryLoader({ prepareRelease = prepareExecution
       supportsUpdateHold: namespace.EXECUTION_UPDATE_HOLD_GATE === true,
       supportsBrowserHold: namespace.EXECUTION_BROWSER_HOLD_GATE === true,
       supportsLocalSeatMcp: namespace.EXECUTION_LOCAL_SEAT_MCP === true,
+      supportsLocalSeatCodeMode: namespace.EXECUTION_LOCAL_SEAT_CODE_MODE === true,
       supportsRemoteSeats: namespace.EXECUTION_REMOTE_SEATS === true,
       supportsSeatMcpSeen: namespace.EXECUTION_SEAT_MCP_SEEN === true,
       supportsTerminalsRegistry: namespace.EXECUTION_TERMINALS_REGISTRY === true,

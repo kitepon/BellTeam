@@ -1,4 +1,5 @@
-import { MANAGED_MCP_IDS } from './user-tools.mjs'
+import { MANAGED_MCP_IDS, codemodeManifestPath } from './user-tools.mjs'
+import { CODEMODE_COMMAND, codemodeHarnesses, readCodemodeManifest } from './codemode.mjs'
 import { execFile } from 'node:child_process'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -19,9 +20,9 @@ import { isNativeRegistration } from './aiterm-native.mjs'
 const appRoot = dirname(dirname(fileURLToPath(import.meta.url)))
 const execFileAsync = promisify(execFile)
 
-export async function configureHarnesses(bots, home = runtimeHome(), { run = execFileAsync, aitermHooks = configureAitermHooks, entryVars = aitermEntryVars, aiterm = aitermRegistration, relay = aitermRelay, cursorInstructions = configureCursorInstructions, productEntries = configureHarnessEntries, callBridge, personalMcps = [], report = message => process.stderr.write(`${message}\n`) } = {}) {
+export async function configureHarnesses(bots, home = runtimeHome(), { run = execFileAsync, aitermHooks = configureAitermHooks, entryVars = aitermEntryVars, aiterm = aitermRegistration, relay = aitermRelay, cursorInstructions = configureCursorInstructions, productEntries = configureHarnessEntries, callBridge, personalMcps = [], codemodeActive = codemodeHarnesses(), report = message => process.stderr.write(`${message}\n`) } = {}) {
   const registration = await aiterm().catch(() => null)
-  await writeHarnessConfig(bots, home, { callBridge, aiterm: async () => registration, relay, report })
+  const codemode = await writeHarnessConfig(bots, home, { callBridge, aiterm: async () => registration, relay, codemodeActive, report })
   // bd14 step 3 (Throughline >= 0.21.0): install places only Throughline's own files (commands, codex skill); its hooks come from its E1 below.
   await run(await throughlineBinary(), ['install', '--own-files'], { env: runtimeEnvironment(process.env, home) })
   // Cursor CLIは ~/.cursor/AGENTS.md を読まないので、起動時指示はsessionStartのhookで渡す。
@@ -44,7 +45,7 @@ export async function configureHarnesses(bots, home = runtimeHome(), { run = exe
   }
   let personalFailures = []
   try {
-    personalFailures = (await productEntries(home, { run, report, relay: await relay(), personalMcps, ...(vars ? { vars } : {}) }))?.personalFailures ?? []
+    personalFailures = (await productEntries(home, { run, report, relay: await relay(), personalMcps, ...(codemode ? { codemode } : {}), ...(vars ? { vars } : {}) }))?.personalFailures ?? []
   } catch (error) {
     personalFailures = [`MCPと hook の登録を適用できませんでした（${safeMessage(error)}）`]
     report(`BellTeam products: 製品のMCP・hook登録を適用できませんでした（${safeMessage(error)}）`)
@@ -78,7 +79,7 @@ const AITERM_RUNTIME_ENV_VARS = ['AITERM_SESSION_ID', 'AITERM_AGENT_SESSION_ID',
 const AITERM_TEMP_ENV_VARS = ['TMPDIR', 'XDG_RUNTIME_DIR', 'TEMP', 'TMP']
 const UNUSABLE_CODEX_MCPS = ['xcodebuildmcp', 'openai-api-key-local-confirmation']
 
-export async function writeHarnessConfig(bots, home = runtimeHome(), { callBridge, aiterm = aitermRegistration, relay = aitermRelay, platform = process.platform, internalPort = Number(process.env.BELLTEAM_INTERNAL_PORT ?? 4181), environment = process.env, report = message => process.stderr.write(`${message}\n`) } = {}) {
+export async function writeHarnessConfig(bots, home = runtimeHome(), { callBridge, aiterm = aitermRegistration, relay = aitermRelay, platform = process.platform, internalPort = Number(process.env.BELLTEAM_INTERNAL_PORT ?? 4181), environment = process.env, codemodeActive = codemodeHarnesses(environment), report = message => process.stderr.write(`${message}\n`) } = {}) {
   await Promise.all([
     mkdir(join(home, '.claude'), { recursive: true }),
     mkdir(join(home, '.codex'), { recursive: true }),
@@ -91,10 +92,17 @@ export async function writeHarnessConfig(bots, home = runtimeHome(), { callBridg
   const callBridgeEnabled = callBridge === undefined ? Boolean(process.env.BELLTEAM_CALL_BRIDGE_MCP_URL || defaultCallBridgeMcpUrl) : Boolean(callBridge.enabled)
   const seatUrl = path => `http://127.0.0.1:${internalPort}${path}`
   const seatServers = [['bellteam', BELLTEAM_MCP_PATH], ...(callBridgeEnabled ? [['call-bridge', CALL_BRIDGE_MCP_PATH]] : [])]
+  // Code Mode: a server its registered gateway already carries gets no direct entry (configureHarnessEntries moves new ones).
+  const behindGateway = async harness => {
+    if (!codemodeActive.includes(harness)) return []
+    const config = await readFile(join(home, harness === 'codex' ? '.codex/config.toml' : '.cursor/mcp.json'), 'utf8').catch(() => '')
+    return config.includes(JSON.stringify(codemodeManifestPath(home, harness))) ? Object.keys(readCodemodeManifest(home, harness)) : []
+  }
+  const [codexGateway, cursorGateway] = await Promise.all(['codex', 'cursor'].map(behindGateway))
   // ask_readonly from a fork waits for the answer with no limit of its own; 30 days keeps the CLI from cutting that wait.
-  const tomlSeat = (header, tail = '') => seatServers.map(([id, path]) =>
+  const tomlSeat = (header, tail = '', skip = []) => seatServers.filter(([id]) => !skip.includes(id)).map(([id, path]) =>
     `[mcp_servers.${id}]\nurl = "${seatUrl(path)}"\n${header}\nstartup_timeout_sec = 30\ntool_timeout_sec = 2592000\n${tail}`).join('\n')
-  const jsonSeat = entry => Object.fromEntries(seatServers.map(([id, path]) => [id, entry(seatUrl(path))]))
+  const jsonSeat = (entry, skip = []) => Object.fromEntries(seatServers.filter(([id]) => !skip.includes(id)).map(([id, path]) => [id, entry(seatUrl(path))]))
   // Aitermの本体は、公開の入口 setup-node の mcpRegistration() が返す形（aiterm-setup が書く形と同じ）で起こす。同梱のaiterm-mcpを読めない環境では、PATH上の aiterm-mcp を起動先にする。
   // 中継（mcp-lazy）がある環境では、その本体を中継ごしに登録する。本体は席がAitermの道具を呼ぶまで起きない。
   const bundledAiterm = await aiterm().catch(() => null)
@@ -111,7 +119,7 @@ export async function writeHarnessConfig(bots, home = runtimeHome(), { callBridg
     return `[mcp_servers.aiterm]\ncommand = ${JSON.stringify(server.command)}\nargs = ${JSON.stringify(server.args)}\n${env}startup_timeout_sec = 30\ntool_timeout_sec = 120\n`
   }
   // Codexは、挙げた名前が席の環境に無ければ渡さないだけなので、全部挙げる。
-  const codexMcp = `${tomlSeat(`env_http_headers = { "${SEAT_HEADER}" = "${SEAT_VARIABLE}", "${LAUNCH_HEADER}" = "${LAUNCH_VARIABLE}" }`)}\n${aitermToml('codex')}env_vars = ${JSON.stringify([...AITERM_SEAT_ENV_VARS, ...AITERM_INHERITED_ENV_VARS, ...runtimeNames, ...AITERM_TEMP_ENV_VARS])}\n`
+  const codexMcp = `${tomlSeat(`env_http_headers = { "${SEAT_HEADER}" = "${SEAT_VARIABLE}", "${LAUNCH_HEADER}" = "${LAUNCH_VARIABLE}" }`, '', codexGateway)}\n${aitermToml('codex')}env_vars = ${JSON.stringify([...AITERM_SEAT_ENV_VARS, ...AITERM_INHERITED_ENV_VARS, ...runtimeNames, ...AITERM_TEMP_ENV_VARS])}\n`
   // Cursorは \${env:名前} を席の環境の値へ置き換える。環境に無い名前は置き換えず、その文字列のまま渡してしまう。
   // 受け継ぐだけの変数は、本体の環境にある時だけ挙げる。
   // runtimeと一時領域はCLI固有の値もあるため、本体の有無で除外しない。
@@ -121,12 +129,21 @@ export async function writeHarnessConfig(bots, home = runtimeHome(), { callBridg
   const grokMcp = `${tomlSeat(`headers = { "${SEAT_HEADER}" = "\${${SEAT_VARIABLE}}", "${LAUNCH_HEADER}" = "\${${LAUNCH_VARIABLE}}" }`, 'enabled = true\n')}\n${aitermToml('grok')}enabled = true\n`
   const claudeMcp = { ...jsonSeat(url => ({ type: 'http', url, headers: { [SEAT_HEADER]: `\${${SEAT_VARIABLE}}`, [LAUNCH_HEADER]: `\${${LAUNCH_VARIABLE}}` } })), aiterm: aitermFor('claude') }
   const cursorAiterm = aitermFor('cursor')
-  const cursorMcp = { ...jsonSeat(url => ({ url, headers: { [SEAT_HEADER]: `\${env:${SEAT_VARIABLE}}`, [LAUNCH_HEADER]: `\${env:${LAUNCH_VARIABLE}}` } })), aiterm: {
+  const cursorMcp = { ...jsonSeat(url => ({ url, headers: { [SEAT_HEADER]: `\${env:${SEAT_VARIABLE}}`, [LAUNCH_HEADER]: `\${env:${LAUNCH_VARIABLE}}` } }), cursorGateway), aiterm: {
     ...cursorAiterm,
     command: process.execPath,
     args: [join(appRoot, 'src/run-aiterm-mcp.mjs'), cursorAiterm.command, ...(cursorAiterm.args ?? [])],
     env: { ...cursorAitermEnv, ...cursorAiterm.env },
   } }
+  // What configureHarnessEntries needs to put behind the gateway: the seat servers and each CLI's own form of the one entry.
+  const seatEntries = jsonSeat(url => ({ url, headers: { [SEAT_HEADER]: `\${${SEAT_VARIABLE}}`, [LAUNCH_HEADER]: `\${${LAUNCH_VARIABLE}}` } }))
+  const aitermVariables = [...AITERM_SEAT_ENV_VARS, ...AITERM_INHERITED_ENV_VARS, ...runtimeNames, ...AITERM_TEMP_ENV_VARS]
+  const codemodeEntry = (harness, { path, variables }) => {
+    const args = ['--config', path]
+    if (harness === 'codex') return { command: CODEMODE_COMMAND, args, env_vars: [...new Set([...aitermVariables, ...variables])], startup_timeout_sec: 30, tool_timeout_sec: 2592000 }
+    const extra = Object.fromEntries(variables.filter(name => environment[name]).map(name => [name, `\${env:${name}}`]))
+    return { command: process.execPath, args: [join(appRoot, 'src/run-aiterm-mcp.mjs'), CODEMODE_COMMAND, ...args], env: { ...extra, ...cursorAitermEnv } }
+  }
   // Codexのアカウントに入っているプラグインは、席ごとにMCPを起こす。
   // build-ios-apps の `npx xcodebuildmcp` はXcodeの無い環境では使えない。
   // openai-developers の `openai-api-key-local-confirmation` はAPIキー設定の確認フォームで、人のいない席では答えられない。
@@ -149,6 +166,7 @@ export async function writeHarnessConfig(bots, home = runtimeHome(), { callBridg
     purgeBotsClaudeAutoMemory([...bots.values()].map(bot => bot.project), { home }).catch(() => {}),
     withDeadline(pruneHomeCaches(home), 60_000).catch(error => report(`BellTeam cache: 古いキャッシュを消せませんでした（${safeMessage(error)}）`)),
   ])
+  return codemodeActive.length ? { harnesses: codemodeActive, seatServers: seatEntries, entry: codemodeEntry } : null
 }
 
 const withDeadline = (work, ms) => new Promise((resolve, reject) => {

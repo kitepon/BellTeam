@@ -7,6 +7,9 @@ import { pathToFileURL } from 'node:url'
 
 // The servers BellTeam itself writes into every harness config (harness-config.mjs). One list, used there and here.
 export const MANAGED_MCP_IDS = Object.freeze(['bellteam', 'aiterm', 'call-bridge'])
+// The Code Mode gateway is a route to other servers, not a server (codemode.md).
+export const CODEMODE_ID = 'codemode'
+export const codemodeManifestPath = (home, harness) => join(home, '.bellteam-cli-registration/codemode', `${harness}.json`)
 // Aiterm's caller-file name rule (parseCallerMcp MCP_SERVER_NAME).
 const CALLER_NAME = /^[A-Za-z0-9_-]{1,64}$/u
 
@@ -100,9 +103,21 @@ export function parseTomlMcpServers(text) {
 }
 function count(text, char) { let n = 0; let quoted = null; for (const c of text) { if (quoted) { if (c === quoted) quoted = null } else if (c === '"' || c === "'") quoted = c; else if (c === char) n++ } return n }
 
+// Servers that moved behind the gateway are no longer in the CLI config; its manifest still names them. A direct entry wins.
+function gatewayServers(harness, home) {
+  try {
+    const servers = JSON.parse(readFileSync(codemodeManifestPath(home, harness), 'utf8')).mcpServers
+    return Object.fromEntries(Object.entries(servers ?? {}).filter(([, spec]) => spec?.codemode !== false))
+  } catch { return {} }
+}
+
 export function readUserMcpServers(harness, home = homedir()) {
   const key = userToolHarness(harness)
   if (!key) throw failure('USER_TOOL_HARNESS_UNSUPPORTED')
+  return { ...gatewayServers(key, home), ...configuredServers(key, home) }
+}
+
+function configuredServers(key, home) {
   const file = USER_TOOL_FILES[key]
   let text
   try { text = readFileSync(join(home, file.path), 'utf8') } catch (error) { if (error.code === 'ENOENT') return {}; throw failure('USER_TOOL_CONFIG_UNREADABLE') }
@@ -132,17 +147,26 @@ export function userToolKind(spec) {
   return null
 }
 
-// U1: names and kinds only.
+// Names BellTeam registered from the Owner's personal MCP list, as recorded by the registration writer.
+function personalNames(home) {
+  try {
+    return new Set(JSON.parse(readFileSync(join(home, '.bellteam-cli-registration/applied.json'), 'utf8'))['personal-mcps'].entries.map(key => key.slice(key.indexOf(':') + 1)))
+  } catch { return new Set() }
+}
+
+// U1: names and kinds only. `codemode: false` marks a server that stays a direct entry beside the gateway.
 export function listUserTools(harness, home = homedir()) {
+  const personal = personalNames(home)
+  const direct = (name, spec) => name === 'approval-box' || spec?.codemode === false || (personal.has(name) && Boolean(spec?.env || spec?.headers || spec?.http_headers))
   return Object.entries(readUserMcpServers(harness, home))
-    .filter(([name]) => CALLER_NAME.test(name) && !MANAGED_MCP_IDS.includes(name))
-    .map(([name, spec]) => ({ name, kind: userToolKind(spec) }))
+    .filter(([name]) => CALLER_NAME.test(name) && name !== CODEMODE_ID && !MANAGED_MCP_IDS.includes(name))
+    .map(([name, spec]) => ({ name, kind: userToolKind(spec), ...(direct(name, spec) ? { codemode: false } : {}) }))
     .filter(entry => entry.kind)
 }
 
 // U2: the full spec, only inside the seat-user process that runs it.
 export function findUserTool(harness, name, home = homedir()) {
-  if (!CALLER_NAME.test(name) || MANAGED_MCP_IDS.includes(name)) throw failure('USER_TOOL_NOT_CONFIGURED')
+  if (!CALLER_NAME.test(name) || name === CODEMODE_ID || MANAGED_MCP_IDS.includes(name)) throw failure('USER_TOOL_NOT_CONFIGURED')
   const spec = readUserMcpServers(harness, home)[name]
   const kind = userToolKind(spec)
   if (!kind) throw failure('USER_TOOL_NOT_CONFIGURED')

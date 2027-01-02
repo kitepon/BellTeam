@@ -16,6 +16,8 @@
     "src/run-user-tool.mjs",
     "src/run-aiterm-mcp.mjs",
     "src/harness-entries.mjs",
+    "src/codemode.mjs",
+    "test/codemode.test.mjs",
     "src/personal-mcp-store.mjs",
     "src/mcp-inventory.mjs",
     "src/http-mcp-servers-api.mjs",

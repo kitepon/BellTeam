@@ -1,6 +1,6 @@
 # Code Mode gateway: runtime and distribution side
 
-Status: design for audit (chart `bellteam/feat-mcp-codemode-20270102`, `d1`). Not built. The gateway is the external product
+Status: built on the runtime side (chart `bellteam/feat-mcp-codemode-20270102`). The gateway is the external product
 `mcp-lazy-codemode` (Leona), used only through its port ([mcp-lazy](../mcp-lazy/module.c4)); its contract is
 `docs/architecture/codemode.md` in `kitepon/mcp-lazy`.
 
@@ -11,7 +11,8 @@ For a harness whose `HARNESS_TABLE[h].nativeCodeMode` is false (table owned by m
 
 | Container harness | Entry | Manifest |
 | --- | --- | --- |
-| claude, codex, cursor | runtime, in the CLI's user config | every server below marked manifest |
+| codex, cursor | runtime, in the CLI's user config | every server below marked manifest |
+| claude, opencode | none: `nativeCodeMode` is true, nothing changes | none |
 | antigravity | execution, at launch ([its design](../execution/code-mode.md)); runtime registers no `codemode` for it | `bellteam`, `call-bridge` (what the launch passes today) |
 | grok | none: stays direct | none |
 | remote seats | execution and terminals (`d3`, `d4`) | theirs |
@@ -21,8 +22,11 @@ gateway, so moving a server out of it would take the server away from them. A co
 starts as TUI `grok-cli` with no launch `mcp_config`, so Grok's `config.toml` keeps `bellteam` and `call-bridge`, and a
 gateway beside them would expose the same servers twice.
 
-Runtime port for execution, on the existing `localSeatMcp`: `codeMode(bot, harness) -> { command, args } | null`. Runtime
-has written the manifest it names. `null` means switched off: the launch passes today's entries.
+Runtime port for execution, on the existing `localSeatMcp`: `codeMode(bot, harness) -> { command, args } | null`
+(`codemode.mjs#codemodeLaunch`), given only to an execution module that declares `supportsLocalSeatCodeMode`. Runtime has
+written the manifest it names. `null`: the launch passes today's entries.
+
+The gateway is used only while `mcp-lazy-codemode` is on the seat `PATH`.
 
 ## Which servers stay direct
 
@@ -30,14 +34,14 @@ Hooks are keyed by MCP tool names (`mcp__<server>__<tool>`). Behind `execute` th
 
 | Server | Route | Why |
 | --- | --- | --- |
-| `bellteam`, `call-bridge`, `lattice-code-graph`, `kitetab`, host overlay products, personal MCPs without `env`/`headers` | manifest | no hook or client feature depends on the tool name |
+| `bellteam`, `call-bridge`, `lattice-code-graph`, `kitetab`, host overlay products, personal MCPs without `env`/`headers` (converted to manifest v1; an entry the gateway cannot carry, such as `headersHelper` or a header with a literal value, stays direct) | manifest | no hook or client feature depends on the tool name |
 | `aiterm` | direct (unchanged) | Claude, Cursor and Codex parent-delivery hooks match its tool calls; the mcp-lazy wake stays as it is |
 | `approval-box` | direct (unchanged) | its hooks match `mcp__approval-box__*` and deliver the Owner's answer (`asyncRewake`) |
 | a server the seat user registered in its own CLI config | direct (untouched) | BellTeam does not own the entry |
 | a personal MCP with `codemode: false` | direct | the gateway ignores it |
 | a personal MCP that has `env` or `headers` | direct | its values are secrets and a manifest holds only `${NAME}` references |
 
-Zero servers are removed. "manifest" in the table above applies to claude, codex and cursor.
+Zero servers are removed. "manifest" in the table above applies to codex and cursor.
 
 Measured 2027-01-02 (301 tools, about 336 KB): `aiterm` and `approval-box` are 37 tools, about 87 KB. The manifest covers the
 other 264 tools, about 249 KB. The "2 tools, 1.5 KB" target holds only for the manifest part; moving the two hook owners behind the
@@ -50,6 +54,12 @@ gateway needs their products to change how they observe calls, and is not part o
   (the seat headers `${AITERM_SESSION_ID}` and `${AITERM_AGENT_LAUNCH_ID}`) that the gateway expands from the seat process
   environment. No secret value is written into a manifest.
 - Stdio entries are the entries BellTeam writes today, including the `mcp-lazy` wrap, so sleeping servers stay asleep.
+  Each entry is reduced to manifest v1's fields: `url` with `headers`, or `command`, `args`, `env`, `cwd`. `env_http_headers`,
+  `bearer_token_env_var` and `${env:NAME}` become `${NAME}`. `limits` are `timeoutMs` 120000 and `maxTimeoutMs` 2147483647.
+- A server that moved stays a tool of the seat user: `user-tools.mjs` reads the manifest beneath the CLI's own entries, and marks a
+  server that stays direct `codemode: false` in `bellteam.user-tools.v1`.
+- A product that cannot be read in a pass keeps its previous manifest entry.
+- Antigravity's manifest is written by the same pass; nothing is registered for it.
 - The `codemode` entry: `command` `mcp-lazy-codemode`, `args` `--config <manifest>`. Codex and Cursor pass only a few variables to MCP
   processes, so the entry carries the same variable list the `aiterm` entry carries which includes the two seat header variables; Cursor goes
   through `run-aiterm-mcp.mjs` to drop unresolved `${env:...}` references. Client tool timeout: the value `bellteam` has today.
@@ -77,16 +87,11 @@ The server image installs the released `mcp-lazy-codemode` from npm next to `mcp
 - Rolling the Body image back: the older Body writes its direct entries again but does not know `codemode`, so that one entry
   remains and fails to start (its binary is not in the older image). The direct servers work.
 
-## For the audit
+## Accepted limits (audit `a1`, Trony's rulings)
 
-- A. `nativeCodeMode` for Claude: a current Claude Code seat (bot-39be7047, 2027-01-02) already gets MCP tools only through its own
-  `REPL` with on-demand schema lookup. Wrapping it again is the double wrap this plan avoids. `d2` has to decide the Claude value
-  from a measurement, not assume false.
-- B. Long calls: `execute` ends after at most 600 s. `ask_readonly` from a fork waits with no limit of its own today
-  (`harness-config.mjs` gives the CLI 30 days). This is runtime's: local claude and codex forks read the user config. Either
-  the gateway contract allows a higher limit from the manifest, or claude, codex and cursor keep `bellteam` direct.
-- C. The ratchet hooks also match MCP tool names (`mcp__.*(_pull_request|patch_files|push_files|create_or_update_file|delete_file)`).
-  Such a tool behind `execute` is not seen. No server BellTeam ships has one; a personal or host server can. Ratchet's owner decides
-  whether `codemode: false` on such a server is enough.
-- D. Supervised claude, codex or cursor seats read the shared config, so one approval of `execute` covers every call of a
-  script. Execution keeps its supervised seats direct; a config-based harness cannot do that per seat.
+- Long calls: a gateway run ends at `limits.maxTimeoutMs` 2147483647 ms (about 24.8 days, the Node timer ceiling), not the CLI's
+  30 days. A run without `timeout_ms` ends after 120 s, so a long `ask_readonly` passes `timeout_ms`.
+- The ratchet hooks match MCP tool names, which the CLI does not see behind `execute`. No server BellTeam ships has such a tool; a
+  personal or host server that does must be registered with `codemode: false`.
+- Supervised codex and cursor seats read the shared config, so one approval of `execute` covers every call of a script.
+  Execution keeps its own supervised seats direct.
