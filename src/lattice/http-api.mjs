@@ -1,5 +1,5 @@
 import { json, readJson } from '../http-response.mjs'
-import { LATTICE_PROJECT_ID, LATTICE_STOP_ID, latticeObject } from '../lattice-protocol.mjs'
+import { LATTICE_PROJECT_ID, LATTICE_STOP_ID, latticeObject, validRepoSpec } from '../lattice-protocol.mjs'
 
 // The body keeps only this thin handler; the facade owns the child, the subscribers and the refresh timer.
 export function createLatticeApi({ facade, internal, heartbeatMs = 15000 }) {
@@ -42,6 +42,21 @@ export function createLatticeApi({ facade, internal, heartbeatMs = 15000 }) {
         enabled = body.enabled
       }
       try { return json(response, 200, await facade.reminderDefault(enabled)) } catch (error) { return failed(response, error) }
+    }
+    const repoRoute = /^\/api\/lattice\/charts\/([^/]+)\/repo$/u.exec(url.pathname)
+    if (repoRoute) {
+      if (internal) return json(response, 403, { error: 'LATTICE_OWNER_REQUIRED' })
+      if (!['GET', 'PUT', 'DELETE'].includes(request.method)) return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+      const projectId = repoRoute[1]
+      if (!LATTICE_PROJECT_ID.test(projectId)) return json(response, 404, { error: 'LATTICE_CHART_NOT_FOUND' })
+      try {
+        if (request.method === 'GET') return json(response, 200, await facade.repoBinding.get(projectId))
+        if (request.method === 'DELETE') return json(response, 200, await facade.repoBinding.delete(projectId))
+        if (!/^application\/json\s*(;|$)/iu.test(request.headers['content-type'] ?? '')) return json(response, 415, { error: 'LATTICE_JSON_REQUIRED' })
+        const body = await readJson(request, 2048).catch(() => null)
+        if (!latticeObject(body, ['url', 'branch'], ['noCodeLanes']) || !validRepoSpec(body)) return json(response, 400, { error: 'LATTICE_INVALID' })
+        return json(response, 200, await facade.repoBinding.set(projectId, { url: body.url, branch: body.branch, ...(body.noCodeLanes !== undefined && { noCodeLanes: body.noCodeLanes }) }))
+      } catch (error) { return stopsFailed(response, error) }
     }
     const reminders = /^\/api\/lattice\/charts\/([^/]+)\/reminders$/u.exec(url.pathname)
     if (reminders) {

@@ -1,41 +1,80 @@
-// lattice/README.md "Diagram snapshot": one diagrams.snapshot.v1 per main commit. The seat user builds it (LikeC4 lives in a
-// seat-writable directory, so the server uid never executes it); this child validates the JSON, places it for Lattice and tells the owners.
+// lattice/README.md "Diagram snapshot": one diagrams.snapshot.v1 per bound chart's main commit.
+// The seat user (uid 1000) executes /usr/local/bin/diagrams (zero tokens in uid 1000); for private repos,
+// server uid 1001 fetches into the bare store and exports a credential-free git bundle.
 import { spawn } from 'node:child_process'
 import { constants, existsSync, readFileSync } from 'node:fs'
-import { mkdir, open, rename, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, open, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { createRunner } from '../diagrams/runner.mjs'
-import { CODE_CHARTS } from './code-chart.mjs'
+import { LATTICE_PROJECT_ID } from '../lattice-protocol.mjs'
+import { repoSlugOf } from './code-chart.mjs'
 import machine from './diagram-snapshot.machine.json' with { type: 'json' }
 
 export const SNAPSHOT_SCHEMA = 'diagrams.snapshot.v1'
+export const DIAGRAMS_BIN = '/usr/local/bin/diagrams'
 const DUE_MS = 120000, RUN_MS = 600000, MAX_BYTES = 16 * 1024 * 1024, MESSAGE_MAX = 4000
 const SEAT_EXEC = '/usr/local/libexec/bellteam-seat-exec'
-// $1 = diagrams command, $2 = work directory, $3 = repository URL, $4 = branch. A snapshot of an unchanged commit is not rebuilt.
+// $1 = diagrams binary, $2 = work directory, $3 = clean HTTPS repo URL, $4 = branch, $5 = optional read-only git bundle path.
+// Do NOT remove $2/snapshot.json before running diagrams snapshot (it reads --out for previous_commit/new_findings).
 const SCRIPT = `set -eu
 umask 022
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0
 mkdir -p "$2"
 [ -f "$2/README.md" ] || echo 'Work directory of the BellTeam diagram snapshot (module lattice, owner Flora). A cache: safe to delete.' > "$2/README.md"
-[ -d "$2/repo/.git" ] || git clone -q --branch "$4" "$3" "$2/repo"
-cd "$2/repo"
-git fetch -q origin "$4"
+if [ -n "\${5:-}" ]; then
+  if [ ! -d "$2/repo/.git" ]; then
+    git init -q "$2/repo"
+    git -C "$2/repo" remote add origin "$3"
+  else
+    git -C "$2/repo" remote set-url origin "$3"
+  fi
+  cd "$2/repo"
+  git fetch -q "$5" "refs/remotes/origin/$4"
+else
+  [ -d "$2/repo/.git" ] || git clone -q --branch "$4" "$3" "$2/repo"
+  cd "$2/repo"
+  git remote set-url origin "$3"
+  git fetch -q origin "$4"
+fi
 git checkout -q -f --detach FETCH_HEAD
 git clean -q -f -d -x
-grep -q "\\"commit\\": *\\"$(git rev-parse HEAD)\\"" "$2/snapshot.json" 2>/dev/null || node "$1" snapshot --out "$2/snapshot.json"
+HEAD="$(git rev-parse HEAD)"
+grep -q "\\"commit\\": *\\"$HEAD\\"" "$2/snapshot.json" 2>/dev/null || "$1" snapshot --out "$2/snapshot.json"
+if [ -f "$2/snapshot.json" ] && ! grep -q "\\"commit\\": *\\"$HEAD\\"" "$2/snapshot.json" 2>/dev/null; then
+  rm -f "$2/snapshot.json"
+fi
+echo "HEAD=$HEAD"
 `
 
-// Resolves the exit code; null = it could not start or was stopped at the limit (sudo forwards SIGTERM to the seat wrapper).
+// Resolves {code, stdout, stderr}; code null = it could not start or was stopped at the limit (sudo forwards SIGTERM to the seat wrapper).
 function runAsSeat(args, { spawnImpl = spawn, limitMs = RUN_MS } = {}) {
   return new Promise(resolve => {
     const child = spawnImpl('sudo', ['-n', '--', SEAT_EXEC, '--', '/bin/sh', '-c', SCRIPT, 'diagram-snapshot', ...args],
-      { env: { PATH: '/usr/local/bin:/usr/bin:/bin' }, stdio: ['ignore', 'ignore', 'pipe'] })
+      { env: { PATH: '/usr/local/bin:/usr/bin:/bin' }, stdio: ['ignore', 'pipe', 'pipe'] })
+    let stdout = '', stderr = ''
+    child.stdout?.on('data', chunk => { stdout = (stdout + chunk).slice(-500) })
+    child.stderr?.on('data', chunk => { stderr = (stderr + chunk).slice(-500) })
+    const timer = setTimeout(() => child.kill('SIGTERM'), limitMs)
+    child.once('error', () => { clearTimeout(timer); resolve({ code: null, stdout, stderr }) })
+    child.once('close', code => { clearTimeout(timer); resolve({ code, stdout, stderr }) })
+  })
+}
+
+function createBundle(storePath, ref, outPath, { spawnImpl = spawn, limitMs = 60000 } = {}) {
+  return new Promise(resolve => {
+    const child = spawnImpl('git', ['-C', storePath, 'bundle', 'create', outPath, ref],
+      { env: { PATH: '/usr/local/bin:/usr/bin:/bin', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_TERMINAL_PROMPT: '0' }, stdio: ['ignore', 'ignore', 'pipe'] })
     let stderr = ''
     child.stderr?.on('data', chunk => { stderr = (stderr + chunk).slice(-500) })
     const timer = setTimeout(() => child.kill('SIGTERM'), limitMs)
     child.once('error', () => { clearTimeout(timer); resolve({ code: null, stderr }) })
     child.once('close', code => { clearTimeout(timer); resolve({ code, stderr }) })
   })
+}
+
+const headOf = stdout => {
+  const match = /^HEAD=([0-9a-f]{40})$/mu.exec(stdout ?? '')
+  return match ? match[1] : null
 }
 
 const text = value => typeof value === 'string'
@@ -80,67 +119,176 @@ async function on(value, type, work) {
   await done
 }
 
-export function createDiagramSnapshots({ cli, diagramGate, root = process.env.BELLTEAM_ROOT ?? '/srv/bellteam', chart = CODE_CHARTS.bellteam,
-  stateDir = join(root, 'state', 'lattice-module'), run = runAsSeat, now = () => Date.now(), log = () => {} }) {
-  const tool = join(root, 'shared', 'tools', 'diagrams', 'bin', 'diagrams.mjs')
-  const work = join(root, 'shared', 'tools', 'diagrams-snapshot'), built = join(work, 'snapshot.json')
-  const repository = chart.url.replace(/^https:\/\/github\.com\/|\.git$/gu, '')
-  const placed = join(stateDir, 'diagram-snapshot.json'), record = join(stateDir, 'diagram-snapshot-delivered.json')
-  const readRecord = () => { try { return JSON.parse(readFileSync(record, 'utf8')) } catch { return {} } }
-  const stateOf = current => current && readRecord().commit !== current.value.commit ? 'waiting' : 'idle'
+export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = process.env.BELLTEAM_ROOT ?? '/srv/bellteam',
+  stateDir = join(root, 'state', 'lattice-module'), tool = DIAGRAMS_BIN, run = runAsSeat, bundle = createBundle,
+  now = () => Date.now(), log = () => {} }) {
+  const snapshotsDir = join(stateDir, 'diagram-snapshots')
+  const bundlesDir = join(stateDir, 'diagram-bundles')
+  const storesDir = join(stateDir, 'diagram-stores')
+  const placedOf = id => join(snapshotsDir, `${id}.json`)
+  const recordOf = id => join(snapshotsDir, `${id}.delivered.json`)
+  const workOf = id => join(root, 'shared', 'tools', 'diagrams-snapshot', id)
+  const readRecord = id => { try { return JSON.parse(readFileSync(recordOf(id), 'utf8')) } catch { return {} } }
+  const stateOf = (id, current) => current && readRecord(id).commit !== current.value.commit ? 'waiting' : 'idle'
+
   async function replace(path, content) {
     await mkdir(dirname(path), { recursive: true, mode: 0o700 })
     await writeFile(`${path}.tmp`, content, { mode: 0o644 })
     await rename(`${path}.tmp`, path)
   }
-  // Placed only when the bare store already holds its commit, or Lattice refuses todo start's diagrams as commit_not_found.
+
+  async function fetchStore(repository, effect) {
+    const listed = diagramGate.config().repos
+    const repos = listed.some(item => item.toLowerCase() === repository.toLowerCase()) ? listed : [...listed, repository]
+    const extraEnv = { LATTICE_DIAGRAM_STORES: storesDir, LATTICE_DIAGRAM_REPOS: repos.join(',') }
+    const first = await cli.fetchDiagrams(repository, 120, null, extraEnv)
+    if (first.code !== 'DIAGRAM_REPO_AUTH_FAILED' || !effect) return first
+    let token = null
+    try {
+      const value = await effect('diagrams.credential', { repository })
+      if (value?.ok) token = value.token
+    } catch {}
+    if (token === null) return first
+    return cli.fetchDiagrams(repository, 120, token, extraEnv)
+  }
+
+  async function buildWithBundle(id, entry, repository, effect) {
+    const fetched = await fetchStore(repository, effect)
+    if (fetched.exitCode !== 0) {
+      log(`lattice-diagram-snapshot ${id} fetch ${fetched.exitCode}`)
+      return { code: null, stdout: '', stderr: 'fetch failed' }
+    }
+    const storePath = diagramGate.store ? diagramGate.store(repository) : join(storesDir, `${repository.toLowerCase()}.git`)
+    await mkdir(bundlesDir, { recursive: true, mode: 0o711 })
+    await chmod(bundlesDir, 0o711)
+    const bundleTmp = join(bundlesDir, `${id}.${process.pid}.${Date.now()}.bundle.tmp`)
+    const bundlePath = join(bundlesDir, `${id}.bundle`)
+    try {
+      // C1a: lattice diagrams fetch stores branches at refs/remotes/origin/<branch> (never refs/heads/<branch>).
+      const created = await bundle(storePath, `refs/remotes/origin/${entry.branch}`, bundleTmp)
+      if (created.code !== 0) {
+        log(`lattice-diagram-snapshot ${id} bundle ${created.code}`)
+        return { code: null, stdout: '', stderr: created.stderr ?? '' }
+      }
+      await chmod(bundleTmp, 0o644)
+      await rename(bundleTmp, bundlePath)
+      return await run([tool, workOf(id), entry.url, entry.branch, bundlePath])
+    } finally {
+      await rm(bundleTmp, { force: true }).catch(() => {})
+      await rm(bundlePath, { force: true }).catch(() => {})
+    }
+  }
+
+  // Placed only when the bare store already holds its commit (when diagram-gate lists it), or Lattice refuses todo start's diagrams as commit_not_found.
   // true = the built file is newer than the placed one, whether or not it could be placed now.
-  async function place(current) {
+  async function place(id, repository, current) {
+    const built = join(workOf(id), 'snapshot.json')
     const next = await readSnapshot(built, repository)
     if (!next || next.value.commit === current?.value.commit) return false
     const { state, repos } = diagramGate.config()
     if (state === 'on' && repos.some(item => item.toLowerCase() === repository.toLowerCase())) {
       const { exitCode } = await cli.fetchDiagrams(repository, 120)
-      if (exitCode !== 0) { log(`lattice-diagram-snapshot fetch ${exitCode}`); return true }
+      if (exitCode !== 0) { log(`lattice-diagram-snapshot ${id} fetch ${exitCode}`); return true }
     }
-    await on('idle', 'PLACED', () => replace(placed, next.raw))
+    await on('idle', 'PLACED', () => replace(placedOf(id), next.raw))
     return true
   }
-  async function build() {
+
+  const last = new Map(), privateCharts = new Set()
+  let running = null
+
+  async function build(id, effect) {
+    const entry = codeCharts.get(id)
+    if (!entry) return
+    const repository = repoSlugOf(entry.url) ?? entry.url
+    const placed = placedOf(id), built = join(workOf(id), 'snapshot.json')
     const current = await readSnapshot(placed, repository)
     // A snapshot whose findings are not told yet is not replaced (no REFRESH while waiting): the next one would no longer call them new.
-    await on(stateOf(current), 'REFRESH', async () => {
-      if (await place(current)) return
-      const { code, stderr } = await run([tool, work, chart.url, chart.branch])
-      if (code !== 0) log(`lattice-diagram-snapshot run ${code} ${stderr.trim().split('\n').at(-1) ?? ''}`)
-      else await place(current)
+    await on(stateOf(id, current), 'REFRESH', async () => {
+      if (await place(id, repository, current)) return
+      let result
+      if (privateCharts.has(id) && repoSlugOf(entry.url)) {
+        result = await buildWithBundle(id, entry, repository, effect)
+      } else {
+        result = await run([tool, workOf(id), entry.url, entry.branch])
+        if (result.code !== 0 && repoSlugOf(entry.url) && effect) {
+          privateCharts.add(id)
+          result = await buildWithBundle(id, entry, repository, effect)
+        }
+      }
+      if (result.code !== 0) {
+        if (result.code !== null) log(`lattice-diagram-snapshot ${id} run ${result.code} ${(result.stderr ?? '').trim().split('\n').at(-1) ?? ''}`)
+        return
+      }
+      // C1b: if diagrams snapshot wrote nothing or a commit different from HEAD (e.g. repo has no .c4 files), remove stale placed snapshot.
+      const head = headOf(result.stdout)
+      const next = await readSnapshot(built, repository)
+      if (!next || (head && next.value.commit !== head)) {
+        await rm(placed, { force: true }).catch(() => {})
+        await rm(recordOf(id), { force: true }).catch(() => {})
+        return
+      }
+      await place(id, repository, current)
     })
   }
-  let last = -Infinity, running = null
+
+  const enqueue = fn => {
+    const next = (running ?? Promise.resolve()).then(fn, fn)
+    running = next.then(() => { if (running === next) running = null }, () => { if (running === next) running = null })
+    return next
+  }
+
   return {
-    env: () => existsSync(placed) ? { LATTICE_DIAGRAM_SNAPSHOT: placed } : {},
-    // Never awaited by a seat: one run at a time, at most once per two minutes. An install without the diagrams tool does nothing.
-    refresh() {
-      if (running || now() - last < DUE_MS || !existsSync(tool)) return running
-      last = now()
-      return running = build().catch(error => log(`lattice-diagram-snapshot ${error?.code ?? 'FAILED'}`)).finally(() => { running = null })
+    // C1b: only expose snapshot to a chart that is currently bound and has a placed snapshot.
+    env: id => {
+      if (!id || !LATTICE_PROJECT_ID.test(id) || !codeCharts.isCode(id)) return {}
+      const placed = placedOf(id)
+      return existsSync(placed) ? { LATTICE_DIAGRAM_SNAPSHOT: placed } : {}
+    },
+    async clear(id) {
+      if (!id || !LATTICE_PROJECT_ID.test(id)) return
+      privateCharts.delete(id)
+      last.delete(id)
+      await rm(placedOf(id), { force: true }).catch(() => {})
+      await rm(recordOf(id), { force: true }).catch(() => {})
+    },
+    // Never awaited by a seat: one build at a time, at most once per DUE_MS per chart. An install without /usr/local/bin/diagrams does nothing.
+    refresh(id, effect = null) {
+      if (!id || !LATTICE_PROJECT_ID.test(id) || !codeCharts.isCode(id) || !existsSync(tool)) return running
+      if (now() - (last.get(id) ?? -Infinity) < DUE_MS) return running
+      last.set(id, now())
+      return enqueue(() => build(id, effect).catch(error => log(`lattice-diagram-snapshot ${id} ${error?.code ?? 'FAILED'}`)))
+    },
+    refreshAll(effect = null) {
+      if (!existsSync(tool)) return running
+      const ids = codeCharts.ids().filter(id => now() - (last.get(id) ?? -Infinity) >= DUE_MS)
+      if (!ids.length) return running
+      for (const id of ids) last.set(id, now())
+      return enqueue(async () => {
+        for (const id of ids) await build(id, effect).catch(error => log(`lattice-diagram-snapshot ${id} ${error?.code ?? 'FAILED'}`))
+      })
     },
     // Inside a sweep (effects need a root call). A stop between a send and its record repeats that message once.
     async deliver(effect) {
-      const current = await readSnapshot(placed, repository)
-      if (!current) return
-      await on(stateOf(current), 'SWEEP', async () => {
-        const { commit } = current.value, saved = readRecord()
-        const sent = new Set(saved.sending === commit ? saved.sent : [])
-        for (const [botId, message] of messagesOf(current.value)) {
-          if (sent.has(botId)) continue
-          const { delivery } = await effect('messages.send', { from: 'scheduler', target: botId, message })
-          if (['failed', 'stopped'].includes(delivery)) return
-          sent.add(botId)
-          await replace(record, JSON.stringify({ sending: commit, sent: [...sent] }) + '\n')
-        }
-        await on('waiting', 'TOLD', () => replace(record, JSON.stringify({ commit }) + '\n'))
-      })
+      for (const id of codeCharts.ids()) {
+        const entry = codeCharts.get(id)
+        if (!entry) continue
+        const repository = repoSlugOf(entry.url) ?? entry.url
+        const current = await readSnapshot(placedOf(id), repository)
+        if (!current) continue
+        await on(stateOf(id, current), 'SWEEP', async () => {
+          const { commit } = current.value, saved = readRecord(id)
+          const sent = new Set(saved.sending === commit ? saved.sent : [])
+          for (const [botId, message] of messagesOf(current.value)) {
+            if (sent.has(botId)) continue
+            const { delivery } = await effect('messages.send', { from: 'scheduler', target: botId, message })
+            if (['failed', 'stopped'].includes(delivery)) return
+            sent.add(botId)
+            await replace(recordOf(id), JSON.stringify({ sending: commit, sent: [...sent] }) + '\n')
+          }
+          await on('waiting', 'TOLD', () => replace(recordOf(id), JSON.stringify({ commit }) + '\n'))
+        })
+      }
     },
   }
 }

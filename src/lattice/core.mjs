@@ -659,7 +659,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       // One K1 per tick (215 charts, 3.5-8 s each): after the entry sync has listed, the sweep takes the kept copy of that answer, which this child's own writes keep current (L6a).
       const entriesListed = diagramGate.active() && !(await aiControl(effect))?.paused && await syncEntries(effect)
       const tickList = () => listed(entriesListed ? { forSummary: true } : undefined)
-      void snapshots?.refresh()
+      void (snapshots?.refreshAll ? snapshots.refreshAll(effect) : snapshots?.refresh())
       if (!tagged(warmupMachine, now() - startedAt < firstNudgeMs ? 'warming' : 'sweeping', 'sweeps')) return empty
       const control = await aiControl(effect)
       if (control?.paused) return empty
@@ -803,6 +803,19 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
         log(`lattice-task-release ${error?.code ?? 'FAILED'}`)
         return { unknown: true }
       }
+    },
+    // Per-chart repo binding API (README "Code charts", C2a): Owner-only HTTP /api/lattice/charts/:id/repo.
+    'repoBinding.get': async ({ projectId }) => ({ projectId, repo: codeCharts.get?.(projectId) ?? null }),
+    async 'repoBinding.set'({ projectId, url, branch, noCodeLanes }) {
+      const prev = codeCharts.get?.(projectId) ?? null
+      const repo = codeCharts.set(projectId, { url, branch, ...(noCodeLanes !== undefined && { noCodeLanes }) })
+      if (prev && prev.url !== repo.url) await snapshots?.clear?.(projectId)
+      return { projectId, repo }
+    },
+    async 'repoBinding.delete'({ projectId }) {
+      codeCharts.remove?.(projectId)
+      await snapshots?.clear?.(projectId)
+      return { projectId, repo: null }
     },
     // Owner stop list (L16): a read, so no chart lock; a chart that fails is named in unreadCharts.
     async blockers() {
@@ -1008,9 +1021,9 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     if (memo && !read) invalidate(memo)
     if (args.length === 0) { await cli.setName(projectId, name, from); catalogueRows.delete(projectId); return { exitCode: 0, result: { name }, stdout: null, stderr: '' } }
     // Not awaited: a repo and sensor sync takes up to a minute and no write waits for it.
-    if (!read) maintaining = Promise.all([maintaining, codeCharts.maintain(projectId)])
+    if (!read) maintaining = Promise.all([maintaining, codeCharts.maintain(projectId, effect)])
     // Not awaited: a snapshot takes half a minute.
-    if (!read && codeCharts.isCode?.(projectId)) void snapshots?.refresh()
+    if (!read && codeCharts.isCode?.(projectId)) void snapshots?.refresh(projectId, effect)
     // Owner 2026-11-28 (six charts renamed 'x'): a name given with a command only names a chart this command makes; an existing chart is renamed by `args: []` + name alone.
     const existed = !naming || await cli.exists(projectId)
     const start = !read && effect ? todoStartTarget(projectId, args) : null

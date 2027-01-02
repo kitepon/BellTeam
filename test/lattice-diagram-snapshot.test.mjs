@@ -1,65 +1,117 @@
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
+import { createCodeCharts } from '../src/lattice/code-chart.mjs'
 import { createDiagramSnapshots, readSnapshot } from '../src/lattice/diagram-snapshot.mjs'
 
-const chart = { url: 'https://github.com/o/r.git', branch: 'main' }
-const snapshot = (commit, news = [0]) => JSON.stringify({ schema: 'diagrams.snapshot.v1', repository: 'o/r', commit: commit.repeat(40),
+const snapshot = (repo, commit, news = [0]) => JSON.stringify({ schema: 'diagrams.snapshot.v1', repository: repo, commit: commit.repeat(40),
   modules: [{ id: 'a', botId: 'bot-aaaaaaaa' }, { id: 'b', botId: 'bot-bbbbbbbb' }, { id: 'apple', botId: '' }],
   findings: [{ code: 'connection_not_drawn', modules: ['a', 'b', 'apple'], path: 'src/a.mjs', line: 3, write: 'a -[calls]-> b.p_x' }], new_findings: news })
 
-async function fixture(t, { fetchExit = () => 0 } = {}) {
+async function fixture(t, { charts = { books: { url: 'https://github.com/o/r.git', branch: 'main' } }, fetchImpl, runImpl, bundleImpl, gateRepos = ['o/r'] } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'diagram-snapshot-'))
   t.after(() => rm(root, { recursive: true, force: true }))
-  const tool = join(root, 'shared/tools/diagrams/bin/diagrams.mjs'), built = join(root, 'shared/tools/diagrams-snapshot/snapshot.json')
-  await mkdir(dirname(tool), { recursive: true }); await mkdir(dirname(built), { recursive: true }); await writeFile(tool, '')
-  const world = { runs: 0, fetched: [], next: snapshot('1'), clock: 0 }
-  const make = () => createDiagramSnapshots({ root, chart, now: () => world.clock,
-    cli: { fetchDiagrams: async repo => { world.fetched.push(repo); return { exitCode: fetchExit() } } },
-    diagramGate: { config: () => ({ state: 'on', repos: ['o/r'] }) },
-    run: async () => { world.runs++; await writeFile(built, world.next); return { code: 0, stderr: '' } } })
-  return { root, built, world, make, placed: join(root, 'state/lattice-module/diagram-snapshot.json') }
+  const tool = join(root, 'bin/diagrams')
+  await mkdir(dirname(tool), { recursive: true }); await writeFile(tool, '')
+  const world = { runs: [], fetched: [], bundles: [], next: { books: snapshot('o/r', '1') }, clock: 0 }
+  const stateDir = join(root, 'state/lattice-module')
+  const codeCharts = createCodeCharts({ cli: {}, stateDir, charts })
+  const make = () => createDiagramSnapshots({ root, stateDir, tool, codeCharts, now: () => world.clock,
+    cli: { fetchDiagrams: async (repo, seconds, token, extraEnv) => { world.fetched.push({ repo, token, extraEnv }); return fetchImpl ? fetchImpl(repo, token, extraEnv) : { exitCode: 0 } } },
+    diagramGate: { config: () => ({ state: gateRepos.length ? 'on' : 'off', repos: gateRepos }), store: repo => join(stateDir, 'diagram-stores', `${repo.toLowerCase()}.git`) },
+    bundle: async (storePath, ref, outPath) => { world.bundles.push({ storePath, ref, outPath }); await writeFile(outPath, 'bundle'); return bundleImpl ? bundleImpl(storePath, ref, outPath) : { code: 0, stderr: '' } },
+    run: async args => {
+      world.runs.push(args)
+      const id = args[1].split('/').at(-1)
+      if (runImpl) return runImpl(id, args)
+      await mkdir(args[1], { recursive: true })
+      if (world.next[id]) await writeFile(join(args[1], 'snapshot.json'), world.next[id])
+      const commit = world.next[id] ? JSON.parse(world.next[id]).commit : 'f'.repeat(40)
+      return { code: 0, stdout: `HEAD=${commit}\n`, stderr: '' }
+    } })
+  return { root, stateDir, world, codeCharts, make, placedOf: id => join(stateDir, 'diagram-snapshots', `${id}.json`) }
 }
 const sender = (sent, answer = () => 'delivered') => async (method, params) => { sent.push(params.target); return { delivery: answer(params.target) } }
 
-test('builds, fetches the store before placing, tells each owner once, then takes the next commit', async t => {
-  const { world, make, placed } = await fixture(t), snapshots = make(), sent = []
-  assert.deepEqual(snapshots.env(), {})
-  await snapshots.refresh()
-  assert.deepEqual(world.fetched, ['o/r'])
-  assert.deepEqual(snapshots.env(), { LATTICE_DIAGRAM_SNAPSHOT: placed })
-  world.clock += 120000; world.next = snapshot('2', [])
-  await snapshots.refresh()
-  assert.equal(world.runs, 1, 'not rebuilt before it is told')
+test('builds per chart, fetches store before placing, tells each owner once, isolates charts, then takes next commit', async t => {
+  const { world, make, placedOf } = await fixture(t, { gateRepos: ['o/r', 'o/olt'], charts: {
+    books: { url: 'https://github.com/o/r.git', branch: 'main' },
+    olt: { url: 'https://github.com/o/olt.git', branch: 'main' },
+  } })
+  const snapshots = make(), sent = []
+  world.next.olt = snapshot('o/olt', 'a', [])
+  assert.deepEqual(snapshots.env('books'), {})
+  assert.deepEqual(snapshots.env('unbound'), {})
+  await snapshots.refresh('books')
+  await snapshots.refresh('olt')
+  assert.deepEqual(world.fetched.map(f => f.repo), ['o/r', 'o/olt'])
+  assert.deepEqual(snapshots.env('books'), { LATTICE_DIAGRAM_SNAPSHOT: placedOf('books') })
+  assert.deepEqual(snapshots.env('olt'), { LATTICE_DIAGRAM_SNAPSHOT: placedOf('olt') })
+  assert.deepEqual(snapshots.env('unbound'), {})
+  world.clock += 120000; world.next.books = snapshot('o/r', '2', [])
+  await snapshots.refresh('books')
+  assert.equal(world.runs.filter(r => r[1].endsWith('/books')).length, 1, 'not rebuilt before it is told')
   await snapshots.deliver(sender(sent, id => id === 'bot-bbbbbbbb' ? 'failed' : 'delivered'))
-  await make().deliver(sender(sent)) // a restarted child sends only what is left
+  await make().deliver(sender(sent)) // restarted child sends only what is left
   await snapshots.deliver(sender(sent))
   assert.deepEqual(sent, ['bot-aaaaaaaa', 'bot-bbbbbbbb', 'bot-bbbbbbbb'])
   world.clock += 120000
-  await snapshots.refresh()
-  assert.equal(JSON.parse(await readFile(placed, 'utf8')).commit, '2'.repeat(40))
+  await snapshots.refresh('books')
+  assert.equal(JSON.parse(await readFile(placedOf('books'), 'utf8')).commit, '2'.repeat(40))
 })
 
-test('a failed store fetch keeps the old file and places the built one later without rebuilding', async t => {
-  let exit = 1
-  const { world, make } = await fixture(t, { fetchExit: () => exit }), snapshots = make()
-  await snapshots.refresh()
-  assert.deepEqual(snapshots.env(), {})
-  exit = 0; world.clock += 120000
-  await snapshots.refresh()
-  assert.equal(world.runs, 1)
-  assert.ok(snapshots.env().LATTICE_DIAGRAM_SNAPSHOT)
+test('private repo creates credential-free git bundle from refs/remotes/origin/<branch> even when diagram-gate is off, and unlinks bundle after run', async t => {
+  let attempt = 0
+  const { world, make, stateDir, placedOf } = await fixture(t, {
+    gateRepos: [],
+    fetchImpl: (repo, token) => token ? { exitCode: 0 } : { exitCode: 1, code: 'DIAGRAM_REPO_AUTH_FAILED' },
+    runImpl: async (id, args) => {
+      attempt++
+      if (attempt === 1) return { code: 128, stdout: '', stderr: 'Authentication failed' }
+      assert.ok(args[4]?.endsWith('/books.bundle'))
+      assert.equal(existsSync(args[4]), true)
+      await mkdir(args[1], { recursive: true })
+      await writeFile(join(args[1], 'snapshot.json'), snapshot('o/r', '3', []))
+      return { code: 0, stdout: `HEAD=${'3'.repeat(40)}\n`, stderr: '' }
+    },
+  })
+  const effect = async (method, params) => method === 'diagrams.credential' && params.repository === 'o/r' ? { ok: true, token: 'tok_priv' } : { ok: false, outcome: 'error' }
+  const snapshots = make()
+  await snapshots.refresh('books', effect)
+  assert.equal(world.bundles.length, 1)
+  assert.equal(world.bundles[0].ref, 'refs/remotes/origin/main')
+  assert.equal(world.fetched[1].token, 'tok_priv')
+  assert.equal(world.fetched[1].extraEnv.LATTICE_DIAGRAM_REPOS, 'o/r')
+  assert.equal(existsSync(join(stateDir, 'diagram-bundles', 'books.bundle')), false, 'bundle unlinked in finally')
+  assert.deepEqual(snapshots.env('books'), { LATTICE_DIAGRAM_SNAPSHOT: placedOf('books') })
+})
+
+test('no .c4 repo exits 0 with no snapshot and clears stale placed snapshot; clear() unlinks on delete', async t => {
+  const { world, make, placedOf } = await fixture(t)
+  const snapshots = make()
+  await snapshots.refresh('books')
+  assert.ok(snapshots.env('books').LATTICE_DIAGRAM_SNAPSHOT)
+  world.clock += 120000
+  world.next.books = null
+  const workDir = world.runs[0][1]
+  await rm(join(workDir, 'snapshot.json'), { force: true })
+  await snapshots.deliver(sender([]))
+  await snapshots.refresh('books')
+  assert.deepEqual(snapshots.env('books'), {})
+  assert.equal(existsSync(placedOf('books')), false)
 })
 
 test('a link, another repository or a broken shape is not read', async t => {
-  const { root, built } = await fixture(t)
-  await writeFile(built, snapshot('1'))
+  const { root } = await fixture(t)
+  const built = join(root, 'snapshot.json')
+  await writeFile(built, snapshot('o/r', '1'))
   assert.ok(await readSnapshot(built, 'O/R'))
   assert.equal(await readSnapshot(built, 'o/other'), null)
   await symlink(built, join(root, 'link.json'))
   assert.equal(await readSnapshot(join(root, 'link.json'), 'o/r'), null)
-  await writeFile(built, snapshot('1', [5]))
+  await writeFile(built, snapshot('o/r', '1', [5]))
   assert.equal(await readSnapshot(built, 'o/r'), null)
 })
