@@ -300,6 +300,7 @@ BUSINESS_FILES = {
         'src/lattice/add-gate.mjs',
         'src/lattice/diagram-gate.mjs',
         'src/lattice/diagram-snapshot.mjs',
+        'src/lattice/read-diagrams.mjs',
         'src/lattice/core.mjs',
         'src/lattice/notices.mjs',
         'src/lattice/nudge.mjs',

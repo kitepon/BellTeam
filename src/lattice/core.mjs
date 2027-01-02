@@ -47,7 +47,7 @@ const parse = text => { try { return JSON.parse(text) } catch { return undefined
 // README L13 (a509, Owner 2026-11-22): the first sweep of a child generation waits 3 minutes, so the body's auto-resume of cut turns comes first.
 export const FIRST_NUDGE_MS = delayOf(warmupMachine, 'warming')
 export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 2000, firstNudgeMs = FIRST_NUDGE_MS, firstListWaitMs = FIRST_LIST_WAIT_MS, chartDeadlineMs = CHART_DEADLINE_MS,
-  log = line => process.stderr.write(line + '\n'), codeCharts = createCodeCharts({ cli, now, log }), diagramGate = createDiagramGate({ log }), snapshots = null }) {
+  log = line => process.stderr.write(line + '\n'), codeCharts = createCodeCharts({ cli, now, log }), diagramGate = createDiagramGate({ log }), snapshots = null, readDiagrams = null }) {
   let quiet = 0 // consecutive refresh rounds that returned no change (F22: 2 s -> 10 s -> 30 s while nothing moves)
   const epoch = randomUUID(), startedAt = now(), memos = new Map(), locks = new Map(), warned = new Map(), promptedAt = new Map(), again = new Map(), endedSent = new Set(), unjudged = new Set()
   // README "AI stop": null = an older Body without S1, or a failed read: not stopped. A new stop (epoch) forgets the back-off, seen or not by a tick.
@@ -821,6 +821,14 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
         log(`lattice-task-release ${error?.code ?? 'FAILED'}`)
         return { unknown: true }
       }
+    },
+    // C1: read-only diagrams.read backend (bellteam.read-diagrams.v1). Pre-fetches repo token while root RPC is active.
+    async 'diagrams.read'(params, effect, signal) {
+      if (!readDiagrams) return { schema: 'bellteam.read-diagrams.v1', ok: false, error: { code: 'DIAGRAM_UNAVAILABLE', message: 'read_diagrams backend is not configured.' } }
+      const resolved = readDiagrams.resolveRepo(params)
+      if (resolved.error) return resolved.error
+      const tokens = effect ? await acquireRepoTokens([resolved.repo], effect) : null
+      return readDiagrams.read(params, { tokens, signal })
     },
     // Per-chart repo binding API (README "Code charts", C2a): Owner-only HTTP /api/lattice/charts/:id/repo.
     'repoBinding.get': async ({ projectId }) => ({ projectId, repo: codeCharts.get?.(projectId) ?? null }),

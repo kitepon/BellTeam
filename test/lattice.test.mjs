@@ -1278,7 +1278,7 @@ test('core: an unverified read refuses plan list and logs Lattice\'s inconsisten
 })
 
 test('mcp: one tool with a strict schema; the handler runs the chart for the calling Bot', async () => {
-  assert.deepEqual(latticeTools.map(tool => tool.name), ['lattice'])
+  assert.deepEqual(latticeTools.map(tool => tool.name), ['lattice', 'read_diagrams'])
   const { inputSchema, description } = latticeTools[0]
   assert.deepEqual([inputSchema.required, inputSchema.additionalProperties, Object.keys(inputSchema.properties)], [['project', 'args'], false, ['project', 'name', 'args', 'input']])
   for (const word of ['session-context', 'plan', 'todo', 'next_action', '--input', 'bellteam']) assert.ok(description.includes(word), word)

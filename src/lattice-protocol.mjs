@@ -1,8 +1,8 @@
 export const LATTICE_PROTOCOL_VERSION = 1
 export const LATTICE_STATE_COMPATIBILITY = Object.freeze({ state: 'none' })
-export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'tasks.note', 'tasks.start', 'tasks.release', 'retention.charts', 'retention.list', 'retention.export', 'retention.remove', 'repoBinding.get', 'repoBinding.set', 'repoBinding.delete'])
+export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'tasks.note', 'tasks.start', 'tasks.release', 'retention.charts', 'retention.list', 'retention.export', 'retention.remove', 'repoBinding.get', 'repoBinding.set', 'repoBinding.delete', 'diagrams.read'])
 // Roots that never wait behind a write lane (README L3, L20): chart reads and the extension's L20 observations, so a receipt is readable while its write is queued or running.
-export const LATTICE_READ_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'retention.charts', 'retention.list', 'retention.export', 'repoBinding.get'])
+export const LATTICE_READ_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'retention.charts', 'retention.list', 'retention.export', 'repoBinding.get', 'diagrams.read'])
 export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'turns.lastEndedAt', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards', 'processWaits.taskEnded', 'schedules.selfRemoved', 'clones.held', 'clones.dispatch', 'clones.leaseOf', 'clones.bind', 'clones.confirm', 'clones.unbind', 'aiControl.read', 'diagrams.credential', 'lane.release'])
 // A seat clone's session (seat-clones README §3): any name of at most 64 characters ending -clone-<12 hex>.
 export const CLONE_SESSION = /^.{0,45}-clone-[0-9a-f]{12}$/u
@@ -67,6 +67,38 @@ export function validRepoSpec(value) {
 }
 const repoBindingValue = value => latticeObject(value, ['projectId', 'repo']) && validId(value.projectId)
   && (value.repo === null || (latticeObject(value.repo, ['url', 'branch', 'noCodeLanes']) && validRepoSpec(value.repo) && Array.isArray(value.repo.noCodeLanes)))
+// read_diagrams contract (d2a-flora-design, C1/C6).
+export const READ_DIAGRAMS_SCHEMA = 'bellteam.read-diagrams.v1'
+export const READ_DIAGRAMS_ACTIONS = Object.freeze(['summary', 'show', 'file', 'check'])
+export function validDiagramRepo(value) {
+  if (typeof value !== 'string' || value.length < 3 || value.length > 200) return false
+  const parts = value.split('/')
+  return parts.length === 2 && parts.every(p => /^[A-Za-z0-9_.-]+$/u.test(p) && !p.startsWith('.') && !p.includes('..'))
+}
+export function validDiagramRef(value) {
+  return typeof value === 'string' && (/^[0-9a-f]{40}$/iu.test(value) || validRepoBranch(value))
+}
+export function validDiagramPath(value) {
+  return typeof value === 'string' && value.length >= 1 && value.length <= 512 && !value.startsWith('/')
+    && !/[\x00-\x1f\x7f\\]/u.test(value) && !value.split('/').includes('..')
+}
+const readDiagramsParams = params => latticeObject(params, ['action'], ['project', 'repo', 'ref', 'baseRef', 'modules', 'views', 'path', 'all', 'module'])
+  && READ_DIAGRAMS_ACTIONS.includes(params.action)
+  && (Object.hasOwn(params, 'project') !== Object.hasOwn(params, 'repo'))
+  && (params.project === undefined || validId(params.project))
+  && (params.repo === undefined || validDiagramRepo(params.repo))
+  && (params.ref === undefined || validDiagramRef(params.ref))
+  && (params.baseRef === undefined || validDiagramRef(params.baseRef))
+  && (params.modules === undefined || (list(params.modules, validRef) && params.modules.length <= 200))
+  && (params.views === undefined || (list(params.views, validRef) && params.views.length <= 200))
+  && (params.path === undefined || validDiagramPath(params.path))
+  && (params.all === undefined || typeof params.all === 'boolean')
+  && (params.module === undefined || validRef(params.module))
+const isCancelledValue = value => latticeObject(value, ['exitCode', 'result', 'stdout', 'stderr']) && value.exitCode === null && value.result === null && value.stdout === null && value.stderr === 'LATTICE_CANCELLED'
+const readDiagramsResult = value => isCancelledValue(value) || (plain(value) && value.schema === READ_DIAGRAMS_SCHEMA
+  && (value.ok === false
+    ? latticeObject(value, ['schema', 'ok', 'error']) && latticeObject(value.error, ['code', 'message']) && str(value.error.code) && str(value.error.message)
+    : value.ok === true && ['snapshot', 'git'].includes(value.source)))
 // A Lattice plan key or task id as the Owner-task port takes it (README L20).
 const validRef = value => str(value) && /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(value)
 const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -130,7 +162,8 @@ export function validateLatticeRequest(method, params, context) {
   else if (method === 'nudge') {
     // {} = the child applies the reminder switches itself (README L13).
     check(latticeObject(params, [], ['projectIds']) && (!('projectIds' in params) || list(params.projectIds, validId) && new Set(params.projectIds).size === params.projectIds.length))
-  } else if (method === 'repoBinding.get' || method === 'repoBinding.delete') { check(latticeObject(params, ['projectId'])); project(params.projectId) }
+  } else if (method === 'diagrams.read') check(readDiagramsParams(params))
+  else if (method === 'repoBinding.get' || method === 'repoBinding.delete') { check(latticeObject(params, ['projectId'])); project(params.projectId) }
   else if (method === 'repoBinding.set') {
     check(latticeObject(params, ['projectId', 'url', 'branch'], ['noCodeLanes']) && validRepoSpec(params))
     project(params.projectId)
@@ -325,6 +358,7 @@ export function validateLatticeResult(method, value) {
     && str(value.at) && list(value.charts, summary))
   else if (method === 'chart') need(snapshot(value))
   else if (method === 'history') need(historyPage(value))
+  else if (method === 'diagrams.read') need(readDiagramsResult(value))
   else if (method.startsWith('repoBinding.')) need(repoBindingValue(value))
   else if (method.startsWith('retention.')) need(retentionResult(method, value))
   else if (method === 'refresh') need(latticeObject(value, ['snapshots', 'nextRefreshMs']) && list(value.snapshots, snapshot) && count(value.nextRefreshMs))

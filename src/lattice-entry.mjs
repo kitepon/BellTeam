@@ -3,6 +3,7 @@ import { createLatticeCli } from './lattice/cli.mjs'
 import { createCodeCharts } from './lattice/code-chart.mjs'
 import { createDiagramGate } from './lattice/diagram-gate.mjs'
 import { createDiagramSnapshots } from './lattice/diagram-snapshot.mjs'
+import { createReadDiagrams } from './lattice/read-diagrams.mjs'
 import { createLatticeDispatcher } from './lattice-dispatcher.mjs'
 import { createLatticeChildChannel } from './lattice-ipc.mjs'
 import { verifyLatticeLocks } from './lattice-locks.mjs'
@@ -17,7 +18,8 @@ try {
   const cli = createLatticeCli({ diagramEnv: id => ({ ...diagramGate.env(), ...snapshots.env(id) }) })
   const codeCharts = createCodeCharts({ cli, log })
   snapshots = createDiagramSnapshots({ cli, codeCharts, diagramGate, log })
-  const dispatcher = createLatticeDispatcher({ core: createLatticeCore({ cli, codeCharts, diagramGate, snapshots, log }) })
+  const readDiagrams = createReadDiagrams({ cli, codeCharts, diagramGate, log })
+  const dispatcher = createLatticeDispatcher({ core: createLatticeCore({ cli, codeCharts, diagramGate, snapshots, readDiagrams, log }) })
   createLatticeChildChannel({ dispatcher })
 } catch {
   process.stderr.write('LATTICE_START_FAILED\n')
