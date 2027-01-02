@@ -910,6 +910,64 @@ The states are [diagram-snapshot.machine.json](../../../../src/lattice/diagram-s
 
 State owned per chart: `diagram-snapshots/<projectId>.json` (the placed snapshot) and `diagram-snapshots/<projectId>.delivered.json` (`{commit}`, or `{sending, sent}` part way through). Both survive a restart.
 
+## Read diagrams port (`read_diagrams`)
+
+Design (`diagrams-auditors-rollout-20270102/d2a-flora-design`, pending consolidated Eternity audit `a0-eternity-audit`). Contract: read-only backend port behind the `read_diagrams` MCP tool so auditors and seats on `gemini-web` (where `todo start` `diagram_context.modules` is empty on read-only/unknown-cause tasks and raw `snapshot.json` is a single-line ~1.2 MiB file) can inspect module architecture, Mermaid flows/machines, file ownership, and run `diagrams check` on proposed branches or private repos without exposing credentials to uid `1000`.
+
+### Request / response schema (`diagrams.read`, `bellteam.read-diagrams.v1`)
+
+IPC method: `diagrams.read` (read-only, in `LATTICE_READ_METHODS`; parent facade `facade.readDiagrams(params)` -> child `core.diagramsRead(params, effect)` -> `src/lattice/read-diagrams.mjs`).
+
+**Request**:
+```json
+{
+  "project": "bellteam",
+  "repo": "kitepon/BellTeam",
+  "action": "summary | show | file | check",
+  "ref": "optional branch / tag / 40-hex commit",
+  "baseRef": "optional base ref (default: bound branch or main)",
+  "modules": ["lattice"],
+  "views": ["lattice_function", "lattice-diagram-snapshot"],
+  "path": "src/lattice/core.mjs",
+  "all": false,
+  "module": "lattice"
+}
+```
+- Exactly one of `project` or `repo` is required: `project` resolves via `codeCharts.repoOf(project)` (`DIAGRAM_CHART_UNBOUND` if unbound); `repo` is allowlisted strictly to `/^(?:kitepon|quolu)\/[A-Za-z0-9_.-]+$/iu` (`DIAGRAM_REPO_NOT_ALLOWED` otherwise).
+- `ref` / `baseRef` are validated with the same safe-ref rules as `code-charts.json` (`validRepoBranch` or 40-hex commit; no leading `-`, whitespace, `..`, `@{`, or control chars).
+- `path` (for `action: "file"`) is a relative POSIX path (no leading `/`, no `..`, no NUL).
+- `all` / `module` apply to `action: "check"`.
+
+### Fast path (`<50 ms` from cached snapshot)
+
+Applies when `action` is `"summary"`, `"show"`, or `"file"` AND `ref` is omitted or equals the cached snapshot's `commit` (40-hex), and `diagram-snapshots/<projectId>.json` exists (resolved via `project`, or via any bound chart whose `codeCharts.repoOf(id)` matches `repo`):
+
+- **`summary`**: returns `{ schema: "bellteam.read-diagrams.v1", source: "snapshot", repository, commit, previousCommit, modules: [{ id, botId, file, moved, functionView, flows: [{ view, anchors }], machines: [{ id, file }], neighbours, findingCount }], findings }` — bypassing `todo start`'s 3-module / witness caps. Filters to `modules[]` when supplied.
+- **`show`**: returns `{ schema, source: "snapshot", repository, commit, views: [{ id, kind: "view" | "machine", file?, mermaid }] }` for `views[]`, or all views/machines of `modules[]`, or all if neither is given.
+- **`file`**: resolves owning module using longest-prefix matching identical to `diagrams/lib/model.mjs#ownerIn` (tie -> `null`), returning `{ schema, source: "snapshot", repository, commit, path, module, botId, file, functionView, flows, machines: [{ id, file, mermaid }], neighbours, findings }` with all flows (including anchors), all machines (paths + Mermaid), neighbours, and findings touching that module.
+
+### Live / git path (non-HEAD `ref` or `action: "check"`)
+
+Triggered when `action === "check"`, OR `ref` does not match the cached snapshot commit, OR no snapshot is cached for that repository:
+
+- **Credential boundary (zero tokens in uid `1000`)**:
+  - Public repos fetch directly under uid `1000` (`GIT_TERMINAL_PROMPT=0`, `GIT_CONFIG_GLOBAL=/dev/null`).
+  - Private repos (or on anonymous auth failure) reuse the existing `acquireRepoTokens` + `cli.fetchDiagrams` (`auth-mediation :: repo-read`, fetched while the root RPC is active; never inside detached work) to refresh `state/lattice-module/diagram-stores/<owner>/<repo>.git`, export a credential-free `git bundle` atomically into `<root>/state/diagram-bundles/read-<owner>__<repo>.bundle` (dir `0711`, file `0644`, **unlinked in `finally`** right after `runAsSeat`), and pass that bundle path to uid `1000` `/usr/local/libexec/bellteam-seat-exec`.
+  - Both `baseRef` and `ref` are fetched with real git history (never `--depth=1`) so `git merge-base <baseCommit> <headCommit>` succeeds accurately.
+- **Warm checkout cache, lock, and timeout**:
+  - Reuses per-repo checkout cache under `<root>/shared/tools/diagrams-read/<owner>__<repo>/repo` (uid `1000`, safe to delete).
+  - Serialized by an in-process per-repo mutex (concurrent calls for the same repo queue cleanly; different repos run in parallel).
+  - **`180 s` self-exit timer**: sends `SIGTERM` to the seat-exec process group at `180 s` (followed by `SIGKILL` after grace period if still alive), returning `DIAGRAM_TIMEOUT`.
+- **Execution**: invokes sole binary `/usr/local/bin/diagrams` (no fallback to `shared/tools/diagrams`).
+  - `check`: runs `/usr/local/bin/diagrams check --base <mergeBaseCommit>` (or `--all [--module <module>]` when `all: true`), returning `{ schema: "bellteam.read-diagrams.v1", source: "git", repository, baseCommit, headCommit, mergeBaseCommit, exitCode, output, truncated? }` (`exitCode`: `0` clean, `1` added findings, `2` tool error).
+  - `summary` / `show` / `file` at non-HEAD `ref`: checks out `headCommit` detached, runs `/usr/local/bin/diagrams model` / `show`, and returns the same shape as the fast path with `source: "git"`, plus `baseCommit`, `headCommit`, `mergeBaseCommit`, `exitCode`, `output`.
+- **Safety / bounds**: output text is bounded (truncated with `truncated: true` well below the 16 MiB IPC frame limit); errors return structured codes (`DIAGRAM_REPO_NOT_ALLOWED`, `DIAGRAM_REF_INVALID`, `DIAGRAM_PATH_INVALID`, `DIAGRAM_CHART_UNBOUND`, `DIAGRAM_AUTH_FAILED`, `DIAGRAM_TIMEOUT`, `DIAGRAM_UNAVAILABLE`) with zero tokens or raw credentialed URLs.
+
+### Coordination with adjacent modules
+
+- `integration` (Molly, `d2b-molly-design`): exposes MCP tool `read_diagrams` forwarding to `facade.readDiagrams(params)` (with SSE early header flush for long `check` calls).
+- `bellteam-mcp` (Sin, `d2d-sin-design`): surfaces `read_diagrams` to `gemini-web` auditor seats.
+
 ### Modules shown by todo start (audit D2)
 
 An accepted `todo start` whose answer has `diagram_context.modules[]` (shown in full) adds `shownModules: ["<module id>"]` to that task's row in the session entry. Ratchet accepts a moved module listed there as read. It survives a rewrite of the entry and a restart (read back from the file), and goes when the task leaves its holder or another start shows none.

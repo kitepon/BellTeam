@@ -11,6 +11,7 @@ model {
     p_schedules_read = port 'lattice-schedules-read (rows of the schedules.read effect)' { metadata { entry 'src/lattice/schedules-read.mjs#readSchedules' } }
     p_protocol = port 'lattice-protocol (methods, effects and their checks, shared with the body and distribution)' { metadata { entry 'src/lattice-protocol.mjs' } }
     p_child = port 'lattice-child (the child process runtime loads and its channel)' { metadata { entry ['src/lattice-entry.mjs', 'src/lattice-ipc.mjs'] } }
+    p_read_diagrams = port 'read-diagrams (read-only summary/show/file/check backend for read_diagrams MCP; d2a-flora-design)' { metadata { entry 'src/lattice/core.mjs#createLatticeCore' } }
 
     body = part 'Body side' {
       description 'Seat tool, app API, write gates and BellTeam-side settings in the body'
@@ -46,6 +47,7 @@ model {
     snapshot = store 'diagram snapshot'
     codeChartsStore = store 'code-charts.json'
     diagramBundles = store 'diagram-bundles'
+    diagramsReadCache = store 'diagrams-read checkout cache'
   }
 
   lattice.body -[wire]-> lattice.child 'private IPC: root calls' {
@@ -79,6 +81,7 @@ model {
   lattice.diagram -[writes]-> lattice.snapshot { metadata { caller 'src/lattice/diagram-snapshot.mjs#replace' } }
   lattice.core -[writes]-> lattice.codeChartsStore { metadata { caller 'src/lattice/code-chart.mjs#writeMap' } }
   lattice.diagram -[writes]-> lattice.diagramBundles { metadata { caller 'src/lattice/diagram-snapshot.mjs#buildWithBundle' } }
+  lattice.diagram -[writes]-> lattice.diagramsReadCache { metadata { caller 'src/lattice/read-diagrams.mjs' } }
 
   lattice.runner -[wire]-> lattice-product.p_contract_lattice_cli_only_k1_k8_a102_charts_list 'lattice CLI' {
     metadata { caller 'src/lattice/cli.mjs#createLatticeCli' }
@@ -243,5 +246,18 @@ views {
     lattice.diagram -> lattice.diagramBundles 'credential-free git bundle (private repository)'
     lattice.diagram -> system.p_programs 'git fetch, /usr/local/bin/diagrams snapshot'
     lattice.diagram -> lattice.snapshot 'diagram-snapshots/<projectId>.json'
+  }
+
+  dynamic view lattice_read_diagrams {
+    title 'Read-only read_diagrams request (snapshot fast path and git check path)'
+    integration -> lattice.p_read_diagrams 'diagrams.read {project|repo, action, ref?, baseRef?, modules?, views?, path?, all?, module?}'
+    lattice.body -> lattice.child 'IPC read method diagrams.read'
+    lattice.child -> lattice.core 'root call'
+    lattice.core -> lattice.diagram 'snapshot fast path (<50 ms) or live git check'
+    lattice.child -> auth-mediation.p_repo_read_parent_only_reporead_acquire_the_body_ 'diagrams.credential (private repo, active root RPC)'
+    lattice.diagram -> lattice.diagramBundles 'credential-free git bundle with real history (unlinked in finally)'
+    lattice.diagram -> lattice.diagramsReadCache 'warm per-repo checkout (serialized mutex, 180 s self-exit)'
+    lattice.diagram -> system.p_programs 'git fetch/merge-base, /usr/local/bin/diagrams check|model|show'
+    lattice.body <- lattice.child 'bellteam.read-diagrams.v1'
   }
 }
