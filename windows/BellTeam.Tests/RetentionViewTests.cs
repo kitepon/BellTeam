@@ -55,6 +55,40 @@ public sealed class RetentionViewTests
         });
     }
 
+    [Fact]
+    public void KindsAreGroupedByWhatTheModeDoesAndThroughlineIsRed()
+    {
+        RunSta(() =>
+        {
+            var sent = new List<string>();
+            using var workspace = new Workspace(origin => new BellApi(origin, new StubHandler(async (request, token) =>
+            {
+                var path = request.RequestUri!.AbsolutePath;
+                const string days = """{"chat":90,"workdirs":14,"transcripts":30,"projects":14,"lattice":30,"throughline":7}""";
+                if (request.Method == HttpMethod.Put) { sent.Add(await request.Content!.ReadAsStringAsync(token)); return StubHandler.Json($$$"""{"policy":{"version":1,"mode":"delete","destination":null,"days":{{{days}}}}}"""); }
+                if (path == "/api/retention") return StubHandler.Json($$$"""{"policy":{"version":1,"mode":"move","destination":"nas","days":{{{days}}}},"destinations":{"nas":{"ready":true}},"lastRun":null,"waiting":null}""");
+                return StubHandler.Json(path switch { "/api/session" => """{"authenticated":true,"authMode":"local"}""", "/api/bots" => ApiTests.Bots, "/api/queue" => ApiTests.EmptyQueue, "/api/rooms" => ApiTests.Rooms, "/api/owner" => ApiTests.Owner, _ => ApiTests.Page });
+            })));
+            Await(workspace.ConnectAsync("http://localhost", listen: false));
+            var view = new RetentionView(workspace, default, _ => { });
+            Await(view.ReadAsync(reset: true));
+            IEnumerable<string> Texts() => Descendants<TextBlock>(view).Select(text => text.Text);
+            TextBlock Warning() => Descendants<TextBlock>(view).Single(text => text.Text.StartsWith("退避せずに消します", StringComparison.Ordinal));
+            Assert.Contains("保存先へ移すもの", Texts());
+            Assert.Contains("コピーせずに消すもの", Texts());
+            Assert.Same(SettingsUi.Red, Warning().Foreground);
+
+            Descendants<RadioButton>(view).First().IsChecked = true; Pump();
+            Assert.Contains("対象外（消しません）", Texts());
+            Assert.DoesNotContain("コピーせずに消すもの", Texts());
+            Assert.Same(SettingsUi.Red, Warning().Foreground);
+            Descendants<Button>(view).Single(button => button.Content as string == "保存").RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            var until = DateTime.UtcNow.AddSeconds(5);
+            while (sent.Count == 0) { if (DateTime.UtcNow > until) throw new TimeoutException(); Pump(); Thread.Sleep(1); }
+            Assert.Contains("\"workdirs\":14", sent[0]);
+        });
+    }
+
     private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
     {
         if (root is T found) yield return found;

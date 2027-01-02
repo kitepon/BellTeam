@@ -1234,10 +1234,18 @@ Bunu kurmak istiyorum</value></data>
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Yapay zekâ işlem kayıtları</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>İndirilen kitaplıklar ve çıktılar</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>Tamamlanan görevler</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>Yapay zekâ çalışma oturumu kayıtları (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>Kopyalanmadan silinir. Belirlenen süreden eski, tamamlanmış çalışma oturumu kayıtları (konuşma metni, özetler, araç girdi ve çıktıları ile ham döküm kopyaları) birlikte silinir. Etkin oturumlar, BellTeam sohbet geçmişi ile uzun süreli anılar ve bilgiler korunur.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>Yeniden oluşturulabildikleri için kopyaları saklanmaz.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>Hedefe taşınanlar</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>Kopyalanmadan silinenler</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>Silinenler</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>Silinmeyenler</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>“Sil” seçili olduğu sürece çalışma klasörlerine dokunulmaz.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} gün</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Süresiz</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Belirtilen süreden eski veriler silinir. Bu işlem geri alınamaz.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Belirlenen süreden eski veriler hedefe kopyalanır, doğrulandıktan sonra bu sunucudan silinir. İndirilen kitaplıklar ve oluşturulan dosyalar kopyalanmadan silinir. Hedefe erişebilenler içeriği okuyabilir. Hedefteki kopya tek yedek olabilir. Kimlik doğrulama denetim kayıtları da (çağıran, öğe adı, klasör ve API yolu, gizli değerler hariç) hedefe kopyalanır.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Belirlenen süreden eski veriler hedefe kopyalanır, doğrulandıktan sonra bu sunucudan silinir. “Kopyalanmadan silinenler” altındaki öğeler hedefe kopyalanmadan silinir. Hedefe erişebilenler içeriği okuyabilir. Hedefteki kopya tek yedek olabilir. Kimlik doğrulama denetim kayıtları da (çağıran, öğe adı, klasör ve API yolu, gizli değerler hariç) hedefe kopyalanır.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Eski sohbet geçmişi artık ekranda görünmez.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Kullanılmayan çalışma klasörleri hedefe taşınır. Gerektiğinde Bot bunları geri getirir.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Saklama süresi dolan tamamlanmış görevlerin ayrıntıları ve notları kaldırılır. Başlık ve tarihler korunur. Çizelgenin Git geçmişindeki kopyalar da korunur.</value></data>

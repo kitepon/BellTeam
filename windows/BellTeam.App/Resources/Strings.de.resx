@@ -1234,10 +1234,18 @@ Das möchte ich einrichten</value></data>
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>KI-Ausführungsprotokolle</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>Heruntergeladene Bibliotheken und erzeugte Dateien</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>Abgeschlossene Aufgaben</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>Aufzeichnungen der KI-Arbeitssitzungen (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>Wird ohne Kopie gelöscht. Aufzeichnungen beendeter Arbeitssitzungen, die älter als die Frist sind (Gesprächstext, Zusammenfassungen, Werkzeug-Ein- und -Ausgaben und Kopien der Rohprotokolle), werden zusammen gelöscht. Aktive Sitzungen, der Chatverlauf in BellTeam sowie Langzeiterinnerungen und Wissen bleiben erhalten.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>Sie können neu erzeugt werden, daher wird keine Kopie aufbewahrt.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>Wird ans Speicherziel verschoben</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>Wird ohne Kopie gelöscht</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>Wird gelöscht</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>Wird nicht gelöscht</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>Solange „Löschen“ ausgewählt ist, bleiben Arbeitsordner unangetastet.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} Tage</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Unbegrenzt</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Ältere Daten werden nach Ablauf der Frist unwiderruflich gelöscht.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Ältere Daten werden nach Ablauf der Frist ans Speicherziel kopiert, geprüft und dann von diesem Server gelöscht. Heruntergeladene Bibliotheken und generierte Dateien werden ohne Kopie gelöscht. Wer Zugriff auf das Speicherziel hat, kann die Inhalte lesen. Die Kopie dort kann die einzige Sicherung sein. Auch die Prüfprotokolle zur Authentifizierung (Aufrufer, Eintragsname, Ordner, API-Pfad, keine geheimen Werte) werden dorthin kopiert.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Ältere Daten werden nach Ablauf der Frist ans Speicherziel kopiert, geprüft und dann von diesem Server gelöscht. Elemente unter „Wird ohne Kopie gelöscht“ werden gelöscht, ohne ans Speicherziel kopiert zu werden. Wer Zugriff auf das Speicherziel hat, kann die Inhalte lesen. Die Kopie dort kann die einzige Sicherung sein. Auch die Prüfprotokolle zur Authentifizierung (Aufrufer, Eintragsname, Ordner, API-Pfad, keine geheimen Werte) werden dorthin kopiert.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Ältere Chatverläufe werden nicht mehr angezeigt.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ungenutzte Arbeitsordner werden an den Zielort verschoben. Der Bot holt sie bei Bedarf zurück.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Nach Ablauf der Frist werden Details und Notizen abgeschlossener Aufgaben entfernt. Titel und Datum bleiben erhalten, ebenso die Kopien im Git-Verlauf des Plans.</value></data>

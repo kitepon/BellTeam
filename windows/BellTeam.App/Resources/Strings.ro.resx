@@ -1234,10 +1234,18 @@ Vreau să configurez asta</value></data>
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Jurnale de execuție AI</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>Biblioteci descărcate și fișiere generate</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>Sarcini finalizate</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>Înregistrările sesiunilor de lucru ale AI (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>Sunt șterse fără a fi copiate. Înregistrările sesiunilor de lucru încheiate, mai vechi decât perioada stabilită (textul conversațiilor, rezumatele, datele de intrare și de ieșire ale instrumentelor și copiile transcrierilor brute), sunt șterse împreună. Sesiunile active, istoricul conversațiilor din BellTeam, precum și memoriile pe termen lung și cunoștințele se păstrează.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>Pot fi create din nou, așa că nu se păstrează nicio copie.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>Se mută la destinație</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>Se șterg fără copie</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>Se șterg</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>Nu se șterg</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>Cât timp este aleasă opțiunea „Ștergere”, folderele de lucru rămân neatinse.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} zile</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Fără termen</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Datele mai vechi decât perioada stabilită vor fi șterse definitiv.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Datele mai vechi decât perioada stabilită sunt copiate la destinație, verificate, apoi șterse de pe acest server. Bibliotecile descărcate și fișierele generate sunt șterse fără a fi copiate. Oricine are acces la destinație poate citi conținutul. Copia de la destinație poate fi singura copie de rezervă. Se copiază și jurnalele de audit ale autentificării (sursa apelului, numele elementului, folderul și calea API, fără valori secrete).</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Datele mai vechi decât perioada stabilită sunt copiate la destinație, verificate, apoi șterse de pe acest server. Elementele din „Se șterg fără copie” sunt șterse fără a fi copiate la destinație. Oricine are acces la destinație poate citi conținutul. Copia de la destinație poate fi singura copie de rezervă. Se copiază și jurnalele de audit ale autentificării (sursa apelului, numele elementului, folderul și calea API, fără valori secrete).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Istoricul conversațiilor vechi nu va mai fi afișat.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Folderele de lucru neutilizate vor fi mutate la destinație. Botul le va readuce când va fi nevoie.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>După expirarea perioadei, detaliile și notițele sarcinilor finalizate sunt eliminate. Titlul și datele se păstrează, la fel și copiile din istoricul Git al diagramei.</value></data>

@@ -1263,6 +1263,14 @@ internal static class AppStrings
     public static string Retention_Kind_transcripts => Get("Retention_Kind_transcripts");
     public static string Retention_Kind_projects => Get("Retention_Kind_projects");
     public static string Retention_Kind_lattice => Get("Retention_Kind_lattice");
+    public static string Retention_Kind_throughline => Get("Retention_Kind_throughline");
+    public static string Retention_ThroughlineNote => Get("Retention_ThroughlineNote");
+    public static string Retention_ProjectsNote => Get("Retention_ProjectsNote");
+    public static string Retention_GroupMoved => Get("Retention_GroupMoved");
+    public static string Retention_GroupNoCopy => Get("Retention_GroupNoCopy");
+    public static string Retention_GroupDeleted => Get("Retention_GroupDeleted");
+    public static string Retention_GroupKept => Get("Retention_GroupKept");
+    public static string Retention_WorkdirsKeptNote => Get("Retention_WorkdirsKeptNote");
     public static string Retention_DayCount(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Retention_DayCount"), a0);
     public static string Retention_Never => Get("Retention_Never");
     public static string Retention_DeleteNote => Get("Retention_DeleteNote");

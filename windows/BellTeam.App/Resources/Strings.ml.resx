@@ -1234,10 +1234,18 @@
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI പ്രവർത്തന രേഖകൾ</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>ഡൗൺലോഡ് ചെയ്ത ലൈബ്രറികളും സൃഷ്ടിച്ച ഫയലുകളും</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>പൂർത്തിയായ ടാസ്കുകൾ</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>AI പ്രവർത്തന സെഷനുകളുടെ രേഖകൾ (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>പകർത്താതെ നീക്കും. നിശ്ചിത കാലയളവിലും പഴയ, അവസാനിച്ച പ്രവർത്തന സെഷനുകളുടെ രേഖകൾ (സംഭാഷണ വാചകം, സംഗ്രഹങ്ങൾ, ടൂൾ ഇൻപുട്ട്/ഔട്ട്പുട്ട്, അസംസ്കൃത ട്രാൻസ്ക്രിപ്റ്റിന്റെ പകർപ്പുകൾ) ഒരുമിച്ച് നീക്കും. സജീവ സെഷനുകൾ, BellTeam ചാറ്റ് ചരിത്രം, ദീർഘകാല ഓർമ്മകളും അറിവും എന്നിവ നിലനിൽക്കും.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>ഇവ വീണ്ടും സൃഷ്ടിക്കാനാകുന്നതിനാൽ പകർപ്പ് സൂക്ഷിക്കുന്നില്ല.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>സംഭരണസ്ഥലത്തേക്ക് മാറ്റുന്നവ</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>പകർത്താതെ നീക്കുന്നവ</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>നീക്കുന്നവ</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>നീക്കാത്തവ</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>“ഇല്ലാതാക്കുക” തിരഞ്ഞെടുത്തിരിക്കുമ്പോൾ പ്രവർത്തന ഫോൾഡറുകളിൽ മാറ്റം വരുത്തില്ല.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} ദിവസം</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>കാലപരിധിയില്ല</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>നിശ്ചിത കാലയളവിനേക്കാൾ പഴയ ഡാറ്റ ഇല്ലാതാക്കും. ഇത് പഴയപടിയാക്കാനാകില്ല.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>നിശ്ചിത കാലയളവിലും പഴയ ഡാറ്റ സംഭരണസ്ഥലത്തേക്ക് പകർത്തി പരിശോധിച്ച ശേഷം ഈ സെർവറിൽ നിന്ന് നീക്കും. ഡൗൺലോഡ് ചെയ്ത ലൈബ്രറികളും സൃഷ്ടിച്ച ഫയലുകളും പകർത്താതെ നീക്കും. സംഭരണസ്ഥലം തുറക്കാനാകുന്നവർക്ക് ഉള്ളടക്കം വായിക്കാം. അവിടെയുള്ള പകർപ്പ് മാത്രമാകാം ശേഷിക്കുന്നത്. പ്രാമാണീകരണ ഓഡിറ്റ് രേഖകളും (വിളിച്ച ഉറവിടം, ഇനത്തിന്റെ പേര്, ഫോൾഡർ, API പാത എന്നിവ. രഹസ്യ മൂല്യങ്ങൾ ഉൾപ്പെടില്ല) സംഭരണസ്ഥലത്തേക്ക് പകർത്തും.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>നിശ്ചിത കാലയളവിലും പഴയ ഡാറ്റ സംഭരണസ്ഥലത്തേക്ക് പകർത്തി പരിശോധിച്ച ശേഷം ഈ സെർവറിൽ നിന്ന് നീക്കും. “പകർത്താതെ നീക്കുന്നവ” എന്നതിന് കീഴിലുള്ള ഇനങ്ങൾ സംഭരണസ്ഥലത്തേക്ക് പകർത്താതെ നീക്കും. സംഭരണസ്ഥലം തുറക്കാനാകുന്നവർക്ക് ഉള്ളടക്കം വായിക്കാം. അവിടെയുള്ള പകർപ്പ് മാത്രമാകാം ശേഷിക്കുന്നത്. പ്രാമാണീകരണ ഓഡിറ്റ് രേഖകളും (വിളിച്ച ഉറവിടം, ഇനത്തിന്റെ പേര്, ഫോൾഡർ, API പാത എന്നിവ. രഹസ്യ മൂല്യങ്ങൾ ഉൾപ്പെടില്ല) സംഭരണസ്ഥലത്തേക്ക് പകർത്തും.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>പഴയ ചാറ്റ് ചരിത്രം ഇനി സ്ക്രീനിൽ കാണില്ല.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>ഉപയോഗിക്കാത്ത പ്രവർത്തന ഫോൾഡറുകൾ സംഭരണസ്ഥലത്തേക്ക് മാറ്റും. ആവശ്യം വരുമ്പോൾ Bot തിരികെ കൊണ്ടുവരും.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>കാലാവധി കഴിഞ്ഞാൽ പൂർത്തിയായ ടാസ്കുകളുടെ വിശദാംശങ്ങളും കുറിപ്പുകളും നീക്കം ചെയ്യും. ശീർഷകവും തീയതിയും നിലനിൽക്കും. ചാർട്ടിന്റെ Git ചരിത്രത്തിലെ പകർപ്പുകളും നിലനിൽക്കും.</value></data>

@@ -1234,10 +1234,18 @@ Saya mahu sediakan ini</value></data>
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Log pelaksanaan AI</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>Pustaka dimuat turun dan artifak terjana</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>Tugas selesai</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>Rekod sesi kerja AI (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>Dipadam tanpa disalin. Rekod sesi kerja yang telah tamat dan melebihi tempoh simpanan (teks perbualan, ringkasan, input/output alat dan salinan transkrip mentah) dipadam sekali gus. Sesi yang aktif, sejarah perbualan BellTeam serta memori jangka panjang dan pengetahuan dikekalkan.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>Semua ini boleh dijana semula, jadi tiada salinan disimpan.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>Dipindahkan ke destinasi</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>Dipadam tanpa disalin</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>Dipadam</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>Tidak dipadam</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>Semasa “Padam” dipilih, folder kerja tidak diusik.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} hari</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Tanpa had masa</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Data yang melebihi tempoh simpanan akan dipadam. Tindakan ini tidak boleh dibuat asal.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Data yang melebihi tempoh simpanan akan disalin ke destinasi, disahkan, kemudian dipadam daripada pelayan ini. Pustaka yang dimuat turun dan fail yang dijana akan dipadam tanpa disalin. Sesiapa yang boleh mengakses destinasi boleh membaca kandungannya. Salinan di destinasi mungkin menjadi satu-satunya salinan sandaran. Rekod audit pengesahan (pemanggil, nama item, folder dan laluan API, tanpa nilai rahsia) juga akan disalin ke destinasi.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Data yang melebihi tempoh simpanan akan disalin ke destinasi, disahkan, kemudian dipadam daripada pelayan ini. Item di bawah “Dipadam tanpa disalin” dipadam tanpa disalin ke destinasi. Sesiapa yang boleh mengakses destinasi boleh membaca kandungannya. Salinan di destinasi mungkin menjadi satu-satunya salinan sandaran. Rekod audit pengesahan (pemanggil, nama item, folder dan laluan API, tanpa nilai rahsia) juga akan disalin ke destinasi.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Sejarah perbualan lama tidak akan dipaparkan lagi.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Folder kerja yang tidak digunakan akan dipindahkan ke destinasi. Bot akan memulihkannya apabila diperlukan.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Butiran dan nota tugas yang telah selesai akan dibuang selepas tempoh tamat. Tajuk dan tarikh dikekalkan. Salinan dalam sejarah Git carta juga dikekalkan.</value></data>

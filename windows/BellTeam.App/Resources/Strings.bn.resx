@@ -1234,10 +1234,18 @@
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI চালানোর রেকর্ড</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>ডাউনলোড করা লাইব্রেরি ও তৈরি ফাইল</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>সম্পন্ন কাজ</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>AI-এর কাজের সেশনের রেকর্ড (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>কপি না করেই মুছে ফেলা হয়। নির্ধারিত সময়ের চেয়ে পুরোনো, শেষ হয়ে যাওয়া কাজের সেশনের রেকর্ড (কথোপকথনের লেখা, সারাংশ, টুলের ইনপুট/আউটপুট এবং মূল ট্রান্সক্রিপ্টের কপি) একসঙ্গে মুছে ফেলা হয়। চলমান সেশন, BellTeam-এর কথোপকথনের ইতিহাস এবং দীর্ঘমেয়াদি স্মৃতি ও জ্ঞান থেকে যায়।</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>এগুলো আবার তৈরি করা যায়, তাই কোনো কপি রাখা হয় না।</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>গন্তব্যে সরানো হবে</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>কপি ছাড়াই মুছে ফেলা হবে</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>মুছে ফেলা হবে</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>মুছে ফেলা হবে না</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>“মুছুন” বেছে রাখা থাকলে কাজের ফোল্ডারে হাত দেওয়া হয় না।</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} দিন</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>মেয়াদ নেই</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>নির্ধারিত মেয়াদের চেয়ে পুরোনো ডেটা মুছে ফেলা হবে। তা আর ফেরানো যাবে না।</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>নির্ধারিত সময়ের চেয়ে পুরোনো ডেটা গন্তব্যে কপি করে যাচাই করার পর এই সার্ভার থেকে মুছে ফেলা হবে। ডাউনলোড করা লাইব্রেরি ও তৈরি ফাইল কপি না করেই মুছে ফেলা হবে। গন্তব্য খুলতে পারলে যে কেউ এর বিষয়বস্তু পড়তে পারবেন। গন্তব্যের কপিটিই একমাত্র ব্যাকআপ হতে পারে। প্রমাণীকরণের অডিট রেকর্ডও (কলের উৎস, আইটেমের নাম, ফোল্ডার, API পাথ। গোপন মান অন্তর্ভুক্ত নয়) গন্তব্যে কপি করা হবে।</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>নির্ধারিত সময়ের চেয়ে পুরোনো ডেটা গন্তব্যে কপি করে যাচাই করার পর এই সার্ভার থেকে মুছে ফেলা হবে। “কপি ছাড়াই মুছে ফেলা হবে” শিরোনামের অধীনের আইটেমগুলো গন্তব্যে কপি না করেই মুছে ফেলা হয়। গন্তব্য খুলতে পারলে যে কেউ এর বিষয়বস্তু পড়তে পারবেন। গন্তব্যের কপিটিই একমাত্র ব্যাকআপ হতে পারে। প্রমাণীকরণের অডিট রেকর্ডও (কলের উৎস, আইটেমের নাম, ফোল্ডার, API পাথ। গোপন মান অন্তর্ভুক্ত নয়) গন্তব্যে কপি করা হবে।</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>পুরোনো কথোপকথনের ইতিহাস আর স্ক্রিনে দেখা যাবে না।</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>অব্যবহৃত কাজের ফোল্ডার গন্তব্যে সরানো হবে। প্রয়োজন হলে Bot সেগুলো ফিরিয়ে আনবে।</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>নির্ধারিত সময় পেরোলে সম্পন্ন কাজের বিবরণ ও নোট সরানো হবে। শিরোনাম ও তারিখ থাকবে। চার্টের Git ইতিহাসে থাকা কপিও থাকবে।</value></data>

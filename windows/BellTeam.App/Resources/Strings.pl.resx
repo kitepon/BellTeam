@@ -1234,10 +1234,18 @@ Chcę to skonfigurować</value></data>
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Dzienniki pracy AI</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>Pobrane biblioteki i wygenerowane pliki</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>Ukończone zadania</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>Zapisy sesji roboczych AI (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>Usuwane bez kopiowania. Zapisy zakończonych sesji roboczych starsze niż podany okres (treść rozmów, podsumowania, dane wejściowe i wyjściowe narzędzi oraz kopie surowych transkrypcji) są usuwane razem. Aktywne sesje, historia rozmów w BellTeam oraz pamięć długoterminowa i wiedza pozostają.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>Można je utworzyć ponownie, więc kopia nie jest zachowywana.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>Przenoszone do miejsca docelowego</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>Usuwane bez kopii</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>Usuwane</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>Nieusuwane</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>Dopóki wybrana jest opcja „Usuń”, foldery robocze pozostają nietknięte.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} dni</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Bezterminowo</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Dane starsze niż wskazany okres zostaną usunięte. Tej operacji nie można cofnąć.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Dane starsze niż podany okres zostaną skopiowane do miejsca docelowego, a po sprawdzeniu usunięte z tego serwera. Pobrane biblioteki i wygenerowane pliki zostaną usunięte bez kopiowania. Każdy, kto ma dostęp do miejsca docelowego, może odczytać jego zawartość. Zapisana tam kopia może być jedyną kopią zapasową. Do miejsca docelowego trafią też dzienniki audytu uwierzytelniania (źródło wywołania, nazwa elementu, folder i ścieżka API, bez wartości poufnych).</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Dane starsze niż podany okres zostaną skopiowane do miejsca docelowego, a po sprawdzeniu usunięte z tego serwera. Elementy z grupy „Usuwane bez kopii” są usuwane bez kopiowania do miejsca docelowego. Każdy, kto ma dostęp do miejsca docelowego, może odczytać jego zawartość. Zapisana tam kopia może być jedyną kopią zapasową. Do miejsca docelowego trafią też dzienniki audytu uwierzytelniania (źródło wywołania, nazwa elementu, folder i ścieżka API, bez wartości poufnych).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Starsza historia rozmów nie będzie już widoczna na ekranie.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Nieużywane foldery robocze zostaną przeniesione do miejsca docelowego. W razie potrzeby Bot je przywróci.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Po upływie tego okresu usuwane są szczegóły i notatki ukończonych zadań. Tytuły i daty pozostają. Kopie w historii Git wykresu są zachowywane.</value></data>

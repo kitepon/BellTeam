@@ -1234,10 +1234,18 @@
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI ಕಾರ್ಯಾಚರಣೆ ದಾಖಲೆಗಳು</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಲೈಬ್ರರಿಗಳು ಮತ್ತು ರಚಿಸಿದ ಫೈಲ್‌ಗಳು</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>ಪೂರ್ಣಗೊಂಡ ಕಾರ್ಯಗಳು</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>AI ಕೆಲಸದ ಸೆಷನ್ ದಾಖಲೆಗಳು (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>ನಕಲಿಸದೆ ಅಳಿಸಲಾಗುತ್ತದೆ. ನಿಗದಿತ ಅವಧಿಗಿಂತ ಹಳೆಯದಾದ, ಮುಗಿದ ಕೆಲಸದ ಸೆಷನ್ ದಾಖಲೆಗಳನ್ನು (ಸಂಭಾಷಣೆಯ ಪಠ್ಯ, ಸಾರಾಂಶಗಳು, ಟೂಲ್ ಇನ್‌ಪುಟ್/ಔಟ್‌ಪುಟ್ ಮತ್ತು ಮೂಲ ಪ್ರತಿಲೇಖನದ ನಕಲುಗಳು) ಒಟ್ಟಿಗೆ ಅಳಿಸಲಾಗುತ್ತದೆ. ಸಕ್ರಿಯ ಸೆಷನ್‌ಗಳು, BellTeam ಸಂಭಾಷಣೆ ಇತಿಹಾಸ ಹಾಗೂ ದೀರ್ಘಕಾಲೀನ ನೆನಪುಗಳು ಮತ್ತು ಜ್ಞಾನ ಉಳಿಯುತ್ತವೆ.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>ಇವುಗಳನ್ನು ಮತ್ತೆ ರಚಿಸಬಹುದು, ಆದ್ದರಿಂದ ಯಾವುದೇ ನಕಲನ್ನು ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>ಸಂಗ್ರಹ ಸ್ಥಳಕ್ಕೆ ಸರಿಸಲಾಗುತ್ತದೆ</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>ನಕಲಿಸದೆ ಅಳಿಸಲಾಗುತ್ತದೆ</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>ಅಳಿಸಲಾಗುತ್ತದೆ</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>ಅಳಿಸಲಾಗುವುದಿಲ್ಲ</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>“ಅಳಿಸಿ” ಆಯ್ಕೆಯಾಗಿರುವವರೆಗೆ ಕೆಲಸದ ಫೋಲ್ಡರ್‌ಗಳನ್ನು ಮುಟ್ಟುವುದಿಲ್ಲ.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} ದಿನ</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>ಅವಧಿ ಮಿತಿ ಇಲ್ಲ</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>ನಿಗದಿತ ಅವಧಿಗಿಂತ ಹಳೆಯ ಡೇಟಾವನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ. ಇದನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗದು.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>ನಿಗದಿತ ಅವಧಿಗಿಂತ ಹಳೆಯ ಡೇಟಾವನ್ನು ಗಮ್ಯಸ್ಥಾನಕ್ಕೆ ನಕಲಿಸಿ, ಪರಿಶೀಲಿಸಿದ ಬಳಿಕ ಈ ಸರ್ವರ್‌ನಿಂದ ಅಳಿಸಲಾಗುತ್ತದೆ. ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಲೈಬ್ರರಿಗಳು ಮತ್ತು ರಚಿಸಿದ ಫೈಲ್‌ಗಳನ್ನು ನಕಲಿಸದೆ ಅಳಿಸಲಾಗುತ್ತದೆ. ಗಮ್ಯಸ್ಥಾನವನ್ನು ತೆರೆಯಬಲ್ಲವರು ಅದರಲ್ಲಿರುವುದನ್ನು ಓದಬಹುದು. ಗಮ್ಯಸ್ಥಾನದಲ್ಲಿನ ನಕಲು ಮಾತ್ರ ಉಳಿಯಬಹುದು. ದೃಢೀಕರಣದ ಆಡಿಟ್ ದಾಖಲೆಗಳನ್ನೂ (ಕರೆ ಮಾಡಿದವರು, ಐಟಂ ಹೆಸರು, ಫೋಲ್ಡರ್, API ಪಥ. ರಹಸ್ಯ ಮೌಲ್ಯಗಳು ಸೇರಿಲ್ಲ) ಗಮ್ಯಸ್ಥಾನಕ್ಕೆ ನಕಲಿಸಲಾಗುತ್ತದೆ.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>ನಿಗದಿತ ಅವಧಿಗಿಂತ ಹಳೆಯ ಡೇಟಾವನ್ನು ಗಮ್ಯಸ್ಥಾನಕ್ಕೆ ನಕಲಿಸಿ, ಪರಿಶೀಲಿಸಿದ ಬಳಿಕ ಈ ಸರ್ವರ್‌ನಿಂದ ಅಳಿಸಲಾಗುತ್ತದೆ. “ನಕಲಿಸದೆ ಅಳಿಸಲಾಗುತ್ತದೆ” ಅಡಿಯಲ್ಲಿರುವ ಐಟಂಗಳನ್ನು ಸಂಗ್ರಹ ಸ್ಥಳಕ್ಕೆ ನಕಲಿಸದೆ ಅಳಿಸಲಾಗುತ್ತದೆ. ಗಮ್ಯಸ್ಥಾನವನ್ನು ತೆರೆಯಬಲ್ಲವರು ಅದರಲ್ಲಿರುವುದನ್ನು ಓದಬಹುದು. ಗಮ್ಯಸ್ಥಾನದಲ್ಲಿನ ನಕಲು ಮಾತ್ರ ಉಳಿಯಬಹುದು. ದೃಢೀಕರಣದ ಆಡಿಟ್ ದಾಖಲೆಗಳನ್ನೂ (ಕರೆ ಮಾಡಿದವರು, ಐಟಂ ಹೆಸರು, ಫೋಲ್ಡರ್, API ಪಥ. ರಹಸ್ಯ ಮೌಲ್ಯಗಳು ಸೇರಿಲ್ಲ) ಗಮ್ಯಸ್ಥಾನಕ್ಕೆ ನಕಲಿಸಲಾಗುತ್ತದೆ.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>ಹಳೆಯ ಸಂಭಾಷಣೆ ಇತಿಹಾಸ ಇನ್ನು ಪರದೆಯಲ್ಲಿ ಕಾಣಿಸುವುದಿಲ್ಲ.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>ಬಳಕೆಯಲ್ಲಿಲ್ಲದ ಕೆಲಸದ ಫೋಲ್ಡರ್‌ಗಳನ್ನು ಸಂಗ್ರಹ ಸ್ಥಳಕ್ಕೆ ಸರಿಸಲಾಗುತ್ತದೆ. ಅಗತ್ಯವಿದ್ದಾಗ Bot ಅವನ್ನು ಮರಳಿ ತರುತ್ತದೆ.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>ನಿಗದಿತ ಅವಧಿ ಕಳೆದ ಪೂರ್ಣಗೊಂಡ ಕಾರ್ಯಗಳ ವಿವರಗಳು ಮತ್ತು ಟಿಪ್ಪಣಿಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ. ಶೀರ್ಷಿಕೆ ಮತ್ತು ದಿನಾಂಕ ಉಳಿಯುತ್ತವೆ. ಕಾರ್ಯಪಟ್ಟಿಯ Git ಇತಿಹಾಸದಲ್ಲಿರುವ ಪ್ರತಿಗಳೂ ಉಳಿಯುತ್ತವೆ.</value></data>

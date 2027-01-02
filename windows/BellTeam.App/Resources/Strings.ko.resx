@@ -1234,10 +1234,18 @@
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI 실행 기록</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>다운로드한 라이브러리와 생성물</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>완료된 작업</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>AI 작업 세션 기록(Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>복사하지 않고 삭제합니다. 보관 기간이 지난 종료된 작업 세션 기록(대화 본문, 요약, 도구 입출력, 원본 대화 기록 사본)을 함께 삭제합니다. 진행 중인 세션, BellTeam 대화 기록, 장기 기억과 지식은 남습니다.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>다시 만들 수 있으므로 사본을 보관하지 않습니다.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>저장 위치로 옮기는 항목</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>복사하지 않고 삭제하는 항목</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>삭제하는 항목</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>삭제하지 않는 항목</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>‘삭제’를 선택한 동안에는 작업 폴더를 건드리지 않습니다.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0}일</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>무기한</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>보관 기간이 지난 데이터는 삭제합니다. 되돌릴 수 없습니다.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>보관 기간이 지난 데이터는 저장 위치에 복사하고 확인한 후 이 서버에서 삭제합니다. 다운로드한 라이브러리와 생성물은 복사하지 않고 삭제합니다. 저장 위치에 접근할 수 있는 사람은 내용을 읽을 수 있습니다. 저장 위치의 복사본이 유일한 백업이 될 수 있습니다. 인증 감사 기록(호출자, 항목 이름, 폴더, API 경로. 비밀 값은 포함되지 않음)도 저장 위치에 복사합니다.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>보관 기간이 지난 데이터는 저장 위치에 복사하고 확인한 후 이 서버에서 삭제합니다. ‘복사하지 않고 삭제하는 항목’의 항목은 저장 위치에 복사하지 않고 삭제합니다. 저장 위치에 접근할 수 있는 사람은 내용을 읽을 수 있습니다. 저장 위치의 복사본이 유일한 백업이 될 수 있습니다. 인증 감사 기록(호출자, 항목 이름, 폴더, API 경로. 비밀 값은 포함되지 않음)도 저장 위치에 복사합니다.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>오래된 대화 기록은 화면에 표시되지 않습니다.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>사용하지 않는 작업 폴더는 저장 위치로 옮깁니다. 필요할 때 Bot이 다시 가져옵니다.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>보관 기간이 지난 완료 작업은 상세 정보와 메모를 제거합니다. 제목과 날짜는 남습니다. 작업표의 Git 기록에 있는 사본도 남습니다.</value></data>

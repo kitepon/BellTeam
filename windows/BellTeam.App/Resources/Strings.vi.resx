@@ -1234,10 +1234,18 @@ Muốn cài cái này</value></data>
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Nhật ký chạy AI</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>Thư viện đã tải và tệp tạo ra</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>Tác vụ đã hoàn tất</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>Bản ghi phiên làm việc của AI (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>Bị xóa mà không sao chép. Bản ghi các phiên làm việc đã kết thúc và quá thời hạn lưu giữ (nội dung trò chuyện, bản tóm tắt, đầu vào/đầu ra của công cụ và bản sao bản chép lời thô) sẽ bị xóa cùng lúc. Các phiên đang hoạt động, lịch sử trò chuyện BellTeam cùng ký ức dài hạn và kiến thức được giữ lại.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>Có thể tạo lại nên không lưu bản sao.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>Được chuyển đến nơi lưu</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>Bị xóa mà không sao chép</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>Bị xóa</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>Không bị xóa</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>Khi đang chọn “Xóa”, thư mục làm việc được giữ nguyên.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} ngày</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Vô thời hạn</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Dữ liệu quá thời hạn lưu sẽ bị xóa. Không thể hoàn tác.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Dữ liệu quá thời hạn lưu giữ sẽ được sao chép đến nơi lưu, kiểm tra rồi xóa khỏi máy chủ này. Thư viện đã tải xuống và tệp được tạo sẽ bị xóa mà không sao chép. Ai có quyền truy cập nơi lưu đều có thể đọc nội dung. Bản sao ở đó có thể là bản dự phòng duy nhất. Nhật ký kiểm toán xác thực (bên gọi, tên mục, thư mục, đường dẫn API, không gồm giá trị bí mật) cũng sẽ được sao chép đến nơi lưu.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Dữ liệu quá thời hạn lưu giữ sẽ được sao chép đến nơi lưu, kiểm tra rồi xóa khỏi máy chủ này. Các mục trong “Bị xóa mà không sao chép” sẽ bị xóa mà không được sao chép đến nơi lưu. Ai có quyền truy cập nơi lưu đều có thể đọc nội dung. Bản sao ở đó có thể là bản dự phòng duy nhất. Nhật ký kiểm toán xác thực (bên gọi, tên mục, thư mục, đường dẫn API, không gồm giá trị bí mật) cũng sẽ được sao chép đến nơi lưu.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Lịch sử trò chuyện cũ sẽ không còn hiển thị.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Thư mục làm việc không dùng sẽ được chuyển đến nơi lưu. Bot sẽ chuyển về khi cần.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Khi hết hạn lưu trữ, các tác vụ đã hoàn thành sẽ được gỡ bỏ chi tiết và ghi chú. Tiêu đề và ngày tháng vẫn được giữ lại. Bản sao trong lịch sử Git của biểu đồ vẫn được giữ lại.</value></data>

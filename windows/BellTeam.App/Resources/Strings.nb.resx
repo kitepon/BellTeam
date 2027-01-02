@@ -1234,10 +1234,18 @@ Jeg vil sette opp dette</value></data>
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>KI-kjøringslogger</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>Nedlastede biblioteker og genererte filer</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>Fullførte oppgaver</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>Registreringer av KI-arbeidsøkter (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>Slettes uten å kopieres. Registreringer av avsluttede arbeidsøkter som er eldre enn den angitte perioden (samtaletekst, sammendrag, inndata og utdata fra verktøy og kopier av råutskrifter), slettes samlet. Aktive økter, samtaleloggen i BellTeam og langtidsminner og kunnskap beholdes.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>De kan lages på nytt, så det tas ingen kopi.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>Flyttes til lagringsstedet</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>Slettes uten kopi</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>Slettes</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>Slettes ikke</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>Så lenge «Slett» er valgt, røres ikke arbeidsmappene.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} dager</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Uten tidsgrense</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Data som er eldre enn lagringstiden, slettes. Dette kan ikke angres.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Data som er eldre enn den angitte perioden, kopieres til lagringsstedet og slettes fra denne serveren etter kontroll. Nedlastede biblioteker og genererte filer slettes uten å kopieres. Alle med tilgang til lagringsstedet kan lese innholdet. Kopien der kan bli den eneste sikkerhetskopien. Revisjonslogger for autentisering (hvem som kalte opp, feltnavn, mapper og API-stier, uten hemmelige verdier) kopieres også til lagringsstedet.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Data som er eldre enn den angitte perioden, kopieres til lagringsstedet og slettes fra denne serveren etter kontroll. Elementer under «Slettes uten kopi» slettes uten å kopieres til lagringsstedet. Alle med tilgang til lagringsstedet kan lese innholdet. Kopien der kan bli den eneste sikkerhetskopien. Revisjonslogger for autentisering (hvem som kalte opp, feltnavn, mapper og API-stier, uten hemmelige verdier) kopieres også til lagringsstedet.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Gamle samtaler vises ikke lenger på skjermen.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ubrukte arbeidsmapper flyttes til lagringsstedet. Boten henter dem tilbake ved behov.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Detaljer og notater fjernes fra fullførte oppgaver når perioden er utløpt. Tittel og dato beholdes. Kopier i planens Git-historikk beholdes.</value></data>
