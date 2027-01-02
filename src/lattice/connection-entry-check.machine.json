@@ -1,0 +1,61 @@
+{
+  "id": "lattice-connection-entry-check",
+  "version": "1",
+  "initial": "unchecked",
+  "states": {
+    "unchecked": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No open challenge for this (waiting task, target) key; every schedule target of one task shares one key. Ends when a `todo connect condition add` for the key arrives.",
+      "on": {
+        "ADD": {
+          "target": "judging",
+          "description": "One routing.decide request with the three questions. A `schedule:pw-` target is allowed without it."
+        }
+      }
+    },
+    "judging": {
+      "description": "Waiting for the decision; the add is held. Self-exit: the child ends the wait after 5 s and allows the add.",
+      "on": {
+        "OK": {
+          "target": "unchecked",
+          "description": "Allow: no question crossed its threshold."
+        },
+        "UNAVAILABLE": {
+          "target": "unchecked",
+          "description": "Allow (fail open): disabled, unconfigured, error, or a failed read of what is judged."
+        },
+        "SUSPICIOUS": {
+          "target": "challenged",
+          "description": "Refuse with LATTICE_CONNECTION_SEMANTIC_REJECTED naming the rules; nothing is written."
+        }
+      },
+      "after": {
+        "5000": {
+          "target": "unchecked",
+          "description": "Allow (fail open)."
+        }
+      }
+    },
+    "challenged": {
+      "description": "Refused once. The next add with a different --reason is allowed without judging.",
+      "on": {
+        "SAME_REASON": {
+          "target": "challenged",
+          "description": "Refuse again with the same answer; no model call."
+        },
+        "NEW_REASON": {
+          "target": "unchecked",
+          "description": "Allow: the caller named another reason."
+        }
+      },
+      "after": {
+        "1800000": {
+          "target": "unchecked",
+          "description": "The challenge is forgotten; the next add is judged as new."
+        }
+      }
+    }
+  }
+}

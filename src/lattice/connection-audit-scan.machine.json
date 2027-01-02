@@ -1,0 +1,69 @@
+{
+  "id": "lattice-connection-audit-scan",
+  "version": "1",
+  "initial": "idle",
+  "states": {
+    "idle": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "No scan running. Ends at the first nudge tick at least 24 h after lastCollectedAt (saved, so a restart does not start another).",
+      "on": {
+        "COLLECTED": {
+          "target": "judging",
+          "description": "Candidates read from verified charts; lastCollectedAt is set."
+        },
+        "NOTHING": {
+          "target": "idle",
+          "description": "No candidate; lastCollectedAt is set, nothing is sent."
+        },
+        "READ_FAILED": {
+          "target": "idle",
+          "description": "lastCollectedAt is unchanged; the next tick reads again."
+        }
+      }
+    },
+    "judging": {
+      "description": "A saved queue of candidates; each tick judges at most 5, so the queue only shrinks.",
+      "on": {
+        "BATCH": {
+          "target": "judging",
+          "description": "Some candidates remain."
+        },
+        "FLAGGED": {
+          "target": "sending",
+          "description": "Queue empty, at least one owner has a message to get."
+        },
+        "CLEAN": {
+          "target": "idle",
+          "description": "Queue empty, nothing to send."
+        }
+      },
+      "after": {
+        "3600000": {
+          "target": "idle",
+          "description": "The scan is dropped, measured from its saved start time; the next one is a day after it."
+        }
+      }
+    },
+    "sending": {
+      "description": "One consolidated message per affected chart owner that has not been accepted yet.",
+      "on": {
+        "ALL_ACCEPTED": {
+          "target": "idle",
+          "description": "Each accepted message saved its digest and time."
+        },
+        "NOT_ACCEPTED": {
+          "target": "sending",
+          "description": "The remaining owners are tried at the next tick."
+        }
+      },
+      "after": {
+        "3600000": {
+          "target": "idle",
+          "description": "Unsent messages are dropped; the next scan finds the same connections and their owners have no saved digest."
+        }
+      }
+    }
+  }
+}

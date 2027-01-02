@@ -28,7 +28,7 @@ model {
     }
     prompts = part 'Prompts' {
       description 'Startable notices, sweep prompts, wait alerts, Owner-lane hand-over'
-      metadata { source ['src/lattice/notices.mjs', 'src/lattice/nudge.mjs', 'src/lattice/wait-alerts.mjs', 'src/lattice/owner-decisions.mjs', 'src/lattice/retract-hold.machine.json', 'src/lattice/wait-alert.machine.json', 'src/lattice/orphan-card.machine.json', 'src/lattice/late-task.machine.json', 'src/lattice/connection-news.machine.json', 'src/lattice/notice-delivery.machine.json', 'src/lattice/notice-chart.machine.json', 'src/lattice/owner-handover.machine.json', 'src/lattice/nudge-backoff.machine.json', 'src/lattice/reassign-warning.machine.json'] }
+      metadata { source ['src/lattice/notices.mjs', 'src/lattice/nudge.mjs', 'src/lattice/wait-alerts.mjs', 'src/lattice/owner-decisions.mjs', 'src/lattice/retract-hold.machine.json', 'src/lattice/wait-alert.machine.json', 'src/lattice/orphan-card.machine.json', 'src/lattice/connection-entry-check.machine.json', 'src/lattice/connection-audit-scan.machine.json', 'src/lattice/notice-delivery.machine.json', 'src/lattice/notice-chart.machine.json', 'src/lattice/owner-handover.machine.json', 'src/lattice/nudge-backoff.machine.json', 'src/lattice/reassign-warning.machine.json'] }
     }
     runner = part 'CLI runner' {
       description 'Runs the bundled lattice CLI and keeps the module records'
@@ -105,7 +105,7 @@ model {
   lattice.child -[wire]-> integration.p_lattice_effect_schedules_read_extended_process_w 'IPC effect schedules.read' {
     metadata { caller 'src/lattice-ipc.mjs#createLatticeChildChannel' callee 'src/lattice-facade.mjs#createLatticeEffects' }
   }
-  lattice.child -[wire]-> integration.p_lattice_effect_schedules_selfremoved 'IPC effect schedules.selfRemoved' {
+  lattice.child -[wire]-> integration.p_lattice_effect_routing_decide 'IPC effect routing.decide' {
     metadata { caller 'src/lattice-ipc.mjs#createLatticeChildChannel' callee 'src/lattice-facade.mjs#createLatticeEffects' }
   }
   lattice.child -[wire]-> members.p_process_waits 'IPC effect processWaits.taskEnded' {
@@ -192,11 +192,37 @@ views {
     lattice.runner -> lattice.records 'saved'
   }
 
+  dynamic view lattice_connection_entry {
+    title 'Entry check of todo connect condition add'
+    integration -> lattice.p_lattice_seat 'todo connect condition add (seat)'
+    members -> lattice.p_lattice_schedule_connect_facade_run_fixed_verbs_ 'the same verb for set_schedule'
+    lattice.body -> lattice.child 'run'
+    lattice.child -> lattice.core 'root call'
+    lattice.core -> lattice.runner 'todo show of the waiting and the target task'
+    lattice.child -> integration.p_lattice_effect_schedules_read_extended_process_w 'schedules.read (target schedule)'
+    lattice.child -> integration.p_lattice_effect_routing_decide 'one routing.decide, three questions'
+    lattice.child <- integration.p_lattice_effect_routing_decide 'answers or unavailable'
+    lattice.core -> lattice.runner 'connect condition add, only when allowed'
+    lattice.body <- lattice.child 'result, or LATTICE_CONNECTION_SEMANTIC_REJECTED'
+  }
+
+  dynamic view lattice_connection_audit {
+    title 'Daily scan of open connections'
+    lattice.body -> lattice.child 'nudge'
+    lattice.child -> lattice.core 'root call'
+    lattice.core -> lattice.runner 'charts, display read, todo show'
+    lattice.child -> integration.p_lattice_effect_schedules_read_extended_process_w 'schedules.read'
+    lattice.child -> integration.p_lattice_effect_routing_decide 'one routing.decide per candidate'
+    lattice.core -> lattice.prompts 'answers -> flagged, by the truth table'
+    lattice.child -> conversation.p_messages 'one message per affected chart owner'
+    lattice.core -> lattice.runner 'scan state'
+    lattice.runner -> lattice.records 'connection-audit.json'
+  }
+
   dynamic view lattice_waits {
     title 'Wait alerts and process waits'
     lattice.core -> lattice.prompts 'cards, connections and waiters'
     lattice.child -> integration.p_lattice_effect_schedules_read_extended_process_w 'schedules.read'
-    lattice.child -> integration.p_lattice_effect_schedules_selfremoved 'schedules.selfRemoved'
     lattice.child -> members.p_process_waits 'processWaits.taskEnded'
     lattice.child -> approval-box-extension.p_open_card_read_root_opencards_o8_r9_proposed_202 'approvals.openCards'
     lattice.child -> conversation.p_messages 'alert to the lane or coordinator'
