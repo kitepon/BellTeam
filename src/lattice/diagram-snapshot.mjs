@@ -3,7 +3,7 @@
 // server uid 1001 fetches into the bare store and exports a credential-free git bundle.
 import { spawn } from 'node:child_process'
 import { constants, existsSync, readFileSync } from 'node:fs'
-import { chmod, mkdir, open, rename, rm, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, open, rename, rm, rmdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { createRunner } from '../diagrams/runner.mjs'
 import { LATTICE_PROJECT_ID } from '../lattice-protocol.mjs'
@@ -123,7 +123,9 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
   stateDir = join(root, 'state', 'lattice-module'), tool = DIAGRAMS_BIN, run = runAsSeat, bundle = createBundle,
   now = () => Date.now(), log = () => {} }) {
   const snapshotsDir = join(stateDir, 'diagram-snapshots')
-  const bundlesDir = join(stateDir, 'diagram-bundles')
+  // Placed directly under 0711 state/ (like state/diagram-gate), never inside 0700 state/lattice-module/, so uid 1000 can traverse to open <id>.bundle.
+  const bundlesDir = join(root, 'state', 'diagram-bundles')
+  const legacyBundlesDir = join(stateDir, 'diagram-bundles')
   const storesDir = join(stateDir, 'diagram-stores')
   const placedOf = id => join(snapshotsDir, `${id}.json`)
   const recordOf = id => join(snapshotsDir, `${id}.delivered.json`)
@@ -161,6 +163,7 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
     const storePath = diagramGate.store ? diagramGate.store(repository) : join(storesDir, `${repository.toLowerCase()}.git`)
     await mkdir(bundlesDir, { recursive: true, mode: 0o711 })
     await chmod(bundlesDir, 0o711)
+    await rmdir(legacyBundlesDir).catch(() => {})
     const bundleTmp = join(bundlesDir, `${id}.${process.pid}.${Date.now()}.bundle.tmp`)
     const bundlePath = join(bundlesDir, `${id}.bundle`)
     try {
