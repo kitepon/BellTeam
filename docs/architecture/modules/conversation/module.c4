@@ -1042,6 +1042,28 @@ dynamic view conversation_c_image_original {
     conversation.history -> conversation.direct_log 'read'
   }
 
+  dynamic view conversation_e_decision_routing {
+    title 'Shared decision client with TypeSafe / Gemini mutual fallback and cooldown'
+    conversation.background -> conversation.channel 'usage.routing.read (epoch, priority, features, keys) / routing.changed resetCooldown / readRoutingRuntime'
+    conversation.background -> conversation.rooms 'shared decide(state, questions, 1500ms)'
+    conversation.rooms -> system.p_internet 'primary: TypeSafe /v1/systemone or Gemini /v1beta/decisions'
+    conversation.rooms -> system.p_internet 'fallback on 402/429/auth/timeout/5xx (bounded cooldown on 402/429/auth)'
+    conversation.background <- conversation.rooms 'normalized noul/choice or unavailable -> defaultBotId'
+  }
+
+  dynamic view conversation_e_dm_offload {
+    title 'Busy-seat incoming sendmessage auto-offload and retract hand-back'
+    conversation.messaging -> conversation.direct_log 'runSaved Stage 1: deterministic rules (always main / direct task)'
+    conversation.messaging -> conversation.rooms 'Stage 2 (ambiguous busy DM): 3 atomic noul questions via shared decision client'
+    conversation.messaging <- conversation.rooms 'offload iff isReplyOrReport<=0.3 && touchesSameTarget<=0.3 && isStandaloneRequest>=0.7'
+    // Targets seat-clones.p_clone_launch once blue/routing-ai-seat-clones-design is merged.
+    conversation.messaging -> seat-clones.p_clone_route 'Stage 3 (p_clone_launch): launch(origin: dm_offload, mode: task | adhoc)'
+    conversation.messaging <- seat-clones.p_clone_route 'accepted -> hand off; not_started/error -> normal main dispatch'
+    conversation.messaging -> execution.p_turn 'main-seat dispatch (when staying on main or after retract)'
+    seat-clones.body -> conversation.p_clone_delivery 'returnOffloadedDm(deliveryId, taskKey, reason, note) -> routeToMain with 1-line handoff note'
+    seat-clones.body -> conversation.p_clone_delivery 'deliverCloneReport(cloneId, taskKey, outcome, evidence, summary)'
+  }
+
   dynamic view conversation_e_call_intake {
     title 'Call bridge: directory and delivery to a Bot'
     bridge -> conversation.p_call_bridge_delivery_v0_directory_v0_deliver 'GET /v0/directory, POST /v0/deliver'
