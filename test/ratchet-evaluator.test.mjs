@@ -245,9 +245,13 @@ baseTest('diagram first: Edit/Write of code needs the owner README Read in the t
   assert.match(denied(run('Edit', join(repo, 'src/a.mjs'), tr())), /diagram-first.*README\.md/)
   assert.match(denied(run('Write', join(repo, 'src/a.mjs'), tr(use('Read', join(mdir, 'other.md'))))), /diagram-first/)
   assert.match(denied(run('Edit', join(repo, 'lib/orphan.mjs'), tr(use('Read', readme)))), /no module\.json source/)
+  assert.match(denied(run('Edit', join(repo, 'apps/kitepon-books/books/orphan.py'), tr(use('Read', readme)))), /no module\.json source/)
   for (const t of ['Read', 'Edit', 'Write']) assert.equal(run('Edit', join(repo, 'src/a.mjs'), tr(use(t, readme))).stdout, '')
   assert.equal(run('MultiEdit', join(repo, 'src/new/b.ts'), tr(use('Read', readme))).stdout, '')
-  for (const f of ['src/notes.md', 'lib/x.json', 'docs/architecture/modules/m1/README.md']) assert.equal(run('Edit', join(repo, f), tr()).stdout, '', f)
+  for (const f of ['src/notes.md', 'lib/x.json', 'docs/architecture/modules/m1/README.md',
+    'apps/kitepon-books/tests/mf/test_mf_sync_readback_rebaseline.py', 'apps/kitepon-books/tests/mf/test_audit_fixes_mf_sync.py',
+    'test/a.py', 'tests/mf/helper.py', 'src/__tests__/a.js', 'ios/AppTests/Foo.swift',
+    'src/a.test.ts', 'src/a.spec.ts', 'pkg/foo_test.go', 'apps/kitepon-books/conftest.py', 'rag/vendor/sample.py']) assert.equal(run('Edit', join(repo, f), tr()).stdout, '', f)
   assert.equal(run('Edit', join(work, 'plain', 'x.mjs'), tr()).stdout, '') // no manifests above: not a BellTeam repo
   assert.equal(run('Edit', join(repo, 'src/a.mjs'), undefined).stdout, '') // no transcript: cannot judge
   assert.equal(run('Read', join(repo, 'src/a.mjs'), tr()).stdout, '')
@@ -264,6 +268,15 @@ baseTest('diagram first on Windows paths: a drive-letter file_path is judged and
   assert.match(run('C:/w/repo/lib/x.mjs', true), /no module\.json source/)
   assert.equal(run('C:\\w\\repo\\src\\a.mjs', true), null)
   assert.equal(run('C:\\w\\repo\\src\\notes.md', false), null)
+  for (const f of [
+    'C:\\w\\repo\\apps\\kitepon-books\\tests\\mf\\test_mf_sync_readback_rebaseline.py',
+    'C:\\w\\repo\\apps\\kitepon-books\\conftest.py',
+    'C:\\w\\repo\\pkg\\foo_test.go',
+    'C:\\w\\repo\\ios\\AppTests\\Foo.swift',
+    'C:\\w\\repo\\src\\a.spec.ts',
+    'C:\\w\\repo\\rag\\vendor\\sample.py',
+  ]) assert.equal(run(f, false), null, f)
+  assert.match(run('C:\\w\\repo\\apps\\kitepon-books\\books\\orphan.py', true), /no module\.json source/)
   assert.equal(run('relative\\a.mjs', false), null)
 })
 
@@ -480,7 +493,7 @@ baseTest('bug-cause lock: product-code edits are denied while a kind:bug task ha
   const io = (text, project = '/srv/bellteam/bots/bot-x') => ({ env: { BELLTEAM_PROJECT: project }, readFileSync: (p) => { assert.equal(p, '/srv/bellteam/state/bug-cause-locks/bot-x.json'); if (text === null) throw new Error('ENOENT'); return text } })
   const on = io(ledger({}))
   for (const f of ['/r/src/a.mjs', '/r/integrations/x/bin/y.ts', 'C:\\r\\src\\a.cs', '/r/src/x.sh']) assert.match(bugLockIssue(f, on), /\[bug-cause-lock\] p1\/t9.*lattice todo cause --plan p1 --task t9 --cause ".*--mitigation .*--followup/, f)
-  for (const f of ['/r/docs/a.mjs', '/r/README.md', '/r/notes.md', '/r/test/a.test.mjs', '/r/src/a.test.ts', '/r/src/a.spec.js', '/r/tests/x.py', '/r/package.json', '/r/src/__tests__/a.js']) assert.equal(bugLockIssue(f, on), null, f)
+  for (const f of ['/r/docs/a.mjs', '/r/README.md', '/r/notes.md', '/r/test/a.test.mjs', '/r/src/a.test.ts', '/r/src/a.spec.js', '/r/tests/x.py', '/r/apps/kitepon-books/tests/mf/test_audit_fixes_mf_sync.py', '/r/apps/kitepon-books/conftest.py', '/r/pkg/foo_test.go', '/r/ios/AppTests/Foo.swift', '/r/src/a.spec.ts', '/r/package.json', '/r/src/__tests__/a.js', 'C:\\r\\ios\\AppTests\\Foo.swift', 'C:\\r\\apps\\kitepon-books\\tests\\mf\\test_a.py']) assert.equal(bugLockIssue(f, on), null, f)
   assert.match(bugLockCommandIssue('echo x > /r/src/a.mjs', on), /bug-cause-lock/); assert.match(bugLockCommandIssue('cat y >> src/a.ts; ls', on), /bug-cause-lock/)
   assert.match(bugLockCommandIssue('echo x | tee src/a.py', on), /bug-cause-lock/); assert.match(bugLockCommandIssue('sed -i s/a/b/ src/a.go', on), /bug-cause-lock/); assert.match(bugLockCommandIssue('bash -c "echo x>src/a.rs"', on), /bug-cause-lock/)
   for (const c of ['cat src/a.mjs', 'grep -n a src/a.mjs', 'node --test test/a.test.mjs', 'echo x > /tmp/probe.txt', 'echo x > docs/a.md', 'sed -n 1,5p src/a.mjs', 'echo x > test/a.test.mjs', 'ls 2>&1', 'echo "a > b" ', 'git status']) assert.equal(bugLockCommandIssue(c, on), null, c)
