@@ -1,0 +1,1 @@
+model { a = module 'a' { metadata { stateless 'trial' } p_run = port 'run' { metadata { entry 'src/a/run.mjs#run' } } } }
