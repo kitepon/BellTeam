@@ -500,7 +500,7 @@ New facade method and child IPC method `launch(input)` (added to `SEAT_CLONES_ME
   - `CLONE_LAUNCH_HELD_MEMORY` / `CLONE_LAUNCH_HELD_SEAT` / `BOT_RATE_LIMIT_WAIT` / `CLONE_UNSUPPORTED` / `CLONE_LAUNCH_FAILED` — forwarded directly from `execution.runClone` / `sendClone` (existing `LaunchGate` memory budget & global limits stay in force; **no per-Bot concurrency cap is added**).
   - `SEAT_CLONES_UNAVAILABLE` — child restarting or neighbor port missing.
 
-**Idempotency**: for `mode: "adhoc"`, `planKey` is deterministic from `origin` and `requestId` (`dm-<deliveryId>` for `dm_offload`, `manual-<requestId>` for `manual`), sanitized to valid Lattice key chars (`[a-z0-9-]`, max 64 chars). Repeating the same `launch` while an active clone already owns that `taskKey` returns the existing `{ accepted: true, cloneId, sessionName, taskKey, reused: true, adhocPlan: true }` instead of spawning a second clone.
+**Idempotency**: for `mode: "adhoc"`, `planKey` is deterministic from `origin` and `requestId` (`dm-<deliveryId>` for `dm_offload`, `manual-<requestId>` for `manual`), sanitized to valid Lattice key chars (`[a-z0-9-]`, max 64 chars). Whenever `requestId` exceeds 56 chars or loses characters during sanitization (C5(2)), `-<sha256_8hex>` is appended so keys never collide. Repeating the same `launch` while an active clone already owns that `taskKey` returns the existing `{ accepted: true, cloneId, sessionName, taskKey, reused: true, adhocPlan: true }` instead of spawning a second clone.
 
 ### 11.2 Two launch modes and personal-chart lifecycle
 
@@ -537,10 +537,11 @@ Stored on the clone record (persisted in `state.json` before sending):
 }
 ```
 
-- When the assignment ends (`settling` after `writeNotes`, `integrating` after `writeNotes`, or `keep` after `writeNotes`), if `reportBack.enabled && !reportBack.sent`, set `outcome` and `pending = true`, persist, and call Body effect `conversation.deliverCloneReport({ botId, cloneId, cloneNumber, taskKey, outcome, evidence, summary, note })`.
+- When the assignment ends (`settling` after `writeNotes`, `integrating` after `writeNotes`, `keep` after `writeNotes`, or `releasing` after `tasks.release`), if `(reportBack.enabled || (adhocPlan && hasUnmergedOrOut)) && !reportBack.sent` (C5(1): always report when an `adhoc` clone ends with unmerged worktree commits, non-empty `out/` deliverables, artifacts, or incomplete status, even if `reportBack: false`), set `outcome` and `pending = true`, persist, and call Body effect `conversation.deliverCloneReport({ botId, cloneId, cloneNumber, taskKey, outcome, evidence, summary, note })`.
 - `summary` is the same bounded plain text as `noteText(clone)` (branch/head/merged-or-left, `out/` folder, retained folder if any, `throughline detail --clone <cloneId>`).
+- **Strict order & retry (C5(3))**: `writeNotes` -> `deliverCloneReport` / `returnOffloadedDm` -> `taskArchiveAdhoc` across `settling`, `integrating`, `keep`, and `releasing`. `adhocArchived` is persisted on the clone record; `folded` waits for any pending report, DM hand-back, or archive before moving to `cleaned`, so transient failures retry on the 60 s `tick`.
 - **Exactly-once delivery**: `conversation` deduplicates on `(cloneId, taskKey, outcome)`. `seat-clones` marks `sent = true, pending = false` (and deletes it at `recycle` / `cleaned`) once accepted; any retryable error leaves `pending = true` and is retried on the 60 s `tick`. Permanent refusal (`BOT_NOT_FOUND`, `MESSAGE_INPUT_INVALID`) logs and clears `pending` so it never spins.
-- When `reportBack.enabled` is `false`, nothing is sent (preserving the v5 "no main-seat wake on ordinary sweep fold" invariant).
+- When `reportBack.enabled` is `false` and the assignment is not an `adhoc` clone with unmerged/`out/`/incomplete state, nothing is sent (preserving the v5 "no main-seat wake on ordinary sweep fold" invariant).
 
 ### 11.5 DM offload retract hand-back (`conversation.returnOffloadedDm`)
 
@@ -555,7 +556,7 @@ Stored on the clone record (persisted in `state.json`):
 }
 ```
 
-- Triggered **only** when `dmOffload` is present, `!dmOffload.returned`, and the task ended **without** `status === 'done'` (`handedBack` / `retracted`, `pending`/`blocked`, `usage_limit`, `kept` before `done`, or `stopped` before `done`).
+- **C4**: triggered on **EVERY** non-`done` terminal exit of an `origin === "dm_offload"` clone (`releasing` spawn/send failure, unstarted `stopped`, `todo retract` / `handedBack`, `pending`/`blocked`, `usage_limit`, `kept` before `done`, or `stopped` before `done`) when `!dmOffload.returned`.
 - Calls Body effect `conversation.returnOffloadedDm({ botId, cloneId, deliveryId, taskKey, reason, note })` so `conversation` routes the original DM back to the main seat via `routeToMain`.
 - Persisted and retried on the 60 s `tick` until accepted (idempotent on `deliveryId`); permanent refusal (`MESSAGE_INPUT_INVALID`, `BOT_NOT_FOUND`, or unknown `deliveryId`) logs and clears `pending`.
 - When the DM task closes with `todo done`, `returnOffloadedDm` is **never** called.

@@ -51,6 +51,22 @@ const moved = (clone, bot) => Boolean(clone.bot.terminalId && bot) && (bot.termi
 
 export const cloneError = code => Object.assign(new Error(code), { code })
 
+const isCloneOrForkSession = value => typeof value === 'string' && (/-clone-[0-9a-f]{12}$/u.test(value) || /-fork-/u.test(value))
+const PERMANENT_DELIVERY = new Set(['MESSAGE_INPUT_INVALID', 'BOT_NOT_FOUND'])
+
+// C5(2): collision-safe Lattice planKey (<= 64 chars) on the seat's personal chart <botId>.
+export function adhocPlanKey(origin, requestId) {
+  const prefix = origin === 'dm_offload' ? 'dm-' : 'manual-'
+  const raw = String(requestId ?? '')
+  const sanitized = raw.toLowerCase().replace(/[^a-z0-9-]+/gu, '-').replace(/-+/gu, '-').replace(/^-|-$/gu, '')
+  const maxBase = 64 - prefix.length
+  const needsHash = raw.length > 56 || sanitized !== raw.toLowerCase() || !sanitized
+  if (!needsHash && sanitized.length <= maxBase) return `${prefix}${sanitized}`
+  const hash = createHash('sha256').update(raw).digest('hex').slice(0, 8)
+  const trimmed = sanitized.slice(0, Math.max(0, maxBase - 9)).replace(/-+$/gu, '')
+  return trimmed ? `${prefix}${trimmed}-${hash}` : `${prefix}${hash}`
+}
+
 export function cloneSessionName(botId, cloneId) {
   const prefixMax = 64 - '-clone-'.length - cloneId.length
   const prefix = botId.length <= prefixMax ? botId
@@ -224,11 +240,13 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   const assignedText = task => {
     if (!task) return null
     const [project, plan, id] = task.taskKey.split('/')
-    return `Your task is ${task.taskKey}${task.title ? ` 「${task.title}」` : ''}. It is already started for you and it is yours: do not run todo start on it. Read its design memo and notes first (bellteam MCP tool lattice, project ${project}: todo show --plan ${plan} --task ${id}), then work. If it is out of your scope or cannot be done, write a todo note and todo retract it.`
+    return `Your task is ${task.taskKey}${task.title ? ` 「${task.title}」` : ''}. It is already started for you and it is yours: do not run todo start on it. Read its design memo and notes first (bellteam MCP tool lattice, project ${project}: todo show --plan ${plan} --task ${id}), then work.${task.prompt ? `\n\n${task.prompt}` : ''} If it is out of your scope or cannot be done, write a todo note and todo retract it.`
   }
   const taskText = clone => [
     `# Clone ${clone.cloneId}`,
     assignedText(clone.task) ?? clone.prompt,
+    clone.dmOffload ? 'This clone was given an offloaded DM. Reply via your task work and close with todo done, or write a todo note and todo retract to hand the original DM back to the main seat.' : '',
+    clone.reportBack?.enabled ? 'The runtime automatically delivers one completion/retract notice with evidence to the parent seat when your task ends.' : '',
     clone.task
       ? 'From this point on, you are a clone seat. Do not start a task the main seat is already working on. After your task you may take further ready tasks with todo start; your task and each one you start are yours. Never start, retract, finish or edit any other task.'
       : 'From this point on, you are a clone seat. Do not start a task the main seat is already working on. Start only ready tasks with todo start; each one you start is yours. Never start, retract, finish or edit a task you did not start.',
@@ -313,7 +331,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   }
 
   // Outside the lock: a launch can take far longer than the lattice effect that asked for it.
-  const launch = clone => {
+  const launchSeat = clone => {
     const state = clone.state
     // Execution launches with the Bot's current model and settings, not the few fields kept in state.
     const run = Promise.resolve().then(async () => execution.runClone({
@@ -387,6 +405,96 @@ export async function createCloneManager({ stateFile, members, lattice, executio
 
   const dispatch = ({ botId, mainRunning, allowSpawn = true, nudgePrompt = '', readyTasks }) => locked(async () =>
     ({ spawnedCloneId: mainRunning === true && allowSpawn ? await spawn(botId, nudgePrompt, readyTasks) : null }))
+
+  // Unified on-demand launch port (README §11) for busy-seat DM offload and manual spawn_clone.
+  const launch = input => locked(async () => {
+    const { botId, callerSession, origin, mode, task, adhoc, reportBack = false, dmOffload } = input ?? {}
+    if (isCloneOrForkSession(callerSession)) throw cloneError('CLONE_RECURSION_REFUSED')
+    if (typeof botId !== 'string' || !botId || !['dm_offload', 'manual'].includes(origin) || !['task', 'adhoc'].includes(mode)) throw cloneError('CLONE_LAUNCH_INVALID')
+    if (origin === 'dm_offload' ? !dmOffload?.deliveryId : Boolean(dmOffload)) throw cloneError('CLONE_LAUNCH_INVALID')
+    if (data.stopped) throw cloneError('AI_STOPPED')
+    if (barred.has(botId)) throw cloneError('BOT_REMOVING')
+    const bot = await members.bot(botId)
+    if (!bot || bot.terminalId && !bot.projectRoot) throw cloneError('BOT_NOT_FOUND')
+
+    let taskKey, title, prompt, planKey = null
+    if (mode === 'task') {
+      if (!task?.project || !task?.plan || !task?.task) throw cloneError('CLONE_LAUNCH_INVALID')
+      taskKey = `${task.project}/${task.plan}/${task.task}`
+      title = task.title ?? task.task
+      prompt = task.note ?? ''
+      if (leaseFor(taskKey)) throw cloneError('TASK_LEASED_TO_CLONE')
+    } else {
+      if (!adhoc?.requestId || !adhoc?.title || !adhoc?.prompt) throw cloneError('CLONE_LAUNCH_INVALID')
+      planKey = adhocPlanKey(origin, adhoc.requestId)
+      taskKey = `${botId}/${planKey}/run`
+      title = adhoc.title
+      prompt = adhoc.prompt
+      const existing = leaseFor(taskKey)
+      if (existing) return { accepted: true, cloneId: existing.cloneId, sessionName: existing.sessionName, taskKey, reused: true, adhocPlan: true }
+    }
+
+    for (const clone of standbys(botId)) {
+      if (moved(clone, bot)) await leaveMoved(clone)
+      else if (clone.bot.harness !== bot.harness) await retire(clone, 'harness_changed')
+    }
+    const warm = await reusable(bot)
+    if (!warm && bot.terminalId) {
+      const probe = await workspace.probe({ botId })
+        .catch(error => ({ ready: false, reason: error.code === 'SEAT_CLONES_IPC_INVALID' ? 'unsupported' : 'unreachable' }))
+      if (!probe?.ready) throw Object.assign(cloneError('CLONE_PROBE_FAILED'), { reason: probe?.reason ?? 'unreachable' })
+    }
+
+    let clone = warm && waiting(warm) ? warm : null
+    const reused = Boolean(clone)
+    if (clone) {
+      clone.reuseIdleSince = clone.idleSince
+      move(clone, 'RESERVE')
+    } else {
+      const cloneId = newId()
+      clone = {
+        cloneId, number: freeNumber(botId), botId, sessionName: cloneSessionName(botId, cloneId),
+        cloneDir: pathIn(bot, botRoot(bot), 'work', '.clones', cloneId),
+        bot: { id: bot.id, project: bot.project, harness: bot.harness, ...(bot.terminalId && { terminalId: bot.terminalId, projectRoot: bot.projectRoot }) },
+        prompt, keys: {}, dropped: [], offered: [taskKey], ...restAssignment(),
+        state: 'reserving', startedAt: now(), turnIds: [],
+      }
+      data.clones[cloneId] = clone
+    }
+    clone.task = { taskKey, title, ...(mode === 'adhoc' ? { prompt, adhocPlan: true, planKey } : {}) }
+    clone.reserved = true
+    clone.offered = [taskKey]
+    clone.prompt = prompt
+    if (mode === 'adhoc') { clone.adhocPlan = { botId, planKey, archived: false }; clone.adhocArchived = false }
+    clone.reportBack = { enabled: Boolean(reportBack), origin, taskKey, outcome: null, pending: false, sent: false }
+    if (origin === 'dm_offload') clone.dmOffload = { deliveryId: dmOffload.deliveryId, taskKey, returned: false, pending: false }
+    await save()
+
+    let answer
+    try {
+      answer = mode === 'adhoc'
+        ? await lattice.taskCreateAdhoc({ botId, planKey, title, prompt, sessionName: clone.sessionName })
+        : await lattice.taskStart({ botId, sessionName: clone.sessionName, taskKey })
+    } catch (error) {
+      log(mode === 'adhoc' ? 'tasks.createAdhoc' : 'tasks.start', clone.cloneId, error.code ?? error.message)
+      if (portAbsent(error)) {
+        await abandon(clone)
+        throw cloneError('SEAT_CLONES_UNAVAILABLE')
+      }
+      return { accepted: true, cloneId: clone.cloneId, sessionName: clone.sessionName, taskKey, reused, adhocPlan: mode === 'adhoc' }
+    }
+    if (!answer?.started) {
+      if (answer?.refused) {
+        log(mode === 'adhoc' ? 'tasks.createAdhoc refused' : 'tasks.start refused', clone.cloneId, taskKey, answer.refused)
+        await abandon(clone)
+        throw Object.assign(cloneError('TASK_NOT_STARTABLE'), { reason: answer.refused })
+      }
+      return { accepted: true, cloneId: clone.cloneId, sessionName: clone.sessionName, taskKey, reused, adhocPlan: mode === 'adhoc' }
+    }
+    const launchedId = await proceed(clone, prompt)
+    if (!launchedId) throw cloneError(stopping(clone) ? 'AI_STOPPED' : 'CLONE_LAUNCH_FAILED')
+    return { accepted: true, cloneId: clone.cloneId, sessionName: clone.sessionName, taskKey, reused, adhocPlan: mode === 'adhoc' }
+  })
 
   const spawn = async (botId, prompt, readyTasks) => {
     const bot = await offerable(botId)
@@ -508,7 +616,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       else await discard(clone)
       return null
     }
-    launch(clone)
+    launchSeat(clone)
     return clone.cloneId
   }
 
@@ -561,6 +669,10 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     if (!clone.heldBack) holdBack(clone.botId, [taskKey])
     clone.heldBack = true
     const { releaseReason, releaseResumed } = clone
+    // C4 + C5(3): on spawn/send refusal, notify DM handback / reportBack, then archive adhoc plan before abandoning.
+    if (!releaseResumed && releaseReason !== 'gone') {
+      await finalizeAssignment(clone, { outcome: releaseReason === 'stopped' ? 'stopped' : 'retracted', reason: releaseReason ?? 'spawn_failed' })
+    }
     // A resumed seat may have left work behind, and a gone seat cannot stand by: both are captured.
     if (releaseResumed || releaseReason === 'gone') {
       delete clone.reserved
@@ -678,7 +790,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       const result = await integration(clone)
       if (failed(result)) return bail(clone, true)
       clone.result = result
-      if (!await writeNotes(clone) || stopping(clone)) return bail(clone, true)
+      if (!await writeNotes(clone) || !await finalizeAssignment(clone) || stopping(clone)) return bail(clone, true)
       clone.recycling = true
       await save()
     } catch (error) {
@@ -703,7 +815,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     clone.pastTaskKeys = [...new Set([...clone.pastTaskKeys ?? [], ...settled.keys])]
     for (const key of settled.keys) keyStep(clone, key, 'END')
     clone.dropped = clone.dropped.filter(key => !settled.dropped.includes(key))
-    for (const field of ['manifest', 'result', 'refusedAt', 'reason', 'reusePrompt', 'settled', 'task', 'reserved', 'heldBack', 'reuseIdleSince', 'releaseReason', 'releaseResumed']) delete clone[field]
+    for (const field of ['manifest', 'result', 'refusedAt', 'reason', 'reusePrompt', 'settled', 'task', 'reserved', 'heldBack', 'reuseIdleSince', 'releaseReason', 'releaseResumed', 'adhocPlan', 'adhocArchived', 'reportBack', 'dmOffload']) delete clone[field]
     Object.assign(clone, { noted: [], handedBack: [], offered: [], complete: false, recycling: false }, restAssignment())
     const keys = keysOf(clone).length
     if (keys) clone.everStarted = true
@@ -782,12 +894,84 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     }
     return true
   }
+  // C5(1): force reportBack whenever an adhoc clone leaves unmerged commits, non-empty out/, artifacts, or incomplete state.
+  const hasUnmergedOrOut = clone => {
+    const worktrees = clone.result?.worktrees ?? clone.manifest?.worktrees ?? []
+    const unmerged = worktrees.some(record => record.outcome === 'left' || record.outcome === 'conflict' || record.outcome === 'refused'
+      || (record.outcome !== 'merged' && record.outcome !== 'unchanged' && (record.dirty || record.dirtyPreserved || (record.commits?.length ?? 0) > 0)))
+    const hasFiles = Boolean(clone.manifest && (workspace.hasArtifacts(clone.manifest) || clone.manifest.outFiles?.length))
+    return unmerged || hasFiles || Boolean(clone.result?.retained) || clone.complete !== true
+  }
+  const assignmentOutcome = (clone, override) => {
+    if (override) return override
+    if (clone.state === 'kept') return 'kept'
+    if (clone.reason === 'usage_limit') return 'usage_limit'
+    if (clone.reason === 'stopped') return 'stopped'
+    return clone.complete === true ? 'done' : 'retracted'
+  }
+  // C4 + C5(3): strict order after writeNotes: deliverCloneReport / returnOffloadedDm -> taskArchiveAdhoc.
+  const finalizeAssignment = async (clone, { outcome: override, reason } = {}) => {
+    let ok = true
+    const outcome = assignmentOutcome(clone, override)
+    const shouldReport = Boolean(clone.reportBack && !clone.reportBack.sent
+      && (clone.reportBack.enabled || (clone.adhocPlan && hasUnmergedOrOut(clone))))
+    if (shouldReport) {
+      clone.reportBack.outcome ??= outcome
+      clone.reportBack.pending = true
+      const evidence = Object.values(clone.keys).map(key => key.evidence).filter(Boolean).join('\n') || null
+      try {
+        await conversation.deliverCloneReport({
+          botId: clone.botId, cloneId: clone.cloneId, cloneNumber: clone.number,
+          taskKey: clone.reportBack.taskKey, outcome: clone.reportBack.outcome,
+          evidence, summary: noteText(clone), note: reason ?? clone.reason ?? null,
+        })
+        clone.reportBack.sent = true
+        clone.reportBack.pending = false
+      } catch (error) {
+        log('deliverCloneReport', clone.cloneId, error.code ?? error.message)
+        if (PERMANENT_DELIVERY.has(error?.code) || error?.permanent === true) clone.reportBack.pending = false
+        else ok = false
+      }
+    }
+    // C4: fire returnOffloadedDm on EVERY non-done terminal exit of a dm_offload clone.
+    if (clone.dmOffload && !clone.dmOffload.returned && outcome !== 'done') {
+      clone.dmOffload.pending = true
+      try {
+        await conversation.returnOffloadedDm({
+          botId: clone.botId, cloneId: clone.cloneId, deliveryId: clone.dmOffload.deliveryId,
+          taskKey: clone.dmOffload.taskKey, reason: reason ?? clone.reason ?? outcome,
+          note: noteText(clone),
+        })
+        clone.dmOffload.returned = true
+        clone.dmOffload.pending = false
+      } catch (error) {
+        log('returnOffloadedDm', clone.cloneId, error.code ?? error.message)
+        if (PERMANENT_DELIVERY.has(error?.code) || error?.permanent === true) clone.dmOffload.pending = false
+        else ok = false
+      }
+    }
+    if (!ok) return false
+    if (clone.adhocPlan && !clone.adhocArchived) {
+      try {
+        const answer = await lattice.taskArchiveAdhoc({ botId: clone.adhocPlan.botId, planKey: clone.adhocPlan.planKey })
+        if (!answer?.archived && !answer?.refused) return false
+        clone.adhocPlan.archived = true
+        clone.adhocArchived = true
+      } catch (error) {
+        log('tasks.archiveAdhoc', clone.cloneId, error.code ?? error.message)
+        if (!portAbsent(error) && error?.permanent !== true) return false
+        clone.adhocPlan.archived = true
+        clone.adhocArchived = true
+      }
+    }
+    return true
+  }
   const keep = async (clone, reason) => {
     clone.keptReason = reason
     clone.retries = 0
     clone.retryAt = now() + RETRY_MS[0]
     move(clone, 'KEEP')
-    await writeNotes(clone)
+    if (await writeNotes(clone)) await finalizeAssignment(clone, { outcome: 'kept', reason })
   }
   // Merge only finished work whose independence Lattice itself verified (§6 Step 2).
   const mergeable = clone => clone.complete === true && !clone.dropped.length && Object.values(clone.keys).every(key => key.verified)
@@ -812,12 +996,13 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       clone.result = result
       if (failed(result)) return keep(clone, conflict ? 'conflict' : 'refused')
     }
-    if (await writeNotes(clone)) move(clone, 'INTEGRATED')
+    if (await writeNotes(clone) && await finalizeAssignment(clone)) move(clone, 'INTEGRATED')
   }
   // A real failure, lease-free: leaves once the merge goes through or whoever resolved it removed the folder.
   const retry = async clone => {
     if (barred.has(clone.botId)) return
     const noted = await writeNotes(clone)
+    if (noted) await finalizeAssignment(clone, { outcome: 'kept', reason: clone.keptReason })
     // While the member is elsewhere nothing is merged.
     if (moved(clone, await members.bot(clone.botId).catch(() => null))) return
     const due = clone.keptReason !== 'capture_failed' && now() >= clone.retryAt
@@ -869,7 +1054,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   const resume = clone => {
     move(clone, 'RESUME')
     if (clone.zeroTurnLaunches >= 3) return giveUp(clone, 'crash_loop')
-    launch(clone)
+    launchSeat(clone)
   }
   const nudge = async (clone, states) => {
     const keys = Object.entries(clone.keys)
@@ -960,6 +1145,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     if (clone.state === 'kept') return retry(clone)
     if (clone.state === 'folded') {
       if (barred.has(clone.botId)) return
+      if (!await finalizeAssignment(clone)) return
       const { state } = await execution.cloneStatus(target(clone))
       if (state === 'unknown') return
       if (state !== 'absent') return execution.stopClone(target(clone), { force: true })
@@ -1121,6 +1307,7 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     onCloneWords,
     held,
     dispatch,
+    launch,
     bind,
     confirm,
     unbind,

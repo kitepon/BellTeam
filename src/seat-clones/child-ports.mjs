@@ -7,7 +7,8 @@ export function createChildPorts(effect) {
     members: { bot: botId => effect('member.bot', { botId }), cancelClone: input => effect('member.cancelClone', input) },
     observe: { activeCounts: published => effect('observe.activeCounts', published) },
     lattice: { taskStates: input => effect('lattice.taskStates', input), taskNote: input => effect('lattice.taskNote', input),
-      taskStart: input => effect('lattice.taskStart', input), taskRelease: input => effect('lattice.taskRelease', input) },
+      taskStart: input => effect('lattice.taskStart', input), taskRelease: input => effect('lattice.taskRelease', input),
+      taskCreateAdhoc: input => effect('lattice.taskCreateAdhoc', input), taskArchiveAdhoc: input => effect('lattice.taskArchiveAdhoc', input) },
     execution: {
       runClone: input => effect('execution.runClone', { input }),
       sendClone: (sessionName, message, options) => effect('execution.sendClone', { sessionName, message, options }),
@@ -17,6 +18,8 @@ export function createChildPorts(effect) {
     conversation: {
       recordCloneTurn: (botId, input) => effect('conversation.recordCloneTurn', { botId, input }),
       releaseCloneDeliveries: (botId, cloneId) => effect('conversation.releaseCloneDeliveries', { botId, cloneId }),
+      deliverCloneReport: input => effect('conversation.deliverCloneReport', input),
+      returnOffloadedDm: input => effect('conversation.returnOffloadedDm', input),
     },
     workspace: {
       META, hasArtifacts, retained,
