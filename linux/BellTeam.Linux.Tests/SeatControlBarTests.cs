@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using Avalonia;
+using Avalonia.Input;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
@@ -51,6 +53,32 @@ public sealed class SeatControlBarTests
         Click(bar, "席の状態");
         await Until(() => HasLine(bar, LinuxStrings.SeatControl_InspectionUnsupported));
         Assert.Equal(0, server.InspectionRequests);
+    });
+
+    [Fact]
+    public Task UnsupportedPlanChipShowsItsTooltipOnHoverWithoutBecomingAButton() => Ui.Run(async () =>
+    {
+        using var server = new SeatServer { Harness = "grok" };
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, server));
+        await workspace.ConnectAsync("http://localhost", listen: false);
+        var bar = new SeatControlBar();
+        var window = new Window { Width = 600, Height = 300, Content = bar };
+        window.Show();
+        bar.Attach(workspace, "b1");
+        var plan = ButtonWith(bar, LinuxStrings.SeatControl_PlanOff);
+        // Hit testing reads the rendered scene, so tick the headless renderer until the chip is on it.
+        Border? host = null;
+        await Until(() =>
+        {
+            Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            host = plan.Bounds.Width > 0 && plan.TranslatePoint(new(plan.Bounds.Width / 2, plan.Bounds.Height / 2), window) is { } centre
+                ? window.InputHitTest(centre) as Border : null;
+            return host?.Child == plan;
+        });
+
+        Assert.Equal(LinuxStrings.SeatControl_PlanUnsupported(workspace.Harnesses.Label("grok")), ToolTip.GetTip(host!));
+        Assert.False(plan.IsHitTestVisible || plan.Focusable);
+        window.Close();
     });
 
     [Theory]
@@ -130,6 +158,7 @@ public sealed class SeatControlBarTests
         private readonly HttpMessageInvoker fallback = new(new FakeServer());
         private Bot bot = new() { Id = "b1", Name = "Seat", DisplayName = "Seat", Harness = "codex", Model = "sol", ReasoningEffort = "medium" };
         public ActiveFallback? Fallback { init => bot = bot with { ActiveFallback = value }; }
+        public string Harness { init => bot = bot with { Harness = value }; }
         public bool AppliedLive { get; init; }
         public bool LegacyServer { get; init; }
         public SeatCapabilityState? SeatState { get; init; }

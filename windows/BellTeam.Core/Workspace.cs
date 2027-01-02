@@ -478,7 +478,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
             {
                 using var streamCts = CancellationTokenSource.CreateLinkedTokenSource(token); refreshFault = null;
                 var connected = false;
-                await foreach (var item in current.EventsAsync(streamCts.Token))
+                await foreach (var (eventName, item) in current.NamedEventsAsync(streamCts.Token))
                 {
                     var hadError = ConnectionError is not null; var recovered = reconnecting is not null;
                     if (recovered && ConnectionError == reconnecting) ConnectionError = null;
@@ -493,7 +493,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
                     else if (typeName == "browser_session_opened") { if (Core.BrowserSessionOpened.From(item) is { } opened) BrowserSessionOpened?.Invoke(opened); }
                     else if (typeName is not null && (typeName.StartsWith("login.") || typeName.StartsWith("session."))) LoginEvent?.Invoke();
                     // Events may have been missed while the stream was down, so the first event after a reconnect reads everything again.
-                    if (recovered || item.EnumerateObject().Any()) { if (GoalEvents.ShouldReload(item, hadError)) GoalEvent?.Invoke(); RequestRefresh(current, token, streamCts, recovered ? EventLists.All : EventListRule.For(item), recovered ? null : EventListRule.ChatsFor(item)); }
+                    if (recovered || item.EnumerateObject().Any()) { if (GoalEvents.ShouldReload(item, hadError, eventName)) GoalEvent?.Invoke(); RequestRefresh(current, token, streamCts, recovered ? EventLists.All : EventListRule.For(item), recovered ? null : EventListRule.ChatsFor(item)); }
                 }
                 stream.Send("ENDED");
             }

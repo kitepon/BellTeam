@@ -147,6 +147,7 @@ public sealed class GoalsWindow : EditorWindow
     private readonly GoalModel goals;
     private IReadOnlyList<GoalSnapshot>? shownSnapshots;
     private (bool, bool, bool, bool, string?) shownFlags;
+    private Button? refreshButton, addButton;
     public GoalModel Model => goals;
     public GoalsWindow(Workspace workspace, IInspectorHost host) : base(AppStrings.GoalViews_GoalsWindow_1, workspace.ConnectionToken)
     {
@@ -169,19 +170,27 @@ public sealed class GoalsWindow : EditorWindow
     }
     private void Render()
     {
-        // The server pushes an event for almost everything; rebuilding only on a real change keeps a text selection alive.
-        var flags = (goals.Loading, goals.Loaded, goals.NeedsRefresh, goals.Mutating, goals.ErrorText);
-        if (shownSnapshots is not null && flags == shownFlags && shownSnapshots.SequenceEqual(goals.Snapshots)) return;
+        // The server pushes an event for almost everything; background reloads after initial load update buttons in place so open menus and clicks survive.
+        var flags = (goals.Loaded ? false : goals.Loading, goals.Loaded, goals.NeedsRefresh, goals.Mutating, goals.ErrorText);
+        if (shownSnapshots is not null && flags == shownFlags && shownSnapshots.SequenceEqual(goals.Snapshots))
+        {
+            if (refreshButton is not null) refreshButton.IsEnabled = !goals.Loading && !goals.Mutating;
+            if (addButton is not null) addButton.IsEnabled = !goals.Busy;
+            return;
+        }
         shownSnapshots = goals.Snapshots; shownFlags = flags;
+        refreshButton = null; addButton = null;
         Body.Children.Clear();
         var header = new DockPanel { Margin = new Thickness(0, 0, 0, 18) };
         var tools = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 0, 0) };
         var refresh = GoalUi.Round("", AppStrings.GoalViews_Render_1, filled: true); refresh.IsEnabled = !goals.Loading && !goals.Mutating; refresh.Click += (_, _) => _ = goals.LoadListAsync(Token);
+        refreshButton = refresh;
         tools.Children.Add(refresh);
         var candidates = goals.CurrentSnapshots.Where(snapshot => snapshot.Availability == GoalAvailability.Available && snapshot.Goal is null && snapshot.Capabilities.Create && snapshot.FieldCapabilities.Create.Objective).ToArray();
         if (candidates.Length != 0)
         {
             var add = GoalUi.Round("", AppStrings.GoalViews_Render_2, filled: false, chevron: candidates.Length > 1 ? "" : null); add.IsEnabled = !goals.Busy;
+            addButton = add;
             add.Click += (_, _) =>
             {
                 if (candidates.Length == 1) { Edit(candidates[0], "create"); return; }

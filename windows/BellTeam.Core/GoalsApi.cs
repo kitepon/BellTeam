@@ -182,11 +182,13 @@ public sealed class GoalEditorModel(GoalSnapshot selection, string action, strin
 public static class GoalEvents
 {
     private static readonly HashSet<string> Quiet = ["updates", "settings", "setup", "ai-control", "bots", "browser_session_opened", JobTitles.Topic];
-    private static readonly HashSet<string> Topics = ["timeline", "queue", "bots", "rooms", "owner", "settings", "requests", "questions", "ai-control", "setup", "schedules", "updates", "seat_approvals", JobTitles.Topic];
+    private static readonly HashSet<string> Topics = ["timeline", "queue", "bots", "rooms", "owner", "settings", "requests", "questions", "ai-control", "setup", "schedules", "updates", "seat_approvals", "browser", JobTitles.Topic];
     private static readonly HashSet<string> Scoped = ["timeline", "queue", "requests", "questions", "schedules"];
-    public static bool ShouldReload(JsonElement item, bool refreshFailing)
+    public static bool ShouldReload(JsonElement item, bool refreshFailing) => ShouldReload(item, refreshFailing, null);
+    public static bool ShouldReload(JsonElement item, bool refreshFailing, string? eventName)
     {
         var type = item.ValueKind == JsonValueKind.Object && item.TryGetProperty("type", out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        type ??= eventName;
         if (type is not null && Quiet.Contains(type)) return false;
         return type != "messages" || !Targeted(item) || refreshFailing;
     }
