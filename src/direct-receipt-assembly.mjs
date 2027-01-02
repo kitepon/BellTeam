@@ -68,7 +68,7 @@ export function directFailureReport(error, context) {
 
 // Durable receive is independent of AI admission; only saved new IDs reach execution.
 export function createDirectReceiptAssembly({ root, bots, assets, legacy, conversation, transport, aiControl,
-  exchangeMutex, executionReady = () => true, environmentReady = null, forwardSource = async () => null, onMessage, onError = error => console.error(error), onLogCorruption = null, machineRow = null, cloneRoute = null }) {
+  exchangeMutex, executionReady = () => true, environmentReady = null, forwardSource = async () => null, onMessage, onError = error => console.error(error), onLogCorruption = null, machineRow = null, cloneRoute = null, routing = null, seatClones = null }) {
   // message-receipt.md "Close at Body shutdown": stop() ends dispatching, close() ends writing. Neither awaits a turn.
   let requested = false, draining = null, unwatchQueue = null, stopped = null
   const lifecycle = createRunner(lifecycleMachine)
@@ -263,7 +263,7 @@ export function createDirectReceiptAssembly({ root, bots, assets, legacy, conver
     }
   }
   const receipts = new DurableMessageReceipts({ root, bots, assets, dispatch, forwardSource, onMessage, deferred: botId => stopping() || awaiting.has(botId),
-    onPending: requestDrain, onError: report, onLogCorruption, machineRow, cloneRoute,
+    onPending: requestDrain, onError: report, onLogCorruption, machineRow, cloneRoute, routing, seatClones,
     judgeLimitWait: (botId, options) => transport.judgeLimitWait(botId, options) })
   const capture = (method, input) => conversation?.captureReceipt(method, input)
   const messenger = Object.assign(Object.create(legacy), {

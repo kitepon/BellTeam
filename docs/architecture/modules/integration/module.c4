@@ -762,6 +762,10 @@ views {
     integration.seat -> members 'profile tools configure without handoff'
     integration.seat -> integration.assembly 'clone images skip the tray and go back to the clone at once'
     integration.seat -> integration.http 'call bridge: caller id is the Bot id'
+    integration.seat -> seat-clones 'spawn_clone (main seat only; clone/fork -> CLONE_RECURSION_REFUSED): p_clone_launch launch({origin:"manual", mode:"task"|"adhoc"})'
+    integration.assembly -> conversation 'wires usage routingConfig + seat-clones p_clone_launch for busy-seat DM offload'
+    integration.facades -> lattice 'seat-clones effects: lattice.taskCreateAdhoc, lattice.taskArchiveAdhoc'
+    integration.facades -> conversation 'seat-clones effects: conversation.deliverCloneReport, conversation.returnOffloadedDm'
   }
 
   dynamic view integration_model_handoff {

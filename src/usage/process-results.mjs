@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import { canonicalFallbackPatterns, rateLimitFallbackRecordValid } from '../feature-settings.mjs'
+import { canonicalFallbackPatterns, rateLimitFallbackRecordValid, routingPublicValid, routingRuntimeConfigValid } from '../feature-settings.mjs'
 import { usageMethods } from './process-schema.mjs'
 import { usageProjectionRecordValid, usageSettingValid, usageConfigurationValid, usageFeatureIdsValid } from './projection.mjs'
 import { backgroundRecordValid } from './background-agent-settings.mjs'
@@ -45,6 +45,9 @@ export function usageResultValid(method, value, params = {}) {
   if (method === 'settings.updateRateLimitFallback') return rateLimitFallbackRecordValid(value)
     // As sent (an older usage child) or with old Antigravity names rewritten.
     && (isDeepStrictEqual(value.patterns, params.patterns) || isDeepStrictEqual(value.patterns, canonicalFallbackPatterns(params.patterns)))
+  if (method === 'settings.routing') return routingPublicValid(value)
+  if (method === 'settings.updateRouting') return exact(value, ['routing', 'setting']) && routingPublicValid(value.routing) && usageSettingValid(value.setting) && value.setting.id === 'routing'
+  if (method === 'settings.routingRuntimeConfig') return routingRuntimeConfigValid(value)
   if (method === 'settings.backgroundAgent') return backgroundRecordValid(value)
   if (method === 'settings.updateBackgroundAgent') return backgroundRecordValid(value) && value.selection !== null
     && ['harness', 'model', 'reasoningEffort'].every(key => value.selection[key] === params[key])

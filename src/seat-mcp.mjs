@@ -332,6 +332,10 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
       }
       if (fork && forkWritesProject(call.params.name, call.params.arguments)) throw new Error(`FORK_PROJECT_WRITE_REFUSED: ${call.params.name}`)
       if (clone && cloneRefusal(call.params.name)) throw new Error(`CLONE_MAIN_MUTATION_REFUSED: ${call.params.name}`)
+      // C7 dual recursion guard: refuse both forks and clones before entering spawn_clone.
+      if (call.params.name === 'spawn_clone' && (fork || clone || isCloneSessionName(seatName) || (typeof seatName === 'string' && seatName.includes('-fork-')))) {
+        throw Object.assign(new Error('CLONE_RECURSION_REFUSED'), { code: 'CLONE_RECURSION_REFUSED', status: 403, effect: 'not_started' })
+      }
       let handoffMetadata = null
       const scopedTools = scoped(fullExtra.signal)
       // The handoff captures the calling turn, and a clone's turn is not the main seat's: a clone takes the plain configure path.
@@ -346,7 +350,7 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
         handoffMetadata = result.handoffMetadata
         return result.value
       } : scopedTools.configure
-      const value = await runTool(from, () => callBellTeamTool({ ...scopedTools, configure, signal: fullExtra.signal, name: call.params.name, arguments: call.params.arguments, from, ...(clone && { clone }) }))
+      const value = await runTool(from, () => callBellTeamTool({ ...scopedTools, configure, signal: fullExtra.signal, name: call.params.name, arguments: call.params.arguments, from, callerSession: executionSource?.sourceSession ?? seatName, ...(clone && { clone }) }))
       const image = value?.[MCP_IMAGE]
       return { content: [{ type: 'text', text: JSON.stringify(value) }, ...(image ? [{ type: 'image', ...image }] : [])],
         ...(handoffMetadata && !fullExtra.signal.aborted ? { _meta: { 'ai.aiterm/handoff.v1': handoffMetadata } } : {}),

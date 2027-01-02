@@ -137,7 +137,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
     notify: item => callEffect('question.answered', { botId: item.botId, message: ownerAnswerMessage(item), ...(item.cloneId ? { cloneId: item.cloneId } : {}) }) })
   const assertOpen = (method, actor) => {
     if (projectionBehind()) throw usageError('USAGE_PROJECTION_UNAVAILABLE')
-    if (!initialized && settingsReady && !stopped && actor.kind === 'system' && ['settings.list', 'settings.configuration', 'settings.setError', 'settings.backgroundAgent', 'settings.memoryBudget'].includes(method)) return
+    if (!initialized && settingsReady && !stopped && actor.kind === 'system' && ['settings.list', 'settings.configuration', 'settings.setError', 'settings.backgroundAgent', 'settings.memoryBudget', 'settings.routing', 'settings.routingRuntimeConfig'].includes(method)) return
     if (stopped || !initialized || !accepting) throw usageError('USAGE_UNAVAILABLE')
   }
   const getOwned = (service, id, actor, code) => {
@@ -151,6 +151,9 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
     'settings.update': ({ id, input }, actor) => settings.update(id, input, { secretRequests, botId: actor.botId, allowSecretValues: actor.kind === 'owner' }),
     'settings.rateLimitFallback': () => rateLimitFallback.configuration(),
     'settings.updateRateLimitFallback': input => rateLimitFallback.update(input),
+    'settings.routing': () => settings.routingPublic(),
+    'settings.updateRouting': input => settings.updateRouting(input),
+    'settings.routingRuntimeConfig': () => settings.routingRuntimeConfig(),
     'settings.backgroundAgent': () => backgroundAgent.configuration(),
     'settings.updateBackgroundAgent': input => backgroundAgent.update(input),
     'settings.memoryBudget': () => memoryBudget.configuration(),

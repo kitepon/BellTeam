@@ -112,7 +112,7 @@ test('cloudflareの設定は、席（内部HTTP）からは拒否され、Owner�
   const refused = await call(seat, 'cloudflare')
   assert.deepEqual([refused.status, refused.body.error], [403, 'SETTINGS_FEATURE_OWNER_ONLY'])
   assert.deepEqual(updates.map(([id]) => id), ['cloudflare'], 'only the Owner route reached settings')
-  assert.equal((await call(seat, 'routing')).status, 200)
+  assert.equal((await call(seat, 'routing')).status, 403)
 })
 
 test('usageのMCP公開登録は説明/schemaと全7handlerを持ち、Bot本人の入力と結果を保持する', async () => {

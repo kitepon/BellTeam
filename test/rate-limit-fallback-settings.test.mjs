@@ -232,7 +232,7 @@ test('settings errors carried over the Usage IPC answer with a sentence in the c
   for (const [id, body, code, key] of [
     ['openCodeCredit', { enabled: true }, 'FEATURE_UNCONFIGURED', 'feature.unconfigured'],
     ['openCodeCredit', { values: { apiKey: 'a b' } }, 'FEATURE_VALUE_INVALID', 'feature.valuesFormat'],
-    ['routing', { bogus: 1 }, 'FEATURE_INPUT_INVALID', 'feature.changeFormat'],
+    ['openCodeCredit', { bogus: 1 }, 'FEATURE_INPUT_INVALID', 'feature.changeFormat'],
   ]) for (const language of [undefined, 'ja', 'en', 'fr'])
     assert.deepEqual(await patch(id, body, language), { error: code, message: message(key, {}, language) }, code + ' ' + language)
   await parent.control('quiesce')

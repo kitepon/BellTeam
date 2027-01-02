@@ -143,6 +143,7 @@
     "test/fcm-notifications.test.mjs",
     "test/feature-settings-i18n.test.mjs",
     "test/feature-settings.test.mjs",
+    "test/routing-settings.test.mjs",
     "test/fixtures/usage-channel-child.mjs",
     "test/fixtures/usage-runtime-child.mjs",
     "test/harness-auth-slots-usage.test.mjs",
