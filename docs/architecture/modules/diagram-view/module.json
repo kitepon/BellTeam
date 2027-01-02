@@ -10,6 +10,7 @@
     "src/diagram-view-entry.mjs",
     "scripts/probe-diagram-view-runtime.mjs",
     "test/diagram-view.test.mjs",
-    "test/diagram-view-ipc.test.mjs"
+    "test/diagram-view-ipc.test.mjs",
+    "test/fixtures/diagram-view-child.mjs"
   ]
 }
