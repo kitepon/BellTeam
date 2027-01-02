@@ -586,3 +586,67 @@ Stored on the clone record (persisted in `state.json`):
 | Old `lattice` without `tasks.createAdhoc` | `mode: "adhoc"` refuses cleanly with `SEAT_CLONES_UNAVAILABLE` (no folder, no task); `mode: "task"` continues to work |
 | Old `conversation` without `deliverCloneReport` / `returnOffloadedDm` | `pending` stays set and retries on `tick` until Body/neighbor upgrades; no task or worktree is lost |
 | Old `seat-clones` child without `launch` | `spawn_clone` and DM offload receive `SEAT_CLONES_IPC_INVALID` -> `not_started` (DM falls back to main seat as today) |
+
+## 12. Reclaiming clone folders (design for audit, not yet implemented)
+
+Replaces the "retain the whole folder" rule of §6 Step 3 for loose files, and adds the clean-up of folders nobody owns. §6 is rewritten to match when this ships.
+
+### 12.1 Cause (measured on the server, 2027-01-02)
+
+31 folders named `<12hex>` held about 3.5 GiB. All 18 worktrees found under their `repos/` were clean with no commit missing from a remote. Loose files beside the worktrees (test logs, PR bodies, scripts, or a real `out/` directory in early folders) make `retained()` keep the **whole** folder, worktrees and dependency caches included. The note asks "whoever takes the work" to remove it, and 24 h after `cleaned` the record is deleted (`RETENTION_MS`), so nothing points at the folder again. `state.json` is not readable from the seat, so how many of the 31 still have a record was not checked; a few have no loose file and are not explained by this rule. The sweep of §12.4 covers them without needing the reason.
+
+### 12.2 Ownership
+
+| Path | Owner | Automatic removal |
+| --- | --- | --- |
+| `<project>/work/.clones/<12hex>` holding `.bellteam-clone/` | `seat-clones` | Yes, by `workspace.reclaim` only |
+| Any other entry of `work/.clones` (hand-made clones such as `bt-main`) | The Bot that made it | Never |
+| `work/clone-out/<cloneId>/` (deliverables) | The Bot; retention is outside this module | Never |
+
+### 12.3 One operation: `workspace.reclaim(cloneDir)`
+
+Run as the seat user. It loses nothing, in this order:
+
+1. No `.bellteam-clone/` -> do nothing.
+2. `capture(cloneDir)` as in §6 Step 1: dirty work becomes a safety commit on the clone branch, unreferenced commits are pinned under `refs/clone-kept/`. A failure leaves the folder untouched.
+3. If the manifest has `repositories` or `skipped` entries (content whose commits cannot be proven safe) -> leave the folder, answer `{removed:false, reason}`.
+4. Move every loose file (a manifest file outside the inspected worktrees, links as links) to `work/clone-out/<cloneId>/left/<relativePath>` with `rename`. Never overwrite: an existing target stops the operation with the folder kept. A repeat moves only what is still there.
+5. `cleanup` as today: remove recorded worktrees, `git branch -d` merged branches only (never `-D`), remove the folder.
+
+Unmerged work therefore survives as branches and refs in the source repository and as files in `clone-out`. Files git ignores inside a recorded worktree are deleted, as the normal fold already does.
+
+### 12.4 Who calls it
+
+| Trigger | Eligibility (all must hold) |
+| --- | --- |
+| `folded` -> `cleaned` (replaces `workspace.cleanup(retain)`) | As today: report/hand-back/archive delivered, `execution.cloneStatus` = `absent` |
+| Orphan sweep: at child start, then every 24 h from `tick` | Folder listed by `workspace.list()`; **no record of any state** has that `cloneId`; `execution.cloneStatus` for its session = `absent`; Bot registered and local |
+
+`workspace.list() -> [{botId, cloneId}]` (new effect, answered by the Body): `<12hex>` directories under each registered local Bot's `work/.clones`.
+
+Concurrency:
+
+- A record is saved before its folder is created, and ids are random, so a folder without a record can never be claimed later. Both checks are read after listing.
+- A record in any state (`spawning` to `standby`, `kept`, `folded`) excludes the folder, whatever the task leases say. `kept` folders stay until the existing `kept` rules end them.
+- `cloneStatus` comes from `execution`'s own clone registry, so a lost or reset `state.json` does not make a live seat look orphaned. `unknown` skips the folder until the next sweep.
+- The workspace port already runs one operation per folder at a time. The sweep holds no manager lock during `reclaim`.
+
+### 12.5 Protocol, notes and mixed versions
+
+- `SEAT_CLONES_EFFECTS` gains `workspace.list` and `workspace.reclaim`. New names, not options of `cleanup`: an old Body rejects them and keeps the folder, instead of an old `cleanup` deleting loose files.
+- The task note says where loose files went (`clone-out/<cloneId>/left/`) instead of "remove it after taking the files"; "Folder retained" is said only for `repositories` / `skipped`.
+- A failed `reclaim` on a `folded` clone is retried by `tick`, as a failed cleanup is today.
+- `shortcut:` the orphan sweep covers local Bots only (the growth is on the server disk); list terminal folders when a terminal's disk needs it. The fold-time `reclaim` runs on terminals too.
+- The existing backlog is cleared by the first sweep. No separate migration or manual deletion.
+
+### 12.6 Guards (`SECTION guards`)
+
+| Guard | Protects | Self-exit |
+| --- | --- | --- |
+| `.bellteam-clone/` required, `<12hex>` name | Wrong target (hand-made clones) | Never ours to remove |
+| Record present or seat not `absent` | Data loss (live writer) | The record folds, the seat closes, the next sweep takes it |
+| `repositories` / `skipped` keep the folder | Data loss (unpublished commits) | Gone once its owner removes that content; the next sweep takes the folder |
+
+### 12.7 Tests for the implementation slice
+
+Loose file + clean merged worktree -> moved, folder gone; dirty or unmerged worktree -> commit reachable after removal; nested repository -> folder kept; folder with a record, with a live seat, or without `.bellteam-clone/` -> untouched; second run is a no-op.
