@@ -871,7 +871,7 @@ Contract: [diagrams README](../diagrams/README.md) "Daily work" and "Mismatches 
 - **Per-chart state** (replaces single-file `diagram-snapshot.json` / `diagram-snapshot-delivered.json`):
   - Placed snapshot: `<stateDir>/diagram-snapshots/<projectId>.json`
   - Delivery record: `<stateDir>/diagram-snapshots/<projectId>.delivered.json`
-  - Seat work directory (cache, safe to delete): `<root>/shared/tools/diagrams-snapshot/<projectId>/` (`repo/` and `snapshot.json` inside; isolated per chart so concurrent or multiple bound repos never collide).
+  - Seat work directory (cache, safe to delete): `<root>/shared/tools/diagrams-snapshot/<projectId>/` (`repo/`, `snapshot.json` and `boot` inside; isolated per chart so concurrent or multiple bound repos never collide). Here and in `shared/tools/diagrams-read/`, a `repo/` last used before the current boot is removed and rebuilt: git does not fsync, so a power loss can leave zero-byte refs and files.
 - **Per-chart `LATTICE_DIAGRAM_SNAPSHOT` (`src/lattice/cli.mjs` `envOf(id)` and `src/lattice-entry.mjs`)**:
   - `createLatticeCli({ diagramEnv = () => ({}) })` invokes `diagramEnv(id)` with the chart's `projectId` (or `null` for global host commands such as `charts list`, `charts source`, `diagrams fetch`).
   - `snapshots.env(id)` checks `LATTICE_PROJECT_ID.test(id)` and `existsSync(join(snapshotsDir, `${id}.json`))`; returns `{ LATTICE_DIAGRAM_SNAPSHOT: <path> }` only when that chart's own snapshot exists, else `{}`.
