@@ -289,7 +289,9 @@ internal sealed class LatticeDiagramView : Grid
         var from = points[(points.Count - 1) / 2]; var to = points[(points.Count - 1) / 2 + 1];
         var label = new Border { Child = Text(text, 11, Ink), Background = Brush(Colors.White, 0xE6), CornerRadius = new CornerRadius(4), Padding = new Thickness(3, 0, 3, 0), IsHitTestVisible = false };
         label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        Canvas.SetLeft(label, (from.X + to.X - label.DesiredSize.Width) / 2); Canvas.SetTop(label, (from.Y + to.Y - label.DesiredSize.Height) / 2); canvas.Children.Add(label);
+        // Above a level line: a long label centred on it hides the line and its arrow head.
+        var top = from.Y == to.Y ? from.Y - label.DesiredSize.Height - 1 : (from.Y + to.Y - label.DesiredSize.Height) / 2;
+        Canvas.SetLeft(label, (from.X + to.X - label.DesiredSize.Width) / 2); Canvas.SetTop(label, top); canvas.Children.Add(label);
     }
 
     // The list of the part pressed; without one, what touches the whole module (diagram.related and diagram.tasks).
