@@ -328,7 +328,7 @@ internal sealed class LatticeDiagramView : Grid
         }
         var narrow = Bounds.Width < 520;
         sheet.HorizontalAlignment = narrow ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
-        var glass = Glass(new ScrollViewer { Content = body, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled }, 18, new Thickness(14), 0xFA);
+        var glass = Glass(new ScrollViewer { Content = body, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled }, 18, new Thickness(14), 0xFF);
         glass.Margin = new Thickness(8); glass.Width = narrow ? double.NaN : 360; glass.MaxHeight = Math.Max(160, Bounds.Height * .7);
         AutomationProperties.SetAutomationId(glass, "lattice-diagram-sheet");
         sheet.Content = glass;
