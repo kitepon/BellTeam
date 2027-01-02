@@ -1,7 +1,7 @@
 import './helpers/no-live-root.mjs'
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs'
 import { chmod, lstat, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises'
 import { createRequire, syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
@@ -331,11 +331,11 @@ test('core.nudge: a task the main seat started on a switched-off chart allows a 
   x.cli.tokens.beta = 2
   await x.core.nudge({ projectIds: ['alpha'] }, effect)
   assert.equal(dispatched, 1)
-  // More charts than one pool turn holds: the starts still ask K2 once for all of them (the late notice is the other K2 of a tick).
+  // More charts than one pool turn holds: the starts ask K2 once for all of them (the daily connection check reads the charts only when it is due).
   for (let i = 0; i < 18; i++) { x.cli.charts.push(`c${i}`); x.cli.tokens[`c${i}`] = 1; x.cli.reads[`c${i}`] = readOf([]) }
   const probes = x.count(SOURCE)
   await x.core.nudge({ projectIds: ['alpha'] }, effect)
-  assert.deepEqual([dispatched, x.count(SOURCE) - probes], [2, 2])
+  assert.deepEqual([dispatched, x.count(SOURCE) - probes], [2, 1])
 })
 
 function rig(extra = {}) {
@@ -353,7 +353,7 @@ function rig(extra = {}) {
     setting: { state: 'valid', botId: 'bot-7b140b27' }, async coordinator() { return cli.setting },
     async setName(id, name, from) { cli.named.push([id, name, from]); cli.metas[id] = { ...cli.metas[id], name }; cli.tokens[id] = Number(cli.tokens[id] ?? 0) + 1 }, // K1: an identity change moves the token
     async migrateLegacy() { return { names: 0, record: false } },
-    news: {}, async readNewsRecord() { return cli.news }, async writeNewsRecord(value) { cli.news = JSON.parse(JSON.stringify(value)) },
+    audit: {}, async readAuditRecord() { return structuredClone(cli.audit) }, async writeAuditRecord(value) { cli.audit = structuredClone(value) },
     archived: [], archiveReply: { exitCode: 0, stdout: '{"archived":[]}', stderr: '' }, record: {},
     hold: {}, async readRetractHoldRecord() { return structuredClone(cli.hold) }, async writeRetractHoldRecord(value) { cli.hold = structuredClone(value) },
     async readArchiveRecord() { return structuredClone(cli.record) }, async writeArchiveRecord(value) { cli.record = structuredClone(value) },
@@ -1293,21 +1293,24 @@ test('mcp: one tool with a strict schema; the handler runs the chart for the cal
     { from: 'bot-a', projectId: 'p', args: [], input: null, name: '工程' }])
 })
 
-test('core: a snapshot with waiters and addedBy passes the parent validator (older bodies take them as optional keys), and the news record is its own 0600 file', async () => {
+test('core: a snapshot with waiters and addedBy passes the parent validator (older bodies take them as optional keys), and the connection check record is its own 0600 file', async () => {
   const x = rig()
   x.cli.reads.alpha = readOf([planMember({ tasks: [{ task_id: 't1' }], states: [['t1', 'pending']], events: [ev('plan', 't1', 'bot-a', 0), ev('add', 't1', 'bot-b', 1)] })],
     { waiters: [{ plan_key: 'p1', task_id: 't1', waiters: [{ project_id: 'other', plan_key: 'q', task_id: 'w', title: 'W', lane: 'bot-b', status: 'pending', kind: 'task', state: 'open', reason: 'r', since: at(2), event_digest: 'd' }] }] })
   const snapshot = await x.chart()
   validateLatticeResult('chart', snapshot)
   assert.deepEqual([snapshot.cards[0].addedBy, snapshot.cards[0].waiters, snapshot.externals.map(item => item.id)], ['bot-b', [{ ref: 'other:q/w', reason: 'r', since: at(2) }], ['other:q/w']])
-  assert.equal(JSON.stringify(snapshot).includes('target_content_digest'), false, 'the news side list never rides the snapshot')
+  assert.equal(JSON.stringify(snapshot).includes('target_content_digest'), false, 'the side list of entry states never rides the snapshot')
   const stateDir = await mkdtemp(join(tmpdir(), 'lattice-news-'))
   try {
     const cli = createLatticeCli({ stateDir, bin: '/nonexistent' })
-    assert.deepEqual(await cli.readNewsRecord(), {})
-    await cli.writeNewsRecord({ 'a/p/t/r': { state: 'open', content: null } })
-    assert.deepEqual(JSON.parse(readFileSync(join(stateDir, 'connection-news.json'), 'utf8')), { 'a/p/t/r': { state: 'open', content: null } })
-    assert.equal((await lstat(join(stateDir, 'connection-news.json'))).mode & 0o777, 0o600)
+    assert.deepEqual(await cli.readAuditRecord(), {})
+    await cli.writeAuditRecord({ lastCollectedAt: 1 })
+    assert.deepEqual(JSON.parse(readFileSync(join(stateDir, 'connection-audit.json'), 'utf8')), { lastCollectedAt: 1 })
+    assert.equal((await lstat(join(stateDir, 'connection-audit.json'))).mode & 0o777, 0o600)
+    writeFileSync(join(stateDir, 'connection-news.json'), '{}')
+    await cli.removeNewsRecord()
+    await assert.rejects(lstat(join(stateDir, 'connection-news.json')), { code: 'ENOENT' })
   } finally { await rm(stateDir, { recursive: true, force: true }) }
 })
 
@@ -1764,7 +1767,7 @@ test('F43: a sweep with {} applies the switches itself and lists once, wait aler
   }
   const core = createLatticeCore({ cli, firstNudgeMs: 0, log: () => {} })
   assert.equal((await core.nudge({}, effect)).charts, 0)
-  assert.equal(count('charts list'), 1, 'every switch OFF and no process wait: the late-task notice (L32) still lists once')
+  assert.equal(count('charts list'), 1, 'every switch OFF and no process wait: the daily connection check still lists once')
   assert.equal(count('todo waits'), 0, 'no reminder sweep and no wait-alert checks')
   switches = { default: true, charts: { beta: false } }
   assert.equal((await core.nudge({}, effect)).charts, 1)

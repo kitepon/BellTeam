@@ -402,61 +402,9 @@ test('nudge a509: a child answers the ticks of its first 3 minutes with the empt
   assert.doesNotThrow(() => validateLatticeResult('nudge', empty), 'the empty result is a valid nudge result')
   clock.now = 1_000_000 + 180_000
   assert.deepEqual(await core.nudge({ projectIds: [] }, effect), empty)
-  assert.deepEqual(calls, ['aiControl.read', 'schedules.read', 'list'], 'a tick with all charts OFF reads the stop switch, the process waits (L30) and the chart list of the late-task notice (L32)')
+  assert.deepEqual(calls, ['aiControl.read', 'schedules.read', 'readAuditRecord'], 'a tick with all charts OFF reads the stop switch, the process waits (L30) and the record of the daily connection check')
   await core.nudge({ projectIds: ['alpha', 'beta'] }, effect).catch(() => {})
   assert.ok(calls.length > 0, 'at 3 minutes the sweep starts (it reaches for the CLI)')
-})
-
-// Connection news (README L26): first sight silent; a different state or content digest is ONE line in the lane's one message; the record advances only on an accepted send or an Owner lane.
-test('news: first sight is recorded silently; a state or content change is one line in the lane\'s one sweep message; the record advances only on an accepted send', async () => {
-  const record = { value: {} }, io = { read: async () => record.value, write: async value => { record.value = JSON.parse(JSON.stringify(value)) } }
-  const sent = [], accept = { value: 'running' }
-  const effect = async (method, params) => /^(turns\.lastEndedAt|clones\.|aiControl\.)/.test(method) ? Promise.reject(new Error('old body')) : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: { 'bot-a': 'idle', 'bot-b': 'idle' } } : (sent.push(params), { delivery: accept.value })
-  const item = (extra = {}) => ({ cardId: 'p1/t1', ref: 'other/q/x', kind: 'task', state: 'open', reason: null, content: 'c1', targetTitle: 'X', chartName: 'Other', ...extra })
-  const chart = (items, cards = [{ id: 'p1/t1', plan: 'p1', taskId: 't1', title: 'T1', state: 'pending', lane: 'bot-a' }], extra = {}) => ({ projectId: 'alpha', createdBy: 'bot-b', cards, news: items, verified: true, ...extra })
-  const go = items => nudgeSweep([chart(items)], { laneOf: laneResolver(members), log() {}, effect, news: io })
-  await go([item()])
-  assert.deepEqual([sent.length, record.value['alpha/p1/t1/other/q/x']], [0, { state: 'open', content: 'c1' }], 'first sight: recorded, nothing sent')
-  await go([item({ content: 'c1' })])
-  assert.equal(sent.length, 0, 'same state and digest: nothing')
-  accept.value = 'failed'
-  await go([item({ state: 'gone', reason: 'target_retired' })])
-  assert.equal(sent.length, 1)
-  assert.equal(record.value['alpha/p1/t1/other/q/x'].state, 'open', 'not accepted: the record has not advanced')
-  accept.value = 'running'
-  const out = await go([item({ state: 'gone', reason: 'target_retired' })])
-  assert.deepEqual([sent.length, sent[1].target, out.prompted], [2, 'bot-a', 1])
-  assert.ok(sent[1].message.startsWith('Lattice: something a task of yours is connected to has changed.\n') && sent[1].message.includes('- p1/t1 「T1」 is connected to other/q/x 「X」 (Other): the target was retired'), sent[1].message)
-  assert.ok(!sent[1].message.includes('can start now'), 'a pending card gets no start line')
-  assert.deepEqual(record.value['alpha/p1/t1/other/q/x'], { state: 'gone', content: 'c1' })
-  await go([item({ state: 'gone', reason: 'target_retired' })])
-  assert.equal(sent.length, 2, 'one line per change: the accepted record is not told again')
-  await go([item({ state: 'open', content: 'c2' })])
-  assert.equal(sent.length, 3)
-  assert.ok(sent[2].message.includes('the target was reopened: the task waits again; its content also changed'), sent[2].message)
-  await go([item({ state: 'open', content: 'c3' })])
-  assert.ok(sent[3].message.includes("the target's content changed (title, done condition, lane or split)") && !sent[3].message.includes('reopened'), sent[3].message)
-  await go([item({ state: 'open', content: null })])
-  assert.equal(sent.length, 4, 'a null digest (target unread) is no change and keeps the record\'s digest')
-  assert.equal(record.value['alpha/p1/t1/other/q/x'].content, 'c3')
-  const ready = [{ id: 'p1/t1', plan: 'p1', taskId: 't1', title: 'T1', state: 'ready', lane: 'bot-a' }]
-  await nudgeSweep([chart([item({ state: 'settled', reason: 'target_done', content: 'c3' })], ready)], { laneOf: laneResolver(members), log() {}, effect, news: io })
-  assert.ok(sent.at(-1).message.includes('the target is done -> it can start now'), sent.at(-1).message)
-  assert.ok(!sent.at(-1).message.includes('lattice todo start'), 'no task is told to be started')
-  assert.equal(sent.filter(message => message.message.startsWith('Lattice: you are not running')).length, 1, 'a ready card also gets its own sweep line, in the same one message')
-})
-
-test('news: an Owner lane advances silently, a lane that is no Bot goes to the creator, a verified read drops rows whose entry is gone', async () => {
-  const record = { value: { 'alpha/p1/t1/other/q/x': { state: 'open', content: null }, 'alpha/p1/t2/other/q/x': { state: 'open', content: null }, 'alpha/gone/t/other/q/x': { state: 'open', content: null }, 'beta/p/t/r': { state: 'open', content: null } } }
-  const io = { read: async () => record.value, write: async value => { record.value = JSON.parse(JSON.stringify(value)) } }
-  const sent = [], effect = async (method, params) => /^(turns\.lastEndedAt|clones\.|aiControl\.)/.test(method) ? Promise.reject(new Error('old body')) : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: { 'bot-b': 'idle' } } : (sent.push(params), { delivery: 'running' })
-  const item = cardId => ({ cardId, ref: 'other/q/x', kind: 'task', state: 'settled', reason: 'target_done', content: null, targetTitle: null, chartName: null })
-  const cards = [{ id: 'p1/t1', plan: 'p1', taskId: 't1', title: 'T1', state: 'pending', lane: 'owner' }, { id: 'p1/t2', plan: 'p1', taskId: 't2', title: 'T2', state: 'pending', lane: 'stranger' }]
-  const out = await nudgeSweep([{ projectId: 'alpha', createdBy: 'bot-b', cards, news: [item('p1/t1'), item('p1/t2')], verified: true }, { projectId: 'beta', createdBy: 'bot-b', cards: [], news: [], verified: false }], { laneOf: laneResolver(members), log() {}, effect, news: io })
-  assert.deepEqual([sent.map(message => message.target), out.prompted], [['bot-b'], 1])
-  assert.ok(sent[0].message.includes('p1/t2') && !sent[0].message.includes('p1/t1 '), 'the Owner lane is not sent')
-  assert.deepEqual(record.value, { 'alpha/p1/t1/other/q/x': { state: 'settled', content: null }, 'alpha/p1/t2/other/q/x': { state: 'settled', content: null }, 'beta/p/t/r': { state: 'open', content: null } },
-    'both rows advanced; the row of a gone entry on a verified chart is deleted; an unverified chart keeps its rows')
 })
 
 test('nudge: a card done since the tick read is not prompted; a Bot left with nothing gets no message, others keep theirs', async () => {
@@ -552,8 +500,8 @@ test('core.nudge fresh(): keeps an audit_pending phase still open and drops one 
     const cli = { coordinator: async () => ({ state: 'absent' }),
       list: async () => [{ id: 'alpha', name: 'Alpha', createdBy: 'bot-a', source: 'tok-1' }],
       sources: async ids => new Map(ids.map(id => [id, closeBeforeFresh && ++sourceCalls > 0 ? 'tok-2' : 'tok-1'])),
-      readNewsRecord: async () => ({}),
-      writeNewsRecord: async () => {},
+      readAuditRecord: async () => ({}),
+      writeAuditRecord: async () => {},
       readOwnerRecord: async () => ({}),
       writeOwnerRecord: async () => {},
       readArchiveRecord: async () => ({ alpha: { at: '2026-12-03T00:00:00Z' } }),
@@ -610,25 +558,6 @@ test('nudge: a gemini-web seat gets MCP-tool text without shell, request_decisio
   assert.throws(() => validateLatticeEffectResult('claude.load', { cap: 5, claude: [], working: [], geminiWeb: 'a' }), { code: 'LATTICE_IPC_INVALID' })
 })
 
-test('news: a schedule its own Bot removed advances the record silently; another remover, an unlisted id or a failed read is told as before', async () => {
-  const record = { value: {} }, io = { read: async () => record.value, write: async value => { record.value = JSON.parse(JSON.stringify(value)) } }
-  const sent = [], self = { ids: ['s1'], fail: false }
-  const effect = async (method, params) => /^(turns\.lastEndedAt|clones\.|aiControl\.)/.test(method) ? Promise.reject(new Error('old body')) : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: { 'bot-a': 'idle', 'bot-b': 'idle' } }
-    : method === 'schedules.selfRemoved' ? (self.fail ? Promise.reject(new Error('x')) : { ids: self.ids }) : (sent.push(params), { delivery: 'running' })
-  const item = (ref, state, reason = null) => ({ cardId: 'p1/t1', ref, kind: 'schedule', state, reason, content: null })
-  const go = items => nudgeSweep([{ projectId: 'alpha', createdBy: 'bot-b', cards: [{ id: 'p1/t1', plan: 'p1', taskId: 't1', title: 'T1', state: 'pending', lane: 'bot-a' }], news: items, verified: true }], { laneOf: laneResolver(members), log() {}, effect, news: io })
-  await go([item('s1', 'open'), item('s2', 'open')])
-  await go([item('s1', 'gone', 'schedule_removed'), item('s2', 'open')])
-  assert.deepEqual([sent.length, record.value['alpha/p1/t1/s1'].state], [0, 'gone'], 'self-removed: nothing sent, the record advanced')
-  await go([item('s1', 'gone', 'schedule_removed'), item('s2', 'gone', 'schedule_removed')])
-  assert.equal(sent.length, 1, 'another remover: told')
-  assert.ok(sent[0].message.includes('is connected to s2') && sent[0].message.includes('the schedule was removed') && !sent[0].message.includes('s1'), sent[0].message)
-  await go([item('s3', 'open')])
-  self.fail = true
-  await go([item('s3', 'gone', 'schedule_removed')])
-  assert.equal(sent.length, 2, 'a failed list read is not self: told')
-})
-
 test('nudge oldest goal first (f1): startable tasks of every chart are sorted by (severity_rank, goal_created_at, plan, task) after the in-progress ones, and none is named as the task to start', async () => {
   const f = (rank, goal) => ({ rank, goal })
   const x = rig({
@@ -658,7 +587,7 @@ test('core.nudge f1: the order data of Lattice open read next_ready reaches the 
     const sent = []
     const read = { state: 'verified', next_ready: nextReady, store: { members: [plan('pnew', ['a']), plan('pold', ['b'])] } }
     const cli = { coordinator: async () => ({ state: 'absent' }), list: async () => [{ id: 'alpha', name: 'Alpha', createdBy: 'bot-a', source: 'tok' }], sources: async ids => new Map(ids.map(id => [id, 'tok'])),
-      readNewsRecord: async () => ({}), writeNewsRecord: async () => {}, readOwnerRecord: async () => ({}), writeOwnerRecord: async () => {},
+      readAuditRecord: async () => ({}), writeAuditRecord: async () => {}, readOwnerRecord: async () => ({}), writeOwnerRecord: async () => {},
       run: async () => ({ exitCode: 0, stdout: JSON.stringify(read), stderr: '' }) }
     const core = createLatticeCore({ cli, firstNudgeMs: 0, log: () => {} })
     const effect = async (method, params) => /^(turns\.lastEndedAt|clones\.|aiControl\.)/.test(method) ? Promise.reject(new Error('old body')) : method === 'members.list' ? { members: members.map(m => ({ ...m, color: 'c', avatarVersion: 'v' })) }
@@ -692,7 +621,7 @@ test('core.nudge i1: tree_rank / tree_severity_rank / tree_goal_created_at of th
       tasks: [{ task_id: id, status: 'pending' }], coordination: { mode: 'conversation', declared_by: { agent: 'bot-a' } }, activity: { first: { at: '2026-12-03T00:00:00Z', agent: 'bot-a' }, last_at: null, tasks: [] } })
     const read = { state: 'verified', next_ready: nextReady, store: { members: [plan('pnew', 'a'), plan('pold', 'b')] } }
     const cli = { coordinator: async () => ({ state: 'absent' }), list: async () => [{ id: 'alpha', name: 'Alpha', createdBy: 'bot-a', source: 'tok' }], sources: async ids => new Map(ids.map(id => [id, 'tok'])),
-      readNewsRecord: async () => ({}), writeNewsRecord: async () => {}, readOwnerRecord: async () => ({}), writeOwnerRecord: async () => {},
+      readAuditRecord: async () => ({}), writeAuditRecord: async () => {}, readOwnerRecord: async () => ({}), writeOwnerRecord: async () => {},
       run: async () => ({ exitCode: 0, stdout: JSON.stringify(read), stderr: '' }) }
     const core = createLatticeCore({ cli, firstNudgeMs: 0, log: () => {} })
     const effect = async (method, params) => /^(turns\.lastEndedAt|clones\.|aiControl\.)/.test(method) ? Promise.reject(new Error('old body')) : method === 'members.list' ? { members: members.map(m => ({ ...m, color: 'c', avatarVersion: 'v' })) }
@@ -708,25 +637,3 @@ test('core.nudge i1: tree_rank / tree_severity_rank / tree_goal_created_at of th
   assert.ok(older.indexOf('pnew/a 「A」: can start') < older.indexOf('pold/b 「B」: can start'), older)
 })
 
-// README "L26 entries never told" (#4860: a news line about a finished process wait after its own result notice).
-test('news: a settled process wait and a closed card advance the record with no line, also when the card closes before the send; a gone process wait is told once', async () => {
-  let record = {}
-  const io = { read: async () => record, write: async value => { record = JSON.parse(JSON.stringify(value)) } }, sent = []
-  const effect = async (method, params) => /^(turns\.lastEndedAt|clones\.|aiControl\.)/.test(method) ? Promise.reject(new Error('old body')) : method === 'claude.load' ? {} : method === 'turns.read' ? { turns: { 'bot-a': 'idle' } } : (sent.push(params.message), { delivery: 'running' })
-  const item = (ref, state, kind = 'schedule') => ({ cardId: 'p/t1', ref, kind, state, reason: null, content: null, targetTitle: null, chartName: null })
-  const go = (state, items, fresh) => nudgeSweep([{ projectId: 'alpha', createdBy: 'bot-a', cards: [{ id: 'p/t1', plan: 'p', taskId: 't1', title: 'T1', state, lane: 'bot-a' }], news: items, verified: true }], { laneOf: laneResolver(members), log() {}, effect, news: io, ...(fresh && { fresh }) })
-  const told = () => sent.filter(message => message.includes('is connected to')).length
-  await go('pending', [item('pw-1', 'open')])
-  await go('ready', [item('pw-1', 'settled')])
-  assert.deepEqual([told(), record['alpha/p/t1/pw-1'].state], [0, 'settled'])
-  record = { 'alpha/p/t1/other/q/x': { state: 'open', content: null } }
-  await go('done', [item('other/q/x', 'settled', 'task')])
-  assert.deepEqual([told(), record['alpha/p/t1/other/q/x'].state], [0, 'settled'], 'no lane to prompt: still written')
-  record = { 'alpha/p/t1/other/q/x': { state: 'open', content: null } }
-  await go('pending', [item('other/q/x', 'settled', 'task')], async entries => entries.map(entry => ({ ...entry, card: { ...entry.card, state: 'done' } })))
-  assert.deepEqual([told(), record['alpha/p/t1/other/q/x'].state], [0, 'settled'])
-  await go('pending', [item('pw-2', 'open')])
-  await go('ready', [item('pw-2', 'gone')])
-  await go('ready', [item('pw-2', 'gone')])
-  assert.equal(told(), 1)
-})

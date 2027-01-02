@@ -14,12 +14,10 @@ import { latticeToolHandlers } from '../src/lattice/mcp.mjs'
 const COMMAND = /\blattice (todo|plan|status)|\blattice tool args|--[a-z]|\["|\{"|SKILL\.md|who-owns|todo (start|retract|done|block|retire|waits)|plan (show|revise|backchain)|\bargs\b|\{id,/u
 const card = (taskId, state) => ({ plan: 'p1', taskId, title: 'T-' + taskId, state, lane: 'bot-a', id: 'p1/' + taskId })
 const phase = status => ({ plan: 'p1', phaseId: 'main', title: 'M', status, auditRequired: status === 'gate_ready' })
-const news = { item: { ref: 'beta/p/t9', kind: 'task', state: 'settled', targetTitle: 'X' }, stateChanged: true, contentChanged: false }
 const entries = [
   { projectId: 'alpha', card: card('t1', 'ready') }, { projectId: 'alpha', card: card('t2', 'in-progress') }, { projectId: 'alpha', card: card('t3', 'ready'), reassign: true },
   ...['reviewing', 'rejected', 'gate_ready'].map(status => ({ projectId: 'alpha', auditPhase: phase(status) })),
   { projectId: 'alpha', auditPhase: { ...phase('gate_ready'), auditRequired: false } },
-  { projectId: 'alpha', card: card('t4', 'ready'), news },
 ]
 const wait = processWaitEntry({ id: 'pw-1', name: 'build', leaseCount: 2, ownerId: 'bot-a', startedAt: '2026-12-16T11:00:00Z', connect: { project: 'p', plan: 'pl', task: 't1' } }, Date.parse('2026-12-16T11:01:00Z'))
 

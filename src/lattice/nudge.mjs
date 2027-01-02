@@ -4,7 +4,6 @@
 import { createRunner } from '../diagrams/runner.mjs'
 import holdMachine from './retract-hold.machine.json' with { type: 'json' }
 import { delayOf, step, tagged } from './machine-step.mjs'
-import newsMachine from './connection-news.machine.json' with { type: 'json' }
 import backoffMachine from './nudge-backoff.machine.json' with { type: 'json' }
 import warningMachine from './reassign-warning.machine.json' with { type: 'json' }
 import { CLONE_SESSION } from '../lattice-protocol.mjs'
@@ -32,24 +31,9 @@ const REASSIGN = 'Lattice: on charts you created, these tasks are in progress or
 const REASSIGN_WEB = 'Lattice: on charts you created, these tasks are in progress or can start, but their lane is not a BellTeam Bot or the Owner, so nobody is prompted to do them. '
   + 'Give each one to the member who does it (a Bot id) or to the Owner: read the plan with the lattice tool, change the task\'s lane, and send the whole plan back with the lattice tool.\n'
 
-// Connection news (README L26, Tronie 2026-11-28): what changed about the thing a task is connected to, from Lattice's own state and content digest; one line, information only.
-const NEWS = 'Lattice: something a task of yours is connected to has changed.\n'
-// Never told (README "L26 entries never told"): a closed card, and a finished process wait (its result already went to the seat that started it).
-const closedCard = card => card.state === 'done' || card.state === 'retired'
-const untold = (card, item) => closedCard(card) || item.kind === 'schedule' && item.ref.startsWith('pw-') && item.state === 'settled'
-
 // Audit-pending phases (Lattice ADR 0148/0159/0200): all tasks in the phase are done, so the phase waits to be closed explicitly.
 // Starts with "Lattice: you are not running" so BellTeam's sweep launch gate (SWEEP_PROMPT) applies identically when a Bot has only audit_pending phases.
 const AUDIT = 'Lattice: you are not running, and every task in these phases is finished, so the phase is waiting to be closed (audit_pending). Review/accept or close unaudited so the plan does not stay open forever.\n'
-const STATE_TEXT = item => item.state === 'open' ? (item.kind === 'schedule' ? 'the schedule waits again' : 'the target was reopened: the task waits again')
-  : item.state === 'settled' ? (item.kind === 'schedule' ? 'the schedule ran' : 'the target is done')
-    : item.reason === 'target_retired' ? 'the target was retired' : item.reason === 'schedule_removed' ? 'the schedule was removed' : 'the target no longer exists'
-const newsLine = ({ card, news: { item, stateChanged, contentChanged } }, web) => {
-  const what = [stateChanged && STATE_TEXT(item), contentChanged && (stateChanged ? 'its content also changed' : "the target's content changed (title, done condition, lane or split)")].filter(Boolean).join('; ')
-  return `- ${card.plan}/${card.taskId} 「${card.title}」 is connected to ${item.ref}${item.targetTitle ? ` 「${item.targetTitle}」` : ''}${item.chartName ? ` (${item.chartName})` : ''}: ${what}`
-    + (card.state === 'ready' ? ' -> it can start now' : '')
-}
-
 // Tree order (README L13, Lattice >= 0.136.0): (tree_severity_rank, tree_goal_created_at with null last, tree_rank, projectId, plan, task) ascending; tree_rank is chart-local, so across charts the first two decide.
 // A read without tree_rank (older Lattice) keeps the previous key (severity_rank, goal_created_at with null last, plan, task) and says so; a task without order data ranks 2 and undated.
 const focusOf = entry => entry.focus ?? { rank: 2, goal: null }
@@ -70,7 +54,7 @@ const auditLine = (phase, web) => {
     ? `- ${label}: gate_ready (audit required) -> ${act(web, `todo phase review ${target} --reason <text>`, 'send the phase to review and say why')}`
     : `- ${label}: gate_ready -> ${act(web, `todo phase close-unaudited ${target} --reason <text>`, 'close the phase without an audit and say why')} (or ${act(web, `todo phase review ${target} --reason <text>`, 'send it to review and say why')})`
 }
-const lineOf = (card, reassign, entry, web) => entry?.news ? newsLine(entry, web) : entry?.auditPhase ? auditLine(entry.auditPhase, web) : reassign ? `- ${card.plan}/${card.taskId} 「${card.title}」: lane ${card.lane ? `"${card.lane}" is not a Bot` : 'is empty'}` : line(card)
+const lineOf = (card, reassign, entry, web) => entry?.auditPhase ? auditLine(entry.auditPhase, web) : reassign ? `- ${card.plan}/${card.taskId} 「${card.title}」: lane ${card.lane ? `"${card.lane}" is not a Bot` : 'is empty'}` : line(card)
 
 // ONE message per Bot per tick (Owner; Epinel gate): each part's head once, then a header per chart and its task lines, within LIMIT.
 // Lines that do not fit are left out and counted in the last line, so the Bot still gets exactly one prompt.
@@ -97,19 +81,18 @@ export function nudgeMessage(entries, web = false) {
 }
 // The startable tasks across every chart in the shared order.
 const readyOrder = entries => {
-  const ready = entries.filter(entry => !entry.reassign && !entry.news && !entry.auditPhase && entry.card?.state === 'ready')
+  const ready = entries.filter(entry => !entry.reassign && !entry.auditPhase && entry.card?.state === 'ready')
   return ready.sort(ready.every(entry => entry.focus?.tree) ? byTree : byFocus)
 }
 const keyOf = entry => `${entry.projectId}/${entry.card.plan}/${entry.card.taskId}`
-const isOwn = entry => entry.card && !entry.reassign && !entry.news
+const isOwn = entry => entry.card && !entry.reassign
 function taskMessage(entries, web, limit) {
-  const plain = entries.filter(entry => !entry.reassign && !entry.news && !entry.auditPhase)
+  const plain = entries.filter(entry => !entry.reassign && !entry.auditPhase)
   // In-progress tasks first (finish WIP), then the startable ones across every chart in the shared order.
   const own = [...plain.filter(entry => entry.card.state !== 'ready'), ...readyOrder(plain)]
   const other = entries.filter(entry => entry.reassign)
   const audits = entries.filter(entry => entry.auditPhase)
-  const told = entries.filter(entry => entry.news)
-  const sections = [[web ? HEAD_WEB : HEAD, own], [web ? REASSIGN_WEB : REASSIGN, other], [AUDIT, audits], [NEWS, told]].filter(([, part]) => part.length)
+  const sections = [[web ? HEAD_WEB : HEAD, own], [web ? REASSIGN_WEB : REASSIGN, other], [AUDIT, audits]].filter(([, part]) => part.length)
   let room = limit - more(entries.length, web).length - sections.map(([head]) => head).join('\n\n').length
   let text = '', left = 0
   for (const [head, part] of sections) {
@@ -153,15 +136,10 @@ export function holdAfter(row, type, nowMs) {
   runner.send({ type })
   return runner.value
 }
-export async function nudgeSweep(charts, { retractHeld = () => false, waits = [], laneOf, log, effect, warned = new Map(), news = null, promptedAt = new Map(), again = new Map(), clock = Date.now, fresh = async entries => entries,
+export async function nudgeSweep(charts, { retractHeld = () => false, waits = [], laneOf, log, effect, warned = new Map(), promptedAt = new Map(), again = new Map(), clock = Date.now, fresh = async entries => entries,
   unjudged = new Set(), independence = async () => null, stoppable = false, starts = async () => charts }) {
   const lanes = new Map(), orphans = new Set(), current = new Set(), out = { charts: charts.length, prompted: 0, skipped: 0, failed: 0 }
-  const record = await news?.read().catch(error => (log(`lattice-news-record ${error?.code ?? 'FAILED'}`), null)) ?? null, seen = new Set()
-  let recordDirty = false, selfRemoved = null
-  // A told or untellable line advances the record; anything else leaves it, so the next sweep finds the change again.
-  const advance = (key, next, type) => { if (step(newsMachine, 'pending', type) === 'recorded') { record[key] = next; recordDirty = true } }
   const forget = bot => { if (step(backoffMachine, 'hold1', 'CLEARED') === 'new') again.delete(bot) }
-  const flush = async () => { if (recordDirty) { recordDirty = false; await news.write(record).catch(error => log(`lattice-news-record ${error?.code ?? 'FAILED'}`)) } }
   for (const { projectId, createdBy, cards, focus, sessions, diagrams } of charts) for (const card of cards) {
     if (card.state !== 'in-progress' && card.state !== 'ready') continue
     const bot = laneOf(card.lane)
@@ -183,29 +161,6 @@ export async function nudgeSweep(charts, { retractHeld = () => false, waits = []
     if (!target || target === 'owner') { orphans.add(projectId); continue }
     lanes.set(target, [...lanes.get(target) ?? [], { projectId, auditPhase: phase }])
   }
-  // Connection news (README L26): first sight is recorded silently; a different state or content digest is one line in the lane's one message; the record advances only on an accepted send or an Owner lane.
-  for (const { projectId, createdBy, cards, news: items = [], verified } of record ? charts : []) {
-    for (const item of items) {
-      const card = cards.find(entry => entry.id === item.cardId)
-      if (!card) continue
-      const key = `${projectId}/${item.cardId}/${item.ref}`, was = record[key], next = { state: item.state, content: item.content ?? was?.content ?? null }
-      seen.add(key)
-      const stateChanged = !!was && was.state !== item.state, contentChanged = !!was?.content && !!item.content && was.content !== item.content
-      if (step(newsMachine, was ? 'recorded' : 'unseen', stateChanged || contentChanged ? 'CHANGED' : 'UNCHANGED') === 'recorded') { if (!was || was.content !== next.content) { record[key] = next; recordDirty = true } continue }
-      const bot = laneOf(card.lane)
-      if (bot === 'owner' || untold(card, item)) { advance(key, next, 'SILENT'); continue }
-      // Its own Bot removed this schedule (README L26, Owner 2026-12-16): nothing to tell it; the record advances. An unreadable list is not self.
-      if (item.kind === 'schedule' && item.state === 'gone' && item.reason === 'schedule_removed') {
-        selfRemoved ??= new Set(await effect('schedules.selfRemoved', {}).then(value => value.ids, () => []))
-        if (selfRemoved.has(item.ref)) { advance(key, next, 'SILENT'); continue }
-      }
-      const target = bot ?? laneOf(createdBy)
-      if (!target || target === 'owner') { log(`lattice-news ${projectId} no-creator`); continue }
-      lanes.set(target, [...lanes.get(target) ?? [], { projectId, card, news: { item, stateChanged, contentChanged }, newsKey: key, next }])
-    }
-    // A key whose entry left a verified read of its chart is deleted (the record stays as small as the open connections).
-    if (verified) for (const key of Object.keys(record)) if (key.startsWith(`${projectId}/`) && !seen.has(key) && step(newsMachine, 'recorded', 'LEFT') === 'unseen') { delete record[key]; recordDirty = true }
-  }
   // Process waits that need a decision go to their owner only (README L30, spec R3), never to the connected task's lane Bot or the chart creator.
   for (const entry of waits) {
     const bot = laneOf(entry.wait.ownerId)
@@ -215,7 +170,7 @@ export async function nudgeSweep(charts, { retractHeld = () => false, waits = []
   for (const key of warned.keys()) if (!current.has(key) && step(warningMachine, 'warned', 'LEFT') === 'unwarned') warned.delete(key)
   for (const projectId of orphans) log(`lattice-nudge-lane ${projectId} no-creator`)
   for (const bot of again.keys()) if (!lanes.has(bot)) forget(bot) // nothing to prompt it with: forgotten, so a new card starts at 1 min
-  if (!lanes.size) { await flush(); return out }
+  if (!lanes.size) return out
   // Seat clones, step 1 (README "Seat clones"): before every skip, ask which tasks a clone holds and drop them from the main seat's message.
   const clones = new Map()
   for (const [bot, entries] of lanes) {
@@ -255,7 +210,7 @@ export async function nudgeSweep(charts, { retractHeld = () => false, waits = []
     if (cooling(endedAt[bot])) { skip(bot, 'post-turn-cooldown'); continue }
     const sig = entries.map(entry => entry.wait ? `pw:${entry.wait.id}/${entry.wait.leaseCount}` : entry.auditPhase
       ? `${entry.projectId}/${entry.auditPhase.plan}/${entry.auditPhase.phaseId}/${entry.auditPhase.status}/${entry.auditPhase.auditRequired ? 'ar' : 'a'}`
-      : `${entry.projectId}/${entry.card.plan}/${entry.card.taskId}/${entry.card.state}/${entry.newsKey ?? ''}/${entry.reassign ? 'r' : ''}`).sort().join('\n'), last = again.get(bot)
+      : `${entry.projectId}/${entry.card.plan}/${entry.card.taskId}/${entry.card.state}/${entry.reassign ? 'r' : ''}`).sort().join('\n'), last = again.get(bot)
     const backoff = backoffOf(last, sig, clock())
     if (!tagged(backoffMachine, backoff, 'prompts')) { skip(bot, 'again-window'); continue }
     if (claude.has(bot) && places <= 0) { skip(bot, 'cap'); capped++; continue }
@@ -265,27 +220,22 @@ export async function nudgeSweep(charts, { retractHeld = () => false, waits = []
     // A turn can end during an earlier slow send of this tick: read its end time again right before the send.
     if (cooling((await endedAtOf([bot]))[bot] ?? endedAt[bot])) { skip(bot, 'post-turn-cooldown'); continue }
     // The batch read above is up to a whole tick old (sends run one by one): a card done since then is dropped, or its text renewed, just before the send (Hammering 2026-11-30 15:1x, three prompts for a done task).
-    const open = (await fresh(entries)).filter(entry => {
-      if (!entry.news || !closedCard(entry.card)) return true
-      advance(entry.newsKey, entry.next, 'SILENT')
-      return false
-    })
+    const open = await fresh(entries)
     if (!open.length) { skip(bot, 'no-open'); continue }
     const message = nudgeMessage(open, readFailed || geminiWeb.has(bot))
     // README "AI stop" S2: every line of a repeatable prompt is made again by a later sweep; only a Body that answered S1 takes the mark.
-    const repeatable = stoppable && open.every(entry => !entry.news && !entry.reassign)
+    const repeatable = stoppable && open.every(entry => !entry.reassign)
     const value = await effect('messages.send', { from: 'scheduler', target: bot, message, ...repeatable ? { repeatable } : {} })
       .catch(error => ({ delivery: 'error', code: error?.code }))
     // AI stop began during this tick: nothing advances and nothing more is started.
-    if (value?.delivery === 'stopped') { log(`lattice-nudge-send ${bot} stopped`); await flush(); return out }
+    if (value?.delivery === 'stopped') { log(`lattice-nudge-send ${bot} stopped`); return out }
     if (['running', 'steered', 'queued', 'delivered', 'answered'].includes(value?.delivery)) {
       log(`lattice-nudge-send ${bot} prompted ${value.delivery}`)
       out.prompted++
       promptedAt.set(bot, clock())
       again.set(bot, { sig, count: HOLDS.indexOf(step(backoffMachine, backoff, 'PROMPTED')) + 1, at: clock() })
       if (claude.has(bot)) places--
-      for (const entry of entries) { if (entry.key && step(warningMachine, 'unwarned', 'SENT') === 'warned') warned.set(entry.key, bot); if (entry.newsKey) advance(entry.newsKey, entry.next, 'ACCEPTED') }
-      await flush()
+      for (const entry of entries) { if (entry.key && step(warningMachine, 'unwarned', 'SENT') === 'warned') warned.set(entry.key, bot) }
     } else {
       out.failed++
       const delivery = /^[a-z_]{1,64}$/u.test(value?.delivery ?? '') ? value.delivery : 'unknown'
@@ -318,7 +268,6 @@ export async function nudgeSweep(charts, { retractHeld = () => false, waits = []
     if (value?.spawnedCloneId && claude.has(bot)) places--
   }
   if (capped) log(`lattice-nudge-cap ${load.working.length}/${load.cap}`)
-  await flush()
   return out
 }
 

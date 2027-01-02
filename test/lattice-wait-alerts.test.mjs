@@ -120,7 +120,8 @@ test('dead schedule sweep: told once to the chart owner; kept while the check do
 test('schedules.read: every Bot schedule without its command; the effect validators accept it; a failed read throws', async () => {
   const bots = { listForClient: async () => [{ id: 'bot-a' }, { id: 'bot-b' }], listSchedules: async id => id === 'bot-a' ? [{ id: 's1', name: 'n', enabled: false, nextRunAt: null, command: 'secret' }] : [{ id: 's2', name: 'm', nextRunAt: 'x' }] }
   const value = await readSchedules(bots)
-  assert.deepEqual(value, { schedules: [{ id: 's1', name: 'n', enabled: false, nextRunAt: null }, { id: 's2', name: 'm', enabled: true, nextRunAt: 'x' }] })
+  const none = { kind: null, at: null, until: null, templateKind: null }
+  assert.deepEqual(value, { schedules: [{ id: 's1', name: 'n', enabled: false, nextRunAt: null, ...none }, { id: 's2', name: 'm', enabled: true, nextRunAt: 'x', ...none }] })
   validateLatticeEffect('schedules.read', {}); validateLatticeEffectResult('schedules.read', value)
   assert.throws(() => validateLatticeEffect('schedules.read', { a: 1 }), { code: 'LATTICE_INVALID' })
   assert.throws(() => validateLatticeEffectResult('schedules.read', { schedules: [{ id: 's', name: 'n', enabled: 'no', nextRunAt: null }] }), { code: 'LATTICE_IPC_INVALID' })
