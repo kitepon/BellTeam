@@ -34,6 +34,22 @@ export const latticeTools = [
       input: { anyOf: [{ type: 'object' }, { type: 'string', minLength: 2 }], description: 'plan create などに渡す JSON。オブジェクト、またはそれを JSON.stringify した文字列（call_mcp_tool 経由では文字列で渡す）。省略可。' },
     }, ['project', 'args']),
   },
+  {
+    name: 'read_diagrams',
+    description: 'Read module architecture diagrams (summary, show, file ownership) and run `diagrams check` on BellTeam-bound or admitted repositories (public or private, read-only).',
+    inputSchema: objectSchema({
+      project: { type: 'string', pattern: '^[a-z0-9][a-z0-9-]{0,62}$', description: 'Bound chart ID (e.g. bellteam). Give project or repo.' },
+      repo: { type: 'string', description: 'Admitted repository owner/name (e.g. kitepon/BellTeam). Give project or repo.' },
+      action: { type: 'string', enum: ['summary', 'show', 'file', 'check'], description: 'Diagram action to perform.' },
+      ref: { type: 'string', description: 'Optional branch or 40-hex commit.' },
+      baseRef: { type: 'string', description: 'Optional base branch or 40-hex commit for check.' },
+      modules: { type: 'array', items: { type: 'string' }, description: 'Optional module ID filter.' },
+      views: { type: 'array', items: { type: 'string' }, description: 'Optional view/machine ID filter for show.' },
+      path: { type: 'string', description: 'Relative POSIX file path for action="file".' },
+      all: { type: 'boolean', description: 'Run `diagrams check --all`.' },
+      module: { type: 'string', description: 'Optional module ID for `diagrams check --all --module`.' },
+    }, ['action']),
+  },
 ]
 
 // input arrives as an object or as its JSON string (mediated call_mcp_tool cuts nested objects); everything after this sees the object.
@@ -64,6 +80,12 @@ function diagramRefs(args) {
 }
 
 export const latticeToolHandlers = {
+  // C1: DIAGRAM_* refusals arrive as { ok: false, error: { code, message } } over IPC so they never trigger onUnavailable.
+  async read_diagrams({ lattice, args, signal }) {
+    const result = await lattice.readDiagrams(args, signal ? { signal } : undefined)
+    if (result?.ok === false && result.error) throw new Error(`${result.error.code}: ${result.error.message}`)
+    return result
+  },
   async lattice({ lattice, from, args, registry, addGate = defaultAddGate, clone = null, signal }) {
     const sender = registry?.get(from) ?? null, web = isGeminiWeb(sender)
     if (args.input != null) args = { ...args, input: inputObject(args.input, web) }
