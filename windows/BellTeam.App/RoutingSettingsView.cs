@@ -37,12 +37,12 @@ internal sealed class RoutingSettingsView
     private readonly PasswordBox typeSafeBox = MakeSecretBox(AppStrings.Routing_TypeSafeKey);
     private readonly TextBlock typeSafeHint = Text("", 13, Secondary);
     private readonly TextBlock typeSafeState = Text("", 12, Muted);
-    private readonly ToggleButton typeSafeClear = new() { Content = AppStrings.Routing_ClearKey, FontSize = 12, Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+    private readonly ToggleButton typeSafeClear = ToggleChip(AppStrings.Routing_ClearKey);
 
     private readonly PasswordBox geminiBox = MakeSecretBox(AppStrings.Routing_GeminiKey);
     private readonly TextBlock geminiHint = Text("", 13, Secondary);
     private readonly TextBlock geminiState = Text("", 12, Muted);
-    private readonly ToggleButton geminiClear = new() { Content = AppStrings.Routing_ClearKey, FontSize = 12, Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+    private readonly ToggleButton geminiClear = ToggleChip(AppStrings.Routing_ClearKey);
 
     private readonly ComboBox priorityBox;
     private readonly (Grid Row, ToggleButton Switch) roomParts = SwitchRow(AppStrings.Routing_RoomToggle);
