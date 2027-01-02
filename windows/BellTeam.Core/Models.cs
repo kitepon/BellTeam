@@ -124,6 +124,21 @@ public sealed record Room
     public RecentMessage? Recent { get; init; }
     // The newest work summary among the members (N102); null or absent when none has one.
     public RoomSummary? Summary { get; init; }
+    // rooms.md "部屋のピン留めと稼働状態": absent on an older server (no pin action then).
+    public bool? Pinned { get; init; }
+    // Kept as sent, so a malformed value never fails the room list.
+    public string? PinnedAt { get; init; }
+    [JsonIgnore] public DateTimeOffset? PinnedTime => DateTimeOffset.TryParse(PinnedAt, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var at) ? at : null;
+    // Only GET /api/rooms sends these two; POST/PATCH answers and older servers omit them.
+    public bool? Online { get; init; }
+    public bool? Working { get; init; }
+    // The member rows' rule over the live roster; the server's own two flags only before a roster is held.
+    public (bool Working, bool Online) Presence(IReadOnlyCollection<Bot> bots)
+    {
+        if (bots.Count == 0) return (Working == true, Online == true);
+        var members = bots.Where(bot => MemberIds.Contains(bot.Id)).ToArray();
+        return (members.Any(bot => bot.CurrentWork?.State == "working"), members.Any(bot => bot.Online));
+    }
 }
 public sealed record RoomSummary(string? Text, string? BotId, DateTimeOffset? At);
 public sealed record TimelineMessage

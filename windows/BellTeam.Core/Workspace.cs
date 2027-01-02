@@ -16,7 +16,14 @@ public sealed record ConversationEntry(ChatTarget Target, string Name, string Su
     public string Presence => Bot is { Online: true } ? "●" : "";
     public bool FastMode => Bot?.FastMode == true;
     public bool IsMember => Bot is not null;
-    public bool Pinned => Bot?.PinnedAt is not null;
+    public bool Pinned => Bot?.PinnedAt is not null || Room?.Pinned == true;
+    public DateTimeOffset? PinnedTime => Bot?.PinnedAt ?? Room?.PinnedTime;
+    // False for a room of an older server, which has no room pinning.
+    public bool CanPin => Bot is not null || Room?.Pinned is not null;
+    // A room is online when any of its members is; a member reads Bot.Online.
+    public bool RoomOnline { get; init; }
+    private bool Online => Bot?.Online ?? RoomOnline;
+    internal ConversationEntry With((bool Working, bool Online) presence) => this with { Working = presence.Working, RoomOnline = presence.Online };
     // UI Automation names a list item by this, not by DisplayMemberPath.
     public override string ToString() => Name;
     public string PinBadge => Pinned ? "  📌" : "";
@@ -28,8 +35,8 @@ public sealed record ConversationEntry(ChatTarget Target, string Name, string Su
     public string? CloneBadge => CloneCount.Badge(Bot?.ActiveCloneCount ?? 0);
     public string PreviewText => TextContent.Normalize(Subtitle).Replace('\n', ' ');
     // Mac BotPresenceDot: red (pulsing in the row template) while working, mint when online, the line colour when offline; each app maps the tone to its colour.
-    public PresenceTone PresenceTone => Working ? PresenceTone.Working : Bot?.Online == true ? PresenceTone.Online : PresenceTone.Offline;
-    public string PresenceLabel => Working ? CoreStrings.Workspace_PresenceLabel_1 : Bot?.Online == true ? CoreStrings.Workspace_PresenceLabel_2 : CoreStrings.Workspace_PresenceLabel_3;
+    public PresenceTone PresenceTone => Working ? PresenceTone.Working : Online ? PresenceTone.Online : PresenceTone.Offline;
+    public string PresenceLabel => Working ? CoreStrings.Workspace_PresenceLabel_1 : Online ? CoreStrings.Workspace_PresenceLabel_2 : CoreStrings.Workspace_PresenceLabel_3;
     public string FastModeBadge => FastMode ? CoreStrings.Workspace_FastModeBadge_1 : "";
     // The independent large image (Mac avatar-large); null while the large slot shows the small image.
     public string? LargeAvatarUrl => Origin is not null && Bot is { UsesSmallImage: false } bot ? Origin + $"api/bots/{Uri.EscapeDataString(Target.Id)}/avatar-large?v={bot.AvatarLargeVersion}" : null;
@@ -612,7 +619,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
             var previous = all.ToDictionary(entry => entry.Target);
             // Working is currentWork.state only, the same source as the work graph: turns started by a schedule or the member's own continuation have no running delivery.
             all = bots.Bots.Select(bot => new ConversationEntry(new(bot.Id, false), bot.DisplayName, CurrentWork.Label(bot.CurrentWork), bot.Recent?.At ?? DateTimeOffset.MinValue, bot, null, Server, bot.CurrentWork?.State == "working", seat.FirstOrDefault(item => item.BotId == bot.Id)))
-                .Concat(rooms.Rooms.Select(room => new ConversationEntry(new(room.Id, true), room.Name, room.Summary is { Text.Length: > 0 } summary ? summary.Text : room.Recent is { Kind: not "machine_event" } recent ? recent.Preview : room.Purpose, room.Recent?.At ?? DateTimeOffset.MinValue, null, room, Server, FallbackBot: room.AvatarVersion.Length == 0 && room.DefaultBotId is { } defaultId ? bots.Bots.FirstOrDefault(bot => bot.Id == defaultId) : null)))
+                .Concat(rooms.Rooms.Select(room => new ConversationEntry(new(room.Id, true), room.Name, room.Summary is { Text.Length: > 0 } summary ? summary.Text : room.Recent is { Kind: not "machine_event" } recent ? recent.Preview : room.Purpose, room.Recent?.At ?? DateTimeOffset.MinValue, null, room, Server, FallbackBot: room.AvatarVersion.Length == 0 && room.DefaultBotId is { } defaultId ? bots.Bots.FirstOrDefault(bot => bot.Id == defaultId) : null).With(room.Presence(bots.Bots))))
                 .Select(entry => entry.Bot is { ProfileLoaded: false } bare && profiles.TryGetValue(bare.Id, out var texts) ? WithProfile(entry, texts) : entry)
                 .Select(entry => previous.TryGetValue(entry.Target, out var held) && SidebarRows.Same(held, entry) ? held : entry).ToList();
             if (notify)
@@ -651,7 +658,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     private bool Filter()
     {
         var want = all.Where(item => item.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase))
-            .OrderByDescending(item => item.Target.IsRoom).ThenBy(item => item.Bot?.PinnedAt ?? DateTimeOffset.MaxValue).ThenBy(item => item.Pinned ? item.Target.Id : "", StringComparer.Ordinal).ThenByDescending(item => item.RecentAt).ToArray();
+            .OrderByDescending(item => item.Target.IsRoom).ThenByDescending(item => item.Pinned).ThenBy(item => item.PinnedTime ?? DateTimeOffset.MaxValue).ThenBy(item => item.Pinned ? item.Target.Id : "", StringComparer.Ordinal).ThenByDescending(item => item.RecentAt).ToArray();
         // Linux and Android read "nothing found" from the list's change event, so an empty result still raises one.
         if (want.Length == 0) { Entries.Clear(); return false; }
         // F49: only the rows that changed are touched, so the list keeps its other row views.
@@ -1086,6 +1093,11 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     public async Task SetPinnedAsync(string id, bool pinned)
     {
         await Management.SetPinnedAsync(id, pinned, ConnectionToken);
+        await RefreshManagementAsync();
+    }
+    public async Task SetRoomPinnedAsync(string id, bool pinned)
+    {
+        await Management.SetRoomPinnedAsync(id, pinned, ConnectionToken);
         await RefreshManagementAsync();
     }
     public async Task RequestBotDeletionAsync(string id)
