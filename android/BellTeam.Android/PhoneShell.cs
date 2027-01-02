@@ -101,7 +101,7 @@ public sealed class PhoneShell : UserControl, IMessageHost, IInspectorHost
     {
         this.reopenSettings = reopenSettings;
         detail = new(LinuxMachines.Load("phone-detail"), new() { Guards = new Dictionary<string, Func<System.Text.Json.Nodes.JsonObject, System.Text.Json.JsonElement?, bool>> { ["oneColumn"] = (_, _) => !wide } });
-        model = new LinuxWorkspace(origin => new BellApi(origin, cookies: access.Cookies) { SessionToken = tokens.Load(origin) }, access.PrepareAsync);
+        model = new LinuxWorkspace(origin => new BellApi(origin, new LiveEvents(new HttpClientHandler { AllowAutoRedirect = false, CookieContainer = access.Cookies })) { SessionToken = tokens.Load(origin) }, access.PrepareAsync);
         model.Paid = AccountStore.Paid; AccountStore.Foreground += RefreshEntitlement;
         AccountStore.Revoked = () => Dispatcher.UIThread.Post(() => _ = BeginAfterAccountAsync(forceGate: true));
         replyTarget = new ReplyTargetButton(model);
