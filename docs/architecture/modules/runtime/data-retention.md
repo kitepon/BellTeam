@@ -187,6 +187,15 @@ Codex has no command for this, so this is an unofficial adapter, confined to `tr
 - The rest of the rule is unchanged (manifest beside it, ignored and untracked, unchanged for the period, no process inside, judged again before deleting). One addition: where the enclosing repository is the Bot project itself, the "project" that must be unchanged and idle is the folder holding the manifest, because the Bot's own records change every day.
 - Caches under `bots/<id>/.cache/`: `npm`, `pip`, `uv`, `go-build`, `nuget`, `puppeteer`. A Puppeteer browser does not come back by itself: `npx puppeteer browsers install` (to be written in `docs/bot-environment.md`).
 
+### workdirs: clone deliverables
+
+`work/clone-out` holds one folder per finished clone (`work/clone-out/<cloneId>/`, [seat-clones](../seat-clones/README.md)): about 7.6 GiB on 2027-01-02. It is a container whose time moves with every new clone, so as one work folder it would never age.
+
+- `work/clone-out` itself is never an item. Each `work/clone-out/<cloneId>/` directory is one, named `clone-out#<cloneId>` (item id, place at the destination, and the `name` for `restore_work_folder`; the note `work/clone-out/<cloneId>.moved.md` says that name).
+- Kept while `work/.clones/<cloneId>/out` links to it: that clone still writes there.
+- Otherwise the `workdirs` rules as they are: move mode only, age by the newest file inside, the same in-use checks (path mentions use `work/clone-out/<cloneId>`), copy checked before removal.
+- Done evidence cites paths under this folder: after the move the note beside the old place says how to call it back.
+
 ### Settings contract (agreement with Princess pending)
 
 HTTP is unchanged: `days` gains the key `throughline`. The apps group the kinds by what happens to the data:
