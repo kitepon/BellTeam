@@ -5,6 +5,7 @@ import { FeatureSettings, RateLimitFallbackSettings } from '../feature-settings.
 import { Onboarding } from '../onboarding.mjs'
 import { HarnessAuth, harnessAuthStateKeyValid } from '../harness-auth.mjs'
 import { HarnessCli } from '../harness-cli.mjs'
+import { settingReady } from '../onboarding.mjs'
 import { SecretRequests, secretCompletionMessage } from '../secret-requests.mjs'
 import { OwnerQuestions, ownerAnswerMessage } from '../owner-questions.mjs'
 import { Subscriptions } from '../subscriptions.mjs'
@@ -122,7 +123,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
     return callEffect('auth.prepareAccount', { harness, slot })
   },
     list: () => callEffect('auth.listAccounts', {}), removeLogin: (harness, slot) => callEffect('auth.removeAccountLogin', { harness, slot }) } })
-  const onboarding = new Onboarding({ root, cli, ...(seatRuntime ? { path: join(root, 'state/onboarding.json') } : {}), bots, auth: harnessAuth, subscriptions,
+  const onboarding = new Onboarding({ root, cli, ready: settingReady(() => settings), ...(seatRuntime ? { path: join(root, 'state/onboarding.json') } : {}), bots, auth: harnessAuth, subscriptions,
     projectFiles: { appendInstructions: (bot, text) => callEffect('onboarding.prepareStartup', { botId: bot.id, text }) },
     startConversation: (bot, message) => callEffect('onboarding.startConversation', { botId: bot.id, message }) })
   const background = (method, params) => { void callEffect(method, params).catch(() => {}) }
@@ -160,6 +161,7 @@ export function createUsageServices({ root, bots, rooms, effect, onProjection = 
     },
     'onboarding.snapshot': () => onboarding.snapshot(), 'onboarding.status': () => onboarding.status(),
     'onboarding.select': ({ harness }) => onboarding.select(harness), 'onboarding.install': () => onboarding.install(),
+    'onboarding.authStart': () => onboarding.authStart(),
     'harnessCli.install': ({ harness }) => cli.install(harness), 'harnessCli.recheck': ({ harness }) => cli.recheck(harness),
     'onboarding.input': ({ input }) => onboarding.input(input), 'onboarding.start': ({ locale }) => onboarding.start(null, locale),
     'onboarding.complete': (_, actor) => onboarding.complete(actor.kind === 'bot' ? actor.botId : undefined),

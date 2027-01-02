@@ -20,6 +20,7 @@ async function fixture(t, { launch = null, send = null, project = null, launchGa
     calls.push({ name, args, options })
     const id = args.session_id ?? args.session_name
     if (name === 'agent_launch') {
+      await options?.privateEnv?.resolve()
       if (launch) await launch(args, calls)
       seats.set(id, 'idle')
       return { structuredContent: { schema: 'aiterm.agent-launch-result.v1', session_id: id, harness: args.harness, launch_id: 'b'.repeat(32), startup: { status: 'ready' }, initial_prompt: { status: 'not_requested' } } }
@@ -388,4 +389,69 @@ function quotaSeat(f) {
 test('a clone limit of a shared provider is recorded on that provider when its quota evidence is bound', async t => {
   const { f, recorded } = await limitedTurn(t, { bot: { harness: 'codex', model: 'gpt' } })
   assert.deepEqual(recorded, [{ harness: 'codex', slot: '1st', model: 'gpt', quotaGroup: undefined, resetAt: f.resetAt, text: 'codex_rollout' }])
+})
+
+// OpenCode clones (opencode-parity.md "Clone seats"): one launch set with the main seat, and the fuel checked before each input.
+async function openCodeClone(t, { model = 'google/m', port = {}, launch = null } = {}) {
+  const f = await fixture(t, { launch })
+  Object.assign(f.bot, { harness: 'opencode', model })
+  const fuel = { on: true, revision: 'r1', ...port }
+  f.transport.openCode = { creditEnabled: async () => fuel.on, key: async () => ({ ok: true, key: 'k', revision: fuel.revision }) }
+  const launches = () => f.calls.filter(call => call.name === 'agent_launch')
+  const ran = async () => { await f.transport.runClone(f.input()); f.finish(); await Promise.all(f.tracked) }
+  return { ...f, fuel, launches, ran }
+}
+
+test('an OpenCode clone launches with its fuel set and resumes with a replaced key before the input', async t => {
+  const f = await openCodeClone(t)
+  await f.ran()
+  const [first] = f.launches()
+  assert.equal(first.args.harness, 'opencode-machine')
+  assert.deepEqual(first.args.allowed_providers, ['google'])
+  assert.equal(first.args.auto_approve, true)
+  assert.equal(Object.hasOwn(first.args, 'fast'), false)
+  assert.deepEqual(first.options.privateEnv.names, ['GEMINI_API_KEY'])
+  assert.equal((await f.registry())[NAME].keyRevision, 'r1')
+  f.fuel.revision = 'r2'
+  f.calls.length = 0
+  await f.transport.sendClone(NAME, 'more')
+  const names = f.calls.map(call => call.name)
+  assert.ok(names.indexOf('pty_close') < names.indexOf('agent_launch') && names.indexOf('agent_launch') < names.indexOf('pty_send'))
+  const [resumed] = f.launches()
+  assert.equal(resumed.args.require_existing_resume, true)
+  assert.equal(resumed.args.model, 'google/m')
+  assert.deepEqual(resumed.args.allowed_providers, ['google'])
+  assert.equal((await f.registry())[NAME].keyRevision, 'r2')
+})
+
+test('an OpenCode clone with the switch off takes nothing and is closed; a running turn is not checked', async t => {
+  const f = await openCodeClone(t)
+  await f.transport.runClone(f.input())
+  f.fuel.on = false
+  assert.deepEqual(await f.transport.sendClone(NAME, 'steer'), { accepted: true })
+  f.finish()
+  await Promise.all(f.tracked)
+  f.calls.length = 0
+  await assert.rejects(f.transport.sendClone(NAME, 'more'), { code: 'CLONE_LAUNCH_HELD_SEAT', effect: 'not_started' })
+  assert.deepEqual(f.calls.filter(call => call.name !== 'pty_observe').map(call => [call.name, call.args.hibernate]), [['pty_close', true]])
+})
+
+test('an OpenCode clone whose sign-in is needed is held without a row', async t => {
+  const f = await openCodeClone(t, { model: 'google-ai-plan/m', launch: () => { throw Object.assign(new Error('AGENT_MACHINE_UNAVAILABLE: reason=sign_in_required x'), { aitermResponseReturned: true }) } })
+  await assert.rejects(f.transport.runClone(f.input()), { code: 'CLONE_LAUNCH_HELD_SEAT' })
+  assert.deepEqual(await f.registry(), {})
+})
+
+test('a replaced key closes a quiet OpenCode clone at once, and a seat already asleep is left alone', async t => {
+  const f = await openCodeClone(t)
+  await f.ran()
+  const quiet = { state: 'idle', reason: 'composer_ready', activity: { post_startup_process_count: 0 }, pending_child_deliveries: 0 }
+  f.transport.cloneSeats.observe = async () => ({ state: f.seats.get(NAME) === 'hibernated' ? 'hibernated' : 'live', seen: quiet })
+  const closes = () => f.calls.filter(call => call.name === 'pty_close').length
+  await f.transport.cloneSeats.closeStale()
+  assert.equal(closes(), 0)
+  f.fuel.revision = 'r2'
+  await f.transport.cloneSeats.closeStale()
+  await f.transport.cloneSeats.closeStale()
+  assert.equal(closes(), 1)
 })

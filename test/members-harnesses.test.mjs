@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { MEMBER_HARNESSES, ALL_MEMBER_HARNESSES, createHarnessGate } from '../src/members/harnesses.mjs'
+import { MEMBER_HARNESSES, ALL_MEMBER_HARNESSES, HARNESS_TABLE, appHarnessRows, createHarnessGate } from '../src/members/harnesses.mjs'
+import { createMemberProfileApi } from '../src/members/profiles-http.mjs'
+import { validateMembersRequest, validateMembersResult } from '../src/members/protocol.mjs'
 import { loadBots } from '../src/bots.mjs'
 import { validateMembersEffect, validateMembersEffectResult } from '../src/members/protocol.mjs'
 
@@ -51,4 +53,23 @@ test('harnesses.read has a closed effect shape', () => {
   validateMembersEffectResult('harnesses.read', { harnesses: commercial })
   for (const bad of [{}, { harnesses: ['gemini'] }, { harnesses: ['claude', 'claude'] }, { harnesses: commercial, extra: 1 }])
     assert.throws(() => validateMembersEffectResult('harnesses.read', bad), { code: 'MEMBERS_RESULT_INVALID' })
+})
+
+test('every row has the same fields, and a reason for each thing it cannot do', () => {
+  const fields = Object.keys(HARNESS_TABLE.claude).sort()
+  for (const [id, row] of Object.entries(HARNESS_TABLE)) {
+    assert.deepEqual(Object.keys(row).sort(), fields, id)
+    assert.ok(Object.values(row).every(value => value !== undefined), id)
+    for (const field of ['fork', 'machineTakesFast', 'goal', 'background', 'planMode', 'fallbackTarget'])
+      if (!row[field]) assert.ok(row.why[field], `${id}.why.${field}`)
+  }
+})
+
+test('GET /api/harnesses offers what this distribution serves and the members child accepts', async () => {
+  const api = createMemberProfileApi({ bots: { acceptedHarnesses: async () => ['claude', 'grok', 'gemini-web'] } })
+  let body
+  await api({ method: 'GET', headers: {} }, { writeHead: () => {}, end: chunk => { body = JSON.parse(chunk) } }, new URL('http://x/api/harnesses'))
+  assert.deepEqual(body.harnesses, appHarnessRows(['claude', 'grok', 'gemini-web']))
+  assert.deepEqual(body.harnesses.map(row => [row.id, row.planMode, row.uses.length]), [['claude', true, 4], ['grok', false, 4], ['gemini-web', false, 2]])
+  validateMembersResult('harnesses.list', { harnesses: [...ALL_MEMBER_HARNESSES] })
 })

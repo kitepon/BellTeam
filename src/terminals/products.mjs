@@ -4,15 +4,12 @@ import { readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { createRunner } from '../diagrams/runner.mjs'
 import machine from './products.machine.json' with { type: 'json' }
 import { message } from './messages.mjs'
+import { HARNESS_TABLE } from '../members/harness-table.mjs'
 
 const PROGRAM = readFileSync(new URL('./products-remote.cjs', import.meta.url), 'utf8')
 const KITETAB_MINIMUM = '1.0.2'
 const AGENT_DESKTOP = '1.4.1'
 const RUN_MS = 10 * 60_000
-// Harnesses whose caller mcp_config takes a stdio server: claude-code always; these from Aiterm 0.70.193 on the container and the terminal
-// (an older one refuses the whole launch).
-const STDIO_FROM = '0.70.193'
-const GATED = new Set(['codex-cli', 'codex-machine', 'grok-cli', 'grok-machine', 'cursor-cli', 'cursor-machine', 'antigravity-cli', 'antigravity-machine'])
 const PRODUCTS = ['kitetab', 'agentDesktop', 'kiterecall']
 // Raised when a stored result of an earlier program must no longer be handed to a launch.
 const RESULT_FORM = 2
@@ -22,6 +19,13 @@ const ACTIONS = { NODE_TOO_OLD: 'products.node', NPM_INSTALL_FAILED: 'products.i
   TYPESAFE_KEY: 'products.typesafeKey', CHROME_HISTORY: 'products.history', SELF_CHECK_FAILED: 'products.retry', TERMINAL_UNAVAILABLE: 'products.retry', BUSY: 'products.retry' }
 
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false }
+// Whether the caller mcp_config of this launch name takes a stdio server: 'any' only under the seat's own launch name, else from that Aiterm
+// version on the container and the terminal (an older one refuses the whole launch).
+const takesStdio = (harness, { container, terminal }) => {
+  const row = Object.values(HARNESS_TABLE).find(({ aiterm }) => harness && Object.values(aiterm).includes(harness))
+  if (row?.stdioMcpSince === 'any') return harness === row.aiterm.launch
+  return Boolean(row?.stdioMcpSince) && [container, terminal].every(version => /^\d+\.\d+\.\d+$/.test(version ?? '') && !newer(row.stdioMcpSince, version))
+}
 export const kitetabPin = value => /^\d+\.\d+\.\d+$/.test(value ?? '') && newer(value, KITETAB_MINIMUM) ? value : KITETAB_MINIMUM
 const identity = record => JSON.stringify([record.host, record.user, record.port, record.os, RESULT_FORM])
 
@@ -88,8 +92,7 @@ export function createProductUpkeep({ native, registry, remoteFor, file = null, 
     // `aiterm`: the versions this launch saw, {container, terminal}; read only for a gated harness.
     mcpServers(record, harness, aiterm = {}) {
       const entry = current(record)
-      const stdio = harness === 'claude-code' || (GATED.has(harness) && [aiterm.container, aiterm.terminal].every(version => /^\d+\.\d+\.\d+$/.test(version ?? '') && !newer(STDIO_FROM, version)))
-      if (!stdio || !entry) return null
+      if (!takesStdio(harness, aiterm) || !entry) return null
       const { kitetab, agentDesktop, kiterecall } = entry, servers = {}
       if (kitetab.command && kitetab.state === 'ready') servers.kitetab = { command: kitetab.command, args: kitetab.args }
       if (agentDesktop.command && agentDesktop.state === 'ready') servers['agent-desktop'] = { command: agentDesktop.command, args: agentDesktop.args }

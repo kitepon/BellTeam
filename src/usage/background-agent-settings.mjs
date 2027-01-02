@@ -3,13 +3,14 @@ import { message } from './messages.mjs'
 import { mkdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { writeAtomic } from '../json-file.mjs'
+import { HARNESS_TABLE } from '../members/harness-table.mjs'
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const exact = (value, names) => object(value) && Object.keys(value).length === names.length && names.every(key => Object.hasOwn(value, key))
 const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/u.test(value)
 const text = value => typeof value === 'string' && value.length > 0 && value.length <= 200 && !value.includes('\0')
-// The summary agent runs only on the four container-bundled harnesses; a stored Antigravity (host agy acp) selection stays readable.
-export const backgroundHarnesses = ['claude', 'codex', 'grok', 'cursor']
+// The choices are the table's background rows; a stored selection of any CLI row (Antigravity: host agy acp) stays readable.
+export const backgroundHarnesses = Object.keys(HARNESS_TABLE).filter(id => HARNESS_TABLE[id].background)
 const messages = {
   BACKGROUND_AGENT_INPUT_INVALID: message('backgroundAgent.inputInvalid'),
   BACKGROUND_AGENT_HARNESS_INVALID: message('backgroundAgent.harnessInvalid'),
@@ -25,7 +26,7 @@ const messages = {
 }
 export const backgroundAgentError = (code, status = 400) => Object.assign(new Error(messages[code] ?? code), { code, status })
 export function backgroundSelectionValid(value) {
-  return exact(value, ['harness', 'model', 'reasoningEffort']) && (backgroundHarnesses.includes(value.harness) || value.harness === 'antigravity')
+  return exact(value, ['harness', 'model', 'reasoningEffort']) && HARNESS_TABLE[value.harness]?.runsCli === true
     && text(value.model) && typeof value.reasoningEffort === 'string' && value.reasoningEffort.length <= 50 && !value.reasoningEffort.includes('\0')
 }
 export function backgroundRecordValid(value) {
@@ -52,6 +53,7 @@ export class BackgroundAgentSettings {
     this.onChange = onChange
     this.record = { revision: null, selection: null }
     this.error = null
+    this.unknown = false
     this.pending = Promise.resolve()
   }
 
@@ -63,6 +65,11 @@ export class BackgroundAgentSettings {
       return
     }
     const { schema, ...record } = value ?? {}
+    // A newer version's choice, left after a rollback: read as "not chosen", say so, and leave the file until the Owner chooses again.
+    if (schema === 'bellteam.background-agent-settings.v1' && uuid(record.revision) && text(record.selection?.harness) && !Object.hasOwn(HARNESS_TABLE, record.selection.harness)) {
+      this.unknown = true
+      return
+    }
     if (schema !== 'bellteam.background-agent-settings.v1' || !backgroundRecordValid(record) || record.selection === null) {
       this.error = backgroundAgentError('BACKGROUND_AGENT_STATE_INVALID', 500)
       return
@@ -76,7 +83,7 @@ export class BackgroundAgentSettings {
   }
 
   projection() {
-    return this.error ? { backgroundAgentError: this.error.code } : { backgroundAgent: this.configuration() }
+    return this.error ? { backgroundAgentError: this.error.code } : { backgroundAgent: this.configuration(), ...(this.unknown ? { backgroundAgentUnknown: true } : {}) }
   }
 
   update(input) {
@@ -104,6 +111,7 @@ export class BackgroundAgentSettings {
         await writeAtomic(this.path, { schema: 'bellteam.background-agent-settings.v1', ...record })
       } catch { throw backgroundAgentError('BACKGROUND_AGENT_STATE_FAILED', 500) }
       this.record = record
+      this.unknown = false
       try { await this.onChange(this.configuration()) }
       catch { throw backgroundAgentError('BACKGROUND_AGENT_APPLY_FAILED', 500) }
       return this.configuration()

@@ -4,6 +4,7 @@ import { dirname } from 'node:path'
 import { writeAtomic } from './json-file.mjs'
 import seatApproval from './seat-approval.machine.json' with { type: 'json' }
 import { createRunner } from './diagrams/runner.mjs'
+import { HARNESS_TABLE } from './members/harness-table.mjs'
 
 // seat-approval-to-abx (execution/seat-approvals.md): a seat blocked on a tool-approval prompt reaches the Owner, as an Approval Box card
 // when the body's own QR-paired connector has a token (Delta's contract #2538), and always as an entry inside BellTeam. One record per prompt occurrence; every front answers through
@@ -11,18 +12,14 @@ import { createRunner } from './diagrams/runner.mjs'
 export const SEAT_APPROVALS_SCHEMA = 'bellteam.seat-approvals.v1'
 export const DEFAULT_APPROVAL_TIMEOUT_MS = 60_000
 export const TIMEOUT_DENY_MESSAGE = 'BellTeam: 対話承認の待機時間切れ（または画面未接続）のため自動拒否しました。同じコマンドを繰り返さず、権限確認の不要な別手段・専用ツールへ書き換えるか、どうしてもオーナーの承認が必要な操作であればチャット（決裁箱がある場合は request_decision）で承認を依頼してこのターンを終了してください。'
-const HARNESSES = new Set(['claude', 'codex', 'cursor', 'grok', 'antigravity'])
-const SCREEN_APPROVAL_HARNESSES = new Set(['claude', 'codex'])
+const harnessIds = field => new Set(Object.keys(HARNESS_TABLE).filter(id => HARNESS_TABLE[id][field]))
+const HARNESSES = harnessIds('runsCli')
+const SCREEN_APPROVAL_HARNESSES = harnessIds('screenApproval')
 const CHOICES = Object.freeze([{ decision: 'approve_once', label: '1回だけ許可する' }, { decision: 'deny', label: '許可しない' }])
 const OPTIONS = Object.freeze(CHOICES.map(({ decision, label }) => ({ id: decision, label })))
 const CUT = 2000, KEEP_CLOSED = 50, RECENT_ANSWER_SETTLE_MS = 15_000
-const REASON = {
-  claude: 'Claude Code は、この操作を自動では許可しません（権限の確認）。',
-  codex: 'Codex が、この操作の許可を求めています。',
-  cursor: 'Cursor が、この操作の許可を求めています。',
-  grok: 'Grok が、この操作の許可を求めています。',
-  antigravity: 'Antigravity が、この操作の許可を求めています。',
-}
+// Claude asks in its own words; every other harness by its display name.
+const REASON = { claude: 'Claude Code は、この操作を自動では許可しません（権限の確認）。' }
 // A bound row is the profile's own codex/ACP machine seat; an unbound row is the legacy `claude-machine` line, which also serves a fallback session of any profile (machine-stream.md).
 const rowHarness = (bot, row) => row.bound === true ? bot.harness : 'claude'
 const failure = (code, status) => Object.assign(new Error(code), { code, status })
@@ -96,7 +93,7 @@ export function createSeatApprovals({ path, bots, transport, machineStream = nul
   // The facts of the prompt: a machine seat's first pending approval row, Codex's prompt text, nothing for a TUI Claude (Aiterm gives none).
   function factsOf(bot, inspected) {
     const harness = inspected.streamRow ? rowHarness(bot, inspected.streamRow) : bot.harness
-    const reason = REASON[harness] ?? `${harness} が、この操作の許可を求めています。`
+    const reason = REASON[harness] ?? `${HARNESS_TABLE[harness]?.name ?? harness} が、この操作の許可を求めています。`
     if (inspected.streamRow) {
       const row = inspected.streamRow
       return {

@@ -8,6 +8,8 @@ const KEY_NAME = OPENCODE_KEY_NAMES[0]
 const FUELS = new Map([['google-ai-plan', 'trial'], ['google', 'credit']])
 const FUEL_NAMES = { trial: 'Ultraお試し', credit: 'APIキー' }
 
+// A running or approval-blocked turn already runs on its fuel and words join it.
+export const openCodeTurnUnderWay = seen => seen?.state === 'busy' || seen?.state === 'blocked' || seen?.reason === 'machine_starting'
 export const providerOf = model => typeof model === 'string' && model.includes('/') ? model.slice(0, model.indexOf('/')) : null
 export const fuelOf = model => FUELS.get(providerOf(model)) ?? null
 export const fuelProvider = fuel => [...FUELS].find(([, name]) => name === fuel)?.[0] ?? null
@@ -106,8 +108,10 @@ export async function openCodeFuel(model, openCode) {
 export const openCodeModelName = model => fuelOf(model.id) ? `${model.display_name ?? model.id}（${FUEL_NAMES[fuelOf(model.id)]}）` : model.display_name
 
 // The parent's side of the port; usage owns the setting and the key, and its projection is the only source.
-// `language` is a key only for an engine that exports EXECUTION_OPENCODE_LANGUAGE: an older one refuses unknown port keys.
-export const openCodePort = ({ settings, userLanguage }) => ({
+// `language` and `pluginFiles` are keys only for an engine that exports EXECUTION_OPENCODE_LANGUAGE / EXECUTION_OPENCODE_PLUGIN:
+// an older one refuses unknown port keys.
+export const openCodePort = ({ settings, userLanguage, pluginFiles }) => ({
+  ...(pluginFiles ? { pluginFiles } : {}),
   ...(userLanguage ? { language: async () => userLanguage() } : {}),
   creditEnabled: async () => {
     try { return settings().configuration('openCodeCredit')?.enabled === true } catch { return false }

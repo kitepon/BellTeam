@@ -2,8 +2,8 @@
 // AI run records under HOME. Run as a script it takes one JSON request on stdin and writes one JSON reply.
 import { execFile, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { createReadStream } from 'node:fs'
-import { lstat, readdir, readFile, rm } from 'node:fs/promises'
+import { createReadStream, existsSync } from 'node:fs'
+import { lstat, mkdir, open, readdir, readFile, rm } from 'node:fs/promises'
 import { join, relative, resolve, sep } from 'node:path'
 import { createInterface } from 'node:readline'
 import { DatabaseSync } from 'node:sqlite'
@@ -16,6 +16,7 @@ const run = promisify(execFile)
 const ID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
 const UUID = new RegExp(`^${ID}$`, 'u'), ROLLOUT = new RegExp(`^rollout-.*-(${ID})(?:_[0-9a-f-]+)?[.]jsonl(?:[.]zst)?$`, 'u')
 const CLAUDE = '.claude/projects', CODEX = ['.codex/sessions', '.codex/archived_sessions'], AGY = '.gemini/antigravity-cli'
+const OPENCODE_DB = '.local/share/opencode/opencode.db', OPENCODE_COPY = '.cache/bellteam-retention/opencode'
 const KEEP_DAYS = 36500
 const absent = error => { if (error.code === 'ENOENT') return null; throw error }
 const entries = async path => await readdir(path, { withFileTypes: true }).catch(absent) ?? []
@@ -176,6 +177,76 @@ async function antigravity(home) {
   return [...families.values()].map(item => ({ ...item, folder: async () => folders.get(item.id) ?? null }))
 }
 
+// OpenCode keeps every session in one database. A family is a session with its children and forks; it is kept or removed as a whole.
+function opencode(home) {
+  if (!existsSync(join(home, OPENCODE_DB))) return []
+  const database = new DatabaseSync(join(home, OPENCODE_DB), { readOnly: true, timeout: 5000 })
+  let rows, messages
+  try {
+    rows = database.prepare('SELECT id, parent_id, fork_session_id, directory, time_updated FROM session_v2 ORDER BY id').all()
+    messages = new Map(database.prepare('SELECT session_id, count(*) AS n, max(time_updated) AS latest FROM session_message GROUP BY session_id').all().map(row => [row.session_id, row]))
+  } finally { database.close() }
+  const byId = new Map(rows.map(row => [row.id, row])), linked = new Map()
+  const add = (from, to) => linked.set(from, [...linked.get(from) ?? [], to])
+  for (const row of rows) for (const other of [row.parent_id, row.fork_session_id]) if (byId.has(other)) { add(other, row.id); add(row.id, other) }
+  const depth = row => { let n = 0; for (const seen = new Set(); byId.has(row?.parent_id) && !seen.has(row.id); row = byId.get(row.parent_id)) { seen.add(row.id); n++ } return n }
+  const grouped = new Set(), families = []
+  for (const { id: start } of rows) {
+    if (grouped.has(start)) continue
+    const ids = [start]
+    grouped.add(start)
+    for (const id of ids) for (const next of linked.get(id) ?? []) if (!grouped.has(next)) { grouped.add(next); ids.push(next) }
+    ids.sort()
+    const members = ids.map(id => byId.get(id))
+    families.push({ harness: 'opencode', id: members.find(row => !byId.has(row.parent_id)).id, ids, paths: [],
+      // Deepest first: deleting a session deletes its children.
+      order: [...members].sort((a, b) => depth(b) - depth(a)).map(row => row.id),
+      latest: Math.max(...ids.map(id => Math.max(byId.get(id).time_updated, messages.get(id)?.latest ?? 0))),
+      proof: createHash('sha256').update(JSON.stringify(members.map(row => [row.id, row.time_updated, messages.get(row.id)?.n ?? 0, messages.get(row.id)?.latest ?? 0]))).digest('hex'),
+      folder: async () => members.map(row => row.directory) })
+  }
+  return families
+}
+
+// BellTeam's own hooks and project settings stay out of these runs.
+const opencodeEnv = home => ({ ...process.env, HOME: home, BELLTEAM_OPENCODE_HOOKS: 'off', OPENCODE_CONFIG_PROJECT_DISABLE: '1' })
+
+// The CLI's own export of each member, as files under HOME for the copy; the database itself is never copied.
+async function exportOpencode(home, item) {
+  const folder = join(OPENCODE_COPY, item.id)
+  await rm(join(home, folder), { recursive: true, force: true })
+  await mkdir(join(home, folder), { recursive: true, mode: 0o700 })
+  const files = []
+  for (const id of item.ids) {
+    const path = join(folder, `${id}.json`)
+    const out = await open(join(home, path), 'w', 0o600)
+    try {
+      await new Promise((resolve, reject) => {
+        const child = spawn('opencode', ['session', 'export', '--standalone', id], { env: opencodeEnv(home), stdio: ['ignore', out.fd, 'ignore'], timeout: 120_000 })
+        child.on('error', reject)
+        child.on('close', code => code === 0 ? resolve() : reject(Object.assign(new Error('opencode export failed'), { code: 'RETENTION_OPENCODE_EXPORT_FAILED' })))
+      })
+    } finally { await out.close() }
+    files.push(path)
+  }
+  return files
+}
+
+async function removeOpencode(home, item, proof) {
+  await rm(join(home, OPENCODE_COPY, item.id), { recursive: true, force: true })
+  const present = () => { const ids = new Set(opencode(home).flatMap(found => found.ids)); return item.ids.filter(id => ids.has(id)) }
+  const family = opencode(home).find(found => found.id === item.id)
+  if (!family) return { outcome: present().length ? 'changed' : 'gone' }
+  if (String(family.ids) !== String(item.ids) || (proof ? family.proof !== proof : family.latest >= item.before)) return { outcome: 'changed' }
+  for (const id of family.order) {
+    try { await run('opencode', ['session', 'delete', '--standalone', id], { env: opencodeEnv(home), timeout: 120_000 }) } catch (error) {
+      return { outcome: 'failed', thread: id, reason: String(error.stderr || error.message).slice(0, 500) }
+    }
+  }
+  const left = present()
+  return left.length ? { outcome: 'failed', thread: left[0], reason: 'still in the database after delete' } : { outcome: 'removed' }
+}
+
 // `thread/delete` on an app server of our own, over stdio: the same code as `codex delete`, but it returns the reason, and it
 // never goes through the shared daemon, which would delete a thread it has open. Stops at the first thread that is not removed.
 async function deleteThreads(ids, env) {
@@ -214,18 +285,21 @@ const operations = {
   async list({ home, root, before, held, mode }) {
     const used = new Set(held), items = [], failed = []
     const inside = cwd => cwd === root || cwd?.startsWith(root + sep)
-    for (const source of [claude, codex, antigravity]) {
+    // Copies an earlier run could not finish.
+    await rm(join(home, OPENCODE_COPY), { recursive: true, force: true })
+    for (const source of [claude, codex, antigravity, opencode]) {
       let found
       try { found = await source(home) } catch (error) {
-        if (source !== codex) throw error
-        failed.push({ item: 'codex', error: 'RETENTION_CODEX_UNREADABLE' })
+        if (source !== codex && source !== opencode) throw error
+        failed.push({ item: source.name, error: `RETENTION_${source.name.toUpperCase()}_UNREADABLE` })
         continue
       }
       for (const { folder, ...item } of found) {
         if (used.has(item.id) || item.ids.some(id => used.has(id))) continue
         if (item.uncopied && mode === 'move') continue
         try {
-          const { latest } = await inspect(home, item.paths)
+          // OpenCode's records are rows, not files: their time came with the family.
+          const { latest } = item.harness === 'opencode' ? item : await inspect(home, item.paths)
           if (!latest || Math.max(latest, item.latest ?? 0) >= before) continue
           // Only what BellTeam started: every recorded working folder inside its root.
           const cwds = [await folder()].flat()
@@ -236,11 +310,13 @@ const operations = {
     return { items, failed }
   },
   async describe({ home, item }) {
+    if (item.harness === 'opencode') return { files: await exportOpencode(home, item), proof: item.proof }
     const { files, proof } = await inspect(home, item.paths)
     return { files, proof }
   },
   // `proof`: the copy must still match (move). Without one (delete) the record must still be past its period.
   async remove({ home, item, proof }) {
+    if (item.harness === 'opencode') return removeOpencode(home, item, proof)
     let family
     if (item.harness === 'codex') {
       // The family is built again: a member or file that appeared since the copy keeps all of it.

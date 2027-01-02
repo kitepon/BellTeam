@@ -84,6 +84,7 @@ export function createExecutionFactoryLoader({ prepareRelease = prepareExecution
       supportsMemoryBudget: namespace.EXECUTION_MEMORY_BUDGET === true,
       supportsOpenCode: namespace.EXECUTION_OPENCODE === true,
       supportsOpenCodeLanguage: namespace.EXECUTION_OPENCODE_LANGUAGE === true,
+      supportsOpenCodePlugin: namespace.EXECUTION_OPENCODE_PLUGIN === true,
       supportsSeatClones: namespace.EXECUTION_SEAT_CLONES === true,
       supportsRemoteClones: namespace.EXECUTION_REMOTE_CLONES === true,
       supportsSeatStream: namespace.EXECUTION_SEAT_STREAM === true,

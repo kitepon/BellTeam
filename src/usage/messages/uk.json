@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "Вставте ключ у поле нижче та ввімкніть налаштування.",
   "feature.openCodeCredit.guide.4": "ШІ будь-якого учасника, який користується моделлю з ключем API, може прочитати цей ключ. Використовуйте окремий ключ лише для BellTeam.",
   "feature.openCodeCredit.guide.link": "Створити ключ API в Google AI Studio",
-  "opencode.noAnswer": "Gemini не відповів. Можливо, спрацює інша модель. Відповідь Google:"
+  "opencode.noAnswer": "Gemini не відповів. Можливо, спрацює інша модель. Відповідь Google:",
+  "onboarding.openCodeSignIn": "Щоб користуватися OpenCode, збережіть ключ Gemini API або увійдіть через Google у пробну версію Google AI Ultra. Якщо кнопки для цього немає, оновіть цей застосунок.",
+  "backgroundAgent.unknownHarness": "Ця версія не знає ШІ, вибраний для фонового агента. Виберіть фонового агента ще раз."
 }

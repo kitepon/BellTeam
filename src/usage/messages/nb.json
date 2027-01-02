@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "Lim inn nøkkelen i feltet nedenfor og slå på innstillingen.",
   "feature.openCodeCredit.guide.4": "AI-en til alle medlemmer som bruker en modell med API-nøkkel, kan lese denne nøkkelen. Bruk en egen nøkkel for BellTeam.",
   "feature.openCodeCredit.guide.link": "Opprett en API-nøkkel i Google AI Studio",
-  "opencode.noAnswer": "Gemini svarte ikke. En annen modell virker kanskje. Google svarte:"
+  "opencode.noAnswer": "Gemini svarte ikke. En annen modell virker kanskje. Google svarte:",
+  "onboarding.openCodeSignIn": "For å bruke OpenCode må du lagre en Gemini API-nøkkel eller logge på prøveversjonen av Google AI Ultra med Google. Ser du ingen knapp for dette, må du oppdatere denne appen.",
+  "backgroundAgent.unknownHarness": "Denne versjonen kjenner ikke KI-en som er valgt for bakgrunnsagenten. Velg bakgrunnsagenten på nytt."
 }

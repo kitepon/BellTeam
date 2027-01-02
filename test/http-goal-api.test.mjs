@@ -5,7 +5,7 @@ import { createBellTeamServer } from '../src/http-server.mjs'
 import { AiControl } from '../src/ai-control.mjs'
 
 async function fixture(t, { authenticated = true, internal = false, configured = true, paused = false, outcome = 'confirmed' } = {}) {
-  const calls = [], bots = new Map([['bot-a', { id: 'bot-a', session: 'existing-seat' }]])
+  const calls = [], bots = new Map([['bot-a', { id: 'bot-a', session: 'existing-seat' }], ['bot-b', { id: 'bot-b' }]])
   const binding = { sessionId: 'existing-seat', launchId: 'a'.repeat(32), threadId: 'existing-thread' }
   const snapshot = { botId: 'bot-a', availability: 'available', binding, goal: null }
   const unavailable = { botId: 'bot-b', availability: 'unavailable', goal: null }
@@ -22,7 +22,7 @@ async function fixture(t, { authenticated = true, internal = false, configured =
   t.after(() => new Promise(resolve => server.close(resolve)))
   const get = (path, options) => fetch(`http://127.0.0.1:${server.address().port}${path}`, options)
   const post = input => get('/api/bots/bot-a/goal', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) })
-  return { get, post, calls, binding, snapshot, unavailable }
+  return { get, post, calls, binding, snapshot, unavailable, bots, goals, base: () => `http://127.0.0.1:${server.address().port}` }
 }
 
 test('Owner認証とloopback席の由来を区別し、モデル引数をuser操作へ昇格させない', async t => {
@@ -93,4 +93,24 @@ test('結果不明は202のまま一回返し、未構成を成功や空一覧�
   const absent = await fixture(t, { configured: false })
   assert.equal((await absent.get('/api/goals')).status, 503)
   assert.deepEqual(absent.calls, [])
+})
+
+test('a goal kind published apps cannot read goes only to a request naming it in ?kinds=', async t => {
+  const { get, bots, calls, goals, binding } = await fixture(t)
+  bots.set('bot-o', { id: 'bot-o', harness: 'opencode' })
+  const goal = { kind: 'opencode-machine', native: {} }
+  goals.list = async members => { calls.push(['list', members]); return members.map(member => ({ botId: member.id, ...(member.id === 'bot-o' ? { goal } : {}) })) }
+  goals.inspect = async member => { calls.push(['inspect', member]); return { botId: member.id, goal } }
+  const post = query => get(`/api/bots/bot-o/goal${query}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'clear', binding }) })
+  const hidden = (await (await get('/api/goals')).json()).goals
+  assert.deepEqual(hidden.map(row => row.botId), ['bot-a', 'bot-b', 'bot-o'])
+  assert.deepEqual([hidden[2].availability, hidden[2].binding, Object.hasOwn(hidden[2], 'goal')], ['unsupported', null, false])
+  assert.equal((await (await get('/api/bots/bot-o/goal')).json()).snapshot.availability, 'unsupported')
+  assert.equal((await post('')).status, 503)
+  assert.deepEqual(calls.map(call => [call[0], [call[1]].flat().map(member => member.id)]), [['list', ['bot-a', 'bot-b']]])
+  assert.deepEqual((await (await get('/api/goals?kinds=opencode-machine')).json()).goals[2].goal, goal)
+  assert.deepEqual((await (await get('/api/bots/bot-o/goal?kinds=opencode-machine')).json()).snapshot.goal, goal)
+  assert.equal((await post('?kinds=opencode-machine')).status, 200)
+  // A seat still running the left harness must not leak the new kind through another member.
+  assert.equal((await (await get('/api/bots/bot-a/goal')).json()).snapshot.availability, 'unsupported')
 })

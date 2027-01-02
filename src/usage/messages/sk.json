@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "Vložte kľúč do poľa nižšie a zapnite nastavenie.",
   "feature.openCodeCredit.guide.4": "Tento kľúč môže čítať AI každého člena, ktorý používa model s kľúčom API. Použite kľúč vyhradený pre BellTeam.",
   "feature.openCodeCredit.guide.link": "Vytvoriť kľúč API v Google AI Studio",
-  "opencode.noAnswer": "Gemini neodpovedal. Iný model možno bude fungovať. Odpoveď od Googlu:"
+  "opencode.noAnswer": "Gemini neodpovedal. Iný model možno bude fungovať. Odpoveď od Googlu:",
+  "onboarding.openCodeSignIn": "Ak chcete používať OpenCode, uložte kľúč Gemini API alebo sa cez Google prihláste do skúšobnej verzie Google AI Ultra. Ak na to nevidíte tlačidlo, aktualizujte túto aplikáciu.",
+  "backgroundAgent.unknownHarness": "Táto verzia nepozná AI zvolenú pre agenta na pozadí. Zvoľte agenta na pozadí znova."
 }

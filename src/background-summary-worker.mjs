@@ -75,7 +75,7 @@ export function createClaudeWorker({ spec, spawnProcess = spawn, turnLimit = 30 
       if (value?.type !== 'result' || !pending) continue
       const settle = pending; pending = null
       if (value.subtype === 'success' && value.is_error === false && typeof value.result === 'string') settle.resolve(value.result)
-      else { broken = true; settle.reject(failure('BACKGROUND_SUMMARY_RESULT_INVALID')) }
+      else { broken = true; settle.reject(Object.assign(failure('BACKGROUND_SUMMARY_RESULT_INVALID'), value.is_error === true ? { reply: String(value.result ?? '') } : {})) }
     }
     if (buffer.length > MAX_LINE) { buffer = ''; pending?.reject(failure('BACKGROUND_SUMMARY_RESULT_INVALID')); pending = null; stop() }
   })

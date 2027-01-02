@@ -39,6 +39,7 @@ model {
       'src/running-exclusions-mcp.mjs#runningExclusionTools',
       'src/running-exclusions-mcp.mjs#callRunningExclusionTool',
       'src/bot-goals.mjs#BotGoals',
+      'src/bot-goals.mjs#unsupportedSnapshot',
       'src/background-summary-runner.mjs#createBackgroundSummaryRunner',
       'src/team-background-summary.mjs#TeamBackgroundSummary',
       'src/throughline-context.mjs#completedThroughlineTurns',
@@ -222,6 +223,7 @@ model {
   execution.clones -[calls]-> execution.resources
   execution.clones -[calls]-> execution.turns
   execution.clones -[calls]-> execution.remote
+  execution.clones -[calls]-> execution.accounts
   execution.accounts -[calls]-> diagrams.p_runner
     execution.configuration -[calls]-> execution.accounts
   execution.configuration -[calls]-> execution.client
@@ -229,6 +231,7 @@ model {
   execution.configuration -[calls]-> execution.resources
   execution.digest -[calls]-> execution.client
   execution.digest -[calls]-> execution.resources
+  execution.digest -[calls]-> execution.accounts
   execution.engine -[calls]-> execution.accounts
   execution.engine -[calls]-> execution.client
   execution.engine -[calls]-> execution.configuration
@@ -562,8 +565,8 @@ views {
   dynamic view execution_remote_rule_hooks {
     title 'Rule hooks on a remote seat'
     execution.remote -> terminals.p_connection 'target prepares the folder and codex home'
-    execution.remote -> ratchet.p_bellteam_ratchet_remote_v1_ratchet 'native hooks of the harness family'
-    execution.remote -> terminals.p_project_instructions 'writeClaudeHooks (shared hook first) or writeHarnessHooks; a failure only logs'
+    execution.remote -> ratchet.p_bellteam_ratchet_remote_v1_ratchet 'native hooks in the format the harness takes'
+    execution.remote -> terminals.p_project_instructions 'writeClaudeHooks (shared hook first) or writeHarnessHooks (a plugin harness: plugin texts from the openCode port, MCP server names); a failure only logs'
     execution.remote -> execution.client 'ensure_forward: terminal-side port P (from the remote route when switched)'
     execution.client -> aiterm.p_mcp_tools_stdio 'BELLTEAM_RATCHET_URL names P; no port: no variable'
   }
@@ -812,8 +815,9 @@ views {
     title '要約CLIの起動: workerの再利用と一回ごとの実行'
     execution.digest -> execution.accounts 'claudeSlot: 実効slot (pool keyの一部)'
     execution.digest -> system.p_programs 'Claude: 常駐worker (最大2 process、空き3分で閉じる)'
-    execution.digest -> system.p_programs 'Codex / Grok / Cursor: 実行ごとに一process、toolは使わせない'
-    execution.digest <- system.p_programs '結果一つ (読めない出力やtool呼出は失敗)'
+    execution.digest -> execution.accounts 'OpenCodeだけ: モデルの燃料、キー利用の設定とキー'
+    execution.digest -> system.p_programs 'Codex / Grok / Cursor / OpenCode: 実行ごとに一process、toolは使わせない'
+    execution.digest <- system.p_programs '結果一つ (読めない出力やtool呼出は失敗)。使い切った利用上限はresetまで同じ相手のCLIを起動しない'
   }
 
   dynamic view execution_request_summary {
@@ -1218,6 +1222,7 @@ views {
     conversation.parent -> execution.p_turn 'notify with clone'
     execution.turns -> execution.clones 'route before any main-seat logic'
     execution.clones -> execution.clone_registry 'read the row'
+    execution.clones -> execution.accounts 'OpenCode: fuel of an idle clone, a stale one is closed'
     execution.clones -> aiterm.p_mcp_tools_stdio 'resume if hibernated, then pty_send'
     execution.clones <- aiterm.p_mcp_tools_stdio 'receipt'
     execution.clones -> gemini-web.p_gemini_web_seat_developeraccessallowed_only 'gemini-web Bot: run in clone mode'

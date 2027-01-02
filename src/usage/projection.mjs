@@ -43,7 +43,7 @@ export function usageConfigurationValid(id, configuration) {
 export function usageProjectionRecordValid(row) {
   if (!object(row) || !Number.isSafeInteger(row.revision) || row.revision < 0) return false
   if (row.type === 'settings') {
-    if (!keys(row, ['type', 'revision', 'list', 'configurations', 'epochs'], ['backgroundAgent', 'backgroundAgentError', 'memoryBudget', 'memoryBudgetError'])
+    if (!keys(row, ['type', 'revision', 'list', 'configurations', 'epochs'], ['backgroundAgent', 'backgroundAgentError', 'backgroundAgentUnknown', 'memoryBudget', 'memoryBudgetError'])
       || Object.hasOwn(row, 'backgroundAgent') && (!backgroundRecordValid(row.backgroundAgent) || Object.hasOwn(row, 'backgroundAgentError'))
       || Object.hasOwn(row, 'backgroundAgentError') && !['BACKGROUND_AGENT_STATE_INVALID', 'BACKGROUND_AGENT_STATE_FAILED'].includes(row.backgroundAgentError)
       || Object.hasOwn(row, 'memoryBudget') && (!memoryBudgetRecordValid(row.memoryBudget) || Object.hasOwn(row, 'memoryBudgetError'))
@@ -129,6 +129,7 @@ export function createUsageProjection({ bots }) {
       if (!Object.hasOwn(row ?? {}, 'backgroundAgent')) throw backgroundAgentError('BACKGROUND_AGENT_UNAVAILABLE', 503)
       return copy(row.backgroundAgent)
     },
+    backgroundAgentUnknown() { return state().settings?.backgroundAgentUnknown === true },
     hasBackgroundAgent() { const row = state().settings; return Object.hasOwn(row ?? {}, 'backgroundAgent') || Boolean(row?.backgroundAgentError) },
     memoryBudget() {
       const row = state().settings

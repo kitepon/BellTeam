@@ -56,6 +56,7 @@ export const usageMethods = {
   'harnessCli.install': spec(shape({ harness: settingsHarness }), kinds.owner),
   'harnessCli.recheck': spec(shape({ harness: settingsHarness }), ['owner', 'system']),
   'onboarding.install': spec(none, kinds.owner),
+  'onboarding.authStart': spec(none, kinds.owner),
   'secrets.create': spec(shape({ toolId: text, label: text, message: text }, { roomId: value => value === null || id(value), oneTime: value => typeof value === 'boolean', cloneId: id }), kinds.bot),
   'secrets.requestTerminalKey': spec(value => shape({ terminalId: id, purpose: text, label: text }, { os: terminalOs })(value)
     && (!Object.hasOwn(value, 'os') || value.purpose === 'terminal.login'), kinds.system),
