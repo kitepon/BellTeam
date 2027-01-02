@@ -223,7 +223,7 @@ struct DiagramBoard: View {
         ZStack(alignment: .topLeading) {
             // Groups lie behind the lines, the boxes above them.
             ForEach(diagram.nodes.filter { $0.kind == "group" }) { box($0) }
-            ForEach(diagram.edges) { edge($0) }
+            ForEach(diagram.edges) { edge($0, in: diagram.edges) }
             ForEach(diagram.nodes.filter { $0.kind != "group" }) { box($0) }
         }
         .frame(width: diagram.width, height: diagram.height, alignment: .topLeading)
@@ -283,7 +283,7 @@ struct DiagramBoard: View {
         .position(x: node.frame.midX, y: node.frame.midY)
     }
 
-    @ViewBuilder private func edge(_ edge: DiagramEdge) -> some View {
+    @ViewBuilder private func edge(_ edge: DiagramEdge, in edges: [DiagramEdge]) -> some View {
         let points = edge.line
         if points.count > 1 {
             let mark = DiagramMark.of(edge.marks).first
@@ -301,7 +301,7 @@ struct DiagramBoard: View {
                               y: (points[points.count / 2 - 1].y + points[points.count / 2].y) / 2)
                 Text(verbatim: label).font(.system(size: 11)).foregroundStyle(color).lineLimit(1)
                     .padding(.horizontal, 3).background(LatticePalette.canvas.opacity(0.9), in: Capsule())
-                    .position(middle)
+                    .position(x: middle.x, y: middle.y + edge.labelOffset(in: edges))
             }
         }
     }

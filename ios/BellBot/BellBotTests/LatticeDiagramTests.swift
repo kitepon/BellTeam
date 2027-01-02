@@ -28,6 +28,13 @@ final class LatticeDiagramTests: XCTestCase {
         XCTAssertEqual(picture.diagram?.tasks?.first?.owner, "lane:web")
     }
 
+    func testLabelsStayBesideLevelLines() {
+        func edge(_ id: String, _ points: [[Double]]) -> DiagramEdge { DiagramEdge(id: id, points: points) }
+        let edges = [edge("go", [[0, 5], [9, 5]]), edge("back", [[9, 5], [0, 5]]), edge("again", [[9, 5], [0, 5]]),
+                     edge("alone", [[9, 7], [0, 7]]), edge("bent", [[0, 0], [1, 0], [1, 1]])]
+        XCTAssertEqual(edges.map { $0.labelOffset(in: edges) }, [-9, 9, 22, -9, 0])
+    }
+
     func testMarkOrderAndUnknownMarks() {
         XCTAssertEqual(DiagramMark.of(["planned", "removed", "new"]), [.removed, .planned])
     }

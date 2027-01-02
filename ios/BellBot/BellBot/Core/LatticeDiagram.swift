@@ -53,6 +53,17 @@ struct DiagramEdge: Decodable, Equatable, Identifiable {
     var style: String?
 
     var line: [CGPoint] { points.compactMap { $0.count == 2 ? CGPoint(x: $0[0], y: $0[1]) : nil } }
+
+    /// A label sits beside a level line, never on it: one longer than the line hid the line and its arrowhead.
+    /// Of two lines over the same run in opposite directions, the leftward one is labelled below;
+    /// lines that share a run and a direction stack their labels outwards.
+    func labelOffset(in edges: [DiagramEdge]) -> CGFloat {
+        let run = line
+        guard run.count == 2, run[0].y == run[1].y else { return 0 }
+        let below = run[1].x < run[0].x && edges.contains { $0.line == run.reversed() }
+        let before = edges.prefix { $0.id != id }.count { $0.line == run }
+        return (below ? 1 : -1) * (9 + 13 * CGFloat(before))
+    }
 }
 
 struct Diagram: Decodable, Equatable {
