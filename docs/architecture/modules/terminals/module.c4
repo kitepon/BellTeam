@@ -9,7 +9,7 @@ model {
     p_workspace = port 'workspace' { metadata { entry 'src/terminals/connection.mjs#workspace' } }
     p_docs_transfer = port 'docs-transfer' { metadata { entry 'src/terminals/connection.mjs#docsSync' } }
     p_tool_mirror = port 'tool-mirror' { metadata { entry 'src/terminals/connection.mjs#toolsMirror' } }
-    p_project_instructions = port 'project-instructions' { metadata { entry ['src/terminals/connection.mjs#writeInstructions', 'src/terminals/connection.mjs#removeInstructions', 'src/terminals/connection.mjs#writeClaudeHooks', 'src/terminals/connection.mjs#writeHarnessHooks', 'src/terminals/connection.mjs#codeModeEntry'] } }
+    p_project_instructions = port 'project-instructions' { metadata { entry ['src/terminals/connection.mjs#writeInstructions', 'src/terminals/connection.mjs#removeInstructions', 'src/terminals/connection.mjs#writeClaudeHooks', 'src/terminals/connection.mjs#writeHarnessHooks', 'src/terminals/connection.mjs#writeCodeModeManifest'] } }
     p_privilege = port 'privilege' { metadata { entry 'src/terminals/connection.mjs#resolveBinding' } }
     p_maintenance = port 'maintenance' { metadata { entry 'src/terminals/connection.mjs#maintain' } }
     p_assembly = port 'assembly' { metadata { entry 'src/terminals/core.mjs#createTerminalsCore' } }
@@ -137,10 +137,10 @@ views {
 
   dynamic view terminals_code_mode {
     title 'Code Mode manifest of a seat on a terminal'
-    execution -> terminals.p_project_instructions 'terminalId, botId, seatKey, servers'
+    execution -> terminals.p_project_instructions 'terminalId, botId, manifest'
     terminals.connection -> terminals.remote 'write the file on the pinned ssh'
     terminals.remote -> system.p_programs 'ssh'
-    terminals.connection <- terminals.remote 'written, or why not'
+    terminals.connection <- terminals.remote 'path, or why not'
   }
 
   dynamic view terminals_workspace {
