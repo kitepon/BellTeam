@@ -1059,7 +1059,7 @@
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>কাজের সারাংশ ও Room-এর উত্তরদাতা স্বয়ংক্রিয় নির্বাচন</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>কল ইন্টিগ্রেশন, 1Password ও অন্যান্য বাহ্যিক সেবা</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>ডায়াগনস্টিক সংযোগসহ উন্নত সেটিংস</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>রুমের উত্তরদাতা স্বয়ংক্রিয় নির্বাচন</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>রাউটিংয়ের জন্য AI</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>সার্ভার নোটিফিকেশন পাঠানো</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>বাহ্যিক সংযোগ (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>AI-এর চিন্তা দেখানো</value></data>
@@ -1292,4 +1292,17 @@
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>স্তর অনুযায়ী</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>দায়িত্বপ্রাপ্ত অনুযায়ী</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>{0} স্তর</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>বন্ধ</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>TypeSafe API কী</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Google Gemini পেইড API কী</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>শুধু Google Gemini-এর পেইড টিয়ার API কী ব্যবহারযোগ্য। ফ্রি টিয়ারের কী ব্যবহার করা যাবে না। এটি OpenCode-এর কী থেকে আলাদাভাবে রাখা হয়।</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>অগ্রাধিকারপ্রাপ্ত AI</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>অগ্রাধিকারপ্রাপ্ত AI ব্যবহার করা না গেলে, অন্যটিতে স্বয়ংক্রিয়ভাবে বদলে যাবে।</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>রুমের উত্তর রাউটিং</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>ব্যস্ত থাকলে ক্লোনে রাউটিং</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>চালু করতে API কী প্রয়োজন।</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>অন্য ডিভাইসে সেটিংস আপডেট হয়েছে। আপনার ইনপুট রাখা হয়েছে। যাচাই করে আবার সংরক্ষণ করুন।</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>অগ্রাধিকারপ্রাপ্ত AI {0}-এর পর আবার ব্যবহার করা হবে।</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API কীতে স্পেস ছাড়া ASCII অক্ষর, সংখ্যা ও চিহ্ন লিখুন।</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>রাউটিংয়ের AI সেটিংস সংরক্ষণ করা যায়নি।</value></data>
 </root>

@@ -1059,7 +1059,7 @@ Please set this up for me</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Work summaries and automatic room responder selection</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Call integration, 1Password, and other external services</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Advanced diagnostics integration and more</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Auto-select Room Responder</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Dedicated Routing AI</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Server Notification Delivery</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>External Access (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>AI Thinking Display</value></data>
@@ -1292,4 +1292,17 @@ Please set this up for me</value></data>
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>By tier</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>By assignee</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Tier {0}</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>Off</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>TypeSafe API Key</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Google Gemini Paid Tier API Key</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>Only paid-tier Google Gemini API keys are supported. Free-tier keys cannot be used. This key is managed separately from your OpenCode key.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>Preferred AI</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>If the preferred AI is unavailable, the other one is used automatically.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>Room Response Routing</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>Route to Clones When Busy</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>An API key is required to turn this on.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>Settings were updated on another device. Your input is preserved. Review it, then save again.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>The preferred AI will be retried after {0}.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Enter an API key using ASCII letters, numbers, and symbols with no spaces.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Could not save the dedicated routing AI settings.</value></data>
 </root>

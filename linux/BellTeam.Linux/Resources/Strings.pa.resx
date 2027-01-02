@@ -1059,7 +1059,7 @@
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>ਕੰਮ ਦਾ ਸਾਰ ਅਤੇ ਰੂਮ ਵਿੱਚ ਜਵਾਬਦਾਤਾ ਦੀ ਆਪਣੇ-ਆਪ ਚੋਣ</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>ਕਾਲ ਇੰਟੀਗ੍ਰੇਸ਼ਨ, 1Password ਆਦਿ ਬਾਹਰੀ ਸੇਵਾਵਾਂ</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>ਡਾਇਗਨੋਸਟਿਕ ਏਕੀਕਰਨ ਆਦਿ ਦੀਆਂ ਵਿਸਤ੍ਰਿਤ ਸੈਟਿੰਗਾਂ</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>ਰੂਮ ਜਵਾਬਕਾਰ ਦੀ ਆਟੋ ਚੋਣ</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>ਵੰਡ ਲਈ AI</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>ਸਰਵਰ ਸੂਚਨਾਵਾਂ ਭੇਜਣਾ</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>ਬਾਹਰੀ ਕਨੈਕਸ਼ਨ（Cloudflare Access）</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>AI ਦੀ ਸੋਚ ਦਿਖਾਉਣਾ</value></data>
@@ -1292,4 +1292,17 @@
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>ਪੱਧਰ ਅਨੁਸਾਰ</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>ਜ਼ਿੰਮੇਵਾਰ ਅਨੁਸਾਰ</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>{0} ਪੱਧਰ</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>ਬੰਦ</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>TypeSafe API ਕੁੰਜੀ</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Google Gemini ਭੁਗਤਾਨੀ API ਕੁੰਜੀ</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>ਇਹ ਸਿਰਫ਼ Google Gemini ਦੇ ਭੁਗਤਾਨੀ ਪੱਧਰ (Paid tier) ਦੀ API ਕੁੰਜੀ ਲਈ ਹੈ। ਮੁਫ਼ਤ ਪੱਧਰ ਦੀ ਕੁੰਜੀ ਨਹੀਂ ਵਰਤੀ ਜਾ ਸਕਦੀ। ਇਸਨੂੰ OpenCode ਦੀ ਕੁੰਜੀ ਤੋਂ ਵੱਖ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ।</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>ਤਰਜੀਹੀ AI</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>ਤਰਜੀਹੀ AI ਉਪਲਬਧ ਨਾ ਹੋਵੇ ਤਾਂ ਆਪਣੇ ਆਪ ਦੂਜੇ AI ’ਤੇ ਬਦਲ ਜਾਵੇਗਾ।</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>ਰੂਮ ਜਵਾਬਾਂ ਦੀ ਵੰਡ</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>ਰੁੱਝੇ ਹੋਣ ’ਤੇ ਕਲੋਨ ਵੱਲ ਵੰਡ</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>ਚਾਲੂ ਕਰਨ ਲਈ API ਕੁੰਜੀ ਲੋੜੀਂਦੀ ਹੈ।</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>ਸੈਟਿੰਗਾਂ ਕਿਸੇ ਹੋਰ ਡਿਵਾਈਸ ’ਤੇ ਅੱਪਡੇਟ ਹੋਈਆਂ ਹਨ। ਤੁਹਾਡੀ ਐਂਟਰੀ ਰੱਖੀ ਗਈ ਹੈ। ਜਾਂਚ ਕੇ ਮੁੜ ਸੇਵ ਕਰੋ।</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>ਤਰਜੀਹੀ AI ਨੂੰ {0} ਤੋਂ ਬਾਅਦ ਮੁੜ ਵਰਤਿਆ ਜਾਵੇਗਾ।</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API ਕੁੰਜੀ ਬਿਨਾਂ ਖਾਲੀ ਥਾਂ ਦੇ ASCII ਅੱਖਰਾਂ, ਅੰਕਾਂ ਅਤੇ ਚਿੰਨ੍ਹਾਂ ਨਾਲ ਦਰਜ ਕਰੋ।</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>ਵੰਡ ਲਈ AI ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਸੇਵ ਨਹੀਂ ਹੋ ਸਕੀਆਂ।</value></data>
 </root>

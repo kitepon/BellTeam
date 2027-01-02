@@ -1059,7 +1059,7 @@
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>పని సారాంశం, రూమ్ ప్రత్యుత్తరదారుడి స్వయంచాలక ఎంపిక</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>కాల్ అనుసంధానం, 1Password వంటి బాహ్య సేవలు</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>నిర్ధారణ అనుసంధానం వంటి అధునాతన సెట్టింగ్‌లు</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>రూమ్ ప్రత్యుత్తరదారు స్వయంచాలక ఎంపిక</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>కేటాయింపు కోసం AI</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>సర్వర్ నోటిఫికేషన్ పంపకం</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>బాహ్య కనెక్షన్ (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>AI ఆలోచనల ప్రదర్శన</value></data>
@@ -1292,4 +1292,17 @@
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>వరుసగా</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>బాధ్యుల వారీగా</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>{0} వ వరుస</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>ఆఫ్</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>TypeSafe API కీ</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Google Gemini చెల్లింపు API కీ</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>ఇది Google Gemini చెల్లింపు వెర్షన్ (Paid tier) API కీకి మాత్రమే. ఉచిత కీ పనిచేయదు. OpenCode కీకి వేరుగా నిర్వహిస్తాం.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>ప్రాధాన్య AI</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>ప్రాధాన్య AI అందుబాటులో లేకపోతే, మరోదానికి స్వయంచాలకంగా మారుతుంది.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>రూమ్ జవాబుల కేటాయింపు</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>బిజీగా ఉన్నప్పుడు ప్రతిరూపానికి కేటాయింపు</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>ఆన్ చేయడానికి API కీ అవసరం.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>మరో పరికరంలో సెట్టింగ్‌లు నవీకరించబడ్డాయి. మీ ఇన్‌పుట్ అలాగే ఉంది. తనిఖీ చేసి, మళ్లీ సేవ్ చేయండి.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>ప్రాధాన్య AIని {0} తర్వాత మళ్లీ వాడతాం.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API కీని ఖాళీలు లేకుండా ASCII అక్షరాలు, సంఖ్యలు, చిహ్నాలతో నమోదు చేయండి.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>కేటాయింపు AI సెట్టింగ్‌లను సేవ్ చేయలేకపోయాం.</value></data>
 </root>

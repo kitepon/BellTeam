@@ -1059,7 +1059,7 @@ Vorrei configurarlo</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Riepilogo del lavoro e scelta automatica di chi risponde nella stanza</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Integrazione chiamate e servizi esterni come 1Password</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Impostazioni avanzate per diagnostica e integrazioni</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Selezione automatica di chi risponde nella stanza</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>AI dedicata allo smistamento</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Invio notifiche dal server</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Accesso esterno (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>Visualizzazione del ragionamento dell'AI</value></data>
@@ -1292,4 +1292,17 @@ Vorrei configurarlo</value></data>
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Per riga</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Per responsabile</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Riga {0}</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>Disattivata</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>Chiave API TypeSafe</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Chiave API Google Gemini a pagamento</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>Solo per chiavi API Google Gemini a pagamento (Paid tier). Le chiavi gratuite non sono supportate. Viene gestita separatamente dalla chiave per OpenCode.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>AI prioritaria</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>Se l’AI prioritaria non è disponibile, si passa automaticamente all’altra.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>Smistamento risposte della Room</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>Smistamento ai cloni se occupata</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>Per attivarla serve una chiave API.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>Le impostazioni sono state aggiornate su un altro dispositivo. I dati inseriti sono stati conservati. Verificali e salva di nuovo.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>L’AI prioritaria sarà riutilizzata dopo {0}.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Inserisci la chiave API con caratteri alfanumerici e simboli ASCII, senza spazi.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Impossibile salvare le impostazioni dell’AI dedicata allo smistamento.</value></data>
 </root>

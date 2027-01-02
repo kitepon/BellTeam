@@ -1059,7 +1059,7 @@ Saya ingin menyiapkan ini</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Ringkasan pekerjaan dan pemilihan otomatis penjawab Room</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Integrasi panggilan, 1Password, dan layanan eksternal lainnya</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Pengaturan lanjutan seperti integrasi diagnostik</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Pemilihan otomatis penjawab Ruang</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>AI khusus perutean</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Pengiriman notifikasi server</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Koneksi eksternal (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>Tampilan pemikiran AI</value></data>
@@ -1292,4 +1292,17 @@ Saya ingin menyiapkan ini</value></data>
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Per baris</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Per penanggung jawab</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Baris {0}</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>Nonaktif</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>Kunci API TypeSafe</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Kunci API Google Gemini berbayar</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>Khusus kunci API Google Gemini versi berbayar (Paid tier). Kunci paket gratis tidak dapat digunakan. Dikelola terpisah dari kunci OpenCode.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>AI prioritas</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>Jika AI prioritas tidak tersedia, otomatis beralih ke AI lainnya.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>Perutean respons Ruang</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>Alihkan ke klon saat sibuk</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>Kunci API diperlukan untuk mengaktifkan.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>Pengaturan diperbarui di perangkat lain. Input Anda tetap disimpan. Periksa lalu simpan lagi.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>AI prioritas akan dicoba lagi setelah {0}.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Masukkan kunci API dengan huruf, angka, dan simbol ASCII tanpa spasi.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Gagal menyimpan pengaturan AI khusus perutean.</value></data>
 </root>

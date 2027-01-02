@@ -1059,7 +1059,7 @@ Vreau să configurez asta</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Rezumatul activității și alegerea automată a respondentului din cameră</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Integrarea apelurilor, 1Password și alte servicii externe</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Setări avansate pentru diagnostic și integrări</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Selectarea automată a respondentului în cameră</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>AI dedicat rutării</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Notificări trimise de server</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Conexiune externă (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>Afișarea gândirii AI</value></data>
@@ -1292,4 +1292,17 @@ Vreau să configurez asta</value></data>
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Pe rând</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>După responsabil</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Rândul {0}</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>Oprit</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>Cheie API TypeSafe</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Cheie API Google Gemini cu plată</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>Exclusiv pentru cheia API Google Gemini cu plată (Paid tier). Cheile gratuite nu pot fi folosite. Este gestionată separat de cheia pentru OpenCode.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>AI preferat</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>Dacă AI-ul preferat nu este disponibil, se comută automat la celălalt.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>Rutarea răspunsurilor din cameră</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>Rutare către clone când e ocupat</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>Este necesară o cheie API pentru activare.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>Setările au fost actualizate pe alt dispozitiv. Datele introduse au fost păstrate. Verificați-le și salvați din nou.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>AI-ul preferat va fi refolosit după {0}.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Introduceți cheia API cu caractere alfanumerice și simboluri cu lățime simplă, fără spații.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Setările AI-ului dedicat rutării nu au putut fi salvate.</value></data>
 </root>

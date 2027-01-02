@@ -1059,7 +1059,7 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Työn yhteenveto ja huoneen vastaajan automaattivalinta</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Puheluyhteydet, 1Password ja muut ulkoiset palvelut</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Diagnostiikkaintegraation lisäasetukset</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Huoneen vastaajan automaattivalinta</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Reitityksen tekoäly</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Palvelinilmoitusten lähetys</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Ulkoiset yhteydet (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>AI:n ajattelun näyttö</value></data>
@@ -1292,4 +1292,17 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Tasoittain</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Vastuuhenkilön mukaan</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Taso {0}</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>Pois</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>TypeSafe API-avain</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Google Gemini Paid tier API-avain</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>Vain Google Gemini -palvelun maksullisen tason (Paid tier) API-avaimille. Ilmaisavaimia ei voi käyttää. Hallitaan erillään OpenCode-avaimesta.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>Ensisijainen tekoäly</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>Jos ensisijainen tekoäly ei ole käytettävissä, vaihdetaan automaattisesti toiseen.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>Huonevastausten reititys</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>Reititys kopiolle ruuhkassa</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>Käyttöönotto vaatii API-avaimen.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>Asetuksia päivitettiin toisella laitteella. Syöte säilytettiin. Tarkista se ja tallenna uudelleen.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>Ensisijaista tekoälyä käytetään uudelleen {0} jälkeen.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Syötä API-avain ASCII-kirjaimin, numeroin ja symbolein ilman välilyöntejä.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Reitityksen tekoälyn asetuksia ei voitu tallentaa.</value></data>
 </root>

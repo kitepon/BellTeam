@@ -180,7 +180,7 @@ public sealed partial class SettingsWindow
         var summaryCard = Card(summary); summaryCard.Margin = new Thickness(0, 16, 0, 0);
         page.Children.Add(summaryCard);
         await LoadSummaryAsync(summary, token);
-        await AppendFeatureSectionAsync(page, LinuxStrings.Settings_Heading_Routing, token, "routing");
+        await AppendFeatureSectionAsync(page, null, token, RoutingSettings.FeatureId);
     }
 
     private async Task LoadHarnessesAsync(StackPanel list, CancellationToken token)
@@ -493,12 +493,14 @@ public sealed partial class SettingsWindow
     private Border FeatureRowItem(FeatureSetting feature)
     {
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
-        grid.Children.Add(Text(feature.Title, 13));
+        // The routing row keeps the app's name for it on every server.
+        var title = feature.Id == RoutingSettings.FeatureId ? LinuxStrings.Settings_Heading_Routing : feature.Title;
+        grid.Children.Add(Text(title, 13));
         // 1Password連携 shows its connection badge and the plain failure text instead of the generic state (Mac FeatureSettingsList).
         var onePassword = feature.Id == OnePasswordItem.Id;
         Control status = onePassword ? OnePasswordView.Badge(OnePasswordItem.State(feature)) : Text(feature.StatusText, 13, feature.ApplyFailed ? Red : Muted); status.Margin = new Thickness(12, 0, 0, 0); Grid.SetColumn(status, 1); grid.Children.Add(status);
         var content = new StackPanel { Children = { grid } }; if (onePassword && feature.ApplyFailed) content.Children.Add(Text(feature.ErrorMessage, 12, Red, null, new Thickness(0, 5, 0, 0)));
-        var row = FillRow(content, () => _ = OpenFeatureAsync(feature)); AutomationProperties.SetName(row, feature.Title);
+        var row = FillRow(content, () => _ = OpenFeatureAsync(feature)); AutomationProperties.SetName(row, title);
         return row;
     }
 
@@ -561,11 +563,23 @@ public sealed partial class SettingsWindow
     private async Task OpenFeatureAsync(FeatureSetting feature)
     {
         if (feature.Id == OnePasswordItem.Id) { await OpenOnePasswordAsync(feature); return; }
-        var editor = new FeatureEditor(workspace, feature.Id, feature.Title); embedded = editor;
-        var content = editor.AsPage(Reopen, keepActions: true);
-        ShowSubPage(feature.Title, content, Reopen);
-        if (OwnerWindow.Of(pane) is { } host) { EventHandler clear = (_, _) => editor.ClearSecrets(); host.Deactivated += clear; editor.PageClosed += () => host.Deactivated -= clear; }
+        if (feature.Id == RoutingSettings.FeatureId)
+        {
+            var routing = new RoutingSettingsEditor(workspace, LinuxStrings.Settings_Heading_Routing);
+            HostFeatureEditor(routing, LinuxStrings.Settings_Heading_Routing, routing.ClearSecrets);
+            if (await routing.InitializeAsync() || embedded != routing) return;
+            routing.ClosePage();
+        }
+        var editor = new FeatureEditor(workspace, feature.Id, feature.Title);
+        HostFeatureEditor(editor, feature.Title, editor.ClearSecrets);
         await editor.InitializeAsync();
+    }
+
+    private void HostFeatureEditor(EditorWindow editor, string title, Action clearSecrets)
+    {
+        embedded = editor;
+        ShowSubPage(title, editor.AsPage(Reopen, keepActions: true), Reopen);
+        if (OwnerWindow.Of(pane) is { } host) { EventHandler clear = (_, _) => clearSecrets(); host.Deactivated += clear; editor.PageClosed += () => host.Deactivated -= clear; }
     }
 
     // The 1Password連携 page (Mac OnePasswordSettingEditor). The token is cleared when the page goes away (lifetime) and when the app window loses focus.

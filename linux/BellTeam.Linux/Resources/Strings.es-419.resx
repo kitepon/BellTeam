@@ -1059,7 +1059,7 @@ Quiero configurar esto</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Resúmenes de trabajo y selección automática de quién responde en salas</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Call Bridge, 1Password y otros servicios externos</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Ajustes avanzados de diagnóstico y más</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Selección automática de quién responde en la sala</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>AI exclusivo para enrutamiento</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Envío de notificaciones del servidor</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Acceso externo (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>Razonamiento de la IA</value></data>
@@ -1292,4 +1292,17 @@ Quiero configurar esto</value></data>
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Por nivel</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Por responsable</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Nivel {0}</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>Desactivado</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>Clave de API de TypeSafe</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Clave de API de pago de Google Gemini</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>Solo admite claves de API de Google Gemini de pago (Paid tier). Las claves gratuitas no funcionan. Se administra por separado de la clave de OpenCode.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>AI preferido</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>Si el AI preferido no está disponible, se cambiará automáticamente al otro.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>Enrutamiento de respuestas de salas</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>Enrutamiento a clones si está ocupado</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>Se requiere una clave de API para activarlo.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>La configuración se actualizó en otro dispositivo. Tu entrada se conservó. Revísala y vuelve a guardar.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>El AI preferido volverá a usarse después de {0}.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Ingresa la clave de API con caracteres alfanuméricos y símbolos ASCII, sin espacios.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>No se pudo guardar la configuración del AI exclusivo para enrutamiento.</value></data>
 </root>
