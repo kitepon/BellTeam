@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { loadBotEnvironment } from './bot-environment.mjs'
-import { isRemoteBot, KEY_RELOAD } from './remote-seats.mjs'
+import { hasGateway, isRemoteBot, KEY_RELOAD } from './remote-seats.mjs'
 import { portFiles, sendText } from './execution-transport.mjs'
 import { quietSession, IDLE_CLOSE_MS } from './idle-sessions.mjs'
 import { HARNESS_TABLE } from './members/harness-table.mjs'
@@ -181,7 +181,7 @@ export class CloneSeats {
     const row = this.state.rows.get(sessionName)
     if (!row?.terminalId) return null
     return { botId: row.botId, cloneId: row.cloneId, target: `${row.terminalId}\n${row.projectRoot}`, launchId: row.launchId ?? null,
-      userMcp: row.userMcp ?? [], ...(row.route ? { route: row.route } : {}) }
+      userMcp: row.userMcp ?? [], ...(row.userDirect?.length ? { userDirect: row.userDirect } : {}), ...(row.route ? { route: row.route } : {}) }
   }
 
   // The terminal clone seat whose folder holds this path: its images are read through that seat, not the main one.
@@ -379,21 +379,21 @@ export class CloneSeats {
     const remote = await t.remoteSeats.prepare(bot, args, { shortTermMemory: '', context: {}, slot, harness, kind: 'clone',
       cloneId: row.cloneId, cloneCwd: row.cwd, addendumPrompt, deferRoute: true })
     // A resume names the servers of its first launch: Aiterm compares them.
-    const sent = resume ? { userMcp: row.userMcp ?? [],
+    const sent = resume ? { userMcp: row.userMcp ?? [], userDirect: row.userDirect ?? [], codeMode: row.codeMode === true,
       terminalMcp: Object.fromEntries(Object.entries(row.terminalMcp ?? {}).map(([name, definition]) => [name, remote.terminalMcp[name] ?? definition])) }
-      : { userMcp: remote.userMcp, terminalMcp: remote.terminalMcp }
+      : { userMcp: remote.userMcp, userDirect: remote.userDirect, codeMode: hasGateway(remote.args.mcp_config), terminalMcp: remote.terminalMcp }
     let issued = false, launched
     try {
       const runtime = await t.captureLaunchRuntime()
       const options = t.client.launchOptions ? await t.client.launchOptions(bot.project, runtime) : { env: await loadBotEnvironment(bot.project) }
       this.check(bot, version)
       // Saved before the launch: a lost answer must still leave the lookups that reach the seat.
-      Object.assign(row, { projectRoot: remote.projectRoot, route: remote.route ? 'remote' : null, terminalMcp: sent.terminalMcp, userMcp: sent.userMcp, launchId: null })
+      Object.assign(row, { projectRoot: remote.projectRoot, route: remote.route ? 'remote' : null, terminalMcp: sent.terminalMcp, userMcp: sent.userMcp, userDirect: sent.userDirect, codeMode: sent.codeMode, launchId: null })
       entry.transcript = null
       this.save()
       if (!remote.route) t.remoteSeats.routes.remove(row.sessionName)
       remote.registerRoute?.()
-      let prepared = { ...remote.args, ...(resume ? { mcp_config: remote.configFor(sent.terminalMcp, sent.userMcp) } : {}) }
+      let prepared = { ...remote.args, ...(resume ? { mcp_config: await remote.configFor(sent.terminalMcp, sent.userMcp, { direct: sent.userDirect, codeMode: sent.codeMode }) } : {}) }
       const invoke = plain => {
         this.check(bot, version)
         launched = plain

@@ -166,6 +166,9 @@ model {
   execution -[injected]-> terminals.p_connection {
     metadata { caller 'src/remote-seats.mjs#RemoteSeats' callee 'src/terminals/connection.mjs#createTerminalConnection' }
   }
+  execution.turns -[injected]-> runtime.p_cli_registration {
+    metadata { caller 'src/aiterm-transport.mjs#AitermTransport.localSeatMcpArgs' callee 'localSeatMcp.codeMode (runtime port, b2)' }
+  }
   execution -[injected]-> terminals.p_registry {
     metadata { caller 'src/remote-seats.mjs#RemoteSeats' callee 'src/terminals/registry.mjs#createTerminalRegistry' }
   }
@@ -264,7 +267,7 @@ execution.remote -[calls]-> diagrams.p_runner
     metadata { caller 'src/remote-seats.mjs#RemoteSeats.startupTarget' callee 'src/terminals/connection.mjs#workspace' }
   }
   execution.remote -[injected]-> terminals.p_project_instructions {
-    metadata { caller ['src/remote-seats.mjs#RemoteSeats.writeRuleHooks', 'src/remote-seats.mjs#RemoteSeats.removeStaleRules'] callee ['src/terminals/connection.mjs#writeClaudeHooks', 'src/terminals/connection.mjs#removeInstructions'] }
+    metadata { caller ['src/remote-seats.mjs#RemoteSeats.prepare', 'src/remote-seats.mjs#RemoteSeats.writeRuleHooks', 'src/remote-seats.mjs#RemoteSeats.removeStaleRules'] callee ['src/terminals/connection.mjs#writeCodeModeManifest', 'src/terminals/connection.mjs#writeClaudeHooks', 'src/terminals/connection.mjs#removeInstructions'] }
   }
   execution.accounts -[writes]-> execution.accounts_json { metadata { caller 'src/harness-accounts.mjs#HarnessAccounts.update' } }
   execution.accounts -[reads]-> execution.accounts_json { metadata { caller 'src/harness-accounts.mjs#HarnessAccounts.load' } }
@@ -537,7 +540,8 @@ views {
     execution.remote -> terminals.p_connection 'target: terminal, cwd, account owner, codex home, product MCP servers'
     execution.remote -> integration.p_members_facade 'launchContext with server-side Throughline memory'
     execution.remote -> integration.p_http_mcp 'issue the seat credential'
-    execution.remote -> terminals.p_connection 'Code Mode: 直の一式を渡して端末にmanifestを書かせ、codemodeの起動コマンドを受け取る。nativeCodeModeのハーネス、fork、supervisedは直のまま (code-mode.md、未実装)'
+    execution.remote -> terminals.p_connection 'Code Mode: targetの受領でcodemodeの起動コマンドを受け取る。nativeCodeModeのハーネス、fork、supervisedは直のまま (code-mode.md)'
+    execution.remote -> terminals.p_project_instructions 'writeCodeModeManifest: 直にしない一式を端末のmanifestへ。書けなければ全部を直のまま'
     execution.turns -> execution.client 'checkpoint again, then agent_launch with terminal or remote, cwd, mcp_config, private env names'
     execution.client -> aiterm.p_mcp_tools_stdio 'agent_launch through the seat launcher, credential revealed only here'
     execution.turns -> execution.remote 'launched: cache the seat, activate the credential, clear the notice'
@@ -1039,7 +1043,7 @@ views {
     title 'Choose the machine or TUI harness for a launch'
     execution.turns -> execution.runtime_launches 'recorded mode of the session'
     execution.turns -> execution.client 'observe the seat when there is no record'
-    execution.turns -> execution.client 'launch in the chosen harness, with local seat MCP entries for ACP seats (Code Modeではantigravityはcodemodeの一件、grokは直のまま。code-mode.md、未実装)'
+    execution.turns -> execution.client 'launch in the chosen harness, with local seat MCP entries for ACP seats (runtimeのcodeModeが起動コマンドを返すハーネスはcodemodeの一件。code-mode.md)'
     execution.client -> aiterm.p_mcp_tools_stdio 'agent_launch'
     execution.client <- aiterm.p_mcp_tools_stdio 'ready or typed refusal (a proved no-effect refusal may fall back to the TUI once; a Code Mode refusal retries once without it)'
     execution.turns -> execution.runtime_launches 'record session, launch and actual mode'
