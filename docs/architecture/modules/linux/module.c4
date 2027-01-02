@@ -186,7 +186,7 @@ views {
 
   dynamic view linux_live_events {
     title 'Server events on Android'
-    android.shell -> linux.screens 'gives BellApi the phone HTTP handler wrapped in LiveEvents'
+    android.shell -> linux 'gives BellApi the phone HTTP handler wrapped in LiveEvents'
     linux.screens -> windows 'an event-stream body passes one byte a read: the handler buffer never waits for more bytes while it holds the end of an event'
     windows -> integration 'server events'
   }
