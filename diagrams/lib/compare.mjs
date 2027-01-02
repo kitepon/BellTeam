@@ -1,6 +1,6 @@
 // Asks Lattice where the drawn connections and the code of a commit differ.
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -18,7 +18,7 @@ export function runLattice(args) {
 
 const alive = pid => { try { process.kill(pid, 0); return true } catch (error) { return error.code === 'EPERM' } }
 
-/** One checkout that moves from commit to commit, so Lattice's index is brought forward and not built again. It is kept in the git directory as a cache. */
+/** One checkout that moves from commit to commit, so Lattice's index is brought forward and not built again. It is as large as the repository, so it goes when the run ends. */
 export async function withCheckout(repo, use) {
   const shared = resolve(repo, git(repo, ['rev-parse', '--git-common-dir']).trim()), kept = join(shared, 'diagrams'), lock = join(kept, 'pid')
   let directory = kept
@@ -30,11 +30,12 @@ export async function withCheckout(repo, use) {
   }
   const checkout = join(directory, 'checkout')
   try {
-    if (!existsSync(join(checkout, '.git', 'HEAD'))) { rmSync(checkout, { recursive: true, force: true }); git(repo, ['clone', '-q', '--shared', '--no-checkout', repo, checkout]) }
+    rmSync(checkout, { recursive: true, force: true }) // left by a run that was killed
+    git(repo, ['clone', '-q', '--shared', '--no-checkout', repo, checkout])
     writeFileSync(join(checkout, '.git', 'objects', 'info', 'alternates'), `${join(shared, 'objects')}\n`) // git ignores --shared for a shallow clone, and later commits would be missing
     return await use({
       path: checkout,
-      moveTo: commit => { rmSync(join(checkout, '.git', 'index.lock'), { force: true }); git(checkout, ['-c', 'advice.detachedHead=false', 'checkout', '-q', '--force', '--detach', commit]); git(checkout, ['clean', '-qfd']) },
+      moveTo: commit => { git(checkout, ['-c', 'advice.detachedHead=false', 'checkout', '-q', '--force', '--detach', commit]); git(checkout, ['clean', '-qfd']) },
       compare: model => {
         const file = join(directory, 'model.json')
         writeFileSync(file, JSON.stringify(model))
@@ -42,5 +43,8 @@ export async function withCheckout(repo, use) {
       },
       touched: (from, to) => runLattice(['sensor', 'touched', from, to, '--path', checkout]).touched.map(one => `${one.path}#${one.symbol}`),
     })
-  } finally { rmSync(directory === kept ? lock : directory, { recursive: true, force: true }) }
+  } finally {
+    rmSync(directory === kept ? checkout : directory, { recursive: true, force: true })
+    if (directory === kept) rmSync(lock, { force: true }) // last, so that no other run starts in a checkout that is being removed
+  }
 }

@@ -66,6 +66,13 @@ test('a matching repository passes, and what the owner has to move is listed', (
   assert.equal(all.status, 0); assert.match(all.out, /== a: moved; 0 mismatches/u); assert.match(all.out, /== b: not moved, missing: function view, data-flow view, state machine/u)
 })
 
+test('a run leaves no copy of the repository behind, also not the one of a run that was killed', () => {
+  const { root, check } = repository(), copy = join(root, '.git', 'diagrams', 'checkout')
+  mkdirSync(join(copy, '.git'), { recursive: true }); writeFileSync(join(copy, '.git', 'HEAD'), 'ref: refs/heads/main\n'); writeFileSync(join(root, '.git', 'diagrams', 'pid'), '999999999')
+  const { status, out } = check()
+  assert.equal(status, 0, out); assert.equal(existsSync(copy), false)
+})
+
 test('an undrawn use is refused before it is committed, with file, line and what to write; the index stays as it was', () => {
   const { git, put, check } = repository()
   put({ 'src/a/go.mjs': USES_OTHER, 'src/a/new.mjs': 'export const x = 1\n' })

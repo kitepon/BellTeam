@@ -18,7 +18,7 @@ model {
     runner = part 'Runner (JavaScript) and the portable subset' {
       metadata { source 'src/diagrams/' }
     }
-    checkout = store 'one checkout with its index, a cache in the git directory'
+    checkout = store 'one checkout with its index, in the git directory until the run ends'
     snapshot = store 'diagrams.snapshot.v1, at the path the caller gives'
   }
 
