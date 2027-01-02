@@ -1,5 +1,7 @@
 using System.Net;
 using System.Text;
+using Avalonia.Automation.Peers;
+using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.LogicalTree;
@@ -50,6 +52,23 @@ public sealed class PinTests
         item.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
         for (var round = 0; round < 100 && server.Patch is null; round++) { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); await Task.Delay(20); }
         Assert.Equal("/api/rooms/plain {\"pinned\":true}", server.Patch);
+    });
+
+    [Fact]
+    public Task ReleasingAfterTheRowMenuOpenedDoesNotOpenTheConversation() => Ui.Run(async () =>
+    {
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, new Server()));
+        await workspace.ConnectAsync("http://localhost:1/", listen: false);
+        var opened = 0;
+        var row = new ConversationRow(workspace, workspace.Entries[0], _ => opened++);
+        var window = new Window { Content = row }; window.Show();
+        var press = (IInvokeProvider)ControlAutomationPeer.CreatePeerForElement(row);
+        press.Invoke();
+        row.ContextMenu!.Open(row); Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        press.Invoke();
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.Equal(1, opened);
+        row.ContextMenu.Close(); window.Close();
     });
 
     [Fact]
