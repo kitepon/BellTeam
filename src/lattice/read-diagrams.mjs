@@ -133,6 +133,10 @@ ALL_FLAG="$7"
 MODULE_ID="$8"
 BUNDLE="\${9:-}"
 mkdir -p "$WORK"
+# git does not fsync refs or the checkout: a repo last used before this boot may hold zero-byte files.
+BOOT="$(cat /proc/sys/kernel/random/boot_id 2>/dev/null || true)"
+[ "$(cat "$WORK/boot" 2>/dev/null || true)" = "$BOOT" ] || rm -rf "$WORK/repo"
+echo "$BOOT" > "$WORK/boot"
 if [ -n "$BUNDLE" ]; then
   if [ ! -d "$WORK/repo/.git" ]; then
     git init -q "$WORK/repo"

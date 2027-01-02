@@ -24,6 +24,13 @@ umask 022
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0
 mkdir -p "$2"
 [ -f "$2/README.md" ] || echo 'Work directory of the BellTeam diagram snapshot (module lattice, owner Flora). A cache: safe to delete.' > "$2/README.md"
+# git does not fsync refs or the checkout: a repo last used before this boot may hold zero-byte files.
+BOOT="$(cat /proc/sys/kernel/random/boot_id 2>/dev/null || true)"
+if [ "$(cat "$2/boot" 2>/dev/null || true)" != "$BOOT" ]; then
+  rm -rf "$2/repo"
+  [ -s "$2/snapshot.json" ] || rm -f "$2/snapshot.json"
+fi
+echo "$BOOT" > "$2/boot"
 if [ -n "\${5:-}" ]; then
   if [ ! -d "$2/repo/.git" ]; then
     git init -q "$2/repo"

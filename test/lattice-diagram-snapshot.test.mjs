@@ -240,6 +240,13 @@ test('createBundle omits oversized media blobs at tip and SCRIPT maps the synthe
   assert.equal(existsSync(join(workDir, 'repo', 'big.mp4')), false)
   assert.equal(readFileSync(join(workDir, 'repo', 'docs', 'sub dir', 'model.c4'), 'utf8'), 'specification {}\n')
   assert.equal(JSON.parse(readFileSync(join(workDir, 'snapshot.json'), 'utf8')).commit, realTip)
+
+  // Power loss leaves zero-byte files; the next boot (another boot id) must rebuild the work repo instead of failing forever.
+  await writeFile(join(workDir, 'repo', '.git', 'HEAD'), '')
+  await writeFile(join(workDir, 'snapshot.json'), '')
+  await writeFile(join(workDir, 'boot'), 'earlier-boot\n')
+  const again = execFileSync('sh', ['-c', script, 'diagram-snapshot', tool, workDir, 'https://github.com/o/r.git', 'main', out], { encoding: 'utf8' })
+  assert.equal(again.trim(), `HEAD=${realTip}`)
 })
 
 test('createBundle and refreshAll respect AbortSignal without spawning or logging spurious failures', async t => {
