@@ -35,6 +35,22 @@ final class LatticeDiagramTests: XCTestCase {
         XCTAssertEqual(edges.map { $0.labelOffset(in: edges) }, [-9, 9, 22, -9, 0])
     }
 
+    func testOpeningIsReadableAndOnTheRightBox() {
+        let view = CGSize(width: 400, height: 600)
+        let small = DiagramViewport.opening(CGSize(width: 200, height: 100), in: view, focus: nil, top: nil)
+        XCTAssertEqual(small, DiagramViewport(scale: 1, offset: CGPoint(x: -100, y: -250)))
+        // A large diagram opens at the readable scale, never smaller, with the topmost box in sight.
+        let large = CGSize(width: 2000, height: 4000)
+        let top = DiagramViewport.opening(large, in: view, focus: nil, top: CGRect(x: 900, y: 0, width: 100, height: 40))
+        XCTAssertEqual(top.scale, 0.65)
+        XCTAssertEqual(top.offset.x, 950 * 0.65 - 200, accuracy: 0.001)
+        XCTAssertEqual(top.offset.y, 0)
+        // 「図面で見る」 centres the task's box, clamped to the diagram's edge.
+        let focus = DiagramViewport.opening(large, in: view, focus: CGRect(x: 1900, y: 2000, width: 100, height: 40), top: nil)
+        XCTAssertEqual(focus.offset.x, 2000 * 0.65 - 400, accuracy: 0.001)
+        XCTAssertEqual(focus.offset.y, 2020 * 0.65 - 300, accuracy: 0.001)
+    }
+
     func testMarkOrderAndUnknownMarks() {
         XCTAssertEqual(DiagramMark.of(["planned", "removed", "new"]), [.removed, .planned])
     }
