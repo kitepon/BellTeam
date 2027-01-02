@@ -36,7 +36,8 @@ export const latticeTools = [
   },
   {
     name: 'read_diagrams',
-    description: 'Read module architecture diagrams (summary, show, file ownership) and run `diagrams check` on BellTeam-bound or admitted repositories (public or private, read-only).',
+    description: 'Read module architecture diagrams (summary, show, file ownership) and run `diagrams check` on BellTeam-bound or admitted repositories (public or private, read-only). Works on main, clone, and ask_readonly fork seats without touching any chart or repository.',
+    annotations: { readOnlyHint: true },
     inputSchema: objectSchema({
       project: { type: 'string', pattern: '^[a-z0-9][a-z0-9-]{0,62}$', description: 'Bound chart ID (e.g. bellteam). Give project or repo.' },
       repo: { type: 'string', description: 'Admitted repository owner/name (e.g. kitepon/BellTeam). Give project or repo.' },
@@ -146,5 +147,13 @@ export const latticeToolHandlers = {
     }
     const failed = (fetched?.result?.repositories ?? []).filter(row => row.exitCode !== 0).map(({ repo, code, credential }) => ({ repo, code, credential }))
     return failed.length ? { ...result, diagram_fetch: failed } : result
+  },
+  async read_diagrams({ lattice, args, signal }) {
+    if (typeof lattice.readDiagrams !== 'function') throw Object.assign(new Error('DIAGRAM_UNAVAILABLE'), { code: 'DIAGRAM_UNAVAILABLE', status: 503 })
+    const result = await lattice.readDiagrams(args, signal ? { signal } : undefined)
+    if (result?.ok === false && result?.error?.code) {
+      throw Object.assign(new Error(`${result.error.code}: ${result.error.message ?? ''}`.trim()), { code: result.error.code })
+    }
+    return result
   },
 }
