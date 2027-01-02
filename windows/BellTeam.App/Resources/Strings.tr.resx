@@ -1324,9 +1324,9 @@ Bunu kurmak istiyorum</value></data>
   <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>Diyagram hizmeti yanıt vermiyor. Otomatik olarak yeniden bağlanılacak.</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Güncel diyagram okunamadığı için önceki sürüm gösteriliyor.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Bu görevin etkilediği bölümler diyagramda yok.</value></data>
-  <data name="LatticeDiagram_Working" xml:space="preserve"><value>Devam ediyor</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Değişiklik planlandı</value></data>
-  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Değişiklik var</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>Sürüyor</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Planlı</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Değişti</value></data>
   <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Silindi</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Bu görev</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Her durumdan</value></data>

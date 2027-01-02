@@ -1325,9 +1325,9 @@ Chcem to nastaviť</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Najnovší diagram sa nepodarilo načítať. Zobrazuje sa predchádzajúca verzia.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Časti, ktorých sa táto úloha týka, v diagrame nie sú.</value></data>
   <data name="LatticeDiagram_Working" xml:space="preserve"><value>Prebieha</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Plánovaná zmena</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Plánované</value></data>
   <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Zmenené</value></data>
-  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Odstránenie</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Odstránené</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Táto úloha</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Z ľubovoľného stavu</value></data>
   <data name="LatticeDiagram_Related" xml:space="preserve"><value>Súvisiace toky a stavy</value></data>

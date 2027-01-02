@@ -1325,9 +1325,9 @@ Vorrei configurarlo</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Impossibile caricare il diagramma aggiornato. È visibile la versione precedente.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Le parti interessate da questa attività non figurano nel diagramma.</value></data>
   <data name="LatticeDiagram_Working" xml:space="preserve"><value>In corso</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Modifica prevista</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Pianificato</value></data>
   <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Modificato</value></data>
-  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Eliminato</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Rimosso</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Questa attività</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Da qualsiasi stato</value></data>
   <data name="LatticeDiagram_Related" xml:space="preserve"><value>Flussi e stati correlati</value></data>

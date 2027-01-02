@@ -1324,8 +1324,8 @@ Dit wil ik instellen</value></data>
   <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>De diagramfunctie reageert niet. De verbinding wordt automatisch hersteld.</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Kan het nieuwste diagram niet laden. De vorige versie wordt getoond.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>De onderdelen die deze taak wijzigt, staan niet in het diagram.</value></data>
-  <data name="LatticeDiagram_Working" xml:space="preserve"><value>In uitvoering</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Wijziging gepland</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>Bezig</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Gepland</value></data>
   <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Gewijzigd</value></data>
   <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Verwijderd</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Deze taak</value></data>
