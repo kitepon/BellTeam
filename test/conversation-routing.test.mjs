@@ -206,3 +206,38 @@ test('Gemini 400 API_KEY_INVALID maps to auth (5m cooldown); other 4xx maps to r
   await routing.decide({}, { state: {}, questions: q })
   assert.deepEqual(calls, [GEMINI_ENDPOINT, TYPESAFE_ENDPOINT]) // still tried Gemini because no cooldown
 })
+
+const noulQuestion = { state: {}, questions: { q: { type: 'noul', instructions: 'x' } } }
+const noulOk = { ok: true, json: async () => ({ answers: { q: { noul: 0.5 } } }) }
+
+test('connectionCheck: omitted means on, false is off without touching the status, non-boolean is invalid', async () => {
+  let features = { roomRouting: true, cloneOffload: true }
+  const routing = new ConversationRouting({ read: async () => unifiedConfig({ features }), fetcher: async () => noulOk })
+  const ask = () => routing.decide(null, { ...noulQuestion, feature: 'connectionCheck' })
+  assert.deepEqual((await ask()).answers, { q: { noul: 0.5 } })
+  const status = routing.readRoutingRuntime()
+  features = { ...features, connectionCheck: false }
+  assert.equal((await ask()).unavailable, true)
+  assert.deepEqual(routing.readRoutingRuntime(), status)
+  features = { ...features, connectionCheck: 'yes' }
+  await assert.rejects(ask(), { code: 'CONVERSATION_ROUTING_INPUT_INVALID' })
+  const legacy = new ConversationRouting({ read: async () => ({ enabled: true, epoch: 1, apiKey: 'k' }), fetcher: async () => noulOk })
+  assert.equal((await legacy.decide(null, { ...noulQuestion, feature: 'connectionCheck' })).provider, 'typesafe')
+})
+
+test('cooldown is shared across features and a late success does not end it', async () => {
+  let answerSlow
+  let calls = 0
+  const routing = new ConversationRouting({ read: async () => ({ enabled: true, epoch: 1, apiKey: 'k' }), fetcher: () => {
+    calls += 1
+    if (calls === 1) return new Promise(resolve => { answerSlow = resolve })
+    return { ok: false, status: 429, headers: new Headers(), json: async () => ({}) }
+  } })
+  const slow = routing.decide(null, { ...noulQuestion, feature: 'roomRouting' })
+  await new Promise(resolve => setImmediate(resolve))
+  await routing.decide(null, { ...noulQuestion, feature: 'connectionCheck' })
+  answerSlow(noulOk)
+  await slow
+  assert.equal((await routing.decide(null, { ...noulQuestion, feature: 'roomRouting' })).unavailable, true)
+  assert.equal(calls, 2)
+})

@@ -169,9 +169,7 @@ Design for `feat-lattice-connection-ai-check-20270102/d2-n102-conversation-desig
 
 **Shared failover and cooldown.** `routing-provider.machine.json` runs once per provider in the one instance and has no feature dimension, so `roomRouting`, `cloneOffload` and `connectionCheck` share cooldown, priority and the runtime status of `readRoutingRuntime()`. A `429` caused by a daily scan therefore also moves room routing to the other provider; `lattice` keeps its scan concurrency bounded.
 
-**Two corrections that `b2-n102-conversation-impl` carries, needed once a background consumer shares the instance:**
+**Two rules for a shared instance.**
 
-1. A success that arrives while the provider is `coolingDown` (a request sent before another call got `429`/`402`/auth) must leave the cooldown as it is, as the machine draws it. Today the code zeroes `cooldownUntilMs` and the next call leaves the cooldown early (reproduced on `909b5329`).
-2. A call whose feature is off while routing is enabled returns `unavailable` without overwriting the runtime status. Today it sets `inactive`, so a switched-off feature would hide the status of the features in use.
-
-**Focused tests for b2:** omitted / `false` / non-boolean `connectionCheck`, shared cooldown across two features, the two corrections above.
+1. A success that arrives while the provider is `coolingDown` (a request sent before another call got `429`/`402`/auth) leaves the cooldown as it is, as the machine draws it.
+2. A call whose feature is off while routing is enabled returns `unavailable` without overwriting the runtime status, which belongs to the features in use.
