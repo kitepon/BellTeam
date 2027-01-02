@@ -1305,4 +1305,31 @@ Chcę to skonfigurować</value></data>
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>Preferowane AI będzie ponownie używane po {0}.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Klucz API może zawierać tylko znaki alfanumeryczne i symbole bez spacji.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Nie udało się zapisać ustawień AI do przydzielania.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>Diagram</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>Zobacz na diagramie</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>Wróć do {0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>Wróć do zadania</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>Ponów</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>Tworzenie diagramu.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>Po utworzeniu pojawi się tutaj.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>W tym repozytorium nie ma jeszcze diagramów.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>Nowe diagramy pojawią się tutaj.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>Nie udało się utworzyć diagramu.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>Naciśnij „Ponów”, aby wczytać ponownie.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>Nie można teraz wyświetlić diagramu.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>Odczekaj chwilę i naciśnij „Ponów”.</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>Nie pobrano najnowszej treści, więc wyświetlany jest poprzedni diagram.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>Obszarów tego zadania nie ma na diagramie.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>W toku</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>Planowane</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>Zmienione</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>Usunięte</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>To zadanie</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>Start</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>Z dowolnego miejsca</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>Lista</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>Pokaż całość</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>Powiązane diagramy</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>Powiązane zadania</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>Brak powiązanych diagramów ani zadań.</value></data>
 </root>

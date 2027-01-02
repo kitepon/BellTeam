@@ -1305,4 +1305,31 @@ Saya mahu sediakan ini</value></data>
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>AI pilihan utama akan digunakan semula selepas {0}.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Masukkan kunci API menggunakan huruf, angka dan simbol ASCII tanpa ruang.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Tetapan AI khas untuk penghalaan tidak dapat disimpan.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>Rajah</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>Lihat dalam rajah</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>Kembali ke {0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>Kembali ke butiran tugas</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>Cuba lagi</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>Membina rajah.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>Akan dipaparkan di sini apabila siap.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>Repositori ini belum mempunyai rajah.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>Rajah baharu akan dipaparkan di sini.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>Rajah gagal dibina.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>Tekan “Cuba lagi” untuk memuat semula.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>Rajah tidak dapat dipaparkan sekarang.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>Tunggu sebentar, kemudian tekan “Cuba lagi”.</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>Kandungan terkini belum dimuatkan, jadi rajah lama dipaparkan.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>Bahagian yang disentuh oleh tugas ini tiada dalam rajah.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>Dalam proses</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>Dirancang</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>Diubah</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>Dipadam</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>Tugas ini</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>Mula</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>Dari mana-mana</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>Senarai</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>Papar semua</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>Rajah berkaitan</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>Tugas berkaitan</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>Tiada rajah atau tugas berkaitan.</value></data>
 </root>

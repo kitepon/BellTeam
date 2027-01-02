@@ -1305,4 +1305,31 @@
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>પસંદગીનો AI {0} પછી ફરી વપરાશે.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API કીમાં ખાલી જગ્યા વિના અડધી પહોળાઈનાં અક્ષરો, અંકો અને ચિહ્નો દાખલ કરો.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>રૂટિંગ માટેના AIની સેટિંગ્સ સાચવી શકાઈ નહીં.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>આકૃતિ</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>આકૃતિમાં જુઓ</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>{0} પર પાછા જાઓ</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>કાર્યની વિગતો પર પાછા જાઓ</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>ફરી પ્રયાસ કરો</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>આકૃતિ બની રહી છે.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>તૈયાર થયા પછી અહીં દેખાશે.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>આ રિપોઝિટરીમાં હજી કોઈ આકૃતિ નથી.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>આકૃતિ ઉમેરાય ત્યારે અહીં દેખાશે.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>આકૃતિ બનાવી શકાઈ નહીં.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>ફરી લોડ કરવા “ફરી પ્રયાસ કરો” દબાવો.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>હમણાં આકૃતિ બતાવી શકાતી નથી.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>થોડી વાર પછી “ફરી પ્રયાસ કરો” દબાવો.</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>નવીનતમ સામગ્રી મળી નથી, તેથી જૂની આકૃતિ બતાવી રહ્યાં છીએ.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>આ કાર્ય સંબંધિત ભાગો આકૃતિમાં નથી.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>પ્રગતિમાં</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>નિયોજિત</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>ફેરફાર</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>કાઢ્યું</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>આ કાર્ય</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>શરૂઆત</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>ક્યાંયથી</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>સૂચિ</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>આખું બતાવો</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>સંબંધિત આકૃતિઓ</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>સંબંધિત કાર્યો</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>કોઈ સંબંધિત આકૃતિ કે કાર્ય નથી.</value></data>
 </root>

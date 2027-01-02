@@ -1305,4 +1305,31 @@
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>Το προτιμώμενο AI θα χρησιμοποιηθεί ξανά από {0} και μετά.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Εισαγάγετε το κλειδί API με λατινικούς αλφαριθμητικούς χαρακτήρες και σύμβολα, χωρίς κενά.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αποθήκευση των ρυθμίσεων του AI δρομολόγησης.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>Διάγραμμα</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>Στο διάγραμμα</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>Πίσω στο {0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>Πίσω στις λεπτομέρειες</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>Ξανά</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>Δημιουργία διαγράμματος.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>Θα εμφανιστεί εδώ όταν είναι έτοιμο.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>Δεν υπάρχουν ακόμη διαγράμματα σε αυτό το αποθετήριο.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>Τα νέα διαγράμματα θα εμφανίζονται εδώ.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>Αποτυχία δημιουργίας διαγράμματος.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>Πατήστε «Ξανά» για επαναφόρτωση.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>Το διάγραμμα δεν είναι διαθέσιμο τώρα.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>Περιμένετε λίγο και πατήστε «Ξανά».</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>Προβάλλεται το προηγούμενο διάγραμμα, επειδή δεν φορτώθηκε το νεότερο περιεχόμενο.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>Τα σημεία που αφορά η εργασία δεν υπάρχουν στο διάγραμμα.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>Σε εξέλιξη</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>Προγραμματισμένο</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>Αλλαγή</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>Αφαίρεση</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>Αυτή η εργασία</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>Έναρξη</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>Από παντού</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>Λίστα</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>Προβολή όλων</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>Σχετικά διαγράμματα</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>Σχετικές εργασίες</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>Δεν υπάρχουν σχετικά διαγράμματα ή εργασίες.</value></data>
 </root>

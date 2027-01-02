@@ -1305,4 +1305,31 @@ Tôi muốn thiết lập cái này</value></data>
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>AI ưu tiên sẽ được dùng lại sau {0}.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Khóa API chỉ được chứa chữ cái, chữ số và ký hiệu ASCII, không có khoảng trắng.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Không thể lưu cài đặt AI chuyên phân luồng.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>Sơ đồ</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>Xem sơ đồ</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>Quay lại {0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>Quay lại chi tiết tác vụ</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>Thử lại</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>Đang tạo sơ đồ.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>Khi xong, sơ đồ sẽ hiện ở đây.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>Kho mã này chưa có sơ đồ.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>Sơ đồ mới sẽ hiện ở đây.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>Không thể tạo sơ đồ.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>Nhấn “Thử lại” để tải lại.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>Hiện không thể hiển thị sơ đồ.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>Chờ một lát rồi nhấn “Thử lại”.</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>Đang hiện sơ đồ cũ vì chưa tải được nội dung mới nhất.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>Phần tác vụ này tác động không có trong sơ đồ.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>Đang làm</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>Dự kiến</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>Đã đổi</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>Đã xóa</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>Tác vụ này</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>Bắt đầu</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>Từ mọi nơi</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>Danh sách</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>Hiện toàn bộ</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>Sơ đồ liên quan</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>Tác vụ liên quan</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>Không có sơ đồ hay tác vụ liên quan.</value></data>
 </root>

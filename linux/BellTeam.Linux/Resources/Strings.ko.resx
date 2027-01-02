@@ -1305,4 +1305,31 @@
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>우선 AI는 {0} 이후 다시 사용합니다.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API 키는 공백 없이 반각 영문자, 숫자, 기호로 입력해 주세요.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>라우팅 전용 AI 설정을 저장하지 못했습니다.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>도면</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>도면에서 보기</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>{0}로 돌아가기</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>작업 상세로 돌아가기</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>다시</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>도면을 만들고 있습니다.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>완성되면 여기에 표시합니다.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>이 리포지토리에는 아직 도면이 없습니다.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>도면이 추가되면 여기에 표시합니다.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>도면을 만들지 못했습니다.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>‘다시’를 누르면 새로 불러옵니다.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>지금은 도면을 표시할 수 없습니다.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>잠시 후 ‘다시’를 눌러 주세요.</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>최신 내용을 가져오지 못해 이전 도면을 표시하고 있습니다.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>이 작업이 다루는 곳은 도면에 없습니다.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>작업 중</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>예정</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>변경</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>삭제</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>이 작업</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>시작</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>어디서나</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>목록</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>전체 보기</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>관련 도면</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>관련 작업</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>관련 도면이나 작업이 없습니다.</value></data>
 </root>

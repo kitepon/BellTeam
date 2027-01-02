@@ -1305,4 +1305,31 @@
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>{0} ನಂತರ ಆದ್ಯತೆಯ AI ಅನ್ನು ಮತ್ತೆ ಬಳಸಲಾಗುತ್ತದೆ.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API ಕೀಯನ್ನು ಖಾಲಿ ಜಾಗವಿಲ್ಲದೆ ಅರ್ಧ-ಅಗಲದ ಅಕ್ಷರಗಳು, ಅಂಕಿಗಳು ಮತ್ತು ಚಿಹ್ನೆಗಳಿಂದ ನಮೂದಿಸಿ.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>ರೂಟಿಂಗ್‌ಗೆ ಮೀಸಲಾದ AI ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>ರೇಖಾಚಿತ್ರ</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>ರೇಖಾಚಿತ್ರದಲ್ಲಿ ನೋಡಿ</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>{0}ಗೆ ಹಿಂತಿರುಗಿ</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>ಕಾರ್ಯದ ವಿವರಕ್ಕೆ ಹಿಂತಿರುಗಿ</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>ಮತ್ತೊಮ್ಮೆ</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>ರೇಖಾಚಿತ್ರ ರಚಿಸಲಾಗುತ್ತಿದೆ.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>ಸಿದ್ಧವಾದಾಗ ಇಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>ಈ ರೆಪೊಸಿಟರಿಯಲ್ಲಿ ಇನ್ನೂ ರೇಖಾಚಿತ್ರವಿಲ್ಲ.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>ರೇಖಾಚಿತ್ರ ಸೇರಿಸಿದಾಗ ಇಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>ರೇಖಾಚಿತ್ರ ರಚಿಸಲಾಗಲಿಲ್ಲ.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>ಮರುಲೋಡ್ ಮಾಡಲು “ಮತ್ತೊಮ್ಮೆ” ಒತ್ತಿ.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>ಈಗ ರೇಖಾಚಿತ್ರ ತೋರಿಸಲಾಗದು.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>ಸ್ವಲ್ಪ ಕಾಯಿರಿ, ನಂತರ “ಮತ್ತೊಮ್ಮೆ” ಒತ್ತಿ.</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>ಇತ್ತೀಚಿನ ವಿಷಯ ಸಿಗದ ಕಾರಣ ಹಿಂದಿನ ರೇಖಾಚಿತ್ರವನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>ಈ ಕಾರ್ಯ ಬದಲಿಸುವ ಭಾಗಗಳು ರೇಖಾಚಿತ್ರದಲ್ಲಿಲ್ಲ.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>ಪ್ರಗತಿಯಲ್ಲಿ</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>ಯೋಜಿತ</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>ಬದಲಾದ</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>ತೆಗೆದ</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>ಈ ಕಾರ್ಯ</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>ಆರಂಭ</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>ಎಲ್ಲಿಂದಲಾದರೂ</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>ಪಟ್ಟಿ</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>ಎಲ್ಲವನ್ನೂ ತೋರಿಸಿ</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>ಸಂಬಂಧಿತ ರೇಖಾಚಿತ್ರಗಳು</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>ಸಂಬಂಧಿತ ಕಾರ್ಯಗಳು</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>ಸಂಬಂಧಿತ ರೇಖಾಚಿತ್ರಗಳು ಅಥವಾ ಕಾರ್ಯಗಳಿಲ್ಲ.</value></data>
 </root>

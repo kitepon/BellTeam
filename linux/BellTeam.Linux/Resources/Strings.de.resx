@@ -1305,4 +1305,31 @@ Bitte richte das ein</value></data>
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>Die bevorzugte KI wird ab {0} wieder verwendet.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Der API-Schlüssel darf nur ASCII-Buchstaben, Ziffern und Symbole ohne Leerzeichen enthalten.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Die Einstellungen der dedizierten Routing-KI konnten nicht gespeichert werden.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>Diagramm</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>Im Diagramm</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>Zurück zu {0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>Zurück zur Aufgabe</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>Erneut</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>Diagramm wird erstellt.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>Danach wird es hier angezeigt.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>Dieses Repository hat noch kein Diagramm.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>Neue Diagramme erscheinen hier.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>Diagramm konnte nicht erstellt werden.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>Mit „Erneut“ neu laden.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>Diagramm derzeit nicht verfügbar.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>Bitte kurz warten und „Erneut“ drücken.</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>Die neuesten Inhalte fehlen. Das vorige Diagramm wird angezeigt.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>Betroffene Bereiche fehlen im Diagramm.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>In Arbeit</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>Geplant</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>Geändert</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>Entfernt</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>Diese Aufgabe</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>Start</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>Von überall</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>Liste</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>Alles anzeigen</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>Verwandte Diagramme</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>Zugehörige Aufgaben</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>Keine verwandten Diagramme oder Aufgaben.</value></data>
 </root>

@@ -1305,4 +1305,31 @@ Saya ingin menyiapkan ini</value></data>
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>AI prioritas akan dicoba lagi setelah {0}.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Masukkan kunci API dengan huruf, angka, dan simbol ASCII tanpa spasi.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Gagal menyimpan pengaturan AI khusus perutean.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>Diagram</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>Lihat di diagram</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>Kembali ke {0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>Kembali ke detail tugas</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>Coba lagi</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>Membuat diagram.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>Setelah selesai, akan tampil di sini.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>Repositori ini belum memiliki diagram.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>Diagram baru akan tampil di sini.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>Diagram gagal dibuat.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>Tekan “Coba lagi” untuk memuat ulang.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>Diagram belum dapat ditampilkan.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>Tunggu sebentar, lalu tekan “Coba lagi”.</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>Konten terbaru belum dimuat, jadi diagram sebelumnya ditampilkan.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>Area terkait tugas ini tidak ada di diagram.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>Dikerjakan</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>Rencana</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>Diubah</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>Dihapus</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>Tugas ini</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>Mulai</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>Dari mana saja</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>Daftar</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>Tampilkan semua</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>Diagram terkait</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>Tugas terkait</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>Tidak ada diagram atau tugas terkait.</value></data>
 </root>

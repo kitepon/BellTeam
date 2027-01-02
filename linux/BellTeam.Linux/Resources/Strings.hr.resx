@@ -1305,4 +1305,31 @@ Nije dovršeno ni zaustavljanje obavijesti. {0}</value></data>
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>Preferirani AI ponovno će se koristiti nakon {0}.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API ključ unesite ASCII slovima, brojevima i simbolima bez razmaka.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Postavke AI-ja za usmjeravanje nisu spremljene.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>Dijagram</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>Prikaži u dijagramu</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>Natrag na {0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>Natrag na detalje zadatka</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>Pokušaj ponovno</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>Izrada dijagrama.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>Kad bude gotov, prikazat će se ovdje.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>Ovaj repozitorij još nema dijagrama.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>Kad se doda dijagram, prikazat će se ovdje.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>Dijagram nije izrađen.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>Pritisnite „Pokušaj ponovno” za ponovno učitavanje.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>Dijagram trenutačno nije dostupan.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>Pričekajte malo pa pritisnite „Pokušaj ponovno”.</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>Prikazuje se prethodni dijagram jer najnoviji sadržaj nije učitan.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>Dijagram ne prikazuje mjesta na koja utječe ovaj zadatak.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>U tijeku</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>Planirano</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>Izmijenjeno</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>Uklonjeno</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>Ovaj zadatak</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>Početak</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>Bilo gdje</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>Popis</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>Prikaži sve</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>Povezani dijagrami</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>Povezani zadaci</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>Nema povezanih dijagrama ni zadataka.</value></data>
 </root>

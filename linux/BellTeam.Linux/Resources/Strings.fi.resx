@@ -1305,4 +1305,31 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>Ensisijaista tekoälyä käytetään uudelleen {0} jälkeen.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Syötä API-avain ASCII-kirjaimin, numeroin ja symbolein ilman välilyöntejä.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Reitityksen tekoälyn asetuksia ei voitu tallentaa.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>Kaavio</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>Näytä kaaviossa</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>Takaisin: {0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>Takaisin tehtävän tietoihin</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>Yritä uudelleen</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>Luodaan kaaviota.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>Se näkyy tässä valmistuttuaan.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>Repositoriossa ei ole vielä kaavioita.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>Uudet kaaviot näkyvät tässä.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>Kaavion luonti epäonnistui.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>Lataa uudelleen valitsemalla ”Yritä uudelleen”.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>Kaaviota ei voi näyttää juuri nyt.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>Odota hetki ja valitse ”Yritä uudelleen”.</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>Uusinta sisältöä ei saatu, joten näytetään edellinen kaavio.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>Tämän tehtävän kohteita ei ole kaaviossa.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>Työn alla</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>Suunniteltu</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>Muutettu</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>Poistettu</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>Tämä tehtävä</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>Aloitus</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>Mistä tahansa</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>Luettelo</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>Näytä kaikki</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>Liittyvät kaaviot</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>Liittyvät tehtävät</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>Liittyviä kaavioita tai tehtäviä ei ole.</value></data>
 </root>

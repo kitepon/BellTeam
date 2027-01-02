@@ -14,7 +14,7 @@ using static BellTeam.Linux.LatticeLook;
 namespace BellTeam.Linux;
 
 /// <summary>What the 詳細 panel may do; the chart does it.</summary>
-internal sealed record LatticeDetailActions(Action Close, Action<string> GoTo, Action<LatticeCardRef> OpenCard, Action<string> Chat, Action<string>? Decision, Func<string, string, Task<Bitmap>> Avatar);
+internal sealed record LatticeDetailActions(Action Close, Action<string> GoTo, Action<LatticeCardRef> OpenCard, Action<string> Chat, Action<string>? Decision, Func<string, string, Task<Bitmap>> Avatar, Action<string>? Diagram = null);
 
 /// <summary>
 /// 詳細 of one card (lattice screen-spec "詳細: layout and order"): a fixed header of at most half the panel and a scrolling body. It lives as long as that card is open and owns
@@ -69,6 +69,11 @@ internal sealed class LatticeDetailPanel : Border
         header.Children.Clear(); body.Children.Clear();
         Header(detail);
         Now(detail, now, decision);
+        if (detail.Card.Diagram && actions.Diagram is { } see)
+        {
+            var button = Action(LinuxStrings.Diagram_SeeInDiagram, ForwardGlyph); button.Tag = "diagram"; button.HorizontalAlignment = HorizontalAlignment.Left; button.Margin = new Thickness(0, 12, 0, 0); button.Click += (_, _) => see(CardId);
+            AutomationProperties.SetAutomationId(button, "lattice-see-diagram"); body.Children.Add(button);
+        }
         // screen-spec "Stored cards (L31)": retention removed the memo and done condition, one line says where they went.
         if (detail.Card.Stored is { } stored) body.Children.Add(new Border { Margin = new Thickness(0, 12, 0, 0), Child = Text(stored == "deleted" ? LinuxStrings.LatticeWindow_StoredDeleted : LinuxStrings.LatticeWindow_StoredElsewhere, 13, Muted, wrap: true) });
         if (detail.Card.DoneCondition is { Length: > 0 } done) { Heading(body, LinuxStrings.LatticeWindow_ShowDetail_3); Clamped(body, "done", done); }

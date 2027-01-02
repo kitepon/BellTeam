@@ -1305,4 +1305,31 @@ Ezt szeretném beállítani</value></data>
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>Az elsődleges AI {0} után használható újra.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Az API-kulcs csak szóköz nélküli ASCII betűket, számokat és jeleket tartalmazhat.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Nem sikerült menteni a kéréselosztó AI beállításait.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>Diagram</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>Lásd a diagramon</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>Vissza: {0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>Vissza a feladathoz</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>Újra</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>Készül a diagram.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>Ha elkészül, itt jelenik meg.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>Ebben a repóban még nincs diagram.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>Az új diagram itt jelenik meg.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>Nem sikerült elkészíteni a diagramot.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>Az „Újra” újratölti.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>A diagram most nem jeleníthető meg.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>Várjon kicsit, majd nyomja meg az „Újra” gombot.</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>A korábbi diagram látható, mert a legújabb tartalom nem tölthető be.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>A feladat által érintett hely nincs a diagramon.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>Folyamatban</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>Tervezett</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>Módosult</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>Törölve</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>Ez a feladat</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>Kezdés</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>Bárhonnan</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>Lista</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>Teljes nézet</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>Kapcsolódó diagramok</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>Kapcsolódó feladatok</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>Nincs kapcsolódó diagram vagy feladat.</value></data>
 </root>

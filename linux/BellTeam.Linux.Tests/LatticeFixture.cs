@@ -40,7 +40,7 @@ internal sealed class LatticeFixture(string scene) : HttpMessageHandler
     private object[] Cards()
     {
         object Card(string id, string title, string state, string? producer, int depth, string done = "", string memo = "", double? started = null, string? reason = null, string? authored = null, double? finished = null, bool archived = false, bool counted = true, string? stored = null)
-            => new { id = $"p1/{id}", plan = "p1", taskId = id, title, state, phase = Phases.FirstOrDefault(phase => phase.Tasks.Contains(id)).Id is { } ph ? $"p1/{ph}" : null, parent = id == "t05" ? "p1/t04" : null, lane = scene == "authored" && authored is not null ? authored : producer, producer = scene == "authored" && authored is not null ? null : producer, depth, doneCondition = done, designMemo = memo, startedAt = started is { } at ? Ago(at) : null, changedAt = Ago(60), blockedReason = reason, doneAt = finished is { } doneAgo ? Ago(doneAgo) : null, archived, counted, stored, connections = Joins(id), waiters = Waiters(id) };
+            => new { id = $"p1/{id}", plan = "p1", taskId = id, title, state, phase = Phases.FirstOrDefault(phase => phase.Tasks.Contains(id)).Id is { } ph ? $"p1/{ph}" : null, parent = id == "t05" ? "p1/t04" : null, lane = scene == "authored" && authored is not null ? authored : producer, producer = scene == "authored" && authored is not null ? null : producer, depth, doneCondition = done, designMemo = memo, startedAt = started is { } at ? Ago(at) : null, changedAt = Ago(60), blockedReason = reason, doneAt = finished is { } doneAgo ? Ago(doneAgo) : null, archived, counted, stored, diagram = id == "t04", connections = Joins(id), waiters = Waiters(id) };
         return [
             Card("t01", "決定済み仕様の確認", "done", "bot-flora", 0, "仕様の要点を一覧にする", finished: 95),
             Card("t02", "Latticeの読取口の確認", "done", "bot-flora", 0, "読取の2つの入口を確かめる", finished: 60 * 27, archived: true),
@@ -73,6 +73,7 @@ internal sealed class LatticeFixture(string scene) : HttpMessageHandler
         {
             schema = "bellteam.lattice-chart.v1", epoch = "fixture", version = 1, at = Ago(0), projectId, name = name.Name, createdBy = name.CreatedBy, coordinator = projectId == "lattice",
             state = State, verifiedAt = Ago(State == "last_verified" ? 46 : 0), degraded = scene == "degraded" ? new[] { "lattice-read", "members" } : [],
+            diagrams = scene == "diagram",
             members = Members.Where(member => referenced.Contains(member.Id)).Select(member => new { botId = member.Id, name = member.Name, color = member.Color, avatarVersion = "" }),
             cards, phases = Phases.Select(phase => new { id = $"p1/{phase.Id}", title = phase.Title }), edges = Edges.Select(edge => new { from = $"p1/{edge[0]}", to = $"p1/{edge[1]}", waiting = !Finished(edge[0]) && !Finished(edge[1]) }), externals
         };
@@ -110,10 +111,32 @@ internal sealed class LatticeFixture(string scene) : HttpMessageHandler
             "/api/owner" => Json(new { owner = new { name = "利用者" } }), "/api/settings" => Json(new { settings = Array.Empty<object>() }),
             "/api/lattice/charts" => Json(new { schema = "bellteam.lattice-charts.v1", at = Ago(0), charts = scene == "single" ? [Charts()[0], EmptyChart()] : Charts() }),
             _ when path.EndsWith("/messages", StringComparison.Ordinal) => Json(new { items = Array.Empty<object>(), hasMore = false }),
+            _ when path.EndsWith("/diagram/events", StringComparison.Ordinal) => Diagram(request.RequestUri),
             _ when path.StartsWith("/api/lattice/charts/", StringComparison.Ordinal) && path.EndsWith("/events", StringComparison.Ordinal) => Events(Uri.UnescapeDataString(path["/api/lattice/charts/".Length..^"/events".Length]), Json),
             _ => Json(new { error = "NOT_FOUND" }, HttpStatusCode.NotFound)
         };
         return Task.FromResult(response);
+    }
+
+    // app-contract.md: the top (index) diagram, one module and the queries the app sent.
+    public List<string> DiagramQueries { get; } = [];
+    private HttpResponseMessage Diagram(Uri uri)
+    {
+        DiagramQueries.Add(uri.Query);
+        var module = uri.Query.Contains("diagram=m", StringComparison.Ordinal); var task = uri.Query.Contains("task=", StringComparison.Ordinal);
+        object Node(string id, string kind, string title, double x, double y, string? opens = null, string[]? marks = null, bool working = false, object[]? tasks = null)
+            => new { id, kind, title, x, y, w = 220, h = 96, opens, marks = marks ?? [], working, focus = task && id == "b", tasks = tasks ?? [], related = Array.Empty<object>() };
+        object[] nodes = module || task
+            ? [Node("a", "part", "受け口", 40, 40, marks: ["planned"]), Node("b", "part", "盤面の描画", 340, 40, marks: ["changed"], working: true, tasks: [new { id = "p1/t04", title = "部品の配置と保存場所", lane = "bot-molly", state = "in-progress" }]), Node("c", "part", "古い経路", 340, 220, marks: ["removed"])]
+            : [Node("a", "module", "工程表", 40, 40, opens: "m1", marks: ["changed"]), Node("b", "module", "サーバー", 340, 40), Node("c", "external", "外の道具", 340, 220)];
+        var snapshot = new
+        {
+            schema = "bellteam.diagram-view.v1", epoch = "d", version = 1, at = Ago(0), status = "ready", degraded = Array.Empty<string>(),
+            path = module || task ? new[] { new { id = "top", title = "全体" } } : [],
+            diagram = new { id = module || task ? "m1" : "top", kind = module || task ? "module" : "index", title = module || task ? "工程表" : "全体", width = 600, height = 360, nodes, edges = new[] { new { id = "e1", from = "a", to = "b", label = "読む", points = new[] { new[] { 260, 88 }, [340, 88] } } } }
+        };
+        var text = $"event: snapshot\ndata: {JsonSerializer.Serialize(snapshot)}\n\n";
+        return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new OpenStream(Encoding.UTF8.GetBytes(text), true)) { Headers = { ContentType = new("text/event-stream") } } };
     }
 
     // One snapshot, then the stream stays open (a real stream sends heartbeats). The reconnecting scene drops after the first snapshot and answers 503 after that.
