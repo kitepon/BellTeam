@@ -183,13 +183,13 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
 
   // Placed only when the bare store already holds its commit (when diagram-gate lists it), or Lattice refuses todo start's diagrams as commit_not_found.
   // true = the built file is newer than the placed one, whether or not it could be placed now.
-  async function place(id, repository, current) {
+  async function place(id, repository, current, tokens = null, alreadyFetched = false) {
     const built = join(workOf(id), 'snapshot.json')
     const next = await readSnapshot(built, repository)
     if (!next || next.value.commit === current?.value.commit) return false
     const { state, repos } = diagramGate.config()
-    if (state === 'on' && repos.some(item => item.toLowerCase() === repository.toLowerCase())) {
-      const { exitCode } = await cli.fetchDiagrams(repository, 120)
+    if (!alreadyFetched && state === 'on' && repos.some(item => item.toLowerCase() === repository.toLowerCase())) {
+      const { exitCode } = await fetchStore(repository, tokens)
       if (exitCode !== 0) { log(`lattice-diagram-snapshot ${id} fetch ${exitCode}`); return true }
     }
     await on('idle', 'PLACED', () => replace(placedOf(id), next.raw))
@@ -213,9 +213,10 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
     const current = await readSnapshot(placed, repository)
     // A snapshot whose findings are not told yet is not replaced (no REFRESH while waiting): the next one would no longer call them new.
     await on(stateOf(id, current), 'REFRESH', async () => {
-      if (await place(id, repository, current)) return
-      let result
+      if (await place(id, repository, current, tokens)) return
+      let result, usedBundle = false
       if (privateCharts.has(id) && repoSlugOf(entry.url)) {
+        usedBundle = true
         result = await buildWithBundle(id, entry, repository, tokens)
       } else {
         result = await run([tool, workOf(id), entry.url, entry.branch])
@@ -223,6 +224,7 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
           publicCharts.add(id)
         } else if (repoSlugOf(entry.url)) {
           privateCharts.add(id)
+          usedBundle = true
           result = await buildWithBundle(id, entry, repository, tokens)
         }
       }
@@ -238,7 +240,7 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
         await rm(recordOf(id), { force: true }).catch(() => {})
         return
       }
-      await place(id, repository, current)
+      await place(id, repository, current, tokens, usedBundle)
     })
   }
 

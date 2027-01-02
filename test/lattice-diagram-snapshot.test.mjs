@@ -64,6 +64,24 @@ test('builds per chart, fetches store before placing, tells each owner once, iso
   assert.equal(JSON.parse(await readFile(placedOf('books'), 'utf8')).commit, '2'.repeat(40))
 })
 
+test('private repo listed in diagram-gate places snapshot without redundant anonymous fetch failing', async t => {
+  const { world, make, placedOf } = await fixture(t, {
+    gateRepos: ['o/r'],
+    fetchImpl: (repo, token) => token ? { exitCode: 0 } : { exitCode: 1, code: 'DIAGRAM_REPO_AUTH_FAILED' },
+    runImpl: async (id, args) => {
+      if (!args[4]) return { code: 128, stdout: '', stderr: 'Authentication failed' }
+      await mkdir(args[1], { recursive: true })
+      await writeFile(join(args[1], 'snapshot.json'), snapshot('o/r', '5', []))
+      return { code: 0, stdout: `HEAD=${'5'.repeat(40)}\n`, stderr: '' }
+    },
+  })
+  const snapshots = make()
+  await snapshots.refresh('books', new Map([['o', 'tok_priv']]))
+  assert.equal(world.fetched.length, 2, 'only buildWithBundle fetched (anonymous + authenticated); no redundant anonymous fetch in place()')
+  assert.deepEqual(snapshots.env('books'), { LATTICE_DIAGRAM_SNAPSHOT: placedOf('books') })
+  assert.equal(JSON.parse(await readFile(placedOf('books'), 'utf8')).commit, '5'.repeat(40))
+})
+
 test('private repo creates credential-free git bundle from refs/remotes/origin/<branch> under state/diagram-bundles (outside 0700 stateDir), removes empty legacy dir, and unlinks bundle after run', async t => {
   let attempt = 0
   const { root, world, make, stateDir, placedOf } = await fixture(t, {
