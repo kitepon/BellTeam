@@ -13,8 +13,6 @@ const MAINTENANCE_HOUR = 3
 const STOPPED = ['AI_GLOBAL_PAUSED', 'BOT_STOPPED', 'BODY_STOPPING']
 const RETIRED_SCHEDULE_RETENTION_MS = 24 * 60 * 60 * 1000
 const NIGHTLY_RESTART_CONCURRENCY = 8
-const SELF_REMOVED_TTL_MS = 24 * 60 * 60 * 1000
-const SELF_REMOVED_MAX = 1000
 const COMMAND_OUTPUT_LIMIT = 1024 * 1024
 const TOKYO_TIME_ZONE = 'Asia/Tokyo'
 const SCHEDULE_INPUT = ['id', 'name', 'kind', 'at', 'expression', 'timezone', 'command', 'prompt', 'notify', 'until', 'intervalDays', 'startDate', 'time', 'intervalHours', 'startHour', 'endHour', 'minute']
@@ -38,7 +36,6 @@ export class BotScheduler {
     // Lazy like lattice: the process-wait host is built after the scheduler.
     this.processWaits = processWaits
     this.now = now
-    this.selfRemoved = new Map()
     this.membersAdmission = membersAdmission
     this.admitWork = admitWork ?? (() => () => this.assertWorkAllowed())
     this.commandJobs = new Set()
@@ -403,30 +400,13 @@ export class BotScheduler {
   }
 
   // After the schedule is durably removed (BotRegistry.onScheduleRemoved): close its 接続; idempotent in Lattice.
-  async releaseConnection(botId, schedule, options, removedBy) {
+  async releaseConnection(botId, schedule, options) {
     const { project, plan, task } = schedule.connect
-    // Remembered before the Lattice write so the resulting news can already be recognised as the Bot's own doing.
-    if (removedBy === botId) this.#rememberSelfRemoved(schedule.id)
     const removed = await this.runLattice(botId, project, ['todo', 'connect', 'condition', 'remove', '--plan', plan, '--task', task, '--to', `schedule:${schedule.id}`, '--reason', 'schedule removed'])
     // Lattice refuses removing an absent 接続 as CONNECTION_INVALID with the cause in message/detail.reason: it is already released.
     const result = removed.value?.result
     const gone = [result?.message, result?.detail?.reason].includes('connection_not_found')
     if (!removed.ok && !gone) await this.notifyLane(botId, schedule.connect, natural => natural ? `予定「${schedule.name || '名前のない予定'}」（ID: ${schedule.id}）を削除したが、待ち（${plan}/${task}）を外せなかった。待ちは開いたまま。` : `[BellTeam schedule ${schedule.id}] 予定「${schedule.name || schedule.command}」を削除したが、接続（${plan}/${task}）を外せなかった（${removed.reason}）。接続は開いたまま。`, options)
-  }
-
-  // shortcut: in-memory only (lost on parent restart, then one news line as before); upgrade if Flora needs it durable.
-  #rememberSelfRemoved(scheduleId) {
-    const now = this.now().getTime()
-    for (const [id, expires] of this.selfRemoved) if (expires <= now) this.selfRemoved.delete(id)
-    this.selfRemoved.delete(scheduleId)
-    this.selfRemoved.set(scheduleId, now + SELF_REMOVED_TTL_MS)
-    while (this.selfRemoved.size > SELF_REMOVED_MAX) this.selfRemoved.delete(this.selfRemoved.keys().next().value)
-  }
-
-  // Ids of connected schedules removed by their own Bot within the last day (read by Flora's nudge via schedules.selfRemoved).
-  selfRemovedIds() {
-    const now = this.now().getTime()
-    return [...this.selfRemoved].filter(([, expires]) => expires > now).map(([id]) => id)
   }
 
   // Lattice write through the parent facade. Never throws: ok=false covers no facade, a refusal, and an unsent or still-pending write.
@@ -442,7 +422,7 @@ export class BotScheduler {
       if (value?.exitCode === 0 && code !== 'LATTICE_WRITE_PENDING') return { ok: true, value }
       if (add) {
         const refused = Number.isInteger(value?.exitCode) && value.exitCode !== 0 && code !== 'LATTICE_WRITE_PENDING'
-        return { ok: false, reason: code ?? (refused ? `exit ${value.exitCode}` : 'LATTICE_RESULT_MISSING'), outcome: refused ? 'not_accepted' : 'unknown' }
+        return { ok: false, reason: code ?? (refused ? `exit ${value.exitCode}` : 'LATTICE_RESULT_MISSING'), outcome: refused ? 'not_accepted' : 'unknown', ...(refused && { value }) }
       }
       return { ok: false, reason: code ?? `exit ${value?.exitCode}`, value }
     } catch (error) {
