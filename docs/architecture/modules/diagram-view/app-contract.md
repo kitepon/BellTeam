@@ -4,7 +4,7 @@ Proposed by Princess (apps), to be agreed with Pink (module `diagram-view`), 202
 
 ## What the user gets
 
-On a chart bound to a repository, a fourth view 図面 next to ツリー / 担当 / 過去ログ. It opens on one top diagram. Tapping a module opens its inside. Tapping a part lists that part's related flows and state machines by name; tapping a name opens that one diagram. One diagram is on screen at a time. The screen follows the work without polling.
+On a chart bound to a repository, a fourth view 図面 next to ツリー / 担当 / 過去ログ. It opens on one top diagram. Tapping a module opens its inside. Tapping a part lists that part's related flows and state machines by name; tapping a name opens that one diagram. One diagram is on screen at a time. The screen follows the work without polling. A task's 詳細 can open the tab at that task's parts, and a part lists the tasks that touch it (Owner 2027-01-02).
 
 ## When the view is offered
 
@@ -14,6 +14,15 @@ The chart snapshot `bellteam.lattice-chart.v1` gets one optional key, `"diagrams
 - **Older app**: ignores the key and never calls the API.
 - **Release order**: the body's validator refuses unknown snapshot keys (`src/lattice-protocol.mjs`), so the body that accepts `diagrams` is live before, or together with, the lattice child that sends it.
 - If 図面 was the last view used and the chart now has no key, the app shows ツリー.
+
+## From a task: 「図面で見る」
+
+- Tapping a task opens its 詳細 as before; no diagram opens by itself. 詳細 has the button 「図面で見る」 only when its card has `"diagram": true` (a card key of the chart snapshot, set when the task has declared files or recorded diagrams; the same release order as `diagrams`). No diagram data is read until the button is pressed.
+- The button opens 図面 with `?task=<card id>` and no `diagram`. The server picks the diagram: the module's, when the task touches one module, else the top one. Its first `snapshot` carries `"path": [{ "id", "title" }]`, the diagrams above it, top first (empty for the top), and the app starts its way back from it.
+- While the user stays in this visit the app keeps `task=` on every diagram it opens. Nodes the task touches have `"focus": true` (also rolled up to a module and into `related`): an emphasis of its own (thick outline and symbol), beside the fill of the marks. Declared files focus parts; with recorded diagrams only, the module is focused.
+- If nothing in the data resolves to a box, the top diagram opens with no focus and the app says that this task's parts are not on the diagrams.
+- Going back from the first diagram of the visit returns to the same task's 詳細.
+- Not offered: 詳細 and diagram side by side on wide screens.
 
 ## One route
 
@@ -47,6 +56,7 @@ On connect, and again on the same stream whenever a difference would not be smal
 - `diagram.related` (module diagrams, may be empty): flows and state machines of the module that belong to no part, same shape as a node's `related`. The app offers them as one list beside the diagram.
 - The server sizes a box for its text; the app wraps and, at the limit, ends with an ellipsis. `note` may be null, `label` may be null. Titles are the repository's own words and are not translated.
 - `parent`: the `group` node that encloses this one, or null.
+- `tasks`: on a part, the tasks that touch it, `[{ "id": "<card id>", "title", "lane", "state": "pending"|"in-progress"|"done" }]`, possibly empty. Pressing the part lists them (who from `lane` as on the chart, what, state) beside `related`; tapping one opens its 詳細. A card the chart snapshot no longer holds is found in the history pages.
 - `opens`: the diagram a tap opens, or null. `related`: for a part, `[{ "id", "title", "kind", "working", "marks" }]`, shown as a list on tap, without a request. A node has one or the other.
 
 ### `event: change`
@@ -105,4 +115,4 @@ The route is mounted by `diagram-view`, not by the chart handler.
 
 ## Left out
 
-Search, a list of all diagrams, editing, task names on a part, and a history of colours. Nobody asked for them.
+Search, a list of all diagrams, editing, and a history of colours. Nobody asked for them.

@@ -18,7 +18,17 @@ Defined in [lattice "Diagram feed and triggers"](../lattice/README.md#diagram-fe
 - The handler calls `diagrams.build` itself (in the body, so no child call waits 195 s): when the top diagram is opened, and on `onChange` while a stream is open. Its answer is followed by one `refresh`.
 - Status: `ready` while the feed has a snapshot; without one, `building` while a build call is pending, `empty` after `none`, `failed` otherwise. `degraded: ['source']` after `failed`, `interrupted` or a non-empty feed `degraded`.
 
-One addition asked of the port: `tasks[].files.deletes: [path]`, the paths of structure effect `delete`. Without it only nodes gone from a new snapshot are `removed`.
+## Task and part, both ways (Owner 2027-01-02)
+
+Both come from the same feed; wire rules in [app-contract.md](app-contract.md).
+
+- **Task to diagram** (`?task=`): the task's files or recorded diagrams are resolved by rules 1 and 2 of Marks; the result is `focus`, never a mark. The diagram is the one module touched, else the top. A task of a finished plan is not in `tasks[]`, so this module asks `diagrams.feed {projectId, task: {plan, taskId}}` and the feed adds that one task.
+- **Part to tasks**: a part node's `tasks` are the `tasks[]` whose files resolve to it (`state` `ready` as `pending`). A change of that list is a node change.
+- **Button**: the chart card key `"diagram": true` is set by lattice (d2) when the task has non-empty `files.owns` or `diagrams`; lattice maps no paths. While `files` is null it follows recorded diagrams only.
+
+Asked of lattice (d2): the card key, and the optional `task` of `diagrams.feed`.
+
+One more addition asked of the port: `tasks[].files.deletes: [path]`, the paths of structure effect `delete`. Without it only nodes gone from a new snapshot are `removed`.
 
 ### diagrams (Red): structured views in the snapshot
 
