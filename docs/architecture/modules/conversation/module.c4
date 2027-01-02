@@ -814,6 +814,12 @@ dynamic view conversation_c_room_read {
   conversation.history -> conversation.checkpoint '一時ファイル、fsync、rename'
   conversation.http <- conversation.rooms '同じ行IDは後勝ち、同じroom_sendは一行（deliveries）'
 }
+dynamic view conversation_c_room_pin {
+  title '部屋のピン留め: Ownerだけが書き、一覧はピン済みを先頭で返す'
+  conversation.http -> conversation.rooms 'PATCH rooms/{id} {pinned}: boolean以外は親で400'
+  conversation.rooms -> conversation.rooms_json 'room.jsonのpinnedAt（未ピンはキー無し、再ピンは保つ）'
+  conversation.http <- conversation.rooms 'pinned, pinnedAt。一覧はpinnedAt昇順・id順を先頭'
+}
 dynamic view conversation_c_room_schedule_claim {
   title '部屋予定の消化保存 claimDue / skipDue'
   conversation.process -> conversation.rooms 'room.schedules.claimDue / skipDue（members schedulerから）'
