@@ -1067,7 +1067,7 @@ Chcę to skonfigurować</value></data>
   <data name="MachineTool_After" xml:space="preserve"><value>Po zmianie</value></data>
   <data name="MachineTool_Truncated" xml:space="preserve"><value>Treść przekracza limit wyświetlania. Pominięto jej część.</value></data>
   <data name="MachineTool_ExitCode" xml:space="preserve"><value>Kod wyjścia {0}</value></data>
-  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Automatyczny wybór odpowiadającego w pokoju</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>AI routingu</value></data>
   <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>Powiadomienia z serwera</value></data>
   <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>Dostęp zewnętrzny (Cloudflare Access)</value></data>
   <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>Podgląd rozumowania AI</value></data>
@@ -1282,4 +1282,35 @@ Chcę to skonfigurować</value></data>
   <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Klucz API Google AI Studio</value></data>
   <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Użyj tego klucza</value></data>
   <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Zaakceptuj i rozpocznij</value></data>
+  <data name="Routing_SectionKeys" xml:space="preserve"><value>Klucze API</value></data>
+  <data name="Routing_SectionPriority" xml:space="preserve"><value>Priorytet i funkcje</value></data>
+  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>Klucz API TypeSafe</value></data>
+  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>Wprowadź klucz API TypeSafe</value></data>
+  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>Nieprawidłowy format klucza API TypeSafe (ASCII bez spacji i znaków nowej linii).</value></data>
+  <data name="Routing_GeminiKey" xml:space="preserve"><value>Płatny klucz API Google Gemini</value></data>
+  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Wprowadź płatny klucz API Google Gemini</value></data>
+  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Nieprawidłowy format klucza API Google Gemini (ASCII bez spacji i znaków nowej linii).</value></data>
+  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>Tylko płatny klucz API Google Gemini (plan bezpłatny nie jest obsługiwany; oddzielnie od klucza OpenCode).</value></data>
+  <data name="Routing_Priority" xml:space="preserve"><value>Główny dostawca</value></data>
+  <data name="Routing_FallbackNote" xml:space="preserve"><value>Gdy ustawione są oba klucze, drugi dostawca jest używany automatycznie, jeśli główny jest niedostępny.</value></data>
+  <data name="Routing_RoomToggle" xml:space="preserve"><value>Routing odpowiedzi w pokoju</value></data>
+  <data name="Routing_CloneToggle" xml:space="preserve"><value>Przekazywanie do klonów przy obciążeniu</value></data>
+  <data name="Routing_ClearKey" xml:space="preserve"><value>Usuń</value></data>
+  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>Usunięcie przy zapisie</value></data>
+  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>Zostanie usunięty przy zapisie</value></data>
+  <data name="Routing_ReplaceHint" xml:space="preserve"><value>Wprowadź tylko, aby zastąpić</value></data>
+  <data name="Routing_StatusEnabled" xml:space="preserve"><value>Włączone</value></data>
+  <data name="Routing_StatusDisabled" xml:space="preserve"><value>Wyłączone</value></data>
+  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>Nieskonfigurowane</value></data>
+  <data name="Routing_StatusError" xml:space="preserve"><value>Błąd zastosowania</value></data>
+  <data name="Routing_Configured" xml:space="preserve"><value>Skonfigurowane</value></data>
+  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>Skonfiguruj co najmniej jeden klucz API TypeSafe lub Google Gemini, aby włączyć routing.</value></data>
+  <data name="Routing_ConflictNotice" xml:space="preserve"><value>Ustawienia zostały zaktualizowane na innym urządzeniu. Wczytano najnowszy stan z zachowaniem szkicu. Naciśnij Zapisz ponownie.</value></data>
+  <data name="Routing_LoadFailed" xml:space="preserve"><value>Nie udało się wczytać ustawień AI routingu.</value></data>
+  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>Używany jest dostawca zapasowy.</value></data>
+  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>Tymczasowo niedostępne.</value></data>
+  <data name="Routing_ResumeAt" xml:space="preserve"><value>Wznowienie o: {0}</value></data>
+  <data name="Routing_Save" xml:space="preserve"><value>Zapisz</value></data>
+  <data name="Routing_Saving" xml:space="preserve"><value>Zapisywanie…</value></data>
+  <data name="Routing_Saved" xml:space="preserve"><value>Zapisano.</value></data>
 </root>

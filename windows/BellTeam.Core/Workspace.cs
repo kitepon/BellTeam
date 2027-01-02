@@ -198,6 +198,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
     // Mac eventRevision: the server events that make an open goal view read its goals again (see GoalEvents).
     public event Action? GoalEvent;
     public event Action? UpdatesChanged;
+    public event Action<string?>? SettingsChanged;
     // The members "job-titles" change notice (job-titles.md): the master or a request changed.
     public event Action? JobTitlesChanged;
     public event Action<BrowserSessionOpened>? BrowserSessionOpened;
@@ -490,6 +491,7 @@ public class Workspace<TImage> : INotifyPropertyChanged, IDisposable
                     var typeName = item.TryGetProperty("type", out var type) && type.ValueKind == System.Text.Json.JsonValueKind.String ? type.GetString() : null;
                     if (JobTitles.IsNotice(item)) JobTitlesChanged?.Invoke();
                     if (typeName == "updates") UpdatesChanged?.Invoke();
+                    else if (typeName == "settings") SettingsChanged?.Invoke(item.TryGetProperty("featureId", out var fid) && fid.ValueKind == System.Text.Json.JsonValueKind.String ? fid.GetString() : null);
                     else if (typeName == "browser_session_opened") { if (Core.BrowserSessionOpened.From(item) is { } opened) BrowserSessionOpened?.Invoke(opened); }
                     else if (typeName is not null && (typeName.StartsWith("login.") || typeName.StartsWith("session."))) LoginEvent?.Invoke();
                     // Events may have been missed while the stream was down, so the first event after a reconnect reads everything again.

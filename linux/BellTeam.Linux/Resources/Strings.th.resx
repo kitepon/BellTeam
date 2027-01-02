@@ -1059,7 +1059,7 @@
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>สรุปงานและเลือกผู้ตอบในห้องอัตโนมัติ</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>การเชื่อมต่อการโทรและบริการภายนอก เช่น 1Password</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>การตั้งค่าขั้นสูง เช่น การเชื่อมโยงข้อมูลวินิจฉัย</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>เลือกผู้ตอบในห้องอัตโนมัติ</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>AI สำหรับจัดสรรงาน</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>ส่งการแจ้งเตือนจากเซิร์ฟเวอร์</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>การเชื่อมต่อภายนอก (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>แสดงกระบวนการคิดของ AI</value></data>
@@ -1292,4 +1292,17 @@
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>ตามชั้น</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>ตามผู้รับผิดชอบ</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>ชั้นที่ {0}</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>ปิด</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>คีย์ TypeSafe API</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>คีย์ API แบบชำระเงินของ Google Gemini</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>ใช้ได้เฉพาะคีย์ API แบบชำระเงิน (Paid tier) ของ Google Gemini เท่านั้น ใช้คีย์โควตาฟรีไม่ได้ และจัดการแยกจากคีย์สำหรับ OpenCode</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>AI ที่ใช้ก่อน</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>หาก AI ที่เลือกใช้ไม่ได้ ระบบจะสลับไปใช้อีกตัวโดยอัตโนมัติ</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>การจัดสรรคำตอบในห้อง</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>จัดสรรให้ AI สำรองเมื่อไม่ว่าง</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>ต้องมีคีย์ API เพื่อเปิดใช้</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>มีการอัปเดตการตั้งค่าจากอุปกรณ์อื่น ข้อมูลที่ป้อนไว้ยังอยู่ โปรดตรวจสอบแล้วบันทึกอีกครั้ง</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>จะใช้ AI ที่เลือกอีกครั้งหลัง {0}</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>โปรดกรอกคีย์ API ด้วยตัวอักษรละติน ตัวเลข และสัญลักษณ์ โดยไม่มีช่องว่าง</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>บันทึกการตั้งค่า AI สำหรับจัดสรรงานไม่ได้</value></data>
 </root>

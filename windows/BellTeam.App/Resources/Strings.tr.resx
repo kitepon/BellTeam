@@ -1067,7 +1067,7 @@ Bunu kurmak istiyorum</value></data>
   <data name="MachineTool_After" xml:space="preserve"><value>Sonra</value></data>
   <data name="MachineTool_Truncated" xml:space="preserve"><value>Görüntüleme sınırı aşıldığı için bir bölüm atlandı.</value></data>
   <data name="MachineTool_ExitCode" xml:space="preserve"><value>Çıkış kodu {0}</value></data>
-  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Odada yanıtlayanı otomatik seçme</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Yönlendirme AI</value></data>
   <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>Sunucu bildirimleri</value></data>
   <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>Dış bağlantı (Cloudflare Access)</value></data>
   <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>Yapay zekânın düşüncelerini gösterme</value></data>
@@ -1282,4 +1282,35 @@ Bunu kurmak istiyorum</value></data>
   <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio API anahtarı</value></data>
   <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Bu anahtarı kullan</value></data>
   <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Kabul et ve başla</value></data>
+  <data name="Routing_SectionKeys" xml:space="preserve"><value>API anahtarları</value></data>
+  <data name="Routing_SectionPriority" xml:space="preserve"><value>Öncelik ve özellikler</value></data>
+  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>TypeSafe API anahtarı</value></data>
+  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>TypeSafe API anahtarını girin</value></data>
+  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>Geçersiz TypeSafe API anahtarı biçimi (boşluk veya satır sonu içermeyen ASCII).</value></data>
+  <data name="Routing_GeminiKey" xml:space="preserve"><value>Ücretli Google Gemini API anahtarı</value></data>
+  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Ücretli Google Gemini API anahtarını girin</value></data>
+  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Geçersiz Google Gemini API anahtarı biçimi (boşluk veya satır sonu içermeyen ASCII).</value></data>
+  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>Yalnızca ücretli katman Google Gemini API anahtarı (ücretsiz katman desteklenmez, OpenCode anahtarından ayrıdır).</value></data>
+  <data name="Routing_Priority" xml:space="preserve"><value>Birincil sağlayıcı</value></data>
+  <data name="Routing_FallbackNote" xml:space="preserve"><value>Her iki anahtar da ayarlıysa birincil kullanılamadığında diğer sağlayıcı otomatik kullanılır.</value></data>
+  <data name="Routing_RoomToggle" xml:space="preserve"><value>Oda yanıt yönlendirmesi</value></data>
+  <data name="Routing_CloneToggle" xml:space="preserve"><value>Yoğunlukta klonlara devret</value></data>
+  <data name="Routing_ClearKey" xml:space="preserve"><value>Kaldır</value></data>
+  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>Kaydederken kaldırılır</value></data>
+  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>Kaydedildiğinde kaldırılacak</value></data>
+  <data name="Routing_ReplaceHint" xml:space="preserve"><value>Yalnızca değiştirmek için girin</value></data>
+  <data name="Routing_StatusEnabled" xml:space="preserve"><value>Açık</value></data>
+  <data name="Routing_StatusDisabled" xml:space="preserve"><value>Kapalı</value></data>
+  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>Ayarlanmadı</value></data>
+  <data name="Routing_StatusError" xml:space="preserve"><value>Uygulama hatası</value></data>
+  <data name="Routing_Configured" xml:space="preserve"><value>Ayarlandı</value></data>
+  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>Yönlendirmeyi açmak için en az bir TypeSafe veya Google Gemini API anahtarı ayarlayın.</value></data>
+  <data name="Routing_ConflictNotice" xml:space="preserve"><value>Ayarlar başka bir cihazda güncellendi. Taslağınız korunarak en son durum yüklendi. Kaydet'e tekrar basın.</value></data>
+  <data name="Routing_LoadFailed" xml:space="preserve"><value>Yönlendirme AI ayarları yüklenemedi.</value></data>
+  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>Yedek sağlayıcı kullanılıyor.</value></data>
+  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>Geçici olarak kullanılamıyor.</value></data>
+  <data name="Routing_ResumeAt" xml:space="preserve"><value>Devam zamanı: {0}</value></data>
+  <data name="Routing_Save" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="Routing_Saving" xml:space="preserve"><value>Kaydediliyor…</value></data>
+  <data name="Routing_Saved" xml:space="preserve"><value>Kaydedildi.</value></data>
 </root>

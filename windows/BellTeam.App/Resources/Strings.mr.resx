@@ -1067,7 +1067,7 @@
   <data name="MachineTool_After" xml:space="preserve"><value>बदलानंतर</value></data>
   <data name="MachineTool_Truncated" xml:space="preserve"><value>मजकूर खूप लांब असल्याने काही भाग वगळला.</value></data>
   <data name="MachineTool_ExitCode" xml:space="preserve"><value>निर्गमन कोड {0}</value></data>
-  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>रूममध्ये उत्तर देणाऱ्याची स्वयंचलित निवड</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>राउटिंग AI</value></data>
   <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>सर्व्हरकडून सूचना पाठवणे</value></data>
   <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>बाह्य कनेक्शन (Cloudflare Access)</value></data>
   <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>AI चे विचार दाखवा</value></data>
@@ -1282,4 +1282,35 @@
   <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio API की</value></data>
   <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>ही की वापरा</value></data>
   <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>सहमती देऊन सुरू करा</value></data>
+  <data name="Routing_SectionKeys" xml:space="preserve"><value>API की</value></data>
+  <data name="Routing_SectionPriority" xml:space="preserve"><value>प्राधान्य आणि वैशिष्ट्ये</value></data>
+  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>TypeSafe API की</value></data>
+  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>TypeSafe API की प्रविष्ट करा</value></data>
+  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>अवैध TypeSafe API की स्वरूप (स्पेस किंवा नवीन ओळीशिवाय ASCII).</value></data>
+  <data name="Routing_GeminiKey" xml:space="preserve"><value>Google Gemini पेड API की</value></data>
+  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Google Gemini पेड API की प्रविष्ट करा</value></data>
+  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>अवैध Google Gemini API की स्वरूप (स्पेस किंवा नवीन ओळीशिवाय ASCII).</value></data>
+  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>फक्त पेड टियर Google Gemini API की (मोफत टियर समर्थित नाही, OpenCode कीपासून वेगळी).</value></data>
+  <data name="Routing_Priority" xml:space="preserve"><value>मुख्य प्रदाता</value></data>
+  <data name="Routing_FallbackNote" xml:space="preserve"><value>दोन्ही की सेट असल्यास मुख्य उपलब्ध नसताना दुसऱ्या प्रदात्याचा आपोआप वापर होतो.</value></data>
+  <data name="Routing_RoomToggle" xml:space="preserve"><value>रूम प्रतिसाद राउटिंग</value></data>
+  <data name="Routing_CloneToggle" xml:space="preserve"><value>व्यस्त असताना क्लोनकडे सोपवणे</value></data>
+  <data name="Routing_ClearKey" xml:space="preserve"><value>काढा</value></data>
+  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>जतन करताना काढली जाईल</value></data>
+  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>जतन करताना काढली जाईल</value></data>
+  <data name="Routing_ReplaceHint" xml:space="preserve"><value>फक्त बदलण्यासाठी प्रविष्ट करा</value></data>
+  <data name="Routing_StatusEnabled" xml:space="preserve"><value>सुरू</value></data>
+  <data name="Routing_StatusDisabled" xml:space="preserve"><value>बंद</value></data>
+  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>सेट नाही</value></data>
+  <data name="Routing_StatusError" xml:space="preserve"><value>लागू करताना त्रुटी</value></data>
+  <data name="Routing_Configured" xml:space="preserve"><value>सेट आहे</value></data>
+  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>राउटिंग सुरू करण्यासाठी किमान एक TypeSafe किंवा Google Gemini API की सेट करा.</value></data>
+  <data name="Routing_ConflictNotice" xml:space="preserve"><value>इतर डिव्हाइसवर सेटिंग्ज अपडेट झाली आहेत. तुमचा मसुदा ठेवून नवीनतम स्थिती लोड केली आहे. पुन्हा जतन करा दाबा.</value></data>
+  <data name="Routing_LoadFailed" xml:space="preserve"><value>राउटिंग AI सेटिंग्ज लोड करता आली नाहीत.</value></data>
+  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>पर्यायी प्रदाता वापरला जात आहे.</value></data>
+  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>तात्पुरते अनुपलब्ध.</value></data>
+  <data name="Routing_ResumeAt" xml:space="preserve"><value>पुन्हा सुरू: {0}</value></data>
+  <data name="Routing_Save" xml:space="preserve"><value>जतन करा</value></data>
+  <data name="Routing_Saving" xml:space="preserve"><value>जतन करत आहे…</value></data>
+  <data name="Routing_Saved" xml:space="preserve"><value>जतन केले.</value></data>
 </root>

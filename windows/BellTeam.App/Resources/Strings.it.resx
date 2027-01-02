@@ -1067,7 +1067,7 @@ Vorrei configurarlo</value></data>
   <data name="MachineTool_After" xml:space="preserve"><value>Dopo</value></data>
   <data name="MachineTool_Truncated" xml:space="preserve"><value>Testo troppo lungo per essere mostrato per intero. Una parte è stata omessa.</value></data>
   <data name="MachineTool_ExitCode" xml:space="preserve"><value>Codice di uscita {0}</value></data>
-  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Scelta automatica di chi risponde nella stanza</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>IA di routing</value></data>
   <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>Invio di notifiche dal server</value></data>
   <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>Connessione esterna (Cloudflare Access)</value></data>
   <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>Mostra il ragionamento dell’AI</value></data>
@@ -1282,4 +1282,35 @@ Vorrei configurarlo</value></data>
   <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Chiave API di Google AI Studio</value></data>
   <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Usa questa chiave</value></data>
   <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Accetta e inizia</value></data>
+  <data name="Routing_SectionKeys" xml:space="preserve"><value>Chiavi API</value></data>
+  <data name="Routing_SectionPriority" xml:space="preserve"><value>Priorità e funzionalità</value></data>
+  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>Chiave API TypeSafe</value></data>
+  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>Inserisci la chiave API TypeSafe</value></data>
+  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>Formato della chiave API TypeSafe non valido (ASCII stampabile senza spazi o a capo).</value></data>
+  <data name="Routing_GeminiKey" xml:space="preserve"><value>Chiave API a pagamento Google Gemini</value></data>
+  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Inserisci la chiave API a pagamento Google Gemini</value></data>
+  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Formato della chiave API Google Gemini non valido (ASCII stampabile senza spazi o a capo).</value></data>
+  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>Solo chiave API a pagamento Google Gemini (livello gratuito non supportato, separata dalla chiave OpenCode).</value></data>
+  <data name="Routing_Priority" xml:space="preserve"><value>Provider principale</value></data>
+  <data name="Routing_FallbackNote" xml:space="preserve"><value>Con entrambe le chiavi configurate, l'altro provider viene usato automaticamente se il principale non è disponibile.</value></data>
+  <data name="Routing_RoomToggle" xml:space="preserve"><value>Routing risposte nella stanza</value></data>
+  <data name="Routing_CloneToggle" xml:space="preserve"><value>Delega ai cloni quando occupato</value></data>
+  <data name="Routing_ClearKey" xml:space="preserve"><value>Rimuovi</value></data>
+  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>Rimossa al salvataggio</value></data>
+  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>Verrà rimossa al salvataggio</value></data>
+  <data name="Routing_ReplaceHint" xml:space="preserve"><value>Inserisci solo per sostituire</value></data>
+  <data name="Routing_StatusEnabled" xml:space="preserve"><value>Attivo</value></data>
+  <data name="Routing_StatusDisabled" xml:space="preserve"><value>Disattivo</value></data>
+  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>Non configurato</value></data>
+  <data name="Routing_StatusError" xml:space="preserve"><value>Errore di applicazione</value></data>
+  <data name="Routing_Configured" xml:space="preserve"><value>Configurato</value></data>
+  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>Configura almeno una chiave API TypeSafe o Google Gemini per attivare il routing.</value></data>
+  <data name="Routing_ConflictNotice" xml:space="preserve"><value>Le impostazioni sono state aggiornate su un altro dispositivo. È stato ricaricato lo stato più recente mantenendo la bozza. Premi di nuovo Salva.</value></data>
+  <data name="Routing_LoadFailed" xml:space="preserve"><value>Impossibile caricare le impostazioni dell'IA di routing.</value></data>
+  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>In uso il provider di riserva.</value></data>
+  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>Temporaneamente non disponibile.</value></data>
+  <data name="Routing_ResumeAt" xml:space="preserve"><value>Ripresa alle: {0}</value></data>
+  <data name="Routing_Save" xml:space="preserve"><value>Salva</value></data>
+  <data name="Routing_Saving" xml:space="preserve"><value>Salvataggio…</value></data>
+  <data name="Routing_Saved" xml:space="preserve"><value>Salvato.</value></data>
 </root>

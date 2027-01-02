@@ -1059,7 +1059,7 @@ Ik wil dit instellen</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Werksamenvattingen en automatisch een beantwoorder voor ruimtes kiezen</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Oproepkoppeling, 1Password en andere externe diensten</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Geavanceerde instellingen, zoals diagnostische koppeling</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Automatische antwoorder per ruimte</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>AI voor routering</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Servermeldingen verzenden</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Externe toegang (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>AI-denkproces tonen</value></data>
@@ -1292,4 +1292,17 @@ Ik wil dit instellen</value></data>
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Per rij</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Per verantwoordelijke</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Rij {0}</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>Uit</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>TypeSafe API-sleutel</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>API-sleutel voor betaalde Google Gemini</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>Alleen voor een API-sleutel van Google Gemini Paid tier. Sleutels uit de gratis versie werken niet. Deze wordt apart van de OpenCode-sleutel beheerd.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>AI met voorrang</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>Als de voorkeurs-AI niet beschikbaar is, schakelen we automatisch over naar de andere.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>Routering van kamerreacties</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>Routering naar klonen bij drukte</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>Voor inschakelen is een API-sleutel vereist.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>De instellingen zijn op een ander apparaat bijgewerkt. Je invoer is bewaard. Controleer deze en sla opnieuw op.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>De voorkeurs-AI wordt na {0} opnieuw gebruikt.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Voer een API-sleutel in met alleen ASCII-letters, cijfers en symbolen, zonder spaties.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>De instellingen voor de routerings-AI konden niet worden opgeslagen.</value></data>
 </root>

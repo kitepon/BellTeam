@@ -1067,7 +1067,7 @@ Chcem to nastaviť</value></data>
   <data name="MachineTool_After" xml:space="preserve"><value>Po zmene</value></data>
   <data name="MachineTool_Truncated" xml:space="preserve"><value>Časť obsahu sa skrátila pre limit dĺžky zobrazenia.</value></data>
   <data name="MachineTool_ExitCode" xml:space="preserve"><value>Kód ukončenia {0}</value></data>
-  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Automatický výber, kto odpovie v miestnosti</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Smerovacia AI</value></data>
   <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>Odosielanie oznámení zo servera</value></data>
   <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>Externé pripojenie (Cloudflare Access)</value></data>
   <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>Zobrazenie uvažovania AI</value></data>
@@ -1282,4 +1282,35 @@ Chcem to nastaviť</value></data>
   <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>API kľúč Google AI Studio</value></data>
   <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Použiť tento kľúč</value></data>
   <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Súhlasiť a začať</value></data>
+  <data name="Routing_SectionKeys" xml:space="preserve"><value>API kľúče</value></data>
+  <data name="Routing_SectionPriority" xml:space="preserve"><value>Priorita a funkcie</value></data>
+  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>API kľúč TypeSafe</value></data>
+  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>Zadajte API kľúč TypeSafe</value></data>
+  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>Neplatný formát API kľúča TypeSafe (ASCII bez medzier a zalomenia riadka).</value></data>
+  <data name="Routing_GeminiKey" xml:space="preserve"><value>Platený API kľúč Google Gemini</value></data>
+  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Zadajte platený API kľúč Google Gemini</value></data>
+  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Neplatný formát API kľúča Google Gemini (ASCII bez medzier a zalomenia riadka).</value></data>
+  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>Iba platený API kľúč Google Gemini (bezplatná úroveň nie je podporovaná, oddelene od kľúča OpenCode).</value></data>
+  <data name="Routing_Priority" xml:space="preserve"><value>Hlavný poskytovateľ</value></data>
+  <data name="Routing_FallbackNote" xml:space="preserve"><value>Ak sú nastavené oba kľúče, pri nedostupnosti hlavného sa automaticky použije druhý poskytovateľ.</value></data>
+  <data name="Routing_RoomToggle" xml:space="preserve"><value>Smerovanie odpovedí v miestnosti</value></data>
+  <data name="Routing_CloneToggle" xml:space="preserve"><value>Odovzdávanie klonom pri vyťažení</value></data>
+  <data name="Routing_ClearKey" xml:space="preserve"><value>Odstrániť</value></data>
+  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>Odstrániť pri uložení</value></data>
+  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>Bude odstránené pri uložení</value></data>
+  <data name="Routing_ReplaceHint" xml:space="preserve"><value>Zadajte len na nahradenie</value></data>
+  <data name="Routing_StatusEnabled" xml:space="preserve"><value>Zapnuté</value></data>
+  <data name="Routing_StatusDisabled" xml:space="preserve"><value>Vypnuté</value></data>
+  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>Nenastavené</value></data>
+  <data name="Routing_StatusError" xml:space="preserve"><value>Chyba použitia</value></data>
+  <data name="Routing_Configured" xml:space="preserve"><value>Nastavené</value></data>
+  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>Na zapnutie smerovania nastavte aspoň jeden API kľúč TypeSafe alebo Google Gemini.</value></data>
+  <data name="Routing_ConflictNotice" xml:space="preserve"><value>Nastavenia boli aktualizované na inom zariadení. Načítal sa najnovší stav so zachovaním konceptu. Stlačte znova Uložiť.</value></data>
+  <data name="Routing_LoadFailed" xml:space="preserve"><value>Nepodarilo sa načítať nastavenia smerovacej AI.</value></data>
+  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>Používa sa záložný poskytovateľ.</value></data>
+  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>Dočasne nedostupné.</value></data>
+  <data name="Routing_ResumeAt" xml:space="preserve"><value>Obnovenie o: {0}</value></data>
+  <data name="Routing_Save" xml:space="preserve"><value>Uložiť</value></data>
+  <data name="Routing_Saving" xml:space="preserve"><value>Ukladanie…</value></data>
+  <data name="Routing_Saved" xml:space="preserve"><value>Uložené.</value></data>
 </root>

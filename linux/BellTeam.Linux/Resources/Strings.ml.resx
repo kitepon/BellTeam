@@ -1059,7 +1059,7 @@
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>ജോലി സംഗ്രഹവും റൂം മറുപടിക്കാരന്റെ സ്വയതിരഞ്ഞെടുപ്പും</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>കോൾ സംയോജനം, 1Password തുടങ്ങിയ ബാഹ്യ സേവനങ്ങൾ</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>രോഗനിർണയ സംയോജനം ഉൾപ്പെടെയുള്ള വിശദ ക്രമീകരണങ്ങൾ</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>റൂം മറുപടിക്കാരന്റെ സ്വയംതിരഞ്ഞെടുപ്പ്</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>വിതരണത്തിനുള്ള AI</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>സർവർ അറിയിപ്പുകൾ അയയ്ക്കൽ</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>പുറം കണക്ഷൻ (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>AI ചിന്താ പ്രദർശനം</value></data>
@@ -1292,4 +1292,17 @@
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>ഘട്ടം അനുസരിച്ച്</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>ചുമതല പ്രകാരം</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>{0}-ാം ഘട്ടം</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>ഓഫ്</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>TypeSafe API കീ</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Google Gemini പെയ്ഡ് API കീ</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>Google Gemini-യുടെ പെയ്ഡ് പതിപ്പ് (Paid tier) API കീകൾക്കു മാത്രം. സൗജന്യ ടയർ കീകൾ ഉപയോഗിക്കാനാവില്ല. OpenCode കീയിൽ നിന്ന് വേറിട്ട് കൈകാര്യം ചെയ്യും.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>മുൻഗണനാ AI</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>മുൻഗണനാ AI ലഭ്യമല്ലെങ്കിൽ മറ്റേതിലേക്ക് സ്വയം മാറും.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>റൂം മറുപടി വിതരണം</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>തിരക്കിൽ പകർപ്പിലേക്കുള്ള വിതരണം</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>ഓണാക്കാൻ API കീ ആവശ്യമാണ്.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>മറ്റൊരു ഉപകരണത്തിൽ ക്രമീകരണം പുതുക്കി. നൽകിയവ നിലനിർത്തിയിട്ടുണ്ട്. പരിശോധിച്ച് വീണ്ടും സേവ് ചെയ്യുക.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>മുൻഗണനാ AI {0}-ന് ശേഷം വീണ്ടും ഉപയോഗിക്കും.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API കീ സ്പേസുകളില്ലാത്ത ASCII അക്ഷരങ്ങൾ, അക്കങ്ങൾ, ചിഹ്നങ്ങൾ എന്നിവ ഉപയോഗിച്ച് നൽകുക.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>വിതരണത്തിനുള്ള AI ക്രമീകരണം സേവ് ചെയ്യാനായില്ല.</value></data>
 </root>

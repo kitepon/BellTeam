@@ -1059,7 +1059,7 @@ Chcę to skonfigurować</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Podsumowania pracy i automatyczny wybór odpowiadającego w pokoju</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Call Bridge, 1Password i inne usługi zewnętrzne</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Ustawienia zaawansowane, np. integracji diagnostyki</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Automatyczny wybór odpowiadającego w pokoju</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>AI do przydzielania</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Wysyłanie powiadomień z serwera</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Dostęp zewnętrzny (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>Wyświetlanie rozumowania AI</value></data>
@@ -1292,4 +1292,17 @@ Chcę to skonfigurować</value></data>
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Wg poziomów</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Wg odpowiedzialnych</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Poziom {0}</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>Wył.</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>Klucz API TypeSafe</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Klucz płatnego API Google Gemini</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>Tylko klucz API płatnej wersji Google Gemini (Paid tier). Klucze z bezpłatnego planu nie działają. Jest przechowywany oddzielnie od klucza OpenCode.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>Preferowane AI</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>Gdy preferowane AI jest niedostępne, nastąpi automatyczne przełączenie na drugie.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>Przydzielanie odpowiedzi w Room</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>Przydzielanie do klonów przy obciążeniu</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>Do włączenia wymagany jest klucz API.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>Ustawienia zmieniono na innym urządzeniu. Dane zachowano. Sprawdź je i zapisz ponownie.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>Preferowane AI będzie ponownie używane po {0}.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Klucz API może zawierać tylko znaki alfanumeryczne i symbole bez spacji.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Nie udało się zapisać ustawień AI do przydzielania.</value></data>
 </root>

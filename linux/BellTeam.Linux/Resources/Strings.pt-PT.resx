@@ -1059,7 +1059,7 @@ Quero configurar isto</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Resumos do trabalho e seleção automática de quem responde nas salas</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Chamadas, 1Password e outros serviços externos</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Definições avançadas, incluindo diagnósticos</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Seleção automática de quem responde na sala</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>IA dedicada ao encaminhamento</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Envio de notificações pelo servidor</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Acesso externo (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>Visualização do raciocínio da IA</value></data>
@@ -1292,4 +1292,17 @@ Quero configurar isto</value></data>
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Por nível</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Por responsável</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Linha {0}</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>Desativado</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>Chave API TypeSafe</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Chave API paga do Google Gemini</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>Exclusivo para chaves API do plano pago (Paid tier) do Google Gemini. As chaves gratuitas não são aceites. É gerida separadamente da chave do OpenCode.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>IA prioritária</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>Se a IA prioritária não estiver disponível, muda automaticamente para a outra.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>Encaminhamento de respostas da sala</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>Encaminhar para clones quando ocupado</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>É necessária uma chave API para ativar.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>As definições foram atualizadas noutro dispositivo. A entrada foi mantida. Verifique e guarde novamente.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>A IA prioritária voltará a ser usada a partir de {0}.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Introduza a chave API apenas com letras, números e símbolos ASCII, sem espaços.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Não foi possível guardar as definições da IA dedicada ao encaminhamento.</value></data>
 </root>

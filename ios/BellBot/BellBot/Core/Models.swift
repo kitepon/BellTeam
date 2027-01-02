@@ -1405,6 +1405,132 @@ struct BackgroundAgentUpdate: Encodable {
     }
 }
 struct BackgroundAgentResponse: Decodable { let backgroundAgent: BackgroundAgentRecord }
+
+/// 振り分け専用 AI (`bellteam.routing-settings.v1`). Secret values are never returned.
+struct RoutingSettings: Decodable, Equatable {
+    static let schemaName = "bellteam.routing-settings.v1"
+    static let path = "/api/settings/routing"
+
+    struct Provider: Decodable, Equatable { let configured: Bool }
+    struct Providers: Decodable, Equatable {
+        let typesafe: Provider
+        let gemini: Provider
+    }
+    struct Features: Codable, Equatable {
+        var roomRouting: Bool
+        var cloneOffload: Bool
+    }
+    struct Runtime: Decodable, Equatable {
+        let state: String
+        let activeProvider: String?
+        let fallbackFrom: String?
+        let fallbackReason: String?
+        let cooldownUntil: String?
+        let message: String?
+
+        var showsFallbackNotice: Bool { state == "fallback" || state == "unavailable" }
+    }
+
+    let schema: String
+    let revision: String
+    let providers: Providers
+    let priority: String
+    let features: Features
+    let runtime: Runtime
+    let error: FeatureSettingError?
+
+    var hasAnyKey: Bool { providers.typesafe.configured || providers.gemini.configured }
+
+    var status: String {
+        if !hasAnyKey { return "unconfigured" }
+        return (features.roomRouting || features.cloneOffload) ? "enabled" : "disabled"
+    }
+
+    var badge: (text: String, symbol: String, tone: SettingsTone) {
+        if error != nil { return (String(localized: "反映エラー"), "exclamationmark.triangle.fill", .orange) }
+        return switch status {
+        case "enabled": (String(localized: "有効"), "checkmark.circle.fill", .green)
+        case "disabled": (String(localized: "オフ"), "pause.circle.fill", .gray)
+        default: (String(localized: "未設定"), "circle.dashed", .gray)
+        }
+    }
+
+    /// Formats ISO-8601 cooldownUntil in the device's local timezone (JST in Japan).
+    static func formatCooldown(_ iso: String?) -> String? {
+        guard let iso, !iso.isEmpty else { return nil }
+        let parser = ISO8601DateFormatter()
+        parser.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let date = parser.date(from: iso) ?? {
+            parser.formatOptions = [.withInternetDateTime]
+            return parser.date(from: iso)
+        }()
+        guard let date else { return nil }
+        let formatter = DateFormatter()
+        formatter.dateStyle = .none
+        formatter.timeStyle = .short
+        formatter.timeZone = .current
+        return formatter.string(from: date)
+    }
+
+    /// Symmetric printable ASCII key check (`/^[\x21-\x7e]{1,512}$/u`, C6).
+    static func isValidAPIKey(_ trimmed: String) -> Bool {
+        guard (1...512).contains(trimmed.unicodeScalars.count) else { return false }
+        return trimmed.unicodeScalars.allSatisfy { $0.value >= 0x21 && $0.value <= 0x7E }
+    }
+
+    static func hasKeyAfterEdit(configured: Bool, draft: String, clear: Bool) -> Bool {
+        !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || (configured && !clear)
+    }
+
+    static func draftProblem(
+        typesafeConfigured: Bool, typesafeDraft: String, typesafeClear: Bool,
+        geminiConfigured: Bool, geminiDraft: String, geminiClear: Bool,
+        roomRouting: Bool, cloneOffload: Bool
+    ) -> String? {
+        let ts = typesafeDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        let gm = geminiDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !ts.isEmpty && !isValidAPIKey(ts) {
+            return String(localized: "TypeSafe APIキーの形式が正しくありません（空白や改行を含まない半角英数記号・512文字以内）。")
+        }
+        if !gm.isEmpty && !isValidAPIKey(gm) {
+            return String(localized: "Google Gemini 有料版 APIキーの形式が正しくありません（空白や改行を含まない半角英数記号・512文字以内）。")
+        }
+        let willHaveKey = hasKeyAfterEdit(configured: typesafeConfigured, draft: ts, clear: typesafeClear)
+            || hasKeyAfterEdit(configured: geminiConfigured, draft: gm, clear: geminiClear)
+        if (roomRouting || cloneOffload) && !willHaveKey {
+            return String(localized: "振り分けを有効にするには、TypeSafe または Google Gemini 有料版の API キーを1つ以上登録してください。")
+        }
+        return nil
+    }
+}
+
+struct RoutingSettingsResponse: Decodable { let routing: RoutingSettings }
+
+struct RoutingSettingsUpdate: Encodable {
+    let revision: String
+    /// nil = unchanged (omitted), "" = clear, non-empty = set.
+    let typesafeApiKey: String?
+    /// nil = unchanged (omitted), "" = clear, non-empty = set.
+    let geminiApiKey: String?
+    let priority: String
+    let features: RoutingSettings.Features
+
+    func encode(to encoder: Encoder) throws {
+        enum Key: String, CodingKey { case revision, typesafeApiKey, geminiApiKey, priority, features }
+        var container = encoder.container(keyedBy: Key.self)
+        try container.encode(revision, forKey: .revision)
+        if let typesafeApiKey { try container.encode(typesafeApiKey, forKey: .typesafeApiKey) }
+        if let geminiApiKey { try container.encode(geminiApiKey, forKey: .geminiApiKey) }
+        try container.encode(priority, forKey: .priority)
+        try container.encode(features, forKey: .features)
+    }
+}
+
+struct RoutingSettingsUpdateResponse: Decodable {
+    let routing: RoutingSettings
+    let setting: FeatureSetting?
+}
+
 struct FeatureSettingResponse: Decodable { let setting: FeatureSetting }
 struct FeatureSettingUpdate: Encodable { let enabled: Bool; let values: [String: String] }
 struct APIAcknowledgement: Decodable {}

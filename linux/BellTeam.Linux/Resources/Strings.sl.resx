@@ -1059,7 +1059,7 @@ To želim nastaviti</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Povzetki dela in samodejna izbira člana, ki odgovori v sobi</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Klicne povezave, 1Password in druge zunanje storitve</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Napredne nastavitve, npr. diagnostika</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Samodejna izbira odgovarjajočega v sobi</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>AI samo za usmerjanje</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Pošiljanje obvestil strežnika</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Zunanji dostop (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>Prikaz razmišljanja AI</value></data>
@@ -1292,4 +1292,17 @@ To želim nastaviti</value></data>
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Po stopnjah</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Po zadolženih</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Vrstica {0}</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>Izklopljeno</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>Ključ API TypeSafe</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Ključ API za plačljivi Google Gemini</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>Namenjeno je le ključem API za plačljivo različico Google Gemini (Paid tier). Ključev brezplačne ravni ni mogoče uporabiti. Upravlja se ločeno od ključa za OpenCode.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>Prednostni AI</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>Če prednostni AI ni na voljo, se samodejno preklopi na drugega.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>Usmerjanje odgovorov v sobah</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>Usmerjanje na dvojnika ob zasedenosti</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>Za vklop je potreben ključ API.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>Nastavitve so bile posodobljene v drugi napravi. Vaš vnos je ohranjen. Preverite ga in znova shranite.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>Prednostni AI bo znova uporabljen po {0}.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Ključ API vnesite z enobajtnimi črkami, številkami in simboli brez presledkov.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Nastavitev AI samo za usmerjanje ni bilo mogoče shraniti.</value></data>
 </root>

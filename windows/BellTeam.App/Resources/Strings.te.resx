@@ -1067,7 +1067,7 @@
   <data name="MachineTool_After" xml:space="preserve"><value>మార్పు తర్వాత</value></data>
   <data name="MachineTool_Truncated" xml:space="preserve"><value>చూపగల నిడివి మించడంతో కొంత భాగాన్ని వదిలేశాం.</value></data>
   <data name="MachineTool_ExitCode" xml:space="preserve"><value>ముగింపు కోడ్ {0}</value></data>
-  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>రూమ్‌లో జవాబిచ్చేవారి స్వయంచాలక ఎంపిక</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>రూటింగ్ AI</value></data>
   <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>సర్వర్ నుంచి నోటిఫికేషన్లు</value></data>
   <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>బాహ్య కనెక్షన్ (Cloudflare Access)</value></data>
   <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>AI ఆలోచనల ప్రదర్శన</value></data>
@@ -1282,4 +1282,35 @@
   <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio API కీ</value></data>
   <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>ఈ కీని ఉపయోగించండి</value></data>
   <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>అంగీకరించి ప్రారంభించండి</value></data>
+  <data name="Routing_SectionKeys" xml:space="preserve"><value>API కీలు</value></data>
+  <data name="Routing_SectionPriority" xml:space="preserve"><value>ప్రాధాన్యత మరియు ఫీచర్లు</value></data>
+  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>TypeSafe API కీ</value></data>
+  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>TypeSafe API కీని నమోదు చేయండి</value></data>
+  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>చెల్లని TypeSafe API కీ ఫార్మాట్ (ఖాళీలు లేదా కొత్త లైన్లు లేని ASCII).</value></data>
+  <data name="Routing_GeminiKey" xml:space="preserve"><value>Google Gemini పెయిడ్ API కీ</value></data>
+  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Google Gemini పెయిడ్ API కీని నమోదు చేయండి</value></data>
+  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>చెల్లని Google Gemini API కీ ఫార్మాట్ (ఖాళీలు లేదా కొత్త లైన్లు లేని ASCII).</value></data>
+  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>పెయిడ్ టైర్ Google Gemini API కీ మాత్రమే (ఉచిత టైర్‌కు మద్దతు లేదు, OpenCode కీ నుండి వేరు).</value></data>
+  <data name="Routing_Priority" xml:space="preserve"><value>ప్రధాన ప్రదాత</value></data>
+  <data name="Routing_FallbackNote" xml:space="preserve"><value>రెండు కీలు సెట్ చేసినప్పుడు ప్రధాన ప్రదాత అందుబాటులో లేకపోతే మరొకటి ఆటోమేటిక్‌గా ఉపయోగించబడుతుంది.</value></data>
+  <data name="Routing_RoomToggle" xml:space="preserve"><value>రూమ్ ప్రత్యుత్తర రూటింగ్</value></data>
+  <data name="Routing_CloneToggle" xml:space="preserve"><value>బిజీగా ఉన్నప్పుడు క్లోన్లకు అప్పగించు</value></data>
+  <data name="Routing_ClearKey" xml:space="preserve"><value>తొలగించు</value></data>
+  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>సేవ్ చేసినప్పుడు తొలగించబడుతుంది</value></data>
+  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>సేవ్ చేసినప్పుడు తొలగించబడుతుంది</value></data>
+  <data name="Routing_ReplaceHint" xml:space="preserve"><value>మార్చడానికి మాత్రమే నమోదు చేయండి</value></data>
+  <data name="Routing_StatusEnabled" xml:space="preserve"><value>ఆన్</value></data>
+  <data name="Routing_StatusDisabled" xml:space="preserve"><value>ఆఫ్</value></data>
+  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>సెట్ చేయలేదు</value></data>
+  <data name="Routing_StatusError" xml:space="preserve"><value>అమలు లోపం</value></data>
+  <data name="Routing_Configured" xml:space="preserve"><value>సెట్ చేయబడింది</value></data>
+  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>రూటింగ్‌ను ఆన్ చేయడానికి కనీసం ఒక TypeSafe లేదా Google Gemini API కీని సెట్ చేయండి.</value></data>
+  <data name="Routing_ConflictNotice" xml:space="preserve"><value>మరో పరికరంలో సెట్టింగ్‌లు అప్‌డేట్ అయ్యాయి. మీ డ్రాఫ్ట్‌ను ఉంచి తాజా స్థితిని లోడ్ చేసాం. మళ్లీ సేవ్ నొక్కండి.</value></data>
+  <data name="Routing_LoadFailed" xml:space="preserve"><value>రూటింగ్ AI సెట్టింగ్‌లను లోడ్ చేయలేకపోయాం.</value></data>
+  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>ప్రత్యామ్నాయ ప్రదాత ఉపయోగించబడుతోంది.</value></data>
+  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>తాత్కాలికంగా అందుబాటులో లేదు.</value></data>
+  <data name="Routing_ResumeAt" xml:space="preserve"><value>పునఃప్రారంభం: {0}</value></data>
+  <data name="Routing_Save" xml:space="preserve"><value>సేవ్</value></data>
+  <data name="Routing_Saving" xml:space="preserve"><value>సేవ్ అవుతోంది…</value></data>
+  <data name="Routing_Saved" xml:space="preserve"><value>సేవ్ అయింది.</value></data>
 </root>

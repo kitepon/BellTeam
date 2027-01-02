@@ -191,6 +191,15 @@ final class BellAPI {
         try await protectedJSON(path: "/api/settings/backgroundAgent", method: "PATCH", body: body)
     }
 
+    func routingSettings() async throws -> RoutingSettings {
+        let response: RoutingSettingsResponse = try await get(RoutingSettings.path)
+        return response.routing
+    }
+
+    func updateRoutingSettings(_ body: RoutingSettingsUpdate) async throws -> RoutingSettingsUpdateResponse {
+        try await protectedJSON(path: RoutingSettings.path, method: "PATCH", body: body)
+    }
+
     func memoryBudget() async throws -> MemoryBudgetRecord {
         let response: MemoryBudgetResponse = try await get(MemoryBudgetRecord.path)
         return response.memoryBudget

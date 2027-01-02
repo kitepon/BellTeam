@@ -1067,7 +1067,7 @@ Saya mahu sediakan ini</value></data>
   <data name="MachineTool_After" xml:space="preserve"><value>Selepas</value></data>
   <data name="MachineTool_Truncated" xml:space="preserve"><value>Sebahagian dipendekkan kerana melebihi had paparan.</value></data>
   <data name="MachineTool_ExitCode" xml:space="preserve"><value>Kod keluar {0}</value></data>
-  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Pilih penjawab bilik secara automatik</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>AI Penghalaan</value></data>
   <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>Penghantaran notifikasi pelayan</value></data>
   <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>Sambungan luar (Cloudflare Access)</value></data>
   <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>Paparan pemikiran AI</value></data>
@@ -1282,4 +1282,35 @@ Saya mahu sediakan ini</value></data>
   <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Kunci API Google AI Studio</value></data>
   <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Gunakan kunci ini</value></data>
   <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Setuju dan mula</value></data>
+  <data name="Routing_SectionKeys" xml:space="preserve"><value>Kunci API</value></data>
+  <data name="Routing_SectionPriority" xml:space="preserve"><value>Keutamaan dan ciri</value></data>
+  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>Kunci API TypeSafe</value></data>
+  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>Masukkan kunci API TypeSafe</value></data>
+  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>Format kunci API TypeSafe tidak sah (ASCII tanpa ruang atau baris baharu).</value></data>
+  <data name="Routing_GeminiKey" xml:space="preserve"><value>Kunci API Berbayar Google Gemini</value></data>
+  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Masukkan kunci API berbayar Google Gemini</value></data>
+  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Format kunci API Google Gemini tidak sah (ASCII tanpa ruang atau baris baharu).</value></data>
+  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>Kunci API berbayar Google Gemini sahaja (peringkat percuma tidak disokong, berasingan daripada kunci OpenCode).</value></data>
+  <data name="Routing_Priority" xml:space="preserve"><value>Pembekal utama</value></data>
+  <data name="Routing_FallbackNote" xml:space="preserve"><value>Apabila kedua-dua kunci ditetapkan, pembekal lain digunakan secara automatik jika pembekal utama tidak tersedia.</value></data>
+  <data name="Routing_RoomToggle" xml:space="preserve"><value>Penghalaan balasan bilik</value></data>
+  <data name="Routing_CloneToggle" xml:space="preserve"><value>Serah kepada klon semasa sibuk</value></data>
+  <data name="Routing_ClearKey" xml:space="preserve"><value>Alih keluar</value></data>
+  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>Dialih keluar semasa simpan</value></data>
+  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>Akan dialih keluar semasa disimpan</value></data>
+  <data name="Routing_ReplaceHint" xml:space="preserve"><value>Masukkan hanya untuk mengganti</value></data>
+  <data name="Routing_StatusEnabled" xml:space="preserve"><value>Hidup</value></data>
+  <data name="Routing_StatusDisabled" xml:space="preserve"><value>Mati</value></data>
+  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>Belum dikonfigurasi</value></data>
+  <data name="Routing_StatusError" xml:space="preserve"><value>Ralat penggunaan</value></data>
+  <data name="Routing_Configured" xml:space="preserve"><value>Dikonfigurasi</value></data>
+  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>Konfigurasikan sekurang-kurangnya satu kunci API TypeSafe atau Google Gemini untuk menghidupkan penghalaan.</value></data>
+  <data name="Routing_ConflictNotice" xml:space="preserve"><value>Tetapan telah dikemas kini pada peranti lain. Keadaan terkini dimuat semula sambil mengekalkan draf anda. Tekan Simpan semula.</value></data>
+  <data name="Routing_LoadFailed" xml:space="preserve"><value>Tidak dapat memuatkan tetapan AI penghalaan.</value></data>
+  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>Menggunakan pembekal sandaran.</value></data>
+  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>Tidak tersedia buat sementara.</value></data>
+  <data name="Routing_ResumeAt" xml:space="preserve"><value>Sambung pada: {0}</value></data>
+  <data name="Routing_Save" xml:space="preserve"><value>Simpan</value></data>
+  <data name="Routing_Saving" xml:space="preserve"><value>Menyimpan…</value></data>
+  <data name="Routing_Saved" xml:space="preserve"><value>Disimpan.</value></data>
 </root>

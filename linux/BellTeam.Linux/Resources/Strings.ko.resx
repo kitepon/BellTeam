@@ -1059,7 +1059,7 @@
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>작업 요약과 Room 응답자 자동 선택</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>통화 연동·1Password 등 외부 서비스</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>진단 연동 등 상세 설정</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>룸 응답자 자동 선택</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>라우팅 전용 AI</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>서버 알림 전송</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>외부 연결(Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>AI 사고 표시</value></data>
@@ -1292,4 +1292,17 @@
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>단별</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>담당별</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>{0}단</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>끔</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>TypeSafe API 키</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Google Gemini 유료 API 키</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>Google Gemini 유료 버전(Paid tier) 전용 API 키입니다. 무료 키는 사용할 수 없습니다. OpenCode용 키와 별도로 관리합니다.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>우선 사용할 AI</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>우선 AI를 사용할 수 없으면 다른 AI로 자동 전환합니다.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>룸 응답 라우팅</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>바쁠 때 분신으로 라우팅</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>켜려면 API 키가 필요합니다.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>다른 기기에서 설정이 변경되었습니다. 입력 내용은 유지했습니다. 확인한 후 다시 저장해 주세요.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>우선 AI는 {0} 이후 다시 사용합니다.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API 키는 공백 없이 반각 영문자, 숫자, 기호로 입력해 주세요.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>라우팅 전용 AI 설정을 저장하지 못했습니다.</value></data>
 </root>

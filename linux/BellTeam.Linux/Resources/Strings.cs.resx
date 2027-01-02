@@ -1059,7 +1059,7 @@ Chci to nastavit</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Souhrny práce a automatická volba respondenta v Room</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Propojení hovorů, 1Password a další služby</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Pokročilá nastavení diagnostiky apod.</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Automatický výběr respondenta v místnosti</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>AI jen pro směrování</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Odesílání oznámení ze serveru</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Externí připojení (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>Zobrazení uvažování AI</value></data>
@@ -1292,4 +1292,17 @@ Chci to nastavit</value></data>
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Po řadách</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Podle odpovědných</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Řada {0}</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>Vypnuto</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>API klíč TypeSafe</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>API klíč placeného Google Gemini</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>Jen pro API klíč placeného Google Gemini (Paid tier). Klíč bezplatného tarifu nelze použít. Spravuje se odděleně od klíče pro OpenCode.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>Preferovaná AI</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>Není-li preferovaná AI dostupná, automaticky se použije druhá.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>Směrování odpovědí v místnosti</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>Směrování na klon při vytížení</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>K zapnutí je nutný API klíč.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>Nastavení bylo změněno na jiném zařízení. Vstup jsme zachovali. Zkontrolujte jej a uložte znovu.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>Preferovaná AI se znovu použije po {0}.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API klíč zadejte znaky ASCII bez mezer.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Nastavení AI pro směrování se nepodařilo uložit.</value></data>
 </root>

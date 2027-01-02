@@ -1059,7 +1059,7 @@ Bunu kurmak istiyorum</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>İş özeti ve Room yanıtlayıcısını otomatik seçme</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Arama entegrasyonu, 1Password ve diğer hizmetler</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Tanılama entegrasyonu vb. gelişmiş ayarlar</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Oda yanıtlayıcısını otomatik seçme</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Yönlendirmeye özel AI</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Sunucu bildirim gönderimi</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Harici bağlantı (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>AI düşüncelerini gösterme</value></data>
@@ -1292,4 +1292,17 @@ Bunu kurmak istiyorum</value></data>
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Satır satır</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Sorumluya göre</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>{0}. kat</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>Kapalı</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>TypeSafe API anahtarı</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Google Gemini ücretli API anahtarı</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>Yalnızca Google Gemini ücretli sürüm (Paid tier) API anahtarı içindir. Ücretsiz anahtarlar kullanılamaz. OpenCode anahtarından ayrı yönetilir.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>Öncelikli AI</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>Öncelikli AI kullanılamazsa otomatik olarak diğerine geçilir.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>Oda yanıtlarını yönlendirme</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>Yoğunken kopyaya yönlendirme</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>Açmak için API anahtarı gerekir.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>Ayarlar başka bir cihazda güncellendi. Girdileriniz korundu. Kontrol edip yeniden kaydedin.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>Öncelikli AI, {0} sonrasında yeniden kullanılacak.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API anahtarını boşluksuz ASCII harf, rakam ve simgelerle girin.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Yönlendirmeye özel AI ayarları kaydedilemedi.</value></data>
 </root>

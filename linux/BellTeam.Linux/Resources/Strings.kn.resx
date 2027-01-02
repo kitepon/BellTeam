@@ -1059,7 +1059,7 @@
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>ಕೆಲಸದ ಸಾರಾಂಶ ಮತ್ತು Room ಉತ್ತರದಾರರ ಸ್ವಯಂ ಆಯ್ಕೆ</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>ಕರೆ ಸಂಯೋಜನೆ, 1Password ಮತ್ತು ಇತರ ಬಾಹ್ಯ ಸೇವೆಗಳು</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>ಡಯಾಗ್ನೋಸ್ಟಿಕ್ ಏಕೀಕರಣ ಮುಂತಾದ ಸುಧಾರಿತ ಸೆಟ್ಟಿಂಗ್‌ಗಳು</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>ರೂಮ್‌ನ ಪ್ರತಿಕ್ರಿಯಾಕಾರರ ಸ್ವಯಂ ಆಯ್ಕೆ</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>ರೂಟಿಂಗ್‌ಗೆ ಮೀಸಲಾದ AI</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>ಸರ್ವರ್ ಸೂಚನೆ ಕಳುಹಿಸುವಿಕೆ</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>ಹೊರಗಿನ ಸಂಪರ್ಕ (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>AI ಚಿಂತನೆ ಪ್ರದರ್ಶನ</value></data>
@@ -1292,4 +1292,17 @@
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>ಹಂತಕ್ಕೊಂದು</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>ಜವಾಬ್ದಾರರ ಪ್ರಕಾರ</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>ಹಂತ {0}</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>ಆಫ್</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>TypeSafe API ಕೀ</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Google Gemini ಪಾವತಿ ಆವೃತ್ತಿಯ API ಕೀ</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>ಇದು Google Gemini ಪಾವತಿ ಆವೃತ್ತಿಯ (Paid tier) API ಕೀಗಾಗಿ ಮಾತ್ರ. ಉಚಿತ ಶ್ರೇಣಿಯ ಕೀ ಬಳಸಲಾಗುವುದಿಲ್ಲ. OpenCode ಕೀಗಿಂತ ಪ್ರತ್ಯೇಕವಾಗಿ ನಿರ್ವಹಿಸಲಾಗುತ್ತದೆ.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>ಆದ್ಯತೆಯ AI</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>ಆದ್ಯತೆಯ AI ಲಭ್ಯವಿಲ್ಲದಿದ್ದರೆ, ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಇನ್ನೊಂದಕ್ಕೆ ಬದಲಾಗುತ್ತದೆ.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>ರೂಮ್ ಪ್ರತಿಕ್ರಿಯೆ ರೂಟಿಂಗ್</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>ಬ್ಯುಸಿಯಾಗಿರುವಾಗ ಪ್ರತಿರೂಪಕ್ಕೆ ರೂಟಿಂಗ್</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>ಆನ್ ಮಾಡಲು API ಕೀ ಅಗತ್ಯ.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>ಮತ್ತೊಂದು ಸಾಧನದಲ್ಲಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ನವೀಕರಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ನಮೂದು ಉಳಿದಿದೆ. ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಉಳಿಸಿ.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>{0} ನಂತರ ಆದ್ಯತೆಯ AI ಅನ್ನು ಮತ್ತೆ ಬಳಸಲಾಗುತ್ತದೆ.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API ಕೀಯನ್ನು ಖಾಲಿ ಜಾಗವಿಲ್ಲದೆ ಅರ್ಧ-ಅಗಲದ ಅಕ್ಷರಗಳು, ಅಂಕಿಗಳು ಮತ್ತು ಚಿಹ್ನೆಗಳಿಂದ ನಮೂದಿಸಿ.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>ರೂಟಿಂಗ್‌ಗೆ ಮೀಸಲಾದ AI ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ.</value></data>
 </root>

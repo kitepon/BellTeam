@@ -1059,7 +1059,7 @@ Saya mahu sediakan ini</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Ringkasan kerja dan pemilihan automatik pembalas bilik</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Integrasi panggilan dan perkhidmatan luar seperti 1Password</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Tetapan lanjutan seperti integrasi diagnostik</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Pemilihan automatik pembalas bilik</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>AI khas untuk penghalaan</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Penghantaran pemberitahuan pelayan</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Akses luaran (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>Paparan pemikiran AI</value></data>
@@ -1292,4 +1292,17 @@ Saya mahu sediakan ini</value></data>
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Setiap baris</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Mengikut penanggungjawab</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Baris {0}</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>Mati</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>Kunci API TypeSafe</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Kunci API Google Gemini berbayar</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>Khas untuk kunci API Google Gemini berbayar (Paid tier). Kunci pelan percuma tidak boleh digunakan. Diurus berasingan daripada kunci OpenCode.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>AI pilihan utama</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>Jika AI pilihan utama tidak tersedia, sistem akan beralih kepada AI yang satu lagi secara automatik.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>Penghalaan respons bilik</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>Penghalaan ke klon ketika sibuk</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>Kunci API diperlukan untuk menghidupkannya.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>Tetapan telah dikemas kini pada peranti lain. Input anda dikekalkan. Semak dan simpan sekali lagi.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>AI pilihan utama akan digunakan semula selepas {0}.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Masukkan kunci API menggunakan huruf, angka dan simbol ASCII tanpa ruang.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Tetapan AI khas untuk penghalaan tidak dapat disimpan.</value></data>
 </root>

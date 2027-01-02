@@ -1290,4 +1290,17 @@ internal static class LinuxStrings
     public static string LatticeTaskList_ByDepth => Get("LatticeTaskList_ByDepth");
     public static string LatticeTaskList_ByOwner => Get("LatticeTaskList_ByOwner");
     public static string LatticeTaskList_Depth(int depth) => string.Format(Get("LatticeTaskList_Depth"), depth);
+    public static string RoutingSettings_Off => Get("RoutingSettings_Off");
+    public static string RoutingSettings_TypeSafeKey => Get("RoutingSettings_TypeSafeKey");
+    public static string RoutingSettings_GeminiKey => Get("RoutingSettings_GeminiKey");
+    public static string RoutingSettings_GeminiNote => Get("RoutingSettings_GeminiNote");
+    public static string RoutingSettings_Priority => Get("RoutingSettings_Priority");
+    public static string RoutingSettings_PriorityNote => Get("RoutingSettings_PriorityNote");
+    public static string RoutingSettings_RoomRouting => Get("RoutingSettings_RoomRouting");
+    public static string RoutingSettings_CloneOffload => Get("RoutingSettings_CloneOffload");
+    public static string RoutingSettings_KeyRequired => Get("RoutingSettings_KeyRequired");
+    public static string RoutingSettings_Conflict => Get("RoutingSettings_Conflict");
+    public static string RoutingSettings_Cooldown(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("RoutingSettings_Cooldown"), a0);
+    public static string RoutingSettings_InvalidKey => Get("RoutingSettings_InvalidKey");
+    public static string RoutingSettings_SaveFailed => Get("RoutingSettings_SaveFailed");
 }

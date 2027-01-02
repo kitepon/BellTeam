@@ -1059,7 +1059,7 @@ Vull configurar-ho</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Resum de la feina i selecció automàtica de qui respon a la Room</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Integració de trucades, 1Password i altres serveis externs</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Opcions avançades de diagnòstic i integració</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Selecció automàtica de qui respon a la sala</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>IA dedicada a l'assignació</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Enviament de notificacions del servidor</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Connexió externa (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>Visualització del raonament de la IA</value></data>
@@ -1292,4 +1292,17 @@ Vull configurar-ho</value></data>
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Per línia</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Per responsable</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Fila {0}</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>Desactivat</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>Clau de l'API TypeSafe</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Clau de l'API de pagament de Google Gemini</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>Només per a claus de l'API de pagament (Paid tier) de Google Gemini. No s'admeten claus gratuïtes. Es gestiona per separat de la clau d'OpenCode.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>IA prioritària</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>Si l'IA prioritària no està disponible, es canviarà automàticament a l'altra.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>Assignació de respostes de sala</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>Assignació a clons quan està ocupat</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>Cal una clau de l'API per activar-ho.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>La configuració s'ha actualitzat en un altre dispositiu. S'ha conservat el que heu introduït. Comproveu-ho i torneu a desar.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>L'IA prioritària es tornarà a provar després de {0}.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Introduïu la clau de l'API amb caràcters alfanumèrics i símbols ASCII, sense espais.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>No s'ha pogut desar la configuració de la IA dedicada a l'assignació.</value></data>
 </root>

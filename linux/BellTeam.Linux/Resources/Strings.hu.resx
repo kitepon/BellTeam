@@ -1059,7 +1059,7 @@ Ezt szeretném beállítani</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Munkaösszegzés és automatikus válaszadó-választás a Roomokban</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Hívásintegrációk és külső szolgáltatások, például 1Password</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Diagnosztikai integráció és egyéb speciális beállítások</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Szobai válaszadó automatikus kiválasztása</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Kéréselosztó AI</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Szerverértesítések küldése</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Külső kapcsolat (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>Az AI gondolkodásának megjelenítése</value></data>
@@ -1292,4 +1292,17 @@ Ezt szeretném beállítani</value></data>
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Sorok szerint</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Felelősönként</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>{0}. sor</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>Ki</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>TypeSafe API-kulcs</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Google Gemini fizetős API-kulcs</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>Kizárólag a Google Gemini fizetős csomagjához (Paid tier) tartozó API-kulcs használható. Ingyenes kulcs nem használható. Az OpenCode kulcsától külön kezeljük.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>Elsődleges AI</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>Ha az elsődleges AI nem érhető el, automatikusan a másikra váltunk.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>Szobaválaszok elosztása</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>Átirányítás klónhoz leterheltségkor</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>A bekapcsoláshoz API-kulcs szükséges.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>A beállításokat egy másik eszközön módosították. A beírt adatokat megőriztük. Ellenőrzés után mentse újra.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>Az elsődleges AI {0} után használható újra.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Az API-kulcs csak szóköz nélküli ASCII betűket, számokat és jeleket tartalmazhat.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Nem sikerült menteni a kéréselosztó AI beállításait.</value></data>
 </root>

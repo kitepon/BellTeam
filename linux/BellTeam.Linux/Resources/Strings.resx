@@ -1059,7 +1059,7 @@
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>仕事の要約とルームの返信者自動選択</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>通話連携・1Passwordなどの外部サービス</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>診断連携などの詳細設定</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>ルームの返信者自動選択</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>振り分け専用 AI</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>サーバーの通知送信</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>外部接続（Cloudflare Access）</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>AIの思考表示</value></data>
@@ -1292,4 +1292,17 @@
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>段ごと</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>担当ごと</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>{0}段目</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>オフ</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>TypeSafe API キー</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Google Gemini 有料版 API キー</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>Google Gemini の有料版（Paid tier）API キー専用です。無料枠のキーは使えません。OpenCode 用のキーとは別に管理します。</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>優先して使う AI</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>優先した AI が使えない時は、もう一方に自動で切り替えます。</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>ルーム応答の振り分け</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>忙しい時の分身への振り分け</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>オンにするには API キーが必要です。</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>別の端末で設定が更新されました。入力は残しています。確かめてから、もう一度保存してください。</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>優先した AI は {0} 以降に使い直します。</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API キーは、空白を含まない半角の英数字と記号で入力してください。</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>振り分け専用 AI の設定を保存できませんでした。</value></data>
 </root>

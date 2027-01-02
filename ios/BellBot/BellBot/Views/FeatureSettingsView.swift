@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Reusable row linking a relocated server feature to its editor (OnePasswordSettingEditor for 1Password, FeatureSettingEditor otherwise).
+/// Reusable row linking a relocated server feature to its editor (OnePasswordSettingEditor for 1Password, RoutingSettingsView for routing, FeatureSettingEditor otherwise).
 struct RelocatedFeatureRow: View {
     let setting: FeatureSetting
 
@@ -8,6 +8,8 @@ struct RelocatedFeatureRow: View {
         SettingsNavLink(title: setting.title) {
             if setting.id == "onePassword" {
                 OnePasswordSettingEditor(setting: setting)
+            } else if setting.id == "routing" {
+                RoutingSettingsView(setting: setting)
             } else {
                 FeatureSettingEditor(setting: setting)
             }
@@ -169,7 +171,7 @@ extension FeatureSetting {
     /// Client-side look per known feature; an unknown feature gets a generic icon and no summary.
     var look: (symbol: String, tint: Color, summary: String?) {
         switch id {
-        case "routing": ("arrow.triangle.branch", .indigo, String(localized: "ルームで誰が答えるかをAIが選びます"))
+        case "routing": ("arrow.triangle.branch", .indigo, String(localized: "ルーム応答の振り分けと、忙しい時の分身への振り分け"))
         case "callBridge": ("phone.fill", .green, String(localized: "メンバーや他のチームのAIと通話でつなぎます"))
         case "cloudflare": ("lock.shield.fill", .orange, String(localized: "外からサーバーに接続する人をCloudflare Accessで確かめます"))
         case "diagnostics": ("stethoscope", .teal, String(localized: "鍵で守った窓口を開き、診断の集約先がアプリの不具合の記録を読み取れるようにします"))
@@ -363,6 +365,251 @@ struct OnePasswordSettingEditor: View {
         do { try await store.refreshSettings() }
         catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
         catch { errorText = String(localized: "保存しました。表示を更新できませんでした（\(error.localizedDescription)）") }
+    }
+}
+
+/// 振り分け専用 AI (`bellteam.routing-settings.v1`). Falls back to `FeatureSettingEditor` on HTTP 404 (older server).
+struct RoutingSettingsView: View {
+    let setting: FeatureSetting
+    @EnvironmentObject private var store: AppStore
+    @State private var record: RoutingSettings?
+    @State private var legacyFallback = false
+    @State private var loading = true
+    @State private var saving = false
+    @State private var errorText: String?
+    @State private var savedText: String?
+
+    @State private var typesafeDraft = ""
+    @State private var typesafeClear = false
+    @State private var geminiDraft = ""
+    @State private var geminiClear = false
+    @State private var priority = "typesafe"
+    @State private var roomRouting = false
+    @State private var cloneOffload = false
+
+    private var current: FeatureSetting { store.featureSettings.first { $0.id == setting.id } ?? setting }
+    private var draftProblem: String? {
+        guard let record else { return nil }
+        return RoutingSettings.draftProblem(
+            typesafeConfigured: record.providers.typesafe.configured,
+            typesafeDraft: typesafeDraft,
+            typesafeClear: typesafeClear,
+            geminiConfigured: record.providers.gemini.configured,
+            geminiDraft: geminiDraft,
+            geminiClear: geminiClear,
+            roomRouting: roomRouting,
+            cloneOffload: cloneOffload
+        )
+    }
+
+    var body: some View {
+        Group {
+            if legacyFallback {
+                FeatureSettingEditor(setting: current, showsTitle: false)
+            } else {
+                editorForm
+            }
+        }
+        .navigationTitle(String(localized: "振り分け専用 AI"))
+        .settingsSubPage()
+        .task { await load(applyDraft: true) }
+        .onDisappear { typesafeDraft = ""; geminiDraft = "" }
+    }
+
+    private var editorForm: some View {
+        Form {
+            if let record {
+                Section {
+                    let state = record.badge
+                    SettingsSubHeader(symbol: current.look.symbol, tint: current.look.tint, title: String(localized: "振り分け専用 AI"), line: current.look.summary) {
+                        BellBadge(text: state.text, tone: state.tone, symbol: state.symbol)
+                            .accessibilityIdentifier("routing-badge")
+                    }
+                }
+                .listRowBackground(Color.clear)
+
+                if let error = record.error {
+                    Section {
+                        Text(error.message).font(.footnote).foregroundStyle(BellTheme.warning)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("routing-apply-error")
+                    }
+                }
+
+                if record.runtime.showsFallbackNotice {
+                    Section {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(record.runtime.message ?? String(localized: "もう一方のAIへ切り替えて動作しています。"))
+                                .font(.subheadline).foregroundStyle(BellTheme.muted)
+                                .fixedSize(horizontal: false, vertical: true)
+                            if let until = RoutingSettings.formatCooldown(record.runtime.cooldownUntil) {
+                                Text("再試行予定：\(until)").font(.footnote).foregroundStyle(BellTheme.muted)
+                            }
+                        }
+                        .accessibilityIdentifier("routing-runtime-notice")
+                    }
+                }
+
+                Section(header: BellSectionHeader(String(localized: "使う機能"))) {
+                    Toggle("ルーム応答の振り分け", isOn: $roomRouting)
+                        .disabled(saving)
+                        .accessibilityIdentifier("routing-toggle-room")
+                    Toggle("忙しい時の分身への振り分け", isOn: $cloneOffload)
+                        .disabled(saving)
+                        .accessibilityIdentifier("routing-toggle-clone")
+                }
+
+                Section(header: BellSectionHeader(String(localized: "優先するAI")),
+                        footer: Text("片方が上限や障害で使えない時は、もう片方へ自動で切り替わります。").font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)) {
+                    Picker("優先するAI", selection: $priority) {
+                        Text("TypeSafe").tag("typesafe")
+                        Text("Google Gemini").tag("gemini")
+                    }
+                    .disabled(saving)
+                    .accessibilityIdentifier("routing-priority")
+                }
+
+                Section(header: BellSectionHeader(String(localized: "APIキー")),
+                        footer: Text("Google Gemini の有料版（Paid tier）API キー専用・無料枠不可・OpenCode 用キーとは別管理").font(BellTheme.secondaryFont).foregroundStyle(BellTheme.muted)) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("TypeSafe API キー").font(.subheadline.weight(.medium))
+                        SecureField(
+                            record.providers.typesafe.configured ? "登録済み・変更するときだけ入力" : "APIキーを入力",
+                            text: $typesafeDraft,
+                            prompt: BellTheme.prompt(record.providers.typesafe.configured ? "登録済み・変更するときだけ入力" : "APIキーを入力")
+                        )
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .privacySensitive()
+                        .disabled(saving || typesafeClear)
+                        .accessibilityIdentifier("routing-typesafe-key")
+                        if record.providers.typesafe.configured {
+                            Toggle("TypeSafe API キーを削除", isOn: $typesafeClear)
+                                .font(.footnote)
+                                .disabled(saving || !typesafeDraft.isEmpty)
+                                .accessibilityIdentifier("routing-typesafe-clear")
+                        }
+                    }
+                    .padding(.vertical, 4)
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Google Gemini 有料版 API キー").font(.subheadline.weight(.medium))
+                        SecureField(
+                            record.providers.gemini.configured ? "登録済み・変更するときだけ入力" : "APIキーを入力",
+                            text: $geminiDraft,
+                            prompt: BellTheme.prompt(record.providers.gemini.configured ? "登録済み・変更するときだけ入力" : "APIキーを入力")
+                        )
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .privacySensitive()
+                        .disabled(saving || geminiClear)
+                        .accessibilityIdentifier("routing-gemini-key")
+                        if record.providers.gemini.configured {
+                            Toggle("Google Gemini 有料版 API キーを削除", isOn: $geminiClear)
+                                .font(.footnote)
+                                .disabled(saving || !geminiDraft.isEmpty)
+                                .accessibilityIdentifier("routing-gemini-clear")
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+
+                Section {
+                    SettingsMainButton(title: String(localized: "保存"), busyTitle: String(localized: "保存しています…"), busy: saving, identifier: "routing-save") {
+                        Task { await save() }
+                    }
+                    .disabled(draftProblem != nil || loading)
+                    .settingsButtonRow()
+                    if let problem = draftProblem {
+                        Label(problem, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(BellTheme.warning)
+                            .accessibilityIdentifier("routing-draft-problem")
+                    }
+                    if let savedText {
+                        Label(savedText, systemImage: "checkmark.circle.fill").font(.footnote).foregroundStyle(BellTheme.success)
+                            .accessibilityIdentifier("routing-saved")
+                    }
+                    if let errorText {
+                        Label(errorText, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(BellTheme.danger)
+                            .accessibilityIdentifier("routing-error")
+                        Button("再読み込み") { Task { await load(applyDraft: false) } }.disabled(loading)
+                    }
+                }
+            }
+            if loading && record == nil { ProgressView() }
+            if !loading && record == nil, let errorText {
+                Section {
+                    Text("設定を読み込めませんでした").font(.headline)
+                    Text(errorText).font(.footnote).foregroundStyle(BellTheme.danger)
+                    Button("再読み込み") { Task { await load(applyDraft: true) } }.disabled(loading)
+                }
+            }
+        }
+    }
+
+    private func load(applyDraft: Bool) async {
+        loading = true
+        defer { loading = false }
+        do {
+            let loaded = try await store.api.routingSettings()
+            record = loaded
+            if applyDraft {
+                priority = loaded.priority
+                roomRouting = loaded.features.roomRouting
+                cloneOffload = loaded.features.cloneOffload
+                typesafeClear = false
+                geminiClear = false
+                typesafeDraft = ""
+                geminiDraft = ""
+            }
+            errorText = nil
+        } catch BellAPIError.httpStatus(404, _, _) {
+            legacyFallback = true
+        } catch let error where BellAPIError.isAuthenticationError(error) {
+            store.requireLogin(for: error)
+        } catch {
+            errorText = error.localizedDescription
+            store.api.diagnostics.report(error, path: RoutingSettings.path, method: "GET", observation: .read(error, retainedData: record != nil))
+        }
+    }
+
+    private func save() async {
+        guard let record, draftProblem == nil else { return }
+        saving = true
+        defer { saving = false }
+        errorText = nil
+        savedText = nil
+        let tsTrimmed = typesafeDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        let gmTrimmed = geminiDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        let body = RoutingSettingsUpdate(
+            revision: record.revision,
+            typesafeApiKey: typesafeClear ? "" : (tsTrimmed.isEmpty ? nil : tsTrimmed),
+            geminiApiKey: geminiClear ? "" : (gmTrimmed.isEmpty ? nil : gmTrimmed),
+            priority: priority,
+            features: .init(roomRouting: roomRouting, cloneOffload: cloneOffload)
+        )
+        // Clear secret text fields before awaiting so values do not linger in view state.
+        typesafeDraft = ""
+        geminiDraft = ""
+        do {
+            let response = try await store.api.updateRoutingSettings(body)
+            self.record = response.routing
+            priority = response.routing.priority
+            roomRouting = response.routing.features.roomRouting
+            cloneOffload = response.routing.features.cloneOffload
+            typesafeClear = false
+            geminiClear = false
+            savedText = String(localized: "保存しました。")
+            try? await store.refreshSettings()
+        } catch let error where BellAPIError.isAuthenticationError(error) {
+            store.requireLogin(for: error)
+        } catch {
+            errorText = BellAPIError.operationFailureMessage(error)
+            store.api.diagnostics.report(error, path: RoutingSettings.path, method: "PATCH", observation: .secretWrite)
+            // On 409 (another screen saved) or 500 (applied but unconfirmed), reload the server revision while preserving unsaved draft edits.
+            if case .httpStatus(let status, _, _) = error as? BellAPIError, status == 409 || status >= 500 {
+                if let latest = try? await store.api.routingSettings() {
+                    self.record = latest
+                }
+            }
+        }
     }
 }
 

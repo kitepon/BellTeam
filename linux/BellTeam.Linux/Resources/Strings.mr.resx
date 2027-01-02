@@ -1059,7 +1059,7 @@
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>कामाचा सारांश आणि Room उत्तरदाता स्वयंचलित निवड</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Call Bridge, 1Password आणि इतर बाह्य सेवा</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>निदान एकत्रीकरणासह प्रगत सेटिंग्ज</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>रूममधील उत्तरदाता स्वयं-निवड</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>वाटपासाठी खास AI</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>सर्व्हर सूचना पाठवणे</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>बाह्य जोडणी (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>AI चे विचार दाखवणे</value></data>
@@ -1292,4 +1292,17 @@
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>स्तरानुसार</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>जबाबदारानुसार</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>स्तर {0}</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>बंद</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>TypeSafe API की</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Google Gemini सशुल्क API की</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>ही फक्त Google Gemini सशुल्क आवृत्तीची (Paid tier) API की आहे. मोफत स्तराची की वापरता येणार नाही. ती OpenCode कीपासून वेगळी व्यवस्थापित केली जाते.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>प्राधान्याचा AI</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>प्राधान्याचा AI उपलब्ध नसल्यास, आपोआप दुसऱ्यावर स्विच होईल.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>रूम प्रतिसादांचे वाटप</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>व्यस्त असताना प्रतिरूपाकडे वाटप</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>सुरू करण्यासाठी API की आवश्यक आहे.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>सेटिंग्ज दुसऱ्या डिव्हाइसवर अपडेट झाल्या. तुमची नोंद तशीच ठेवली आहे. तपासून पुन्हा सेव्ह करा.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>प्राधान्याचा AI {0} नंतर पुन्हा वापरला जाईल.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API कीमध्ये रिकामी जागा न देता अर्ध्या रुंदीतील अक्षरे, अंक आणि चिन्हे वापरा.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>वाटपासाठी खास AI ची सेटिंग्ज सेव्ह करता आली नाहीत.</value></data>
 </root>

@@ -1059,7 +1059,7 @@
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>வேலைச் சுருக்கமும் அறைப் பதிலாளரின் தானியங்கித் தேர்வும்</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>அழைப்பு இணைப்பு, 1Password போன்ற வெளிச் சேவைகள்</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>நோயறிதல் இணைப்பு உள்ளிட்ட மேம்பட்ட அமைப்புகள்</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>அறை பதிலாளர் தானியங்குத் தேர்வு</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>வழிமாற்றுக்கான AI</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>சர்வர் அறிவிப்புகளை அனுப்புதல்</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>வெளி இணைப்பு (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>AI சிந்தனைக் காட்சி</value></data>
@@ -1292,4 +1292,17 @@
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>நிலை வாரியாக</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>பொறுப்பாளர் வாரியாக</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>{0} ஆம் நிலை</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>ஆஃப்</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>TypeSafe API விசை</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Google Gemini கட்டண API விசை</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>Google Gemini கட்டணப் பதிப்பின் (Paid tier) API விசைக்கு மட்டும். இலவச விசையைப் பயன்படுத்த முடியாது. OpenCode விசையிலிருந்து தனியாக நிர்வகிக்கப்படும்.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>முன்னுரிமை AI</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>முன்னுரிமை AI கிடைக்காவிட்டால், மற்றொன்றுக்கு தானாக மாறும்.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>Room பதில் வழிமாற்று</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>பிஸியாக இருக்கும்போது பிரதிக்கு வழிமாற்று</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>இயக்க API விசை தேவை.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>வேறொரு Device-ல் அமைப்பு புதுப்பிக்கப்பட்டது. உங்கள் உள்ளீடு தக்கவைக்கப்பட்டது. சரிபார்த்து மீண்டும் சேமிக்கவும்.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>முன்னுரிமை AI-ஐ {0}க்குப் பிறகு மீண்டும் பயன்படுத்தும்.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API விசையில் இடைவெளியின்றி ASCII எழுத்துகள், எண்கள் மற்றும் குறியீடுகளை உள்ளிடவும்.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>வழிமாற்றுக்கான AI அமைப்பைச் சேமிக்க முடியவில்லை.</value></data>
 </root>

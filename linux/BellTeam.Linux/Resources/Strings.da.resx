@@ -1059,7 +1059,7 @@ Jeg vil konfigurere dette</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Arbejdsoversigter og automatisk valg af svarer i rum</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Opkald, 1Password og andre eksterne tjenester</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Avancerede indstillinger til diagnostikintegration m.m.</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Automatisk valg af svarer i rum</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>AI kun til fordeling</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Afsendelse af servernotifikationer</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Ekstern adgang (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>Visning af AI-tænkning</value></data>
@@ -1292,4 +1292,17 @@ Jeg vil konfigurere dette</value></data>
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Pr. niveau</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Pr. ansvarlig</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Niveau {0}</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>Fra</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>TypeSafe API-nøgle</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Google Gemini API-nøgle til betalt version</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>Kun til en API-nøgle til den betalte version (Paid tier) af Google Gemini. Gratisnøgler kan ikke bruges. Den administreres separat fra nøglen til OpenCode.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>Foretrukken AI</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>Hvis den foretrukne AI ikke er tilgængelig, skiftes der automatisk til den anden.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>Fordeling af rumsvar</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>Fordeling til kloner ved travlhed</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>Der kræves en API-nøgle for at slå dette til.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>Indstillingerne blev opdateret på en anden enhed. Dit input er bevaret. Kontrollér det, og gem igen.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>Den foretrukne AI bruges igen efter {0}.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API-nøglen må kun indeholde ASCII-bogstaver, tal og symboler uden mellemrum.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Indstillingerne for AI til fordeling kunne ikke gemmes.</value></data>
 </root>

@@ -1067,7 +1067,7 @@ Vreau să configurez asta</value></data>
   <data name="MachineTool_After" xml:space="preserve"><value>După</value></data>
   <data name="MachineTool_Truncated" xml:space="preserve"><value>Textul depășește limita de afișare. O parte a fost omisă.</value></data>
   <data name="MachineTool_ExitCode" xml:space="preserve"><value>Cod de ieșire {0}</value></data>
-  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Alegere automată a respondentului în cameră</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>AI de rutare</value></data>
   <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>Trimiterea notificărilor de server</value></data>
   <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>Conexiune externă (Cloudflare Access)</value></data>
   <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>Afișarea raționamentului AI</value></data>
@@ -1282,4 +1282,35 @@ Vreau să configurez asta</value></data>
   <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Cheie API Google AI Studio</value></data>
   <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Folosește această cheie</value></data>
   <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Acceptă și începe</value></data>
+  <data name="Routing_SectionKeys" xml:space="preserve"><value>Chei API</value></data>
+  <data name="Routing_SectionPriority" xml:space="preserve"><value>Prioritate și funcții</value></data>
+  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>Cheie API TypeSafe</value></data>
+  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>Introduceți cheia API TypeSafe</value></data>
+  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>Format nevalid pentru cheia API TypeSafe (ASCII fără spații sau rânduri noi).</value></data>
+  <data name="Routing_GeminiKey" xml:space="preserve"><value>Cheie API plătită Google Gemini</value></data>
+  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Introduceți cheia API plătită Google Gemini</value></data>
+  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Format nevalid pentru cheia API Google Gemini (ASCII fără spații sau rânduri noi).</value></data>
+  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>Doar cheie API plătită Google Gemini (nivelul gratuit nu este acceptat; separată de cheia OpenCode).</value></data>
+  <data name="Routing_Priority" xml:space="preserve"><value>Furnizor principal</value></data>
+  <data name="Routing_FallbackNote" xml:space="preserve"><value>Când ambele chei sunt configurate, celălalt furnizor este folosit automat dacă cel principal nu este disponibil.</value></data>
+  <data name="Routing_RoomToggle" xml:space="preserve"><value>Rutarea răspunsurilor în cameră</value></data>
+  <data name="Routing_CloneToggle" xml:space="preserve"><value>Delegare către clone la încărcare</value></data>
+  <data name="Routing_ClearKey" xml:space="preserve"><value>Elimină</value></data>
+  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>Eliminată la salvare</value></data>
+  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>Va fi eliminată la salvare</value></data>
+  <data name="Routing_ReplaceHint" xml:space="preserve"><value>Introduceți doar pentru înlocuire</value></data>
+  <data name="Routing_StatusEnabled" xml:space="preserve"><value>Activat</value></data>
+  <data name="Routing_StatusDisabled" xml:space="preserve"><value>Dezactivat</value></data>
+  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>Neconfigurat</value></data>
+  <data name="Routing_StatusError" xml:space="preserve"><value>Eroare de aplicare</value></data>
+  <data name="Routing_Configured" xml:space="preserve"><value>Configurat</value></data>
+  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>Configurați cel puțin o cheie API TypeSafe sau Google Gemini pentru a activa rutarea.</value></data>
+  <data name="Routing_ConflictNotice" xml:space="preserve"><value>Setările au fost actualizate pe alt dispozitiv. S-a reîncărcat starea cea mai recentă păstrând ciorna. Apăsați din nou Salvează.</value></data>
+  <data name="Routing_LoadFailed" xml:space="preserve"><value>Nu s-au putut încărca setările AI de rutare.</value></data>
+  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>Se folosește furnizorul de rezervă.</value></data>
+  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>Indisponibil temporar.</value></data>
+  <data name="Routing_ResumeAt" xml:space="preserve"><value>Reluare la: {0}</value></data>
+  <data name="Routing_Save" xml:space="preserve"><value>Salvează</value></data>
+  <data name="Routing_Saving" xml:space="preserve"><value>Se salvează…</value></data>
+  <data name="Routing_Saved" xml:space="preserve"><value>Salvat.</value></data>
 </root>

@@ -1059,7 +1059,7 @@ Tôi muốn thiết lập cái này</value></data>
   <data name="Settings_Detail_Summary" xml:space="preserve"><value>Tóm tắt công việc và tự chọn người trả lời trong phòng</value></data>
   <data name="Settings_Detail_Integrations" xml:space="preserve"><value>Tích hợp cuộc gọi, 1Password và các dịch vụ ngoài</value></data>
   <data name="Settings_Detail_Advanced" xml:space="preserve"><value>Cài đặt nâng cao như tích hợp chẩn đoán</value></data>
-  <data name="Settings_Heading_Routing" xml:space="preserve"><value>Tự chọn người trả lời trong phòng</value></data>
+  <data name="Settings_Heading_Routing" xml:space="preserve"><value>AI chuyên phân luồng</value></data>
   <data name="Settings_Heading_ServerNotifications" xml:space="preserve"><value>Gửi thông báo từ máy chủ</value></data>
   <data name="Settings_Heading_Cloudflare" xml:space="preserve"><value>Kết nối ngoài (Cloudflare Access)</value></data>
   <data name="Settings_Heading_ThinkingDisplay" xml:space="preserve"><value>Hiển thị suy nghĩ của AI</value></data>
@@ -1292,4 +1292,17 @@ Tôi muốn thiết lập cái này</value></data>
   <data name="LatticeTaskList_ByDepth" xml:space="preserve"><value>Theo hàng</value></data>
   <data name="LatticeTaskList_ByOwner" xml:space="preserve"><value>Theo người phụ trách</value></data>
   <data name="LatticeTaskList_Depth" xml:space="preserve"><value>Hàng {0}</value></data>
+  <data name="RoutingSettings_Off" xml:space="preserve"><value>Tắt</value></data>
+  <data name="RoutingSettings_TypeSafeKey" xml:space="preserve"><value>Khóa API TypeSafe</value></data>
+  <data name="RoutingSettings_GeminiKey" xml:space="preserve"><value>Khóa API Google Gemini trả phí</value></data>
+  <data name="RoutingSettings_GeminiNote" xml:space="preserve"><value>Chỉ dùng khóa API Google Gemini gói trả phí (Paid tier). Không dùng được khóa miễn phí. Khóa này được quản lý riêng với khóa OpenCode.</value></data>
+  <data name="RoutingSettings_Priority" xml:space="preserve"><value>AI ưu tiên</value></data>
+  <data name="RoutingSettings_PriorityNote" xml:space="preserve"><value>Nếu AI ưu tiên không dùng được, hệ thống sẽ tự chuyển sang AI còn lại.</value></data>
+  <data name="RoutingSettings_RoomRouting" xml:space="preserve"><value>Phân luồng phản hồi Phòng</value></data>
+  <data name="RoutingSettings_CloneOffload" xml:space="preserve"><value>Phân luồng sang bản sao khi bận</value></data>
+  <data name="RoutingSettings_KeyRequired" xml:space="preserve"><value>Cần khóa API để bật.</value></data>
+  <data name="RoutingSettings_Conflict" xml:space="preserve"><value>Cài đặt đã được cập nhật trên thiết bị khác. Nội dung nhập vẫn được giữ lại. Hãy kiểm tra rồi lưu lại.</value></data>
+  <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>AI ưu tiên sẽ được dùng lại sau {0}.</value></data>
+  <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Khóa API chỉ được chứa chữ cái, chữ số và ký hiệu ASCII, không có khoảng trắng.</value></data>
+  <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Không thể lưu cài đặt AI chuyên phân luồng.</value></data>
 </root>
