@@ -172,6 +172,29 @@ enum DiagramMark: String, CaseIterable {
 struct DiagramViewport: Equatable {
     var scale: CGFloat
     var offset: CGPoint
+
+    /// Boxes stay readable on opening; zooming out still reaches the whole diagram.
+    static let readableScale: CGFloat = 0.65
+
+    static func fit(_ size: CGSize, in view: CGSize) -> CGFloat { min(1, view.width / size.width, view.height / size.height) }
+
+    /// Where a diagram first opens: on the task's box, else at the top with the topmost box in sight.
+    static func opening(_ size: CGSize, in view: CGSize, focus: CGRect?, top: CGRect?) -> DiagramViewport {
+        let scale = min(1, max(fit(size, in: view), readableScale))
+        // A side smaller than the view is centred by the scroll view's inset (a negative offset).
+        func clamp(_ wanted: CGFloat, _ content: CGFloat, _ view: CGFloat) -> CGFloat {
+            let inset = max(0, (view - content) / 2)
+            return min(max(wanted, -inset), content - view + inset)
+        }
+        var wanted = CGPoint.zero
+        if let focus {
+            wanted = CGPoint(x: focus.midX * scale - view.width / 2, y: focus.midY * scale - view.height / 2)
+        } else if let top, top.maxX * scale > view.width {
+            wanted.x = top.midX * scale - view.width / 2
+        }
+        return DiagramViewport(scale: scale, offset: CGPoint(x: clamp(wanted.x, size.width * scale, view.width),
+                                                             y: clamp(wanted.y, size.height * scale, view.height)))
+    }
 }
 
 struct DiagramLevel: Equatable {
