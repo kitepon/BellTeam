@@ -113,6 +113,22 @@ BellTeamMCPは1つのコネクタのまま、既定席（`BELLTEAM_DEFAULT_SEAT`
 - 状態: セッションは席名`owner`のものとして既存のseat-mcpが持つ。Botの席のセッションidでは入れない。
 - 失敗: 橋の合言葉が合わなければ従来どおり401。`owner`席でBotの席名のふりをすることはできない（席名は1つ）。
 
+### 橋の汎用user-tool中継（C4b-user-tools、design `bridge-user-tools-20270102/d1-molly-bridge-design`）
+
+`createMcpBridgeServer`（`src/seat-mcp.mjs:188`、`src/application-runtime.mjs:200`で配線）に、`/mcp`と並んで汎用`POST|DELETE /mcp/user/<name>`（`^/mcp/user/([A-Za-z0-9_-]{1,64})$`）を追加する設計。`/app/src`内に`notebooklm`文字列は一切置かない（2027-01-02時点`src/`一致0件。商用buildで`internal-extras`が無い時は`USER_TOOL_NOT_CONFIGURED`）。
+
+- 契約（入口）: 既存の`BELLTEAM_MCP_BRIDGE_TOKEN_SHA256` Bearer SHA-256（`timingSafeEqual`）検査の後ろに置く。トークン欠落・不一致は`401 BRIDGE_UNAUTHORIZED`（403は返さない）。転送前に`Authorization`ヘッダを削除する。他のパスは`404 NOT_FOUND`、`GET /mcp/user/<name>`は`405 METHOD_NOT_ALLOWED`（`Allow: POST, DELETE`）。`services.userToolRelay`が未配線なら`404 NOT_FOUND`。
+- 席解決と拒否: `userToolRelay`へ渡す前にSC3 `resolveInternalSeat(request, bots, forkSeat, cloneSeat)`で`X-Bellteam-Seat`を厳密に解決する。
+  - 登録済みの`bot-*`または有効な`*-clone-<12hex>`: `botId`へ解決し、**生`sessionName`ではなく`binding = { botId, sessionName: "bridge:" + botId }`**を`services.userToolRelay.handle(request, response, binding, name)`へ渡す（端末席のホストと衝突せず、短命クローンごとにホストが漏れない）。`bot-0e2e2863`の有効なクローンは`botId: "bot-0e2e2863"`へ解決する（Librarian権限を許容）。
+  - `owner`（`OWNER_SEAT`）・欠落・空・未登録・無効なクローン: `400 BELLTEAM_SEAT_UNRESOLVED`（`/mcp/user/<name>`では`owner`付与を作らない）。
+  - `*-fork-<12hex>`（`result.fork !== null`、`ask_readonly`の読取専用分身）: `403 FORK_USER_TOOL_NOT_ALLOWED`（親Botの`BELLTEAM_PROJECT`権限でuser toolを起こさせない）。
+  - 台帳・fork/cloneレジストリの障害: `503`（`SEAT_CLONES_UNAVAILABLE` / `EXECUTION_UNAVAILABLE` / `MEMBERS_UNAVAILABLE`）。
+- ホスト寿命・アイドル掃除（橋は資格情報の失効経路を持たないため）: 端末席は`seatCredentials.activate`/`revoke`で`userToolRelay.closeSeat(sessionName)`が呼ばれる（`src/application-services.mjs:489-490`）が、橋は静的な`BELLTEAM_MCP_BRIDGE_TOKEN_SHA256`のため失効経路がない。
+  - Hop Bは`(userTool, botId)`ごとに安定した`mcp-session-id`を送るため、`userToolRelay`の`adopt()`経路が既存ホストを再利用する。
+  - `createUserToolRelay`（`src/remote-user-tools.mjs`）にホストごとの`lastUsedAt`とアイドルTTL（例：`USER_TOOL_IDLE_MS`、既定30分）を追加し、`pending.size === 0`かつ期限切れのホストを`handle()`到着時とunref済みタイマ（停止・試験を阻害しない）で`stop(host)`・削除する。次回要求は既存`adopt()`で新ホストを透過的に起動し直す。`closeAll()`でタイマ解除と全ホスト停止を行う。
+- 状態の持ち主: `userToolRelay`のメモリのみ（`lastUsedAt`・ホストMap。本体再起動で消え、永続状態や秘密を持たない）。
+- 協調的信頼境界（SEC-247）: Hop Bは単一の共有Owner OAuth 2.1トークン下で`seatId`を指定する。影響範囲は外部から再作成可能なNotebookLMソース操作（`notebook_delete`無効）に限定され、橋は`owner`と`*-fork-<12hex>`を拒否し、`internal-extras`側のtier制限で保護する。
+
 ## P-CDP upgrade route (browser README "P-CDP", 2026-12-28)
 
 Entry: WebSocket upgrade `/api/browser/cdp` with `X-Bellteam-Seat`, on the internal listener only, exact URL (no query). The parent resolves the seat (a fork is its Bot) and calls `browser.upgradeCdp(request, socket, head, {botId})`, with `botId` or null; the browser answers every refusal itself (`BELLTEAM_SEAT_UNRESOLVED` 403 and the rest). A failed seat resolution (execution unavailable) closes the socket. Every other upgrade on the internal listener stays 403; the public listener does not serve this path to a seat. State: none in the parent.
