@@ -1067,7 +1067,7 @@
   <data name="MachineTool_After" xml:space="preserve"><value>ಬದಲಾವಣೆಯ ನಂತರ</value></data>
   <data name="MachineTool_Truncated" xml:space="preserve"><value>ಪ್ರದರ್ಶನ ಮಿತಿ ಮೀರಿದ್ದರಿಂದ ಕೆಲವು ಭಾಗಗಳನ್ನು ಕೈಬಿಡಲಾಗಿದೆ.</value></data>
   <data name="MachineTool_ExitCode" xml:space="preserve"><value>ನಿರ್ಗಮನ ಕೋಡ್ {0}</value></data>
-  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Routing AI</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>ರೂಟಿಂಗ್ AI</value></data>
   <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>ಸರ್ವರ್ ಅಧಿಸೂಚನೆ ರವಾನೆ</value></data>
   <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>ಬಾಹ್ಯ ಸಂಪರ್ಕ (Cloudflare Access)</value></data>
   <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>AI ಚಿಂತನೆಯ ಪ್ರದರ್ಶನ</value></data>
@@ -1282,35 +1282,35 @@
   <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio API ಕೀ</value></data>
   <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>ಈ ಕೀ ಬಳಸಿ</value></data>
   <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>ಒಪ್ಪಿ ಪ್ರಾರಂಭಿಸಿ</value></data>
-  <data name="Routing_SectionKeys" xml:space="preserve"><value>API keys</value></data>
-  <data name="Routing_SectionPriority" xml:space="preserve"><value>Priority and features</value></data>
-  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>TypeSafe API key</value></data>
-  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>Enter TypeSafe API key</value></data>
-  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>Invalid TypeSafe API key format (printable ASCII without spaces or newlines).</value></data>
-  <data name="Routing_GeminiKey" xml:space="preserve"><value>Google Gemini Paid API key</value></data>
-  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Enter Google Gemini Paid API key</value></data>
-  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Invalid Google Gemini API key format (printable ASCII without spaces or newlines).</value></data>
-  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>Paid-tier Google Gemini API key only (free tier not supported, separate from the OpenCode key).</value></data>
-  <data name="Routing_Priority" xml:space="preserve"><value>Primary provider</value></data>
-  <data name="Routing_FallbackNote" xml:space="preserve"><value>When both keys are configured, the other provider is used automatically if the primary is unavailable.</value></data>
-  <data name="Routing_RoomToggle" xml:space="preserve"><value>Room response routing</value></data>
-  <data name="Routing_CloneToggle" xml:space="preserve"><value>Clone offload when busy</value></data>
-  <data name="Routing_ClearKey" xml:space="preserve"><value>Remove</value></data>
-  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>Remove on save</value></data>
-  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>Will be removed on save</value></data>
-  <data name="Routing_ReplaceHint" xml:space="preserve"><value>Enter only to replace</value></data>
-  <data name="Routing_StatusEnabled" xml:space="preserve"><value>On</value></data>
-  <data name="Routing_StatusDisabled" xml:space="preserve"><value>Off</value></data>
-  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>Not configured</value></data>
-  <data name="Routing_StatusError" xml:space="preserve"><value>Apply error</value></data>
-  <data name="Routing_Configured" xml:space="preserve"><value>Configured</value></data>
-  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>Configure at least one TypeSafe or Google Gemini API key to enable routing features.</value></data>
-  <data name="Routing_ConflictNotice" xml:space="preserve"><value>Settings were updated on another device. Reloaded the latest state while keeping your draft. Press Save again.</value></data>
-  <data name="Routing_LoadFailed" xml:space="preserve"><value>Could not load routing AI settings.</value></data>
-  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>Using the fallback provider.</value></data>
-  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>Temporarily unavailable.</value></data>
-  <data name="Routing_ResumeAt" xml:space="preserve"><value>Resumes at: {0}</value></data>
-  <data name="Routing_Save" xml:space="preserve"><value>Save</value></data>
-  <data name="Routing_Saving" xml:space="preserve"><value>Saving…</value></data>
-  <data name="Routing_Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Routing_SectionKeys" xml:space="preserve"><value>API ಕೀಗಳು</value></data>
+  <data name="Routing_SectionPriority" xml:space="preserve"><value>ಆದ್ಯತೆ ಮತ್ತು ವೈಶಿಷ್ಟ್ಯಗಳು</value></data>
+  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>TypeSafe API ಕೀ</value></data>
+  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>TypeSafe API ಕೀ ನಮೂದಿಸಿ</value></data>
+  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>ಅಮಾನ್ಯ TypeSafe API ಕೀ ಸ್ವರೂಪ (ಖಾಲಿ ಜಾಗ ಅಥವಾ ಹೊಸ ಸಾಲು ಇಲ್ಲದ ASCII).</value></data>
+  <data name="Routing_GeminiKey" xml:space="preserve"><value>Google Gemini ಪೇಯ್ಡ್ API ಕೀ</value></data>
+  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Google Gemini ಪೇಯ್ಡ್ API ಕೀ ನಮೂದಿಸಿ</value></data>
+  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>ಅಮಾನ್ಯ Google Gemini API ಕೀ ಸ್ವರೂಪ (ಖಾಲಿ ಜಾಗ ಅಥವಾ ಹೊಸ ಸಾಲು ಇಲ್ಲದ ASCII).</value></data>
+  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>ಪೇಯ್ಡ್ ಟಿಯರ್ Google Gemini API ಕೀ ಮಾತ್ರ (ಉಚಿತ ಟಿಯರ್ ಬೆಂಬಲಿತವಲ್ಲ, OpenCode ಕೀಯಿಂದ ಪ್ರತ್ಯೇಕ).</value></data>
+  <data name="Routing_Priority" xml:space="preserve"><value>ಮುಖ್ಯ ಪೂರೈಕೆದಾರ</value></data>
+  <data name="Routing_FallbackNote" xml:space="preserve"><value>ಎರಡೂ ಕೀಗಳನ್ನು ಹೊಂದಿಸಿದಾಗ ಮುಖ್ಯ ಪೂರೈಕೆದಾರ ಲಭ್ಯವಿಲ್ಲದಿದ್ದರೆ ಇನ್ನೊಂದನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಬಳಸಲಾಗುತ್ತದೆ.</value></data>
+  <data name="Routing_RoomToggle" xml:space="preserve"><value>ರೂಮ್ ಉತ್ತರ ರೂಟಿಂಗ್</value></data>
+  <data name="Routing_CloneToggle" xml:space="preserve"><value>ಬ್ಯುಸಿ ಇದ್ದಾಗ ಕ್ಲೋನ್‌ಗಳಿಗೆ ಹಂಚಿಕೆ</value></data>
+  <data name="Routing_ClearKey" xml:space="preserve"><value>ತೆಗೆದುಹಾಕಿ</value></data>
+  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>ಉಳಿಸುವಾಗ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ</value></data>
+  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>ಉಳಿಸುವಾಗ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ</value></data>
+  <data name="Routing_ReplaceHint" xml:space="preserve"><value>ಬದಲಿಸಲು ಮಾತ್ರ ನಮೂದಿಸಿ</value></data>
+  <data name="Routing_StatusEnabled" xml:space="preserve"><value>ಚಾಲನೆ</value></data>
+  <data name="Routing_StatusDisabled" xml:space="preserve"><value>ಆಫ್</value></data>
+  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>ಹೊಂದಿಸಿಲ್ಲ</value></data>
+  <data name="Routing_StatusError" xml:space="preserve"><value>ಅನ್ವಯ ದೋಷ</value></data>
+  <data name="Routing_Configured" xml:space="preserve"><value>ಹೊಂದಿಸಲಾಗಿದೆ</value></data>
+  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>ರೂಟಿಂಗ್ ಸಕ್ರಿಯಗೊಳಿಸಲು ಕನಿಷ್ಠ ಒಂದು TypeSafe ಅಥವಾ Google Gemini API ಕೀ ಹೊಂದಿಸಿ.</value></data>
+  <data name="Routing_ConflictNotice" xml:space="preserve"><value>ಮತ್ತೊಂದು ಸಾಧನದಲ್ಲಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ನವೀಕರಿಸಲ್ಪಟ್ಟಿವೆ. ನಿಮ್ಮ ಡ್ರಾಫ್ಟ್ ಉಳಿಸಿ ಇತ್ತೀಚಿನ ಸ್ಥಿತಿಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಿದೆ. ಮತ್ತೆ ಉಳಿಸಿ ಒತ್ತಿ.</value></data>
+  <data name="Routing_LoadFailed" xml:space="preserve"><value>ರೂಟಿಂಗ್ AI ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.</value></data>
+  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>ಪರ್ಯಾಯ ಪೂರೈಕೆದಾರನನ್ನು ಬಳಸಲಾಗುತ್ತಿದೆ.</value></data>
+  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ.</value></data>
+  <data name="Routing_ResumeAt" xml:space="preserve"><value>ಮರುಪ್ರಾರಂಭ: {0}</value></data>
+  <data name="Routing_Save" xml:space="preserve"><value>ಉಳಿಸಿ</value></data>
+  <data name="Routing_Saving" xml:space="preserve"><value>ಉಳಿಸುತ್ತಿದೆ…</value></data>
+  <data name="Routing_Saved" xml:space="preserve"><value>ಉಳಿಸಲಾಗಿದೆ.</value></data>
 </root>

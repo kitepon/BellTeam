@@ -1067,7 +1067,7 @@ Jeg vil sette opp dette</value></data>
   <data name="MachineTool_After" xml:space="preserve"><value>Etter</value></data>
   <data name="MachineTool_Truncated" xml:space="preserve"><value>Visningen er forkortet fordi innholdet er for langt.</value></data>
   <data name="MachineTool_ExitCode" xml:space="preserve"><value>Avslutningskode {0}</value></data>
-  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Routing AI</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Ruting-AI</value></data>
   <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>Varsler fra serveren</value></data>
   <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>Ekstern tilkobling (Cloudflare Access)</value></data>
   <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>Visning av AI-tanker</value></data>
@@ -1282,35 +1282,35 @@ Jeg vil sette opp dette</value></data>
   <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>API-nøkkel for Google AI Studio</value></data>
   <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Bruk denne nøkkelen</value></data>
   <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Godta og start</value></data>
-  <data name="Routing_SectionKeys" xml:space="preserve"><value>API keys</value></data>
-  <data name="Routing_SectionPriority" xml:space="preserve"><value>Priority and features</value></data>
-  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>TypeSafe API key</value></data>
-  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>Enter TypeSafe API key</value></data>
-  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>Invalid TypeSafe API key format (printable ASCII without spaces or newlines).</value></data>
-  <data name="Routing_GeminiKey" xml:space="preserve"><value>Google Gemini Paid API key</value></data>
-  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Enter Google Gemini Paid API key</value></data>
-  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Invalid Google Gemini API key format (printable ASCII without spaces or newlines).</value></data>
-  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>Paid-tier Google Gemini API key only (free tier not supported, separate from the OpenCode key).</value></data>
-  <data name="Routing_Priority" xml:space="preserve"><value>Primary provider</value></data>
-  <data name="Routing_FallbackNote" xml:space="preserve"><value>When both keys are configured, the other provider is used automatically if the primary is unavailable.</value></data>
-  <data name="Routing_RoomToggle" xml:space="preserve"><value>Room response routing</value></data>
-  <data name="Routing_CloneToggle" xml:space="preserve"><value>Clone offload when busy</value></data>
-  <data name="Routing_ClearKey" xml:space="preserve"><value>Remove</value></data>
-  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>Remove on save</value></data>
-  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>Will be removed on save</value></data>
-  <data name="Routing_ReplaceHint" xml:space="preserve"><value>Enter only to replace</value></data>
-  <data name="Routing_StatusEnabled" xml:space="preserve"><value>On</value></data>
-  <data name="Routing_StatusDisabled" xml:space="preserve"><value>Off</value></data>
-  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>Not configured</value></data>
-  <data name="Routing_StatusError" xml:space="preserve"><value>Apply error</value></data>
-  <data name="Routing_Configured" xml:space="preserve"><value>Configured</value></data>
-  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>Configure at least one TypeSafe or Google Gemini API key to enable routing features.</value></data>
-  <data name="Routing_ConflictNotice" xml:space="preserve"><value>Settings were updated on another device. Reloaded the latest state while keeping your draft. Press Save again.</value></data>
-  <data name="Routing_LoadFailed" xml:space="preserve"><value>Could not load routing AI settings.</value></data>
-  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>Using the fallback provider.</value></data>
-  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>Temporarily unavailable.</value></data>
-  <data name="Routing_ResumeAt" xml:space="preserve"><value>Resumes at: {0}</value></data>
-  <data name="Routing_Save" xml:space="preserve"><value>Save</value></data>
-  <data name="Routing_Saving" xml:space="preserve"><value>Saving…</value></data>
-  <data name="Routing_Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Routing_SectionKeys" xml:space="preserve"><value>API-nøkler</value></data>
+  <data name="Routing_SectionPriority" xml:space="preserve"><value>Prioritet og funksjoner</value></data>
+  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>TypeSafe API-nøkkel</value></data>
+  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>Skriv inn TypeSafe API-nøkkel</value></data>
+  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>Ugyldig format for TypeSafe API-nøkkel (ASCII uten mellomrom eller linjeskift).</value></data>
+  <data name="Routing_GeminiKey" xml:space="preserve"><value>Betalt Google Gemini API-nøkkel</value></data>
+  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Skriv inn betalt Google Gemini API-nøkkel</value></data>
+  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Ugyldig format for Google Gemini API-nøkkel (ASCII uten mellomrom eller linjeskift).</value></data>
+  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>Kun betalt Google Gemini API-nøkkel (gratisnivå støttes ikke, separat fra OpenCode-nøkkelen).</value></data>
+  <data name="Routing_Priority" xml:space="preserve"><value>Primærleverandør</value></data>
+  <data name="Routing_FallbackNote" xml:space="preserve"><value>Når begge nøklene er satt, brukes den andre leverandøren automatisk hvis den primære ikke er tilgjengelig.</value></data>
+  <data name="Routing_RoomToggle" xml:space="preserve"><value>Ruting av romsvar</value></data>
+  <data name="Routing_CloneToggle" xml:space="preserve"><value>Avlast til kloner ved stor trafikk</value></data>
+  <data name="Routing_ClearKey" xml:space="preserve"><value>Fjern</value></data>
+  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>Fjernes ved lagring</value></data>
+  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>Blir fjernet ved lagring</value></data>
+  <data name="Routing_ReplaceHint" xml:space="preserve"><value>Skriv inn bare for å erstatte</value></data>
+  <data name="Routing_StatusEnabled" xml:space="preserve"><value>På</value></data>
+  <data name="Routing_StatusDisabled" xml:space="preserve"><value>Av</value></data>
+  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>Ikke konfigurert</value></data>
+  <data name="Routing_StatusError" xml:space="preserve"><value>Feil ved bruk</value></data>
+  <data name="Routing_Configured" xml:space="preserve"><value>Konfigurert</value></data>
+  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>Konfigurer minst én TypeSafe- eller Google Gemini API-nøkkel for å slå på ruting.</value></data>
+  <data name="Routing_ConflictNotice" xml:space="preserve"><value>Innstillingene ble oppdatert på en annen enhet. Siste status er lastet inn med utkastet bevart. Trykk Lagre igjen.</value></data>
+  <data name="Routing_LoadFailed" xml:space="preserve"><value>Kunne ikke laste innstillinger for ruting-AI.</value></data>
+  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>Bruker reserveleverandør.</value></data>
+  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>Midlertidig utilgjengelig.</value></data>
+  <data name="Routing_ResumeAt" xml:space="preserve"><value>Gjenopptas: {0}</value></data>
+  <data name="Routing_Save" xml:space="preserve"><value>Lagre</value></data>
+  <data name="Routing_Saving" xml:space="preserve"><value>Lagrer…</value></data>
+  <data name="Routing_Saved" xml:space="preserve"><value>Lagret.</value></data>
 </root>

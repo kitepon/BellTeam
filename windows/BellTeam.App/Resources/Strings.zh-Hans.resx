@@ -1067,7 +1067,7 @@
   <data name="MachineTool_After" xml:space="preserve"><value>更改后</value></data>
   <data name="MachineTool_Truncated" xml:space="preserve"><value>超出显示长度，已省略部分内容。</value></data>
   <data name="MachineTool_ExitCode" xml:space="preserve"><value>退出代码 {0}</value></data>
-  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Routing AI</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>路由专用 AI</value></data>
   <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>服务器发送通知</value></data>
   <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>外部连接（Cloudflare Access）</value></data>
   <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>AI 思考显示</value></data>
@@ -1282,35 +1282,35 @@
   <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio 的 API 密钥</value></data>
   <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>使用此密钥</value></data>
   <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>同意并开始</value></data>
-  <data name="Routing_SectionKeys" xml:space="preserve"><value>API keys</value></data>
-  <data name="Routing_SectionPriority" xml:space="preserve"><value>Priority and features</value></data>
-  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>TypeSafe API key</value></data>
-  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>Enter TypeSafe API key</value></data>
-  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>Invalid TypeSafe API key format (printable ASCII without spaces or newlines).</value></data>
-  <data name="Routing_GeminiKey" xml:space="preserve"><value>Google Gemini Paid API key</value></data>
-  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Enter Google Gemini Paid API key</value></data>
-  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Invalid Google Gemini API key format (printable ASCII without spaces or newlines).</value></data>
-  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>Paid-tier Google Gemini API key only (free tier not supported, separate from the OpenCode key).</value></data>
-  <data name="Routing_Priority" xml:space="preserve"><value>Primary provider</value></data>
-  <data name="Routing_FallbackNote" xml:space="preserve"><value>When both keys are configured, the other provider is used automatically if the primary is unavailable.</value></data>
-  <data name="Routing_RoomToggle" xml:space="preserve"><value>Room response routing</value></data>
-  <data name="Routing_CloneToggle" xml:space="preserve"><value>Clone offload when busy</value></data>
-  <data name="Routing_ClearKey" xml:space="preserve"><value>Remove</value></data>
-  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>Remove on save</value></data>
-  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>Will be removed on save</value></data>
-  <data name="Routing_ReplaceHint" xml:space="preserve"><value>Enter only to replace</value></data>
-  <data name="Routing_StatusEnabled" xml:space="preserve"><value>On</value></data>
-  <data name="Routing_StatusDisabled" xml:space="preserve"><value>Off</value></data>
-  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>Not configured</value></data>
-  <data name="Routing_StatusError" xml:space="preserve"><value>Apply error</value></data>
-  <data name="Routing_Configured" xml:space="preserve"><value>Configured</value></data>
-  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>Configure at least one TypeSafe or Google Gemini API key to enable routing features.</value></data>
-  <data name="Routing_ConflictNotice" xml:space="preserve"><value>Settings were updated on another device. Reloaded the latest state while keeping your draft. Press Save again.</value></data>
-  <data name="Routing_LoadFailed" xml:space="preserve"><value>Could not load routing AI settings.</value></data>
-  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>Using the fallback provider.</value></data>
-  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>Temporarily unavailable.</value></data>
-  <data name="Routing_ResumeAt" xml:space="preserve"><value>Resumes at: {0}</value></data>
-  <data name="Routing_Save" xml:space="preserve"><value>Save</value></data>
-  <data name="Routing_Saving" xml:space="preserve"><value>Saving…</value></data>
-  <data name="Routing_Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Routing_SectionKeys" xml:space="preserve"><value>API 密钥</value></data>
+  <data name="Routing_SectionPriority" xml:space="preserve"><value>优先级与功能</value></data>
+  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>TypeSafe API 密钥</value></data>
+  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>输入 TypeSafe API 密钥</value></data>
+  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>TypeSafe API 密钥格式不正确（不含空格或换行的 ASCII 字符）。</value></data>
+  <data name="Routing_GeminiKey" xml:space="preserve"><value>Google Gemini 付费版 API 密钥</value></data>
+  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>输入 Google Gemini 付费版 API 密钥</value></data>
+  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Google Gemini API 密钥格式不正确（不含空格或换行的 ASCII 字符）。</value></data>
+  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>仅限 Google Gemini 付费版（Paid tier）API 密钥（不支持免费版，与 OpenCode 密钥分开管理）。</value></data>
+  <data name="Routing_Priority" xml:space="preserve"><value>优先提供商</value></data>
+  <data name="Routing_FallbackNote" xml:space="preserve"><value>配置两个密钥后，优先提供商不可用时将自动切换至另一个。</value></data>
+  <data name="Routing_RoomToggle" xml:space="preserve"><value>房间回复路由</value></data>
+  <data name="Routing_CloneToggle" xml:space="preserve"><value>繁忙时分流至分身</value></data>
+  <data name="Routing_ClearKey" xml:space="preserve"><value>移除</value></data>
+  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>保存时移除</value></data>
+  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>将在保存时移除</value></data>
+  <data name="Routing_ReplaceHint" xml:space="preserve"><value>仅在更换时输入</value></data>
+  <data name="Routing_StatusEnabled" xml:space="preserve"><value>已启用</value></data>
+  <data name="Routing_StatusDisabled" xml:space="preserve"><value>已关闭</value></data>
+  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>未配置</value></data>
+  <data name="Routing_StatusError" xml:space="preserve"><value>应用错误</value></data>
+  <data name="Routing_Configured" xml:space="preserve"><value>已配置</value></data>
+  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>要启用路由功能，请至少配置一个 TypeSafe 或 Google Gemini API 密钥。</value></data>
+  <data name="Routing_ConflictNotice" xml:space="preserve"><value>其他设备已更新设置。已重新加载最新状态并保留你的草稿，请再次点击“保存”。</value></data>
+  <data name="Routing_LoadFailed" xml:space="preserve"><value>无法加载路由专用 AI 设置。</value></data>
+  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>正在使用备用提供商。</value></data>
+  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>暂时不可用。</value></data>
+  <data name="Routing_ResumeAt" xml:space="preserve"><value>预计恢复：{0}</value></data>
+  <data name="Routing_Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Routing_Saving" xml:space="preserve"><value>正在保存…</value></data>
+  <data name="Routing_Saved" xml:space="preserve"><value>已保存。</value></data>
 </root>

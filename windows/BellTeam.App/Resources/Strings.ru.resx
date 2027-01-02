@@ -1067,7 +1067,7 @@
   <data name="MachineTool_After" xml:space="preserve"><value>После</value></data>
   <data name="MachineTool_Truncated" xml:space="preserve"><value>Часть текста скрыта из-за ограничения длины.</value></data>
   <data name="MachineTool_ExitCode" xml:space="preserve"><value>Код выхода {0}</value></data>
-  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Routing AI</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>ИИ маршрутизации</value></data>
   <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>Отправка уведомлений сервера</value></data>
   <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>Внешний доступ (Cloudflare Access)</value></data>
   <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>Показ рассуждений ИИ</value></data>
@@ -1282,35 +1282,35 @@
   <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Ключ API Google AI Studio</value></data>
   <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Использовать этот ключ</value></data>
   <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Принять и начать</value></data>
-  <data name="Routing_SectionKeys" xml:space="preserve"><value>API keys</value></data>
-  <data name="Routing_SectionPriority" xml:space="preserve"><value>Priority and features</value></data>
-  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>TypeSafe API key</value></data>
-  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>Enter TypeSafe API key</value></data>
-  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>Invalid TypeSafe API key format (printable ASCII without spaces or newlines).</value></data>
-  <data name="Routing_GeminiKey" xml:space="preserve"><value>Google Gemini Paid API key</value></data>
-  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Enter Google Gemini Paid API key</value></data>
-  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Invalid Google Gemini API key format (printable ASCII without spaces or newlines).</value></data>
-  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>Paid-tier Google Gemini API key only (free tier not supported, separate from the OpenCode key).</value></data>
-  <data name="Routing_Priority" xml:space="preserve"><value>Primary provider</value></data>
-  <data name="Routing_FallbackNote" xml:space="preserve"><value>When both keys are configured, the other provider is used automatically if the primary is unavailable.</value></data>
-  <data name="Routing_RoomToggle" xml:space="preserve"><value>Room response routing</value></data>
-  <data name="Routing_CloneToggle" xml:space="preserve"><value>Clone offload when busy</value></data>
-  <data name="Routing_ClearKey" xml:space="preserve"><value>Remove</value></data>
-  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>Remove on save</value></data>
-  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>Will be removed on save</value></data>
-  <data name="Routing_ReplaceHint" xml:space="preserve"><value>Enter only to replace</value></data>
-  <data name="Routing_StatusEnabled" xml:space="preserve"><value>On</value></data>
-  <data name="Routing_StatusDisabled" xml:space="preserve"><value>Off</value></data>
-  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>Not configured</value></data>
-  <data name="Routing_StatusError" xml:space="preserve"><value>Apply error</value></data>
-  <data name="Routing_Configured" xml:space="preserve"><value>Configured</value></data>
-  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>Configure at least one TypeSafe or Google Gemini API key to enable routing features.</value></data>
-  <data name="Routing_ConflictNotice" xml:space="preserve"><value>Settings were updated on another device. Reloaded the latest state while keeping your draft. Press Save again.</value></data>
-  <data name="Routing_LoadFailed" xml:space="preserve"><value>Could not load routing AI settings.</value></data>
-  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>Using the fallback provider.</value></data>
-  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>Temporarily unavailable.</value></data>
-  <data name="Routing_ResumeAt" xml:space="preserve"><value>Resumes at: {0}</value></data>
-  <data name="Routing_Save" xml:space="preserve"><value>Save</value></data>
-  <data name="Routing_Saving" xml:space="preserve"><value>Saving…</value></data>
-  <data name="Routing_Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Routing_SectionKeys" xml:space="preserve"><value>API-ключи</value></data>
+  <data name="Routing_SectionPriority" xml:space="preserve"><value>Приоритет и функции</value></data>
+  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>API-ключ TypeSafe</value></data>
+  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>Введите API-ключ TypeSafe</value></data>
+  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>Неверный формат API-ключа TypeSafe (печатные символы ASCII без пробелов и переносов).</value></data>
+  <data name="Routing_GeminiKey" xml:space="preserve"><value>Платный API-ключ Google Gemini</value></data>
+  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Введите платный API-ключ Google Gemini</value></data>
+  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Неверный формат API-ключа Google Gemini (печатные символы ASCII без пробелов и переносов).</value></data>
+  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>Только платный API-ключ Google Gemini (бесплатный тариф не поддерживается, отдельно от ключа OpenCode).</value></data>
+  <data name="Routing_Priority" xml:space="preserve"><value>Основной провайдер</value></data>
+  <data name="Routing_FallbackNote" xml:space="preserve"><value>Если заданы оба ключа, при недоступности основного автоматически используется резервный провайдер.</value></data>
+  <data name="Routing_RoomToggle" xml:space="preserve"><value>Маршрутизация ответов в комнате</value></data>
+  <data name="Routing_CloneToggle" xml:space="preserve"><value>Передача клонам при загрузке</value></data>
+  <data name="Routing_ClearKey" xml:space="preserve"><value>Удалить</value></data>
+  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>Удалить при сохранении</value></data>
+  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>Будет удалён при сохранении</value></data>
+  <data name="Routing_ReplaceHint" xml:space="preserve"><value>Введите только для замены</value></data>
+  <data name="Routing_StatusEnabled" xml:space="preserve"><value>Вкл.</value></data>
+  <data name="Routing_StatusDisabled" xml:space="preserve"><value>Выкл.</value></data>
+  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>Не настроено</value></data>
+  <data name="Routing_StatusError" xml:space="preserve"><value>Ошибка применения</value></data>
+  <data name="Routing_Configured" xml:space="preserve"><value>Настроено</value></data>
+  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>Чтобы включить маршрутизацию, настройте хотя бы один API-ключ TypeSafe или Google Gemini.</value></data>
+  <data name="Routing_ConflictNotice" xml:space="preserve"><value>Настройки обновлены на другом устройстве. Загружено актуальное состояние с сохранением черновика. Нажмите «Сохранить» ещё раз.</value></data>
+  <data name="Routing_LoadFailed" xml:space="preserve"><value>Не удалось загрузить настройки ИИ маршрутизации.</value></data>
+  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>Используется резервный провайдер.</value></data>
+  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>Временно недоступно.</value></data>
+  <data name="Routing_ResumeAt" xml:space="preserve"><value>Возобновление: {0}</value></data>
+  <data name="Routing_Save" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="Routing_Saving" xml:space="preserve"><value>Сохранение…</value></data>
+  <data name="Routing_Saved" xml:space="preserve"><value>Сохранено.</value></data>
 </root>

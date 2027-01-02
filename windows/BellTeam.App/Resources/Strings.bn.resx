@@ -1067,7 +1067,7 @@
   <data name="MachineTool_After" xml:space="preserve"><value>পরিবর্তনের পরে</value></data>
   <data name="MachineTool_Truncated" xml:space="preserve"><value>দেখানোর সীমা ছাড়ানোয় কিছু অংশ বাদ দেওয়া হয়েছে।</value></data>
   <data name="MachineTool_ExitCode" xml:space="preserve"><value>এক্সিট কোড {0}</value></data>
-  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Routing AI</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>রাউটিং AI</value></data>
   <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>সার্ভার থেকে বিজ্ঞপ্তি পাঠানো</value></data>
   <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>বাইরের সংযোগ (Cloudflare Access)</value></data>
   <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>AI-এর চিন্তা দেখানো</value></data>
@@ -1282,35 +1282,35 @@
   <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio API কী</value></data>
   <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>এই কী ব্যবহার করুন</value></data>
   <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>সম্মত হয়ে শুরু করুন</value></data>
-  <data name="Routing_SectionKeys" xml:space="preserve"><value>API keys</value></data>
-  <data name="Routing_SectionPriority" xml:space="preserve"><value>Priority and features</value></data>
-  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>TypeSafe API key</value></data>
-  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>Enter TypeSafe API key</value></data>
-  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>Invalid TypeSafe API key format (printable ASCII without spaces or newlines).</value></data>
-  <data name="Routing_GeminiKey" xml:space="preserve"><value>Google Gemini Paid API key</value></data>
-  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Enter Google Gemini Paid API key</value></data>
-  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Invalid Google Gemini API key format (printable ASCII without spaces or newlines).</value></data>
-  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>Paid-tier Google Gemini API key only (free tier not supported, separate from the OpenCode key).</value></data>
-  <data name="Routing_Priority" xml:space="preserve"><value>Primary provider</value></data>
-  <data name="Routing_FallbackNote" xml:space="preserve"><value>When both keys are configured, the other provider is used automatically if the primary is unavailable.</value></data>
-  <data name="Routing_RoomToggle" xml:space="preserve"><value>Room response routing</value></data>
-  <data name="Routing_CloneToggle" xml:space="preserve"><value>Clone offload when busy</value></data>
-  <data name="Routing_ClearKey" xml:space="preserve"><value>Remove</value></data>
-  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>Remove on save</value></data>
-  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>Will be removed on save</value></data>
-  <data name="Routing_ReplaceHint" xml:space="preserve"><value>Enter only to replace</value></data>
-  <data name="Routing_StatusEnabled" xml:space="preserve"><value>On</value></data>
-  <data name="Routing_StatusDisabled" xml:space="preserve"><value>Off</value></data>
-  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>Not configured</value></data>
-  <data name="Routing_StatusError" xml:space="preserve"><value>Apply error</value></data>
-  <data name="Routing_Configured" xml:space="preserve"><value>Configured</value></data>
-  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>Configure at least one TypeSafe or Google Gemini API key to enable routing features.</value></data>
-  <data name="Routing_ConflictNotice" xml:space="preserve"><value>Settings were updated on another device. Reloaded the latest state while keeping your draft. Press Save again.</value></data>
-  <data name="Routing_LoadFailed" xml:space="preserve"><value>Could not load routing AI settings.</value></data>
-  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>Using the fallback provider.</value></data>
-  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>Temporarily unavailable.</value></data>
-  <data name="Routing_ResumeAt" xml:space="preserve"><value>Resumes at: {0}</value></data>
-  <data name="Routing_Save" xml:space="preserve"><value>Save</value></data>
-  <data name="Routing_Saving" xml:space="preserve"><value>Saving…</value></data>
-  <data name="Routing_Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Routing_SectionKeys" xml:space="preserve"><value>API কী</value></data>
+  <data name="Routing_SectionPriority" xml:space="preserve"><value>অগ্রাধিকার ও বৈশিষ্ট্য</value></data>
+  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>TypeSafe API কী</value></data>
+  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>TypeSafe API কী লিখুন</value></data>
+  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>TypeSafe API কী-এর বিন্যাস সঠিক নয় (ফাঁকা স্থান বা নতুন লাইন ছাড়া ASCII অক্ষর)।</value></data>
+  <data name="Routing_GeminiKey" xml:space="preserve"><value>Google Gemini পেইড API কী</value></data>
+  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Google Gemini পেইড API কী লিখুন</value></data>
+  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Google Gemini API কী-এর বিন্যাস সঠিক নয় (ফাঁকা স্থান বা নতুন লাইন ছাড়া ASCII অক্ষর)।</value></data>
+  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>শুধুমাত্র পেইড টিয়ারের Google Gemini API কী (ফ্রি টিয়ার সমর্থিত নয়, OpenCode কী থেকে আলাদা)।</value></data>
+  <data name="Routing_Priority" xml:space="preserve"><value>প্রধান প্রোভাইডার</value></data>
+  <data name="Routing_FallbackNote" xml:space="preserve"><value>দুটি কী সেট থাকলে প্রধানটি অনুপলব্ধ হলে অন্যটি স্বয়ংক্রিয়ভাবে ব্যবহৃত হয়।</value></data>
+  <data name="Routing_RoomToggle" xml:space="preserve"><value>রুম উত্তরের রাউটিং</value></data>
+  <data name="Routing_CloneToggle" xml:space="preserve"><value>ব্যস্ত থাকলে ক্লোনে পাঠানো</value></data>
+  <data name="Routing_ClearKey" xml:space="preserve"><value>সরান</value></data>
+  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>সংরক্ষণে সরবে</value></data>
+  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>সংরক্ষণের সময় সরানো হবে</value></data>
+  <data name="Routing_ReplaceHint" xml:space="preserve"><value>পরিবর্তন করতে কেবল লিখুন</value></data>
+  <data name="Routing_StatusEnabled" xml:space="preserve"><value>চালু</value></data>
+  <data name="Routing_StatusDisabled" xml:space="preserve"><value>বন্ধ</value></data>
+  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>সেট করা নেই</value></data>
+  <data name="Routing_StatusError" xml:space="preserve"><value>প্রয়োগে ত্রুটি</value></data>
+  <data name="Routing_Configured" xml:space="preserve"><value>সেট করা আছে</value></data>
+  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>রাউটিং বৈশিষ্ট্য চালু করতে অন্তত একটি TypeSafe বা Google Gemini API কী সেট করুন।</value></data>
+  <data name="Routing_ConflictNotice" xml:space="preserve"><value>অন্য ডিভাইস থেকে সেটিংস হালনাগাদ হয়েছে। আপনার খসড়া রেখে সর্বশেষ অবস্থা লোড করা হয়েছে। আবার সংরক্ষণ করুন।</value></data>
+  <data name="Routing_LoadFailed" xml:space="preserve"><value>রাউটিং AI সেটিংস লোড করা যায়নি।</value></data>
+  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>বিকল্প প্রোভাইডার ব্যবহৃত হচ্ছে।</value></data>
+  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>সাময়িকভাবে অনুপলব্ধ।</value></data>
+  <data name="Routing_ResumeAt" xml:space="preserve"><value>পুনরায় চালু: {0}</value></data>
+  <data name="Routing_Save" xml:space="preserve"><value>সংরক্ষণ</value></data>
+  <data name="Routing_Saving" xml:space="preserve"><value>সংরক্ষণ হচ্ছে…</value></data>
+  <data name="Routing_Saved" xml:space="preserve"><value>সংরক্ষিত হয়েছে।</value></data>
 </root>

@@ -1067,7 +1067,7 @@
   <data name="MachineTool_After" xml:space="preserve"><value>பிறகு</value></data>
   <data name="MachineTool_Truncated" xml:space="preserve"><value>காட்சி நீள வரம்பை மீறியதால் ஒரு பகுதி விடப்பட்டது.</value></data>
   <data name="MachineTool_ExitCode" xml:space="preserve"><value>வெளியேற்றக் குறியீடு {0}</value></data>
-  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Routing AI</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>வழித்தட AI</value></data>
   <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>சேவையக அறிவிப்புகள்</value></data>
   <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>வெளி இணைப்பு (Cloudflare Access)</value></data>
   <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>AI சிந்தனையைக் காட்டுதல்</value></data>
@@ -1282,35 +1282,35 @@
   <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio API விசை</value></data>
   <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>இந்த விசையைப் பயன்படுத்து</value></data>
   <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>ஒப்புக்கொண்டு தொடங்கு</value></data>
-  <data name="Routing_SectionKeys" xml:space="preserve"><value>API keys</value></data>
-  <data name="Routing_SectionPriority" xml:space="preserve"><value>Priority and features</value></data>
-  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>TypeSafe API key</value></data>
-  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>Enter TypeSafe API key</value></data>
-  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>Invalid TypeSafe API key format (printable ASCII without spaces or newlines).</value></data>
-  <data name="Routing_GeminiKey" xml:space="preserve"><value>Google Gemini Paid API key</value></data>
-  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Enter Google Gemini Paid API key</value></data>
-  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Invalid Google Gemini API key format (printable ASCII without spaces or newlines).</value></data>
-  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>Paid-tier Google Gemini API key only (free tier not supported, separate from the OpenCode key).</value></data>
-  <data name="Routing_Priority" xml:space="preserve"><value>Primary provider</value></data>
-  <data name="Routing_FallbackNote" xml:space="preserve"><value>When both keys are configured, the other provider is used automatically if the primary is unavailable.</value></data>
-  <data name="Routing_RoomToggle" xml:space="preserve"><value>Room response routing</value></data>
-  <data name="Routing_CloneToggle" xml:space="preserve"><value>Clone offload when busy</value></data>
-  <data name="Routing_ClearKey" xml:space="preserve"><value>Remove</value></data>
-  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>Remove on save</value></data>
-  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>Will be removed on save</value></data>
-  <data name="Routing_ReplaceHint" xml:space="preserve"><value>Enter only to replace</value></data>
-  <data name="Routing_StatusEnabled" xml:space="preserve"><value>On</value></data>
-  <data name="Routing_StatusDisabled" xml:space="preserve"><value>Off</value></data>
-  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>Not configured</value></data>
-  <data name="Routing_StatusError" xml:space="preserve"><value>Apply error</value></data>
-  <data name="Routing_Configured" xml:space="preserve"><value>Configured</value></data>
-  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>Configure at least one TypeSafe or Google Gemini API key to enable routing features.</value></data>
-  <data name="Routing_ConflictNotice" xml:space="preserve"><value>Settings were updated on another device. Reloaded the latest state while keeping your draft. Press Save again.</value></data>
-  <data name="Routing_LoadFailed" xml:space="preserve"><value>Could not load routing AI settings.</value></data>
-  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>Using the fallback provider.</value></data>
-  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>Temporarily unavailable.</value></data>
-  <data name="Routing_ResumeAt" xml:space="preserve"><value>Resumes at: {0}</value></data>
-  <data name="Routing_Save" xml:space="preserve"><value>Save</value></data>
-  <data name="Routing_Saving" xml:space="preserve"><value>Saving…</value></data>
-  <data name="Routing_Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Routing_SectionKeys" xml:space="preserve"><value>API விசைகள்</value></data>
+  <data name="Routing_SectionPriority" xml:space="preserve"><value>முன்னுரிமை மற்றும் அம்சங்கள்</value></data>
+  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>TypeSafe API விசை</value></data>
+  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>TypeSafe API விசையை உள்ளிடவும்</value></data>
+  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>தவறான TypeSafe API விசை வடிவம் (இடைவெளி அல்லது புதிய வரி இல்லாத ASCII).</value></data>
+  <data name="Routing_GeminiKey" xml:space="preserve"><value>Google Gemini கட்டண API விசை</value></data>
+  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Google Gemini கட்டண API விசையை உள்ளிடவும்</value></data>
+  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>தவறான Google Gemini API விசை வடிவம் (இடைவெளி அல்லது புதிய வரி இல்லாத ASCII).</value></data>
+  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>கட்டண அடுக்கு Google Gemini API விசை மட்டும் (இலவச அடுக்கு ஆதரிக்கப்படவில்லை; OpenCode விசையிலிருந்து தனி).</value></data>
+  <data name="Routing_Priority" xml:space="preserve"><value>முதன்மை வழங்குநர்</value></data>
+  <data name="Routing_FallbackNote" xml:space="preserve"><value>இரு விசைகளும் அமைக்கப்பட்டால், முதன்மை வழங்குநர் கிடைக்காதபோது மற்றொன்று தானாகப் பயன்படுத்தப்படும்.</value></data>
+  <data name="Routing_RoomToggle" xml:space="preserve"><value>அறை பதில் வழித்தடம்</value></data>
+  <data name="Routing_CloneToggle" xml:space="preserve"><value>வேலைப்பளுவின் போது குளோன்களுக்கு ஒப்படைத்தல்</value></data>
+  <data name="Routing_ClearKey" xml:space="preserve"><value>நீக்கு</value></data>
+  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>சேமிக்கும்போது நீக்கப்படும்</value></data>
+  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>சேமிக்கும்போது நீக்கப்படும்</value></data>
+  <data name="Routing_ReplaceHint" xml:space="preserve"><value>மாற்றுவதற்கு மட்டும் உள்ளிடவும்</value></data>
+  <data name="Routing_StatusEnabled" xml:space="preserve"><value>இயக்கப்பட்டது</value></data>
+  <data name="Routing_StatusDisabled" xml:space="preserve"><value>முடக்கப்பட்டது</value></data>
+  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>அமைக்கப்படவில்லை</value></data>
+  <data name="Routing_StatusError" xml:space="preserve"><value>பயன்படுத்தும் பிழை</value></data>
+  <data name="Routing_Configured" xml:space="preserve"><value>அமைக்கப்பட்டது</value></data>
+  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>வழித்தடத்தை இயக்க குறைந்தது ஒரு TypeSafe அல்லது Google Gemini API விசையை அமைக்கவும்.</value></data>
+  <data name="Routing_ConflictNotice" xml:space="preserve"><value>மற்றொரு சாதனத்தில் அமைப்புகள் புதுப்பிக்கப்பட்டன. உங்கள் வரைவைப் பாதுகாத்து சமீபத்திய நிலை ஏற்றப்பட்டது. மீண்டும் சேமி அழுத்தவும்.</value></data>
+  <data name="Routing_LoadFailed" xml:space="preserve"><value>வழித்தட AI அமைப்புகளை ஏற்ற முடியவில்லை.</value></data>
+  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>மாற்று வழங்குநர் பயன்படுத்தப்படுகிறது.</value></data>
+  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>தற்காலிகமாகக் கிடைக்கவில்லை.</value></data>
+  <data name="Routing_ResumeAt" xml:space="preserve"><value>மீண்டும் தொடங்கும் நேரம்: {0}</value></data>
+  <data name="Routing_Save" xml:space="preserve"><value>சேமி</value></data>
+  <data name="Routing_Saving" xml:space="preserve"><value>சேமிக்கிறது…</value></data>
+  <data name="Routing_Saved" xml:space="preserve"><value>சேமிக்கப்பட்டது.</value></data>
 </root>
