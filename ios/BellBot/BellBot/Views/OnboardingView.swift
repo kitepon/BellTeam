@@ -63,7 +63,7 @@ struct OnboardingView: View {
                                         .accessibilityIdentifier("setup-start-guide")
                                 }
                                 .padding(18).frame(maxWidth: .infinity, alignment: .leading).bellCard()
-                            } else if let auth = setup.auth, let terms = setup.startTerms, auth.status == .blocked || auth.status == .failed {
+                            } else if let auth = setup.auth, let terms = setup.startTerms, Self.showsOpenCodeWays(auth) {
                                 openCodeWays(auth, terms: terms)
                             } else if let auth = setup.auth {
                                 if auth.status == .failed || auth.authUi == nil {
@@ -94,8 +94,8 @@ struct OnboardingView: View {
                 }.padding(28).frame(maxWidth: 560)
             }
         }
-        .task(id: store.setup?.auth?.status) {
-            while store.setup?.auth?.status == .waiting, errorText == nil, !Task.isCancelled {
+        .task(id: Self.pollsAuthentication(store.setup?.auth)) {
+            while Self.pollsAuthentication(store.setup?.auth), errorText == nil, !Task.isCancelled {
                 do {
                     try await Task.sleep(for: .seconds(store.setup?.auth?.terminal?.alive == true ? 1 : 3))
                     guard scenePhase == .active, !busy else { continue }
@@ -173,11 +173,22 @@ struct OnboardingView: View {
         }
     }
 
+    static func showsOpenCodeWays(_ auth: SetupAuthentication) -> Bool {
+        switch AuthenticationProgress(auth) {
+        case .needsLogin, .failed: true
+        default: false
+        }
+    }
+
+    static func pollsAuthentication(_ auth: SetupAuthentication?) -> Bool {
+        AuthenticationProgress(auth).inProgress
+    }
+
     /// opencode, not signed in yet: the API key, or the trial's sign-in after its data terms. On a failure the reason stays above.
     private func openCodeWays(_ auth: SetupAuthentication, terms: String) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            if auth.status == .failed {
-                Text(auth.message ?? authenticationText(auth)).foregroundStyle(BellTheme.warning)
+            if case .failed(let reason) = AuthenticationProgress(auth) {
+                Text(reason ?? authenticationText(auth)).foregroundStyle(BellTheme.warning)
                     .fixedSize(horizontal: false, vertical: true)
             }
             VStack(alignment: .leading, spacing: 10) {

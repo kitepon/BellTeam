@@ -95,6 +95,21 @@ public sealed class HarnessListTests
         var state = await new SetupApi(api).AgreeAndStartSignInAsync();
         Assert.True(state.OffersTerms);
         Assert.False((state with { Auth = new() { Status = "waiting" } }).OffersTerms);
+        Assert.True((state with { Auth = new() { Status = "failed" } }).OffersTerms);
+        // Official sign-in in progress keeps "blocked" on an unauthenticated slot: guided UI takes over, not the terms screen.
+        var session = new AuthenticationState { Status = "blocked", SessionId = "t1", InputRequired = true, AuthUi = new() { Stage = "paste_code" } };
+        Assert.True(session.InProgress);
+        Assert.False((state with { Auth = session }).OffersTerms);
+        var binding = new AuthenticationBinding("t1", null, "m", "n", "p", 1, "s", 2, "ps");
+        var bound = new AuthenticationState { Status = "blocked", AuthUi = new() { Stage = "paste_code", Binding = binding } };
+        Assert.True(bound.InProgress);
+        Assert.False((state with { Auth = bound }).OffersTerms);
+        var liveTerminal = new AuthenticationState { Status = "blocked", Terminal = new(Alive: true) };
+        Assert.True(liveTerminal.InProgress);
+        Assert.False((state with { Auth = liveTerminal }).OffersTerms);
+        var deadTerminal = new AuthenticationState { Status = "blocked", Terminal = new(Alive: false) };
+        Assert.False(deadTerminal.InProgress);
+        Assert.True((state with { Auth = deadTerminal }).OffersTerms);
         Assert.Contains("""/api/setup/auth/start{"terms_shown":true}""", bodies);
     }
 
