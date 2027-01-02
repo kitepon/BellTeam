@@ -1,0 +1,55 @@
+{
+  "id": "conversation-routing-provider",
+  "version": "1",
+  "initial": "available",
+  "states": {
+    "available": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "provider can be selected for the next decision request",
+      "on": {
+        "COOLDOWN": {
+          "target": "coolingDown"
+        },
+        "RESET": {
+          "target": "available"
+        }
+      }
+    },
+    "coolingDown": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "skipped after 402 (30m), 429 (clamped 10s-10m, default 60s), or auth (5m); ends when timer expires or settings change resets cooldown",
+      "on": {
+        "TIMER_EXPIRED": {
+          "target": "probeDue"
+        },
+        "COOLDOWN": {
+          "target": "coolingDown"
+        },
+        "RESET": {
+          "target": "available"
+        }
+      }
+    },
+    "probeDue": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "cooldown timer elapsed; next decision request may probe this provider once",
+      "on": {
+        "PROBE_OK": {
+          "target": "available"
+        },
+        "COOLDOWN": {
+          "target": "coolingDown"
+        },
+        "RESET": {
+          "target": "available"
+        }
+      }
+    }
+  }
+}
