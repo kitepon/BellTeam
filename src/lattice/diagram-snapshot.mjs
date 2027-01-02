@@ -9,6 +9,7 @@ import { createRunner } from '../diagrams/runner.mjs'
 import { LATTICE_PROJECT_ID } from '../lattice-protocol.mjs'
 import { ownerOfRepo, repoSlugOf } from './code-chart.mjs'
 import machine from './diagram-snapshot.machine.json' with { type: 'json' }
+import { SEAT_GROUP_WRAPPER } from './read-diagrams.mjs'
 
 export const SNAPSHOT_SCHEMA = 'diagrams.snapshot.v1'
 export const DIAGRAMS_BIN = '/usr/local/bin/diagrams'
@@ -48,29 +49,47 @@ fi
 echo "HEAD=$HEAD"
 `
 
-// Resolves {code, stdout, stderr}; code null = it could not start or was stopped at the limit (sudo forwards SIGTERM to the seat wrapper).
-function runAsSeat(args, { spawnImpl = spawn, limitMs = RUN_MS } = {}) {
+// Resolves {code, stdout, stderr}; code null = it could not start or was stopped at the limit/abort.
+// Runs inside SEAT_GROUP_WRAPPER with piped stdin so aborting or timing out reaps the detached seat process group via stdin EOF.
+function runAsSeat(args, { spawnImpl = spawn, limitMs = RUN_MS, signal } = {}) {
+  if (signal?.aborted) return Promise.resolve({ code: null, stdout: '', stderr: '' })
   return new Promise(resolve => {
-    const child = spawnImpl('sudo', ['-n', '--', SEAT_EXEC, '--', '/bin/sh', '-c', SCRIPT, 'diagram-snapshot', ...args],
-      { env: { PATH: '/usr/local/bin:/usr/bin:/bin' }, stdio: ['ignore', 'pipe', 'pipe'] })
-    let stdout = '', stderr = ''
+    const child = spawnImpl('sudo', ['-n', '--', SEAT_EXEC, '--', process.execPath, '-e', SEAT_GROUP_WRAPPER, SCRIPT, ...args],
+      { env: { PATH: '/usr/local/bin:/usr/bin:/bin' }, stdio: ['pipe', 'pipe', 'pipe'] })
+    let stdout = '', stderr = '', finished = false
     child.stdout?.on('data', chunk => { stdout = (stdout + chunk).slice(-500) })
     child.stderr?.on('data', chunk => { stderr = (stderr + chunk).slice(-500) })
-    const timer = setTimeout(() => child.kill('SIGTERM'), limitMs)
-    child.once('error', () => { clearTimeout(timer); resolve({ code: null, stdout, stderr }) })
-    child.once('close', code => { clearTimeout(timer); resolve({ code, stdout, stderr }) })
+    const terminate = () => {
+      try { child.stdin?.end() } catch {}
+      try { child.kill('SIGTERM') } catch {}
+    }
+    const timer = setTimeout(terminate, limitMs)
+    const onAbort = () => terminate()
+    signal?.addEventListener('abort', onAbort, { once: true })
+    const done = code => {
+      if (finished) return
+      finished = true
+      clearTimeout(timer)
+      signal?.removeEventListener('abort', onAbort)
+      resolve({ code, stdout, stderr })
+    }
+    child.once('error', () => done(null))
+    child.once('close', code => done(code))
   })
 }
 
 // Tip commit only: a full-history bundle of a multi-GB repo outlasts the limit. The bundle comes from a depth-1 clone (no prerequisites);
 // the seat script marks that tip shallow before it fetches the bundle, so the missing parents are not demanded.
-export function createBundle(storePath, ref, outPath, { spawnImpl = spawn, limitMs = 60000 } = {}) {
+export function createBundle(storePath, ref, outPath, { spawnImpl = spawn, limitMs = 60000, signal } = {}) {
+  if (signal?.aborted) return Promise.resolve({ code: null, stderr: '' })
   const env = { PATH: '/usr/local/bin:/usr/bin:/bin', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_TERMINAL_PROMPT: '0' }
   const shallow = `${outPath}.shallow`
-  let stderr = '', timedOut = false, current = null
-  const timer = setTimeout(() => { timedOut = true; current?.kill('SIGTERM') }, limitMs)
+  let stderr = '', stopped = false, current = null
+  const stop = () => { stopped = true; current?.kill('SIGTERM') }
+  const timer = setTimeout(stop, limitMs)
+  signal?.addEventListener('abort', stop, { once: true })
   const git = args => new Promise(resolve => {
-    if (timedOut) return resolve(null)
+    if (stopped) return resolve(null)
     current = spawnImpl('git', args, { env, stdio: ['ignore', 'ignore', 'pipe'] })
     current.stderr?.on('data', chunk => { stderr = (stderr + chunk).slice(-500) })
     current.once('error', () => resolve(null))
@@ -82,7 +101,11 @@ export function createBundle(storePath, ref, outPath, { spawnImpl = spawn, limit
       if (code === 0) code = await git(['-C', shallow, 'fetch', '-q', '--depth=1', `file://${storePath}`, `${ref}:refs/heads/tip`])
       if (code === 0) code = await git(['-C', shallow, 'bundle', 'create', outPath, 'refs/heads/tip'])
       return { code, stderr }
-    } finally { clearTimeout(timer); await rm(shallow, { recursive: true, force: true }).catch(() => {}) }
+    } finally {
+      clearTimeout(timer)
+      signal?.removeEventListener('abort', stop)
+      await rm(shallow, { recursive: true, force: true }).catch(() => {})
+    }
   })()
 }
 
@@ -153,22 +176,24 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
     await rename(`${path}.tmp`, path)
   }
 
-  async function fetchStore(repository, tokens) {
+  async function fetchStore(repository, tokens, signal) {
+    if (signal?.aborted) return { exitCode: null }
     const listed = diagramGate.config().repos
     const repos = listed.some(item => item.toLowerCase() === repository.toLowerCase()) ? listed : [...listed, repository]
     const extraEnv = { LATTICE_DIAGRAM_STORES: storesDir, LATTICE_DIAGRAM_REPOS: repos.join(',') }
-    const first = await cli.fetchDiagrams(repository, 120, null, extraEnv)
-    if (first.code !== 'DIAGRAM_REPO_AUTH_FAILED') return first
+    const first = await cli.fetchDiagrams(repository, 120, null, extraEnv, signal)
+    if (signal?.aborted || first.code !== 'DIAGRAM_REPO_AUTH_FAILED') return first
     const token = tokens instanceof Map ? tokens.get(ownerOfRepo(repository)) ?? null : null
     if (token === null) {
       log(`lattice-diagram-snapshot fetch-no-token ${repository}`)
       return first
     }
-    return cli.fetchDiagrams(repository, 120, token, extraEnv)
+    return cli.fetchDiagrams(repository, 120, token, extraEnv, signal)
   }
 
-  async function buildWithBundle(id, entry, repository, tokens) {
-    const fetched = await fetchStore(repository, tokens)
+  async function buildWithBundle(id, entry, repository, tokens, signal) {
+    const fetched = await fetchStore(repository, tokens, signal)
+    if (signal?.aborted) return { code: null, stdout: '', stderr: '' }
     if (fetched.exitCode !== 0) {
       log(`lattice-diagram-snapshot ${id} fetch ${fetched.exitCode}`)
       return { code: null, stdout: '', stderr: 'fetch failed' }
@@ -181,14 +206,15 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
     const bundlePath = join(bundlesDir, `${id}.bundle`)
     try {
       // C1a: lattice diagrams fetch stores branches at refs/remotes/origin/<branch> (never refs/heads/<branch>).
-      const created = await bundle(storePath, `refs/remotes/origin/${entry.branch}`, bundleTmp)
+      const created = await bundle(storePath, `refs/remotes/origin/${entry.branch}`, bundleTmp, { signal })
+      if (signal?.aborted) return { code: null, stdout: '', stderr: '' }
       if (created.code !== 0) {
         log(`lattice-diagram-snapshot ${id} bundle ${created.code}`)
         return { code: null, stdout: '', stderr: created.stderr ?? '' }
       }
       await chmod(bundleTmp, 0o644)
       await rename(bundleTmp, bundlePath)
-      return await run([tool, workOf(id), entry.url, entry.branch, bundlePath])
+      return await run([tool, workOf(id), entry.url, entry.branch, bundlePath], { signal })
     } finally {
       await rm(bundleTmp, { force: true }).catch(() => {})
       await rm(bundlePath, { force: true }).catch(() => {})
@@ -197,13 +223,14 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
 
   // Placed only when the bare store already holds its commit (when diagram-gate lists it), or Lattice refuses todo start's diagrams as commit_not_found.
   // true = the built file is newer than the placed one, whether or not it could be placed now.
-  async function place(id, repository, current, tokens = null, alreadyFetched = false) {
+  async function place(id, repository, current, tokens = null, alreadyFetched = false, signal) {
     const built = join(workOf(id), 'snapshot.json')
     const next = await readSnapshot(built, repository)
     if (!next || next.value.commit === current?.value.commit) return false
     const { state, repos } = diagramGate.config()
     if (!alreadyFetched && state === 'on' && repos.some(item => item.toLowerCase() === repository.toLowerCase())) {
-      const { exitCode } = await fetchStore(repository, tokens)
+      const { exitCode } = await fetchStore(repository, tokens, signal)
+      if (signal?.aborted) return true
       if (exitCode !== 0) { log(`lattice-diagram-snapshot ${id} fetch ${exitCode}`); return true }
     }
     await on('idle', 'PLACED', () => replace(placedOf(id), next.raw))
@@ -219,29 +246,31 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
     return repo && isDue(id) && (privateCharts.has(id) || !publicCharts.has(id)) ? repo : null
   }
 
-  async function build(id, tokens) {
+  async function build(id, tokens, signal) {
     const entry = codeCharts.get(id)
-    if (!entry) return
+    if (!entry || signal?.aborted) return
     const repository = repoSlugOf(entry.url) ?? entry.url
     const placed = placedOf(id), built = join(workOf(id), 'snapshot.json')
     const current = await readSnapshot(placed, repository)
     // A snapshot whose findings are not told yet is not replaced (no REFRESH while waiting): the next one would no longer call them new.
     await on(stateOf(id, current), 'REFRESH', async () => {
-      if (await place(id, repository, current, tokens)) return
+      if (await place(id, repository, current, tokens, false, signal) || signal?.aborted) return
       let result, usedBundle = false
       if (privateCharts.has(id) && repoSlugOf(entry.url)) {
         usedBundle = true
-        result = await buildWithBundle(id, entry, repository, tokens)
+        result = await buildWithBundle(id, entry, repository, tokens, signal)
       } else {
-        result = await run([tool, workOf(id), entry.url, entry.branch])
+        result = await run([tool, workOf(id), entry.url, entry.branch], { signal })
+        if (signal?.aborted) return
         if (result.code === 0) {
           publicCharts.add(id)
         } else if (repoSlugOf(entry.url)) {
           privateCharts.add(id)
           usedBundle = true
-          result = await buildWithBundle(id, entry, repository, tokens)
+          result = await buildWithBundle(id, entry, repository, tokens, signal)
         }
       }
+      if (signal?.aborted) return
       if (result.code !== 0) {
         if (result.code !== null) log(`lattice-diagram-snapshot ${id} run ${result.code} ${(result.stderr ?? '').trim().split('\n').at(-1) ?? ''}`)
         return
@@ -254,7 +283,7 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
         await rm(recordOf(id), { force: true }).catch(() => {})
         return
       }
-      await place(id, repository, current, tokens, usedBundle)
+      await place(id, repository, current, tokens, usedBundle, signal)
     })
   }
 
@@ -287,19 +316,22 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
     pendingAuthRepos: () => existsSync(tool) ? codeCharts.ids().map(authRepoOf).filter(Boolean) : [],
     // Never awaited by a seat: one build at a time, at most once per DUE_MS per chart. An install without /usr/local/bin/diagrams does nothing.
     // `tokens` is an optional Map<githubOwnerLower, token> pre-fetched while the root RPC was active (never pass a live RPC effect here).
-    refresh(id, tokens = null) {
-      if (!id || !LATTICE_PROJECT_ID.test(id) || !codeCharts.isCode(id) || !existsSync(tool)) return running
+    refresh(id, tokens = null, signal) {
+      if (!id || !LATTICE_PROJECT_ID.test(id) || !codeCharts.isCode(id) || !existsSync(tool) || signal?.aborted) return running
       if (!isDue(id)) return running
       last.set(id, now())
-      return enqueue(() => build(id, tokens).catch(error => log(`lattice-diagram-snapshot ${id} ${error?.code ?? 'FAILED'}`)))
+      return enqueue(() => signal?.aborted ? undefined : build(id, tokens, signal).catch(error => { if (!signal?.aborted) log(`lattice-diagram-snapshot ${id} ${error?.code ?? 'FAILED'}`) }))
     },
-    refreshAll(tokens = null) {
-      if (!existsSync(tool)) return running
+    refreshAll(tokens = null, signal) {
+      if (!existsSync(tool) || signal?.aborted) return running
       const ids = codeCharts.ids().filter(isDue)
       if (!ids.length) return running
       for (const id of ids) last.set(id, now())
       return enqueue(async () => {
-        for (const id of ids) await build(id, tokens).catch(error => log(`lattice-diagram-snapshot ${id} ${error?.code ?? 'FAILED'}`))
+        for (const id of ids) {
+          if (signal?.aborted) break
+          await build(id, tokens, signal).catch(error => { if (!signal?.aborted) log(`lattice-diagram-snapshot ${id} ${error?.code ?? 'FAILED'}`) })
+        }
       })
     },
     // Inside a sweep (effects need a root call). A stop between a send and its record repeats that message once.

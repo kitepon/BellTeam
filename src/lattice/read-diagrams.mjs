@@ -98,9 +98,9 @@ export function formatFromSnapshot(snapshot, params, { source = 'snapshot', extr
 }
 
 // C3: runs inside bellteam-seat-exec as uid 1000 so it owns the detached process group and can kill -child.pid on SIGTERM/SIGHUP/stdin EOF.
-const SEAT_GROUP_WRAPPER = `
+export const SEAT_GROUP_WRAPPER = `
 const { spawn } = require('node:child_process');
-const child = spawn('/bin/sh', ['-c', process.argv[1], 'read-diagrams', ...process.argv.slice(2)], { detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+const child = spawn('/bin/sh', ['-c', process.argv[1], 'bellteam-seat', ...process.argv.slice(2)], { detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
 child.stdout.pipe(process.stdout);
 child.stderr.pipe(process.stderr);
 let stopping = false;
