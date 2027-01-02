@@ -48,7 +48,7 @@ import { codeOf, MachineStreamReaders } from './machine-stream-reader.mjs'
 import { writeAtomic } from './json-file.mjs'
 import { readRunningExclusions, exclusionsMeta } from './running-exclusions.mjs'
 import { genericSeatData, SeatViewShadow } from './seat-view-shadow.mjs'
-import { isRemoteBot, seatTarget, KEY_RELOAD, remoteSeatNotStarted, SEAT_MCP_LAUNCH_HEADERS, reachability } from './remote-seats.mjs'
+import { codeModeHarness, gatewayEntry, hasGateway, isRemoteBot, seatTarget, KEY_RELOAD, remoteSeatNotStarted, SEAT_MCP_LAUNCH_HEADERS, reachability } from './remote-seats.mjs'
 
 export { AitermClient } from './aiterm-client.mjs'
 export { runWaitProcess } from './aiterm-wait-process.mjs'
@@ -919,6 +919,10 @@ export class AitermTransport {
 
   localSeatMcpArgs(bot, harness) {
     if (!MACHINE_ROWS.get(harness)?.seatMcpAtLaunch || isRemoteBot(bot) || !this.localSeatMcp) return {}
+    // code-mode.md: runtime's port names the gateway whose manifest it wrote; null (switched off, or a harness it keeps direct) = today's entries.
+    const id = codeModeHarness(bot, harness)
+    const gateway = id ? this.localSeatMcp.codeMode?.(bot, id) : null
+    if (gateway) return { mcp_config: { mcpServers: { codemode: { ...gatewayEntry(gateway), replace: true } } } }
     const origin = `http://127.0.0.1:${this.localSeatMcp.internalPort}`
     const entry = path => ({ type: 'http', url: origin + path, headers: SEAT_MCP_LAUNCH_HEADERS, replace: true })
     return { mcp_config: { mcpServers: {
@@ -1110,20 +1114,32 @@ export class AitermTransport {
         return strictAcp ? call(args)
           : launchWithMachine(args, call, name => { codeModeSkipped = name }, name => { machineSkipped = name })
       }
+      // code-mode.md "Resume": grok/cursor machine resume their saved server set and ignore mcp_config, so the record keeps its mode.
+      let savedSetMode = null
+      const recorded = remote && selectedAcp && !antigravity && launchArgs.session_name === currentSession
+        ? (await this.readRuntimeLaunches())[currentSession] : null
+      if (recorded && (recorded.codeMode || remote.gatewayAvailable)) {
+        const seen = await this.observeForDispatch(bot, () => this.requireStopVersion(bot.id, version), remote.route?.remote)
+        if (seen?.state === 'hibernated') savedSetMode = recorded.codeMode === true
+      }
       // A resume must name the servers of its launch: on AGENT_RESUME_CONFLICT only, ask once more with the recorded names.
       const launchWith = async args => {
-        sentMcp = { terminalMcp: remote?.terminalMcp ?? {}, userMcp: remote?.userMcp ?? [] }
+        const sent = (terminalMcp, userMcp, userDirect, codeMode) => ({ terminalMcp, userMcp,
+          ...(userDirect.length ? { userDirect } : {}), ...(codeMode ? { codeMode: true } : {}) })
+        sentMcp = sent(remote?.terminalMcp ?? {}, remote?.userMcp ?? [], remote?.userDirect ?? [], savedSetMode ?? hasGateway(args.mcp_config))
         try { return await attemptLaunch(args) } catch (error) {
           if (!remote || resumeRefusal(error) !== 'AGENT_RESUME_CONFLICT') throw error
           const record = (await this.readRuntimeLaunches())[args.session_name]
           const current = sentMcp
           // A record without userMcp does not know the names: keep this launch's.
-          const saved = { terminalMcp: record?.terminalMcp ?? {}, userMcp: record?.userMcp ?? current.userMcp }
-          const names = sent => [...new Set([...Object.keys(sent.terminalMcp), ...sent.userMcp])].sort().join()
-          if (names(saved) === names(current)) throw error
-          sentMcp = { userMcp: saved.userMcp,
-            terminalMcp: Object.fromEntries(Object.entries(saved.terminalMcp).map(([name, definition]) => [name, current.terminalMcp[name] ?? definition])) }
-          return attemptLaunch({ ...args, mcp_config: remote.configFor(sentMcp.terminalMcp, sentMcp.userMcp) })
+          const saved = { terminalMcp: record?.terminalMcp ?? {}, userMcp: record?.userMcp ?? current.userMcp, userDirect: record?.userDirect ?? [], codeMode: record?.codeMode === true }
+          const names = sent => JSON.stringify([[...new Set([...Object.keys(sent.terminalMcp), ...sent.userMcp])].sort(), [...sent.userDirect ?? []].sort(), sent.codeMode === true])
+          // code-mode.md "Rollback": a gateway this terminal no longer offers cannot be named again, so the seat starts fresh below.
+          if (names(saved) === names(current) || saved.codeMode && !remote.gatewayAvailable) throw error
+          const terminalMcp = Object.fromEntries(Object.entries(saved.terminalMcp).map(([name, definition]) => [name, current.terminalMcp[name] ?? definition]))
+          const mcpConfig = await remote.configFor(terminalMcp, saved.userMcp, { direct: saved.userDirect, codeMode: saved.codeMode })
+          sentMcp = sent(terminalMcp, saved.userMcp, saved.userDirect, hasGateway(mcpConfig))
+          return attemptLaunch({ ...args, mcp_config: mcpConfig })
         }
       }
       try { launch = await launchWith(launchArgs) } catch (error) {

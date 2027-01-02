@@ -118,6 +118,19 @@ export const KEY_RELOAD = new Set(['CREDENTIAL_NOT_LOADED', 'CREDENTIAL_REVISION
 const reloadCode = error => error?.code ?? error?.aitermErrorCode
   ?? (error?.aitermResponseReturned === true ? /^(?:aiterm: )?([A-Z][A-Z0-9_]+):/u.exec(String(error.message ?? ''))?.[1] : undefined)
 
+// code-mode.md "Code Mode at launch": the harness row decides (no harness name is compared) and a supervised seat stays direct.
+export const codeModeHarness = (bot, harness) => {
+  const [id, row] = Object.entries(HARNESS_TABLE).find(([, row]) => Object.values(row.aiterm).includes(harness)) ?? []
+  return row?.nativeCodeMode === false && bot?.runtimeMode !== 'supervised' ? id : null
+}
+export const hasGateway = config => Object.hasOwn(config?.mcpServers ?? {}, 'codemode')
+export const gatewayEntry = ({ command, args = [] }, env = {}) => ({ type: 'stdio', command, args,
+  env: { AITERM_SESSION_ID: '${AITERM_SESSION_ID}', AITERM_AGENT_LAUNCH_ID: '${AITERM_AGENT_LAUNCH_ID}', ...env } })
+// The manifest refuses unknown fields. maxTimeoutMs is Node's timer ceiling, so a long ask_readonly wait is not cut at 600 s.
+const MANIFEST_LIMITS = Object.freeze({ timeoutMs: 120000, maxTimeoutMs: 2147483647 })
+const pick = (source, keys) => Object.fromEntries(keys.filter(key => source[key] !== undefined).map(key => [key, source[key]]))
+const manifestEntry = definition => pick(definition, typeof definition.url === 'string' ? ['url', 'headers'] : ['command', 'args', 'env', 'cwd'])
+
 export const isRemoteBot = bot => typeof bot?.terminalId === 'string' && bot.terminalId !== ''
 // Compare the current Members projection with the cwd recorded at launch.
 export const seatTarget = (bot, cwd = bot?.projectRoot ?? '') => isRemoteBot(bot) ? `${bot.terminalId}\n${cwd}` : ''
@@ -164,7 +177,7 @@ export class RemoteSeats {
       const forkCwd = parent?.botId === bot.id && parent.terminalId === bot.terminalId ? parent.projectRoot : null
       const { projectRoot, workspaceRevision, shared } = forkCwd ? { projectRoot: forkCwd } : await this.startupTarget(bot)
       const launchTarget = { ...bot, projectRoot }
-      const { terminal, remote, forward, cwd, accountOwner, codexHome, mcpServers: terminalMcp = {}, aitermVersion } = await this.target(launchTarget, harness, workspaceRevision)
+      const { terminal, remote, forward, cwd, accountOwner, codexHome, mcpServers: terminalMcp = {}, aitermVersion, codeMode: terminalGateway } = await this.target(launchTarget, harness, workspaceRevision)
       // job-titles.md: writeStatic asks members to put the static layers into the terminal project AGENTS.md and return only the dynamic part.
       const add = value => `${value}\n\n${addendumPrompt}`
       const compose = async (memory, writeStatic) => {
@@ -210,13 +223,20 @@ export class RemoteSeats {
       // Only with the container Aiterm that keeps a terminal's own same-name server (a138, >= 0.70.62): there the managed
       // servers carry replace (every terminal has its own stdio call-bridge) and user tools never do. Older: as before.
       const callerReplace = this.ingress.userTools?.callerReplace === true
-      let userMcp = []
+      // userDirect: the opted-out names (bellteam.user-tools.v1 `codemode: false`); they stay direct entries beside the gateway.
+      let userMcp = [], userDirect = []
       if (callerReplace) {
-        try { userMcp = (await this.ingress.userTools.list(bot.id) ?? []).map(({ name }) => name) }
+        try {
+          const tools = (await this.ingress.userTools.list(bot.id) ?? []).filter(({ name }) => name !== 'codemode')
+          userMcp = tools.map(({ name }) => name)
+          userDirect = tools.filter(tool => tool.codemode === false).map(({ name }) => name)
+        }
         catch (error) {
           process.stderr.write(`BellTeam remote seat: user tools unavailable: ${bot.id}: ${error?.code ?? 'USER_TOOL_LIST_FAILED'}\n`)
           // A failed list means unknown, not none: keep the names this session's last launch carried.
-          userMcp = (await Promise.resolve(this.recorded(sessionName)).catch(() => null))?.userMcp ?? []
+          const last = await Promise.resolve(this.recorded(sessionName)).catch(() => null)
+          userMcp = last?.userMcp ?? []
+          userDirect = last?.userDirect ?? []
         }
       }
       const managed = callerReplace ? { replace: true } : {}
@@ -229,18 +249,43 @@ export class RemoteSeats {
       const approveAll = servers => codexApprove
         ? Object.fromEntries(Object.entries(servers).map(([name, definition]) => [name, { ...definition, approve: true }]))
         : servers
+      // code-mode.md: a fork's unlimited ask_readonly wait would be cut by one `execute`, so it stays direct.
+      const gateway = kind !== 'fork' && codeModeHarness(bot, args.harness) && terminalGateway?.command
+        && typeof this.terminals.connection.writeCodeModeManifest === 'function' ? terminalGateway : null
       // remote-seat.md "... across a resume": on a name clash BellTeam's own servers win, then the terminal's product server, then the user tool.
-      const configFor = (products, userNames = userMcp) => ({ mcpServers: approveAll({ ...products, ...userServers(userNames.filter(name => !Object.hasOwn(products, name))), bellteam: { type: 'http', url: seatUrl, headers, ...managed }, 'call-bridge': { type: 'http', url: `${seatUrl}/call-bridge`, headers, ...managed } }) })
+      const configFor = async (products, userNames = userMcp, { direct = userDirect, codeMode = true } = {}) => {
+        const all = { ...products, ...userServers(userNames.filter(name => !Object.hasOwn(products, name))), bellteam: { type: 'http', url: seatUrl, headers, ...managed }, 'call-bridge': { type: 'http', url: `${seatUrl}/call-bridge`, headers, ...managed } }
+        // `codemode: false` is BellTeam's own marker; Aiterm refuses the unknown key.
+        const plain = entries => Object.fromEntries(entries.map(([name, { codemode, ...definition }]) => [name, definition]))
+        const directOnly = () => ({ mcpServers: approveAll(plain(Object.entries(all))) })
+        if (!gateway || !codeMode) return directOnly()
+        // call-bridge keeps its own entry: it replaces the terminal's own one, which would otherwise answer without the seat's identity.
+        const stays = ([name, definition]) => name === 'call-bridge' || definition.codemode === false || direct.includes(name)
+        const manifest = { version: 1, limits: MANIFEST_LIMITS,
+          mcpServers: Object.fromEntries(Object.entries(all).filter(entry => !stays(entry)).map(([name, definition]) => [name, manifestEntry(definition)])) }
+        let written
+        try { written = await this.terminals.connection.writeCodeModeManifest({ terminalId: bot.terminalId, botId: bot.id, manifest }) }
+        catch (error) { written = { reason: error?.code ?? 'CODE_MODE_MANIFEST_FAILED' } }
+        if (written?.reason || !written?.path) {
+          process.stderr.write(`BellTeam remote seat: Code Mode not used: ${bot.id}: ${written?.reason ?? 'NO_MANIFEST_PATH'}\n`)
+          return directOnly()
+        }
+        const entry = gatewayEntry({ command: gateway.command, args: [...(gateway.args ?? []), '--config', written.path] }, { BELLTEAM_MCP_TOKEN: '${BELLTEAM_MCP_TOKEN}' })
+        return { mcpServers: approveAll({ ...plain(Object.entries(all).filter(stays)), codemode: { ...entry, ...managed } }) }
+      }
+      const launchConfig = await configFor(terminalMcp)
       // After target(): the codex hook trust goes into the codex home that target() prepares. A plugin harness also takes the names of the launch's MCP servers.
-      if (!forkCwd) await this.writeRuleHooks(bot, shared, args.harness, clone ? cloneId : null, Object.keys(configFor(terminalMcp).mcpServers))
+      if (!forkCwd) await this.writeRuleHooks(bot, shared, args.harness, clone ? cloneId : null, Object.keys(launchConfig.mcpServers))
       // The terminal's own Throughline hooks record this seat as a clone; the path is compared as text with process.cwd() there.
       const extraEnv = { ...(clone ? { THROUGHLINE_SESSION_KIND: 'clone', THROUGHLINE_CLONE_ID: cloneId, THROUGHLINE_PROJECT_PATH: projectRoot } : {}), ...gitIdentityEnv(), ...(root ? { BELLTEAM_ROOT: root } : {}), ...(typeof codexHome === 'string' && codexHome ? { CODEX_HOME: codexHome } : {}), ...(ratchetUrl ? { BELLTEAM_RATCHET_URL: ratchetUrl } : {}) }
       return {
         args: { ...args, ...(route ? { remote: route.remote } : { terminal }), cwd: clone ? cloneCwd : cwd, append_system_prompt: text,
-          mcp_config: configFor(terminalMcp) },
+          mcp_config: launchConfig },
         projectRoot,
         terminalMcp,
         userMcp,
+        userDirect,
+        gatewayAvailable: Boolean(gateway),
         configFor,
         claudeLogin,
         rules: context0.rulesRevision,

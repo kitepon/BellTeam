@@ -1528,7 +1528,7 @@ test('remote Codex Turbo launch sets mcp_config approve:true only when terminal 
     })
     seats.ingress.userTools = { callerReplace: true, list: async () => [{ name: 'notes' }] }
     const prepared = await seats.prepare({ ...bot, runtimeMode }, { ...launchArgs, harness }, { harness: 'codex-cli' })
-    return { initial: prepared.args.mcp_config.mcpServers, rebuilt: prepared.configFor({ kitetab: { type: 'http', url: 'http://127.0.0.1:9/kitetab' } }, ['notes']).mcpServers }
+    return { initial: prepared.args.mcp_config.mcpServers, rebuilt: (await prepared.configFor({ kitetab: { type: 'http', url: 'http://127.0.0.1:9/kitetab' } }, ['notes'])).mcpServers }
   }
   for (const harness of ['codex-cli', 'codex-machine']) {
     const { initial, rebuilt } = await run({ harness })
