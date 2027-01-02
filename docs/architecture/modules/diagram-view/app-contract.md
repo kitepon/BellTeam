@@ -12,13 +12,13 @@ The chart snapshot `bellteam.lattice-chart.v1` gets one optional key, `"diagrams
 
 - **Older server**: no key, so the app shows three views and sends no request to find out.
 - **Older app**: ignores the key and never calls the API.
-- **Release order**: the body's validator refuses unknown snapshot keys (`src/lattice-protocol.mjs`), so the body that accepts `diagrams` is live before, or together with, the lattice child that sends it.
+- **Release order**: none for `diagrams`, which the body adds itself. The card key `diagram` (below) comes from the lattice child, and the body's validator refuses unknown card keys (`src/lattice-protocol.mjs`), so the body that accepts it is live before, or together with, that child.
 - If 図面 was the last view used and the chart now has no key, the app shows ツリー.
 
 ## From a task: 「図面で見る」
 
-- Tapping a task opens its 詳細 as before; no diagram opens by itself. 詳細 has the button 「図面で見る」 only when its card has `"diagram": true` (a card key of the chart snapshot, set when the task has declared files or recorded diagrams; the same release order as `diagrams`). No diagram data is read until the button is pressed.
-- The button opens 図面 with `?task=<card id>` and no `diagram`. The server picks the diagram: the module's, when the task touches one module, else the top one. Its first `snapshot` carries `"path": [{ "id", "title" }]`, the diagrams above it, top first (empty for the top), and the app starts its way back from it.
+- Tapping a task opens its 詳細 as before; no diagram opens by itself. 詳細 has the button 「図面で見る」 only when its card has `"diagram": true` (a card key of the chart snapshot, set when the task has declared files or recorded diagrams; release order above). No diagram data is read until the button is pressed.
+- The button opens 図面 with `?task=<card id>` and no `diagram`. The server picks the diagram: the module's, when the task touches one module, else the top one. Its first `snapshot` carries `"path": [{ "id", "title" }]`, the diagrams above it, top first (empty for the top). The app shows them by name above the diagram as the way up; they are not part of going back.
 - While the user stays in this visit the app keeps `task=` on every diagram it opens. Nodes the task touches have `"focus": true` (also rolled up to a module and into `related`): an emphasis of its own (thick outline and symbol), beside the fill of the marks. Declared files focus parts; with recorded diagrams only, the module is focused.
 - If nothing in the data resolves to a box, the top diagram opens with no focus and the app says that this task's parts are not on the diagrams.
 - Going back from the first diagram of the visit returns to the same task's 詳細.
@@ -53,10 +53,10 @@ On connect, and again on the same stream whenever a difference would not be smal
 - `kind` of a diagram: `index`, `module`, `flow`, `machine`. `kind` of a node: `module`, `part`, `store`, `external`, `state`, `group`. An unknown kind is drawn as a plain box.
 - **The server sends the layout.** Coordinates are layout units with the origin at the top left; the app only scales and pans. `points` is the line from `from` to `to`, arrowhead at the end. Four apps with four layout engines would give four different diagrams, and a part could not keep its place. No Mermaid text is sent.
 - An edge may carry `"style"`: `answer` (dashed arrow) or `lifeline` (a thin dashed line without arrowhead, in flows).
-- `diagram.related` (module diagrams, may be empty): flows and state machines of the module that belong to no part, same shape as a node's `related`. The app offers them as one list beside the diagram.
+- `diagram.related` (module diagrams, may be empty): flows and state machines of the module that belong to no part, same shape as a node's `related`. `diagram.tasks` (module diagrams, may be empty): the tasks that touch the module but none of its parts, same shape as a part's `tasks`; without it a module blinks and nothing inside says why. The app offers both as one list beside the diagram. In a `change` each is the whole new list, absent when unchanged.
 - The server sizes a box for its text; the app wraps and, at the limit, ends with an ellipsis. `note` may be null, `label` may be null. Titles are the repository's own words and are not translated.
 - `parent`: the `group` node that encloses this one, or null.
-- `tasks`: on a part, the tasks that touch it, `[{ "id": "<card id>", "title", "lane", "state": "pending"|"in-progress"|"done" }]`, possibly empty. Pressing the part lists them (who from `lane` as on the chart, what, state) beside `related`; tapping one opens its 詳細. A card the chart snapshot no longer holds is found in the history pages.
+- `tasks`: on a part, the tasks that touch it, `[{ "id": "<card id>", "title", "producer", "lane", "state": "pending"|"in-progress"|"done" }]`, possibly empty. Pressing the part lists them (who from `producer`, else `lane`, by the owner rule of the chart; the app cannot resolve a lane to a member itself; what; state) beside `related`; tapping one opens its 詳細. A card the chart snapshot no longer holds is found in the history pages.
 - `opens`: the diagram a tap opens, or null. `related`: for a part, `[{ "id", "title", "kind", "working", "marks" }]`, shown as a list on tap, without a request. A node has one or the other.
 
 ### `event: change`
@@ -98,7 +98,7 @@ The server decides them, also the roll-up to the parent level and to `related`. 
 
 ## Way back
 
-The app keeps the path the user took, starting at the top diagram, with the zoom and position of each level. Every level can be left by: a back button that names the previous diagram, the edge swipe (iPhone, iPad), the system back gesture (Android), and Esc (Mac, Windows, Linux). Closing the list of a part returns to the diagram behind it. Leaving 図面 and coming back keeps the path while the chart is open; a new start begins at the top. The server needs to know nothing of this.
+The app keeps the path the user took, starting at the top diagram, or at the task's 詳細 when opened by 「図面で見る」, with the zoom and position of each level. Every level can be left by: a back button that names the previous diagram, the edge swipe (iPhone, iPad), the system back gesture (Android), and Esc (Mac, Windows, Linux). Closing the list of a part returns to the diagram behind it. Leaving 図面 and coming back keeps the path while the chart is open; a new start begins at the top. The server needs to know nothing of this.
 
 ## Messages
 
