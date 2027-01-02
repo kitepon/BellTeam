@@ -144,8 +144,9 @@ public sealed class RoutingSettingsEditor : EditorWindow
         }
         var chosen = (priority!.SelectedItem as FormOption)?.Id ?? current.Priority;
         var features = AnyKeyRemains() ? new RoutingFeatures(wantRoom, wantClone) : new RoutingFeatures(false, false);
-        var update = new RoutingSettingsUpdate(current.Revision, typeSafeKey, geminiKey, chosen == current.Priority ? null : chosen, features == current.Features ? null : features);
-        if (update == new RoutingSettingsUpdate(current.Revision)) return true;
+        if (typeSafeKey is null && geminiKey is null && chosen == current.Priority && features == current.Features) return true;
+        // The server takes a structured save only with both the priority and the switches, changed or not.
+        var update = new RoutingSettingsUpdate(current.Revision, typeSafeKey, geminiKey, chosen, features);
         try
         {
             var saved = await workspace.Planning.SaveRoutingSettingsAsync(update, Token);
