@@ -1,0 +1,80 @@
+model {
+  diagram-view = module '図面表示' {
+    description '工程表の図面タブのデータ: 図の整形、配置、工程の進みの色、差分配信（独立module子）。描画は各アプリ'
+    metadata { stateless 'No job runs and no state decides what happens next. Diagrams are rebuilt from the lattice feed; the cache file only keeps places and gone boxes and may be deleted. The common module controller of runtime owns the child lifecycle.' }
+
+    p_diagram_view = port 'diagram-view' {
+      metadata { entry ['src/diagram-view/http-api.mjs#createDiagramViewApi', 'src/diagram-view-ipc.mjs#createDiagramViewParentChannel', 'src/diagram-view-protocol.mjs'] }
+    }
+
+    http = part 'HTTP and SSE handler (body)' {
+      metadata { source 'src/diagram-view/http-api.mjs' }
+    }
+    channel = part 'IPC channel, both ends, and protocol' {
+      metadata { source ['src/diagram-view-ipc.mjs', 'src/diagram-view-protocol.mjs'] }
+    }
+    child = part 'Child entry and dispatcher' {
+      metadata { source ['src/diagram-view-entry.mjs', 'src/diagram-view-dispatcher.mjs'] }
+    }
+    core = part 'Diagrams, marks and differences' {
+      metadata { source ['src/diagram-view/core.mjs', 'src/diagram-view/marks.mjs'] }
+    }
+    layout = part 'Layout' {
+      metadata { source 'src/diagram-view/layout.mjs' }
+    }
+    places = store 'places and gone boxes, one file per chart'
+  }
+
+  diagram-view.http -[calls]-> integration.p_http_response
+  diagram-view.child -[calls]-> diagram-view.channel
+  diagram-view.child -[calls]-> diagram-view.core
+  diagram-view.child -[calls]-> runtime.p_module_runner
+  diagram-view.channel -[calls]-> runtime.p_module_runner
+  diagram-view.http -[injected]-> diagram-view.channel {
+    metadata { caller 'src/diagram-view/http-api.mjs#createDiagramViewApi' callee 'src/diagram-view-ipc.mjs#createDiagramViewParentChannel' }
+  }
+  diagram-view.channel -[injected]-> diagram-view.child {
+    metadata { caller 'src/diagram-view-ipc.mjs#createDiagramViewChildChannel' callee 'src/diagram-view-dispatcher.mjs#createDiagramViewDispatcher' }
+  }
+  diagram-view.core -[injected]-> diagram-view.channel {
+    metadata { caller 'src/diagram-view/core.mjs#createDiagramViewCore' callee 'src/diagram-view-ipc.mjs#createDiagramViewChildChannel' }
+  }
+  diagram-view.core -[calls]-> diagram-view.layout
+  diagram-view.core -[writes]-> diagram-view.places {
+    metadata { caller 'src/diagram-view/core.mjs#createDiagramViewCore' }
+  }
+  diagram-view.channel -[wire]-> lattice.p_lattice_chart 'IPC effects feed, open' {
+    metadata { caller 'src/diagram-view-ipc.mjs#createDiagramViewChildChannel' callee 'src/lattice/core.mjs#createLatticeCore' }
+  }
+}
+
+views {
+  view diagram_view_function of diagram-view {
+    title '図面表示'
+    include *, * -> diagram-view, diagram-view -> *
+  }
+
+  dynamic view diagram_view_open {
+    title 'An app opens one diagram'
+    diagram-view.http -> diagram-view.channel 'snapshot {projectId, diagram}, through the facade'
+    diagram-view.channel -> diagram-view.child 'root snapshot'
+    diagram-view.child -> diagram-view.core 'diagram'
+    diagram-view.core -> diagram-view.channel 'effects feed, and open for the top diagram'
+    diagram-view.channel -> lattice.p_lattice_chart 'snapshot, status and tasks of one chart'
+    diagram-view.core -> diagram-view.layout 'place what is new'
+    diagram-view.core -> diagram-view.places 'places and gone boxes'
+    diagram-view.child <- diagram-view.core 'whole diagram'
+    diagram-view.http <- diagram-view.channel 'event snapshot'
+  }
+
+  dynamic view diagram_view_change {
+    title 'A chart write or a finished build: only the difference is sent'
+    diagram-view.http -> diagram-view.channel 'refresh {projectId, open diagrams}, after the lattice signal'
+    diagram-view.channel -> diagram-view.child 'root refresh'
+    diagram-view.child -> diagram-view.core 'compare with what was sent'
+    diagram-view.core -> diagram-view.channel 'effect feed with the commit held'
+    diagram-view.channel -> lattice.p_lattice_chart 'tasks, and the snapshot only when its commit changed'
+    diagram-view.child <- diagram-view.core 'changes, or nothing'
+    diagram-view.http <- diagram-view.channel 'event change'
+  }
+}
