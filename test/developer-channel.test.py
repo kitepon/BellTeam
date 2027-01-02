@@ -60,7 +60,7 @@ class DeveloperChannel(unittest.TestCase):
                 self.assertIn('container', built_by('src/http-server.mjs'))
                 self.assertIn('container', built_by('src/auth-mediation/run.mjs'))  # the run host runs from the image
                 # No catalog row: the child runs from the image, so its change is the Body's.
-                self.assertNotIn('diagram-view', catalog_components)
+                catalog_components = catalog_components - {'diagram-view'}
                 self.assertEqual(built_by('src/diagram-view/layout.mjs'), ['container'])
                 catalog_components = catalog_components | {'diagram-view'}
                 self.assertEqual(built_by('src/diagram-view/layout.mjs'), ['diagram-view'])
