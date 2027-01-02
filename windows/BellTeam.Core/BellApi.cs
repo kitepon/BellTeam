@@ -390,11 +390,16 @@ public sealed class BellApi : IDisposable
 
     public async IAsyncEnumerable<JsonElement> EventsAsync([EnumeratorCancellation] CancellationToken token = default)
     {
+        await foreach (var (_, payload) in NamedEventsAsync(token)) yield return payload;
+    }
+
+    public async IAsyncEnumerable<(string? Name, JsonElement Payload)> NamedEventsAsync([EnumeratorCancellation] CancellationToken token = default)
+    {
         using var response = await OpenEventStreamAsync("/api/events", token);
         await using var stream = await response.Content.ReadAsStreamAsync(token);
         using var silence = CancellationTokenSource.CreateLinkedTokenSource(token);
         silence.CancelAfter(EventSilenceTimeout);
-        await using var enumerator = SseReader.ReadAsync(stream, () => silence.CancelAfter(EventSilenceTimeout), silence.Token).GetAsyncEnumerator(silence.Token);
+        await using var enumerator = SseReader.ReadNamedAsync(stream, () => silence.CancelAfter(EventSilenceTimeout), silence.Token).GetAsyncEnumerator(silence.Token);
         while (true)
         {
             bool moved;

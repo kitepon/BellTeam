@@ -10,6 +10,12 @@ public static class SseReader
 
     public static async IAsyncEnumerable<JsonElement> ReadAsync(Stream stream, Action? onActivity, [EnumeratorCancellation] CancellationToken token = default)
     {
+        await foreach (var (_, payload) in ReadNamedAsync(stream, onActivity, token)) yield return payload;
+    }
+
+    /// <summary>Reads JSON-object SSE payloads while preserving each event's <c>event:</c> name (null if absent).</summary>
+    public static async IAsyncEnumerable<(string? Name, JsonElement Payload)> ReadNamedAsync(Stream stream, Action? onActivity = null, [EnumeratorCancellation] CancellationToken token = default)
+    {
         await foreach (var item in ReadRawAsync(stream, onActivity, token))
         {
             JsonElement payload;
@@ -20,7 +26,7 @@ public static class SseReader
                 payload = document.RootElement.Clone();
             }
             catch (JsonException error) { throw new BellApiException(CoreStrings.SseReader_ReadAsync_2(error.Message)); }
-            yield return payload;
+            yield return (item.Name, payload);
         }
     }
 
