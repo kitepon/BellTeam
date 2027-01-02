@@ -24,7 +24,7 @@
       }
     },
     "judging": {
-      "description": "A saved queue of candidates; each tick judges at most 5, so the queue only shrinks.",
+      "description": "A saved queue of candidates; each tick judges at most 5, one at a time, and stops at the first unavailable answer. Every tick removes at least one, so the queue only shrinks.",
       "on": {
         "BATCH": {
           "target": "judging",
