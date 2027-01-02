@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { codemodeHarnesses, codemodeLaunch, manifestServer } from '../src/codemode.mjs'
+import { codemodeHarnesses, codemodeLaunch, keepEnvVars, manifestServer } from '../src/codemode.mjs'
 import { configureHarnesses, writeHarnessConfig } from '../src/harness-config.mjs'
 import { configureHarnessEntries } from '../src/harness-entries.mjs'
 import { codemodeManifestPath, listUserTools } from '../src/user-tools.mjs'
@@ -18,6 +18,12 @@ test('manifest entries are strict, reference-only and refuse what the gateway ca
     { url: 'https://h.invalid/mcp', headers: { 'X-Seat': '${SEAT}', Authorization: 'Bearer ${TOKEN}' } })
   for (const entry of [{ url: 'https://h.invalid', headersHelper: '/h.sh' }, { url: 'https://h.invalid', headers: { Authorization: 'literal' } }, { command: 'x', args: ['${A:-b}'] }, { command: 'x', enabled: false }])
     assert.equal(manifestServer(entry), null)
+})
+
+test('a referenced variable taken by env_vars stays in that stdio server\'s env', () => {
+  const kitetab = manifestServer({ command: '/k', env_vars: ['AITERM_SESSION_ID', 'BELLTEAM_HOME'] })
+  const servers = { bellteam: { url: 'https://h.invalid', headers: { 'X-Seat': '${AITERM_SESSION_ID}' } }, kitetab }
+  assert.deepEqual(keepEnvVars(servers, { kitetab: ['AITERM_SESSION_ID', 'BELLTEAM_HOME'] }).kitetab, { command: '/k', env: { AITERM_SESSION_ID: '${AITERM_SESSION_ID}' } })
 })
 
 test('a native or switched-off harness and a missing gateway keep today\'s entries', () => {

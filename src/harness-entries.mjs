@@ -10,7 +10,7 @@ import { HARNESS_TABLE } from './members/harness-table.mjs'
 import { codexAppServer, trustCodexHook } from './rtk-hooks.mjs'
 import { runtimeEnvironment } from './runtime-home.mjs'
 import { throughlineBinary } from './throughline-runner.mjs'
-import { CODEMODE_DIRECT, CODEMODE_REGISTERED, CURSOR_ALLOW, codemodeManifest, manifestServer, manifestVariables, readCodemodeManifest } from './codemode.mjs'
+import { CODEMODE_DIRECT, CODEMODE_REGISTERED, CURSOR_ALLOW, codemodeManifest, keepEnvVars, manifestServer, manifestVariables, readCodemodeManifest } from './codemode.mjs'
 import { CODEMODE_ID, MANAGED_MCP_IDS, codemodeManifestPath } from './user-tools.mjs'
 
 const ROWS = Object.entries(HARNESS_TABLE)
@@ -335,8 +335,8 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
   const secretPersonal = new Set(personalMcps.filter(record => record.env || record.headers).map(record => record.id))
   const planGateway = async harness => {
     const previous = readCodemodeManifest(home, harness)
-    const servers = {}, owners = {}, moved = [], variables = new Set()
-    for (const [name, entry] of Object.entries(codemode.seatServers)) servers[name] = manifestServer(entry)
+    const servers = {}, owners = {}, moved = [], variables = new Set(), envVars = {}
+    for (const [name, entry] of Object.entries(codemode.seatServers)) { servers[name] = manifestServer(entry); envVars[name] = entry.env_vars }
     if (CODEMODE_REGISTERED.includes(harness)) {
       for (const item of items.filter(entry => entry.harness === harness)) {
         if (CODEMODE_DIRECT.includes(item.name) || item.name === CODEMODE_ID || (item.product === PERSONAL && secretPersonal.has(item.name))) continue
@@ -345,6 +345,7 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
         servers[item.name] = server
         owners[item.name] = item.product
         moved.push(item)
+        envVars[item.name] = item.entry.env_vars
         for (const variable of item.entry.env_vars ?? []) variables.add(variable)
       }
       const missed = (product, name) => unread.some(miss => miss.product === product && (!miss.name || (miss.harness === harness && miss.name === name)))
@@ -354,7 +355,7 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
       }
     }
     const path = codemodeManifestPath(home, harness)
-    const next = codemodeManifest(servers)
+    const next = codemodeManifest(keepEnvVars(servers, envVars))
     if (!isDeepStrictEqual(await readJson(path).catch(() => null), next)) {
       await mkdir(dirname(path), { recursive: true })
       await writeAtomic(path, next)

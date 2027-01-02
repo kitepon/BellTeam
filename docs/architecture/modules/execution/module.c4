@@ -167,7 +167,7 @@ model {
     metadata { caller 'src/remote-seats.mjs#RemoteSeats' callee 'src/terminals/connection.mjs#createTerminalConnection' }
   }
   execution.turns -[injected]-> runtime.p_cli_registration {
-    metadata { caller 'src/aiterm-transport.mjs#AitermTransport.localSeatMcpArgs' callee 'src/harness-config.mjs' }
+    metadata { caller 'src/aiterm-transport.mjs#AitermTransport.localSeatMcpArgs' callee 'src/codemode.mjs#codemodeLaunch' }
   }
   execution -[injected]-> terminals.p_registry {
     metadata { caller 'src/remote-seats.mjs#RemoteSeats' callee 'src/terminals/registry.mjs#createTerminalRegistry' }

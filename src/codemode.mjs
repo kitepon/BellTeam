@@ -61,6 +61,15 @@ export function manifestServer(entry) {
   return convertible ? server : null
 }
 
+// The gateway strips every referenced ${NAME} from a stdio child's inherited env, so a server that takes one by `env_vars` needs it back in `env`.
+export function keepEnvVars(servers, envVars) {
+  const referenced = new Set(manifestVariables(servers))
+  return Object.fromEntries(Object.entries(servers).map(([name, server]) => {
+    const kept = server?.command ? (envVars[name] ?? []).filter(variable => referenced.has(variable)) : []
+    return [name, kept.length ? { ...server, env: { ...Object.fromEntries(kept.map(variable => [variable, `\${${variable}}`])), ...server.env } } : server]
+  }))
+}
+
 // Every variable the gateway must get from the CLI: Codex and Cursor pass only the ones their entry names.
 export const manifestVariables = servers => [...new Set([...JSON.stringify(servers).matchAll(/\$\{([A-Za-z_]\w*)\}/gu)].map(match => match[1]))]
 
