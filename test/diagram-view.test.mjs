@@ -4,6 +4,7 @@ import { EventEmitter } from 'node:events'
 import { mkdtemp, readFile, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { createDiagramViewCore } from '../src/diagram-view/core.mjs'
+import { labelBox } from '../src/diagram-view/layout.mjs'
 import { createDiagramViewApi, difference } from '../src/diagram-view/http-api.mjs'
 import { indexModel, marksOf, targetsOf } from '../src/diagram-view/marks.mjs'
 import { validateDiagramViewRequest, validateDiagramViewResult } from '../src/diagram-view-protocol.mjs'
@@ -122,6 +123,25 @@ test('places stay across a new snapshot and a new child; a gone part stays while
   assert.deepEqual(again.nodes.map(one => [one.id, one.x, one.y]), third.nodes.map(one => [one.id, one.x, one.y]))
   f.feed.tasks = []
   assert.equal(box((await f.render('a')).diagram, 'a.two'), undefined)
+})
+
+test('line labels cover no box or each other, nothing is cut off, and another product opens its diagram', async t => {
+  const f = await setup(t)
+  const snapshot = sample()
+  snapshot.views.index.nodes[1].kind = 'external'
+  snapshot.views.turn.edges = [edge('turn.idle', 'turn.busy', 'RESET_TIME_REACHED'), edge('turn.busy', 'turn.idle', 'OWNER_RESET'), edge('turn.busy', 'turn.busy', 'TURN_SUCCEEDED_AGAIN')]
+  await f.place(snapshot)
+  assert.equal(box((await f.render()).diagram, 'b').opens, 'b')
+  const { diagram } = await f.render('turn')
+  const labels = diagram.edges.map(({ points, label }) => {
+    const middle = Math.floor((points.length - 1) / 2), a = points[middle], b = points[middle + 1]
+    return labelBox([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], label)
+  })
+  const over = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+  for (const [i, one] of labels.entries()) {
+    assert.ok(![...diagram.nodes, ...labels.slice(i + 1)].some(other => over(one, other)), diagram.edges[i].label)
+    assert.ok(one.x >= 0 && one.y >= 0 && one.x + one.w <= diagram.width && one.y + one.h <= diagram.height, diagram.edges[i].label)
+  }
 })
 
 test('difference: nothing, then only what changed, and the whole diagram after a new child', () => {

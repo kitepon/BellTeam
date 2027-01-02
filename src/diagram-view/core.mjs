@@ -2,11 +2,30 @@
 // docs/architecture/modules/diagram-view/app-contract.md; differences between two renders are the handler's.
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
-import { layered, line, sequence } from './layout.mjs'
+import { labelBox, labelWidth, layered, route, sequence } from './layout.mjs'
 import { indexModel, marksOf, targetsOf, union } from './marks.mjs'
 
 const SNAPSHOT_LIMIT = 16 * 1024 * 1024, CHARTS_KEPT = 8, TOP = 'index'
 const NODE_KINDS = new Set(['module', 'part', 'port', 'store', 'external'])
+// Places kept by an older layout are too close for the labels: they are laid out anew.
+const LAYOUT = 2
+// Between columns of states the longest label fits with its arrow head; between rows of parts labels get two rows.
+function spacing(edges, machine) {
+  const widths = edges.filter(edge => edge.from !== edge.to && edge.label).map(edge => labelWidth(edge.label))
+  if (!widths.length) return undefined
+  return machine ? Math.min(360, Math.max(48, Math.round(Math.max(...widths)) + 32)) : 96
+}
+
+// Loops and labels may leave the boxes' area: everything moves and the diagram grows so that nothing is cut off.
+function fit(area, paths, labels) {
+  const points = paths.flat()
+  const rects = [...area.boxes.values(), ...labels, ...points.map(([x, y]) => ({ x, y, w: 0, h: 0 }))]
+  const dx = Math.ceil(Math.max(0, 8 - Math.min(...rects.map(r => r.x)))), dy = Math.ceil(Math.max(0, 8 - Math.min(...rects.map(r => r.y))))
+  const width = Math.ceil(Math.max(area.width, ...rects.map(r => r.x + r.w + 8))) + dx, height = Math.ceil(Math.max(area.height, ...rects.map(r => r.y + r.h + 8))) + dy
+  for (const box of area.boxes.values()) { box.x += dx; box.y += dy }
+  for (const point of points) { point[0] += dx; point[1] += dy }
+  return { width, height }
+}
 const byIdOrder = (a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0
 
 async function readPlaced({ path, commit }, known) {
@@ -77,8 +96,19 @@ function draw({ model, id, view, gone, tasks, targets, marked, focus, places }) 
   if (!flow) edges.sort((a, b) => `${a.from}>${a.to}>${a.label}` < `${b.from}>${b.to}>${b.label}` ? -1 : 1)
   raw.sort(byIdOrder)
   const grouped = new Set(raw.map(node => node.parent).filter(Boolean))
-  const boxes = flow ? sequence(raw, edges) : layered(raw, edges, { horizontal: machine, previous: new Map(Object.entries(places[id] ?? {})) })
+  const boxes = flow ? sequence(raw, edges) : layered(raw, edges, { horizontal: machine, previous: new Map(Object.entries(places[id] ?? {})), between: spacing(edges, machine) })
   if (!flow) places[id] = Object.fromEntries(boxes.places)
+  const labels = edges.map((edge, k) => flow ? `${k + 1} ${edge.label}`.trim() : edge.label || null)
+  const paths = flow ? boxes.steps : route(edges.map((edge, k) => ({ from: edge.from, to: edge.to, label: labels[k] })), boxes.boxes,
+    raw.filter(node => !grouped.has(node.id)).map(node => boxes.boxes.get(node.id)))
+  // The apps may put a label just above a level line, so its room reaches a little higher.
+  const drawn = paths.flatMap((points, k) => {
+    if (!labels[k]) return []
+    const middle = Math.floor((points.length - 1) / 2), a = points[middle], b = points[middle + 1]
+    const box = labelBox([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], labels[k])
+    return [{ ...box, y: box.y - 10, h: box.h + 10 }]
+  })
+  const size = fit(boxes, [...paths, ...flow ? boxes.lifelines.map(life => life.points) : []], drawn)
 
   const flat = one => ({ working: one.working, marks: [...one.marks].sort() })
   const items = ids => tasks.filter(task => ids(targets.get(task))).map(taskItem).sort(byIdOrder)
@@ -103,7 +133,8 @@ function draw({ model, id, view, gone, tasks, targets, marked, focus, places }) 
       : grouped.has(node.id) ? 'group' : NODE_KINDS.has(node.kind) ? node.kind : 'external'
     const mark = machine ? { working: false, marks: [] } : flat(union(marked, [node.id]))
     if (removed.has(node.id) && !mark.marks.includes('removed')) mark.marks = [...mark.marks, 'removed'].sort()
-    const opens = kind === 'module' ? moduleDiagram(model, node.id) : null
+    // Another product's module is drawn as external and opens its own diagram all the same.
+    const opens = kind === 'module' || kind === 'external' ? moduleDiagram(model, node.id) : null
     return { id: node.id, kind, title: node.title, note: null, ...boxes.boxes.get(node.id), parent: machine || !flow ? node.parent ?? null : null, opens,
       related: kind === 'part' ? (related.get(node.id) ?? []).map(relatedItem) : [], ...mark,
       ...focus.has(node.id) && !machine && { focus: true }, ...node.initial && { initial: true },
@@ -111,12 +142,12 @@ function draw({ model, id, view, gone, tasks, targets, marked, focus, places }) 
   })
   const place = new Map(nodes.map(node => [node.id, node]))
   const ids = flow ? edges.map((_, k) => `f${k}`) : edgeIds(edges)
-  const lines = edges.map((edge, k) => ({ id: ids[k], from: edge.from, to: edge.to, label: flow ? `${k + 1} ${edge.label}`.trim() : edge.label || null,
-    points: flow ? boxes.steps[k] : line(boxes.boxes.get(edge.from), boxes.boxes.get(edge.to)),
+  const lines = edges.map((edge, k) => ({ id: ids[k], from: edge.from, to: edge.to, label: labels[k],
+    points: paths[k],
     working: flow && Boolean(place.get(edge.from)?.working && place.get(edge.to)?.working), marks: [], ...edge.answer && { style: 'answer' } }))
   if (flow) lines.push(...boxes.lifelines.map(({ id: node, points }) => ({ id: `life:${node}`, from: node, to: node, label: null, points, working: false, marks: [], style: 'lifeline' })))
 
-  return { id, kind: view.kind, title: view.kind === 'module' ? model.modules.get(id)?.title ?? view.title : view.title, width: boxes.width, height: boxes.height, nodes, edges: lines,
+  return { id, kind: view.kind, title: view.kind === 'module' ? model.modules.get(id)?.title ?? view.title : view.title, ...size, nodes, edges: lines,
     ...view.kind === 'module' && { related: moduleRelated.map(relatedItem),
       tasks: items(hit => hit.modules.has(id) && ![...hit.parts].some(part => part.startsWith(`${id}.`))) } }
 }
@@ -139,7 +170,7 @@ export function createDiagramViewCore({ stateDir = null, epoch = randomUUID(), l
       chart = { feed: null, snapshot: null, places: {}, gone: {}, saved: '' }
       if (stateDir) try {
         const kept = JSON.parse(await readFile(`${stateDir}/${projectId}.json`, 'utf8'))
-        chart.places = kept.places ?? {}; chart.gone = kept.gone ?? {}
+        chart.places = kept.layout === LAYOUT ? kept.places ?? {} : {}; chart.gone = kept.gone ?? {}
       } catch (error) { if (error.code !== 'ENOENT') log(`diagram-view places ${projectId} unreadable`) }
     }
     charts.set(projectId, chart)
@@ -149,7 +180,7 @@ export function createDiagramViewCore({ stateDir = null, epoch = randomUUID(), l
 
   async function save(projectId, chart) {
     if (!stateDir) return
-    const text = JSON.stringify({ places: chart.places, gone: chart.gone })
+    const text = JSON.stringify({ layout: LAYOUT, places: chart.places, gone: chart.gone })
     if (text === chart.saved) return
     try {
       await mkdir(stateDir, { recursive: true })
