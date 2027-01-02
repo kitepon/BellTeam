@@ -38,11 +38,15 @@ The snapshot gives function views and flows as Mermaid text, which has lost the 
 
 ```
 views: { <view or machine id>: { kind: 'index'|'module'|'flow'|'machine', module, title, file,
-  nodes: [{ id, parent, title, kind }],           // model element ids; states for a machine, with initial/final in kind
-  edges: [{ from, to, label, answer }] } }        // in drawing order: steps of a flow, transitions of a machine
+  nodes: [{ id, parent, title, kind, initial? }], // model element ids (ports are nodes too); for a machine kind is state | parallel | final, initial: true = entered with its parent
+  edges: [{ from, to, label, answer }] } }        // from null = from any state (a transition of the machine itself)
 ```
 
-A snapshot without `views` reads as `failed`.
+- A line that stands for several connections has only the kind as its `label` (for example `wire`).
+- In a flow `parent` is null (the module is no node there): the module id is the first segment of the node id, its title is in `model.modules`.
+- Only the order of flow edges has a meaning. Other edges are sorted before two snapshots are compared, and their wire id does not depend on the order.
+
+A snapshot without `views` reads as `failed`. The schema's canonical text is `diagrams/README.md` once Red builds it (b5-red-views).
 
 ## Diagrams and ids
 
@@ -51,7 +55,7 @@ A snapshot without `views` reads as `failed`.
 | top | none (`index`) | view `index`: modules and external products |
 | module | module id | its function view. A part node lists in `related` the flows it takes part in and the machines whose file is in its source; flows and machines of the module that belong to no part are in `diagram.related` |
 | flow | view id | participants left to right by first appearance, one step per line downward, number in front of the label, lifelines as edges |
-| machine | machine id | states in columns by distance from the initial state, nested states inside a `group` |
+| machine | machine id | states in columns by distance from the initial states (several when the top is parallel), nested states inside a `group`; `from: null` starts at one `any` node |
 
 ## Marks
 
