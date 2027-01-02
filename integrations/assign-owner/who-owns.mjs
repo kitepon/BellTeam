@@ -42,7 +42,18 @@ if (git('ls-tree', '-r', '--name-only', REF, DIR).split('\n').some(p => p.endsWi
 const head = m => `${m.id}${m.title ? ' | ' + m.title : ''} | owner ${m.owner}${m.botId ? ' (' + m.botId + ')' : ''}${m.external ? ' | external product' : ''}`
 const show = m => [head(m), '  scope: ' + (m.scope || ''), '  provides: ' + (m.provides || []).join(' ; '), '  uses: ' + (m.uses || []).map(u => u.module + ' :: ' + u.port).join(' ; ')].join('\n')
 if (!paths.length) { console.log(`no module manifests under ${REPO} ${REF}:${DIR}. This product has no machine-readable owner map: use its owners table/function diagram, and if none exists that is a diagram gap to fix first (common rule diagrams).`); process.exit(2) }
-const listed = p => mods.filter(m => [...(m.source || []), ...(m.parentSource || [])].some(s => s === p || p.startsWith(s.replace(/\/$/, '') + '/')))
+// Longest matching entry owns a file (matches diagrams/lib/model.mjs ownerIn); equal-length ties stay listed.
+const listed = p => {
+  let best = -1, hit = []
+  for (const m of mods) for (const s of [...(m.source || []), ...(m.parentSource || [])]) {
+    const entry = s.replace(/\/$/u, '')
+    if (p === entry || p.startsWith(entry + '/')) {
+      if (entry.length > best) { best = entry.length; hit = [m] }
+      else if (entry.length === best && !hit.includes(m)) hit.push(m)
+    }
+  }
+  return hit
+}
 // A module's own docs folder (<modules-dir>/<id>/**) belongs to that module when no source list claims the file (same rule as BellTeam scripts/who-owns.mjs).
 const owners = p => { const hit = listed(p); if (hit.length) return hit; const m = p.startsWith(DIR + '/') && mods.find(m => m.id === p.slice(DIR.length + 1).split('/')[0]); return m ? [m] : [] }
 const args = process.argv.slice(2), out = []
