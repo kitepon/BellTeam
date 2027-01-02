@@ -92,4 +92,47 @@ final class OnboardingTests: XCTestCase {
         XCTAssertTrue(route.belongs(to: URL(string: "http://192.168.1.2:18891/")))
         XCTAssertFalse(route.belongs(to: URL(string: "http://192.168.1.3:18891")))
     }
+
+    func testOpenCodeOnboardingWaysAndPollingFollowAuthenticationProgress() throws {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        func decodeAuth(_ json: String) throws -> SetupAuthentication {
+            try decoder.decode(SetupAuthentication.self, from: Data(json.utf8))
+        }
+
+        // Not started: blocked without session, binding, or live terminal shows key + agree and does not poll.
+        let needsLogin = try decodeAuth(#"{"status":"blocked","input_required":false}"#)
+        XCTAssertTrue(OnboardingView.showsOpenCodeWays(needsLogin))
+        XCTAssertFalse(OnboardingView.pollsAuthentication(needsLogin))
+
+        // OpenCode trial running under status=blocked (session_id + paste_code) shows instructions and polls.
+        let blockedWithSession = try decodeAuth(#"{"status":"blocked","session_id":"s1","input_required":true,"message":"Paste the redirected URL","auth_ui":{"schema":"aiterm.auth-ui.v1","stage":"paste_code","title":"URL","message":"Paste","binding":null,"url":"https://example.test","user_code":null,"input":"authorization_code","prompt_digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","choices":[]}}"#)
+        XCTAssertFalse(OnboardingView.showsOpenCodeWays(blockedWithSession))
+        XCTAssertTrue(OnboardingView.pollsAuthentication(blockedWithSession))
+
+        // OpenCode trial running under status=blocked with binding only (no session_id) also hides openCodeWays and polls.
+        let blockedWithBinding = try decodeAuth(#"{"status":"blocked","input_required":true,"auth_ui":{"schema":"aiterm.auth-ui.v1","stage":"paste_code","title":"URL","message":"Paste","binding":{"session_id":"s1","launch_id":null,"metadata_identity":"m","native_id":"n","pane_id":"p","server_pid":1,"server_started":"2026-10-25T00:00:00Z","pane_pid":2,"pane_started":"2026-10-25T00:00:01Z"},"url":"https://example.test","user_code":null,"input":"authorization_code","prompt_digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","choices":[]}}"#)
+        XCTAssertFalse(OnboardingView.showsOpenCodeWays(blockedWithBinding))
+        XCTAssertTrue(OnboardingView.pollsAuthentication(blockedWithBinding))
+
+        // OpenCode trial running under status=blocked with alive terminal hides openCodeWays and polls.
+        let blockedWithTerminal = try decodeAuth(#"{"status":"blocked","input_required":false,"terminal":{"alive":true,"screen":"Sign in"}}"#)
+        XCTAssertFalse(OnboardingView.showsOpenCodeWays(blockedWithTerminal))
+        XCTAssertTrue(OnboardingView.pollsAuthentication(blockedWithTerminal))
+
+        // Failure (status=failed or stage=failed under blocked/waiting) returns to openCodeWays and stops polling.
+        let failed = try decodeAuth(#"{"status":"failed","input_required":false,"message":"boom"}"#)
+        XCTAssertTrue(OnboardingView.showsOpenCodeWays(failed))
+        XCTAssertFalse(OnboardingView.pollsAuthentication(failed))
+
+        let failedStage = try decodeAuth(#"{"status":"waiting","input_required":false,"auth_ui":{"schema":"aiterm.auth-ui.v1","stage":"failed","title":"Failed","message":"bad code","binding":null,"url":null,"user_code":null,"input":null,"prompt_digest":null,"choices":[]}}"#)
+        XCTAssertTrue(OnboardingView.showsOpenCodeWays(failedStage))
+        XCTAssertFalse(OnboardingView.pollsAuthentication(failedStage))
+
+        // Authenticated hides openCodeWays and stops polling.
+        let done = try decodeAuth(#"{"status":"authenticated","input_required":false}"#)
+        XCTAssertFalse(OnboardingView.showsOpenCodeWays(done))
+        XCTAssertFalse(OnboardingView.pollsAuthentication(done))
+        XCTAssertFalse(OnboardingView.pollsAuthentication(nil))
+    }
 }
