@@ -145,7 +145,7 @@ test('http-api: GET/PUT/DELETE /api/lattice/charts/:id/repo enforces Owner auth,
   assert.equal((await callApi({ facade: older })).status, 503)
 })
 
-test('integration: real @quolu/lattice@0.142.8 repoBind/repoSync/maintain never clobbers server-hosted .lattice/ files', async t => {
+test('integration: real @quolu/lattice@0.142.9 repoBind/repoSync/maintain never clobbers server-hosted .lattice/ files', async t => {
   const root = await mkdtemp(join(tmpdir(), 'lattice-sync-guard-')); t.after(() => rm(root, { recursive: true, force: true }))
   const bin = join(process.cwd(), 'distribution/lattice/node_modules/@quolu/lattice/bin/lattice.mjs')
   const upstream = join(root, 'upstream'), chartsRoot = join(root, 'charts'), home = join(root, 'home'), stateDir = join(root, 'state')
