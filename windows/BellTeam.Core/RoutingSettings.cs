@@ -171,13 +171,13 @@ internal static class RoutingSettingsTransport
             if (status == (int)HttpStatusCode.Conflict && root.TryGetProperty("routing", out var r) && r.ValueKind == JsonValueKind.Object)
                 conflict = RoutingSettings.Read(r);
         }
-        // Choose message by code only so server text can never echo a secret back.
+        // Choose message by code only so server text can never echo a secret back; apps localize by Code.
         var message = code switch
         {
-            "ROUTING_REVISION_CONFLICT" => "別の端末で設定が更新されました。最新の内容を読み込みました。",
-            "ROUTING_KEY_REQUIRED" => "機能を有効にするには、TypeSafe または Google Gemini の API キーが必要です。",
-            "ROUTING_INPUT_INVALID" => "入力内容が正しくありません。API キーや設定を確かめてください。",
-            _ => status == 404 ? "このサーバーは新しい振り分け設定に対応していません。" : "振り分け専用 AI の設定を保存できませんでした。",
+            "ROUTING_REVISION_CONFLICT" => "Routing settings were updated on another device.",
+            "ROUTING_KEY_REQUIRED" => "A TypeSafe or Google Gemini API key is required to enable routing features.",
+            "ROUTING_INPUT_INVALID" => "Invalid routing settings input.",
+            _ => status == 404 ? "This server does not support unified routing settings." : "Could not save routing settings.",
         };
         return new RoutingSettingsException(message, (HttpStatusCode)status, code, conflict);
     }
