@@ -15,7 +15,7 @@ const channel = createSeatClonesParentChannel(child, { generation, onEffect: asy
 let finished = false, timer
 try {
   await Promise.race([(async () => {
-    await channel.control('initialize', { generation, mode: 'restore', paused: false, release: '' }, 45000)
+    await channel.control('initialize', { generation, mode: 'restore', paused: false }, 45000)
     const ready = await channel.ready
     assert.equal(ready.versionId, null)
     assert.equal(ready.protocolVersion, 1)
