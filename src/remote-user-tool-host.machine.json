@@ -7,7 +7,7 @@
       "tags": [
         "open-ended"
       ],
-      "description": "The stdio host process of one (seat, tool) answers requests. Ends when the relay stops it (DELETE, relaunch or close of the seat, body shutdown) or the process exits.",
+      "description": "The stdio host process of one (seat, tool) answers requests. Ends when the relay stops it (DELETE, relaunch or close of the seat, idle TTL, body shutdown) or the process exits.",
       "on": {
         "STOP": {
           "target": "stopping",
