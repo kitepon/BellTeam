@@ -39,7 +39,7 @@ export const MAX_WRITES = 4
 // Background writes and unblock: a write queued longer is never sent (nobody can read its answer late).
 export const QUEUE_WAIT_MS = 50_000
 // Extension writes keep their place in the lane until sent, however long the lane was busy (L20: a queued ownerTask is not discarded by age).
-const NO_AGE_EXPIRY = new Set(['ownerTask', 'link', 'unlink'])
+const NO_AGE_EXPIRY = new Set(['ownerTask', 'link', 'unlink', 'repoBinding.set', 'repoBinding.delete'])
 // Seat-clone writes: nobody reads their error and they are asked again, so a queue expiry is not an outage.
 const CLONE_WRITES = new Set(['tasks.note', 'tasks.start', 'tasks.release'])
 // A tasks.note still unanswered this long after its IPC deadline is a hung child: above the child chain (120 s + 60 s), below seat-clones' 600 s effect budget.
@@ -232,6 +232,11 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
   }
 
   return {
+    repoBinding: {
+      get: projectId => call('repoBinding.get', { projectId }),
+      set: (projectId, spec) => call('repoBinding.set', { projectId, ...spec }),
+      delete: projectId => call('repoBinding.delete', { projectId }),
+    },
     retention: {
       charts: () => retention('retention.charts', {}),
       list: ({ project_id, before }) => retention('retention.list', { project_id, before }),

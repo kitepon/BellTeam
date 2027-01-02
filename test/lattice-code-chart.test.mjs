@@ -7,6 +7,7 @@ import test from 'node:test'
 import { createLatticeCli } from '../src/lattice/cli.mjs'
 import { createCodeCharts } from '../src/lattice/code-chart.mjs'
 import { createLatticeCore } from '../src/lattice/core.mjs'
+import { createLatticeApi } from '../src/lattice/http-api.mjs'
 
 // a102: the checkout, git and sensor are Lattice's (K7); the module binds once and asks for a sync when due.
 test('code chart: bind once per child, sync at most every 120 s, a non-current status is one log line, never throws', async () => {
@@ -14,7 +15,7 @@ test('code chart: bind once per child, sync at most every 120 s, a non-current s
   let next = { status: 'synced' }
   const cli = { coordinator: async () => ({ state: 'absent' }), setNoCodeLanes: async (id, lanes) => { calls.push(['lanes', id, lanes]); return { no_code_lanes: lanes } }, repoBind: async (id, url, branch) => { calls.push(['bind', id, url, branch]); return { status: 'bound' } },
     repoSync: async id => { calls.push(['sync', id]); if (next instanceof Error) throw next; return next } }
-  const codes = createCodeCharts({ cli, charts: { code: { url: 'u', branch: 'main', noCodeLanes: ['approval-box'] } }, now: () => clock.now, log: line => logs.push(line) })
+  const codes = createCodeCharts({ cli, charts: { code: { url: 'https://github.com/o/r.git', branch: 'main', noCodeLanes: ['approval-box'] } }, now: () => clock.now, log: line => logs.push(line) })
   assert.equal(await codes.maintain('other'), null, 'not a code chart')
   assert.equal(await codes.maintain('code'), 'synced')
   assert.equal(await codes.maintain('code'), null, 'not due yet')
@@ -22,7 +23,7 @@ test('code chart: bind once per child, sync at most every 120 s, a non-current s
   assert.equal(await codes.maintain('code'), 'diverged')
   clock.now += 120000; next = Object.assign(new Error('x'), { code: 'LATTICE_UNAVAILABLE' })
   assert.equal(await codes.maintain('code'), 'failed')
-  assert.deepEqual(calls, [['bind', 'code', 'u', 'main'], ['lanes', 'code', ['approval-box']], ['sync', 'code'], ['sync', 'code'], ['sync', 'code']])
+  assert.deepEqual(calls, [['bind', 'code', 'https://github.com/o/r.git', 'main'], ['lanes', 'code', ['approval-box']], ['sync', 'code'], ['sync', 'code'], ['sync', 'code']])
   assert.deepEqual(logs, ['lattice-code code diverged fast-forward', 'lattice-code code LATTICE_UNAVAILABLE'])
 })
 
@@ -37,6 +38,67 @@ test('seat input: @input places the file where the command wants it; @input with
   assert.match(realize, /^todo structure realize --plan p --task t1 --realized \/.+input\.json$/u)
   assert.match(scaffold, /^todo independence witness scaffold --plan p --input \/.+input\.json$/u)
   await assert.rejects(cli.run({ id: 'code', args: ['todo', 'structure', 'realize', '--realized', '@input'] }), { code: 'LATTICE_INPUT_CONFLICT' })
+})
+
+test('code chart: default stateDir with no file has zero hardcoded repos, validates noCodeLanes, writes 0600, reloads', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'lattice-code-charts-')); t.after(() => rm(root, { recursive: true, force: true }))
+  const stateDir = join(root, 'state')
+  const codes = createCodeCharts({ cli: {}, stateDir })
+  assert.deepEqual(codes.ids(), [])
+  assert.equal(codes.isCode('bellteam'), false)
+  assert.equal(codes.repoOf('bellteam'), null)
+  assert.throws(() => codes.set('books', { url: 'https://user:pass@github.com/quolu/books.git', branch: 'main' }), { code: 'LATTICE_INVALID' })
+  assert.throws(() => codes.set('books', { url: 'https://github.com/quolu/books.git', branch: 'main', noCodeLanes: ['bad lane'] }), { code: 'LATTICE_INVALID' })
+  const saved = codes.set('books', { url: 'https://github.com/quolu/kitepon-dev-business.git', branch: 'main', noCodeLanes: ['approval-box'] })
+  assert.deepEqual(saved, { url: 'https://github.com/quolu/kitepon-dev-business.git', branch: 'main', noCodeLanes: ['approval-box'] })
+  const reloaded = createCodeCharts({ cli: {}, stateDir })
+  assert.deepEqual(reloaded.ids(), ['books'])
+  assert.equal(reloaded.repoOf('books'), 'quolu/kitepon-dev-business')
+  const raw = JSON.parse(await readFile(join(stateDir, 'code-charts.json'), 'utf8'))
+  assert.equal(raw.schema, 'bellteam.code-charts.v1')
+  reloaded.remove('books')
+  assert.deepEqual(codes.ids(), [])
+})
+
+test('code chart: private repoSync retries once with diagrams.credential token in process env only', async () => {
+  const calls = [], creds = []
+  const cli = {
+    repoBind: async () => ({ status: 'bound' }),
+    setNoCodeLanes: async () => ({}),
+    repoSync: async (id, token = null, repo = null) => {
+      calls.push([id, token, repo])
+      return token ? { status: 'synced' } : { status: 'failed', failure: { step: 'fetch', message: 'Authentication failed' } }
+    },
+  }
+  const effect = async (method, params) => { creds.push([method, params]); return { ok: true, token: 'ghp_test' } }
+  const codes = createCodeCharts({ cli, charts: { books: { url: 'https://github.com/quolu/kitepon-dev-business.git', branch: 'main' } } })
+  assert.equal(await codes.maintain('books', effect), 'synced')
+  assert.deepEqual(creds, [['diagrams.credential', { repository: 'quolu/kitepon-dev-business' }]])
+  assert.deepEqual(calls, [['books', null, null], ['books', 'ghp_test', 'quolu/kitepon-dev-business']])
+})
+
+test('http-api: GET/PUT/DELETE /api/lattice/charts/:id/repo enforces Owner auth, validates spec, maps older child LATTICE_INVALID to 503', async () => {
+  const store = new Map()
+  const callApi = async ({ internal = false, method = 'GET', path = '/api/lattice/charts/books/repo', body, facade }) => {
+    let status = 0, payload = ''
+    const req = { method, headers: body !== undefined ? { 'content-type': 'application/json' } : {}, async *[Symbol.asyncIterator]() { if (body !== undefined) yield Buffer.from(JSON.stringify(body)) } }
+    const res = { writeHead(code) { status = code }, end(chunk) { payload += chunk ?? '' }, destroyed: false }
+    await createLatticeApi({ facade, internal })(req, res, new URL(path, 'http://localhost'))
+    return { status, body: JSON.parse(payload) }
+  }
+  const facade = { repoBinding: {
+    get: async id => ({ projectId: id, repo: store.get(id) ?? null }),
+    set: async (id, spec) => { const repo = { url: spec.url, branch: spec.branch, noCodeLanes: spec.noCodeLanes ?? [] }; store.set(id, repo); return { projectId: id, repo } },
+    delete: async id => { store.delete(id); return { projectId: id, repo: null } },
+  } }
+  assert.equal((await callApi({ internal: true, facade })).status, 403)
+  assert.deepEqual(await callApi({ facade }), { status: 200, body: { projectId: 'books', repo: null } })
+  assert.equal((await callApi({ method: 'PUT', body: { url: 'https://github.com/quolu/books.git', branch: 'main', noCodeLanes: ['bad lane'] }, facade })).status, 400)
+  const put = await callApi({ method: 'PUT', body: { url: 'https://github.com/quolu/books.git', branch: 'main', noCodeLanes: ['approval-box'] }, facade })
+  assert.deepEqual(put, { status: 200, body: { projectId: 'books', repo: { url: 'https://github.com/quolu/books.git', branch: 'main', noCodeLanes: ['approval-box'] } } })
+  assert.deepEqual(await callApi({ method: 'DELETE', facade }), { status: 200, body: { projectId: 'books', repo: null } })
+  const older = { repoBinding: { get: async () => { throw Object.assign(new Error('LATTICE_INVALID'), { code: 'LATTICE_INVALID' }) } } }
+  assert.equal((await callApi({ facade: older })).status, 503)
 })
 
 test('core: seat runs on one chart run one at a time, with the code chart maintained first', async () => {

@@ -133,7 +133,7 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
   })
 
   // Every call addresses the chart by id (K8): Lattice resolves it under LATTICE_CHARTS_ROOT; BellTeam never builds the chart path.
-  const envOf = (id, env) => ({ PATH: process.env.PATH, HOME: home, LATTICE_DASHBOARD_AUTOSTART: '0', LATTICE_CHARTS_ROOT: chartsRoot, GIT_CONFIG_NOSYSTEM: '1', ...diagramEnv(),
+  const envOf = (id, env) => ({ PATH: process.env.PATH, HOME: home, LATTICE_DASHBOARD_AUTOSTART: '0', LATTICE_CHARTS_ROOT: chartsRoot, GIT_CONFIG_NOSYSTEM: '1', ...diagramEnv(id),
     ...(id ? { LATTICE_PROJECT_ID: id } : {}), ...env })
   async function host(id, args, env = {}, limitMs, spawnHost = spawnOne) {
     await mkdir(home, { recursive: true, mode: 0o700 })
@@ -288,7 +288,7 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
     // K4 (0.107.0): lanes whose tasks skip the enforced start gates 1-3; the same value again answers `unchanged`.
     setNoCodeLanes: (id, lanes) => hostWrite(id, ['chart', 'set', '--no-code-lane', lanes.join(','), '--json'], {}, undefined, spawnMaintenance),
     repoBind: (id, url, branch) => hostWrite(id, ['chart', 'repo', 'bind', '--url', url, '--branch', branch, '--json'], {}, undefined, spawnMaintenance),
-    repoSync: id => hostWrite(id, ['chart', 'repo', 'sync', '--json'], {}, 120000, spawnMaintenance),
+    repoSync: (id, token = null, repo = null) => hostWrite(id, ['chart', 'repo', 'sync', '--json'], token !== null && repo ? gitAuthEnv(repo, token) : {}, 120000, spawnMaintenance),
     // Owner-lane filing record (README L18): one JSON object. Missing = {}.
     // A symlink or malformed file is moved aside (`.invalid-<ms>`) and starts empty; the body adopts a request already filed for the task by its session_label (L18), so nothing is filed twice.
     // README "Coordinator setting": operator-written, read only (never renamed or rewritten).
@@ -343,10 +343,10 @@ export function createLatticeCli({ bin, chartsRoot = '/srv/bellteam/state/lattic
       return moved
     },
     // README "Diagram gate": one listed repository into its bare store; the exit code and Lattice's refusal code. No chart is read.
-    async fetchDiagrams(repo, seconds, token = null) {
+    async fetchDiagrams(repo, seconds, token = null, extraEnv = {}) {
       await mkdir(home, { recursive: true, mode: 0o700 })
       const { exitCode, stderr } = await spawnOne(['diagrams', 'fetch', '--repo', repo, '--limit-seconds', String(seconds), '--json'], home,
-        envOf(null, token === null ? {} : gitAuthEnv(repo, token)), (seconds + 5) * 1000)
+        envOf(null, { ...extraEnv, ...(token === null ? {} : gitAuthEnv(repo, token)) }), (seconds + 5) * 1000)
       let code
       try { code = JSON.parse(stderr.trim().split('\n').at(-1)).code } catch {}
       return { exitCode, ...(typeof code === 'string' && { code }) }

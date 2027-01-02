@@ -1,8 +1,8 @@
 export const LATTICE_PROTOCOL_VERSION = 1
 export const LATTICE_STATE_COMPATIBILITY = Object.freeze({ state: 'none' })
-export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'tasks.note', 'tasks.start', 'tasks.release', 'retention.charts', 'retention.list', 'retention.export', 'retention.remove'])
+export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'tasks.note', 'tasks.start', 'tasks.release', 'retention.charts', 'retention.list', 'retention.export', 'retention.remove', 'repoBinding.get', 'repoBinding.set', 'repoBinding.delete'])
 // Roots that never wait behind a write lane (README L3, L20): chart reads and the extension's L20 observations, so a receipt is readable while its write is queued or running.
-export const LATTICE_READ_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'retention.charts', 'retention.list', 'retention.export'])
+export const LATTICE_READ_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'retention.charts', 'retention.list', 'retention.export', 'repoBinding.get'])
 export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'turns.lastEndedAt', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards', 'processWaits.taskEnded', 'schedules.selfRemoved', 'clones.held', 'clones.dispatch', 'clones.leaseOf', 'clones.bind', 'clones.confirm', 'clones.unbind', 'aiControl.read', 'diagrams.credential', 'lane.release'])
 // A seat clone's session (seat-clones README §3): any name of at most 64 characters ending -clone-<12 hex>.
 export const CLONE_SESSION = /^.{0,45}-clone-[0-9a-f]{12}$/u
@@ -46,6 +46,27 @@ const strOrNull = value => value === null || str(value)
 const list = (value, each) => Array.isArray(value) && value.every(each)
 const count = value => Number.isInteger(value) && value >= 0
 const validId = value => str(value) && LATTICE_PROJECT_ID.test(value)
+// Per-chart repo binding validation shared by HTTP API, IPC protocol, and code-chart.mjs (C2c).
+export const VALID_NO_CODE_LANE = /^[0-9A-Za-z][0-9A-Za-z._-]*$/u
+export function validRepoUrl(value) {
+  if (typeof value !== 'string' || !value.length || value.length > 512 || value.startsWith('-') || /[\s\x00-\x1f\x7f]/u.test(value)) return false
+  try {
+    const parsed = new URL(value)
+    return parsed.protocol === 'https:' && parsed.username === '' && parsed.password === '' && Boolean(parsed.hostname) && parsed.pathname.length > 1
+  } catch { return false }
+}
+export function validRepoBranch(value) {
+  return typeof value === 'string' && value.length >= 1 && value.length <= 200 && !value.startsWith('-')
+    && !/[\s\x00-\x1f\x7f~^:?*[\\]/u.test(value) && !value.includes('..') && !value.includes('@{') && !value.endsWith('.') && !value.endsWith('.lock') && !value.endsWith('/')
+}
+export function validRepoSpec(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  if (!validRepoUrl(value.url) || !validRepoBranch(value.branch)) return false
+  if (value.noCodeLanes !== undefined && (!Array.isArray(value.noCodeLanes) || !value.noCodeLanes.every(lane => typeof lane === 'string' && VALID_NO_CODE_LANE.test(lane)))) return false
+  return true
+}
+const repoBindingValue = value => latticeObject(value, ['projectId', 'repo']) && validId(value.projectId)
+  && (value.repo === null || (latticeObject(value.repo, ['url', 'branch', 'noCodeLanes']) && validRepoSpec(value.repo) && Array.isArray(value.repo.noCodeLanes)))
 // A Lattice plan key or task id as the Owner-task port takes it (README L20).
 const validRef = value => str(value) && /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(value)
 const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -109,6 +130,10 @@ export function validateLatticeRequest(method, params, context) {
   else if (method === 'nudge') {
     // {} = the child applies the reminder switches itself (README L13).
     check(latticeObject(params, [], ['projectIds']) && (!('projectIds' in params) || list(params.projectIds, validId) && new Set(params.projectIds).size === params.projectIds.length))
+  } else if (method === 'repoBinding.get' || method === 'repoBinding.delete') { check(latticeObject(params, ['projectId'])); project(params.projectId) }
+  else if (method === 'repoBinding.set') {
+    check(latticeObject(params, ['projectId', 'url', 'branch'], ['noCodeLanes']) && validRepoSpec(params))
+    project(params.projectId)
   } else if (method === 'unblock') { check(latticeObject(params, ['projectId', 'stopId']) && str(params.stopId) && LATTICE_STOP_ID.test(params.stopId)); project(params.projectId) }
   else if (method === 'chart') { check(latticeObject(params, ['projectId'])); project(params.projectId) }
   // A history page (README L24): `before` is a previous page's opaque `next` or null; a page holds at most 100 cards.
@@ -300,6 +325,7 @@ export function validateLatticeResult(method, value) {
     && str(value.at) && list(value.charts, summary))
   else if (method === 'chart') need(snapshot(value))
   else if (method === 'history') need(historyPage(value))
+  else if (method.startsWith('repoBinding.')) need(repoBindingValue(value))
   else if (method.startsWith('retention.')) need(retentionResult(method, value))
   else if (method === 'refresh') need(latticeObject(value, ['snapshots', 'nextRefreshMs']) && list(value.snapshots, snapshot) && count(value.nextRefreshMs))
   else if (method === 'tasks.state') need(latticeObject(value, ['states']) && plain(value.states) && Object.values(value.states).every(state => state === 'unknown'
