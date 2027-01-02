@@ -108,6 +108,14 @@ test('core: a survive item goes to the run host (no fallback), a stop or revoke 
   assert.deepEqual(await revoke(UNIT), ['run cloudflared'])
   runHost.list = async () => { throw new Error('RUN_HOST_VERSION') }
   assert.deepEqual(await revoke('/home/kite/other'), ['run cloudflared'])
+  // a flush of everything reaches the hosted runs too; an import ends the ones it stops
+  runHost.list = async () => live
+  const admin = async (verb, args) => { stops.length = 0; await core.admin('bot-x', verb, args); await new Promise(r => setTimeout(r, 20)); return stops }
+  assert.deepEqual(await admin('flush', {}), ['run cloudflared'])
+  store.policy.units[UNIT].grants = [{ command: 'run cloudflared' }]
+  assert.deepEqual(await admin('import', { host: 'main-server', policy: { bots: [] } }), [])
+  assert.deepEqual(await admin('import', { host: 'main-server', policy: { bots: [], stopped: ['run cloudflared'] } }), ['run cloudflared'])
+  store.policy.stopped = []
   const none = createAuthCore({ store, items, audit: l => lines.push(l), roots: () => ({}) })
   store.policy.units[UNIT].grants = [{ command: 'run cloudflared' }]
   assert.equal((await none.run({ name: 'cloudflared', via: 'host-socket', cwd: UNIT, unit: UNIT, stream: '/s/runs/z.sock' })).outcome, 'error') // no run host configured: refused, never run inside the child

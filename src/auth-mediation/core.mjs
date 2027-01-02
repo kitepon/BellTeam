@@ -27,8 +27,10 @@ const REFUSALS = { stopped: 'This command is stopped by the operator.', denied: 
 
 // store: {read, write}; items: createItemCache; audit: line => Promise; roots: () => {botId: absoluteRoot}.
 export function createAuthCore({ directEntry: entryDeps = null, store, items: itemCache, tokenState = null, runner = startRun, runHost = null, audit, roots, now = () => new Date(), realpath = fsRealpath, fetchImpl = fetch, httpIdleMs, mailConnect, imapConnect, vendorHost = () => Promise.reject(Object.assign(new Error('VENDOR_HOST'), { sent: false })) }) {
-  // A flush (stop, revoke, flush, a new token) also drops the OAuth tokens the http op keeps in memory: the key is a hash of the item, so all of them go (cost: one new token).
-  const items = { ...itemCache, get: (...a) => itemCache.get(...a), drop: name => { itemCache.flush(name); forgetTokens() }, flush: name => { items.drop(name); stopRuns(name); void runHost?.stop(name).catch(() => {}) } }
+  // A flush (stop, flush) and every policy change also drop the OAuth tokens the http op keeps in memory: the key is a hash of the item, so all of them go (cost: one new token).
+  const items = { ...itemCache, get: (...a) => itemCache.get(...a), drop: name => { itemCache.flush(name); forgetTokens() }, flush: name => { items.drop(name); stopRuns(name); void stopHosted(name).catch(() => {}) } }
+  // A flush of everything names no item, and the run host takes one item per stop: ask it what lives.
+  const stopHosted = async name => { if (!runHost) return; for (const item of name ? [name] : (await runHost.list()).map(live => live.item)) await runHost.stop(item) }
   // Does the caller who started a run still hold the grant? The one judgement of a revoke and of the run-host reconcile.
   const holds = (policy, holder, item, at) => { let h = null; try { h = JSON.parse(holder) } catch {} return !!h?.caller && authorize(policy, h.caller, item, h.cwd, at) === 'granted' }
   // An audit failure never refuses a request (the diagnostic is the caller's); it is swallowed here by design.
@@ -119,10 +121,9 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     else return { outcome: 'error', error: 'Unknown verb.' }
     await store.write(policy)
     // Live runs end by the verb (README F9): stop ends all of the command's, revoke only those whose caller lost the grant, grant and resume none.
-    if (args.command) {
-      if (verb === 'stop') items.flush(args.command)
-      else { items.drop(args.command); if (verb === 'revoke') endRevoked(policy, args.command) }
-    }
+    if (verb === 'stop') items.flush(args.command)
+    else if (verb === 'import') { items.drop(); endRevoked(policy) } // an import can stop commands and narrow grants of any item
+    else if (args.command) { items.drop(args.command); if (verb === 'revoke') endRevoked(policy, args.command) }
     record(base(), verb, { target: args.bot ?? args.unit ?? (args.device && entryKey(args)), expires: args.expires, grant_cwd: args.cwd, decision, entry: verb === 'entry.set' ? policy.entry : undefined })
     return { outcome: 'ok', ...result }
   }
@@ -233,12 +234,13 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
       return { outcome: 'granted' }
     } catch (error) { record(rec, 'error', { cache: found.hit ? 'hit' : 'miss' }); return { outcome: 'error', error: error?.code === 'RUN_REFUSED' ? error.message : 'The run failed.' } }
   }
+  // Ends the live runs (of one item, or of all) whose caller no longer holds the grant. The host holds one caller's survive run per item (attachRun), so its stop by item is exact.
   function endRevoked(policy, item) {
     const at = now().getTime()
-    stopRuns(item, holder => !holds(policy, holder, item, at))
+    stopRuns(item, (holder, ran) => !holds(policy, holder, ran, at))
     if (runHost) void (async () => {
-      try { for (const live of await runHost.list()) if (live.item === item && !holds(policy, live.holder, item, at)) await runHost.stop(item) }
-      catch { await runHost.stop(item) } // a host that cannot be listed (RUN_HOST_VERSION) still takes a stop: a revoke is never lost
+      try { for (const live of await runHost.list()) if ((!item || live.item === item) && !holds(policy, live.holder, live.item, at)) await runHost.stop(live.item) }
+      catch { for (const name of item ? [item] : policy.stopped) await runHost.stop(name) } // a host that cannot be listed (RUN_HOST_VERSION) still takes a stop: a revoke is never lost
     })().catch(() => {})
   }
   // Survive runs (F25) live on without the child. Each time the child serves a run, and once at its start: write the host's end records into the audit, and stop every live run whose
