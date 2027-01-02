@@ -1,7 +1,7 @@
 // Read-only read_diagrams backend (docs/architecture/modules/lattice/README.md, d2a-flora-design, Eternity a0 C1/C2/C3/C4/C6).
 // Fast path (<50 ms): reads cached diagram-snapshots/<projectId>.json.
 // Live path (non-HEAD ref or check): public HTTPS or uid-1001 credential-free git bundle -> uid-1000 detached process-group wrapper inside bellteam-seat-exec.
-import { spawn } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { chmod, mkdir, rename, rm, rmdir } from 'node:fs/promises'
@@ -249,7 +249,7 @@ export function isRepoAdmitted(repo, { codeCharts, diagramGate, allowedOwners = 
 
 export function createReadDiagrams({ cli, codeCharts, diagramGate, root = process.env.BELLTEAM_ROOT ?? '/srv/bellteam',
   stateDir = join(root, 'state', 'lattice-module'), tool = DIAGRAMS_BIN, run = runAsSeatGroup, bundle = createBundle,
-  allowedOwners = parseAllowedOwners(process.env.BELLTEAM_DIAGRAM_ALLOWED_OWNERS), log = () => {} }) {
+  allowedOwners = parseAllowedOwners(process.env.BELLTEAM_DIAGRAM_ALLOWED_OWNERS), log = () => {}, tip = null }) {
   const snapshotsDir = join(stateDir, 'diagram-snapshots')
   const bundlesDir = join(root, 'state', 'diagram-bundles')
   const storesDir = join(stateDir, 'diagram-stores')
@@ -279,6 +279,14 @@ export function createReadDiagrams({ cli, codeCharts, diagramGate, root = proces
     return cli.fetchDiagrams(repository, 120, token, extraEnv)
   }
 
+  // The branch tip after a fetch of the store; null when it cannot be told.
+  async function storeTip(repository, branch, tokens) {
+    if ((await fetchStore(repository, tokens)).exitCode !== 0) return null
+    const store = diagramGate?.store ? diagramGate.store(repository) : join(storesDir, `${repository.toLowerCase()}.git`)
+    return new Promise(resolve => execFile('git', ['-C', store, 'rev-parse', '--verify', '-q', '--end-of-options', `refs/remotes/origin/${branch}^{commit}`],
+      { env: { PATH: '/usr/local/bin:/usr/bin:/bin', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null' }, timeout: 10_000 }, (error, stdout) => resolve(error ? null : stdout.trim())))
+  }
+
   return {
     resolveRepo(params) {
       if (params.project) {
@@ -303,7 +311,9 @@ export function createReadDiagrams({ cli, codeCharts, diagramGate, root = proces
       if (['summary', 'show', 'file'].includes(params.action) && projectId) {
         const snapPath = join(snapshotsDir, `${projectId}.json`)
         const cached = await readSnapshot(snapPath, repo)
-        if (cached && (!params.ref || params.ref.toLowerCase() === cached.value.commit.toLowerCase())) {
+        // Nothing builds on a timer, so without `ref` the cache serves only while it is the branch tip.
+        const wanted = cached && (params.ref ?? await (tip ?? storeTip)(repo, defaultBranch, tokens))
+        if (cached && wanted?.toLowerCase() === cached.value.commit.toLowerCase()) {
           return formatFromSnapshot(cached.value, params, { source: 'snapshot' })
         }
       }

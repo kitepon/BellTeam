@@ -19,6 +19,8 @@
   "component.diagnostics.description": "Thu thập các vấn đề do tính năng báo cáo và ghi lại để điều tra.",
   "component.work-graph.name": "Sơ đồ quan hệ",
   "component.work-graph.description": "Biến các Member đang làm việc và yêu cầu giữa các Bot thành dữ liệu cho sơ đồ.",
+  "component.diagram-view.name": "Thẻ sơ đồ",
+  "component.diagram-view.description": "Cung cấp cho thẻ sơ đồ của biểu đồ các sơ đồ thiết kế có đánh dấu tiến độ công việc.",
   "component.lattice.name": "Bảng tiến độ Lattice",
   "component.lattice.description": "Lưu bảng tiến độ theo từng dự án và chuyển đến công cụ của các phiên và màn hình ứng dụng.",
   "component.approval-box-extension.name": "Phần mở rộng Approval Box",

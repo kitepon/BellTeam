@@ -19,6 +19,8 @@
   "component.diagnostics.description": "Reúne los problemas notificados por las funciones y los registra para investigarlos.",
   "component.work-graph.name": "Mapa de relaciones",
   "component.work-graph.description": "Convierte las solicitudes entre miembros y Bots en datos para un diagrama.",
+  "component.diagram-view.name": "Pestaña de diagramas",
+  "component.diagram-view.description": "Entrega a la pestaña de diagramas de un plan los diagramas de diseño con el avance del trabajo marcado.",
   "component.lattice.name": "Cronograma de Lattice",
   "component.lattice.description": "Guarda el cronograma de cada proyecto y lo entrega a las herramientas de las sesiones y a las pantallas de la app.",
   "component.approval-box-extension.name": "Extensión de Approval Box",

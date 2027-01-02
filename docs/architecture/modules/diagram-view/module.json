@@ -1,0 +1,16 @@
+{
+  "owner": "アークレンジャー・ピンク",
+  "botId": "bot-4943df61",
+  "external": false,
+  "source": [
+    "src/diagram-view/",
+    "src/diagram-view-protocol.mjs",
+    "src/diagram-view-ipc.mjs",
+    "src/diagram-view-dispatcher.mjs",
+    "src/diagram-view-entry.mjs",
+    "scripts/probe-diagram-view-runtime.mjs",
+    "test/diagram-view.test.mjs",
+    "test/diagram-view-ipc.test.mjs",
+    "test/fixtures/diagram-view-child.mjs"
+  ]
+}

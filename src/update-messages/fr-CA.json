@@ -19,6 +19,8 @@
   "component.diagnostics.description": "Rassemble les problèmes signalés par les fonctionnalités et les enregistre pour investigation.",
   "component.work-graph.name": "Graphe de relations",
   "component.work-graph.description": "Transforme les membres au travail et les demandes entre bots en données de diagramme.",
+  "component.diagram-view.name": "Onglet des diagrammes",
+  "component.diagram-view.description": "Fournit à l’onglet des diagrammes d’un plan les diagrammes de conception annotés de l’avancement du travail.",
   "component.lattice.name": "Planning Lattice",
   "component.lattice.description": "Conserve le planning de chaque projet et le transmet aux outils des sessions et aux écrans de l'application.",
   "component.approval-box-extension.name": "Extension Approval Box",

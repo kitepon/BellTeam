@@ -19,6 +19,8 @@
   "component.diagnostics.description": "收集各功能报告的问题，并记录下来以供调查。",
   "component.work-graph.name": "关系图",
   "component.work-graph.description": "把工作中的成员与 Bot 之间的请求制成图表数据并提供。",
+  "component.diagram-view.name": "图纸标签页",
+  "component.diagram-view.description": "为进度图的图纸标签页提供标注了工作进展的设计图。",
   "component.lattice.name": "Lattice 工序表",
   "component.lattice.description": "保管各项目的工序表，并提供给席位的工具和应用画面。",
   "component.approval-box-extension.name": "Approval Box 扩展",

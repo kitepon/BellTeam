@@ -32,7 +32,7 @@ TERMINAL = {'completed', 'failed'}
 JOB_MACHINE = json.loads(Path(__file__).with_name('update-job.machine.json').read_text())
 JOB_STATES = list(JOB_MACHINE['states'])
 JOB_RETAIN = 256
-MODULES = {'web-gateway', 'notifications', 'members', 'memory', 'usage', 'diagnostics', 'conversation', 'execution', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones'}
+MODULES = {'web-gateway', 'notifications', 'members', 'memory', 'usage', 'diagnostics', 'conversation', 'execution', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones', 'diagram-view'}
 # Z-b2 fixed runtime targets; same set as runtime_update.COMPONENTS (docs/architecture/modules/runtime/runtime-updates.md).
 RUNTIMES = {'runtime-aiterm-mcp', 'runtime-codex', 'runtime-claude-code', 'runtime-throughline'}
 POINTERS = ['current.json', 'module-current.json', 'runtime-current.json', 'memory-limit-current.json', 'companion-current.json']

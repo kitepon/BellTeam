@@ -19,6 +19,8 @@
   "component.diagnostics.description": "Verzamelt door functies gemelde problemen en legt ze vast voor onderzoek.",
   "component.work-graph.name": "Relatiediagram",
   "component.work-graph.description": "Zet werkende Members en verzoeken tussen Bots om in gegevens voor een diagram.",
+  "component.diagram-view.name": "Tabblad Diagrammen",
+  "component.diagram-view.description": "Levert het tabblad Diagrammen van een planning ontwerpdiagrammen met de voortgang van het werk erop.",
   "component.lattice.name": "Lattice-werkschema",
   "component.lattice.description": "Bewaart het werkschema per project en levert het aan de hulpmiddelen van de sessies en aan de app.",
   "component.approval-box-extension.name": "Approval Box-extensie",

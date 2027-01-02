@@ -19,6 +19,8 @@
   "component.diagnostics.description": "Zbiera problemy zgłoszone przez funkcje i zapisuje je do analizy.",
   "component.work-graph.name": "Diagram powiązań",
   "component.work-graph.description": "Zamienia pracujących Member i prośby między Bot na dane do diagramu.",
+  "component.diagram-view.name": "Karta diagramów",
+  "component.diagram-view.description": "Dostarcza karcie diagramów w harmonogramie diagramy projektowe z zaznaczonym postępem prac.",
   "component.lattice.name": "Harmonogram Lattice",
   "component.lattice.description": "Przechowuje harmonogram prac według projektów i dostarcza go narzędziom sesji oraz ekranom aplikacji.",
   "component.approval-box-extension.name": "Rozszerzenie Approval Box",

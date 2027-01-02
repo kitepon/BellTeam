@@ -19,6 +19,8 @@
   "component.diagnostics.description": "ಫೀಚರ್‌ಗಳು ವರದಿ ಮಾಡಿದ ಸಮಸ್ಯೆಗಳನ್ನು ಸಂಗ್ರಹಿಸಿ ತನಿಖೆಗಾಗಿ ದಾಖಲಿಸುತ್ತದೆ.",
   "component.work-graph.name": "ಸಂಬಂಧ ಚಿತ್ರ",
   "component.work-graph.description": "ಕೆಲಸ ಮಾಡುತ್ತಿರುವ ಸದಸ್ಯರು ಮತ್ತು Bot ನಡುವಿನ ಕೋರಿಕೆಗಳನ್ನು ಚಿತ್ರದ ಡೇಟಾ ಆಗಿ ತಲುಪಿಸುತ್ತದೆ.",
+  "component.diagram-view.name": "ರೇಖಾಚಿತ್ರ ಟ್ಯಾಬ್",
+  "component.diagram-view.description": "ಚಾರ್ಟ್‌ನ ರೇಖಾಚಿತ್ರ ಟ್ಯಾಬ್‌ಗೆ ಕೆಲಸದ ಪ್ರಗತಿ ಗುರುತಿಸಿದ ವಿನ್ಯಾಸ ರೇಖಾಚಿತ್ರಗಳನ್ನು ಒದಗಿಸುತ್ತದೆ.",
   "component.lattice.name": "Lattice ಪ್ರಕ್ರಿಯೆ ಪಟ್ಟಿ",
   "component.lattice.description": "ಪ್ರಾಜೆಕ್ಟ್ ಪ್ರಕಾರ ಪ್ರಕ್ರಿಯೆ ಪಟ್ಟಿಗಳನ್ನು ಉಳಿಸಿ, ಸೀಟ್‌ನ ಸಾಧನಗಳಿಗೆ ಮತ್ತು ಆ್ಯಪ್‌ನ ಪರದೆಗಳಿಗೆ ತಲುಪಿಸುತ್ತದೆ.",
   "component.approval-box-extension.name": "Approval Box ವಿಸ್ತರಣೆ",

@@ -1,0 +1,5 @@
+#define MODULE_NAME "diagram-view"
+#define MODULE_ENTRY "diagram-view-entry"
+#define MODULE_ERROR "DIAGRAM_VIEW_ADMISSION_FAILED"
+#define MODULE_STATE_ENV "DIAGRAM_VIEW_STATE"
+#include "module-start.c"

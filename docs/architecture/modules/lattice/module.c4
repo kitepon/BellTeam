@@ -12,6 +12,7 @@ model {
     p_protocol = port 'lattice-protocol (methods, effects and their checks, shared with the body and distribution)' { metadata { entry 'src/lattice-protocol.mjs' } }
     p_child = port 'lattice-child (the child process runtime loads and its channel)' { metadata { entry ['src/lattice-entry.mjs', 'src/lattice-ipc.mjs'] } }
     p_read_diagrams = port 'read-diagrams (read-only summary/show/file/check backend for read_diagrams MCP; d2a-flora-design)' { metadata { entry 'src/lattice/read-diagrams.mjs#createReadDiagrams' } }
+    p_diagram_feed = port 'lattice-diagram-feed (diagrams.feed, diagrams.build, onChange; through the facade of the body; design d2)' { metadata { entry 'src/lattice/core.mjs#createLatticeCore' } }
 
     body = part 'Body side' {
       description 'Seat tool, app API, write gates and BellTeam-side settings in the body'
@@ -259,6 +260,17 @@ views {
     lattice.diagram -> lattice.diagramBundles 'credential-free git bundle (private repository)'
     lattice.diagram -> system.p_programs 'git fetch, /usr/local/bin/diagrams snapshot'
     lattice.diagram -> lattice.snapshot 'diagram-snapshots/<projectId>.json'
+  }
+
+  dynamic view lattice_diagram_feed {
+    title 'Chart event to diagram build and feed (diagram-view)'
+    lattice.body -> lattice.child 'IPC: accepted write, repoBinding.set, diagrams.build, diagrams.feed'
+    lattice.child -> lattice.core 'root call'
+    lattice.core -> lattice.diagram 'queue one build per chart of the repository'
+    lattice.diagram -> system.p_programs 'git fetch, /usr/local/bin/diagrams snapshot'
+    lattice.diagram -> lattice.snapshot 'diagram-snapshots/<projectId>.json'
+    lattice.core -> lattice.runner 'todo independence witness list --json'
+    lattice.body <- lattice.child 'bellteam.lattice-diagram-feed.v1'
   }
 
   dynamic view lattice_read_diagrams {

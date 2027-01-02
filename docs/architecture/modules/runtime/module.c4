@@ -6,7 +6,7 @@ model {
     p_seat_process = port 'seat-process' { metadata { entry ['src/seat-process.mjs', 'src/seat-command.mjs'] } }
     p_project_files = port 'project-files' { metadata { entry ['src/members-project-files.mjs', 'src/project-docs.mjs', 'src/bot-environment.mjs'] } }
     p_cli_registration = port 'cli-registration' { metadata { entry ['src/harness-config.mjs', 'src/harness-entries.mjs#opencodePluginFiles', 'src/aiterm-hooks.mjs', 'src/usage-cli-effects.mjs'] } }
-    p_module_runner = port 'module-runner' { metadata { entry ['src/module-ipc.mjs', 'src/module-locks.mjs', 'src/module-process.mjs', 'src/module-release.mjs', 'src/notifications-ipc.mjs', 'src/work-graph-locks.mjs', 'src/module-streams.mjs', 'src/module-child-restart.mjs', 'src/module-ready-probe.mjs', 'src/module-exchange-diagnostic.mjs', 'src/conversation-ipc.mjs', 'src/diagnostics-locks.mjs', 'src/lattice-locks.mjs', 'src/usage-locks.mjs'] } }
+    p_module_runner = port 'module-runner' { metadata { entry ['src/module-ipc.mjs', 'src/module-locks.mjs', 'src/module-process.mjs', 'src/module-release.mjs', 'src/notifications-ipc.mjs', 'src/work-graph-locks.mjs', 'src/module-streams.mjs', 'src/module-child-restart.mjs', 'src/module-ready-probe.mjs', 'src/module-exchange-diagnostic.mjs', 'src/conversation-ipc.mjs', 'src/diagnostics-locks.mjs', 'src/lattice-locks.mjs', 'src/usage-locks.mjs', 'src/diagram-view-locks.mjs'] } }
     p_update = port 'update' { metadata { entry 'scripts/runtime_update.py' } }
     p_process_wait_host = port 'process-wait-host' { metadata { entry 'src/seat-process.mjs#createSeatProcessRunner' } }
     p_mcp_inventory = port 'mcp-inventory' { metadata { entry 'src/mcp-inventory.mjs' } }
@@ -36,16 +36,16 @@ model {
       metadata { source ['src/resume-policy.mjs', 'src/resume-pipe.mjs', 'src/resume-storage.mjs', 'src/resume-boot.mjs', 'src/resume-install-plan.mjs', 'src/aiterm-state-compat.mjs', 'src/run-resume-store.mjs', 'src/runtime-resume.mjs', 'distribution/server/install-resume-state.sh', 'scripts/verify-resume-runtime.py'] }
     }
     runner = part 'Shared module runner' {
-      metadata { source ['src/module-ipc.mjs', 'src/module-locks.mjs', 'src/module-process.mjs', 'src/module-child-restart.mjs', 'src/module-exchange-diagnostic.mjs', 'src/module-release.mjs', 'src/module-streams.mjs', 'src/module-ready-probe.mjs', 'src/notifications-locks.mjs', 'src/usage-locks.mjs', 'src/diagnostics-locks.mjs', 'src/members-locks.mjs', 'src/conversation-locks.mjs', 'src/work-graph-locks.mjs', 'src/lattice-locks.mjs', 'scripts/module-start.c'] }
+      metadata { source ['src/module-ipc.mjs', 'src/module-locks.mjs', 'src/module-process.mjs', 'src/module-child-restart.mjs', 'src/module-exchange-diagnostic.mjs', 'src/module-release.mjs', 'src/module-streams.mjs', 'src/module-ready-probe.mjs', 'src/notifications-locks.mjs', 'src/usage-locks.mjs', 'src/diagnostics-locks.mjs', 'src/members-locks.mjs', 'src/conversation-locks.mjs', 'src/work-graph-locks.mjs', 'src/lattice-locks.mjs', 'src/diagram-view-locks.mjs', 'scripts/module-start.c'] }
     }
     children = part 'Parent side of each module child' {
-      metadata { source ['src/memory-process.mjs', 'src/notifications-process.mjs', 'src/notifications-ipc.mjs', 'src/members-process.mjs', 'src/members-ipc.mjs', 'src/members-runtime-effects.mjs', 'src/conversation-process.mjs', 'src/conversation-ipc.mjs', 'src/conversation-assets.mjs', 'src/usage-process.mjs', 'src/diagnostics-process.mjs', 'src/lattice-process.mjs', 'src/work-graph-process.mjs', 'src/approval-box-parent-process.mjs', 'src/approval-box-parent-effects.mjs', 'src/auth-mediation-process.mjs', 'src/auth-mediation-effects.mjs', 'src/auth-mediation-relay.mjs', 'src/execution-loader.mjs', 'src/execution-adoption.mjs', 'src/gemini-web-mount.mjs', 'scripts/notifications-start.c', 'scripts/conversation-start.c', 'scripts/usage-start.c', 'scripts/diagnostics-start.c', 'scripts/work-graph-start.c', 'scripts/lattice-start.c', 'scripts/approval-box-extension-start.c', 'scripts/auth-mediation-start.c'] }
+      metadata { source ['src/memory-process.mjs', 'src/notifications-process.mjs', 'src/notifications-ipc.mjs', 'src/members-process.mjs', 'src/members-ipc.mjs', 'src/members-runtime-effects.mjs', 'src/conversation-process.mjs', 'src/conversation-ipc.mjs', 'src/conversation-assets.mjs', 'src/usage-process.mjs', 'src/diagnostics-process.mjs', 'src/lattice-process.mjs', 'src/work-graph-process.mjs', 'src/diagram-view-process.mjs', 'src/approval-box-parent-process.mjs', 'src/approval-box-parent-effects.mjs', 'src/auth-mediation-process.mjs', 'src/auth-mediation-effects.mjs', 'src/auth-mediation-relay.mjs', 'src/execution-loader.mjs', 'src/execution-adoption.mjs', 'src/gemini-web-mount.mjs', 'scripts/notifications-start.c', 'scripts/conversation-start.c', 'scripts/usage-start.c', 'scripts/diagnostics-start.c', 'scripts/work-graph-start.c', 'scripts/diagram-view-start.c', 'scripts/lattice-start.c', 'scripts/approval-box-extension-start.c', 'scripts/auth-mediation-start.c'] }
     }
     gateway = part 'Web gateway and module releases: install and read' {
       metadata { source ['src/web-gateway-release.mjs', 'src/web-gateway-install-plan.mjs', 'scripts/install-web-gateway-release.py'] }
     }
     release = part 'Module releases: install, verify, probe' {
-      metadata { source ['src/members-release.mjs', 'src/memory-release.mjs', 'src/notifications-release.mjs', 'src/members-install-plan.mjs', 'src/memory-install-plan.mjs', 'src/notifications-install-plan.mjs', 'src/conversation-install-plan.mjs', 'src/usage-install-plan.mjs', 'src/execution-install-plan.mjs', 'src/diagnostics-install-plan.mjs', 'src/lattice-install-plan.mjs', 'src/work-graph-install-plan.mjs', 'scripts/install-members-release.py', 'scripts/install-memory-release.py', 'scripts/install-notifications-release.py', 'scripts/install-conversation-release.py', 'scripts/install-usage-release.py', 'scripts/install-execution-release.py', 'scripts/install-diagnostics-release.py', 'scripts/install-lattice-release.py', 'scripts/install-work-graph-release.py', 'scripts/install-approval-box-extension-release.py', 'scripts/install-auth-mediation-release.py', 'scripts/verify-work-graph.py', 'scripts/verify-lattice.py', 'scripts/verify-approval-box-extension.py', 'scripts/verify-auth-mediation.py', 'scripts/verify-runtime.py', 'scripts/runtime_update.py', 'scripts/probe-members-runtime.mjs', 'scripts/probe-notifications-runtime.mjs'] }
+      metadata { source ['src/members-release.mjs', 'src/memory-release.mjs', 'src/notifications-release.mjs', 'src/members-install-plan.mjs', 'src/memory-install-plan.mjs', 'src/notifications-install-plan.mjs', 'src/conversation-install-plan.mjs', 'src/usage-install-plan.mjs', 'src/execution-install-plan.mjs', 'src/diagnostics-install-plan.mjs', 'src/lattice-install-plan.mjs', 'src/work-graph-install-plan.mjs', 'src/diagram-view-install-plan.mjs', 'scripts/install-diagram-view-release.py', 'scripts/verify-diagram-view.py', 'scripts/install-members-release.py', 'scripts/install-memory-release.py', 'scripts/install-notifications-release.py', 'scripts/install-conversation-release.py', 'scripts/install-usage-release.py', 'scripts/install-execution-release.py', 'scripts/install-diagnostics-release.py', 'scripts/install-lattice-release.py', 'scripts/install-work-graph-release.py', 'scripts/install-approval-box-extension-release.py', 'scripts/install-auth-mediation-release.py', 'scripts/verify-work-graph.py', 'scripts/verify-lattice.py', 'scripts/verify-approval-box-extension.py', 'scripts/verify-auth-mediation.py', 'scripts/verify-runtime.py', 'scripts/runtime_update.py', 'scripts/probe-members-runtime.mjs', 'scripts/probe-notifications-runtime.mjs'] }
     }
     moduleUpdate = part 'Host module update service' {
       metadata { source ['scripts/module-update-service.py', 'scripts/module-update-compose.mjs', 'scripts/module-worker-termination.py'] }
@@ -271,6 +271,9 @@ model {
   runtime.runner -[wire]-> work-graph.p_work_graph 'starts the fixed entry; private IPC' {
     metadata { caller 'src/module-process.mjs#createModuleProcess' callee 'src/work-graph-entry.mjs' }
   }
+  runtime.runner -[wire]-> diagram-view.p_diagram_view 'starts the fixed entry; private IPC' {
+    metadata { caller 'src/module-process.mjs#createModuleProcess' callee 'src/diagram-view-entry.mjs' }
+  }
   runtime.runner -[wire]-> lattice.p_child 'starts the fixed entry; private IPC' {
     metadata { caller 'src/module-process.mjs#createModuleProcess' callee 'src/lattice-entry.mjs' }
   }
@@ -310,6 +313,7 @@ model {
   runtime.children -[calls]-> usage.p_child
   runtime.children -[calls]-> usage.p_notify
   runtime.children -[calls]-> work-graph.p_work_graph
+  runtime.children -[calls]-> diagram-view.p_diagram_view
   runtime.cli -[calls]-> distribution.p_distribution_profile
   runtime.cli -[calls]-> integration.p_http_mcp
   runtime.cli -[calls]-> integration.p_http_response

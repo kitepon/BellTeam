@@ -45,6 +45,8 @@ const NO_AGE_EXPIRY = new Set(['ownerTask', 'link', 'unlink', 'repoBinding.set',
 const CLONE_WRITES = new Set(['tasks.note', 'tasks.start', 'tasks.release', 'tasks.createAdhoc', 'tasks.archiveAdhoc'])
 // A tasks.note still unanswered this long after its IPC deadline is a hung child: above the child chain (120 s + 60 s), below seat-clones' 600 s effect budget.
 export const NOTE_HUNG_MS = 150_000
+// Writes after which a chart's diagrams may differ (notes and reads change nothing they show).
+const CHANGES = new Set(['run', 'ownerTask', 'unblock', 'tasks.start', 'tasks.release', 'tasks.createAdhoc', 'tasks.archiveAdhoc', 'repoBinding.set', 'repoBinding.delete'])
 // Seat writes: Claude Code aborts the MCP call at 60 s ("The operation timed out."), so the seat gets a definite answer first (a162).
 export const SEAT_ANSWER_MS = 40_000
 
@@ -65,8 +67,10 @@ export function lateAnswerText({ projectId, args, value, error, natural = false 
 // The most close() waits for seat writes; the child's own drain budget, so a hung child cannot hold the Body close here.
 export const CLOSE_WAIT_MS = 60_000
 
-export function createLatticeFacade({ controller, reminders = null, harnessOf = null, onLate = null, onUnavailable = null, retryMs = 2000, nudgeMs = NUDGE_MS, waitMs = QUEUE_WAIT_MS, answerMs = SEAT_ANSWER_MS, closeMs = CLOSE_WAIT_MS, now = Date.now, setTimer = setTimeout, clearTimer = clearTimeout }) {
+export function createLatticeFacade({ controller, reminders = null, harnessOf = null, onLate = null, onUnavailable = null, retryMs = 2000, nudgeMs = NUDGE_MS, waitMs = QUEUE_WAIT_MS, answerMs = SEAT_ANSWER_MS, closeMs = CLOSE_WAIT_MS, now = Date.now, setTimer = setTimeout, clearTimer = clearTimeout, offerDiagrams = false }) {
   const subscribers = new Map()
+  // The diagram feed port (lattice README "Diagram feed and triggers"): body-side change listeners, and which charts are bound to a repository.
+  const changeListeners = new Map(), bound = new Map()
   const queues = { seat: [], background: [] }
   const busyLanes = new Set()
   let session = 0, timer = null, nudgeTimer = null
@@ -109,7 +113,8 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
         busyLanes.add(job.lane); step(job, 'SEND'); sent.add(job)
         let freed = false
         const free = () => { if (!freed) { freed = true; busyLanes.delete(job.lane); pump() } }
-        const finish = () => { sent.delete(job); free(); pump(); settled() }
+        // The child's real completion, not the PENDING answer: a write that lands after 40 s still reaches the listeners (a1 H2).
+        const finish = () => { sent.delete(job); free(); pump(); settled(); if (CHANGES.has(job.method)) changed(job.method, job.lane.slice('project:'.length)) }
         // refused: an older child's LATTICE_INVALID goes there, and the lane stays held for it.
         const sendJob = (params, refused = null) => {
           let request
@@ -163,8 +168,27 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
     pump()
   })
 
+  // "diagrams": true on the chart snapshot offers the 図面 tab (app-contract.md); added here, the child never sends it.
+  const isBound = projectId => bound.get(projectId) ?? bound.set(projectId, send('repoBinding.get', { projectId })
+    .then(value => Boolean(value?.repo), () => { bound.delete(projectId); return false })).get(projectId)
+  const marked = async snapshot => await isBound(snapshot.projectId) ? { ...snapshot, diagrams: true } : snapshot
+  const deliverSnapshot = snapshot => { for (const send of subscribers.get(snapshot.projectId) ?? []) try { send(snapshot) } catch {} }
   const publish = snapshots => {
-    for (const snapshot of snapshots ?? []) for (const send of subscribers.get(snapshot.projectId) ?? []) try { send(snapshot) } catch {}
+    for (const snapshot of snapshots ?? []) if (offerDiagrams) void marked(snapshot).then(deliverSnapshot); else deliverSnapshot(snapshot)
+  }
+
+  function changed(method, projectId) {
+    if (method.startsWith('repoBinding.')) {
+      bound.delete(projectId)
+      // The binding moves no chart version, so the child's refresh would send nothing: read the chart and push it (a1 L1).
+      if (offerDiagrams && !stopped && subscribers.has(projectId)) void send('chart', { projectId }).then(value => publish([value]), () => {})
+    }
+    for (const listener of changeListeners.get(projectId) ?? []) try { listener() } catch {}
+  }
+  const onChange = (projectId, listener) => {
+    if (!changeListeners.has(projectId)) changeListeners.set(projectId, new Set())
+    changeListeners.get(projectId).add(listener)
+    return () => { const set = changeListeners.get(projectId); if (set?.delete(listener) && !set.size) changeListeners.delete(projectId) }
   }
 
   const arm = (mine, ms) => {
@@ -276,7 +300,9 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
     },
     // Once per child generation (onGeneration; held until the child is ready). An old child refuses the method: swallowed, like refresh errors.
     deliver: () => stopped ? Promise.resolve(null) : call('deliver', {}).catch(() => null),
-    chart: projectId => call('chart', { projectId }),
+    chart: projectId => offerDiagrams ? call('chart', { projectId }).then(marked) : call('chart', { projectId }),
+    // README port lattice-diagram-feed, for diagram-view. Both are read lane: sent at once, beside writes.
+    diagrams: { feed: params => send('diagrams.feed', params), build: params => send('diagrams.build', params), onChange },
     // SC1b: the tasks seat-clones leases.
     tasksState: ({ taskKeys }) => call('tasks.state', { taskKeys }),
     // SC1c: seat-clones writes a fold result on the task. A refusal is permanent; any other failure is retried by the child.

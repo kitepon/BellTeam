@@ -19,6 +19,8 @@
   "component.diagnostics.description": "Samler problemer, som funktioner har rapporteret, og registrerer dem til undersøgelse.",
   "component.work-graph.name": "Relationskort",
   "component.work-graph.description": "Gør arbejdende medlemmer og anmodninger mellem Bots til data til et diagram.",
+  "component.diagram-view.name": "Diagramfanen",
+  "component.diagram-view.description": "Leverer designdiagrammer med markeret arbejdsforløb til en planoversigts diagramfane.",
   "component.lattice.name": "Lattice-arbejdsplan",
   "component.lattice.description": "Gemmer arbejdsplanen for hvert projekt og leverer den til sessionernes værktøjer og appens skærmbilleder.",
   "component.approval-box-extension.name": "Approval Box-udvidelse",

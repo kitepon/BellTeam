@@ -70,7 +70,7 @@ Members call one command, `/usr/local/bin/diagrams`. The server image carries it
 | `diagrams check --all [--module <id>]` | the working tree | every finding, grouped by module, with those of no module at the end, and what each module still has to move | 1: the diagrams are invalid. 2: a tool could not run |
 | `diagrams show <view id or machine id>` | the working tree | Mermaid text on stdout, made at that moment and never committed. Without an id: the list of views and machines | 1: no such id |
 | `diagrams model [--ref <ref>]` | a commit or the working tree | `diagrams.model.v1` JSON, for `who-owns` | 1: the model is invalid, or the commit has no `.c4` file |
-| `diagrams snapshot --out <file>` | `HEAD` of a clone with the remote `origin`; the file already at that path, if there is one | [`diagrams.snapshot.v1`](#the-snapshot): commit, model, Mermaid of every view and machine, every finding, and what is new since the file it replaces. Written whole, then renamed into place. Without a `.c4` file it says so, writes nothing and ends with 0 | 1 or 2: the previous file stays |
+| `diagrams snapshot --out <file>` | `HEAD` of a clone with the remote `origin`; the file already at that path, if there is one | [`diagrams.snapshot.v1`](#the-snapshot): commit, model, every view and machine as nodes and lines and as Mermaid, every finding, and what is new since the file it replaces. Written whole, then renamed into place. Without a `.c4` file it says so, writes nothing and ends with 0 | 1 or 2: the previous file stays |
 
 State owner: none. A result depends only on the two commits and the pinned tool versions (a snapshot is an output, owned by the caller). `diagrams check` compares in one checkout of its own: it puts the base there, calls Lattice, moves the same checkout to the head and calls again, so the second call reuses the index. On a seat that checkout stays inside the clone's git directory as a cache; deleting it costs only time, and a run that finds it in use by a living process makes a temporary one.
 
@@ -207,7 +207,7 @@ The check sees main as it was when it ran. Two changes that are each clean can d
 | any member who starts a task on either module | every `todo start`, until it is gone | the open finding |
 | anyone | any time | `diagrams check --all` |
 
-**How it is delivered.** `diagrams snapshot` still has the file it replaces, so it writes the difference itself, file renames translated, as `new_findings`. Flora's module sends the messages and then stores that commit as delivered. It delivers a waiting snapshot before it makes the next one, so a restart loses nothing; a stop between sending and storing can repeat a message once. The very first snapshot has nothing to compare with and reports nothing as new. An owner without a `botId` in `module.json` gets no message. This is not a Lattice notice: those say that a task became startable, and no Lattice command runs when main moves.
+**How it is delivered.** `diagrams snapshot` still has the file it replaces, so it writes the difference itself, file renames translated, as `new_findings`. Flora's module places a newer snapshot at once. Placing adds the messages of its `new_findings` to the delivery record; the sweep sends them from there and removes them. So neither a restart nor a newer snapshot loses a message; a stop between sending and removing can repeat one once ([module lattice](../lattice/README.md)). The very first snapshot has nothing to compare with and reports nothing as new. An owner without a `botId` in `module.json` gets no message. This is not a Lattice notice: those say that a task became startable, and no Lattice command runs when main moves.
 
 The module's owner corrects it as a bug. Modules that have not moved send no message, since they have many known findings; `todo start` and `--all` show those. A merge queue in GitHub would close the gap completely, but every merge would wait for its own check, so it is not part of this design.
 
@@ -257,6 +257,7 @@ Every `id`, `from` and `to` is a full id (`module`, `module.part`, `module.port`
   "previous_commit": "40 hex, or null for the first snapshot",
   "model": { "schema": "diagrams.model.v1" },
   "modules": [{ "id": "", "botId": "", "file": "path of its module.c4", "moved": false, "functionView": "", "flows": [{ "view": "", "anchors": ["path#symbol", "path"] }], "machines": [""], "neighbours": [{ "module": "", "direction": "in", "port": "", "botId": "" }] }],
+  "views": { "<view or machine id>": { "kind": "index | module | flow | machine", "module": "", "title": "", "file": "", "nodes": [{ "id": "", "parent": null, "title": "", "kind": "", "initial": true }], "edges": [{ "from": "", "to": "", "label": "", "answer": false }] } },
   "mermaid": { "<view or machine id>": "text" },
   "findings": [{ "code": "", "key": [""], "modules": ["both ends"], "path": "", "line": 0, "detail": "", "write": "" }],
   "new_findings": [0]
@@ -264,6 +265,16 @@ Every `id`, `from` and `to` is a full id (`module`, `module.part`, `module.port`
 ```
 
 `new_findings` holds positions in `findings`: those that touch a moved module and were not in the snapshot of `previous_commit`. `moved` says whether the module [has moved](#state-transitions).
+
+`views` is for a reader that lays the diagrams out itself (module `diagram-view`); `mermaid` has the same diagrams as text and is made from it (`diagrams/lib/views.mjs`, `mermaid.mjs`).
+
+- **Always there.** A file without `views` was made by an older command. Whoever skips the command because the commit is unchanged must also look for `views`. Made again at the same commit, the file has an empty `new_findings`, so nobody is told twice.
+- **`module`** is empty for `index` and for a machine nobody owns. `file` is the `.c4` or `*.machine.json` file.
+- **Nodes** of an index, module or flow view have the id and the kind of the model: `module`, `external`, `part`, `port`, `store`. `parent` is a node of the same view, or null. A flow normally shows its parts and ports without their module, so `parent` is null there: the module is the first segment of the id, its title is in `model.modules`.
+- **Nodes of a machine** are its states, kind `state`, `parallel` or `final`, entry and exit actions in the title. `initial: true` is set on a state that is entered together with its parent, or with the machine: one in an ordinary parent, every region of a parallel one. Everywhere else the key is absent.
+- **Edges** end at nodes of the same view. `from` is null for a transition of the machine itself, which leaves from any state. A transition without a target goes back to its own state. `answer` marks a step written with `<-`.
+- **`label`** is the text of a flow step; event, guard and actions of a transition; the kind and text of a connection (`wire: git`). A line that stands for several connections names every kind, and a text only when they have just one (`calls, wire`). It can be empty.
+- **Order** has a meaning only for the edges of a flow. The rest can change between two runs, so sort before comparing.
 
 ## Use in any repository
 

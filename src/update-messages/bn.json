@@ -19,6 +19,8 @@
   "component.diagnostics.description": "ফিচারের জানানো সমস্যা সংগ্রহ করে তদন্তের জন্য নথিভুক্ত করে।",
   "component.work-graph.name": "সম্পর্ক মানচিত্র",
   "component.work-graph.description": "কাজ করা সদস্য ও Bot-এর মধ্যকার অনুরোধ ডায়াগ্রামের ডেটায় রূপান্তর করে পৌঁছে দেয়।",
+  "component.diagram-view.name": "নকশা ট্যাব",
+  "component.diagram-view.description": "চার্টের নকশা ট্যাবে কাজের অগ্রগতি চিহ্নিত নকশা সরবরাহ করে।",
   "component.lattice.name": "Lattice কাজের তালিকা",
   "component.lattice.description": "প্রতিটি প্রকল্পের কাজের তালিকা সংরক্ষণ করে সেশনের টুল ও অ্যাপের স্ক্রিনে পৌঁছে দেয়।",
   "component.approval-box-extension.name": "Approval Box এক্সটেনশন",

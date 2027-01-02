@@ -103,6 +103,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
     updateCenter: services.updateCenter,
     containerMemoryControl: services.containerMemoryControl,
     workGraph: services.workGraph,
+    diagramView: services.diagramView,
     mcpInventory,
     lattice: services.lattice,
     approvals: services.approvals,
@@ -336,7 +337,7 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
         () => services.terminalKeyLoader?.stop(), () => services.credentialRefresh?.stop(), () => services.terminals?.close?.(),
         () => bootstrap.seatRuntime?.memoryModule?.close(),
         // body-shutdown.md A2: approval-box-extension and lattice call each other, so they close in this order; work-graph is independent.
-        [[() => services.workGraphModule?.close()], [() => services.approvals?.close(), () => services.approvalsModule?.close(), () => services.lattice?.close(), () => services.latticeModule?.close()]],
+        [[() => services.workGraphModule?.close()], [() => services.diagramViewModule?.close()], [() => services.approvals?.close(), () => services.approvalsModule?.close(), () => services.lattice?.close(), () => services.latticeModule?.close()]],
         // Writers stay open until here, so a turn that ended meanwhile is saved (message-receipt.md).
         () => services.directMessages?.close(), () => services.conversationAssembly?.close(), () => transport.close(), () => services.execution && transport.client.close(),
         // After transport, before the members and usage its calls need: its sockets answer as long as they did before.

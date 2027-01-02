@@ -19,6 +19,8 @@
   "component.diagnostics.description": "Prikuplja probleme koje su prijavile značajke i bilježi ih za istragu.",
   "component.work-graph.name": "Karta odnosa",
   "component.work-graph.description": "Pretvara članove koji rade i zahtjeve među Botovima u podatke za dijagram.",
+  "component.diagram-view.name": "Kartica dijagrama",
+  "component.diagram-view.description": "Kartici dijagrama u planu daje dijagrame dizajna s označenim napretkom rada.",
   "component.lattice.name": "Lattice plan rada",
   "component.lattice.description": "Čuva plan rada svakog projekta i isporučuje ga alatima sesija i zaslonima aplikacije.",
   "component.approval-box-extension.name": "Proširenje Approval Box",

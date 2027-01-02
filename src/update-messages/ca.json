@@ -19,6 +19,8 @@
   "component.diagnostics.description": "Recull els problemes que informen les funcions i els registra per investigar-los.",
   "component.work-graph.name": "Mapa de relacions",
   "component.work-graph.description": "Converteix en dades de diagrama els membres que treballen i les sol·licituds entre Bots.",
+  "component.diagram-view.name": "Pestanya de diagrames",
+  "component.diagram-view.description": "Proporciona a la pestanya de diagrames d’un pla els diagrames de disseny amb el progrés del treball marcat.",
   "component.lattice.name": "Planificació Lattice",
   "component.lattice.description": "Desa la planificació de cada projecte i la fa arribar a les eines de les sessions i a les pantalles de l'aplicació.",
   "component.approval-box-extension.name": "Extensió d'Approval Box",

@@ -19,6 +19,8 @@
   "component.diagnostics.description": "Özelliklerin bildirdiği sorunları toplar ve inceleme için kaydeder.",
   "component.work-graph.name": "İlişki şeması",
   "component.work-graph.description": "Çalışan Member'ları ve Bot'lar arası istekleri şema verisine dönüştürür.",
+  "component.diagram-view.name": "Diyagram sekmesi",
+  "component.diagram-view.description": "Bir planın diyagram sekmesine, iş ilerlemesi işaretlenmiş tasarım diyagramlarını sağlar.",
   "component.lattice.name": "Lattice iş planı",
   "component.lattice.description": "Proje başına iş planını saklar ve oturumların araçlarına ile uygulama ekranlarına iletir.",
   "component.approval-box-extension.name": "Approval Box uzantısı",

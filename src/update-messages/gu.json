@@ -19,6 +19,8 @@
   "component.diagnostics.description": "સુવિધાઓએ જણાવેલી સમસ્યાઓ એકત્ર કરી તપાસ માટે નોંધે છે.",
   "component.work-graph.name": "સંબંધ આકૃતિ",
   "component.work-graph.description": "કામ કરતા સભ્યો અને Bot વચ્ચેની વિનંતીઓ આકૃતિના ડેટા તરીકે પહોંચાડે છે.",
+  "component.diagram-view.name": "આકૃતિ ટૅબ",
+  "component.diagram-view.description": "ચાર્ટના આકૃતિ ટૅબને કામની પ્રગતિ દર્શાવેલી ડિઝાઇન આકૃતિઓ પૂરી પાડે છે.",
   "component.lattice.name": "Lattice પ્રક્રિયા ચાર્ટ",
   "component.lattice.description": "પ્રોજેક્ટ મુજબના પ્રક્રિયા ચાર્ટ સાચવીને સીટના સાધનો અને એપની સ્ક્રીન સુધી પહોંચાડે છે.",
   "component.approval-box-extension.name": "Approval Box એક્સ્ટેન્શન",

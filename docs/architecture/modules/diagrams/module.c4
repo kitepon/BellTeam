@@ -10,7 +10,7 @@ model {
       metadata { source ['diagrams/bin/', 'diagrams/lib/commands.mjs'] }
     }
     reader = part 'Reader: .c4, module.json and machines of one commit' {
-      metadata { source ['diagrams/lib/git.mjs', 'diagrams/lib/guide.mjs', 'diagrams/lib/model.mjs', 'diagrams/lib/machines.mjs', 'diagrams/lib/mermaid.mjs'] }
+      metadata { source ['diagrams/lib/git.mjs', 'diagrams/lib/guide.mjs', 'diagrams/lib/model.mjs', 'diagrams/lib/machines.mjs', 'diagrams/lib/views.mjs', 'diagrams/lib/mermaid.mjs'] }
     }
     comparison = part 'Comparison with the code' {
       metadata { source 'diagrams/lib/compare.mjs' }
@@ -61,7 +61,7 @@ views {
   dynamic view diagrams_snapshot {
     title 'diagrams snapshot: one file for each main commit'
     diagrams.commands -> diagrams.reader 'HEAD'
-    diagrams.commands <- diagrams.reader 'model, views as Mermaid, own findings'
+    diagrams.commands <- diagrams.reader 'model, every view and machine as nodes and lines and as Mermaid, own findings'
     diagrams.commands -> diagrams.comparison 'the model'
     diagrams.commands <- diagrams.comparison 'findings'
     diagrams.commands -> diagrams.snapshot 'all of it, and what is new since the file it replaces'

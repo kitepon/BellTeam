@@ -19,6 +19,8 @@
   "component.diagnostics.description": "Összegyűjti a funkciók által jelentett hibákat, és kivizsgálásra rögzíti őket.",
   "component.work-graph.name": "Kapcsolati ábra",
   "component.work-graph.description": "Az éppen dolgozó tagok és a Botok közötti kéréseket ábraadatként juttatja el.",
+  "component.diagram-view.name": "Diagramok lap",
+  "component.diagram-view.description": "A terv Diagramok lapjának adja a munka előrehaladásával megjelölt tervdiagramokat.",
   "component.lattice.name": "Lattice munkaterv",
   "component.lattice.description": "Projektenként tárolja a munkaterveket, és eljuttatja őket a munkamenetek eszközeihez és az alkalmazás képernyőihez.",
   "component.approval-box-extension.name": "Approval Box bővítmény",

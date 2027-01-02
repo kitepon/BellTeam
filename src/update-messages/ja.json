@@ -19,6 +19,8 @@
   "component.diagnostics.description": "機能が報告した問題を集め、調査用に記録します。",
   "component.work-graph.name": "相関図",
   "component.work-graph.description": "作業中のメンバーとBot間の依頼を、図のデータにして届けます。",
+  "component.diagram-view.name": "図面タブ",
+  "component.diagram-view.description": "工程表の図面タブ向けに、設計図と作業の進みを重ねたデータを届けます。",
   "component.lattice.name": "Lattice工程表",
   "component.lattice.description": "プロジェクトごとの工程表を保管し、席の道具とアプリの画面へ届けます。",
   "component.approval-box-extension.name": "決裁箱拡張",

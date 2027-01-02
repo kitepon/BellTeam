@@ -1,8 +1,8 @@
 export const LATTICE_PROTOCOL_VERSION = 1
 export const LATTICE_STATE_COMPATIBILITY = Object.freeze({ state: 'none' })
-export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'tasks.note', 'tasks.start', 'tasks.release', 'tasks.createAdhoc', 'tasks.archiveAdhoc', 'retention.charts', 'retention.list', 'retention.export', 'retention.remove', 'repoBinding.get', 'repoBinding.set', 'repoBinding.delete', 'diagrams.read'])
+export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'tasks.note', 'tasks.start', 'tasks.release', 'tasks.createAdhoc', 'tasks.archiveAdhoc', 'retention.charts', 'retention.list', 'retention.export', 'retention.remove', 'repoBinding.get', 'repoBinding.set', 'repoBinding.delete', 'diagrams.read', 'diagrams.feed', 'diagrams.build'])
 // Roots that never wait behind a write lane (README L3, L20): chart reads and the extension's L20 observations, so a receipt is readable while its write is queued or running.
-export const LATTICE_READ_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'retention.charts', 'retention.list', 'retention.export', 'repoBinding.get', 'diagrams.read'])
+export const LATTICE_READ_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'retention.charts', 'retention.list', 'retention.export', 'repoBinding.get', 'diagrams.read', 'diagrams.feed', 'diagrams.build'])
 export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'turns.lastEndedAt', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards', 'processWaits.taskEnded', 'schedules.selfRemoved', 'clones.held', 'clones.dispatch', 'clones.leaseOf', 'clones.bind', 'clones.confirm', 'clones.unbind', 'aiControl.read', 'diagrams.credential', 'lane.release'])
 // A seat clone's session (seat-clones README §3): any name of at most 64 characters ending -clone-<12 hex>.
 export const CLONE_SESSION = /^.{0,45}-clone-[0-9a-f]{12}$/u
@@ -26,7 +26,7 @@ const READ_TODO = new Set(['show', 'status', 'blockers', 'display'])
 export const latticeRunReads = ({ args, input = null, name } = {}) => name === undefined && input === null && Array.isArray(args) && (READ_VERBS.has(args[0])
   || args[1] === '--help' || args[2] === '--help' // only these positions: a later "--help" can be a --message text of a write
   || (args[0] === 'plan' && (args[1] === 'create' || args[1] === 'backchain') && args.includes('--template'))
-  || (args[0] === 'todo' && args[1] === 'independence' && (args.length === 2 || String(args[2]).startsWith('--'))) // independence without a subcommand only reads
+  || (args[0] === 'todo' && args[1] === 'independence' && (args.length === 2 || String(args[2]).startsWith('--') || (args[2] === 'witness' && args[3] === 'list'))) // independence without a subcommand and its witness list only read
   || isPlanList(args) || (args[0] === 'plan' && args[1] === 'show')
   // The host's fetch of diagram stores writes no chart, so it takes no lane; `diagrams show` reads.
   || (args[0] === 'diagrams' && args[1] === 'fetch') || (args[0] === 'todo' && args[1] === 'diagrams' && args[2] === 'show') || (args[0] === 'todo' && (READ_TODO.has(args[1]) || (['note', 'notice'].includes(args[1]) && args[2] === 'list'))))
@@ -167,6 +167,7 @@ export function validateLatticeRequest(method, params, context) {
     // {} = the child applies the reminder switches itself (README L13).
     check(latticeObject(params, [], ['projectIds']) && (!('projectIds' in params) || list(params.projectIds, validId) && new Set(params.projectIds).size === params.projectIds.length))
   } else if (method === 'diagrams.read') check(readDiagramsParams(params))
+  else if (method === 'diagrams.feed' || method === 'diagrams.build') { check(latticeObject(params, ['projectId'])); project(params.projectId) }
   else if (method === 'repoBinding.get' || method === 'repoBinding.delete') { check(latticeObject(params, ['projectId'])); project(params.projectId) }
   else if (method === 'repoBinding.set') {
     check(latticeObject(params, ['projectId', 'url', 'branch'], ['noCodeLanes']) && validRepoSpec(params))
@@ -327,7 +328,7 @@ const connection = value => latticeObject(value, ['kind', 'state', 'reason', 'si
 // A card the others wait on (README L27): `ref` names an externals[] entry.
 const waiter = value => latticeObject(value, ['ref', 'reason', 'since']) && str(value.ref) && strOrNull(value.reason) && strOrNull(value.since)
 const card = value => latticeObject(value, ['id', 'plan', 'taskId', 'title', 'doneCondition', 'designMemo', 'state', 'lane', 'producer',
-  'startedAt', 'changedAt', 'blockedReason', 'depth'], ['phase', 'parent', 'doneAt', 'archived', 'counted', 'connections', 'waiters', 'addedBy', 'kind', 'stored']) && (value.stored === undefined || ['elsewhere', 'deleted'].includes(value.stored)) && (value.connections === undefined || list(value.connections, connection))
+  'startedAt', 'changedAt', 'blockedReason', 'depth'], ['phase', 'parent', 'doneAt', 'archived', 'counted', 'connections', 'waiters', 'addedBy', 'kind', 'stored', 'diagram']) && (value.diagram === undefined || value.diagram === true) && (value.stored === undefined || ['elsewhere', 'deleted'].includes(value.stored)) && (value.connections === undefined || list(value.connections, connection))
   && (value.waiters === undefined || list(value.waiters, waiter)) && (value.addedBy === undefined || str(value.addedBy))
   && (value.kind === undefined || ['task', 'bug'].includes(value.kind)) && ['id', 'plan', 'taskId', 'title'].every(key => str(value[key]))
   && [value.phase, value.parent, value.doneAt].every(item => item === undefined || strOrNull(item))
@@ -347,7 +348,7 @@ const phase = value => latticeObject(value, ['id', 'title']) && str(value.id) &&
 const member = value => latticeObject(value, ['botId', 'name', 'color', 'avatarVersion']) && Object.values(value).every(str)
 const counts = value => latticeObject(value, ['total', 'done', 'working', 'waiting', 'blocked'], ['connections']) && Object.values(value).every(count)
 const snapshot = value => latticeObject(value, ['schema', 'epoch', 'version', 'at', 'projectId', 'name', 'createdBy', 'coordinator', 'state', 'verifiedAt', 'degraded',
-  'members', 'cards', 'edges', 'waits'], ['phases', 'externals', 'history', 'focus']) && value.schema === 'bellteam.lattice-chart.v1' && str(value.epoch) && value.epoch.length > 0
+  'members', 'cards', 'edges', 'waits'], ['phases', 'externals', 'history', 'focus', 'diagrams']) && (value.diagrams === undefined || value.diagrams === true) && value.schema === 'bellteam.lattice-chart.v1' && str(value.epoch) && value.epoch.length > 0
   && Number.isInteger(value.version) && value.version >= 1 && str(value.at) && validId(value.projectId) && strOrNull(value.name) && strOrNull(value.createdBy)
   && typeof value.coordinator === 'boolean'
   && DISPLAY_STATES.includes(value.state) && strOrNull(value.verifiedAt) && list(value.degraded, item => ['lattice-read', 'members'].includes(item))
@@ -365,12 +366,20 @@ const summary = value => latticeObject(value, ['projectId', 'name', 'coordinator
   && validId(value.projectId) && strOrNull(value.name) && typeof value.coordinator === 'boolean' && strOrNull(value.createdBy) && counts(value.counts)
   && list(value.activeMembers, str) && strOrNull(value.updatedAt) && DISPLAY_STATES.includes(value.state)
 
+const feedTask = value => latticeObject(value, ['plan', 'taskId', 'state', 'lane', 'producer', 'title', 'files', 'diagrams']) && ['plan', 'taskId', 'title'].every(key => str(value[key]))
+  && ['pending', 'ready', 'in-progress', 'done'].includes(value.state) && strOrNull(value.lane) && strOrNull(value.producer)
+  && (value.files === null || latticeObject(value.files, ['owns', 'reads'], ['deletes']) && Object.values(value.files).every(paths => list(paths, str)))
+  && (value.diagrams === null || Array.isArray(value.diagrams))
 export function validateLatticeResult(method, value) {
   if (method === 'charts') need(latticeObject(value, ['schema', 'at', 'charts']) && value.schema === 'bellteam.lattice-charts.v1'
     && str(value.at) && list(value.charts, summary))
   else if (method === 'chart') need(snapshot(value))
   else if (method === 'history') need(historyPage(value))
   else if (method === 'diagrams.read') need(readDiagramsResult(value))
+  else if (method === 'diagrams.feed') need(latticeObject(value, ['schema', 'projectId', 'repository', 'snapshot', 'tasks', 'degraded']) && value.schema === 'bellteam.lattice-diagram-feed.v1'
+    && validId(value.projectId) && strOrNull(value.repository) && (value.snapshot === null || latticeObject(value.snapshot, ['commit', 'path']) && str(value.snapshot.commit) && str(value.snapshot.path))
+    && list(value.tasks, feedTask) && list(value.degraded, str))
+  else if (method === 'diagrams.build') need(latticeObject(value, ['result', 'commit']) && ['placed', 'unchanged', 'none', 'failed', 'interrupted'].includes(value.result) && strOrNull(value.commit))
   else if (method.startsWith('repoBinding.')) need(repoBindingValue(value))
   else if (method.startsWith('retention.')) need(retentionResult(method, value))
   else if (method === 'refresh') need(latticeObject(value, ['snapshots', 'nextRefreshMs']) && list(value.snapshots, snapshot) && count(value.nextRefreshMs))

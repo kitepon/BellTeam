@@ -19,6 +19,8 @@
   "component.diagnostics.description": "ഫീച്ചറുകൾ റിപ്പോർട്ട് ചെയ്ത പ്രശ്നങ്ങൾ ശേഖരിച്ച് അന്വേഷണത്തിനായി രേഖപ്പെടുത്തുന്നു.",
   "component.work-graph.name": "ബന്ധ ചിത്രം",
   "component.work-graph.description": "ജോലി ചെയ്യുന്ന അംഗങ്ങളും Bot-ഉം തമ്മിലുള്ള അഭ്യർഥനകൾ ചിത്രത്തിനുള്ള ഡാറ്റയായി എത്തിക്കുന്നു.",
+  "component.diagram-view.name": "ഡയഗ്രം ടാബ്",
+  "component.diagram-view.description": "ചാർട്ടിലെ ഡയഗ്രം ടാബിന് ജോലിയുടെ പുരോഗതി അടയാളപ്പെടുത്തിയ രൂപകൽപ്പനാ ഡയഗ്രങ്ങൾ നൽകുന്നു.",
   "component.lattice.name": "Lattice പ്രക്രിയാ ചാർട്ട്",
   "component.lattice.description": "പ്രോജക്റ്റ് തിരിച്ചുള്ള പ്രക്രിയാ ചാർട്ടുകൾ സൂക്ഷിച്ച് സീറ്റിന്റെ ടൂളുകളിലേക്കും ആപ്പിന്റെ സ്ക്രീനുകളിലേക്കും എത്തിക്കുന്നു.",
   "component.approval-box-extension.name": "Approval Box എക്സ്റ്റൻഷൻ",

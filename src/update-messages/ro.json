@@ -19,6 +19,8 @@
   "component.diagnostics.description": "Adună problemele raportate de funcții și le înregistrează pentru investigare.",
   "component.work-graph.name": "Diagramă de relații",
   "component.work-graph.description": "Livrează sub formă de date de diagramă cererile dintre membrii aflați la lucru și Boți.",
+  "component.diagram-view.name": "Fila Diagrame",
+  "component.diagram-view.description": "Oferă filei Diagrame a unui plan diagramele de proiectare cu progresul lucrării marcat.",
   "component.lattice.name": "Plan de lucru Lattice",
   "component.lattice.description": "Păstrează planurile de lucru pe proiecte și le livrează instrumentelor sesiunilor și ecranelor aplicației.",
   "component.approval-box-extension.name": "Extensie Approval Box",
