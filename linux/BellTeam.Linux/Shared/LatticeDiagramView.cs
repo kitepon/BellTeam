@@ -202,7 +202,8 @@ internal sealed class LatticeDiagramView : Grid
         surface.Children.Clear(); blinking.Clear();
         if (!same) nodes.Clear();
         foreach (var node in diagram.Nodes) if (node.Kind == "group") Put(node);
-        foreach (var edge in diagram.Edges) Put(edge);
+        // Labels last, so that no later line runs across one.
+        foreach (var label in diagram.Edges.Select(Put).ToList()) if (label is not null) surface.Children.Add(label);
         foreach (var node in diagram.Nodes) if (node.Kind != "group") Put(node);
         foreach (var gone in nodes.Keys.Except(diagram.Nodes.Select(node => node.Id)).ToList()) nodes.Remove(gone);
         Place();
@@ -256,10 +257,11 @@ internal sealed class LatticeDiagramView : Grid
         Canvas.SetLeft(button, node.X); Canvas.SetTop(button, node.Y);
     }
 
-    private void Put(DiagramEdge edge)
+    /// <summary>Draws the line and its head; returns the placed label for the caller to draw above all lines.</summary>
+    private Control? Put(DiagramEdge edge)
     {
         var points = edge.Points.Where(point => point.Length >= 2).Select(point => new Point(point[0], point[1])).ToList();
-        if (points.Count < 2) return;
+        if (points.Count < 2) return null;
         var color = Tone(DiagramView.Fill(edge.Marks)) ?? Muted;
         var line = new Polyline { Points = points, Stroke = Brush(color), StrokeThickness = edge.Style == "lifeline" ? 1 : edge.Working ? 3 : 1.6 };
         if (edge.Style == "answer") line.StrokeDashArray = [6, 4];
@@ -273,10 +275,11 @@ internal sealed class LatticeDiagramView : Grid
             surface.Children.Add(new Polygon { Points = new List<Point> { end, Wing(.45), Wing(-.45) }, Fill = Brush(color) });
         }
         var text = Marked(edge.Label ?? "", edge.Marks, edge.Working, false).Trim();
-        if (text.Length == 0) return;
+        if (text.Length == 0) return null;
         // The middle of the middle segment.
         var a = points[(points.Count - 1) / 2]; var b = points[(points.Count - 1) / 2 + 1];
-        var label = new Border { Child = Text(text, 11.5, color), Background = Brush(Colors.White, 0xE6), CornerRadius = new CornerRadius(4), Padding = new Thickness(4, 1) };
+        // Ink on opaque white whatever the mark: small toned text is too faint over a tinted part; the line and the symbol carry the mark.
+        var label = new Border { Child = Text(text, 11.5, Ink, FontWeight.SemiBold), Background = Brush(Colors.White), CornerRadius = new CornerRadius(4), Padding = new Thickness(4, 1) };
         AutomationProperties.SetName(label, Spoken([edge.Label], edge.Marks, edge.Working, false));
         label.Measure(Size.Infinity);
         // Above a level line: a long label centred on it hides the line and its arrow head.
@@ -284,7 +287,7 @@ internal sealed class LatticeDiagramView : Grid
         // By its bottom edge: measured outside the tree, the label is shorter than it is drawn.
         if (a.Y == b.Y) Canvas.SetBottom(label, surface.Height - a.Y + 1);
         else Canvas.SetTop(label, (a.Y + b.Y - label.DesiredSize.Height) / 2);
-        surface.Children.Add(label);
+        return label;
     }
 
     private void Tap(string id)
@@ -324,7 +327,7 @@ internal sealed class LatticeDiagramView : Grid
         foreach (var task in tasks)
         {
             var id = task.Id; var detail = string.Join(" · ", new[] { Who(task), LatticeChart.StateInfo(task.State).Badge }.Where(part => part.Length > 0));
-            Row_(task.Title ?? id, detail, string.Join(", ", task.Title ?? id, detail), "lattice-diagram-task", () => openTask(id));
+            Row_(task.Title ?? id, detail, string.Join(", ", task.Title ?? id, detail), "lattice-diagram-task", () => { listed = null; DrawSheet(); openTask(id); });
         }
         var narrow = Bounds.Width < 520;
         sheet.HorizontalAlignment = narrow ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
