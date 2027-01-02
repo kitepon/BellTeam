@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
@@ -63,21 +63,29 @@ test('builds per chart, fetches store before placing, tells each owner once, iso
   assert.equal(JSON.parse(await readFile(placedOf('books'), 'utf8')).commit, '2'.repeat(40))
 })
 
-test('private repo creates credential-free git bundle from refs/remotes/origin/<branch> even when diagram-gate is off, and unlinks bundle after run', async t => {
+test('private repo creates credential-free git bundle from refs/remotes/origin/<branch> under state/diagram-bundles (outside 0700 stateDir), removes empty legacy dir, and unlinks bundle after run', async t => {
   let attempt = 0
-  const { world, make, stateDir, placedOf } = await fixture(t, {
+  const { root, world, make, stateDir, placedOf } = await fixture(t, {
     gateRepos: [],
     fetchImpl: (repo, token) => token ? { exitCode: 0 } : { exitCode: 1, code: 'DIAGRAM_REPO_AUTH_FAILED' },
     runImpl: async (id, args) => {
       attempt++
       if (attempt === 1) return { code: 128, stdout: '', stderr: 'Authentication failed' }
-      assert.ok(args[4]?.endsWith('/books.bundle'))
-      assert.equal(existsSync(args[4]), true)
+      const expectedBundle = join(root, 'state', 'diagram-bundles', 'books.bundle')
+      assert.equal(args[4], expectedBundle)
+      assert.equal(existsSync(expectedBundle), true)
+      assert.equal((await stat(join(root, 'state', 'diagram-bundles'))).mode & 0o777, 0o711)
+      assert.equal((await stat(expectedBundle)).mode & 0o777, 0o644)
+      assert.equal((await stat(stateDir)).mode & 0o777, 0o700)
       await mkdir(args[1], { recursive: true })
       await writeFile(join(args[1], 'snapshot.json'), snapshot('o/r', '3', []))
       return { code: 0, stdout: `HEAD=${'3'.repeat(40)}\n`, stderr: '' }
     },
   })
+  const legacyDir = join(stateDir, 'diagram-bundles')
+  await mkdir(stateDir, { recursive: true, mode: 0o700 })
+  await chmod(stateDir, 0o700)
+  await mkdir(legacyDir, { recursive: true })
   const effect = async (method, params) => method === 'diagrams.credential' && params.repository === 'o/r' ? { ok: true, token: 'tok_priv' } : { ok: false, outcome: 'error' }
   const snapshots = make()
   await snapshots.refresh('books', effect)
@@ -85,7 +93,8 @@ test('private repo creates credential-free git bundle from refs/remotes/origin/<
   assert.equal(world.bundles[0].ref, 'refs/remotes/origin/main')
   assert.equal(world.fetched[1].token, 'tok_priv')
   assert.equal(world.fetched[1].extraEnv.LATTICE_DIAGRAM_REPOS, 'o/r')
-  assert.equal(existsSync(join(stateDir, 'diagram-bundles', 'books.bundle')), false, 'bundle unlinked in finally')
+  assert.equal(existsSync(join(root, 'state', 'diagram-bundles', 'books.bundle')), false, 'bundle unlinked in finally')
+  assert.equal(existsSync(legacyDir), false, 'empty legacy state/lattice-module/diagram-bundles removed')
   assert.deepEqual(snapshots.env('books'), { LATTICE_DIAGRAM_SNAPSHOT: placedOf('books') })
 })
 

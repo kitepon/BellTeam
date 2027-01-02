@@ -37,7 +37,7 @@ export async function prepareServerStateOwnership({ root, privateRoot = root, di
     if (info.isSocket() && listenerSockets.some(name => path === join(privateRoot, 'state', name))) return
     const searchable = top || path === join(privateRoot, 'state/call-bridge') || path === join(privateRoot, 'state/call-bridge-socket')
       || path === join(privateRoot, 'state/bughub') || path === gate || path === join(gate, 'sessions')
-      || path === join(privateRoot, 'state/lattice-module') || path === join(privateRoot, 'state/lattice-module/diagram-bundles')
+      || path === join(privateRoot, 'state/diagram-bundles')
     // Seats read the diagram gate's permission files (lattice README "Diagram gate"); 0600 would silently switch it off.
     const readable = path === join(gate, 'config.json') || dirname(path) === join(gate, 'sessions') && path.endsWith('.json')
     // The vendor host (another uid, the server group) binds its socket in this folder.
