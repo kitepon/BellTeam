@@ -69,8 +69,8 @@ export const CLOSE_WAIT_MS = 60_000
 
 export function createLatticeFacade({ controller, reminders = null, harnessOf = null, onLate = null, onUnavailable = null, retryMs = 2000, nudgeMs = NUDGE_MS, waitMs = QUEUE_WAIT_MS, answerMs = SEAT_ANSWER_MS, closeMs = CLOSE_WAIT_MS, now = Date.now, setTimer = setTimeout, clearTimer = clearTimeout, offerDiagrams = false }) {
   const subscribers = new Map()
-  // The diagram feed port (lattice README "Diagram feed and triggers"): body-side change listeners, and which charts are bound to a repository.
-  const changeListeners = new Map(), bound = new Map()
+  // The diagram feed port (lattice README "Diagram feed and triggers"): body-side change listeners, which charts are bound to a repository, and the last chart version seen.
+  const changeListeners = new Map(), bound = new Map(), seenVersions = new Map(), announced = new Set()
   const queues = { seat: [], background: [] }
   const busyLanes = new Set()
   let session = 0, timer = null, nudgeTimer = null
@@ -114,7 +114,15 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
         let freed = false
         const free = () => { if (!freed) { freed = true; busyLanes.delete(job.lane); pump() } }
         // The child's real completion, not the PENDING answer: a write that lands after 40 s still reaches the listeners (a1 H2).
-        const finish = () => { sent.delete(job); free(); pump(); settled(); if (CHANGES.has(job.method)) changed(job.method, job.lane.slice('project:'.length)) }
+        const finish = () => {
+          sent.delete(job); free(); pump(); settled()
+          const projectId = job.lane.startsWith('project:') ? job.lane.slice('project:'.length) : null
+          if (CHANGES.has(job.method)) changed(job.method, projectId, job.landed)
+          else if (job.method === 'tasks.note' && job.landed && projectId) {
+            if (subscribers.has(projectId)) { if (seenVersions.has(projectId)) announced.add(projectId) }
+            else seenVersions.delete(projectId)
+          }
+        }
         // refused: an older child's LATTICE_INVALID goes there, and the lane stays held for it.
         const sendJob = (params, refused = null) => {
           let request
@@ -152,12 +160,14 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
     }
   }
 
+  const didLand = value => !(value?.refused || value?.unknown || (typeof value?.exitCode === 'number' && value.exitCode !== 0) || value?.outcome === 'refused' || value?.outcome === 'already-gone')
   // A seat run that writes nothing (Flora's classifier, shared with the child) is a read too.
   const call = (method, params, waitForCompletion = false, signal) => READS.has(method) || method === 'run' && latticeRunReads(params) ? send(method, params, signal) : new Promise((resolve, reject) => {
     if (sealed) return reject(refuse('FACADE_CLOSING', method))
     const queue = queues[BACKGROUND.has(method) ? 'background' : 'seat']
-    const job = { method, params, waitForCompletion, lane: latticeWriteLane(method, params), queuedAt: now(), state: writeMachine.initial, timer: null,
-      resolve: value => { late(job, { value }); step(job, 'ANSWER'); clearTimer(job.timer); resolve(value) }, reject: error => { late(job, { error }); step(job, 'ANSWER'); clearTimer(job.timer); reject(error) } }
+    const job = { method, params, waitForCompletion, lane: latticeWriteLane(method, params), queuedAt: now(), state: writeMachine.initial, timer: null, landed: false,
+      resolve: value => { job.landed = didLand(value); late(job, { value }); step(job, 'ANSWER'); clearTimer(job.timer); resolve(value) },
+      reject: error => { job.landed = false; late(job, { error }); step(job, 'ANSWER'); clearTimer(job.timer); reject(error) } }
     if (method === 'run' && !waitForCompletion) job.timer = setTimer(() => {
       if (job.state === 'done') return
       // A queued seat write is answered PENDING and stays queued: dropping it made the caller redo it by hand (a292); the answer is the caller's, the write still lands.
@@ -172,18 +182,36 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
   const isBound = projectId => bound.get(projectId) ?? bound.set(projectId, send('repoBinding.get', { projectId })
     .then(value => Boolean(value?.repo), () => { bound.delete(projectId); return false })).get(projectId)
   const marked = async snapshot => await isBound(snapshot.projectId) ? { ...snapshot, diagrams: true } : snapshot
+  const notifyChange = projectId => { for (const listener of changeListeners.get(projectId) ?? []) try { listener() } catch {} }
+  // A chart version advance that no write here already announced (e.g. an external predecessor chart, roster change, declaration read, or CLI write) notifies diagram listeners too.
+  const observeVersion = (snapshot, suppress = false) => {
+    const id = snapshot?.projectId
+    const next = id && typeof snapshot.epoch === 'string' && Number.isInteger(snapshot.version) ? `${snapshot.epoch}:${snapshot.version}` : null
+    if (!next) return
+    const prev = seenVersions.get(id)
+    seenVersions.set(id, next)
+    if (prev !== undefined && prev !== next && !suppress) notifyChange(id)
+  }
   const deliverSnapshot = snapshot => { for (const send of subscribers.get(snapshot.projectId) ?? []) try { send(snapshot) } catch {} }
-  const publish = snapshots => {
-    for (const snapshot of snapshots ?? []) if (offerDiagrams) void marked(snapshot).then(deliverSnapshot); else deliverSnapshot(snapshot)
+  const publish = (snapshots, { asked = null, suppress = false } = {}) => {
+    for (const snapshot of snapshots ?? []) {
+      observeVersion(snapshot, suppress || announced.delete(snapshot?.projectId))
+      if (offerDiagrams) void marked(snapshot).then(deliverSnapshot); else deliverSnapshot(snapshot)
+    }
+    if (asked) for (const id of asked) announced.delete(id)
   }
 
-  function changed(method, projectId) {
+  function changed(method, projectId, landed = true) {
     if (method.startsWith('repoBinding.')) {
       bound.delete(projectId)
       // The binding moves no chart version, so the child's refresh would send nothing: read the chart and push it (a1 L1).
-      if (offerDiagrams && !stopped && subscribers.has(projectId)) void send('chart', { projectId }).then(value => publish([value]), () => {})
+      if (offerDiagrams && !stopped && subscribers.has(projectId)) void send('chart', { projectId }).then(value => publish([value], { suppress: true }), () => {})
+    } else if (subscribers.has(projectId)) {
+      if (landed && seenVersions.has(projectId)) announced.add(projectId)
+    } else {
+      seenVersions.delete(projectId)
     }
-    for (const listener of changeListeners.get(projectId) ?? []) try { listener() } catch {}
+    notifyChange(projectId)
   }
   const onChange = (projectId, listener) => {
     if (!changeListeners.has(projectId)) changeListeners.set(projectId, new Set())
@@ -202,9 +230,10 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
     let next = retryMs
     try {
       for (let i = 0; i < ids.length; i += SLICE) {
-        const value = await call('refresh', { projectIds: ids.slice(i, i + SLICE) })
+        const slice = ids.slice(i, i + SLICE)
+        const value = await call('refresh', { projectIds: slice })
         if (mine !== session) return
-        publish(value?.snapshots)
+        publish(value?.snapshots, { asked: slice })
         if (Number.isInteger(value?.nextRefreshMs)) next = value.nextRefreshMs
       }
     } catch {}
@@ -220,7 +249,7 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
   }
   if (nudgeMs !== null) armNudge()
   // The new snapshot for a chart's subscribers after a write.
-  const pushChart = projectId => { if (!stopped && subscribers.has(projectId)) void call('refresh', { projectIds: [projectId] }).then(result => publish(result?.snapshots), () => {}) }
+  const pushChart = projectId => { if (!stopped && subscribers.has(projectId)) void call('refresh', { projectIds: [projectId] }).then(result => publish(result?.snapshots, { asked: [projectId] }), () => { announced.delete(projectId) }) }
 
   const stop = () => {
     stopped = true; session++
@@ -254,7 +283,7 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
     if (sealed && method === 'retention.remove') throw refuse('FACADE_CLOSING', method)
     const value = await send(method, params)
     if (value.refused) throw Object.assign(new Error(value.refused), { code: value.refused })
-    if (method === 'retention.remove') pushChart(params.item_id.split('#')[0])
+    if (method === 'retention.remove') { const projectId = params.item_id.split('#')[0]; changed(method, projectId); pushChart(projectId) }
     return value
   }
 
@@ -300,7 +329,10 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
     },
     // Once per child generation (onGeneration; held until the child is ready). An old child refuses the method: swallowed, like refresh errors.
     deliver: () => stopped ? Promise.resolve(null) : call('deliver', {}).catch(() => null),
-    chart: projectId => offerDiagrams ? call('chart', { projectId }).then(marked) : call('chart', { projectId }),
+    chart: projectId => {
+      const read = call('chart', { projectId }).then(snapshot => { observeVersion(snapshot); return snapshot })
+      return offerDiagrams ? read.then(marked) : read
+    },
     // README port lattice-diagram-feed, for diagram-view. Both are read lane: sent at once, beside writes.
     diagrams: { feed: params => send('diagrams.feed', params), build: params => send('diagrams.build', params), onChange },
     // SC1b: the tasks seat-clones leases.
@@ -317,7 +349,11 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
     tasksStart: ({ botId, sessionName, taskKey }) => cloneWrite('tasks.start', { botId, sessionName, taskKey }, 'started'),
     tasksRelease: ({ botId, sessionName, taskKey, reason }) => cloneWrite('tasks.release', { botId, sessionName, taskKey, reason }, 'released'),
     tasksCreateAdhoc: ({ botId, planKey, title, prompt, sessionName }) => cloneWrite('tasks.createAdhoc', { botId, planKey, title, prompt, sessionName }, 'started'),
-    tasksArchiveAdhoc: ({ botId, planKey }) => call('tasks.archiveAdhoc', { botId, planKey }),
+    async tasksArchiveAdhoc({ botId, planKey }) {
+      const value = await call('tasks.archiveAdhoc', { botId, planKey })
+      if (value?.archived) pushChart(botId)
+      return value
+    },
     history: ({ projectId, before = null, limit = 50 }) => call('history', { projectId, before, limit }),
     readDiagrams: (params, { signal } = {}) => send('diagrams.read', params, signal),
     async run({ from, projectId, args, input = null, name, session }, { waitForCompletion = false, signal } = {}) {
@@ -348,7 +384,7 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
       return () => {
         const set = subscribers.get(projectId)
         if (!set?.delete(send) || set.size) return
-        subscribers.delete(projectId)
+        subscribers.delete(projectId); announced.delete(projectId)
         if (!subscribers.size) { session++; clearTimer(timer); timer = null }
       }
     },
