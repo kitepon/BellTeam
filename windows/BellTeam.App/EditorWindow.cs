@@ -4,7 +4,11 @@ using System.Windows.Media;
 
 namespace BellTeam.App;
 
-public sealed record FormOption(string Id, string Label);
+public sealed record FormOption(string Id, string Label)
+{
+    // UI Automation names a list item by this, not by DisplayMemberPath.
+    public override string ToString() => Label;
+}
 
 public class EditorWindow : Window
 {

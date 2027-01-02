@@ -17,6 +17,8 @@ public sealed record ConversationEntry(ChatTarget Target, string Name, string Su
     public bool FastMode => Bot?.FastMode == true;
     public bool IsMember => Bot is not null;
     public bool Pinned => Bot?.PinnedAt is not null;
+    // UI Automation names a list item by this, not by DisplayMemberPath.
+    public override string ToString() => Name;
     public string PinBadge => Pinned ? "  📌" : "";
     public string PinMenuText => Pinned ? CoreStrings.Workspace_PinMenuText_1 : CoreStrings.Workspace_PinMenuText_2;
     // The red line under a member's summary and on top of its conversation; null for a room and for a member with no notice.
