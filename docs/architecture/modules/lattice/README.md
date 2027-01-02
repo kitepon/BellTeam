@@ -218,7 +218,7 @@ One `routing.decide` request per connection, asked by `src/lattice/connection-ch
 
 `state` is `{waitingTask: {project, plan, task, title, purpose, doneCondition, lane}, target: {kind: 'task'|'schedule', ref, titleOrName, scheduleKind, atOrUntil, template, targetPurpose}, connectionReason}`. Task fields come from `todo show`; schedule fields come from `schedules.read`, whose rows gain `kind`, `until` and `templateKind` (`schedules-read.mjs` and `lattice-protocol.mjs`; `template` is the fixed template's name, never its params).
 
-**No shell command goes to a decision provider** (security ruling 2027-01-03): rows never carry `command`. A schedule connection made by `set_schedule` carries `name || command` as its reason, so for a schedule target `connectionReason` is `null` in the daily scan, and also in the entry check when the schedule has no name.
+**No shell command goes to a decision provider** (security ruling 2027-01-03): rows never carry `command`. `set_schedule` passes `--reason` as the schedule's name, or the fixed text `command schedule` when it has none, never the command (`members-assembly.mjs`, integration). Reasons saved before that may be a command, so the daily scan sends `connectionReason: null` for every schedule target. When an update adds `connect` to a stored schedule, the connection is added before the save, so the entry check reads the old stored row.
 
 Three `noul` questions, answered each on its own:
 
@@ -238,7 +238,7 @@ The refusal is a normal result, `exitCode: 1`, `{code: 'LATTICE_CONNECTION_SEMAN
 
 Self-exit: `judging` ends by answer or in 5 s; `challenged` ends by any other reason or in 30 min; nothing is saved, so no state outlives the child.
 
-`set_schedule` rollback: the refusal is a non-zero exit, so `runLattice` answers `not_accepted` and a new schedule is removed (no orphan). Two things the integrator changes in `members-assembly.mjs`: the error carries `next_action`, and a refused **update** restores the stored schedule (today the new `connect` stays saved and the same call later skips the add, leaving the task unconnected).
+`set_schedule`: the refusal is a non-zero exit, so `runLattice` answers `not_accepted`. A new schedule is saved, refused and removed; an update that adds `connect` is refused before anything is saved (integration's [routing-decide-wiring.md](../integration/routing-decide-wiring.md), flow `integration_schedule_connect`). The caller gets `next_action` with `SCHEDULE_CONNECT_FAILED`.
 
 ### Daily scan
 
