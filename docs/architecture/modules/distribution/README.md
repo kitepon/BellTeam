@@ -87,3 +87,35 @@ GitHub pull request targeting main or push to main → read-only checkout (`fetc
 ## distribution-profile（読み取り窓口）
 
 公開窓口 `distribution-profile`：配布 profile（`src/distribution-profile.mjs`、配布物では `distribution/server/distribution-profile.mjs` に置き換わる）の定数 `developerAccessAllowed` の **読み取りのみ**。呼び出し元は members の harness 一覧（`gemini-web` を一覧へ含めるかのゲート）。profile の中身と置き換えは distribution が持つ。
+
+## Commercial container bundling of `diagrams` (design, `diagrams-commercial-20270102/d3-molly-design`)
+
+Owner ruling (2027-01-02 11:49 JST): ship `diagrams` as a lean commercial standard feature in the Body image (no 6-OS app UI redesign). Aligned with Red's `d1-red-design` (`bell/diagrams-commercial-design` @ `0573b6598`, replacing `likec4` with `@likec4/language-services` 1.62.0 + `jiti`, moving `writing.md` to `diagrams/writing.md`, and deleting `diagrams/install.sh` / `shared/tools/diagrams`).
+
+### Build context & `Dockerfile` plan (no code yet; implemented in `i3-molly-integrate`)
+
+- **Build context (`scripts/package-server.mjs`)**: currently archives only `'diagrams/SKILL.md'` (line 21); `src/diagrams/` is already included via `'src'`. Extend the archive list to include `diagrams/` (`package.json`, `package-lock.json`, `bin/`, `lib/`, `SKILL.md`, `writing.md`; excluding `test/`, `traces/`, and `action.yml`). `diagrams/install.sh` is deleted by `d1`/`i1`.
+- **Installation (`Dockerfile`, `server` stage, beside `lattice-mcp`)**:
+  - Install `diagrams/node_modules` with `npm ci --omit=dev --cache /root/.npm --prefix /app/diagrams`, then link already-installed packages from `/app` (below) instead of duplicating them in the image.
+  - Keep `diagrams/node_modules/@quolu/lattice` linked to `/app/src/lattice/node_modules/@quolu/lattice` (`compare.mjs` keeps its existing path; image version `0.142.6` must be `>=` the version in `diagrams/package.json`, now `0.142.6`).
+  - Expose `/usr/local/bin/diagrams` as a `root:root` symlink to `/app/diagrams/bin/diagrams.mjs` (`0755`, executable under `bellteam-seat-exec` as UID 1000 and readable by UID 1001, matching `/usr/local/bin/lattice-mcp`).
+  - Matches `lattice` (`d2-flora-design`): `/usr/local/bin/diagrams` is the primary executable. (Note: once `shared/tools/diagrams` is removed by `d1`/`i1`, no `shared/tools/diagrams` override remains.)
+
+### Measured image-size impact (measured 2027-01-02 from current image; updated for `@likec4/language-services`)
+
+| Package / tree | Size | Reuse in `/app` | Status |
+| --- | ---: | --- | --- |
+| Previous `likec4` install (`/srv/bellteam/shared/tools/diagrams`) | 357 MiB | — | Replaced by `@likec4/language-services` 1.62.0 + `jiti` in `d1`/`i1` |
+| `diagrams` with `@likec4/language-services` 1.62.0 + `jiti` | ~208 MB | — | Red's `d1-red-design` measurement |
+| `@quolu/lattice` | 82 MiB | `/app/src/lattice/node_modules/@quolu/lattice` (`0.142.6`) | Symlink at `diagrams/node_modules/@quolu/lattice` (keeps `compare.mjs` path) — saves **82 MiB** |
+| `tree-sitter-wasms` | 50 MiB | `/app/src/lattice/node_modules/tree-sitter-wasms` (`0.1.13`) | Symlink from `/app/src/lattice/node_modules/tree-sitter-wasms` — saves **50 MiB** |
+| `web-tree-sitter` | 5.7 MiB | `/app/src/lattice/node_modules/web-tree-sitter` (`0.25.10`) | Symlink from `/app/src/lattice/node_modules/web-tree-sitter` — saves **5.7 MiB** |
+| `xstate` | 2.7 MiB | `/app/node_modules/xstate` (`5.33.5`, exact match) | Symlink / Node resolution from `/app/node_modules/xstate` — saves **2.7 MiB** |
+| **Net estimated image delta with reuse** | **~67 MB** | — | vs. ~208 MB without reuse (~357 MiB before `d1`) |
+
+### Hardcoded reference check (`kitepon/BellTeam` & internal paths)
+
+- `diagrams/bin/`, `diagrams/lib/`, and `src/diagrams/`: **zero** `kitepon/BellTeam` literals (verified via `git grep`).
+- `diagrams/install.sh` (previously lines 20, 36): deleted in `d1`/`i1`.
+- `diagrams/SKILL.md` and `diagrams/writing.md` (moved from `docs/architecture/modules/diagrams/writing.md` in `d1`/`i1`): invoke `diagrams` from `PATH` (`/usr/local/bin/diagrams`), with no `shared/tools/diagrams` override.
+- `who-owns.mjs` lookup: `<repo>/diagrams/bin/diagrams.mjs` if present, else `/usr/local/bin/diagrams` (no `../diagrams` shared-tool lookup after `shared/tools/diagrams` removal).
