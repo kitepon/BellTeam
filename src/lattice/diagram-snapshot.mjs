@@ -1,7 +1,7 @@
 // lattice/README.md "Diagram snapshot": one diagrams.snapshot.v1 per bound chart's main commit.
 // The seat user (uid 1000) executes /usr/local/bin/diagrams (zero tokens in uid 1000); for private repos,
 // server uid 1001 fetches into the bare store and exports a credential-free git bundle.
-import { spawn } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { constants, existsSync, readFileSync } from 'node:fs'
 import { chmod, mkdir, open, readdir, rename, rm, rmdir, stat, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -298,6 +298,25 @@ async function on(value, type, work) {
   await done
 }
 
+// Lossless: unreachable commits stay (a recorded diagram ref may pin one) and refs are not packed, so a fetch or read of the same store can run beside it.
+const GC_ARGS = ['-c', 'gc.pruneExpire=never', '-c', 'gc.packRefs=false', '-c', 'gc.autoDetach=false', '-c', 'pack.threads=1', '-c', 'pack.windowMemory=256m']
+export async function gcDiagramStores(storesDir, { now = Date.now(), everyMs = 86_400_000, signal, log = () => {} } = {}) {
+  const marker = join(storesDir, '.gc-last')
+  const last = await stat(marker).catch(() => null)
+  if (last && now - last.mtimeMs < everyMs) return
+  const owners = await readdir(storesDir, { withFileTypes: true }).catch(() => [])
+  if (!owners.length) return
+  await writeFile(marker, '')
+  const env = { PATH: '/usr/local/bin:/usr/bin:/bin', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null' }
+  for (const owner of owners.filter(entry => entry.isDirectory())) {
+    for (const name of await readdir(join(storesDir, owner.name)).catch(() => [])) {
+      if (!name.endsWith('.git') || signal?.aborted) continue
+      await new Promise(resolve => execFile('git', ['--git-dir', join(storesDir, owner.name, name), ...GC_ARGS, 'gc', '--quiet'], { env, signal, timeout: 1_800_000 },
+        error => { if (error) log(`lattice-diagram-store-gc ${owner.name}/${name} ${error.code ?? 'FAILED'}`); resolve() }))
+    }
+  }
+}
+
 export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = process.env.BELLTEAM_ROOT ?? '/srv/bellteam',
   stateDir = join(root, 'state', 'lattice-module'), tool = DIAGRAMS_BIN, run = runAsSeat, bundle = createBundle,
   now = () => Date.now(), log = () => {} }) {
@@ -306,6 +325,7 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
   const bundlesDir = join(root, 'state', 'diagram-bundles')
   const legacyBundlesDir = join(stateDir, 'diagram-bundles')
   const storesDir = join(stateDir, 'diagram-stores')
+  let storesGc = null
   const placedOf = id => join(snapshotsDir, `${id}.json`)
   const recordOf = id => join(snapshotsDir, `${id}.delivered.json`)
   const workOf = id => join(root, 'shared', 'tools', 'diagrams-snapshot', id)
@@ -521,6 +541,11 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
     refreshAll(tokens = null, signal, ids = codeCharts.ids()) {
       if (!existsSync(tool) || signal?.aborted) return null
       return Promise.all(ids.map(id => request(id, tokens, signal)))
+    },
+    // Not awaited by the sweep: a repack of a large store takes minutes.
+    gcStores(signal) {
+      storesGc ??= gcDiagramStores(storesDir, { signal, log }).catch(error => log(`lattice-diagram-store-gc ${error?.code ?? 'FAILED'}`)).finally(() => { storesGc = null })
+      return storesGc
     },
     // Inside a sweep (effects need a root call). A stop between a send and its record repeats that message once.
     async deliver(effect) {
