@@ -1,0 +1,115 @@
+{
+  "id": "windows-diagram-view-connection",
+  "version": "1",
+  "initial": "connecting",
+  "description": "the event stream of one open diagram",
+  "states": {
+    "connecting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the first snapshot or a failure comes",
+      "on": {
+        "live": {
+          "target": "live"
+        },
+        "reconnecting": {
+          "target": "reconnecting"
+        },
+        "unavailable": {
+          "target": "unavailable"
+        },
+        "gone": {
+          "target": "gone"
+        },
+        "notfound": {
+          "target": "notfound"
+        },
+        "login": {
+          "target": "login"
+        }
+      }
+    },
+    "live": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when the stream drops, goes silent or a change does not follow",
+      "on": {
+        "reconnecting": {
+          "target": "reconnecting"
+        },
+        "unavailable": {
+          "target": "unavailable"
+        },
+        "gone": {
+          "target": "gone"
+        },
+        "notfound": {
+          "target": "notfound"
+        },
+        "login": {
+          "target": "login"
+        }
+      }
+    },
+    "reconnecting": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "ends when a snapshot comes again",
+      "on": {
+        "live": {
+          "target": "live"
+        },
+        "unavailable": {
+          "target": "unavailable"
+        },
+        "gone": {
+          "target": "gone"
+        },
+        "notfound": {
+          "target": "notfound"
+        },
+        "login": {
+          "target": "login"
+        }
+      }
+    },
+    "unavailable": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the module does not answer; asked again with the same waits",
+      "on": {
+        "live": {
+          "target": "live"
+        },
+        "reconnecting": {
+          "target": "reconnecting"
+        },
+        "gone": {
+          "target": "gone"
+        },
+        "notfound": {
+          "target": "notfound"
+        },
+        "login": {
+          "target": "login"
+        }
+      }
+    },
+    "gone": {
+      "type": "final",
+      "description": "ends when the app goes one level back"
+    },
+    "notfound": {
+      "type": "final",
+      "description": "ends when the chart is closed"
+    },
+    "login": {
+      "type": "final",
+      "description": "ends when the window connects again"
+    }
+  }
+}

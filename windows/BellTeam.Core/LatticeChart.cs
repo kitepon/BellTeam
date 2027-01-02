@@ -35,6 +35,8 @@ public sealed record LatticeSnapshot
     public string[] Degraded { get; init; } = [];
     public LatticeMember[] Members { get; init; } = [];
     public LatticeCard[] Cards { get; init; } = [];
+    /// <summary>The chart offers the 図面 tab (bound to a repository; missing = false, also an older server).</summary>
+    public bool Diagrams { get; init; }
     /// <summary>a457: `cards` hold only open trees; Closed counts the finished tasks of closed trees, read on demand from the history route. Null (an older server) = 0.</summary>
     public LatticeHistoryInfo? History { get; init; }
     /// <summary>The oldest goal's tree (orange frame; the goal also gets 最古ゴール). Null (no tree can move, or an older server) = nothing marked.</summary>
@@ -83,6 +85,8 @@ public sealed record LatticeCard
     public string? Phase { get; init; }
     public string? Parent { get; init; }
     public DateTimeOffset? DoneAt { get; init; }
+    /// <summary>「図面で見る」 is offered: the task has declared files or recorded diagrams (missing = false).</summary>
+    public bool Diagram { get; init; }
     /// <summary>Finished and none of its next cards is still unstarted: left out of the tree and lanes, kept for 詳細, links and 過去ログ; counted per Counted.</summary>
     public bool Archived { get; init; }
     /// <summary>In the progress fractions: its tree is not fully finished (a96, server rule). Null (an older child) = not archived.</summary>
