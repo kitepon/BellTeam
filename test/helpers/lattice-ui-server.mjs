@@ -48,7 +48,7 @@ function cards() {
     card('t01', '決定済み仕様の確認', 'done', 'bot-flora', 0, { doneCondition: '仕様の要点を一覧にする', doneAt: ago(60 * 30), archived: true }),
     card('t02', 'Latticeの読取口の確認', 'done', 'bot-flora', 0, { doneCondition: '読取の2つの入口を確かめる', doneAt: ago(90), archived: true }),
     card('t03', '旧・組込案の比較', 'retired', 'bot-admi', 0, { doneAt: ago(60 * 5) }),
-    card('t04', '部品の配置と保存場所', 'in-progress', 'bot-molly', 1, { doneCondition: '配置先と保存先を決定', startedAt: ago(12), designMemo: '部品の置き場と、工程表の保存先を決める。保存先は夜間の控えに入る場所にする。' }),
+    card('t04', '部品の配置と保存場所', 'in-progress', 'bot-molly', 1, { diagram: true, doneCondition: '配置先と保存先を決定', startedAt: ago(12), designMemo: '部品の置き場と、工程表の保存先を決める。保存先は夜間の控えに入る場所にする。' }),
     card('t05', '席へのCLI配布', 'in-progress', 'bot-kiro', 1, { doneCondition: '全席でCLIが使える', startedAt: ago(4) }),
     card('t06', 'Web画面の組込口', 'blocked', 'bot-admi', 1, { doneCondition: 'Webから工程表を開ける', blockedReason: '組込の登録点が未定' }),
     card('t07', '公開契約の裁定', 'ready', 'bot-trony', 1, { doneCondition: '公開契約が確定する' }),
@@ -77,7 +77,7 @@ function snapshot(projectId) {
   const externals = [{ id: 'call-bridge:p1/t03', projectId: 'call-bridge', cardId: 'p1/t03', chartName: '通話ブリッジの刷新', title: '通話の公開契約', state: 'blocked', finished: false, producer: 'bot-kiro' }]
   const referenced = new Set([...list.map(card => card.producer), 'bot-trony', 'bot-kiro'])
   return {
-    schema: 'bellteam.lattice-chart.v1', epoch: 'fixture', version: state.version, at: new Date().toISOString(), projectId, ...NAMES[projectId], coordinator: projectId === 'lattice',
+    schema: 'bellteam.lattice-chart.v1', diagrams: true, epoch: 'fixture', version: state.version, at: new Date().toISOString(), projectId, ...NAMES[projectId], coordinator: projectId === 'lattice',
     state: state.mode.state, verifiedAt: ago(state.mode.state === 'last_verified' ? 46 : 0), degraded: state.mode.degraded,
     members: MEMBERS.filter(member => referenced.has(member.botId)), phases: PHASES, cards: withConnections, edges, externals,
     ...(state.mode.paged ? { history: { closed: CLOSED } } : {}),
@@ -123,6 +123,23 @@ function charts() {
   ]
 }
 
+// 図面: the top diagram and one module (docs/architecture/modules/diagram-view/app-contract.md).
+function diagram(url) {
+  const id = url.searchParams.get('diagram'), task = url.searchParams.get('task')
+  const node = (id, kind, title, x, y, extra = {}) => ({ id, kind, title, note: null, x, y, w: 220, h: 96, parent: null, opens: null, related: [], working: false, marks: [], ...extra })
+  const edge = (from, to, points, label = null) => ({ id: `${from}>${to}`, from, to, label, points, working: false, marks: [] })
+  const inside = id === 'm-store' || (!id && task)
+  const body = inside ? { id: 'm-store', kind: 'module', title: '保存の部品', width: 640, height: 220,
+    nodes: [node('p-read', 'part', '読み取り', 40, 60, { working: true, focus: !!task, tasks: [{ id: 'p1/t04', title: '部品の配置と保存場所', producer: 'bot-molly', lane: 'bot-molly', state: 'in-progress' }] }),
+      node('p-write', 'part', '書き込み', 380, 60, { marks: ['planned'], related: [{ id: 'f-save', title: '保存の流れ', kind: 'flow', working: false, marks: ['changed'] }] })],
+    edges: [edge('p-read', 'p-write', [[260, 108], [380, 108]], '保存')] }
+    : { id: 'top', kind: 'index', title: '全体図', width: 960, height: 420,
+      nodes: [node('m-app', 'module', '画面', 40, 160, { marks: ['changed'] }), node('m-store', 'module', '保存の部品', 370, 160, { opens: 'm-store', working: true }),
+        node('s-db', 'store', '控え', 700, 40, { marks: ['removed'] }), node('x-out', 'external', '外のサービス', 700, 280, { marks: ['planned'] })],
+      edges: [edge('m-app', 'm-store', [[260, 208], [370, 208]], '読む'), edge('m-store', 's-db', [[590, 190], [645, 190], [645, 88], [700, 88]]), edge('m-store', 'x-out', [[590, 226], [645, 226], [645, 328], [700, 328]])] }
+  return { schema: 'bellteam.diagram-view.v1', epoch: 'fixture', version: 1, at: new Date().toISOString(), status: 'ready', degraded: [], path: inside && task ? [{ id: 'top', title: '全体図' }] : [], diagram: body }
+}
+
 const push = () => { state.version++; for (const [response, id] of subscribers) response.write(`event: snapshot\ndata: ${JSON.stringify(snapshot(id))}\n\n`) }
 
 const server = createServer((request, response) => {
@@ -154,6 +171,13 @@ const server = createServer((request, response) => {
     return send(200, { schema: 'bellteam.lattice-blockers.v1', at: new Date().toISOString(), unreadCharts: [], blockers: [
       { stopId: '000000000000000000000001', projectId: 'lattice', chartName: NAMES.lattice.name, chartCreatedBy: 'bot-trony', plan: 'p1', taskId: 't06', cardId: 'p1/t06', title: 'Web画面の組込口', lane: 'bot-admi', reason: '組込の登録点が未定', blockedAt: ago(52), blockedBy: 'owner' },
       { stopId: '000000000000000000000002', projectId: 'nightly-care', chartName: NAMES['nightly-care'].name, chartCreatedBy: 'bot-molly', plan: 'p1', taskId: 't03', cardId: 'p1/t03', title: '夜間の控えの場所', lane: 'bot-molly', reason: '保存先の容量を確認する', blockedAt: ago(60 * 26), blockedBy: 'bot-trony' }] })
+  }
+  if (/^\/api\/lattice\/charts\/[^/]+\/diagram\/events$/u.test(path)) {
+    response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' })
+    response.write(`event: snapshot\ndata: ${JSON.stringify(diagram(url))}\n\n`)
+    const heartbeat = setInterval(() => response.write(': hb\n\n'), 15000)
+    response.on('close', () => clearInterval(heartbeat))
+    return
   }
   const historyRoute = /^\/api\/lattice\/charts\/([^/]+)\/history$/u.exec(path)
   if (historyRoute && state.mode.paged) { state.asks.push(url.search); return send(200, historyPage(url)) }
