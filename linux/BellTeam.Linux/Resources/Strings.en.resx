@@ -1305,4 +1305,31 @@ Please set this up for me</value></data>
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>The preferred AI will be retried after {0}.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Enter an API key using ASCII letters, numbers, and symbols with no spaces.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Could not save the dedicated routing AI settings.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>Diagram</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>View in diagram</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>Back to {0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>Back to task details</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>Building diagram.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>It will appear here when ready.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>This repository has no diagrams yet.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>New diagrams will appear here.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>Couldn’t build diagram.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>Select “Retry” to reload.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>Diagram unavailable.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>Wait a moment, then select “Retry”.</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>Showing the previous diagram because the latest content couldn’t be loaded.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>This task’s affected areas aren’t in the diagram.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>In progress</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>Planned</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>Changed</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>Removed</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>This task</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>Start</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>Anywhere</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>List</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>Fit all</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>Related diagrams</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>Related tasks</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>No related diagrams or tasks.</value></data>
 </root>

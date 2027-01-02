@@ -1305,4 +1305,31 @@
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>จะใช้ AI ที่เลือกอีกครั้งหลัง {0}</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>โปรดกรอกคีย์ API ด้วยตัวอักษรละติน ตัวเลข และสัญลักษณ์ โดยไม่มีช่องว่าง</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>บันทึกการตั้งค่า AI สำหรับจัดสรรงานไม่ได้</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>แผนผัง</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>ดูในแผนผัง</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>กลับไปที่ {0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>กลับไปรายละเอียดงาน</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>ลองอีกครั้ง</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>กำลังสร้างแผนผัง</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>เมื่อเสร็จจะแสดงที่นี่</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>รีโพซิทอรีนี้ยังไม่มีแผนผัง</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>เมื่อเพิ่มแผนผังแล้ว จะแสดงที่นี่</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>สร้างแผนผังไม่ได้</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>กด “ลองอีกครั้ง” เพื่อโหลดใหม่</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>ขณะนี้แสดงแผนผังไม่ได้</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>โปรดรอสักครู่แล้วกด “ลองอีกครั้ง”</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>ดึงข้อมูลล่าสุดไม่ได้ จึงแสดงแผนผังก่อนหน้า</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>ส่วนที่งานนี้เกี่ยวข้องไม่มีในแผนผัง</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>กำลังทำ</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>วางแผน</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>เปลี่ยนแล้ว</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>ลบแล้ว</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>งานนี้</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>เริ่มต้น</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>จากที่ใดก็ได้</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>รายการ</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>แสดงทั้งหมด</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>แผนผังที่เกี่ยวข้อง</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>งานที่เกี่ยวข้อง</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>ไม่มีแผนผังหรืองานที่เกี่ยวข้อง</value></data>
 </root>

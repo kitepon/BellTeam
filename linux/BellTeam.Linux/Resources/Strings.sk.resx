@@ -1305,4 +1305,31 @@ Chcem to nastaviť</value></data>
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>Preferovaná AI sa znova použije po {0}.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Kľúč API zadajte znakmi ASCII bez medzier: písmenami, číslicami a symbolmi.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Nastavenia AI na smerovanie sa nepodarilo uložiť.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>Diagram</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>Zobraziť v diagrame</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>Späť na {0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>Späť na podrobnosti úlohy</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>Znova</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>Vytvára sa diagram.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>Po dokončení sa zobrazí tu.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>Repozitár zatiaľ nemá diagram.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>Nové diagramy sa zobrazia tu.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>Diagram sa nepodarilo vytvoriť.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>Stlačením „Znova“ ho načítate znova.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>Diagram teraz nemožno zobraziť.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>Chvíľu počkajte a stlačte „Znova“.</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>Najnovší obsah sa nenačítal, preto sa zobrazuje predošlý diagram.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>Miesta dotknuté touto úlohou nie sú v diagrame.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>Prebieha</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>Plánované</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>Zmenené</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>Odstránené</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>Táto úloha</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>Začiatok</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>Odkiaľkoľvek</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>Zoznam</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>Zobraziť celé</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>Súvisiace diagramy</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>Súvisiace úlohy</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>Žiadne súvisiace diagramy ani úlohy.</value></data>
 </root>

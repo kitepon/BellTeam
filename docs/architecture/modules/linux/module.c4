@@ -184,6 +184,13 @@ views {
     linux.screens -> windows 'sign-in start with terms_shown after the user agrees; terminal sign-in only when the list has opencode'
   }
 
+  dynamic view linux_diagrams {
+    title 'Chart 図面 tab'
+    linux.screens -> windows 'while 図面 is on screen: one stream for the open diagram (chart id, diagram id, task id)'
+    windows -> integration 'GET /api/lattice/charts/:projectId/diagram/events'
+    linux.screens <- windows 'snapshot, changes and gone (DiagramViewFeed); the way back (DiagramTrail) stays with the open chart'
+  }
+
   dynamic view linux_reminders {
     title 'Chart reminder sheet'
     linux.screens -> windows 'open or reconnect with the current chart id; one PUT per switch change'

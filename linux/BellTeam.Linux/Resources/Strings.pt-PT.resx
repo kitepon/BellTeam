@@ -1305,4 +1305,31 @@ Quero configurar isto</value></data>
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>A IA prioritária voltará a ser usada a partir de {0}.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Introduza a chave API apenas com letras, números e símbolos ASCII, sem espaços.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Não foi possível guardar as definições da IA dedicada ao encaminhamento.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>Diagrama</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>Ver no diagrama</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>Voltar a {0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>Voltar à tarefa</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>Repetir</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>A criar o diagrama.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>Aparecerá aqui quando estiver pronto.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>Ainda não há diagramas neste repositório.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>Quando forem adicionados, aparecerão aqui.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>Não foi possível criar o diagrama.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>Prima «Repetir» para recarregar.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>Não é possível mostrar o diagrama agora.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>Aguarde um pouco e prima «Repetir».</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>A mostrar o diagrama anterior, pois não foi possível obter o conteúdo mais recente.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>As áreas afetadas por esta tarefa não constam do diagrama.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>Em curso</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>Planeada</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>Alterado</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>Removido</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>Esta tarefa</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>Início</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>Qualquer ponto</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>Lista</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>Ver tudo</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>Diagramas relacionados</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>Tarefas relacionadas</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>Não há diagramas nem tarefas relacionados.</value></data>
 </root>

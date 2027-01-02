@@ -1305,4 +1305,31 @@
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>優先した AI は {0} 以降に使い直します。</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API キーは、空白を含まない半角の英数字と記号で入力してください。</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>振り分け専用 AI の設定を保存できませんでした。</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>図面</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 2</comment></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>図面で見る</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 5</comment></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>{0}へ戻る</value><comment>{0} = title of the previous diagram; LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 6</comment></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>工程の詳細へ戻る</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 8</comment></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>もう一度</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 4</comment></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>図面を作っています。</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 10</comment></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>できあがると、ここに表示します。</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 16</comment></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>このリポジトリには、図面がまだありません。</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 21</comment></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>図面が追加されると、ここに表示します。</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 19</comment></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>図面を作れませんでした。</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 12</comment></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>「もう一度」を押すと、読み直します。</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 18</comment></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>今は図面を表示できません。</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 13</comment></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>少し待ってから、「もう一度」を押してください。</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 23</comment></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>最新の内容を取り込めていないため、前の図面を表示しています。</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 30</comment></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>この工程が触る場所は、図面にありません。</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 20</comment></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>作業中</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 3</comment></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>予定</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 2</comment></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>変更</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 2</comment></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>削除</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 2</comment></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>この工程</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 4</comment></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>開始</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 2</comment></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>どこからでも</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 6</comment></data>
+  <data name="Diagram_List" xml:space="preserve"><value>一覧</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 2</comment></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>全体を表示</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 5</comment></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>関連する図</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 5</comment></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>関係する工程</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 6</comment></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>関連する図や工程はありません。</value><comment>LatticeDiagramView.cs: 図面 tab of the task chart | ja chars: 15</comment></data>
 </root>

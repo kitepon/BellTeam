@@ -1305,4 +1305,31 @@ To želim nastaviti</value></data>
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>Prednostni AI bo znova uporabljen po {0}.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Ključ API vnesite z enobajtnimi črkami, številkami in simboli brez presledkov.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Nastavitev AI samo za usmerjanje ni bilo mogoče shraniti.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>Diagram</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>Ogled v diagramu</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>Nazaj na {0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>Nazaj k podrobnostim opravila</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>Poskusi znova</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>Ustvarjanje diagrama.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>Ko bo pripravljen, se prikaže tukaj.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>V tem repozitoriju še ni diagramov.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>Dodani diagrami se prikažejo tukaj.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>Diagrama ni bilo mogoče ustvariti.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>Za vnovično nalaganje pritisnite »Poskusi znova«.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>Diagrama trenutno ni mogoče prikazati.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>Počakajte malo in pritisnite »Poskusi znova«.</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>Ker najnovejša vsebina ni naložena, je prikazan prejšnji diagram.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>Deli, ki jih zadeva to opravilo, niso v diagramu.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>V teku</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>Načrtovano</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>Spremenjeno</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>Odstranjeno</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>To opravilo</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>Začetek</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>Od koder koli</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>Seznam</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>Prikaži vse</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>Sorodni diagrami</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>Povezana opravila</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>Ni sorodnih diagramov ali opravil.</value></data>
 </root>
