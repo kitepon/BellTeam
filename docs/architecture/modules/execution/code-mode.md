@@ -11,14 +11,26 @@ Execution changes only the launches whose MCP set it already passes in `agent_la
 | Launch | Today's `mcp_config` | With Code Mode | Who makes the gateway entry |
 | --- | --- | --- | --- |
 | Remote seat and remote clone: claude, codex, cursor, grok, antigravity | terminal products, user tools, `bellteam`, `call-bridge` | `codemode` (+ `call-bridge` and `codemode: false` servers) | execution |
-| Container grok, antigravity | `bellteam`, `call-bridge` | `codemode` | execution |
+| Container antigravity | `bellteam`, `call-bridge` | `codemode` | execution |
+| Container grok | `bellteam`, `call-bridge` (ACP seats only) | unchanged | nobody |
 | Container claude, codex, cursor | none | none | runtime (d1, harness config) |
 | `nativeCodeMode: true` (opencode) | unchanged | unchanged | nobody |
 | Fork seat, local or remote | unchanged | unchanged | nobody |
 | `runtimeMode: supervised` seat | unchanged | unchanged | nobody |
 
-Runtime must not also register `codemode` in the container's grok or antigravity user config: the seat would get two
-gateways. Their servers (aiterm and the rest) move into the manifest that execution's entry names.
+Runtime registers no `codemode` for container grok or antigravity (d1, `188927aa7`). The antigravity manifest holds
+only `bellteam` and `call-bridge`, what the launch passes today: aiterm and the other servers stay direct in the shared
+user config, which fork and supervised seats also read. Every antigravity launch, resume and clone is a machine launch,
+so each one gets the launch `mcp_config`.
+
+**Container grok stays direct.** Not every container grok seat gets the launch `mcp_config`: a seat whose launch record
+does not say ACP starts as the TUI `grok-cli` (`aiterm-transport.mjs` `selectedAcp`, for example after a harness switch),
+and `localSeatMcpArgs` gives it nothing. Those seats read `bellteam` and `call-bridge` from `config.toml`, so runtime
+keeps them there; a gateway passed to the other grok seats would only add a second copy beside them. Passing the entry
+to the TUI too would not fix the sessions already saved without it.
+
+For claude and codex, a local fork reads runtime's user config. Keeping its unlimited `ask_readonly` wait is open in d1
+(audit item B there).
 
 - `nativeCodeMode` is read from `HARNESS_TABLE` (members, d2). No harness name is compared.
 - Forks stay direct: a fork's `ask_readonly` wait has no limit (the container registration allows 30 days), and one
@@ -58,7 +70,7 @@ allowlist. Server-side guards (owner check, Owner-only refusals) stay in the ser
 | Port | Provider | Shape |
 | --- | --- | --- |
 | Terminal gateway | terminals (d4, `a46ae3134398e611ee091841f1d5852966f3e782`) | `target()` receipt `codeMode?: {command, args}`; execution appends `--config <path>`. `project.writeCodeModeManifest({terminalId, botId, manifest}) -> {reason, path?}`. Execution composes the manifest (version 1). |
-| Container gateway | runtime (d1) | `(bot, harness) -> { command, args } or null`. The manifest holds `bellteam`, `call-bridge`, aiterm and every other server this seat has today. Carried on the existing `localSeatMcp` port. null = switched off. |
+| Container gateway | runtime (d1) | `codeMode(bot, harness) -> { command, args } or null` on the existing `localSeatMcp` port. Runtime has written the manifest it names. null = switched off. |
 
 No `codeMode` in the receipt, no `path`, or null means the launch carries today's direct entries: every server stays
 available. The reason is logged.
@@ -91,7 +103,7 @@ Aiterm resumes claude and codex with the saved server names, grok-machine and cu
 | Place | Change |
 | --- | --- |
 | `remote-seats.mjs` `prepare` / `configFor` | Build the direct set as today, then fold it into the gateway entry through the terminal port, when the launch qualifies. |
-| `aiterm-transport.mjs` `localSeatMcpArgs` | Return the gateway entry from the container port for grok and antigravity. |
+| `aiterm-transport.mjs` `localSeatMcpArgs` | Return the gateway entry from the container port for antigravity. |
 | `aiterm-transport.mjs` launch, resume, `clone-seats.mjs` | Record and reuse `codeMode`. |
 
 ## Tests (own range)
@@ -101,6 +113,6 @@ resume follows the record; rollback of a recorded seat does not resume it (antig
 
 ## For the audit
 
-1. Forks and supervised seats stay direct. This is narrower than "every non-OpenCode seat".
+1. Forks, supervised seats and container grok stay direct in execution. This is narrower than "every non-OpenCode seat".
 2. Rollback cannot keep the vendor conversation except on antigravity.
 3. `call-bridge` stays direct on terminals.
