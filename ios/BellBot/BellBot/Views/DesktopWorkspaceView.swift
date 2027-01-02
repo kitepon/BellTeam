@@ -43,7 +43,7 @@ struct DesktopWorkspaceView: View {
     }
     private var visibleRooms: [Room] {
         store.rooms.filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
-            .sorted { ($0.recent?.at ?? "") > ($1.recent?.at ?? "") }
+            .sorted { ($0.recent?.at ?? "") > ($1.recent?.at ?? "") }.pinnedFirst()
     }
 
     var body: some View {
@@ -283,8 +283,11 @@ struct DesktopWorkspaceView: View {
                     HomeSectionHeader(expanded: $roomsExpanded) { sectionTitle("ルーム", count: visibleRooms.count) }
                     if roomsExpanded {
                         ForEach(visibleRooms) { room in
+                            let presence = room.presence(bots: store.bots)
                             row(target: .room(room.id), name: room.name, subtitle: room.listSubtitle,
-                                avatar: room.displayAvatar(bots: store.bots), color: BellTheme.violet, online: false)
+                                avatar: room.displayAvatar(bots: store.bots), color: BellTheme.violet,
+                                online: presence.online, working: presence.working, pinned: room.isPinned)
+                            .roomPinMenu(room)
                         }
                     }
                     HomeSectionHeader(expanded: $membersExpanded) {
@@ -582,7 +585,7 @@ struct SidebarRowLabel: View {
         HStack(spacing: metrics.spacing) {
             AvatarView(name: name, avatar: avatar, color: color, size: metrics.avatar, isRoom: isRoom)
                 .overlay(alignment: .bottomTrailing) {
-                    if !isRoom { BotPresenceDot(online: online, working: working, size: 9) }
+                    BotPresenceDot(online: online, working: working, size: 9)
                 }
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {

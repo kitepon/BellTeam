@@ -838,7 +838,9 @@ final class AppStore: ObservableObject {
         let previous = rooms.first { $0.id == saved.id }
         let room = Room(id: saved.id, name: saved.name, purpose: saved.purpose,
                         memberIds: saved.memberIds,
-                        avatar: saved.avatar, recent: previous?.recent, defaultBotId: saved.defaultBotId, summary: previous?.summary)
+                        avatar: saved.avatar, recent: previous?.recent, defaultBotId: saved.defaultBotId, summary: previous?.summary,
+                        // A single-room answer carries no running state: keep what the list read.
+                        pinned: saved.pinned, pinnedAt: saved.pinnedAt, online: previous?.online, working: previous?.working)
         rooms = (rooms.filter { $0.id != saved.id } + [room]).sorted { $0.id < $1.id }
     }
 
@@ -852,6 +854,22 @@ final class AppStore: ObservableObject {
             requireLogin(for: error)
         } catch {
             pinError = String(localized: "\(bot.displayName)のピン留めを変えられませんでした。\(BellAPIError.operationFailureMessage(error))")
+            api.diagnostics.report(error, path: path, method: "PATCH", observation: .write)
+        }
+    }
+
+    /// Pin or unpin a room. Only the pin fields of the answer are taken: re-reading the room list is slow, and one room's answer has no running state.
+    func setPinned(_ room: Room, _ pinned: Bool) async {
+        let path = "/api/rooms/\(room.id)"
+        do {
+            let response: RoomResponse = try await api.patch(path, body: ["pinned": pinned])
+            guard let index = rooms.firstIndex(where: { $0.id == room.id }) else { return }
+            rooms[index].pinned = response.room.pinned
+            rooms[index].pinnedAt = response.room.pinnedAt
+        } catch let error where BellAPIError.isAuthenticationError(error) {
+            requireLogin(for: error)
+        } catch {
+            pinError = String(localized: "\(room.name)のピン留めを変えられませんでした。\(BellAPIError.operationFailureMessage(error))")
             api.diagnostics.report(error, path: path, method: "PATCH", observation: .write)
         }
     }
