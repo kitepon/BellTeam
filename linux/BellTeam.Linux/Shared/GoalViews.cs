@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Threading;
 using BellTeam.Core;
@@ -66,6 +67,29 @@ internal static class GoalUi
 // One goal as the Mac GoalCard draws it: the page shows name, status, objective and usage; the chat presentation shows the objective and the notes.
 internal static class GoalCard
 {
+    // What a card is drawn from, apart from the observation time, which is rewritten in place.
+    public static GoalSnapshot Shape(GoalSnapshot snapshot) => snapshot with { ObservedAt = snapshot.ObservedAt is null ? null : "" };
+    public static void ShowObserved(Control root, IEnumerable<GoalSnapshot> snapshots)
+    {
+        foreach (var line in root.GetLogicalDescendants().OfType<TextBlock>())
+            if (line.Tag is string botId && snapshots.FirstOrDefault(item => item.BotId == botId)?.ObservedText is { } observed) line.Text = observed;
+    }
+
+    // A read never overlaps a write (GoalModel), so a press that lands during a background read waits for it instead of being refused.
+    public static Task ReadSettledAsync(this GoalModel goals)
+    {
+        if (!goals.Loading) return Task.CompletedTask;
+        var done = new TaskCompletionSource();
+        void Check() { if (goals.Loading) return; goals.Changed -= Check; done.TrySetResult(); }
+        goals.Changed += Check;
+        return done.Task;
+    }
+    public static async Task RunWhenReadAsync(this GoalModel goals, GoalSnapshot snapshot, string action)
+    {
+        await goals.ReadSettledAsync();
+        await goals.RunAsync(snapshot, action);
+    }
+
     public static Border Build(GoalSnapshot snapshot, string name, bool busy, bool chat, Action<string> onEdit, Action<string> onAction)
     {
         var stack = new StackPanel();
@@ -91,7 +115,7 @@ internal static class GoalCard
                 if (goal.IsPaused && goal.ReasonText is { } reason) Add(GoalUi.Text(reason, 13, muted));
             }
             if (snapshot.HistoryText is { } history) Add(GoalUi.Text(history, 13, muted));
-            if (snapshot.ObservedText is { } observed) Add(GoalUi.Text(observed, 13, muted));
+            if (snapshot.ObservedText is { } observed) { var at = GoalUi.Text(observed, 13, muted); at.Tag = snapshot.BotId; Add(at); }
             var actions = new WrapPanel();
             void Button(string label, Action click, bool destructive = false) => actions.Children.Add(GoalUi.ActionButton(label, click, destructive, !busy));
             if (snapshot.CanCreate) Button(LinuxStrings.FeatureEditor_InitializeAsync_5, () => onEdit("create"));
@@ -145,8 +169,9 @@ public sealed class GoalsPage : ListPage
     private readonly LinuxWorkspace workspace;
     private readonly ISheetHost host;
     private readonly GoalModel goals;
-    private IReadOnlyList<GoalSnapshot>? shownSnapshots;
-    private (bool, bool, bool, bool, string?) shownFlags;
+    private (GoalPageState, bool, string?)? shownState;
+    private (string, GoalBinding?)[] shownCandidates = [];
+    private GoalSnapshot[] shownCards = [];
     public GoalModel Model => goals;
     public GoalsPage(LinuxWorkspace workspace, ISheetHost host) : base(workspace)
     {
@@ -167,19 +192,23 @@ public sealed class GoalsPage : ListPage
     }
     private void Render()
     {
-        // The server pushes an event for almost everything; rebuilding only on a real change keeps a text selection alive.
-        var flags = (goals.Loading, goals.Loaded, goals.NeedsRefresh, goals.Mutating, goals.ErrorText);
-        if (shownSnapshots is not null && flags == shownFlags && shownSnapshots.SequenceEqual(goals.Snapshots)) return;
-        shownSnapshots = goals.Snapshots; shownFlags = flags;
+        // The server pushes an event for almost everything, and each read carries a new observation time. Rebuilding only when what is drawn
+        // changes keeps an open menu, the clear question and a text selection alive; a background read leaves the buttons as they are.
+        var state = (GoalPillText.PageState(goals), goals.Mutating, goals.ErrorText);
+        var candidates = goals.CurrentSnapshots.Where(snapshot => snapshot.Availability == GoalAvailability.Available && snapshot.Goal is null && snapshot.Capabilities.Create && snapshot.FieldCapabilities.Create.Objective).ToArray();
+        var configured = goals.CurrentSnapshots.Where(snapshot => snapshot.Availability == GoalAvailability.Available && snapshot.Goal is not null).ToArray();
+        var candidateKeys = candidates.Select(snapshot => (snapshot.BotId, snapshot.Binding)).ToArray();
+        var cards = configured.Select(GoalCard.Shape).ToArray();
+        if (state == shownState && candidateKeys.SequenceEqual(shownCandidates) && cards.SequenceEqual(shownCards)) { GoalCard.ShowObserved(Body, configured); return; }
+        shownState = state; shownCandidates = candidateKeys; shownCards = cards;
         Body.Children.Clear();
         var header = new DockPanel { Margin = new Thickness(0, 0, 0, 18) };
         var tools = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 0, 0) };
-        var refresh = GoalUi.Round(RequestIcons.Refresh, LinuxStrings.GoalViews_Render_1, filled: true); refresh.IsEnabled = !goals.Loading && !goals.Mutating; refresh.Click += (_, _) => _ = goals.LoadListAsync(Token);
+        var refresh = GoalUi.Round(RequestIcons.Refresh, LinuxStrings.GoalViews_Render_1, filled: true); refresh.IsEnabled = !goals.Mutating; refresh.Click += (_, _) => _ = goals.LoadListAsync(Token);
         tools.Children.Add(refresh);
-        var candidates = goals.CurrentSnapshots.Where(snapshot => snapshot.Availability == GoalAvailability.Available && snapshot.Goal is null && snapshot.Capabilities.Create && snapshot.FieldCapabilities.Create.Objective).ToArray();
         if (candidates.Length != 0)
         {
-            var add = GoalUi.Round(RequestIcons.Plus, LinuxStrings.GoalViews_Render_2, filled: false, chevron: candidates.Length > 1); add.IsEnabled = !goals.Busy;
+            var add = GoalUi.Round(RequestIcons.Plus, LinuxStrings.GoalViews_Render_2, filled: false, chevron: candidates.Length > 1); add.IsEnabled = !goals.Mutating && !goals.NeedsRefresh;
             add.Click += (_, _) =>
             {
                 if (candidates.Length == 1) { Edit(candidates[0], "create"); return; }
@@ -198,11 +227,10 @@ public sealed class GoalsPage : ListPage
         else if (goals.NeedsRefresh) Body.Children.Add(GoalUi.Unavailable(Icons.Warning, LinuxStrings.GoalViews_Render_7, LinuxStrings.GoalViews_Render_8));
         else
         {
-            var configured = goals.CurrentSnapshots.Where(snapshot => snapshot.Availability == GoalAvailability.Available && snapshot.Goal is not null).ToArray();
             if (configured.Length == 0) Body.Children.Add(GoalUi.Unavailable(Icons.Target, LinuxStrings.GoalViews_Render_9, null));
             foreach (var snapshot in configured)
             {
-                var card = GoalCard.Build(snapshot, NameOf(snapshot.BotId), goals.Busy, chat: false, action => Edit(snapshot, action), action => _ = goals.RunAsync(snapshot, action));
+                var card = GoalCard.Build(snapshot, NameOf(snapshot.BotId), goals.Mutating, chat: false, action => Edit(snapshot, action), action => _ = goals.RunWhenReadAsync(snapshot, action));
                 card.Margin = new Thickness(0, 0, 0, 18); Body.Children.Add(card);
             }
         }
@@ -218,7 +246,7 @@ public sealed class GoalPill : StackPanel
     private CancellationTokenSource? lifetime;
     private string? botId, harness;
     private bool expanded;
-    private (bool, bool, bool, bool, string?, GoalSnapshot?)? shown;
+    private (GoalPageState, bool, bool, string?, GoalSnapshot?)? shown;
     public string? BotId => botId;
     public GoalModel? Model => goals;
     public Task LoadTask { get; private set; } = Task.CompletedTask;
@@ -262,8 +290,8 @@ public sealed class GoalPill : StackPanel
     {
         if (goals is null || botId is null) return;
         var snapshot = goals.CurrentSnapshot(botId);
-        var key = (goals.Loading, goals.Loaded, goals.NeedsRefresh, goals.Mutating, goals.ErrorText, snapshot);
-        if (shown is { } last && last.Equals(key)) return;
+        var key = (GoalPillText.PageState(goals), goals.NeedsRefresh, goals.Mutating, goals.ErrorText, snapshot is null ? null : GoalCard.Shape(snapshot));
+        if (shown is { } last && last.Equals(key)) { if (snapshot is not null) GoalCard.ShowObserved(this, [snapshot]); return; }
         shown = key; Children.Clear();
         var name = workspace?.Bots.FirstOrDefault(bot => bot.Id == botId)?.DisplayName ?? botId;
         if (expanded)
@@ -271,14 +299,14 @@ public sealed class GoalPill : StackPanel
             var details = new StackPanel { MaxWidth = 520, Margin = new Thickness(16, 0, 16, 8) };
             if (goals.ErrorText is { } error) details.Children.Add(GoalUi.Text(error, 13, BellTheme.Red, margin: new Thickness(0, 0, 0, 8)));
             if (snapshot is not null)
-                details.Children.Add(GoalCard.Build(snapshot, name, goals.Busy, chat: true, action => Edit(snapshot, action), action => _ = goals.RunAsync(snapshot, action)));
+                details.Children.Add(GoalCard.Build(snapshot, name, goals.Mutating || goals.NeedsRefresh, chat: true, action => Edit(snapshot, action), action => _ = goals.RunWhenReadAsync(snapshot, action)));
             else
             {
                 var note = new Border { Padding = new Thickness(18), CornerRadius = new CornerRadius(24), Background = new SolidColorBrush(Color.FromArgb(0xE8, 255, 255, 255)), BorderBrush = BellTheme.Line, BorderThickness = new Thickness(1) };
                 note.Child = GoalUi.Text(goals.NeedsRefresh ? LinuxStrings.GoalViews_Render_10 : LinuxStrings.GoalViews_Render_11, 13);
                 details.Children.Add(note);
             }
-            var update = FormKit.LinkButton(LinuxStrings.GoalViews_Render_12, Reload, enabled: !goals.Loading && !goals.Mutating); update.HorizontalAlignment = HorizontalAlignment.Center; update.Margin = new Thickness(0, 6, 0, 0);
+            var update = FormKit.LinkButton(LinuxStrings.GoalViews_Render_12, Reload, enabled: !goals.Mutating); update.HorizontalAlignment = HorizontalAlignment.Center; update.Margin = new Thickness(0, 6, 0, 0);
             details.Children.Add(update); Children.Add(details);
         }
         // An unset goal is a small quiet chip that keeps its tap target; a set goal is the full capsule.
@@ -388,18 +416,18 @@ public sealed class GoalEditorView : ScrollViewer, ISheetSave
         codexNote.IsVisible = editor.CodexResetNote(current);
         staleNote.IsVisible = editor.BindingChanged(current);
         errorText.IsVisible = (errorText.Text ?? "").Length != 0;
-        var can = editor.CanSave(current, saving, goals.Loading);
+        var can = editor.CanSave(current, saving, refreshing: false);
         if (can != CanSave) { CanSave = can; CanSaveChanged?.Invoke(); }
     }
 
     public async Task SaveAsync()
     {
         var current = goals.Snapshots.FirstOrDefault(item => item.BotId == editor.BotId);
-        if (!editor.CanSave(current, saving, goals.Loading)) return;
+        if (!editor.CanSave(current, saving, refreshing: false)) return;
         var (objectiveText, tokenBudget, error) = editor.Prepare(current);
         if (error is not null) { errorText.Text = error; Update(); return; }
         saving = true; Update();
-        try { await goals.ChangeAsync(editor.Selection, editor.Action, objectiveText, tokenBudget); close(); return; }
+        try { await goals.ReadSettledAsync(); await goals.ChangeAsync(editor.Selection, editor.Action, objectiveText, tokenBudget); close(); return; }
         catch (BellApiException login) when (login.RequiresLogin) { }
         catch (Exception failure) { errorText.Text = failure.Message; }
         finally { saving = false; Update(); }

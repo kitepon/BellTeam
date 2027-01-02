@@ -10,6 +10,8 @@ namespace BellTeam.Linux;
 public sealed class SeatControlBar : StackPanel
 {
     private readonly Button planBtn = PillButton();
+    // A status-styled chip takes no pointer, so the "plan is unsupported" tooltip sits on this host around it.
+    private readonly Border planHost = new() { Background = Brushes.Transparent };
     private readonly Button runtimeBtn = PillButton();
     private readonly Button modelBtn = PillButton();
     private readonly Button inspectBtn = PillButton();
@@ -41,11 +43,9 @@ public sealed class SeatControlBar : StackPanel
         // A long model name wraps in a narrow conversation instead of being cut.
         modelBtn.ContentTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<string>((_, _) => new TextBlock { [!TextBlock.TextProperty] = new Avalonia.Data.Binding(), TextWrapping = TextWrapping.Wrap });
         var pills = new WrapPanel();
-        foreach (var button in new[] { planBtn, runtimeBtn, modelBtn, inspectBtn })
-        {
-            button.Margin = new Thickness(0, 0, 6, 4);
-            pills.Children.Add(button);
-        }
+        planHost.Child = planBtn;
+        foreach (var button in new[] { planBtn, runtimeBtn, modelBtn, inspectBtn }) button.Margin = new Thickness(0, 0, 6, 4);
+        foreach (var chip in new Control[] { planHost, runtimeBtn, modelBtn, inspectBtn }) pills.Children.Add(chip);
         Children.Add(pills);
         Children.Add(availability);
         Children.Add(feedback);
@@ -92,7 +92,7 @@ public sealed class SeatControlBar : StackPanel
         AsStatus(planBtn, !(switchable && planSupported));
         planBtn.BorderBrush = plan ? BellTheme.Violet : BellTheme.Line;
         planBtn.Foreground = !planSupported ? BellTheme.Muted : (plan ? BellTheme.Violet : BellTheme.Ink);
-        ToolTip.SetTip(planBtn, planSupported ? null : LinuxStrings.SeatControl_PlanUnsupported(harnesses.Label(bot.Harness)));
+        ToolTip.SetTip(planHost, planSupported ? null : LinuxStrings.SeatControl_PlanUnsupported(harnesses.Label(bot.Harness)));
         runtimeBtn.Content = supervised ? LinuxStrings.SeatControl_Supervised : "Turbo";
         runtimeBtn.IsEnabled = CanSetModes;
         AsStatus(runtimeBtn, !switchable);
