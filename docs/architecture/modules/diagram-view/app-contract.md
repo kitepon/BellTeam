@@ -43,6 +43,8 @@ On connect, and again on the same stream whenever a difference would not be smal
 - `status`: `ready`; `building` (the first data is being made; `diagram` is null and a `snapshot` follows by itself); `empty` (the repository has no diagrams; null); `failed` (no data and the last attempt failed; null). When an older good diagram exists it stays `ready`, with `"degraded": ["source"]`.
 - `kind` of a diagram: `index`, `module`, `flow`, `machine`. `kind` of a node: `module`, `part`, `store`, `external`, `state`, `group`. An unknown kind is drawn as a plain box.
 - **The server sends the layout.** Coordinates are layout units with the origin at the top left; the app only scales and pans. `points` is the line from `from` to `to`, arrowhead at the end. Four apps with four layout engines would give four different diagrams, and a part could not keep its place. No Mermaid text is sent.
+- An edge may carry `"style"`: `answer` (dashed arrow) or `lifeline` (a thin dashed line without arrowhead, in flows).
+- `diagram.related` (module diagrams, may be empty): flows and state machines of the module that belong to no part, same shape as a node's `related`. The app offers them as one list beside the diagram.
 - The server sizes a box for its text; the app wraps and, at the limit, ends with an ellipsis. `note` may be null, `label` may be null. Titles are the repository's own words and are not translated.
 - `parent`: the `group` node that encloses this one, or null.
 - `opens`: the diagram a tap opens, or null. `related`: for a part, `[{ "id", "title", "kind", "working", "marks" }]`, shown as a list on tap, without a request. A node has one or the other.
@@ -96,6 +98,10 @@ Written by the apps in the user's language from `status` and the connection; the
 
 - Opening the top diagram is the event that may start a build (Flora's trigger design). A build that ends, well or badly, always sends a `snapshot`, so `building` cannot stay for ever.
 - Everything the app needs to draw one diagram is in one `snapshot`.
+
+## Who serves it
+
+The route is mounted by `diagram-view`, not by the chart handler.
 
 ## Left out
 
