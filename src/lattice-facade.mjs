@@ -87,7 +87,9 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
   // Nobody is refused by the facade's own timers (nudge, deliver, the refresh loop): their errors carry the cause but are not filed; the next tick tries again (BugHub d0a42588).
   // Once the Body close has begun, its own close cuts reads and seals writes: the caller gets the error, nothing is filed (body-shutdown.md C).
   const refuse = (cause, method) => { if (!stopped && !BACKGROUND.has(method) && method !== 'refresh' && !(cause === 'QUEUE_WAIT_EXPIRED' && CLONE_WRITES.has(method))) try { onUnavailable?.({ cause, method }) } catch {} return unavailable(cause) }
-  const fail = (error, method, params) => method === 'run' && error?.code === 'LATTICE_IPC_MESSAGE_LIMIT' ? tooLarge(naturalFor(params)) : PASS.has(error?.code) ? Object.assign(new Error(error.code), { code: error.code, status: error.status ?? 400 }) : keepOutcome(refuse(causeOf(error), method), error)
+  const fail = (error, method, params) => method === 'run' && error?.code === 'LATTICE_IPC_MESSAGE_LIMIT' ? tooLarge(naturalFor(params))
+    : PASS.has(error?.code) || /^DIAGRAM_[A-Z0-9_]+$/u.test(error?.code ?? '') ? Object.assign(new Error(error.message || error.code), { code: error.code, status: error.status ?? 400 })
+      : keepOutcome(refuse(causeOf(error), method), error)
   // A cancelled read is not an outage: it is rethrown as it is and nothing is filed.
   const send = (method, params, signal) => Promise.resolve().then(() => controller.request(method, params, ...(signal ? [{ signal }] : [])))
     .catch(error => { throw signal?.aborted ? error : fail(error, method, params) })
@@ -288,6 +290,7 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
     tasksStart: ({ botId, sessionName, taskKey }) => cloneWrite('tasks.start', { botId, sessionName, taskKey }, 'started'),
     tasksRelease: ({ botId, sessionName, taskKey, reason }) => cloneWrite('tasks.release', { botId, sessionName, taskKey, reason }, 'released'),
     history: ({ projectId, before = null, limit = 50 }) => call('history', { projectId, before, limit }),
+    readDiagrams: (params, { signal } = {}) => send('diagrams.read', params, signal),
     async run({ from, projectId, args, input = null, name, session }, { waitForCompletion = false, signal } = {}) {
       const value = await call('run', { from, projectId, args, input, ...(name !== undefined && { name }), ...(session !== undefined && { session }) }, waitForCompletion, signal)
       // The run may have written the chart; its subscribers get the new snapshot now, not at the next tick.

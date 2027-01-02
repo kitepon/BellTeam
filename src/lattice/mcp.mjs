@@ -34,6 +34,23 @@ export const latticeTools = [
       input: { anyOf: [{ type: 'object' }, { type: 'string', minLength: 2 }], description: 'plan create などに渡す JSON。オブジェクト、またはそれを JSON.stringify した文字列（call_mcp_tool 経由では文字列で渡す）。省略可。' },
     }, ['project', 'args']),
   },
+  {
+    name: 'read_diagrams',
+    description: 'Read-only view of a code repository\'s LikeC4 architecture diagrams and XState machines (summary, show, file, check). Works on main, clone, and ask_readonly fork seats without touching any chart or repository.',
+    annotations: { readOnlyHint: true },
+    inputSchema: objectSchema({
+      project: { type: 'string', pattern: '^[a-z0-9][a-z0-9-]{0,62}$', description: 'Bound chart project ID (optional when repo is specified).' },
+      repo: { type: 'string', minLength: 3, description: 'Allowlisted repository owner/name (optional when project is specified).' },
+      action: { type: 'string', enum: ['summary', 'show', 'file', 'check'], description: 'Diagram read action.' },
+      ref: { type: 'string', description: 'Git ref to inspect (defaults to HEAD / cached snapshot).' },
+      baseRef: { type: 'string', description: 'Base git ref for action=check.' },
+      modules: { type: 'array', items: { type: 'string' }, description: 'Optional module id filter.' },
+      views: { type: 'array', items: { type: 'string' }, description: 'Optional view or machine id filter.' },
+      path: { type: 'string', description: 'Repository-relative file path for action=file.' },
+      all: { type: 'boolean', description: 'Include all modules for action=check.' },
+      module: { type: 'string', description: 'Single module id filter.' },
+    }, ['action']),
+  },
 ]
 
 // input arrives as an object or as its JSON string (mediated call_mcp_tool cuts nested objects); everything after this sees the object.
@@ -124,5 +141,9 @@ export const latticeToolHandlers = {
     }
     const failed = (fetched?.result?.repositories ?? []).filter(row => row.exitCode !== 0).map(({ repo, code, credential }) => ({ repo, code, credential }))
     return failed.length ? { ...result, diagram_fetch: failed } : result
+  },
+  async read_diagrams({ lattice, args, signal }) {
+    if (typeof lattice.readDiagrams !== 'function') throw Object.assign(new Error('DIAGRAM_UNAVAILABLE'), { code: 'DIAGRAM_UNAVAILABLE', status: 503 })
+    return lattice.readDiagrams(args, signal ? { signal } : undefined)
   },
 }

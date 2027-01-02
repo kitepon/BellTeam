@@ -264,6 +264,7 @@
     "test/seat-approvals-i18n.test.mjs",
     "test/seat-mcp-fork.test.mjs",
     "test/seat-mcp-input-limit.test.mjs",
+    "test/seat-mcp-read-diagrams.test.mjs",
     "test/seat-mcp.test.mjs",
     "test/seat-image-tray.test.mjs",
     "test/sec173-seat-boundary.test.mjs",

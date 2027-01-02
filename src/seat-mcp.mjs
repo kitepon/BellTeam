@@ -41,6 +41,9 @@ export const SEAT_MCP_BODY_BYTES = MESSAGE_MAX_BYTES
 export const SEAT_TOOLS_DIGEST = createHash('sha256').update(JSON.stringify(bellTeamTools)).digest('hex')
 // SM07: idle sessions are closed on the next initialize.
 export const SEAT_SESSION_IDLE_MS = 6 * 60 * 60 * 1000
+export const READ_DIAGRAMS_TOOL = 'read_diagrams'
+export const READ_DIAGRAMS_KEEPALIVE_MS = 15_000
+export const READ_DIAGRAMS_TIMEOUT_MS = 180_000
 // GF-02: how many fork session names keep a tool-call count (memory only).
 const FORK_CALL_KEYS = 256
 
@@ -289,7 +292,7 @@ export function internalApi(port, request = fetch, { executionSource, signal } =
 
 // tools: callBellTeamTool へ渡す依存（台帳・配送・記憶など）。callBridge: () => ({ url, headersFile }) または null。
 // forkSeat(sessionName) -> {botId, forkId} | null: execution's live registry of local fork seats (SK01).
-export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runTool = (_from, operation) => operation(), runOwner = operation => operation(), callBridge = () => null, assertWorkAllowed = () => {}, admitWork = () => assertWorkAllowed, forkSeat = () => null, cloneSeat = null, now = Date.now }) {
+export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runTool = (_from, operation) => operation(), runOwner = operation => operation(), callBridge = () => null, assertWorkAllowed = () => {}, admitWork = () => assertWorkAllowed, forkSeat = () => null, cloneSeat = null, now = Date.now, readDiagramsKeepaliveMs = READ_DIAGRAMS_KEEPALIVE_MS, readDiagramsTimeoutMs = READ_DIAGRAMS_TIMEOUT_MS }) {
   const relays = new Set()
   // SM01: session id -> { transport, seat, lastSeen }; memory only, so a body restart empties it (SM03).
   const sessions = new Map()
@@ -351,6 +354,80 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
     })
     return server
   }
+  const wantsEarlySse = (request, body) =>
+    request.method === 'POST'
+    && String(request.headers.accept ?? '').toLowerCase().includes('text/event-stream')
+    && body !== null && typeof body === 'object' && !Array.isArray(body)
+    && body.id !== undefined && body.id !== null
+    && body.method === 'tools/call'
+    && body.params?.name === READ_DIAGRAMS_TOOL
+
+  const recordToolCall = ({ from, fork, clone, seatName }) => {
+    if (clone) cloneCalls.set(clone.sessionName, (cloneCalls.get(clone.sessionName) ?? 0) + 1)
+    else if (!fork) calls.set(from, (calls.get(from) ?? 0) + 1)
+    else if (typeof seatName === 'string') {
+      forkCalls.set(seatName, (forkCalls.get(seatName) ?? 0) + 1)
+      if (forkCalls.size > FORK_CALL_KEYS) forkCalls.delete(forkCalls.keys().next().value)
+    }
+  }
+
+  const handleEarlySse = async (request, response, body, { from, fork, clone, seatName, executionSource, owner, sessionId = null }) => {
+    const headers = {
+      'content-type': 'text/event-stream; charset=utf-8',
+      'cache-control': 'no-cache',
+      connection: 'keep-alive',
+      ...(sessionId ? { 'mcp-session-id': sessionId } : {}),
+    }
+    response.writeHead(200, headers)
+    response.flushHeaders?.()
+
+    let settled = false
+    const controller = new AbortController()
+    const keepalive = readDiagramsKeepaliveMs > 0 ? setInterval(() => {
+      if (!settled && !response.writableEnded && !response.destroyed) response.write(': keepalive\n\n')
+    }, readDiagramsKeepaliveMs) : null
+    keepalive?.unref?.()
+
+    const finish = frame => {
+      if (settled) return
+      settled = true
+      if (keepalive) clearInterval(keepalive)
+      clearTimeout(timeout)
+      response.off('close', onClose)
+      if (!response.writableEnded && !response.destroyed) {
+        response.write(`event: message\ndata: ${JSON.stringify(frame)}\n\n`)
+        response.end()
+      }
+    }
+    const onClose = () => {
+      if (settled) return
+      settled = true
+      if (keepalive) clearInterval(keepalive)
+      clearTimeout(timeout)
+      controller.abort()
+    }
+    response.once('close', onClose)
+    const timeout = setTimeout(() => {
+      controller.abort()
+      finish({ jsonrpc: '2.0', id: body.id, error: { code: -32000, message: 'DIAGRAM_TIMEOUT' } })
+    }, readDiagramsTimeoutMs)
+    timeout.unref?.()
+
+    try {
+      if (owner) {
+        const value = await runOwner(() => callOwnerSeatTool({ ...tools, signal: controller.signal, name: body.params.name, arguments: body.params.arguments ?? {} }))
+        finish({ jsonrpc: '2.0', id: body.id, result: { content: [{ type: 'text', text: JSON.stringify(value) }] } })
+        return
+      }
+      recordToolCall({ from, fork, clone, seatName })
+      const scopedTools = { ...tools, ...toolsForSource(executionSource, { signal: controller.signal }), fork: Boolean(fork) }
+      const value = await runTool(from, () => callBellTeamTool({ ...scopedTools, signal: controller.signal, name: body.params.name, arguments: body.params.arguments ?? {}, from, ...(clone && { clone }) }))
+      finish({ jsonrpc: '2.0', id: body.id, result: { content: [{ type: 'text', text: JSON.stringify(value) }] } })
+    } catch (error) {
+      finish({ jsonrpc: '2.0', id: body.id, result: { isError: true, content: [{ type: 'text', text: error?.message ?? String(error) }] } })
+    }
+  }
+
   // Only open sessions are kept; an event that ends one takes it out (seat-mcp-session.machine.json).
   const endSession = (id, event) => {
     const session = sessions.get(id)
@@ -413,10 +490,17 @@ export function createSeatMcp({ bots, tools, toolsForSource = () => ({}), runToo
       if (!session || session.seat !== seat) return reply(response, 404, { jsonrpc: '2.0', error: { code: -32001, message: 'Session not found' }, id: null })
       session.lastSeen = now()
       session.seatRef.clone = clone
-      return session.transport.handleRequest(request, response, request.method === 'POST' ? await readBody(request, bodyLimit) : undefined)
+      const body = request.method === 'POST' ? await readBody(request, bodyLimit) : undefined
+      if (wantsEarlySse(request, body)) {
+        return handleEarlySse(request, response, body, { from, fork, clone, seatName, executionSource, owner, sessionId })
+      }
+      return session.transport.handleRequest(request, response, body)
     }
     if (request.method !== 'POST') return reply(response, 405, { error: 'METHOD_NOT_ALLOWED' }, { allow: 'POST' })
     const body = await readBody(request, bodyLimit)
+    if (wantsEarlySse(request, body)) {
+      return handleEarlySse(request, response, body, { from, fork, clone, seatName, executionSource, owner })
+    }
     const seatRef = { clone }
     const server = createServer({ from, fork, seatRef, seatName, executionSource, owner })
     if (isInitializeRequest(body)) {
