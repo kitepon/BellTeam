@@ -274,6 +274,9 @@ model {
   integration.facades -[injected]-> seat-clones.p_seat_clones {
     metadata { caller 'src/work-graph-facade.mjs#createWorkGraphEffects' callee 'src/seat-clones-parent.mjs#createSeatClonesFacade' }
   }
+  integration.facades -[injected]-> conversation.p_decision {
+    metadata { caller 'src/lattice-facade.mjs#createLatticeEffects' callee 'src/conversation/routing.mjs#ConversationRouting.decide' }
+  }
   integration.facades -[injected]-> runtime.p_module_runner {
     metadata { caller 'src/work-graph-facade.mjs#createWorkGraphFacade' callee 'src/module-process.mjs#createModuleProcess' }
   }

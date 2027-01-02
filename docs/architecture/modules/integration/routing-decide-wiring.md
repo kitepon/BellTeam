@@ -17,7 +17,7 @@ The Body side of the Lattice child effect `routing.decide`: it lends the child t
 | Not answered | `{ unavailable: true }` |
 
 - The request and result shapes are checked by `validateLatticeEffect` / `validateLatticeEffectResult` in `src/lattice-protocol.mjs` (module `lattice`), which the parent channel runs before and after the handler, as for every Lattice effect. The handler does not check them again.
-- The handler passes the four keys to `decide`. The child cannot choose another feature, a provider, an endpoint or a key. `timeoutMs` is per provider, so with two providers a call takes at most about 10 s, inside the 30 s effect limit.
+- The handler calls `decide(null, { state, questions, timeoutMs, feature: 'connectionCheck' })`, writing the feature itself. It returns only `{ answers }` or `{ unavailable: true }`. The child cannot choose another feature, a provider, an endpoint or a key. `timeoutMs` is per provider, so with two providers a call takes at most about 10 s, inside the 30 s effect limit.
 - The result carries no provider name, reason or error code: the child only needs answered or not.
 
 ## Fail open
