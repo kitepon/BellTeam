@@ -6,20 +6,19 @@ This module turns one chart's diagram snapshot and task states into the diagrams
 
 ## Process placement
 
-Own module child, id `diagram-view`, after the [work-graph](../work-graph/README.md) pattern: this module owns the HTTP/SSE handler, protocol, both IPC channel ends, dispatcher, entry and logic. Integration owns the facade, effect handlers and mount; runtime the start binary, process wrapper and locks; distribution the signed asset. No timer anywhere in the module.
+Own module child, id `diagram-view`, after the [work-graph](../work-graph/README.md) pattern: this module owns the HTTP/SSE handler, protocol, both IPC channel ends, dispatcher, entry and logic. Integration owns the facade (with the feed passthrough and the `diagrams` key), effect handlers and mount; runtime the start binary, process wrapper and locks; distribution the signed asset. No timer anywhere in the module.
 
 ## Needed from other modules
 
-### lattice (d2): one data port and one signal
+### lattice (d2): port `lattice-diagram-feed`
 
-| Port | Contract |
-| --- | --- |
-| `feed {projectId, haveCommit}` | `{bound:false}` for a chart without a repository. Else `{status: 'ready'\|'building'\|'empty'\|'failed', stale: boolean, commit, snapshot?, tasks}`. `snapshot` only when `commit` differs from `haveCommit`; `stale` = the last build failed and this is the older one. |
-| `tasks[]` | `{plan, id, state: 'pending'\|'in-progress'\|'done', owns: ['path' \| 'path#fn'], views: [ids of recorded diagrams], deletes: [paths]}`. Every task of every plan that still has an unfinished task; `blocked` counts as `pending`, retired tasks are left out. `owns` = witness declarations; `deletes` = structure effect `delete`. Each list is empty when the chart has no such data: nothing is asked of members. |
-| `open {projectId}` | The top diagram was opened: a build may start. Returns at once. |
-| `watch(projectId, changed)` | Called after a chart write and after every build ends, failed ones too. |
+Defined in [lattice "Diagram feed and triggers"](../lattice/README.md#diagram-feed-and-triggers-design-for-diagram-view-diagram-view-20270102d2-flora-trigger-pending-audit-a1): `diagrams.feed`, `diagrams.build`, `onChange`. This module reads the snapshot at the `path` the feed gives and reads no Lattice store. How it uses the port:
 
-If Lattice offers no read of the witness declarations, that read is a Lattice change to be settled in d2; this module reads no Lattice store itself.
+- `repository: null` is 404 `DIAGRAM_NOT_FOUND`. `state` `ready` counts as `pending`. `files: null` and `diagrams: null` mean no data for that task.
+- The handler calls `diagrams.build` itself (in the body, so no child call waits 195 s): when the top diagram is opened, and on `onChange` while a stream is open. Its answer is followed by one `refresh`.
+- Status: `ready` while the feed has a snapshot; without one, `building` while a build call is pending, `empty` after `none`, `failed` otherwise. `degraded: ['source']` after `failed`, `interrupted` or a non-empty feed `degraded`.
+
+One addition asked of the port: `tasks[].files.deletes: [path]`, the paths of structure effect `delete`. Without it only nodes gone from a new snapshot are `removed`.
 
 ### diagrams (Red): structured views in the snapshot
 
@@ -44,9 +43,9 @@ A snapshot without `views` reads as `failed`.
 
 ## Marks
 
-1. A task's files are its `owns` paths. A path belongs to the part whose `source` covers it (an entry ending in `/` covers the directory), else to the module whose `source` covers it, else to nothing. `path#fn` that equals a port's `entry` also marks that port.
-2. A task with no `owns` but recorded `views` marks only the modules of those views.
-3. `working` = an `in-progress` task. `planned` = a `pending` task. `changed` = a `done` task of a plan that is not finished (so it ends with the plan). `removed` = a `deletes` path of an unfinished plan, or a node that is gone from the new snapshot.
+1. A task's files are its `files.owns` paths (`reads` marks nothing). A path belongs to the part whose `source` covers it (an entry ending in `/` covers the directory), else to the module whose `source` covers it, else to nothing. `path#fn` that equals a port's `entry` also marks that port.
+2. A task with no `owns` but recorded `diagrams` marks only the modules of those views.
+3. `working` = an `in-progress` task. `planned` = a `pending` task. `changed` = a `done` task of a plan that is not finished (so it ends with the plan). `removed` = a `files.deletes` path of an unfinished plan, or a node that is gone from the new snapshot.
 4. Roll-up: a module carries the union of its parts; an edge of a flow is `working` when both ends are; a `related` flow carries the union of its participants; a machine is marked by its file only.
 5. No data, no mark. Nothing is guessed from titles or memos.
 
@@ -62,8 +61,8 @@ Pure and deterministic: function views in layers by connection direction (cycles
 | --- | --- | --- |
 | DV1 | app -> http (body) | `GET /api/lattice/charts/:projectId/diagram/events?diagram=`, Owner only; mounted by integration, the chart handler's pattern does not match it |
 | DV2 | facade -> child | root `snapshot {projectId, diagram}` -> whole diagram and status; root `refresh {projectId, diagrams}` -> per diagram a change, a whole diagram, or `gone`. One chain, so the two never interleave |
-| DV3 | child -> lattice | effects `feed` and, for the top diagram, `open` |
-| DV4 | lattice -> facade | `watch`, subscribed only while a stream is open; coalesced 100 ms into one `refresh` per chart |
+| DV3 | http -> lattice (facade) | `diagrams.build`, `onChange`. child -> lattice: effect `diagrams.feed` |
+| DV4 | lattice -> http | `onChange`, listened only while a stream is open; coalesced 100 ms into one `refresh` per chart, and one `build` |
 | DV5 | child -> app | `snapshot`, then `change`. The child keeps the last diagram sent per (chart, id) and publishes any difference to the open streams before it answers a new one; the handler numbers `version` per stream |
 
 ## State
@@ -74,11 +73,11 @@ The child keeps the last snapshot per chart with an open stream and the last dia
 
 | Failure | Behaviour | How it ends |
 | --- | --- | --- |
-| `feed` fails | keep the last diagram, `degraded: ['source']`; with none, status `failed` | next signal or reconnect |
+| `diagrams.feed` fails | keep the last diagram, `degraded: ['source']`; with none, status `failed` | next signal or reconnect |
 | snapshot unusable (no `views`, over the 16 MiB frame) | same | next build |
 | cache file unreadable or unwritable | lay out fresh, drop gone nodes; log | next write |
 | child down or exchanged | 503 `DIAGRAM_VIEW_UNAVAILABLE`; open streams close | the app reconnects |
-| `bound:false` | 404 `DIAGRAM_NOT_FOUND` | chart bound |
+| `repository: null` | 404 `DIAGRAM_NOT_FOUND` | chart bound |
 
 Inputs from apps are only looked up: `projectId` is checked with the lattice id pattern, `diagram` must be a key of the snapshot, and neither becomes a path before that check.
 

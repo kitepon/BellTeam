@@ -26,6 +26,9 @@ model {
   }
 
   diagram-view.http -[calls]-> integration.p_http_response
+  diagram-view.http -[wire]-> lattice.p_diagram_feed 'diagrams.build and onChange, through the facade' {
+    metadata { caller 'src/diagram-view/http-api.mjs#createDiagramViewApi' callee 'src/lattice/core.mjs#createLatticeCore' }
+  }
   diagram-view.child -[calls]-> diagram-view.channel
   diagram-view.child -[calls]-> diagram-view.core
   diagram-view.child -[calls]-> runtime.p_module_runner
@@ -43,7 +46,7 @@ model {
   diagram-view.core -[writes]-> diagram-view.places {
     metadata { caller 'src/diagram-view/core.mjs#createDiagramViewCore' }
   }
-  diagram-view.channel -[wire]-> lattice.p_lattice_chart 'IPC effects feed, open' {
+  diagram-view.channel -[wire]-> lattice.p_diagram_feed 'IPC effect diagrams.feed' {
     metadata { caller 'src/diagram-view-ipc.mjs#createDiagramViewChildChannel' callee 'src/lattice/core.mjs#createLatticeCore' }
   }
 }
@@ -59,12 +62,13 @@ views {
     diagram-view.http -> diagram-view.channel 'snapshot {projectId, diagram}, through the facade'
     diagram-view.channel -> diagram-view.child 'root snapshot'
     diagram-view.child -> diagram-view.core 'diagram'
-    diagram-view.core -> diagram-view.channel 'effects feed, and open for the top diagram'
-    diagram-view.channel -> lattice.p_lattice_chart 'snapshot, status and tasks of one chart'
+    diagram-view.core -> diagram-view.channel 'effect diagrams.feed'
+    diagram-view.channel -> lattice.p_diagram_feed 'snapshot path and tasks of one chart'
     diagram-view.core -> diagram-view.layout 'place what is new'
     diagram-view.core -> diagram-view.places 'places and gone boxes'
     diagram-view.child <- diagram-view.core 'whole diagram'
     diagram-view.http <- diagram-view.channel 'event snapshot'
+    diagram-view.http -> lattice.p_diagram_feed 'top diagram only: diagrams.build, then one refresh'
   }
 
   dynamic view diagram_view_change {
@@ -72,8 +76,8 @@ views {
     diagram-view.http -> diagram-view.channel 'refresh {projectId, open diagrams}, after the lattice signal'
     diagram-view.channel -> diagram-view.child 'root refresh'
     diagram-view.child -> diagram-view.core 'compare with what was sent'
-    diagram-view.core -> diagram-view.channel 'effect feed with the commit held'
-    diagram-view.channel -> lattice.p_lattice_chart 'tasks, and the snapshot only when its commit changed'
+    diagram-view.core -> diagram-view.channel 'effect diagrams.feed'
+    diagram-view.channel -> lattice.p_diagram_feed 'tasks; the snapshot file is read again only when its commit changed'
     diagram-view.child <- diagram-view.core 'changes, or nothing'
     diagram-view.http <- diagram-view.channel 'event change'
   }
