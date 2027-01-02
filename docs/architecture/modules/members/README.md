@@ -13,7 +13,7 @@
 - [メンバー・予定・指示](registry.md)：Botのprofile/schedule、専用project構造・個別指示・画像、Owner profile/rulesと指示生成。全製品共通テンプレート`config/common-agents.md`はmembersが持つ。
 - [削除](deletion.md)：通常DELETE/MCPの受付、activeからの退役、既pendingの再開、専用データ削除、CLI同期との独立した成否。
 - [予定](schedules.md)：Bot/部屋予定のMCP説明/schema/handler、HTTP受付、共通定義と発行。部屋の公開資格helperを使用する。
-- Read-only audit readers: [peer work/](work-reader.md) (also owns the shared secret rule), [shared tools](shared-tools-reader.md), [docs/evidence](evidence-reader.md).
+- Read-only audit readers: [peer work/](work-reader.md) (also owns the shared secret rule `src/member-secrets.mjs`, whose `SOURCE` regex design exempts regular-file `.c4` and `.machine.json` diagram files from filename keyword filtering while preserving `ALWAYS`, directory, non-diagram `.json`/`.env`/key refusals and `hasPrivateKey()` content scanning), [shared tools](shared-tools-reader.md), [docs/evidence](evidence-reader.md).
 - [Read-to-arm](#read-to-arm-get_bot--list_bots): a role read arms the caller's owner-check gates.
 - [Process waits](process-waits.md)：lease付きの背景command待ち。専用store、状態遷移、Lattice接続3結果、persisted `pgid`/`told`、4 MCP道具。`bellteam.schedule.v1`とは別。
 - [プロフィール・画像](profiles.md)：9つのMCP説明/schema/handlerと一覧/profile/画像のHTTP受付。実行設定はexecutionへ委譲する。

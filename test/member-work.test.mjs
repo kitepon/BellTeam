@@ -114,6 +114,45 @@ test('secret rule: keyword data files refused, sources readable, only a real key
   } finally { await rm(f.root, { recursive: true, force: true }) }
 })
 
+test('secret rule: non-dot .c4/.machine.json diagrams readable, dotfiles/folders/key blocks refused', async () => {
+  const f = await fixture()
+  const repo = join(f.root, 'b/work/repo')
+  const head = '-----BEGIN ' + 'PRIVATE KEY-----'
+  const allowed = [
+    'secret.machine.json',
+    'secret-request.machine.json',
+    'secret-handle.machine.json',
+    'secret-keys.machine.json',
+    'seat-credential.machine.json',
+    'one-password-check.machine.json',
+    'secret.c4'
+  ]
+  const refused = [
+    '.secret.c4',
+    '.credentials.machine.json',
+    '.env.machine.json',
+    'cookies.c4',
+    'secret.machine.json.json',
+    'secrets.c4/x.txt',
+    'dir-secret.machine.json/x.txt',
+    'key-inside.machine.json'
+  ]
+  try {
+    await mkdir(join(repo, 'secrets.c4'), { recursive: true })
+    await mkdir(join(repo, 'dir-secret.machine.json'), { recursive: true })
+    for (const name of [...allowed, '.secret.c4', '.credentials.machine.json', '.env.machine.json', 'cookies.c4', 'secret.machine.json.json', 'secrets.c4/x.txt', 'dir-secret.machine.json/x.txt'])
+      await writeFile(join(repo, name), '{}')
+    await writeFile(join(repo, 'key-inside.machine.json'), JSON.stringify({ note: head + '\nMIIEvQIBADANBgkqhkiG9w0BAQ\n' }))
+    for (const path of allowed) await f.run('read_member_work', { botId: 'b', path: 'repo/' + path })
+    for (const path of refused)
+      await assert.rejects(f.run('read_member_work', { botId: 'b', path: 'repo/' + path }), { code: 'WORK_SECRET_REFUSED' }, path)
+    const names = (await f.run('list_member_work', { botId: 'b', path: 'repo' })).entries.map(e => e.name)
+    for (const name of allowed) assert.ok(names.includes(name), name)
+    for (const name of ['.secret.c4', '.credentials.machine.json', '.env.machine.json', 'cookies.c4', 'secret.machine.json.json', 'secrets.c4', 'dir-secret.machine.json'])
+      assert.ok(!names.includes(name), name)
+  } finally { await rm(f.root, { recursive: true, force: true }) }
+})
+
 test('grep_member_work: matches with context, hides secrets and excluded folders, caps and refuses bad input', async () => {
   const f = await fixture()
   const repo = join(f.root, 'b/work/repo')
