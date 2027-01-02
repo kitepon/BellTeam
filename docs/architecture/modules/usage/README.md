@@ -36,6 +36,8 @@ Rabbit認証consumerの未配布候補は[認証runとOwner案内の契約](olrw
 
 [全体の背景要約agent設定](background-agent-settings.md)に、Ownerの三項目・全体一件record・モデル個別検証・revisionと実行側への接続を置く。
 
+[振り分け専用 AI 設定（routing・設計）](routing-settings.md)に、TypeSafe / Google Gemini Paid の2鍵保管・優先provider・機能スイッチ（roomRouting / cloneOffload）・フォールバック状態表示・`1.0.27` 互換移行・`conversation` 向け `routingConfig` portを置く。
+
 [初期設定・背景要約agent・ログアウトへのOpenCode追加（設計）](opencode-setup.md)は、共通のharness表から一覧を作る形と、各アプリの変更を置く。
 
 [会話子へのusage限定接点](conversation-effects.md)にrouting一資格の供給・失効と、親の通知/秘密カード境界を置く。会話独立更新のRoot固定契約v1に従い、実装の公開接点をN102・共通組立て担当と合わせる。
@@ -76,7 +78,7 @@ HTTP handlerは未一致の時だけfalseを返す。既存のstatus/JSON・pref
 | --- | --- |
 | Onboarding | 通常shared/onboarding.json、seatRuntimeではstate/onboarding.json。案内段階・authSession |
 | HarnessAuth | sessions/receipts Map。資格情報本体は公式CLI |
-| FeatureSettings | shared/tools/bellteam-settings/settings.json、適用errorsとpending Promise、親インスタンス内routingEpoch（永続化/公開listへ追加しない） |
+| FeatureSettings | shared/tools/bellteam-settings/settings.json（`routing` は `1.0.27` 互換の `{enabled, apiKey}` のみ）、routing-config.json（非秘密の構造化設定・0600）、routing-gemini-key.json（Gemini Paid 鍵・`opencode-key.json` と分離・0600）、適用errorsとpending Promise、親インスタンス内routingEpoch |
 | SecretRequests | state/secret-requests/*.json、state/secret-values/<toolId>/secrets/<id>（0600、新規作成）、private secret-sources/secret-credentials、state/secret-module-values/<handle>（0600、module-written。R7）、parent-only secret-native-credentials、busy、表示索引 |
 | OwnerQuestions | state/owner-questions/*.json、busy、表示索引。通知例外でも回答済み状態は残る |
 | PushNotifications | state/push-devices.json、provider/inflight/設定エラー。鍵は持たず、外部relayだけを通して送る（[notification-process](notification-process.md#通知の送り先は外部relayだけ2026-11-27-トロニー裁定)） |
