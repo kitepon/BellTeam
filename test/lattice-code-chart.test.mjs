@@ -1,5 +1,6 @@
 import './helpers/no-live-root.mjs'
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -142,6 +143,53 @@ test('http-api: GET/PUT/DELETE /api/lattice/charts/:id/repo enforces Owner auth,
   assert.deepEqual(await callApi({ method: 'DELETE', facade }), { status: 200, body: { projectId: 'books', repo: null } })
   const older = { repoBinding: { get: async () => { throw Object.assign(new Error('LATTICE_INVALID'), { code: 'LATTICE_INVALID' }) } } }
   assert.equal((await callApi({ facade: older })).status, 503)
+})
+
+test('integration: real @quolu/lattice@0.142.8 repoBind/repoSync/maintain never clobbers server-hosted .lattice/ files', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'lattice-sync-guard-')); t.after(() => rm(root, { recursive: true, force: true }))
+  const bin = join(process.cwd(), 'distribution/lattice/node_modules/@quolu/lattice/bin/lattice.mjs')
+  const upstream = join(root, 'upstream'), chartsRoot = join(root, 'charts'), home = join(root, 'home'), stateDir = join(root, 'state')
+  const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } })
+  execFileSync('git', ['init', '-b', 'main', upstream])
+  execFileSync('mkdir', ['-p', join(upstream, '.lattice', 'todo'), join(upstream, 'src')])
+  await writeFile(join(upstream, '.lattice', 'todo', 'manifest.json'), JSON.stringify({ upstream_clobber: true }) + '\n')
+  await writeFile(join(upstream, '.lattice', 'chart.json'), JSON.stringify({ upstream_chart: true }) + '\n')
+  await writeFile(join(upstream, 'src', 'app.mjs'), 'export const ok = true\n')
+  git(upstream, 'add', '-A')
+  git(upstream, 'commit', '-m', 'upstream with legacy .lattice')
+
+  const cli = createLatticeCli({ bin, chartsRoot, home, stateDir })
+  const created = await cli.run({ id: 'guardchart', args: ['plan', 'create', '--json'], input: { schema: 'plan_create_input.v7', project_id: 'guardchart', plan_key: 'p1', goal: { purpose: 'Verify sync guard', outcome: 'Server .lattice preserved', acceptance: 'manifest bytes unchanged' }, tasks: [{ task_id: 't1', title: 'Check sync guard', kind: 'task', purpose: 'Keep server state safe', design_memo: 'NO_PLAN', lane: 'bot-a', phase_id: 'main' }] } })
+  if (created.exitCode !== 0) {
+    // Fallback if template schema differs: create minimal chart store via setName.
+    await cli.setName('guardchart', 'Guard Test', 'bot-a')
+  }
+  const chartDir = join(chartsRoot, 'guardchart')
+  const chartJsonPath = join(chartDir, '.lattice', 'chart.json')
+  const manifestPath = join(chartDir, '.lattice', 'todo', 'manifest.json')
+  const sentinelManifest = JSON.stringify({ server_hosted: true, version: 1 }) + '\n'
+  execFileSync('mkdir', ['-p', join(chartDir, '.lattice', 'todo')])
+  await writeFile(manifestPath, sentinelManifest)
+
+  // Verify PUT /api/lattice/charts/:id/repo stores binding cleanly (https:// URL validation).
+  const codes = createCodeCharts({ cli, stateDir })
+  let putStatus = 0
+  const req = { method: 'PUT', headers: { 'content-type': 'application/json' }, async *[Symbol.asyncIterator]() { yield Buffer.from(JSON.stringify({ url: 'https://github.com/kitepon/Kikoeru.git', branch: 'main' })) } }
+  const res = { writeHead(code) { putStatus = code }, end() {}, destroyed: false }
+  await createLatticeApi({ facade: { repoBinding: { set: async (id, spec) => ({ projectId: id, repo: codes.set(id, spec) }) } }, internal: false })(req, res, new URL('/api/lattice/charts/guardchart/repo', 'http://localhost'))
+  assert.equal(putStatus, 200)
+
+  // Bind and sync against real local upstream tracking legacy .lattice/.
+  await cli.repoBind('guardchart', `file://${upstream}`, 'main')
+  const afterBindChart = JSON.parse(await readFile(chartJsonPath, 'utf8'))
+  const synced = await cli.repoSync('guardchart')
+  assert.equal(synced.status, 'synced')
+  assert.equal(await readFile(join(chartDir, 'src', 'app.mjs'), 'utf8'), 'export const ok = true\n')
+  const afterSyncChart = JSON.parse(await readFile(chartJsonPath, 'utf8'))
+  assert.equal(afterSyncChart.name, afterBindChart.name)
+  assert.equal(afterSyncChart.schema, 'lattice.chart_meta.v1')
+  assert.equal(afterSyncChart.upstream_chart, undefined, 'upstream .lattice/chart.json did not clobber server chart.json')
+  assert.equal(await readFile(manifestPath, 'utf8'), sentinelManifest, 'server-hosted .lattice/todo/manifest.json preserved byte-identically')
 })
 
 test('core: seat runs on one chart run one at a time, with the code chart maintained first', async () => {

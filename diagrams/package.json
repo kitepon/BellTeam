@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@likec4/language-services": "1.62.0",
-    "@quolu/lattice": "0.142.7",
+    "@quolu/lattice": "0.142.8",
     "jiti": "2.7.0",
     "xstate": "5.33.5"
   }
