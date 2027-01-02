@@ -15,7 +15,7 @@ public sealed record AuthenticationState
     [JsonPropertyName("session_id")] public string? SessionId { get; init; }
     public AuthenticationTerminal? Terminal { get; init; }
     // The server keeps "blocked" for a slot with no login yet while its official login is open (requests-and-auth.md, same as web/auth-flow.js).
-    public bool InProgress => Status == "waiting" || Status == "blocked" && (!string.IsNullOrEmpty(SessionId) || AuthUi?.Binding is not null);
+    public bool InProgress => Status == "waiting" || Status == "blocked" && (!string.IsNullOrEmpty(SessionId) || AuthUi?.Binding is not null || Terminal is { Alive: true });
     public bool CanType => InProgress && Terminal is { Alive: true } && !string.IsNullOrEmpty(SessionId);
 }
 // aiterm.agent-auth-result.v1 terminal: Aiterm strips control codes and masks printed secrets before BellTeam sees the screen; seq grows on every screen change.
@@ -79,7 +79,7 @@ public sealed record SetupState
     // usage/opencode-setup.md: the terms of the trial sign-in, which never starts by itself.
     public string? StartTerms { get; init; }
     // The two ways (API key, agree and start) stand while nothing is running.
-    public bool OffersTerms => !string.IsNullOrEmpty(StartTerms) && Auth?.Status is "blocked" or "failed";
+    public bool OffersTerms => !string.IsNullOrEmpty(StartTerms) && Auth is { Status: "blocked" or "failed", InProgress: false };
     // The chosen AI's install state (a451); null from a server that does not report it.
     public HarnessCliInstall? Install { get; init; }
 }
