@@ -3,9 +3,11 @@ import SwiftUI
 /// Reusable row linking a relocated server feature to its editor (OnePasswordSettingEditor for 1Password, RoutingSettingsView for routing, FeatureSettingEditor otherwise).
 struct RelocatedFeatureRow: View {
     let setting: FeatureSetting
+    /// In a Form, iPhone's NavigationLink draws the disclosure arrow itself, so the row must not draw a second one.
+    var inForm = false
 
     var body: some View {
-        SettingsNavLink(title: setting.title) {
+        SettingsNavLink(title: setting.title, chevron: inForm) {
             if setting.id == "onePassword" {
                 OnePasswordSettingEditor(setting: setting)
             } else if setting.id == "routing" {
@@ -14,7 +16,7 @@ struct RelocatedFeatureRow: View {
                 FeatureSettingEditor(setting: setting)
             }
         } label: {
-            FeatureRow(setting: setting)
+            FeatureRow(setting: setting, chevron: !inForm)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("feature-row-\(setting.id)")
@@ -95,7 +97,7 @@ struct RelocatedFeatureFormSection: View {
         Group {
             if let setting {
                 Section(header: BellSectionHeader(header)) {
-                    RelocatedFeatureRow(setting: setting)
+                    RelocatedFeatureRow(setting: setting, inForm: true)
                 }
             } else if let errorText {
                 Section(header: BellSectionHeader(header)) {
@@ -122,6 +124,7 @@ struct RelocatedFeatureFormSection: View {
 /// Icon, name, one plain line, a state badge and a chevron per feature.
 private struct FeatureRow: View {
     let setting: FeatureSetting
+    let chevron: Bool
 
     private var text: some View {
     VStack(alignment: .leading, spacing: 3) {
@@ -149,8 +152,10 @@ private struct FeatureRow: View {
                     FeatureBadge(setting: setting)
                 }
             }
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(BellTheme.muted)
-                .accessibilityHidden(true)
+            if chevron {
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(BellTheme.muted)
+                    .accessibilityHidden(true)
+            }
         }
         .padding(.vertical, 10)
         .contentShape(Rectangle())
