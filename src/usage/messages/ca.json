@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "Enganxeu la clau al camp de sota i activeu l'opció.",
   "feature.openCodeCredit.guide.4": "La IA de qualsevol membre que faci servir un model amb clau d'API pot llegir aquesta clau. Feu servir una clau dedicada a BellTeam.",
   "feature.openCodeCredit.guide.link": "Creeu una clau d'API a Google AI Studio",
-  "opencode.noAnswer": "Gemini no ha respost. Potser un altre model funciona. Resposta de Google:"
+  "opencode.noAnswer": "Gemini no ha respost. Potser un altre model funciona. Resposta de Google:",
+  "onboarding.openCodeSignIn": "Per fer servir OpenCode, deseu una clau de l’API de Gemini o inicieu la sessió amb Google a la prova de Google AI Ultra. Si no veieu cap botó per fer-ho, actualitzeu aquesta aplicació.",
+  "backgroundAgent.unknownHarness": "Aquesta versió no coneix la IA triada per a l’agent en segon pla. Torneu a triar l’agent en segon pla."
 }

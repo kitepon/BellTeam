@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "Vložte klíč do pole níže a zapněte volbu.",
   "feature.openCodeCredit.guide.4": "Tento klíč může přečíst AI každého člena, který používá model s API klíčem. Použijte klíč určený jen pro BellTeam.",
   "feature.openCodeCredit.guide.link": "Vytvořit API klíč v Google AI Studio",
-  "opencode.noAnswer": "Gemini neodpověděl. Jiný model možná bude fungovat. Odpověď od Googlu:"
+  "opencode.noAnswer": "Gemini neodpověděl. Jiný model možná bude fungovat. Odpověď od Googlu:",
+  "onboarding.openCodeSignIn": "Chcete-li používat OpenCode, uložte klíč Gemini API, nebo se přes Google přihlaste ke zkušební verzi Google AI Ultra. Pokud k tomu nevidíte tlačítko, aktualizujte tuto aplikaci.",
+  "backgroundAgent.unknownHarness": "Tato verze nezná AI zvolenou pro agenta na pozadí. Zvolte agenta na pozadí znovu."
 }

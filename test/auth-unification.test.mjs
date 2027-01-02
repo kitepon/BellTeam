@@ -97,10 +97,10 @@ test('setup does not ask a Claude slot that already works to sign in again', asy
 
 test('Antigravity is a first-run choice only while host agy exists, and starts a plain login (no relogin)', async t => {
   const without = await setup(t, { agy: false })
-  assert.deepEqual(without.onboarding.snapshot().harnesses.map(item => item.id), ['claude', 'codex', 'grok', 'cursor'])
+  assert.deepEqual(without.onboarding.snapshot().harnesses.map(item => item.id), ['claude', 'codex', 'grok', 'cursor', 'opencode'])
   await assert.rejects(without.onboarding.select('antigravity'), { code: 'SETUP_HARNESS_INVALID', status: 400 })
   const f = await setup(t)
-  assert.deepEqual(f.onboarding.snapshot().harnesses.map(item => item.id), ['claude', 'codex', 'grok', 'cursor', 'antigravity'])
+  assert.deepEqual(f.onboarding.snapshot().harnesses.map(item => item.id), ['claude', 'codex', 'grok', 'cursor', 'antigravity', 'opencode'])
   const selected = await f.onboarding.select('antigravity')
   assert.equal(f.bots.get('bot-guide').harness, 'antigravity')
   assert.deepEqual(f.calls.map(call => [call.harness, call.action, Object.hasOwn(call, 'relogin')]), [['antigravity-cli', 'start', false]])

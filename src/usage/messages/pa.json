@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "ਹੇਠਲੇ ਖਾਨੇ ਵਿੱਚ ਕੁੰਜੀ ਪੇਸਟ ਕਰੋ ਅਤੇ ਸੈਟਿੰਗ ਚਾਲੂ ਕਰੋ।",
   "feature.openCodeCredit.guide.4": "API ਕੁੰਜੀ ਵਾਲਾ ਮਾਡਲ ਵਰਤਣ ਵਾਲੇ ਕਿਸੇ ਵੀ ਮੈਂਬਰ ਦਾ AI ਇਸ ਕੁੰਜੀ ਨੂੰ ਪੜ੍ਹ ਸਕਦਾ ਹੈ। ਸਿਰਫ਼ BellTeam ਲਈ ਵੱਖਰੀ ਕੁੰਜੀ ਵਰਤੋ।",
   "feature.openCodeCredit.guide.link": "Google AI Studio ਵਿੱਚ API ਕੁੰਜੀ ਬਣਾਓ",
-  "opencode.noAnswer": "Gemini ਨੇ ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ। ਕੋਈ ਹੋਰ ਮਾਡਲ ਕੰਮ ਕਰ ਸਕਦਾ ਹੈ। Google ਦਾ ਜਵਾਬ:"
+  "opencode.noAnswer": "Gemini ਨੇ ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ। ਕੋਈ ਹੋਰ ਮਾਡਲ ਕੰਮ ਕਰ ਸਕਦਾ ਹੈ। Google ਦਾ ਜਵਾਬ:",
+  "onboarding.openCodeSignIn": "OpenCode ਵਰਤਣ ਲਈ Gemini API ਕੁੰਜੀ ਸੰਭਾਲੋ, ਜਾਂ Google AI Ultra ਟ੍ਰਾਇਲ ਵਿੱਚ Google ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ। ਜੇ ਇਸ ਲਈ ਕੋਈ ਬਟਨ ਨਾ ਦਿਸੇ ਤਾਂ ਇਹ ਐਪ ਅੱਪਡੇਟ ਕਰੋ।",
+  "backgroundAgent.unknownHarness": "ਬੈਕਗ੍ਰਾਊਂਡ ਏਜੰਟ ਲਈ ਚੁਣੇ ਗਏ AI ਨੂੰ ਇਹ ਵਰਜਨ ਨਹੀਂ ਪਛਾਣਦਾ। ਬੈਕਗ੍ਰਾਊਂਡ ਏਜੰਟ ਦੁਬਾਰਾ ਚੁਣੋ।"
 }

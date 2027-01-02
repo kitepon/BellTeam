@@ -16,6 +16,7 @@ export const USER_TOOL_FILES = Object.freeze({
   grok: { path: '.grok/config.toml', format: 'toml' },
   cursor: { path: '.cursor/mcp.json', format: 'json' },
   antigravity: { path: '.gemini/config/mcp_config.json', format: 'json' },
+  opencode: { path: '.config/opencode/opencode.json', format: 'opencode' },
 })
 const HARNESS_ALIASES = { 'claude-code': 'claude', 'codex-cli': 'codex', 'grok-cli': 'grok', 'cursor-cli': 'cursor', 'gemini-web': 'claude' }
 export const userToolHarness = harness => HARNESS_ALIASES[harness] ?? (Object.hasOwn(USER_TOOL_FILES, harness) ? harness : null)
@@ -108,8 +109,16 @@ export function readUserMcpServers(harness, home = homedir()) {
   if (file.format === 'toml') return parseTomlMcpServers(text)
   let value
   try { value = JSON.parse(text) } catch { throw failure('USER_TOOL_CONFIG_INVALID') }
-  const servers = value?.mcpServers
-  return servers && typeof servers === 'object' && !Array.isArray(servers) ? servers : {}
+  const servers = file.format === 'opencode' ? value?.mcp?.servers : value?.mcpServers
+  if (!servers || typeof servers !== 'object' || Array.isArray(servers)) return {}
+  return file.format === 'opencode' ? Object.fromEntries(Object.entries(servers).map(([name, spec]) => [name, fromOpencode(spec)])) : servers
+}
+
+// OpenCode: {type:'local', command:[...], environment} | {type:'remote', url, headers}.
+function fromOpencode(spec) {
+  if (!spec || !Array.isArray(spec.command)) return spec
+  const { command: [command, ...args], environment, ...rest } = spec
+  return { ...rest, command, args, ...(environment ? { env: environment } : {}) }
 }
 
 // stdio: a command to run. http: a Streamable HTTP url. Anything else (sse, unknown) is not carried.

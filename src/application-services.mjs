@@ -36,6 +36,7 @@ import { acquireConfigurationStateAnchor } from './configuration-state-anchor.mj
 import { ConfigurationRequests } from './configuration-requests.mjs'
 import { createManagedTransport } from './aiterm-transport.mjs'
 import { openCodePort } from './opencode-fuel.mjs'
+import { opencodePluginFiles } from './harness-entries.mjs'
 import { runWaitProcess } from './aiterm-wait-process.mjs'
 import { completedThroughlineTurns, latestThroughlineHandoffContext, throughlineActivity } from './throughline-context.mjs'
 import { AiControl, stopRegisteredWork } from './ai-control.mjs'
@@ -376,6 +377,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
   // a451 (cli-not-installed.md): usage's harnessCli window, read lazily; absent (older usage module) reads every CLI as installed.
   const harnessCli = () => usageAssembly?.harnessCli ?? null
   backgroundSummary = createTeamBackgroundSummary({ project: summaryProject, settings, models, harnessCli,
+    openCode: openCodePort({ settings: () => settings }),
     userLanguage: async () => (await ownerProfile.get()).language,
     claudeSlot: async model => {
       try { return await execution?.accounts?.effectiveSlot('claude', model) } catch (error) {
@@ -588,7 +590,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
           ...(factory.supportsSeatMcpSeen === true ? { seatMcp: { seen: name => seatMcpSeen(name) } } : {}),
           ...(factory.supportsRemoteUserTools === true ? { userTools: { list: listUserToolsFor, callerReplace: aitermCallerReplaceSupported() } } : {}) } } : {}
       return Object.freeze({ ...factory, createExecutionDispatcher: input => {
-        input = { ...input, ports: { ...input.ports, ...remote, ...harnessPort, ...geminiWebMount, ...imageTrayMount, ...streamPort, ...localMcpPort, ...clonePort, ...(factory.supportsOpenCode === true ? { openCode: openCodePort({ settings: () => settings, ...(factory.supportsOpenCodeLanguage === true ? { userLanguage: async () => (await ownerProfile.get()).language } : {}) }) } : {}), ...(memoryBudget ? { memoryBudget } : {}) } }
+        input = { ...input, ports: { ...input.ports, ...remote, ...harnessPort, ...geminiWebMount, ...imageTrayMount, ...streamPort, ...localMcpPort, ...clonePort, ...(factory.supportsOpenCode === true ? { openCode: openCodePort({ settings: () => settings, ...(factory.supportsOpenCodeLanguage === true ? { userLanguage: async () => (await ownerProfile.get()).language } : {}), ...(factory.supportsOpenCodePlugin === true ? { pluginFiles: opencodePluginFiles } : {}) }) } : {}), ...(memoryBudget ? { memoryBudget } : {}) } }
         if (rateLimitFallback) input.ports.continuation = { ...input.ports.continuation, rateLimitFallback }
         if (factory.supportsRemoteSeats !== true) input.ports.native = refuseRemoteSeatLaunch({ native: input.ports.native, bots,
           botsRoot: join(root, 'bots'), versionId: factory.versionId, record: report => diagnostics.record(report) })

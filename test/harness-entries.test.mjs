@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 
-import { configureHarnessEntries, mergeProducts, parseEntries } from '../src/harness-entries.mjs'
+import { configureHarnessEntries, mergeProducts, opencodePluginFiles, parseEntries } from '../src/harness-entries.mjs'
 import { throughlineBinary } from '../src/throughline-runner.mjs'
 
 const xarticle = {
@@ -321,7 +321,25 @@ test('a seat already holding the old writer output is not written at all (same b
   assert.deepEqual([...new Set(f.requests.map(([method]) => method))], ['hooks/list'])
   assert.deepEqual(f.reports, [])
   const applied = JSON.parse(await f.read('.bellteam-cli-registration/applied.json'))
-  assert.deepEqual(applied.rtk.entries, ['claude:hooks:PreToolUse', 'codex:hooks:PreToolUse', 'cursor:hooks:preToolUse', 'grok:hooks'])
+  assert.deepEqual(applied.rtk.entries, ['claude:hooks:PreToolUse', 'codex:hooks:PreToolUse', 'cursor:hooks:preToolUse', 'grok:hooks', 'opencode:hooks:PreToolUse'])
+})
+
+test('the OpenCode plugin is registered once and reads the claude hooks of lattice, ratchet and rtk only', async t => {
+  const hooks = command => ({ claude: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command }] }] } })
+  const f = await fixture({ products: { rtk: e1('rtk', {}, { mcpServers: {}, hooks: hooks('rtk hook claude') }), other: e1('other', {}, { mcpServers: {}, hooks: hooks('other hook') }) } })
+  t.after(() => rm(f.dir, { recursive: true, force: true }))
+  await mkdir(join(f.home, '.config/opencode'), { recursive: true })
+  await writeFile(join(f.home, '.config/opencode/opencode.json'), JSON.stringify({ plugins: ['mine'] }))
+  await f.apply()
+  await f.apply()
+  const config = JSON.parse(await readFile(join(f.home, '.config/opencode/opencode.json'), 'utf8'))
+  assert.equal(config.plugins.length, 2)
+  assert.equal(config.plugins[0], 'mine')
+  assert.match(config.plugins[1], /integrations\/opencode\/bellteam-hooks$/u)
+  const file = JSON.parse(await readFile(join(f.home, '.config/opencode/bellteam-hooks.json'), 'utf8'))
+  assert.deepEqual(file.hooks, hooks('rtk hook claude').claude)
+  assert.deepEqual(file.servers, ['bellteam', 'aiterm', 'call-bridge'])
+  assert.deepEqual(Object.keys(await opencodePluginFiles()), ['package.json', 'server.js'])
 })
 
 test('a hook item the product owns is replaced in place; user hooks, group metadata and undeclared item fields stay', async () => {

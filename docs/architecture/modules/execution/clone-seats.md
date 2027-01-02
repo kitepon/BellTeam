@@ -27,7 +27,7 @@ A harness or Aiterm that cannot launch in the clone folder answers `CLONE_UNSUPP
 
 ### Terminal members ([seat-clones](../seat-clones/README.md) §10)
 
-`project` is the member's `projectRoot` and `cwd` is `<projectRoot>/work/.clones/<cloneId>` in the terminal's path form. OpenCode and gemini-web members with a `terminalId` answer `CLONE_UNSUPPORTED`.
+`project` is the member's `projectRoot` and `cwd` is `<projectRoot>/work/.clones/<cloneId>` in the terminal's path form. Gemini-web members with a `terminalId` answer `CLONE_UNSUPPORTED`.
 
 | Point | What execution does |
 | --- | --- |
@@ -61,9 +61,23 @@ No Aiterm session and no new port key ([gemini-web](../gemini-web/README.md), cl
 | no record | `GEMINI_WEB_CLONE_GONE` -> `CLONE_GONE`, row marked not resumable (`absent`). `GEMINI_WEB_CLONE_RECORD_UNREADABLE` (503, `not_started`) passes through and stays queued |
 | turn end | the run settling: `answer` = `text`, `outcome` from resolve or reject code, `turnId` is execution's |
 | `stopClone` / Bot or global stop | `port.stop({sessionName, botId, cwd})` (one object; a plain string stays the main seat's `stop(botId)`): stops, waits, deletes the port's record, idempotent -> `absent`; a rejection (stop timeout, delete failure) is `unknown` and is called again. An abort through `signal` keeps the record |
+## OpenCode clones
+
+A harness whose [table](../members/harness-table.md) row has a `launchSet` (OpenCode) runs on a [fuel](../../opencode-seat.md). `AitermTransport.launchSet` builds the machine harness, `auto_approve`, seat MCP and `allowed_providers` for the main seat and the clone alike.
+
+| When | What happens |
+| --- | --- |
+| First wake | The fuel of the running step's model (a fallback step too) is checked before anything is prepared. A terminal member gets the seat's private values and the key on one private line |
+| Resume | The whole set again, from the row's model. The row keeps `fuelModel` and `keyRevision` of what actually went out |
+| Input while a turn runs or waits at an approval | Steered into the turn; no fuel check, no close |
+| Input to an idle clone on a switched-off or replaced key | Hibernated; with the switch off nothing is sent (`CLONE_LAUNCH_HELD_SEAT`), with a replaced key it resumes with the new one first |
+| Switch or key changed (`openCodeCreditChanged`), and every idle sweep | A stale clone is hibernated as soon as it is quiet, without the idle time. A busy one finishes its turn first; an unreachable one is tried again |
+| Switch off, no key, refused key or sign-in needed, before or at a launch | `CLONE_LAUNCH_HELD_SEAT`: the task is kept and queued receipts stay queued |
+| A turn ends with `OPENCODE_API_KEY_PROBLEM` | The row's key revision is dropped, so the clone counts as stale |
+
 ## Registry and restart
 
-One row per clone: `{botId, cloneId, sessionName, project, cwd, harness, model, reasoningEffort, slot, launched, phase:'launching'|'open', resumable, receipt}`. Written before `agent_launch`, removed only on a confirmed stop or a first launch that was refused without creating a seat. `launching` is the first launch only; a wake of an existing row is an in-memory `waking` and never deletes the row. The file survives a Body restart; `activity.clones` shares it with a successor engine, and a followed turn is a tracked operation, so the old engine retires after it. After a restart no old turn is re-followed: `turn` comes from the next observation and that turn raises no `onCloneTurn`.
+One row per clone: `{botId, cloneId, sessionName, project, cwd, harness, model, reasoningEffort, slot, launched, fuelModel, keyRevision, phase:'launching'|'open', resumable, receipt}`. Written before `agent_launch`, removed only on a confirmed stop or a first launch that was refused without creating a seat. `launching` is the first launch only; a wake of an existing row is an in-memory `waking` and never deletes the row. The file survives a Body restart; `activity.clones` shares it with a successor engine, and a followed turn is a tracked operation, so the old engine retires after it. After a restart no old turn is re-followed: `turn` comes from the next observation and that turn raises no `onCloneTurn`.
 
 ## Life of a clone seat
 

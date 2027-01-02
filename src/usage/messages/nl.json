@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "Plak de sleutel in het veld hieronder en zet de instelling aan.",
   "feature.openCodeCredit.guide.4": "De AI van elk lid dat een model met API-sleutel gebruikt, kan deze sleutel lezen. Gebruik een sleutel die alleen voor BellTeam is.",
   "feature.openCodeCredit.guide.link": "Een API-sleutel aanmaken in Google AI Studio",
-  "opencode.noAnswer": "Gemini heeft niet geantwoord. Een ander model werkt misschien wel. Antwoord van Google:"
+  "opencode.noAnswer": "Gemini heeft niet geantwoord. Een ander model werkt misschien wel. Antwoord van Google:",
+  "onboarding.openCodeSignIn": "Als u OpenCode wilt gebruiken, slaat u een Gemini API-sleutel op of meldt u zich met Google aan bij de proefversie van Google AI Ultra. Ziet u hiervoor geen knop, werk deze app dan bij.",
+  "backgroundAgent.unknownHarness": "Deze versie kent de AI niet die voor de achtergrondagent is gekozen. Kies de achtergrondagent opnieuw."
 }

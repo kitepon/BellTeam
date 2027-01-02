@@ -7,6 +7,8 @@ import { loadBotEnvironment } from './bot-environment.mjs'
 import { isRemoteBot, KEY_RELOAD } from './remote-seats.mjs'
 import { portFiles, sendText } from './execution-transport.mjs'
 import { quietSession, IDLE_CLOSE_MS } from './idle-sessions.mjs'
+import { HARNESS_TABLE } from './members/harness-table.mjs'
+import { joinPrivateEnv, openCodeFailureRow, openCodeLaunchRow, openCodeTurnUnderWay } from './opencode-fuel.mjs'
 import seatMachine from './clone-seat.machine.json' with { type: 'json' }
 import turnMachine from './clone-turn.machine.json' with { type: 'json' }
 
@@ -21,6 +23,11 @@ const NO_SEAT = /\b(SESSION_NOT_FOUND|no such session|can't find (session|pane))
 const text = error => `${error?.aitermErrorCode ?? ''} ${error?.code ?? ''} ${error?.message ?? ''}`
 // Holds that keep a queued receipt and a hibernated row.
 const HELD = ['BOT_RATE_LIMIT_WAIT', 'AI_STOPPED', 'BOT_UPDATE_HOLD', 'CLONE_LAUNCH_HELD_MEMORY', 'CLONE_LAUNCH_HELD_SEAT']
+const fuelled = harness => Boolean(HARNESS_TABLE[harness]?.launchSet)
+// opencode-parity.md "Failures": a fuel a person can restore (switch, key, sign-in) holds the clone's task and inputs.
+const FUEL_HELD = ['OPENCODE_API_KEY_OFF', 'OPENCODE_API_KEY_PROBLEM']
+const fuelHold = (use, error) => fuelled(use.harness) && (FUEL_HELD.includes(error.code) || openCodeLaunchRow(use.model, error))
+  ? fail('CLONE_LAUNCH_HELD_SEAT', { cause: error }) : error
 // The target of an event, or undefined: an event without a transition changes nothing.
 const after = (machine, state, event) => machine.states[state].on?.[event]?.target
 // The state of a row (clone-seat.machine.json) is read from its saved fields, so clone-seats.json keeps its format.
@@ -213,8 +220,7 @@ export class CloneSeats {
     }
     const limit = this.t.claudeAccountBot(use) ? await this.t.accounts.knownLimit?.(use.model) : this.t.providerLimit(use)
     if (limit) throw this.kit.rateLimitWait(undefined, limit.resetAt)
-    // opencode-seat.md: a clone launch carries no fuel set, so an OpenCode member has no clone seat.
-    if (!this.kit.HARNESS.has(use.harness) || use.harness === 'opencode') throw fail('CLONE_UNSUPPORTED', { permanent: true })
+    if (!this.kit.HARNESS.has(use.harness) || HARNESS_TABLE[use.harness]?.clone === false) throw fail('CLONE_UNSUPPORTED', { permanent: true })
     return use
   }
 
@@ -278,12 +284,21 @@ export class CloneSeats {
     })
   }
 
-  async launch(bot, row, entry, { version, addendumPrompt = null, resume = false }) {
-    const t = this.t, { HARNESS, OPTIONAL_ACP, claudeLaunch, launchWithMachine, isMachineHarness } = this.kit
+  async launch(bot, row, entry, options) {
     const use = await this.choose(bot, row)
-    const harness = HARNESS.get(use.harness), antigravity = harness === 'antigravity-machine'
-    const machine = antigravity ? harness : OPTIONAL_ACP.get(harness) ?? (harness === 'codex-cli' ? 'codex-machine' : null)
+    try { await this.launchSeat(bot, use, row, entry, options) }
+    catch (error) { throw fuelHold(use, error) }
+  }
+
+  async launchSeat(bot, use, row, entry, { version, addendumPrompt = null, resume = false }) {
+    const t = this.t, { HARNESS, OPTIONAL_ACP, MACHINE_ONLY, claudeLaunch, launchWithMachine, isMachineHarness } = this.kit
+    const harness = HARNESS.get(use.harness), only = MACHINE_ONLY.has(harness)
+    const machine = only ? harness : OPTIONAL_ACP.get(harness) ?? (harness === 'codex-cli' ? 'codex-machine' : null)
+    // Before anything is prepared: a fallback step's fuel, not the member's saved one.
+    const fuel = await t.launchFuel(use)
+    const set = t.launchSet(use, machine, { fuel })
     if (entry.abort.signal.aborted) entry.abort = new AbortController()
+    entry.asleep = false
     const terminal = isRemoteBot(bot)
     if (!terminal) t.requireCli(use)
     const account = t.claudeAccountBot(use) ? await t.accounts.selection('claude', use.model) : null
@@ -297,16 +312,15 @@ export class CloneSeats {
     }
     const args = { harness, cwd: row.cwd, session_name: row.sessionName, trust_project: true,
       ...(use.model ? { model: use.model } : {}), ...(use.reasoningEffort ? { reasoning_effort: use.reasoningEffort } : {}),
-      ...(!antigravity && machine !== 'grok-machine' ? { fast: use.fastMode === true } : {}),
-      ...claudeLaunch(harness), ...(machine ? { harness: machine } : {}), ...(terminal ? {} : t.localSeatMcpArgs(use, machine)),
-      ...(antigravity ? { auto_approve: use.runtimeMode !== 'supervised' } : {}),
+      ...claudeLaunch(harness), ...set.args,
       ...(addendumPrompt ? { append_system_prompt: addendumPrompt } : {}),
       ...(resume && !terminal ? { require_existing_resume: true } : {}) }
     const saved = resume ? row.launched : null
     if (saved) { for (const key of RECIPE) delete args[key]; Object.assign(args, saved) }
     this.check(bot, version)
     if (terminal) {
-      const launched = await this.launchOnTerminal(bot, row, entry, { args, harness, version, addendumPrompt, resume, saved, slot: account?.slot ?? null })
+      const launched = await this.launchOnTerminal(bot, row, entry, { args, harness, version, addendumPrompt, resume, saved, slot: account?.slot ?? null, fuelEnv: set.privateEnv })
+      this.recordFuel(row, set)
       if (!resume) row.launched = Object.fromEntries(RECIPE.filter(key => Object.hasOwn(launched, key)).map(key => [key, launched[key]]))
       if (isMachineHarness(launched.harness)) await t.applySavedModes(use, row.sessionName, launched.harness)
       return
@@ -316,22 +330,52 @@ export class CloneSeats {
     const call = plain => {
       this.check(bot, version)
       launched = plain
-      return t.client.call('agent_launch', plain, { ...options, ...(account?.slot ? { claudeLogin: account.slot } : {}),
+      return t.client.call('agent_launch', plain, { ...options, ...(account?.slot ? { claudeLogin: account.slot } : {}), ...(set.privateEnv ? { privateEnv: set.privateEnv } : {}),
         cloneEnv: { THROUGHLINE_SESSION_KIND: 'clone', THROUGHLINE_CLONE_ID: row.cloneId, THROUGHLINE_PROJECT_PATH: bot.project } })
     }
     // A resume never falls back from the saved machine harness: another harness is another seat to Aiterm.
-    try { await (antigravity || saved && isMachineHarness(args.harness) ? call(args) : launchWithMachine(args, call)) }
+    try { await (only || saved && isMachineHarness(args.harness) ? call(args) : launchWithMachine(args, call)) }
     catch (error) {
       if (counted) t.launchGate.abandon?.(counted)
       throw error
     }
+    this.recordFuel(row, set)
     if (!resume) row.launched = Object.fromEntries(RECIPE.filter(key => Object.hasOwn(launched, key)).map(key => [key, launched[key]]))
     if (isMachineHarness(launched.harness)) await t.applySavedModes(use, row.sessionName, launched.harness)
   }
 
+  // What a later staleness check compares (fuelModel, keyRevision): the key that actually went out is known only now.
+  recordFuel(row, set) {
+    Object.assign(row, set.record())
+    if (this.state.rows.get(row.sessionName) === row) this.save()
+  }
+
+  staleFuel(row) {
+    return fuelled(row.harness) ? this.t.openCodeRecordStale({ harness: this.kit.HARNESS.get(row.harness), fuelModel: row.fuelModel ?? row.model, keyRevision: row.keyRevision }) : false
+  }
+
+  async hibernate(sessionName) {
+    await this.t.client.call('pty_close', { session_id: sessionName, hibernate: true })
+    await this.t.removeRetainedImages(sessionName)
+  }
+
+  // opencode-parity.md "Before each input": an idle clone never gets input on a switched-off or replaced key. Returns the state after it.
+  async fuelBeforeSend(row, state) {
+    const close = async () => {
+      if (!await this.staleFuel(row)) return false
+      await this.hibernate(row.sessionName).catch(cause => { throw fail('CLONE_STATUS_UNKNOWN', { cause }) })
+      return true
+    }
+    try { await this.t.launchFuel(row) } catch (error) {
+      if (error.code === 'OPENCODE_API_KEY_OFF') await close()
+      throw fuelHold(row, error)
+    }
+    return await close() ? 'hibernated' : state
+  }
+
   // remote-seat.md "one launch path": the main seat's terminal inputs (login, seat MCP, private env, route) under the clone's own name.
-  async launchOnTerminal(bot, row, entry, { args, harness, version, addendumPrompt, resume, saved, slot }) {
-    const t = this.t, { launchWithMachine, isMachineHarness } = this.kit
+  async launchOnTerminal(bot, row, entry, { args, harness, version, addendumPrompt, resume, saved, slot, fuelEnv }) {
+    const t = this.t, { MACHINE_ONLY, launchWithMachine, isMachineHarness } = this.kit
     const remote = await t.remoteSeats.prepare(bot, args, { shortTermMemory: '', context: {}, slot, harness, kind: 'clone',
       cloneId: row.cloneId, cloneCwd: row.cwd, addendumPrompt, deferRoute: true })
     // A resume names the servers of its first launch: Aiterm compares them.
@@ -355,7 +399,7 @@ export class CloneSeats {
         launched = plain
         issued = true
         // The client sends the private env only with the launch options, as on the main seat's launch.
-        return t.client.call('agent_launch', plain, { ...options, ...(remote.claudeLogin ? { claudeLogin: remote.claudeLogin } : {}), privateEnv: remote.privateEnv })
+        return t.client.call('agent_launch', plain, { ...options, ...(remote.claudeLogin ? { claudeLogin: remote.claudeLogin } : {}), privateEnv: fuelEnv ? joinPrivateEnv(remote.privateEnv, fuelEnv) : remote.privateEnv })
       }
       const call = async plain => {
         try { return await invoke(plain) }
@@ -366,7 +410,7 @@ export class CloneSeats {
           return invoke({ ...plain, terminal: await remote.reloadKey() })
         }
       }
-      const launch = await (saved && isMachineHarness(prepared.harness) || harness === 'antigravity-machine' ? call(prepared) : launchWithMachine(prepared, call))
+      const launch = await (saved && isMachineHarness(prepared.harness) || MACHINE_ONLY.has(harness) ? call(prepared) : launchWithMachine(prepared, call))
       const launchId = launch?.structuredContent?.launch_id
       row.launchId = typeof launchId === 'string' ? launchId : null
       this.save()
@@ -426,6 +470,11 @@ export class CloneSeats {
         } catch (error) {
           // Before the report: the input and the next clone that follow it already see the limit.
           await this.recordLimit(bot, row, entry, error)
+          // opencode-seat.md: a refused key closes the process, so the next input takes the key saved by then.
+          if (fuelled(row.harness) && openCodeFailureRow(row.fuelModel ?? row.model, error.failureReason)?.code === 'OPENCODE_API_KEY_PROBLEM') {
+            row.keyRevision = null
+            this.save()
+          }
           this.emit(row, turnId, signal.aborted ? 'stopped' : 'failed', null)
           throw error
         } finally {
@@ -503,9 +552,11 @@ export class CloneSeats {
       if (!row) throw fail((await this.observe(sessionName)).state === 'absent' ? 'CLONE_GONE' : 'CLONE_STATUS_UNKNOWN')
       if (entry.limitUntil > this.clock()) throw this.kit.rateLimitWait(undefined, new Date(entry.limitUntil).toISOString())
       if (row.gemini) return this.geminiTurn(bot, row, entry, { text: message, images, files, version })
-      const { state } = await this.status(row, { inLane: true })
+      let { state, seen } = await this.status(row, { inLane: true })
       if (state === 'absent') throw fail('CLONE_GONE')
       if (state === 'unknown') throw fail('CLONE_STATUS_UNKNOWN')
+      // A turn under way takes the words on the fuel it already runs on.
+      if (state === 'live' && fuelled(row.harness) && !openCodeTurnUnderWay(seen)) state = await this.fuelBeforeSend(row, state)
       if (state === 'hibernated') {
         try { await this.wake(bot, row, entry, { origin, version }) }
         catch (error) { throw error.code === 'CLONE_RESUME_UNAVAILABLE' ? fail('CLONE_GONE', { cause: error }) : error }
@@ -608,17 +659,26 @@ export class CloneSeats {
     try { await Promise.race([Promise.allSettled(runs.map(entry => entry.run)), new Promise(resolve => { timer = setTimeout(resolve, ms) })]) } finally { clearTimeout(timer) }
   }
 
+  // The switch or key changed (openCodeCreditChanged): only stale rows are due; a busy one finishes and the next sweep closes it.
+  async closeStale() {
+    const bots = new Map([...this.state.rows.values()].map(row => [row.botId, this.t.resolveBot?.(row.botId)]))
+    await this.closeIdle({ bots, idleMs: Infinity })
+  }
+
   // The idle sweep (idle-sessions.mjs): the main seats' quiet rule, and hibernate only (a clone has nothing to restore context from).
   async closeIdle({ bots, idleMs = IDLE_CLOSE_MS, pendingDecisions = async () => 0 }) {
     for (const row of [...this.state.rows.values()]) {
       const entry = this.entry(row.sessionName)
-      if (row.gemini || row.phase !== 'open' || entry.run || entry.pending || this.clock() - entry.idleSince < idleMs) continue
+      if (row.gemini || row.phase !== 'open' || entry.run || entry.pending) continue
+      // A stale key does not wait for the idle time; a row already seen asleep holds no process.
+      if (this.clock() - entry.idleSince < idleMs && (entry.asleep || !await this.staleFuel(row))) continue
       await this.lane(row.sessionName, async () => {
         const { state, seen } = await this.observe(row.sessionName)
         const bot = bots.get(row.botId)
+        entry.asleep = state === 'hibernated'
         if (state !== 'live' || entry.run || !bot || !quietSession(seen) || await pendingDecisions(bot) !== 0) return
-        await this.t.client.call('pty_close', { session_id: row.sessionName, hibernate: true })
-        await this.t.removeRetainedImages(row.sessionName)
+        await this.hibernate(row.sessionName)
+        entry.asleep = true
       }).catch(error => process.stderr.write(`BellTeam clone: hibernate refused: ${row.sessionName}: ${error.message}\n`))
     }
   }

@@ -103,7 +103,7 @@ test('prepare registers the custom-rule hook of every harness family (F24), merg
   assert.deepEqual(custom, remoteHooks('claude').PreToolUse[0])
   await run(launchArgs, { ratchetEntries: join(dir, 'missing.json') })
   assert.deepEqual(written[1].hooks, remoteHooks('claude'), 'a public install still gets the custom rules')
-  for (const harness of ['codex-cli', 'cursor-agent', 'grok-machine', 'antigravity-machine']) {
+  for (const harness of ['codex-cli', 'cursor-machine', 'grok-machine', 'antigravity-machine']) {
     written.length = 0
     await run({ ...launchArgs, harness })
     const family = harness.split('-')[0]
@@ -111,6 +111,23 @@ test('prepare registers the custom-rule hook of every harness family (F24), merg
   }
   const prepared = await run(launchArgs, { reason: 'TERMINAL_UNAVAILABLE' })
   assert.ok(prepared.args.terminal, 'the launch inputs are still prepared')
+})
+
+test('OpenCode on a terminal: Claude-format groups go through the plugin writer with the plugin files and every launch MCP server name', async () => {
+  const written = [], files = { 'package.json': '{}', 'server.js': '//' }
+  const run = async pluginFiles => {
+    const { seats } = fixture({ mcpServers: () => ({ kitetab: { command: 'node' } }) })
+    seats.pluginFiles = pluginFiles
+    seats.ratchetEntries = join(tmpdir(), 'no-such-e1.json')
+    seats.terminals.connection.writeClaudeHooks = async () => assert.fail('never the Claude writer')
+    seats.terminals.connection.writeHarnessHooks = async request => { written.push(request); return { reason: null } }
+    return seats.prepare(bot, { ...launchArgs, harness: 'opencode-machine' }, { harness: 'opencode-machine' })
+  }
+  const prepared = await run(async () => files)
+  assert.deepEqual(written, [{ terminalId: bot.terminalId, botId: bot.id, harness: 'opencode', hooks: remoteHooks('claude'), plugin: files, servers: Object.keys(prepared.args.mcp_config.mcpServers) }])
+  assert.deepEqual(written[0].servers, ['kitetab', 'bellteam', 'call-bridge'])
+  assert.ok((await run(null)).args.terminal, 'without the runtime port nothing is written and the launch goes on')
+  assert.equal(written.length, 1)
 })
 
 test('BELLTEAM_RATCHET_URL carries the terminal-side forward port on both routes, never the container port (F24)', async () => {
@@ -322,6 +339,28 @@ test('C7: a completed remote turn hands the completed prefix to Throughline; onl
   assert.equal(reads.length, afterWith, 'without the session the ssh wait names no seat')
   seats.seatCommand = async () => { throw new Error('missing') }
   assert.equal(await seats.handoffContext(bot.id), '')
+})
+
+test('C7: completed turns of a non-Claude terminal seat reach remote-ingest as turns; more:false ends the pass', async () => {
+  const { seats } = fixture()
+  const reads = [], inputs = []
+  const turns = [{ turnNumber: 3, user: 'u', assistant: 'a' }], cursor = { conversationId: 'ses_1', offset: 3 }
+  seats.seatCommand = async process => {
+    if (process.executable === 'aiterm-transcript-read') { reads.push(process.args); return { schema: 'aiterm.transcript-turns.v1', turns: reads.length === 1 ? turns : [], cursor, more: false } }
+    inputs.push(JSON.parse(process.args.slice(4).join('')))
+    return { status: 'ready', ackedCursor: cursor }
+  }
+  seats.launched(bot, { session_id: launchArgs.session_name, launch_id: 'a'.repeat(32) })
+  const seat = seats.seats.get(launchArgs.session_name)
+  await seats.forward(seat)
+  assert.equal(reads.length, 1)
+  assert.deepEqual(inputs, [{ botId: bot.id, sessionName: seat.sessionName, launchId: 'a'.repeat(32), conversationId: 'ses_1', turns, cursor }])
+  await seats.forward(seat)
+  assert.deepEqual(reads[1], ['--session', seat.sessionName, '--cursor-session', 'ses_1', '--offset', '3', '--max-bytes', '1048576'])
+  assert.equal(inputs.length, 1, 'an empty page stores nothing')
+  seat.cursor = { conversationId: '', offset: 3 }
+  await seats.forward(seat)
+  assert.deepEqual(reads[2], ['--session', seat.sessionName, '--max-bytes', '1048576'])
 })
 
 test('argv pieces: at most 96 KiB UTF-8 bytes each, never inside a code point, joined exactly', () => {
@@ -1475,4 +1514,36 @@ test('a non-Codex launch removes the old rules file by members mark; Codex, fork
   fork.seats.launchContext = async () => ({ text: 'RULES', revision: 'r1', staticMark: 'MARK' })
   fork.seats.seatOf = async () => ({ botId: bot.id, terminalId: bot.terminalId, projectRoot: '/Users/quo/other' })
   await fork.seats.prepare(bot, { ...launchArgs, fork_from: { session_id: 'parent' } }, { harness: 'claude-code', kind: 'fork' })
+})
+
+test('remote Codex Turbo launch sets mcp_config approve:true only when terminal Aiterm >= 0.70.221', async () => {
+  const run = async ({ harness = 'codex-machine', runtimeMode = 'turbo', aitermVersion = '0.70.221' } = {}) => {
+    const { seats } = fixture()
+    seats.terminals.connection.target = async () => ({
+      terminal: { ref: 'term-ref', target: { host: 'host', user: 'user' } },
+      cwd: '/Users/quo/bot',
+      accountOwner: 'owner',
+      mcpServers: { kitetab: { type: 'http', url: 'http://127.0.0.1:9/kitetab' } },
+      ...(aitermVersion ? { aitermVersion } : {}),
+    })
+    seats.ingress.userTools = { callerReplace: true, list: async () => [{ name: 'notes' }] }
+    const prepared = await seats.prepare({ ...bot, runtimeMode }, { ...launchArgs, harness }, { harness: 'codex-cli' })
+    return { initial: prepared.args.mcp_config.mcpServers, rebuilt: prepared.configFor({ kitetab: { type: 'http', url: 'http://127.0.0.1:9/kitetab' } }, ['notes']).mcpServers }
+  }
+  for (const harness of ['codex-cli', 'codex-machine']) {
+    const { initial, rebuilt } = await run({ harness })
+    for (const servers of [initial, rebuilt]) {
+      assert.deepEqual(Object.keys(servers).sort(), ['bellteam', 'call-bridge', 'kitetab', 'notes'])
+      for (const [name, def] of Object.entries(servers)) assert.equal(def.approve, true, `${harness}:${name}`)
+    }
+  }
+  for (const opts of [
+    { runtimeMode: 'supervised', aitermVersion: '0.70.221' },
+    { runtimeMode: 'turbo', aitermVersion: '0.70.220' },
+    { runtimeMode: 'turbo', aitermVersion: null },
+    { harness: 'claude-code', runtimeMode: 'turbo', aitermVersion: '0.70.221' },
+  ]) {
+    const { initial } = await run(opts)
+    for (const [name, def] of Object.entries(initial)) assert.equal(Object.hasOwn(def, 'approve'), false, `${JSON.stringify(opts)}:${name}`)
+  }
 })

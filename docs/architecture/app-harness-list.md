@@ -63,9 +63,10 @@ Stay in the apps: icon and colour (an unknown id gets the neutral badge), setup 
 | **A goal of a new `kind`** | **every app: one unknown `kind` fails the whole `GET /api/goals` list, so the goals of all members disappear** (`NativeGoal.init` in `GoalModels.swift`, `Goal` in `GoalModels.cs`) | **not accepted; see below** |
 
 ## Goals of a new kind
-Needed from execution (`bot-goals.mjs`) before any OpenCode goal is served:
+How the server serves goals (`bot-goals.mjs`, `http-goal-api.mjs`):
 - `GET /api/goals`, the goal detail and the answer of `POST /api/bots/:id/goal` send a goal of a kind other than `codex-cli`, `claude-code` and `grok-cli` only to a request with `?kinds=<kind>[,<kind>]` that names it. Any other request gets that member as today: `availability:"unsupported"` with the existing sentence, all capabilities false, `binding` null, no `goal` and no `nativeHistory`.
 - The member's harness decides, not the goal it has: an OpenCode member without a goal is also answered as unsupported, without asking the seat. `POST` without the kind is refused before anything is changed, so a published app can neither offer nor start a goal it cannot stop.
+- A goal of an unnamed kind is withheld the same way from a member of another harness whose seat still runs the old one.
 - The filter sits in `http-goal-api.mjs`. The goal notice event carries no goal and stays as it is.
 - The OpenCode goal (aiterm-mcp `opencode-machine-adapter.md` "Goal"): `kind:"opencode-machine"`, `native` `{id, objective, status, reason, rounds, maxRounds, updatedAt}`, `reason` a string or null, no token budget.
 

@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "Zalijepite ključ u polje u nastavku i uključite postavku.",
   "feature.openCodeCredit.guide.4": "AI svakog člana koji koristi model s API ključem može pročitati ovaj ključ. Koristite ključ namijenjen samo za BellTeam.",
   "feature.openCodeCredit.guide.link": "Izradite API ključ u Google AI Studio",
-  "opencode.noAnswer": "Gemini nije odgovorio. Drugi bi model mogao raditi. Googleov odgovor:"
+  "opencode.noAnswer": "Gemini nije odgovorio. Drugi bi model mogao raditi. Googleov odgovor:",
+  "onboarding.openCodeSignIn": "Za korištenje OpenCodea spremite Gemini API ključ ili se putem Googlea prijavite na probnu verziju Google AI Ultra. Ako za to ne vidite gumb, ažurirajte ovu aplikaciju.",
+  "backgroundAgent.unknownHarness": "Ova verzija ne poznaje AI odabran za pozadinskog agenta. Ponovno odaberite pozadinskog agenta."
 }

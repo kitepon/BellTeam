@@ -33,6 +33,12 @@ test('U1: each harness file gives names/kinds only; managed, disabled, sse and b
   await mkdir(join(home, '.gemini/config'), { recursive: true })
   await writeFile(join(home, '.gemini/config/mcp_config.json'), JSON.stringify({ mcpServers: { meta: { command: 'meta-mcp', env: { META_TOKEN: 'private-canary' } }, web: { url: 'https://x/mcp' } } }))
   assert.deepEqual(listUserTools('antigravity', home), [{ name: 'meta', kind: 'stdio' }, { name: 'web', kind: 'http' }])
+  await mkdir(join(home, '.config/opencode'), { recursive: true })
+  await writeFile(join(home, '.config/opencode/opencode.json'), JSON.stringify({ mcp: { servers: {
+    meta: { type: 'local', command: ['/bin/meta', 'mcp'], environment: { K: 'private-canary' } }, web: { type: 'remote', url: 'https://w.invalid/mcp' }, bellteam: { type: 'remote', url: 'https://b.invalid/mcp' },
+  } } }))
+  assert.deepEqual(listUserTools('opencode', home), [{ name: 'meta', kind: 'stdio' }, { name: 'web', kind: 'http' }])
+  assert.deepEqual(findUserTool('opencode', 'meta', home).spec, { type: 'local', command: '/bin/meta', args: ['mcp'], env: { K: 'private-canary' } })
   assert.throws(() => listUserTools('unknown-harness', home), { code: 'USER_TOOL_HARNESS_UNSUPPORTED' })
   for (const harness of ['claude', 'codex', 'grok', 'cursor', 'antigravity']) assert.doesNotMatch(JSON.stringify(listUserTools(harness, home)), /private-canary/)
   assert.deepEqual(findUserTool('codex', 'meta', home).spec, { command: 'meta-mcp', args: ['--a', 'b'], env: { META_TOKEN: 'private-canary' } })

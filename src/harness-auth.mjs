@@ -5,6 +5,7 @@
 import { isAbsolute, join } from 'node:path'
 import { runtimeEnvironment } from './runtime-home.mjs'
 import { HARNESS_KIND, HARNESSES } from './onboarding.mjs'
+import { HARNESS_TABLE } from './members/harness-table.mjs'
 import { authUi, authResponse, authInput, authReceipt } from './auth-ui.mjs'
 import { message } from './usage/messages.mjs'
 import loginMachine from './auth-login.machine.json' with { type: 'json' }
@@ -27,8 +28,6 @@ const STATUS_MESSAGE = {
 // Claudeの公式CLIは、期限が切れた後も認証済みと答える（Aiterm 0.53.1 でも見分けられない）。
 const CLAUDE_AUTHENTICATED_MESSAGE = message('auth.claudeAuthenticated')
 
-// OpenCode (opencode-seat.md) signs in here but is no first-setup AI, so it is not in HARNESS_KIND. The sign-in is bound to the machine that starts it.
-const AUTH_KIND = { ...HARNESS_KIND, opencode: 'opencode-machine' }
 const OPENCODE_SIGN_IN_MESSAGE = message('auth.openCode.signIn')
 const OPENCODE_ADDRESS_REFUSED_MESSAGE = message('auth.openCode.addressRefused')
 // Aiterm names OpenCode's own refusal of a pasted address before its instruction: "OpenCode: <reason>. Open the sign-in address...".
@@ -54,15 +53,16 @@ export function harnessAuthTarget(harness, selected = {}) {
   return `@${selected.terminalId}`
 }
 export const harnessAuthKey = (harness, slot) => slot.startsWith('@') ? `${harness}${slot}` : slot === '2nd' ? `${harness}:2nd` : harness
-export const harnessAuthStateKeyValid = key => Object.hasOwn(AUTH_KIND, key) || key === 'claude:2nd'
-  || /^(claude|codex|grok|cursor|antigravity|opencode)@[\w.:-]{1,200}$/u.test(key)
+export const harnessAuthStateKeyValid = key => Object.hasOwn(HARNESS_KIND, key) || key === 'claude:2nd'
+  || /^[a-z-]+@[\w.:-]{1,200}$/u.test(key) && Object.hasOwn(HARNESS_KIND, key.slice(0, key.indexOf('@')))
 
 // Who a snapshot is about: a terminal by id, a Claude slot by slot + account label, others by harness alone.
 const identity = (harness, slot, accountLabel) => slot.startsWith('@') ? { terminalId: slot.slice(1) }
   : harness === 'claude' ? { slot, account_label: accountLabel } : {}
 
 export class HarnessAuth {
-  constructor({ bots, client, accounts, cli = null }) {
+  constructor({ bots, client, accounts, cli = null, logoutSince = harness => HARNESS_TABLE[harness].logoutSinceAiterm }) {
+    this.logoutSince = logoutSince
     this.bots = bots
     this.cli = cli
     this.client = client
@@ -92,18 +92,18 @@ export class HarnessAuth {
 
   list({ antigravityRelogin = false } = {}) {
     const members = id => [...this.bots.values()].filter(bot => bot.harness === id).length
-    return { harnesses: [...HARNESSES, { id: 'opencode', name: 'OpenCode' }].flatMap(({ id, name }) => {
+    return { harnesses: HARNESSES.flatMap(({ id, name }) => {
       const install = this.cli?.view(id)
-      if ((id === 'antigravity' || id === 'opencode') && !install) return []
+      if (HARNESS_TABLE[id].probedByParent && !install) return []
       return [{ id, name, members: members(id), startWarning: this.warning(id, id), removable: this.removable(id), reloginSupported: id !== 'antigravity' || antigravityRelogin,
-        ...(id === 'opencode' ? { startTerms: OPENCODE_TERMS } : {}), ...(install ? { install } : {}) }]
+        ...this.terms(id, '1st'), ...(install ? { install } : {}) }]
     }) }
   }
 
   warning(harness, key) { return harness === 'codex' && this.safetyByKey.get(key) === 'non_destructive' ? null : START_WARNING[harness] ?? null }
   // Whether this body can sign the AI out: Claude's login is a token file the accounts port deletes; the others go through Aiterm's logout.
-  // Aiterm refuses logout for opencode-machine, so OpenCode is never offered for removal.
-  removable(harness, slot = '1st') { return harness !== 'opencode' && (harness !== 'claude' || slot.startsWith('@') || typeof this.accounts?.removeLogin === 'function') }
+  // The table names the Aiterm release that can sign an AI out; the parent narrows a row to the connected version.
+  removable(harness, slot = '1st') { return this.logoutSince(harness) !== 'unreleased' && (harness !== 'claude' || slot.startsWith('@') || typeof this.accounts?.removeLogin === 'function') }
 
   // gemini-web (README §6/§7): a row only the parent can allow, built on request and never held in the projection; no CLI, so no install,
   // relogin or start/input (require() refuses the id).
@@ -187,7 +187,7 @@ export class HarnessAuth {
       this.require(harness, selected)
       this.requireInstalled(harness, selected)
       const slot = harnessAuthTarget(harness, selected), key = harnessAuthKey(harness, slot)
-      if (harness === 'opencode') throw new HarnessAuthError('HARNESS_AUTH_LOGOUT_UNSUPPORTED', 409, message('auth.logoutUnsupported'))
+      if (this.logoutSince(harness) === 'unreleased') throw new HarnessAuthError('HARNESS_AUTH_LOGOUT_UNSUPPORTED', 409, message('auth.logoutUnsupported'))
       if (this.sessions.has(key)) await this.end(harness, slot)
       if (harness === 'claude' && !slot.startsWith('@')) {
         if (typeof this.accounts?.removeLogin !== 'function') throw new HarnessAuthError('HARNESS_AUTH_ACCOUNTS_UNAVAILABLE', 503, message('auth.accountsUnavailable'))
@@ -220,8 +220,7 @@ export class HarnessAuth {
   }
 
   require(harness, selected) {
-    if (!Object.hasOwn(AUTH_KIND, harness) || harness === 'antigravity' && selected?.terminalId === undefined && !this.cli?.view(harness)
-      || harness === 'opencode' && selected?.terminalId === undefined && !this.cli?.view(harness))
+    if (!Object.hasOwn(HARNESS_KIND, harness) || HARNESS_TABLE[harness].probedByParent && selected?.terminalId === undefined && !this.cli?.view(harness))
       throw new HarnessAuthError('HARNESS_AUTH_HARNESS_INVALID', 400, message('auth.harnessInvalid'))
   }
 
@@ -289,9 +288,9 @@ export class HarnessAuth {
     let result
     try {
       result = await this.client.call('agent_auth', {
-        harness: AUTH_KIND[harness], action, ...options, ...tokenLogin,
+        harness: HARNESS_KIND[harness], action, ...options, ...tokenLogin,
         // Only the trial provider signs in; the API key is a setting, never part of this flow.
-        ...(harness === 'opencode' ? { allowed_providers: ['google-ai-plan'] } : {}),
+        ...(HARNESS_TABLE[harness].authProviders ? { allowed_providers: [...HARNESS_TABLE[harness].authProviders] } : {}),
         ...(configurationRoot ? { configuration_root: configurationRoot } : {}),
         ...(terminalId ? { terminalId } : {}),
         ...(session ? { session_id: session } : {}),
@@ -351,7 +350,7 @@ export class HarnessAuth {
   // A shared entry (status) is joined only before it starts, so its answer is never older than the question.
   change(harness, selected, run, shared = false) {
     let key = null
-    try { if (Object.hasOwn(AUTH_KIND, harness)) key = harnessAuthKey(harness, harnessAuthTarget(harness, selected)) } catch {}
+    try { if (Object.hasOwn(HARNESS_KIND, harness)) key = harnessAuthKey(harness, harnessAuthTarget(harness, selected)) } catch {}
     if (key === null) return Promise.resolve().then(run)
     // harness-auth-queue.machine.json: waiting holds the shareable tail, pending the tail of any other kind.
     const state = () => this.waiting.has(key) ? 'shareable' : this.pending.has(key) ? 'busy' : 'idle'

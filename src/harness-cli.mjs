@@ -3,6 +3,7 @@
 // Nothing here is written to disk: the facts are on the box and a probe re-reads them.
 import { CLI_IDS, INSTALL_IDS, cliNotice } from './usage/harness-cli-notice.mjs'
 import { message } from './usage/messages.mjs'
+import { HARNESS_TABLE } from './members/harness-table.mjs'
 import { createRunner } from './diagrams/runner.mjs'
 import installMachine from './cli-install.machine.json' with { type: 'json' }
 export { CLI_IDS, cliNotice }
@@ -15,7 +16,7 @@ const REASON = {
 // A body that does not know the effects refuses them in one of these ways (Molly: ship order body first, then usage).
 const UNSUPPORTED = new Set(['USAGE_IPC_INVALID', 'USAGE_EFFECT_UNSUPPORTED', 'USAGE_EFFECT_RESULT_INVALID', 'USAGE_EFFECT_INVALID'])
 export const LABEL = message('cli.label.install')
-const PARENT_ASKED = ['antigravity', 'opencode']
+const PARENT_ASKED = INSTALL_IDS.filter(id => HARNESS_TABLE[id].probedByParent)
 
 const factValid = fact => fact && typeof fact === 'object' && typeof fact.installed === 'boolean'
   && (fact.version === null || typeof fact.version === 'string') && ['user', 'image', null].includes(fact.source)

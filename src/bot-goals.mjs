@@ -1,4 +1,5 @@
 import { baseHarness } from './agent-launch-error.mjs'
+import { HARNESS_TABLE } from './members/harness-table.mjs'
 // Native CLI state is authoritative. No goal file or continuation loop lives here.
 const actions = ['inspect', 'create', 'edit', 'pause', 'resume', 'clear']
 const statuses = new Set(['active', 'paused', 'blocked', 'usageLimited', 'budgetLimited', 'complete'])
@@ -13,8 +14,8 @@ const failedMessage = 'ゴールの状態を取得できません。更新して
 // The seat is not running now: a normal state, not a read failure. The next send resumes it.
 const idleMessage = '休止中です。メッセージを送ると再開します。'
 const unsupportedMessage = 'このメンバーではゴール機能をまだ利用できません。'
-// Saved harnesses whose CLI has a goal; any other (antigravity, cursor) is unsupported whether or not its seat runs.
-const goalHarnesses = new Set(['claude', 'codex', 'grok'])
+// Saved harnesses whose CLI has a goal; any other is unsupported whether or not its seat runs.
+const goalHarnesses = new Set(Object.entries(HARNESS_TABLE).filter(([, row]) => row.goal).map(([id]) => id))
 const inspectRead = Object.freeze({ timeoutMs: 15_000 })
 const validLaunch = id => typeof id === 'string' && /^[0-9a-f]{32}$/u.test(id)
 const validGoal = (goal, thread) => goal === null || goal && goal.threadId === thread
@@ -60,6 +61,11 @@ const grokCurrent = current => (
     && current.phase === null && current.tokens_used === null && grokDisplay(current.status_display, 128)
     && (current.phase_display === null || grokDisplay(current.phase_display, 64)) && grokDisplay(current.budget_display, 128)
 ) && grokElapsed(current.elapsed_display)
+// aiterm-mcp opencode-machine-adapter.md "Goal": status and reason are OpenCode's words, passed through. No token budget.
+const openCodeGoal = native => keysOnly(native, ['id', 'objective', 'status', 'reason', 'rounds', 'maxRounds', 'updatedAt'])
+  && ['id', 'objective', 'status'].every(key => typeof native[key] === 'string' && native[key].length > 0)
+  && (native.reason === null || typeof native.reason === 'string')
+  && ['rounds', 'maxRounds', 'updatedAt'].every(key => natural(native[key]))
 const validNativeGoal = (goal, result) => goal === null || (
   goal?.kind === 'codex-cli' && result.harness === 'codex-cli' && keysOnly(goal, ['kind', 'native'])
     && keysOnly(goal.native, ['threadId', 'objective', 'status', 'tokenBudget', 'tokensUsed', 'timeUsedSeconds', 'createdAt', 'updatedAt'])
@@ -70,8 +76,10 @@ const validNativeGoal = (goal, result) => goal === null || (
     && (!Object.hasOwn(goal, 'reported_turns') || natural(goal.reported_turns))
   || goal?.kind === 'grok-cli' && result.harness === 'grok-cli' && keysOnly(goal, ['kind', 'native', 'current_status'])
     && grokSnapshot(goal.native) && (!Object.hasOwn(goal, 'current_status') || grokCurrent(goal.current_status))
+  || goal?.kind === 'opencode-machine' && result.harness === 'opencode-machine' && keysOnly(goal, ['kind', 'native'])
+    && openCodeGoal(goal.native)
 )
-export const goalStatus = goal => goal?.kind === 'codex-cli' ? goal.native.status : goal?.kind === 'claude-code' ? goal.phase
+export const goalStatus = goal => ['codex-cli', 'opencode-machine'].includes(goal?.kind) ? goal.native.status : goal?.kind === 'claude-code' ? goal.phase
   : goal?.kind === 'grok-cli' ? goal.current_status ? ['UserPaused', 'Paused'].includes(goal.current_status.status) ? 'paused' : 'active'
     // Saved status is open (Grok 1.0.77: budget_limited and more); only active/user_paused allow pause/resume.
     : grokPhaseOf.get(goal.native.status) ?? goal.native.status : goal?.status
@@ -90,6 +98,12 @@ const grokPublic = goal => goal.current_status ? goal : { ...goal, current_statu
   budget_display: `保存時点 ${goal.native.tokens_used_high_water.toLocaleString('en-US')} / ${goal.native.token_budget.toLocaleString('en-US')} tokens`,
   elapsed_display: grokElapsedText(goal.native.elapsed_ms) } }
 
+export function unsupportedSnapshot(bot, observedAt = new Date().toISOString()) {
+  const capabilities = noCapabilities()
+  return { botId: bot.id, availability: 'unsupported', reason: null, capabilities, fieldCapabilities: fieldCapabilities(capabilities), binding: null,
+    observedAt, message: unsupportedMessage }
+}
+
 export class BotGoals {
   constructor({ transport, admitWork = () => () => {}, reportError = async () => {}, now = () => new Date().toISOString() }) {
     this.transport = transport; this.admitWork = admitWork; this.reportError = reportError; this.now = now
@@ -101,10 +115,7 @@ export class BotGoals {
   }
   // A seat that is not running: unsupported for a harness without goals (same as when it runs), seat_idle otherwise.
   idle(bot) {
-    if (goalHarnesses.has(bot.harness)) return this.unavailable(bot, 'seat_idle')
-    const capabilities = noCapabilities()
-    return { botId: bot.id, availability: 'unsupported', reason: null, capabilities, fieldCapabilities: fieldCapabilities(capabilities), binding: null,
-      observedAt: this.now(), message: unsupportedMessage }
+    return goalHarnesses.has(bot.harness) ? this.unavailable(bot, 'seat_idle') : unsupportedSnapshot(bot, this.now())
   }
   async list(bots) {
     if (!bots.length) return []

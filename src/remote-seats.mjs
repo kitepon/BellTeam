@@ -9,10 +9,20 @@ import * as botEnvironment from './bot-environment.mjs'
 import { readFile } from 'node:fs/promises'
 import { remoteHooks } from '../integrations/ratchet/bin/bellteam-ratchet-remote.mjs'
 import { throughlineBinary as resolveThroughlineBinary } from './throughline-runner.mjs'
+import { HARNESS_TABLE } from './members/harness-table.mjs'
 
 // remote-seat.md "Ratchet hooks on a remote seat": the E1 Ratchet publishes on the internal host, and the container path its commands carry.
 const RATCHET_E1 = '/srv/bellteam/shared/tools/ratchet/current/harness-entries.json'
 const RATCHET_HOOK = '/srv/bellteam/shared/tools/ratchet/current/bin/bellteam-ratchet.mjs'
+// aiterm-mcp 0.70.221 (PR #314): Codex mcp_config per-server approve:true; older terminals refuse with REMOTE_AITERM_TOO_OLD.
+const CODEX_APPROVE_MINIMUM = '0.70.221'
+const versionAtLeast = (value, minimum) => {
+  const parse = text => /^(\d+)\.(\d+)\.(\d+)/u.exec(text ?? '')?.slice(1).map(Number) ?? null
+  const a = parse(value), b = parse(minimum)
+  if (!a || !b) return false
+  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i]
+  return true
+}
 
 // SEC-111: a terminal seat commits as the same noreply identity as a container seat (env beats `git -c user.email`).
 // No identity (public distribution, or a body older than #2607) gives no GIT_* variable: the terminal's own git config names the author.
@@ -122,7 +132,8 @@ const forwardPort = async (client, args) => {
 export class RemoteSeats {
   // recorded(sessionName) reads the transport's launch record (D5), which keeps a remote seat's target, botId and launchId
   // across a body restart.
-  constructor({ terminals, ingress, launchContext, emitQueue = () => {}, notify = () => {}, seatCommand = null, recorded = async () => null, ratchetEntries = RATCHET_E1, throughlineBinary = resolveThroughlineBinary }) {
+  constructor({ terminals, ingress, launchContext, emitQueue = () => {}, notify = () => {}, seatCommand = null, recorded = async () => null, ratchetEntries = RATCHET_E1, throughlineBinary = resolveThroughlineBinary, pluginFiles = null }) {
+    this.pluginFiles = pluginFiles
     this.throughlineBinary = throughlineBinary
     this.ratchetEntries = ratchetEntries
     this.seatCommand = seatCommand
@@ -153,9 +164,7 @@ export class RemoteSeats {
       const forkCwd = parent?.botId === bot.id && parent.terminalId === bot.terminalId ? parent.projectRoot : null
       const { projectRoot, workspaceRevision, shared } = forkCwd ? { projectRoot: forkCwd } : await this.startupTarget(bot)
       const launchTarget = { ...bot, projectRoot }
-      const { terminal, remote, forward, cwd, accountOwner, codexHome, mcpServers: terminalMcp = {} } = await this.target(launchTarget, harness, workspaceRevision)
-      // After target(): the codex hook trust goes into the codex home that target() prepares.
-      if (!forkCwd) await this.writeRuleHooks(bot, shared, args.harness, clone ? cloneId : null)
+      const { terminal, remote, forward, cwd, accountOwner, codexHome, mcpServers: terminalMcp = {}, aitermVersion } = await this.target(launchTarget, harness, workspaceRevision)
       // job-titles.md: writeStatic asks members to put the static layers into the terminal project AGENTS.md and return only the dynamic part.
       const add = value => `${value}\n\n${addendumPrompt}`
       const compose = async (memory, writeStatic) => {
@@ -216,8 +225,14 @@ export class RemoteSeats {
       // One login per slot (harness-accounts.md 2026-11-11): every slot, the 1st too, so no host login is needed.
       const claudeLogin = accountOwner === 'owner' && slot ? slot : null
       const root = workspaceRootFor(shared, projectRoot)
+      const codexApprove = isCodex && bot.runtimeMode !== 'supervised' && versionAtLeast(aitermVersion, CODEX_APPROVE_MINIMUM)
+      const approveAll = servers => codexApprove
+        ? Object.fromEntries(Object.entries(servers).map(([name, definition]) => [name, { ...definition, approve: true }]))
+        : servers
       // remote-seat.md "... across a resume": on a name clash BellTeam's own servers win, then the terminal's product server, then the user tool.
-      const configFor = (products, userNames = userMcp) => ({ mcpServers: { ...products, ...userServers(userNames.filter(name => !Object.hasOwn(products, name))), bellteam: { type: 'http', url: seatUrl, headers, ...managed }, 'call-bridge': { type: 'http', url: `${seatUrl}/call-bridge`, headers, ...managed } } })
+      const configFor = (products, userNames = userMcp) => ({ mcpServers: approveAll({ ...products, ...userServers(userNames.filter(name => !Object.hasOwn(products, name))), bellteam: { type: 'http', url: seatUrl, headers, ...managed }, 'call-bridge': { type: 'http', url: `${seatUrl}/call-bridge`, headers, ...managed } }) })
+      // After target(): the codex hook trust goes into the codex home that target() prepares. A plugin harness also takes the names of the launch's MCP servers.
+      if (!forkCwd) await this.writeRuleHooks(bot, shared, args.harness, clone ? cloneId : null, Object.keys(configFor(terminalMcp).mcpServers))
       // The terminal's own Throughline hooks record this seat as a clone; the path is compared as text with process.cwd() there.
       const extraEnv = { ...(clone ? { THROUGHLINE_SESSION_KIND: 'clone', THROUGHLINE_CLONE_ID: cloneId, THROUGHLINE_PROJECT_PATH: projectRoot } : {}), ...gitIdentityEnv(), ...(root ? { BELLTEAM_ROOT: root } : {}), ...(typeof codexHome === 'string' && codexHome ? { CODEX_HOME: codexHome } : {}), ...(ratchetUrl ? { BELLTEAM_RATCHET_URL: ratchetUrl } : {}) }
       return {
@@ -276,23 +291,31 @@ export class RemoteSeats {
     }
   }
 
-  // remote-seat.md "Ratchet hooks on a remote seat": custom Prohibition Rules for all five families (F24), and on the internal
-  // host the shared diagram-first hook for Claude. A failure never stops the launch.
-  async writeRuleHooks(bot, shared, harness, cloneId = null) {
-    const family = /^(claude|codex|cursor|grok|antigravity)(-|$)/u.exec(harness ?? '')?.[1]
-    if (!family) return
+  // remote-seat.md "Ratchet hooks on a remote seat": custom Prohibition Rules for every CLI harness (F24), and on the internal
+  // host the shared diagram-first hook for those that take Claude's groups. A failure never stops the launch.
+  async writeRuleHooks(bot, shared, harness, cloneId = null, servers = []) {
+    const [id, row] = Object.entries(HARNESS_TABLE).find(([, row]) => Object.values(row.aiterm).includes(harness)) ?? []
+    if (!row?.hooks) return
+    // The groups follow the format the harness takes; the writer follows the member's own harness.
+    const takes = row.hooks.takes ?? id
     const notWritten = error => process.stderr.write(`BellTeam remote seat: ratchet hook not written: ${bot.id}: ${error?.code ?? 'RATCHET_HOOK_FAILED'}\n`)
     try {
-      const writer = family === 'claude' ? 'writeClaudeHooks' : 'writeHarnessHooks'
+      const writer = id === 'claude' ? 'writeClaudeHooks' : 'writeHarnessHooks'
       if (typeof this.terminals.connection[writer] !== 'function') return
-      const hooks = remoteHooks(family)
-      if (family === 'claude') {
+      let plugin
+      if (row.hooks.via === 'plugin') {
+        // The terminal has no server /app: the plugin's file texts come from the runtime module.
+        if (!this.pluginFiles) throw Object.assign(new Error('PLUGIN_FILES_UNAVAILABLE'), { code: 'PLUGIN_FILES_UNAVAILABLE' })
+        plugin = await this.pluginFiles()
+      }
+      const hooks = remoteHooks(takes)
+      if (takes === 'claude') {
         try {
           const own = await this.sharedClaudeHooks(shared)
           if (own) Object.assign(hooks, own, { PreToolUse: [...(own.PreToolUse ?? []), ...hooks.PreToolUse] })
         } catch (error) { notWritten(error) }
       }
-      const { reason } = await this.terminals.connection[writer]({ terminalId: bot.terminalId, botId: bot.id, ...(family === 'claude' ? {} : { harness: family }), hooks, ...(cloneId ? { cloneId } : {}) }) ?? {}
+      const { reason } = await this.terminals.connection[writer]({ terminalId: bot.terminalId, botId: bot.id, ...(id === 'claude' ? {} : { harness: id }), hooks, ...(plugin ? { plugin, servers } : {}), ...(cloneId ? { cloneId } : {}) }) ?? {}
       if (reason) throw Object.assign(new Error(reason), { code: reason })
     } catch (error) { notWritten(error) }
   }
@@ -595,12 +618,13 @@ export class RemoteSeats {
     return this.seatCommand({ executable: globalThis.process.execPath, args: ['-e', THROUGHLINE_SCRIPT, binary, JSON.stringify(args), ...pieces(input)] }, null)
   }
 
-  // Aiterm's transcript read, the same command for local and terminal seats (aiterm.transcript-read.v1).
+  // Aiterm's transcript read, the same command for local and terminal seats: raw lines of Claude (aiterm.transcript-read.v1),
+  // completed turns of every other AI (aiterm.transcript-turns.v1, terminal-memory.md).
   transcript(seat) {
-    const cursor = seat.cursor
+    const cursor = seat.cursor, conversation = cursor?.claudeSessionId ?? cursor?.conversationId
     // A seat on `remote` is read over the pinned ssh of its route (Aiterm >= 0.70.112); any other seat as before.
     return this.routes.transcriptFlags(seat.sessionName).then(flags => this.seatCommand({ executable: 'aiterm-transcript-read', args: ['--session', seat.sessionName,
-      ...(cursor ? ['--cursor-session', cursor.claudeSessionId, '--offset', String(cursor.offset)] : []), '--max-bytes', String(PAGE_BYTES), ...flags] }, null))
+      ...(typeof conversation === 'string' && conversation && Number.isSafeInteger(cursor.offset) ? ['--cursor-session', conversation, '--offset', String(cursor.offset)] : []), '--max-bytes', String(PAGE_BYTES), ...flags] }, null))
   }
 
   // C7: after a native completion, hand the completed transcript prefix to Throughline; only its ACK cursor stays here.
@@ -618,13 +642,18 @@ export class RemoteSeats {
       if (!launchId) { process.stderr.write(`BellTeam remote seat: transcript not read: ${seat.botId} NO_LAUNCH_ID\n`); return }
       for (let page = 0; page < PAGES_PER_TURN; page++) {
         const read = await this.transcript(seat)
-        if (!Array.isArray(read?.entries) || !read.entries.length || !read.cursor) break
+        const turns = Array.isArray(read?.turns), records = turns ? read.turns : read?.entries
+        if (!Array.isArray(records) || !records.length || !read.cursor) break
         // remote-seat.md C7: a fork goes as `--fork` (Throughline 0.17.0 refuses that argv and stores nothing).
         const kind = seat.fork ? { sessionKind: 'fork', parentSessionId: seat.fork.parentSessionId, forkId: seat.fork.forkId }
           : seat.cloneId ? { sessionKind: 'clone', cloneId: seat.cloneId } : {}
         const result = await this.throughline(['remote-ingest', ...(seat.fork ? ['--fork'] : seat.cloneId ? ['--clone'] : []), '--json'], JSON.stringify({ botId: seat.botId, sessionName: seat.sessionName,
-          launchId, claudeSessionId: read.cursor.claudeSessionId, entries: read.entries, cursor: read.cursor, ...kind }))
-        if (result?.status === 'ready' && result.ackedCursor) { seat.cursor = result.ackedCursor; continue }
+          launchId, ...(turns ? { conversationId: read.cursor.conversationId, turns: records } : { claudeSessionId: read.cursor.claudeSessionId, entries: records }), cursor: read.cursor, ...kind }))
+        if (result?.status === 'ready' && result.ackedCursor) {
+          seat.cursor = result.ackedCursor
+          if (read.more === false) break
+          continue
+        }
         if (result?.expectedCursor) seat.cursor = result.expectedCursor
         process.stderr.write(`BellTeam remote seat: transcript not stored: ${seat.botId} ${typeof result?.code === 'string' ? result.code : 'FAILED'}\n`)
         break
