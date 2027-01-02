@@ -198,7 +198,10 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
   services.bindSeatMcpCallCount?.(seatMcp.callCount)
   // Opt-in Bearer bridge for the standalone BellTeamMCP container; an invalid setting leaves it off (never open) and is logged.
   const bridgeConfig = mcpBridgeConfig(environment)
-  const mcpBridgeServer = bridgeConfig?.tokenSha256 ? createMcpBridgeServer({ tokenSha256: bridgeConfig.tokenSha256, seatMcp: () => seatMcp }) : null
+  const mcpBridgeServer = bridgeConfig?.tokenSha256 ? createMcpBridgeServer({
+    tokenSha256: bridgeConfig.tokenSha256, seatMcp: () => seatMcp, userTools: services.userToolRelay ?? null,
+    bots, forkSeat: name => typeof transport.forkSeat === 'function' ? transport.forkSeat(name) : null, cloneSeat,
+  }) : null
   if (bridgeConfig?.invalid) process.stderr.write('MCP_BRIDGE_CONFIG_INVALID\n')
   const internalServer = createBellTeamServer({ ...serverOptions, internal: true, seatMcp, authorize: async () => true })
   const listen = (server, ...args) => new Promise((resolve, reject) => {
