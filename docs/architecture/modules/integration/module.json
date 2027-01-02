@@ -112,6 +112,8 @@
     "src/background-summary-assembly.mjs",
     "src/json-file.mjs",
     "src/work-graph-facade.mjs",
+    "src/diagram-view-facade.mjs",
+    "test/diagram-view-wiring.test.mjs",
     "src/work-graph-facade.machine.json",
     "src/lattice-facade.mjs",
     "src/lattice-write.machine.json",

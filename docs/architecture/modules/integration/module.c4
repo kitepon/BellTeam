@@ -158,6 +158,7 @@ model {
   integration.http -[calls]-> web.p_assembly
   integration.http -[calls]-> web.p_ratchet_rules_api
   integration.http -[calls]-> work-graph.p_work_graph
+  integration.http -[calls]-> diagram-view.p_diagram_view
   integration.http -[calls]-> workspace.p_workspace_http
   integration.olrw -[calls]-> execution.p_aiterm_client
   integration.olrw -[calls]-> integration.common
@@ -202,6 +203,7 @@ model {
   integration.updates -[calls]-> usage.p_child
   integration.updates -[calls]-> web.p_assembly
   integration.updates -[calls]-> work-graph.p_work_graph
+  integration.updates -[calls]-> diagram-view.p_diagram_view
   integration.http -[wire]-> system.p_internet 'HTTP listeners: public Unix socket and internal 127.0.0.1' {
     metadata { caller 'src/http-server.mjs#createBellTeamServer' }
   }
