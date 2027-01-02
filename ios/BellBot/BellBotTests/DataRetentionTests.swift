@@ -12,6 +12,22 @@ final class DataRetentionTests: XCTestCase {
         XCTAssertNil(unreadable.policy)
     }
 
+    func testGroupsFollowTheModeAndTheKindsTheServerSends() {
+        let week = RetentionPeriod(days: 7)
+        var days = Dictionary(uniqueKeysWithValues: ["chat", "workdirs", "transcripts", "projects", "lattice", "throughline"].map { ($0, week) })
+        XCTAssertEqual(RetentionGroup.groups(deleting: false, days: days), [
+            RetentionGroup(fate: .moved, kinds: ["chat", "workdirs", "transcripts", "lattice"]),
+            RetentionGroup(fate: .deletedWithoutCopy, kinds: ["projects", "throughline"]),
+        ])
+        XCTAssertEqual(RetentionGroup.groups(deleting: true, days: days), [
+            RetentionGroup(fate: .deleted, kinds: ["chat", "transcripts", "lattice", "projects", "throughline"]),
+            RetentionGroup(fate: .untouched, kinds: ["workdirs"]),
+        ])
+        days["throughline"] = nil
+        days["projects"] = nil
+        XCTAssertEqual(RetentionGroup.groups(deleting: false, days: days).map(\.fate), [.moved])
+    }
+
     func testSaveSendsOnlyShownKindsAndANullDestination() throws {
         let policy = RetentionPolicy(mode: "delete", days: ["chat": RetentionPeriod(days: nil), "lattice": RetentionPeriod(days: 7)])
         let sent = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(policy)) as? [String: Any])
