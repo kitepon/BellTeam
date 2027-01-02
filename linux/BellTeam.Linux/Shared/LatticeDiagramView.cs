@@ -34,6 +34,8 @@ internal sealed class LatticeDiagramView : Grid
     private CancellationTokenSource? run;
     private string? listed;   // the part whose list is open; "" = the diagram's own list
     private string? drawnDiagram;
+    private readonly HashSet<DiagramLevel> whole = [];   // levels where 全体を表示 was asked: they stay fitted
+    private const double ReadableScale = .65;
     private (double Scale, double X, double Y) shown = (1, 0, 0);
     private double pinchStart;
     private Point? drag;
@@ -167,7 +169,7 @@ internal sealed class LatticeDiagramView : Grid
         {
             var title = Text(diagram.Title, 16, Ink, FontWeight.Bold); AutomationProperties.SetAutomationId(title, "lattice-diagram-title"); line.Children.Add(title);
             if (diagram.Related.Length + diagram.Tasks.Length > 0) { var list = Action(LinuxStrings.Diagram_List); list.Click += (_, _) => { listed = ""; DrawSheet(); }; AutomationProperties.SetAutomationId(list, "lattice-diagram-list"); line.Children.Add(list); }
-            var fit = Action(LinuxStrings.Diagram_Fit); fit.Click += (_, _) => { Trail.Current.Scale = 0; Place(); }; line.Children.Add(fit);
+            var fit = Action(LinuxStrings.Diagram_Fit); fit.Click += (_, _) => { whole.Add(Trail.Current); Trail.Current.Scale = 0; Place(); }; AutomationProperties.SetAutomationId(fit, "lattice-diagram-fit"); line.Children.Add(fit);
         }
         header.Children.Add(line);
         if (diagram is null) return;
@@ -326,7 +328,7 @@ internal sealed class LatticeDiagramView : Grid
         }
         var narrow = Bounds.Width < 520;
         sheet.HorizontalAlignment = narrow ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
-        var glass = Glass(new ScrollViewer { Content = body, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled }, 18, new Thickness(14), 0xFA);
+        var glass = Glass(new ScrollViewer { Content = body, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled }, 18, new Thickness(14), 0xFF);
         glass.Margin = new Thickness(8); glass.Width = narrow ? double.NaN : 360; glass.MaxHeight = Math.Max(160, Bounds.Height * .7);
         AutomationProperties.SetAutomationId(glass, "lattice-diagram-sheet");
         sheet.Content = glass;
@@ -338,22 +340,40 @@ internal sealed class LatticeDiagramView : Grid
     {
         var level = Trail.Current;
         if (level.Scale <= 0) return;
-        scale = Math.Clamp(scale, .1, 3);
+        // Zooming out always reaches the whole drawing.
+        scale = Math.Clamp(scale, Math.Min(.1, FitScale(viewport.Bounds.Size, new Size(surface.Width, surface.Height))), 3);
         level.X = around.X - (around.X - level.X) * scale / level.Scale; level.Y = around.Y - (around.Y - level.Y) * scale / level.Scale;
         level.Scale = scale; Place();
     }
     /// <summary>The first move of a fitted drawing starts from what is on screen.</summary>
     private void Hold() { var level = Trail.Current; if (level.Scale == 0) (level.Scale, level.X, level.Y) = shown; }
-    // Scale 0 = fit, until the user moves: a resize fits again.
+    private static double FitScale(Size view, Size drawing) => Math.Min(1, Math.Min((view.Width - 16) / drawing.Width, (view.Height - 16) / drawing.Height));
+    /// <summary>Where a drawing too large to read when fitted opens: at a readable scale, on the task's part if there is one, else at its top left. null: fitting it is readable.</summary>
+    internal static (double Scale, double X, double Y)? Opening(Size view, Size drawing, Rect? focus)
+    {
+        if (FitScale(view, drawing) >= ReadableScale) return null;
+        double At(double space, double length, double? middle)
+            => length <= space - 16 ? (space - length) / 2 : Math.Clamp(middle is { } point ? space / 2 - point : 8, space - 8 - length, 8);
+        return (ReadableScale, At(view.Width, drawing.Width * ReadableScale, focus?.Center.X * ReadableScale),
+            At(view.Height, drawing.Height * ReadableScale, focus?.Center.Y * ReadableScale));
+    }
+    // Scale 0 = not moved yet: fitted, and fitted again after a resize.
     private void Place()
     {
         var level = Trail.Current; var size = viewport.Bounds.Size;
         if (size.Width <= 16 || size.Height <= 16 || surface.Width is not > 0 || surface.Height is not > 0) return;
         if (level.Scale == 0)
         {
-            var fit = Math.Min(1, Math.Min((size.Width - 16) / surface.Width, (size.Height - 16) / surface.Height));
-            Transform(fit, (size.Width - surface.Width * fit) / 2, (size.Height - surface.Height * fit) / 2);
-            return;
+            var drawing = new Size(surface.Width, surface.Height);
+            var focus = feed?.Snapshot?.Diagram?.Nodes.Where(node => node.Focus).OrderBy(node => node.Kind == "group").FirstOrDefault();
+            if (!whole.Contains(level) && Opening(size, drawing, focus is null ? null : new Rect(focus.X, focus.Y, focus.W, focus.H)) is { } opening)
+                (level.Scale, level.X, level.Y) = opening;
+            else
+            {
+                var fit = FitScale(size, drawing);
+                Transform(fit, (size.Width - surface.Width * fit) / 2, (size.Height - surface.Height * fit) / 2);
+                return;
+            }
         }
         // Part of the drawing always stays in sight.
         level.X = Math.Clamp(level.X, Math.Min(40 - surface.Width * level.Scale, size.Width - 40), size.Width - 40);
