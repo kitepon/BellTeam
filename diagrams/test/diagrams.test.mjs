@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url'
 import { transition } from 'xstate'
 import { addedTo } from '../lib/commands.mjs'
 import { readMachine } from '../lib/machines.mjs'
+import { toMermaid } from '../lib/mermaid.mjs'
+import { machineData } from '../lib/views.mjs'
 
 const BIN = fileURLToPath(new URL('../bin/diagrams.mjs', import.meta.url)), made = []
 after(() => made.forEach(path => rmSync(path, { recursive: true, force: true })))
@@ -268,6 +270,32 @@ test('a snapshot names what is new since the last one, for moved modules, and a 
   const second = read(); assert.equal(second.previous_commit, first.commit); assert.deepEqual(second.new_findings.map(index => second.findings[index]).map(one => [one.code, one.modules]), [['connection_not_drawn', ['a', 'b']]])
   assert.equal(run('snapshot', '--out', out).status, 0); assert.deepEqual(read().new_findings, [])
   commit({ 'docs/architecture/modules/a/module.c4': 'model { nonsense' }); assert.equal(run('snapshot', '--out', out).status, 1); assert.equal(read().commit, second.commit)
+})
+
+test('a snapshot carries every view as nodes and lines; an older file without them is made again at the same commit and reports nothing as new', () => {
+  const writes = "a.work -[writes]-> a.st { metadata { caller 'src/a/go.mjs#go' } }"
+  const { root, run } = repository({ 'src/a/go.mjs': USES_OTHER, 'docs/architecture/modules/a/module.c4': A.replace(writes, `${writes.replace('a.st', "a.st 'at the end'")}\n  a.work -[reads]-> a.st 'at the start' { metadata { caller 'src/a/go.mjs#go' } }`) }), out = join(root, '..', `${root.split('/').at(-1)}.json`); made.push(out)
+  const read = () => JSON.parse(readFileSync(out, 'utf8')), file = 'docs/architecture/modules/a/module.c4'
+  assert.equal(run('snapshot', '--out', out).status, 0)
+  const first = read(), { a_function, a_flow, index } = first.views
+  assert.deepEqual(Object.keys(first.views), Object.keys(first.mermaid)); assert.deepEqual([index.kind, index.module, index.file], ['index', '', 'docs/architecture/house.c4'])
+  assert.deepEqual([a_function.kind, a_function.module, a_function.file], ['module', 'a', file]); assert.deepEqual(a_function.nodes.find(one => one.id === 'a.st'), { id: 'a.st', parent: 'a', title: 'a.json', kind: 'store' })
+  assert.deepEqual(a_function.edges.find(one => one.to === 'a.st'), { from: 'a.work', to: 'a.st', label: 'reads, writes', answer: false }, 'one line for two connections names both kinds')
+  assert.equal(a_flow.kind, 'flow'); assert.deepEqual(a_flow.edges, [{ from: 'a', to: 'b.p_run', label: 'work', answer: false }, { from: 'b.p_run', to: 'a', label: 'result', answer: true }, { from: 'a.work', to: 'a.st', label: 'saved', answer: false }])
+  assert.ok(first.findings.length); writeFileSync(out, JSON.stringify({ ...first, views: undefined }))
+  assert.equal(run('snapshot', '--out', out).status, 0)
+  const again = read(); assert.deepEqual([again.commit, again.new_findings], [first.commit, []]); assert.deepEqual(again.views.a_flow, a_flow)
+})
+
+test('a machine as nodes and lines: several starts, any state, timers, actions, and the machine itself as a target', () => {
+  const to = (target, more) => ({ target, ...more }), data = definition => machineData(readMachine(JSON.stringify({ id: 'm', version: '1', ...definition })).machine, { module: 'b', file: 'm.machine.json' })
+  const one = data({ initial: 'a', on: { STOP: to('.end'), RESET: to('#m') }, states: { a: { entry: [{ type: 'go' }], on: { SEEN: { actions: [{ type: 'note' }] }, X: to('p', { guard: { type: 'ok' } }) }, after: { 300: to('end') } }, p: { type: 'parallel', states: { l: {}, r: {} } }, end: { type: 'final' } } })
+  assert.deepEqual([one.kind, one.module, one.title, one.file], ['machine', 'b', 'm', 'm.machine.json'])
+  assert.deepEqual(one.nodes, [{ id: 'm.a', parent: null, title: 'a, entry / go', kind: 'state', initial: true }, { id: 'm.p', parent: null, title: 'p', kind: 'parallel' }, { id: 'm.p.l', parent: 'm.p', title: 'l', kind: 'state', initial: true }, { id: 'm.p.r', parent: 'm.p', title: 'r', kind: 'state', initial: true }, { id: 'm.end', parent: null, title: 'end', kind: 'final' }])
+  assert.deepEqual(one.edges.map(({ from, to, label }) => [from, to, label]), [['m.a', 'm.a', 'SEEN / note'], ['m.a', 'm.p', 'X [ok]'], ['m.a', 'm.end', '300 ms'], [null, 'm.end', 'STOP'], [null, 'm.a', 'RESET']])
+  const text = toMermaid(one); assert.match(text, /\[\*\] --> n0\n/u); assert.match(text, /state n\d \{\n.*\n {4}--\n/u); assert.match(text, /from any state on STOP/u)
+  const top = data({ type: 'parallel', on: { RESET: to('#m') }, states: { l: {}, r: {} } })
+  assert.deepEqual(top.nodes.map(node => node.initial), [true, true]); assert.deepEqual(top.edges.map(edge => edge.to), ['m.l', 'm.r'])
 })
 
 test('a machine that the code stops loading is refused, though a list and a comment still name it', () => {
