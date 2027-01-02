@@ -138,6 +138,10 @@ screen-specの表をそのまま描く。図がある間は消さない（帯と
 - `BellBotUITests/LatticeTabletUITests.swift`（iPad実機、同じfixture）：縦・横で、工程表（ツリー・担当・過去ログ）を開いたままサイドバーの予定・メンバー・相関図が本物のタッチで効くこと、接続が既定で畳まれ、開いて畳めること。
 - Macの写真は使い捨ての自己描画のコピーで撮る（repoに入れない）。
 
+## 図面
+
+通信の形と動きは [app-contract](../diagram-view/app-contract.md) が正本。`Core/LatticeDiagram.swift`が型・差分の適用・戻る道（`DiagramPath`）・SSE（`DiagramModel`）を持ち、接続の状態は工程表と同じ`lattice-chart-connection.machine.json`を使う。`Views/LatticeDiagramView.swift`がサーバーの座標のまま描き、送りと拡大は`UIScrollView`（倍率と位置を階層ごとに保つ）。切り替えの「図面」はsnapshotの`diagrams`がtrueの時だけ、詳細の「図面で見る」は札の`diagram`がtrueの時だけ出る。戻るは前の図の名前のボタン・左端からの送り・Esc。`DiagramModel`は`LatticeChartScreen`が持つので、工程表を開いている間は道のりが残り、読むのは図面が前面にある間だけ。
+
 ## 未対応（契約にデータが無いもの）
 
 一覧の札の「いちばん長い待ち」と縮小図、工程ごとの起票者は、`bellteam.lattice-charts.v1`・`lattice-chart.v1`に項目が無いため描かない。

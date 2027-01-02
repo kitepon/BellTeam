@@ -39,11 +39,16 @@ struct LatticeChartScreen: View {
     static let switchListMaximum: CGFloat = 440
     /// 広い面で札へ送る時の目印。段の境目を名前の列の縁にそろえ、札が列の下で字の途中から切れて見えないようにする。
     @State private var columnAnchor = CGPoint.zero
+    /// 図面の道のり：工程表を開いている間は残す。
+    @StateObject private var diagrams: DiagramModel
+    /// 「図面で見る」の前に出していた中央。
+    @State private var visitOrigin = LatticeCenter.tree
     @Namespace private var namespace
 
     init(projectId: String, list: LatticeChartsModel, returnTab: Int, initialCard: String? = nil,
          switchTo: @escaping (String?) -> Void, openCard: @escaping (String, String) -> Void, leave: @escaping () -> Void) {
         _model = StateObject(wrappedValue: LatticeChartModel(projectId: projectId))
+        _diagrams = StateObject(wrappedValue: DiagramModel(projectId: projectId))
         self.list = list
         self.returnTab = returnTab
         self.switchTo = switchTo
@@ -117,6 +122,10 @@ struct LatticeChartScreen: View {
         // a457: 過去ログ reads the closed trees only while it is open; leaving it drops the pages.
         .task(id: center == .history && scenePhase == .active) {
             if center == .history && scenePhase == .active { await model.openHistory(api: store.api) } else { model.closeHistory() }
+        }
+        // A chart without 図面 shows ツリー.
+        .onChange(of: model.snapshot.map(\.hasDiagrams), initial: true) { _, has in
+            if has == false, center == .diagram { center = .tree }
         }
         .onChange(of: model.snapshot?.version) { _, _ in Task { await model.historyMayHaveChanged(api: store.api) } }
     }
@@ -259,7 +268,7 @@ struct LatticeChartScreen: View {
 
     private var centerPicker: some View {
         Picker(String(localized: "settings.display.title", defaultValue: "表示"), selection: $center) {
-            ForEach(LatticeCenter.allCases, id: \.self) { Text($0 == .history ? "\($0.title) \(LatticeHistory.count(model.snapshot))" : $0.title).tag($0) }
+            ForEach(LatticeCenter.allCases.filter { $0 != .diagram || model.snapshot?.hasDiagrams == true }, id: \.self) { Text($0 == .history ? "\($0.title) \(LatticeHistory.count(model.snapshot))" : $0.title).tag($0) }
         }
         .pickerStyle(.segmented)
         // Each segment fits its own words everywhere: a fixed 240 pt split 「過去ログ 35」 to 「過去ログ 1…」 (Owner iPad and iPhone 2026-11-14).
@@ -291,6 +300,40 @@ struct LatticeChartScreen: View {
     private func select(_ id: String?, scroll: Bool = false) {
         withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.45, dampingFraction: 0.82)) { selected = id }
         if scroll, let id { scrollTarget = id }
+    }
+
+    // MARK: 図面
+
+    private func diagramView(_ snapshot: LatticeChartSnapshot) -> some View {
+        LatticeDiagramView(model: diagrams, lookup: person, detailOpen: selected != nil,
+                           leaveVisit: {
+                               let card = diagrams.path.task
+                               diagrams.start(task: nil)
+                               center = visitOrigin
+                               select(card)
+                           },
+                           openTask: { openDiagramTask($0) })
+    }
+
+    /// 「図面で見る」: only for a card the server marks, on a chart with 図面.
+    private func diagramAction(_ detail: LatticeDetail) -> (() -> Void)? {
+        guard detail.card.diagram == true, model.snapshot?.hasDiagrams == true else { return nil }
+        return {
+            if center != .diagram { visitOrigin = center }
+            diagrams.start(task: detail.card.id)
+            selected = nil
+            center = .diagram
+        }
+    }
+
+    /// A card the snapshot no longer holds is found in the history pages.
+    private func openDiagramTask(_ id: String) {
+        guard model.snapshot?.cardList.contains(where: { $0.id == id }) != true else { select(id); return }
+        Task {
+            await model.openHistory(api: store.api)
+            while !model.history.cards.contains(where: { $0.id == id }), model.history.canMore { await model.moreHistory(api: store.api) }
+            select(id)
+        }
     }
 
     // MARK: Wide (Mac, iPad)
@@ -330,6 +373,8 @@ struct LatticeChartScreen: View {
                                 if center == .tree {
                                     board(snapshot, LatticeLayout(LatticeStructure(snapshot), snapshot: snapshot, size: .cards), now: now, tree: true)
                                         .transition(.opacity)
+                                } else if center == .diagram {
+                                    diagramView(snapshot).padding(.top, 10).transition(.opacity)
                                 } else if center == .history {
                                     historyBoard(snapshot, now: now).transition(.opacity)
                                 } else {
@@ -339,15 +384,17 @@ struct LatticeChartScreen: View {
                             .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.45, dampingFraction: 0.82), value: center)
                             .opacity(dims(snapshot) ? 0.55 : 1).saturation(dims(snapshot) ? 0.55 : 1)
                             // 盤に重ねない下の帯（重ねると最後の行・札を隠した。Owner 2026-11-14）。
-                            LatticeLegend().padding(.horizontal, 14).padding(.vertical, 10)
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                            if center != .diagram {
+                                LatticeLegend().padding(.horizontal, 14).padding(.vertical, 10)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
                         }
                         if let id = selected {
                             GeometryReader { area in
                                 LatticeDetailHost(detail: LatticeDetail(snapshot.merged(model.history), cardId: id, now: now)) { detail in
                                     LatticeDetailPanel(detail: detail, compact: false, height: area.size.height - 32, close: { select(nil) },
                                                        open: { select($0, scroll: true) }, openExternal: { openCard($0, $1) },
-                                                       chat: { chat($0) }, loadDecision: loadDecision)
+                                                       chat: { chat($0) }, loadDecision: loadDecision, showDiagram: diagramAction(detail))
                                         // A linked card opens at the top with everything folded.
                                         .id(id)
                                         .frame(width: 350)
@@ -588,15 +635,28 @@ struct LatticeChartScreen: View {
         let counts = LatticeCounts(snapshot)
         let rows = LatticeConnectionRow.rows(snapshot, now: now)
         let lookup = LatticePerson.lookup(snapshot)
-        return ScrollViewReader { proxy in
+        let header = HStack(spacing: 10) {
+            switcher
+            Spacer(minLength: 0)
+            allChartsButton
+            settingsButton
+        }
+        return Group {
+        if center == .diagram, snapshot.hasDiagrams, snapshot.state != "unavailable" {
+            // 図面 pans and zooms by itself, so the page does not scroll around it.
+            VStack(alignment: .leading, spacing: 10) {
+                header.padding(.horizontal, 16)
+                centerPicker.padding(.horizontal, 16)
+                diagramView(snapshot)
+            }
+            .padding(.top, 8)
+            // A container, so the screen's identifier does not replace those of its buttons.
+            .accessibilityElement(children: .contain)
+        } else {
+        ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    HStack(spacing: 10) {
-                        switcher
-                        Spacer(minLength: 0)
-                        allChartsButton
-                        settingsButton
-                    }
+                    header
                     notices(snapshot)
                     banner(snapshot)
                     if snapshot.state == "unavailable" {
@@ -621,11 +681,15 @@ struct LatticeChartScreen: View {
                 .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 24)
                 .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.45, dampingFraction: 0.82), value: snapshot)
             }
+            // Back from 図面 to a card's 詳細: the list shows that card again.
+            .onAppear { if let selected { proxy.scrollTo(selected, anchor: UnitPoint(x: 0.5, y: 0.2)) } }
             .onChange(of: scrollTarget) { _, target in
                 guard let target else { return }
                 withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { proxy.scrollTo(target, anchor: .center) }
                 scrollTarget = nil
             }
+        }
+        }
         }
         .sheet(item: Binding(get: { selected.map(LatticeSelection.init) }, set: { selected = $0?.id })) { selection in
             LatticeDetailHost(detail: LatticeDetail(snapshot.merged(model.history), cardId: selection.id, now: now)) { detail in
@@ -633,7 +697,7 @@ struct LatticeChartScreen: View {
                     LatticeDetailPanel(detail: detail, compact: true, height: area.size.height, close: { selected = nil },
                                        open: { id in selected = id; scrollTarget = id }, openExternal: { project, card in selected = nil; openCard(project, card) },
                                        chat: { id in selected = nil; chat(id) },
-                                       loadDecision: loadDecision)
+                                       loadDecision: loadDecision, showDiagram: diagramAction(detail))
                         .id(selection.id)
                 }
                 .presentationDetents([.height(160), .medium, .large], selection: $detent)
@@ -894,11 +958,11 @@ enum LatticeDebugOpen {
         guard let index = arguments.firstIndex(of: "-bellbot-lattice-card"), arguments.indices.contains(index + 1) else { return nil }
         return arguments[index + 1]
     }
-    /// -bellbot-lattice-view tree|lanes|history opens that center (screenshots and UI tests).
+    /// -bellbot-lattice-view tree|lanes|history|diagram opens that center (screenshots and UI tests).
     static var center: LatticeCenter? {
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: "-bellbot-lattice-view"), arguments.indices.contains(index + 1) else { return nil }
-        return ["tree": .tree, "lanes": .lanes, "history": .history][arguments[index + 1]]
+        return ["tree": .tree, "lanes": .lanes, "history": .history, "diagram": .diagram][arguments[index + 1]]
     }
 }
 #endif
@@ -1798,6 +1862,8 @@ struct LatticeDetailPanel: View {
     let openExternal: (String, String) -> Void
     let chat: (String) -> Void
     let loadDecision: (LatticeCard) async -> LatticeDecision?
+    /// nil = no 「図面で見る」 for this card.
+    let showDiagram: (() -> Void)?
     @State private var shown = false
     @State private var decision: LatticeDecision?
     @State private var titleOpen = false
@@ -1902,6 +1968,11 @@ struct LatticeDetailPanel: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: 14) {
             if small, let chatBot { chatButton(chatBot) }
+            if let showDiagram {
+                Button(action: showDiagram) { Label("図面で見る", systemImage: "point.3.connected.trianglepath.dotted") }
+                    .buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.small).tint(LatticePalette.ink)
+                    .accessibilityIdentifier("lattice-detail-diagram")
+            }
             now
             if let note = detail.card.storedNote {
                 Label(note, systemImage: "archivebox").font(.system(size: 13)).foregroundStyle(LatticePalette.muted)

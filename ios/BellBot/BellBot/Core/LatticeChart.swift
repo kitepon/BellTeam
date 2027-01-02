@@ -49,6 +49,8 @@ struct LatticeCard: Decodable, Equatable, Identifiable {
     var connections: [LatticeConnection]?
     /// Tasks of other charts that wait on this card through a 他条件に接続 (2026-11-28; ref = an `externals[]` id). Missing = none.
     var waiters: [LatticeWaiter]?
+    /// true = 詳細 offers 「図面で見る」 (the task has declared files or recorded diagrams). Missing = false.
+    var diagram: Bool?
 
     var status: LatticeTaskState { LatticeTaskState(state) }
     /// Open entries only (a settled one is gone; an entry without `state` is open).
@@ -164,7 +166,10 @@ struct LatticeChartSnapshot: Decodable, Equatable {
     var phases: [LatticePhase]?
     /// a457: the finished tasks of closed trees, which are not in `cards` (missing = 0; read through the history route).
     var history: LatticeHistoryInfo?
+    /// true = the chart is bound to a repository and the body serves 図面. Missing on an older server.
+    var diagrams: Bool?
 
+    var hasDiagrams: Bool { diagrams == true }
     var cardList: [LatticeCard] { cards ?? [] }
 
     /// The snapshot plus the loaded history pages, for the 過去ログ rows and 詳細 only (never the tree or lanes). The snapshot's card wins on the same id (a reopened tree).
