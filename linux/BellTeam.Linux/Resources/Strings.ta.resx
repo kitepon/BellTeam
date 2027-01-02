@@ -1305,4 +1305,31 @@
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>முன்னுரிமை AI-ஐ {0}க்குப் பிறகு மீண்டும் பயன்படுத்தும்.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API விசையில் இடைவெளியின்றி ASCII எழுத்துகள், எண்கள் மற்றும் குறியீடுகளை உள்ளிடவும்.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>வழிமாற்றுக்கான AI அமைப்பைச் சேமிக்க முடியவில்லை.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>வரைபடம்</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>வரைபடத்தில் காண்க</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>{0}க்கு திரும்பு</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>பணி விவரத்துக்குத் திரும்பு</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>மீண்டும்</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>வரைபடம் உருவாகிறது.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>முடிந்ததும் இங்கே காட்டப்படும்.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>இந்தக் களஞ்சியத்தில் இன்னும் வரைபடம் இல்லை.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>வரைபடம் சேர்க்கப்பட்டதும் இங்கே காட்டப்படும்.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>வரைபடத்தை உருவாக்க முடியவில்லை.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>“மீண்டும்” அழுத்தினால் மீளேற்றப்படும்.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>இப்போது வரைபடத்தைக் காட்ட முடியாது.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>சற்று காத்திருந்து, “மீண்டும்” அழுத்தவும்.</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>சமீபத்திய உள்ளடக்கத்தைப் பெற முடியாததால், முந்தைய வரைபடம் காட்டப்படுகிறது.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>இந்தப் பணி பாதிக்கும் பகுதி வரைபடத்தில் இல்லை.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>செயலில்</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>திட்டமிட்டது</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>மாற்றம்</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>நீக்கம்</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>இந்தப் பணி</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>தொடக்கம்</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>எங்கிருந்தும்</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>பட்டியல்</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>முழுதும் காட்டு</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>தொடர்புடைய வரைபடங்கள்</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>தொடர்புடைய பணிகள்</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>தொடர்புடைய வரைபடமோ பணியோ இல்லை.</value></data>
 </root>

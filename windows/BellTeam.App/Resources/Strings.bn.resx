@@ -1313,4 +1313,30 @@
   <data name="Routing_Save" xml:space="preserve"><value>সংরক্ষণ</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>সংরক্ষণ হচ্ছে…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>সংরক্ষিত হয়েছে।</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>নকশা</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>নকশায় দেখুন</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>{0}-এ ফিরুন</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>কাজের বিবরণ</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>নকশা তৈরি হচ্ছে। তৈরি হলে নিজে থেকেই দেখা যাবে।</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>এই রিপোজিটরিতে এখনও কোনো নকশা নেই। তৈরি হলে এখানে দেখা যাবে।</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>নকশা তৈরি করা যায়নি। আবার তৈরি করতে ‘আবার চেষ্টা করুন’ চাপুন।</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>আবার চেষ্টা করুন</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>নকশা পরিষেবা সাড়া দিচ্ছে না। স্বয়ংক্রিয়ভাবে আবার সংযোগ করা হবে।</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>সর্বশেষ নকশা পড়া যাচ্ছে না বলে আগেরটি দেখানো হচ্ছে।</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>এই কাজের আওতাধীন অংশ নকশায় নেই।</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>চলমান</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>পরিবর্তন হবে</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>পরিবর্তিত</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>অপসারিত</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>এই কাজ</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>যেকোনো অবস্থা থেকে</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>সংশ্লিষ্ট প্রবাহ ও অবস্থা</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>কাজ</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>সংশ্লিষ্ট কোনো প্রবাহ বা কাজ নেই।</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>পুরো নকশা</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>তালিকা বন্ধ করুন</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>বড় করুন</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>ছোট করুন</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>পুরোটা দেখুন</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>এই কাজটি পাওয়া যায়নি।</value></data>
 </root>

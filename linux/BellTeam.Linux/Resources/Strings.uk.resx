@@ -1305,4 +1305,31 @@
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>Пріоритетний ШІ знову використовуватиметься після {0}.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Введіть ключ API латиницею, цифрами й символами без пробілів.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Не вдалося зберегти налаштування ШІ для розподілу.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>Схема</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>На схемі</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>Назад до {0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>Назад до завдання</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>Ще раз</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>Створюємо схему.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>Коли буде готова, з’явиться тут.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>У цьому репозиторії ще немає схем.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>Коли схему додадуть, вона з’явиться тут.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>Не вдалося створити схему.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>Натисніть «Ще раз», щоб оновити.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>Зараз схема недоступна.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>Зачекайте й натисніть «Ще раз».</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>Не вдалося отримати останні дані, тому показано попередню схему.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>На схемі немає місць, яких стосується це завдання.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>У роботі</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>Заплановано</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>Змінено</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>Видалено</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>Це завдання</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>Початок</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>Звідусіль</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>Список</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>Показати все</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>Пов’язані схеми</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>Пов’язані завдання</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>Немає пов’язаних схем чи завдань.</value></data>
 </root>

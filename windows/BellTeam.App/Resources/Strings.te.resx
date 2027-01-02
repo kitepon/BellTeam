@@ -1313,4 +1313,30 @@
   <data name="Routing_Save" xml:space="preserve"><value>సేవ్</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>సేవ్ అవుతోంది…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>సేవ్ అయింది.</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>రేఖాచిత్రం</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>రేఖాచిత్రంలో చూడండి</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>{0}కి తిరిగి వెళ్లండి</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>పని వివరాలు</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>రేఖాచిత్రం తయారవుతోంది. సిద్ధమైన వెంటనే స్వయంచాలకంగా కనిపిస్తుంది.</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>ఈ రిపోజిటరీలో ఇంకా రేఖాచిత్రం లేదు. సిద్ధమైనప్పుడు ఇక్కడ కనిపిస్తుంది.</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>రేఖాచిత్రాన్ని సృష్టించలేకపోయాం. మళ్లీ సృష్టించడానికి “మళ్లీ ప్రయత్నించండి” నొక్కండి.</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>మళ్లీ ప్రయత్నించండి</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>రేఖాచిత్ర సేవ స్పందించడం లేదు. స్వయంచాలకంగా మళ్లీ కనెక్ట్ అవుతుంది.</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>తాజా రేఖాచిత్రాన్ని చదవలేకపోవడంతో మునుపటి దాన్ని చూపిస్తున్నాం.</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>ఈ పనికి సంబంధించిన భాగాలు రేఖాచిత్రంలో లేవు.</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>పని జరుగుతోంది</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>మార్పు ప్రణాళికలో ఉంది</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>మార్పులు ఉన్నాయి</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>తొలగించబడింది</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>ఈ పని</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>ఏ స్థితి నుంచైనా</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>సంబంధిత ప్రవాహాలు, స్థితులు</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>పనులు</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>సంబంధిత ప్రవాహాలు లేదా పనులు లేవు.</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>ఈ రేఖాచిత్రం మొత్తం</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>జాబితాను మూసివేయండి</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>పెంచండి</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>తగ్గించండి</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>మొత్తం చూపండి</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>ఈ పని కనుగొనబడలేదు.</value></data>
 </root>

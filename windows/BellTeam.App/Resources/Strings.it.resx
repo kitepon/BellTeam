@@ -1313,4 +1313,30 @@ Vorrei configurarlo</value></data>
   <data name="Routing_Save" xml:space="preserve"><value>Salva</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>Salvataggio…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>Salvato.</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>Diagramma</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>Vedi diagramma</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>Torna a {0}</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>Dettagli attività</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>Creazione del diagramma in corso. Apparirà automaticamente appena pronto.</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>Questo repository non ha ancora un diagramma. Apparirà qui appena pronto.</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>Impossibile creare il diagramma. Seleziona «Riprova» per ricrearlo.</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>Riprova</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>Il servizio diagrammi non risponde. Riconnessione automatica in corso.</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Impossibile caricare il diagramma aggiornato. È visibile la versione precedente.</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Le parti interessate da questa attività non figurano nel diagramma.</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>In corso</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Modifica prevista</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Modificato</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Eliminato</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Questa attività</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Da qualsiasi stato</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>Flussi e stati correlati</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>Attività</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>Nessun flusso o attività correlata.</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>Intero diagramma</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>Chiudi elenco</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>Ingrandisci</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>Riduci</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>Mostra tutto</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>Attività non trovata.</value></data>
 </root>

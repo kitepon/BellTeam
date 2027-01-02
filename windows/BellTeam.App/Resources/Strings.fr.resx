@@ -1313,4 +1313,30 @@ Je veux installer ça</value></data>
   <data name="Routing_Save" xml:space="preserve"><value>Enregistrer</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>Enregistrement…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>Enregistré.</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>Schéma</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>Voir le schéma</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>Retour à {0}</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>Détails de la tâche</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>Création du schéma en cours. Il s’affichera automatiquement dès qu’il sera prêt.</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>Ce dépôt n’a pas encore de schéma. Il s’affichera ici dès sa création.</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>Impossible de créer le schéma. Sélectionnez « Réessayer » pour le recréer.</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>Le service de schémas ne répond pas. Reconnexion automatique en cours.</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Impossible de charger le dernier schéma. La version précédente est affichée.</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Les éléments concernés par cette tâche ne figurent pas sur le schéma.</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>En cours</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Modification prévue</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Modifié</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Supprimé</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Cette tâche</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Depuis tout état</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>Flux et états associés</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>Tâches</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>Aucun flux ni aucune tâche associés.</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>Schéma entier</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>Fermer la liste</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>Zoom avant</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>Zoom arrière</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>Tout afficher</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>Cette tâche est introuvable.</value></data>
 </root>

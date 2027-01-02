@@ -112,6 +112,7 @@
 		497FA865C863E1F1305FF785 /* RoomDeletionUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D550B852B0446656582D8B7 /* RoomDeletionUITests.swift */; };
 		4C836D383E8120DE15486E96 /* lattice-stops.machine.json in Resources */ = {isa = PBXBuildFile; fileRef = CA4CC65751F59C024E9397EC /* lattice-stops.machine.json */; };
 		4CB610ECF2ED98695D3DA0AD /* AppStore+Terminals.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B0E5A8B0B797AF624E5874E /* AppStore+Terminals.swift */; };
+		4DF8D0D59483F43876AE10D4 /* LatticeDiagram.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F58884AFC5E0D132C7B4CFA /* LatticeDiagram.swift */; };
 		4EA35592F0FF935859D2718E /* BotSaveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 254EE50E23553FA4436C995B /* BotSaveTests.swift */; };
 		5181E50997A0A3E50346B51A /* BillingStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97CBCF3591B5FD4DA9FE6961 /* BillingStore.swift */; };
 		529D85B3ECEBB99D6FDF5AEA /* BillingStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E89EE9A9585139D146052FD /* BillingStoreTests.swift */; };
@@ -221,6 +222,7 @@
 		B8595E9D89209CD962FA8E6C /* WorkspacePathLinksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C81F6075885CF168E1E3B1A /* WorkspacePathLinksTests.swift */; };
 		B94461D887B611987EC659AD /* BellNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E2260DBCC86E8B67926D92D /* BellNotifications.swift */; };
 		BA0FCCBDC792435CB3724421 /* FeatureSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24BE5D9C546C511849AC258D /* FeatureSettingsView.swift */; };
+		BAC76C394C23876EE0E21278 /* LatticeDiagramTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4B2CFC6F988B9A16EC06548 /* LatticeDiagramTests.swift */; };
 		BB5642CF8FC7BC00F8953B15 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91C2D56C62A49CE8FE1ABF39 /* ShareViewController.swift */; };
 		BC19A6B5DD7F3EEC8B91E04F /* server-installation.md in Resources */ = {isa = PBXBuildFile; fileRef = 0DA5119779328CE482E4FA75 /* server-installation.md */; };
 		BCE2A0CEF26E911C718D1DE7 /* NotificationNavigationUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2749F7F59C6FDA73CBD7A823 /* NotificationNavigationUITests.swift */; };
@@ -265,6 +267,7 @@
 		DEFD24E9AA5B34A031FA59A3 /* ConversationAppearanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCA2FFA3D879C25501EC4AC0 /* ConversationAppearanceTests.swift */; };
 		DF0F6D89FB75D2318FD9484E /* BellDiagnosticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85C81E947834BDF63F27C14D /* BellDiagnosticsTests.swift */; };
 		DF42AEC2790886E7ADC17DF9 /* ProfileTerminalUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5768EA0588C3BE0F41FF57E7 /* ProfileTerminalUITests.swift */; };
+		E1EF08EBAD2FAF2935D62008 /* LatticeDiagramView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50503D15FB7DC80421E1390A /* LatticeDiagramView.swift */; };
 		E24F300F397D25A1FFAAAA9D /* WorkspacePanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A44A0B67CB69C955011FF375 /* WorkspacePanelView.swift */; };
 		E2F4CBC5D736E3B577BC6BB3 /* CLIInstall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AA61C706892EF1E3090C7E6 /* CLIInstall.swift */; };
 		E34F71C9EC0D69A9746DD925 /* RunningExclusionsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44A1C06CB19FF2B63144F176 /* RunningExclusionsPage.swift */; };
@@ -382,6 +385,7 @@
 		0D0FF407A73C66DA6E4E20B8 /* CommunicationNotification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunicationNotification.swift; sourceTree = "<group>"; };
 		0D4B2C43F299A71E7AB0A718 /* CharacterSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterSheets.swift; sourceTree = "<group>"; };
 		0DA5119779328CE482E4FA75 /* server-installation.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "server-installation.md"; sourceTree = "<group>"; };
+		0F58884AFC5E0D132C7B4CFA /* LatticeDiagram.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatticeDiagram.swift; sourceTree = "<group>"; };
 		0F5C3394DEE06372426E16AE /* lattice-reminders.machine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "lattice-reminders.machine.json"; sourceTree = "<group>"; };
 		1059C273C08DFFD40999AB9A /* BotTerminalTextViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BotTerminalTextViewTests.swift; sourceTree = "<group>"; };
 		111BABF39834B4AAC46442D0 /* ConversationTimelineStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationTimelineStateTests.swift; sourceTree = "<group>"; };
@@ -459,6 +463,7 @@
 		4E89EE9A9585139D146052FD /* BillingStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BillingStoreTests.swift; sourceTree = "<group>"; };
 		4EC0870BB12FFC119FCBB8E6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		4EFD37AE7C405B4689B50CAE /* ForwardSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForwardSheet.swift; sourceTree = "<group>"; };
+		50503D15FB7DC80421E1390A /* LatticeDiagramView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatticeDiagramView.swift; sourceTree = "<group>"; };
 		5240F7B27DBDA4893A69C997 /* BellBotUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = BellBotUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		52CFCF164610C6974008B7B2 /* AuthTypedUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthTypedUITests.swift; sourceTree = "<group>"; };
 		549845AE12463CD143CDEEB8 /* ServerOrigin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerOrigin.swift; sourceTree = "<group>"; };
@@ -621,6 +626,7 @@
 		E318B02FE9E879B70FD3F360 /* WorkspacePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspacePanel.swift; sourceTree = "<group>"; };
 		E4159C3582B4767E992BA897 /* LatticeChartModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatticeChartModel.swift; sourceTree = "<group>"; };
 		E419904FFDE9D747772682A4 /* HarnessAccounts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessAccounts.swift; sourceTree = "<group>"; };
+		E4B2CFC6F988B9A16EC06548 /* LatticeDiagramTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatticeDiagramTests.swift; sourceTree = "<group>"; };
 		E5FB291F103F8489EC171FD0 /* PreviewFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewFixtures.swift; sourceTree = "<group>"; };
 		E6D57EF59E97FCE6C1EA9805 /* LatticeChartUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatticeChartUITests.swift; sourceTree = "<group>"; };
 		E7068A5D60C4E93973B38F19 /* SSHHostKeyVector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHHostKeyVector.swift; sourceTree = "<group>"; };
@@ -749,6 +755,7 @@
 				F024A1C87BBACCC133D54A63 /* ImageViewerPartsTests.swift */,
 				58715E4CF4938FCB07FE2D5F /* JobTitlesTests.swift */,
 				7ADDC06BA85B1C58006446F8 /* LatticeChartTests.swift */,
+				E4B2CFC6F988B9A16EC06548 /* LatticeDiagramTests.swift */,
 				CC0F743C2C9B14DAEAD2E8B4 /* LayoutWatchTests.swift */,
 				5DA4C3610097A8260F6D41BF /* LightMemberListTests.swift */,
 				868EE061AD1C0E470DE17561 /* LocalAccountTests.swift */,
@@ -850,6 +857,7 @@
 				CA4CC65751F59C024E9397EC /* lattice-stops.machine.json */,
 				FF98EC1BA8F9837664FF94DC /* LatticeChart.swift */,
 				E4159C3582B4767E992BA897 /* LatticeChartModel.swift */,
+				0F58884AFC5E0D132C7B4CFA /* LatticeDiagram.swift */,
 				EBD4F77D7CD2D1A6E1E43973 /* LayoutWatch.swift */,
 				5689C1E57653207CA82A7EC3 /* LocalAccount.swift */,
 				DD3112A4CF72FD70FD1B34C3 /* MachineEvent.swift */,
@@ -969,6 +977,7 @@
 				D2FF31DAC8423067105F00F1 /* job-title-default.machine.json */,
 				F405E4835EF97F746F746732 /* JobTitlesView.swift */,
 				9C73BE39705A7CEA2EA39465 /* LatticeChartView.swift */,
+				50503D15FB7DC80421E1390A /* LatticeDiagramView.swift */,
 				9A1550A683607F4290707784 /* LatticeListView.swift */,
 				1DD1E02ACDCE28987E14A1A4 /* LatticeTreeView.swift */,
 				968C505620C5EFB89B646624 /* LoginView.swift */,
@@ -1586,6 +1595,8 @@
 				169017D0FE23C9B643775846 /* LatticeChart.swift in Sources */,
 				011F6DEEAF2D68C50248123E /* LatticeChartModel.swift in Sources */,
 				A1D52684ED7706BBBF0599FD /* LatticeChartView.swift in Sources */,
+				4DF8D0D59483F43876AE10D4 /* LatticeDiagram.swift in Sources */,
+				E1EF08EBAD2FAF2935D62008 /* LatticeDiagramView.swift in Sources */,
 				262669725F069CD9DF364C2A /* LatticeListView.swift in Sources */,
 				6E29E4258E2BDB0CC1ACD2DA /* LatticeTreeView.swift in Sources */,
 				A827D1E386EBE438A4C7DFDF /* LayoutWatch.swift in Sources */,
@@ -1701,6 +1712,7 @@
 				D92876F1B31412D01B07F9B4 /* ImageViewerPartsTests.swift in Sources */,
 				186A0863F9D4F126C05C7A6D /* JobTitlesTests.swift in Sources */,
 				CB5DB93D2B75366DA743C33A /* LatticeChartTests.swift in Sources */,
+				BAC76C394C23876EE0E21278 /* LatticeDiagramTests.swift in Sources */,
 				38F7EC3B40F2BF9D5D9B4946 /* LayoutWatchTests.swift in Sources */,
 				03717B7AE1174181B9C0B94A /* LightMemberListTests.swift in Sources */,
 				70CFECCFA618703BBAEC511F /* LocalAccountTests.swift in Sources */,

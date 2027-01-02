@@ -1313,4 +1313,30 @@
   <data name="Routing_Save" xml:space="preserve"><value>சேமி</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>சேமிக்கிறது…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>சேமிக்கப்பட்டது.</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>வரைபடம்</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>வரைபடத்தில் காண்க</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>{0}க்குத் திரும்பு</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>பணி விவரங்கள்</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>வரைபடம் உருவாகிறது. தயாரானதும் தானாகத் தோன்றும்.</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>இந்தக் களஞ்சியத்தில் இன்னும் வரைபடம் இல்லை. உருவானதும் இங்கே தோன்றும்.</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>வரைபடத்தை உருவாக்க முடியவில்லை. «மீண்டும் முயற்சி» மூலம் புதிதாக உருவாக்கலாம்.</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>மீண்டும் முயற்சி</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>வரைபடச் சேவை பதிலளிக்கவில்லை. தானாக மீண்டும் இணையும்.</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>புதிய வரைபடத்தைப் படிக்க முடியாததால் முந்தையது காட்டப்படுகிறது.</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>இந்தப் பணி பாதிக்கும் பகுதி வரைபடத்தில் இல்லை.</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>நடைபெறுகிறது</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>மாற்றத் திட்டம்</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>மாற்றம் உள்ளது</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>நீக்கப்பட்டது</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>இந்தப் பணி</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>எந்த நிலையிலிருந்தும்</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>தொடர்புள்ள ஓட்டங்களும் நிலைகளும்</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>பணிகள்</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>தொடர்புள்ள ஓட்டங்களோ பணிகளோ இல்லை.</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>முழு வரைபடம்</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>பட்டியலை மூடு</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>பெரிதாக்கு</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>சிறிதாக்கு</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>முழுவதும் காட்டு</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>இந்தப் பணியைக் காணவில்லை.</value></data>
 </root>

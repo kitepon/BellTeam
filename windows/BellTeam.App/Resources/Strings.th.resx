@@ -1313,4 +1313,30 @@
   <data name="Routing_Save" xml:space="preserve"><value>บันทึก</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>กำลังบันทึก…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>บันทึกแล้ว</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>แผนภาพ</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>ดูแผนภาพ</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>กลับไปที่ {0}</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>รายละเอียดงาน</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>กำลังสร้างแผนภาพ เมื่อเสร็จแล้วจะแสดงโดยอัตโนมัติ</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>ที่เก็บโค้ดนี้ยังไม่มีแผนภาพ เมื่อสร้างแล้วจะแสดงที่นี่</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>สร้างแผนภาพไม่สำเร็จ กด “ลองอีกครั้ง” เพื่อสร้างใหม่</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>ลองอีกครั้ง</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>ระบบแผนภาพไม่ตอบสนอง จะเชื่อมต่อใหม่โดยอัตโนมัติ</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>โหลดแผนภาพล่าสุดไม่ได้ จึงแสดงแผนภาพก่อนหน้า</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>ส่วนที่งานนี้เกี่ยวข้องไม่มีในแผนภาพ</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>กำลังทำ</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>มีแผนแก้ไข</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>มีการแก้ไข</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>ลบแล้ว</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>งานนี้</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>จากทุกสถานะ</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>ลำดับการทำงานและสถานะที่เกี่ยวข้อง</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>งาน</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>ไม่มีลำดับการทำงานหรืองานที่เกี่ยวข้อง</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>แผนภาพนี้ทั้งหมด</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>ปิดรายการ</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>ขยาย</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>ย่อ</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>แสดงทั้งหมด</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>ไม่พบงานนี้</value></data>
 </root>

@@ -52,7 +52,7 @@ internal sealed class LatticeFixture(string scene) : HttpMessageHandler
     private object[] Cards()
     {
         object Card(string id, string title, string state, string? producer, int depth, string done = "", string memo = "", double? started = null, string? reason = null, string? authored = null, double? finished = null, bool archived = false)
-            => new { id = $"p1/{id}", plan = "p1", taskId = id, title, state, phase = Phases.FirstOrDefault(phase => phase.Tasks.Contains(id)).Id is { } ph ? $"p1/{ph}" : null, parent = id == "t05" ? "p1/t04" : null, lane = scene == "authored" && authored is not null ? authored : producer, producer = scene == "authored" && authored is not null ? null : producer, depth, doneCondition = done, designMemo = memo, startedAt = started is { } at ? Ago(at) : null, changedAt = Ago(60), blockedReason = reason, doneAt = finished is { } doneAgo ? Ago(doneAgo) : null, archived, counted = id != "t03", connections = Joins(id), waiters = Waiters(id) };
+            => new { id = $"p1/{id}", plan = "p1", taskId = id, title, state, phase = Phases.FirstOrDefault(phase => phase.Tasks.Contains(id)).Id is { } ph ? $"p1/{ph}" : null, parent = id == "t05" ? "p1/t04" : null, lane = scene == "authored" && authored is not null ? authored : producer, producer = scene == "authored" && authored is not null ? null : producer, depth, doneCondition = done, designMemo = memo, startedAt = started is { } at ? Ago(at) : null, changedAt = Ago(60), blockedReason = reason, doneAt = finished is { } doneAgo ? Ago(doneAgo) : null, archived, diagram = scene == "diagram" && id == "t08", counted = id != "t03", connections = Joins(id), waiters = Waiters(id) };
         // 接続 (README: card `connections`, only open entries): a task of another chart (ref = its externals[] id), a priority (agent) and a schedule (ref = its id).
         object[] Joins(string id) => id switch
         {
@@ -98,7 +98,7 @@ internal sealed class LatticeFixture(string scene) : HttpMessageHandler
         var referenced = byId.Values.Select(card => card.GetProperty("producer").GetString()).Concat(externals.Select(ext => ext.producer)).Append("bot-rapi").ToHashSet();        var name = Names.GetValueOrDefault(projectId);
         return new
         {
-            schema = "bellteam.lattice-chart.v1", epoch = "fixture", version = 1, at = Ago(0), projectId, name = name.Name, createdBy = name.CreatedBy, coordinator = projectId == "lattice",
+            schema = "bellteam.lattice-chart.v1", diagrams = scene == "diagram", epoch = "fixture", version = 1, at = Ago(0), projectId, name = name.Name, createdBy = name.CreatedBy, coordinator = projectId == "lattice",
             state = State, verifiedAt = Ago(State == "last_verified" ? 46 : 0), degraded = scene == "degraded" ? new[] { "lattice-read", "members" } : [],
             members = Members.Where(member => referenced.Contains(member.Id)).Select(member => new { botId = member.Id, name = member.Name, color = member.Color, avatarVersion = "" }),
             history = scene.StartsWith("history", StringComparison.Ordinal) ? new { closed = ClosedCards.Length } : null,
@@ -164,6 +164,7 @@ internal sealed class LatticeFixture(string scene) : HttpMessageHandler
             _ when path.EndsWith("/messages", StringComparison.Ordinal) => Json(new { items = Array.Empty<object>(), hasMore = false }),
             _ when path.StartsWith("/api/lattice/charts/", StringComparison.Ordinal) && path.EndsWith("/history", StringComparison.Ordinal) && scene.StartsWith("history", StringComparison.Ordinal) =>
                 scene == "history-failed" && !request.RequestUri.Query.Contains("before=") ? Json(new { error = "LATTICE_UNAVAILABLE" }, HttpStatusCode.ServiceUnavailable) : Json(HistoryPage(Uri.UnescapeDataString(request.RequestUri.Query).Split("before=") is [_, var cursor] ? cursor : null, Json)),
+            _ when path.EndsWith("/diagram/events", StringComparison.Ordinal) && scene == "diagram" => DiagramEvents(Uri.UnescapeDataString(request.RequestUri.Query)),
             _ when path.StartsWith("/api/lattice/charts/", StringComparison.Ordinal) && path.EndsWith("/events", StringComparison.Ordinal) => Events(Uri.UnescapeDataString(path["/api/lattice/charts/".Length..^"/events".Length]), Json),
             _ => Json(new { error = "NOT_FOUND" }, HttpStatusCode.NotFound)
         };
@@ -205,6 +206,37 @@ internal sealed class LatticeFixture(string scene) : HttpMessageHandler
         if (scene == "reconnecting" && Interlocked.Increment(ref streams) > 1) return json(new { error = "LATTICE_UNAVAILABLE" }, HttpStatusCode.ServiceUnavailable);
         var text = $"event: snapshot\ndata: {JsonSerializer.Serialize(Snapshot(projectId))}\n\n";
         return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new OpenStream(Encoding.UTF8.GetBytes(text), scene != "reconnecting")) { Headers = { ContentType = new("text/event-stream") } } };
+    }
+    // 「diagram」 scene: the top diagram, and one module inside it (?diagram=m-lattice); a task visit focuses that module.
+    private static HttpResponseMessage DiagramEvents(string query)
+    {
+        var focus = query.Contains("task=", StringComparison.Ordinal);
+        object Node(string id, string kind, string title, int x, int y, string? opens = null, bool working = false, bool focused = false, string[]? marks = null, object[]? tasks = null, object[]? related = null)
+            => new { id, kind, title, x, y, w = 220, h = 72, opens, working, focus = focused, marks = marks ?? [], tasks = tasks ?? [], related = related ?? [] };
+        object Edge(string id, string from, string to, string label, int x1, int y1, int x2, int y2, bool working = false, string? style = null)
+            => new { id, from, to, label, style, working, points = new[] { new[] { x1, y1 }, new[] { x2, y2 } } };
+        object task = new { id = "p1/t08", title = "部品の実装", producer = "bot-flora", lane = (string?)null, state = "in-progress" };
+        var inside = query.Contains("diagram=m-lattice", StringComparison.Ordinal);
+        object diagram = inside
+            ? new
+            {
+                id = "m-lattice", kind = "module", title = "工程表の部品", width = 640, height = 320,
+                nodes = new[] { Node("api", "part", "HTTP の受け口", 40, 40, focused: focus, marks: ["changed"]), Node("read", "part", "工程表の読み取り", 380, 40, working: true, focused: focus, tasks: [task], related: [new { id = "f1", title = "画面を開いた時の流れ", kind = "flow", working = true, marks = new[] { "changed" } }]), Node("db", "store", "写しの置き場", 380, 200, marks: ["planned"]), Node("old", "part", "古い見回り", 40, 200, marks: ["removed"]) },
+                edges = new[] { Edge("e1", "api", "read", "読む", 260, 76, 380, 76, true), Edge("e2", "read", "db", "保存", 490, 112, 490, 200), Edge("e3", "old", "db", "", 260, 236, 380, 236, style: "answer"),
+                    new { id = "self", from = "api", to = "api", label = "1 retry", style = (string?)null, working = false, points = new[] { new[] { 228, 40 }, new[] { 228, 24 }, new[] { 276, 24 }, new[] { 276, 56 }, new[] { 260, 56 } } },
+                    new { id = "life:db", from = "db", to = "db", label = (string?)null, style = (string?)"lifeline", working = false, points = new[] { new[] { 490, 272 }, new[] { 490, 310 } } } },
+                tasks = new[] { task },
+            }
+            : new
+            {
+                id = "top", kind = "index", title = "全体", width = 900, height = 320,
+                nodes = new[] { Node("m-web", "module", "Web 画面", 40, 40, opens: "m-web"), Node("m-lattice", "module", "工程表の部品", 340, 40, opens: "m-lattice", working: true, focused: focus, marks: ["changed"]), Node("m-apps", "module", "各OSのアプリ", 640, 40, opens: "m-apps", marks: ["planned"]), Node("ext", "external", "GitHub", 340, 200) },
+                edges = new[] { Edge("a", "m-web", "m-lattice", "API", 260, 76, 340, 76), Edge("b", "m-lattice", "m-apps", "配信", 560, 76, 640, 76, true), Edge("c", "m-lattice", "ext", "取得", 450, 112, 450, 200) },
+                tasks = Array.Empty<object>(),
+            };
+        var whole = new { schema = "bellteam.diagram-view.v1", epoch = "fixture", version = 1, status = "ready", degraded = Array.Empty<string>(), path = inside && focus ? new[] { new { id = "top", title = "全体" } } : [], diagram };
+        var text = $"event: snapshot\ndata: {JsonSerializer.Serialize(whole)}\n\n";
+        return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new OpenStream(Encoding.UTF8.GetBytes(text), true)) { Headers = { ContentType = new("text/event-stream") } } };
     }
     private sealed class OpenStream(byte[] first, bool stayOpen) : Stream
     {

@@ -1313,4 +1313,30 @@
   <data name="Routing_Save" xml:space="preserve"><value>保存</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>正在保存…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>已保存。</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>图纸</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>查看图纸</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>返回{0}</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>任务详情</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>正在生成图纸。完成后将自动显示。</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>此仓库暂无图纸。生成后将在此显示。</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>图纸生成失败。点击“重试”可重新生成。</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>重试</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>图纸功能无响应。将自动重新连接。</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>无法读取最新图纸，正在显示之前的内容。</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>图纸中没有此任务涉及的部分。</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>进行中</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>计划更改</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>有更改</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>已删除</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>此任务</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>从任意状态</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>相关流程和状态</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>任务</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>没有相关流程或任务。</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>整张图</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>关闭列表</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>放大</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>缩小</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>显示全图</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>未找到此任务。</value></data>
 </root>

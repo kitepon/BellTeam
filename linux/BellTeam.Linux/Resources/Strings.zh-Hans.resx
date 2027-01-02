@@ -1305,4 +1305,31 @@
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>将在 {0} 后重新使用首选 AI。</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API 密钥只能包含半角字母、数字和符号，不能含空格。</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>无法保存分流专用 AI 设置。</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>图表</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>在图表中查看</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>返回{0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>返回任务详情</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>重试</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>正在生成图表。</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>生成后将在此显示。</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>此仓库中尚无图表。</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>添加图表后将在此显示。</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>无法生成图表。</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>点击“重试”重新加载。</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>暂时无法显示图表。</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>请稍候再点击“重试”。</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>未能获取最新内容，正在显示之前的图表。</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>图表中没有此任务涉及的位置。</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>进行中</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>计划</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>已更改</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>已删除</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>此任务</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>开始</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>任意位置</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>列表</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>显示全部</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>相关图表</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>相关任务</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>没有相关图表或任务。</value></data>
 </root>

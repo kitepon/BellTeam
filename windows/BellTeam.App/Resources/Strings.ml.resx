@@ -1313,4 +1313,30 @@
   <data name="Routing_Save" xml:space="preserve"><value>സേവ്</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>സേവ് ചെയ്യുന്നു…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>സേവ് ചെയ്തു.</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>രേഖാചിത്രം</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>രേഖാചിത്രത്തിൽ കാണുക</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>{0} എന്നതിലേക്ക് മടങ്ങുക</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>ടാസ്‌കിന്റെ വിശദാംശങ്ങൾ</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>രേഖാചിത്രം തയ്യാറാക്കുന്നു. തയ്യാറായാൽ സ്വയം പ്രദർശിപ്പിക്കും.</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>ഈ റിപ്പോസിറ്ററിയിൽ ഇതുവരെ രേഖാചിത്രമില്ല. തയ്യാറായാൽ ഇവിടെ കാണാം.</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>രേഖാചിത്രം തയ്യാറാക്കാനായില്ല. വീണ്ടും തയ്യാറാക്കാൻ “വീണ്ടും ശ്രമിക്കുക” അമർത്തുക.</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>വീണ്ടും ശ്രമിക്കുക</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>രേഖാചിത്ര സംവിധാനം പ്രതികരിക്കുന്നില്ല. സ്വയം വീണ്ടും ബന്ധിപ്പിക്കും.</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>പുതിയ രേഖാചിത്രം വായിക്കാനാകാത്തതിനാൽ പഴയത് കാണിക്കുന്നു.</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>ഈ ടാസ്‌ക് ബാധിക്കുന്ന ഭാഗം രേഖാചിത്രത്തിലില്ല.</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>പുരോഗതിയിൽ</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>മാറ്റം ആസൂത്രിതം</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>മാറ്റമുണ്ട്</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>നീക്കി</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>ഈ ടാസ്‌ക്</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>ഏത് അവസ്ഥയിൽ നിന്നും</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>ബന്ധപ്പെട്ട പ്രവാഹങ്ങളും അവസ്ഥകളും</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>ടാസ്‌കുകൾ</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>ബന്ധപ്പെട്ട പ്രവാഹങ്ങളോ ടാസ്‌കുകളോ ഇല്ല.</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>മുഴുവൻ രേഖാചിത്രവും</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>പട്ടിക അടയ്ക്കുക</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>വലുതാക്കുക</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>ചെറുതാക്കുക</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>മുഴുവൻ കാണിക്കുക</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>ഈ ടാസ്‌ക് കണ്ടെത്താനായില്ല.</value></data>
 </root>

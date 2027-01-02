@@ -1313,4 +1313,30 @@ To želim nastaviti</value></data>
   <data name="Routing_Save" xml:space="preserve"><value>Shrani</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>Shranjevanje…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>Shranjeno.</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>Diagram</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>Prikaži na diagramu</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>Nazaj na {0}</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>Podrobnosti opravila</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>Diagram se pripravlja. Prikazal se bo, ko bo pripravljen.</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>To skladišče še nima diagrama. Ko bo pripravljen, se bo prikazal tukaj.</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>Diagrama ni bilo mogoče pripraviti. Izberite »Poskusi znova«.</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>Poskusi znova</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>Storitev za diagrame se ne odziva. Samodejno vnovično povezovanje.</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Najnovejšega diagrama ni bilo mogoče prebrati. Prikazana je prejšnja različica.</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Delov, na katere vpliva to opravilo, ni na diagramu.</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>V teku</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Načrtovana sprememba</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Spremenjeno</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Odstranitev</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>To opravilo</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Iz katerega koli stanja</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>Povezani poteki in stanja</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>Opravila</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>Ni povezanih potekov ali opravil.</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>Celoten diagram</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>Zapri seznam</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>Povečaj</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>Pomanjšaj</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>Prilagodi pogledu</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>Opravila ni mogoče najti.</value></data>
 </root>

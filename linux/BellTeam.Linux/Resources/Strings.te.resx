@@ -1305,4 +1305,31 @@
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>ప్రాధాన్య AIని {0} తర్వాత మళ్లీ వాడతాం.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API కీని ఖాళీలు లేకుండా ASCII అక్షరాలు, సంఖ్యలు, చిహ్నాలతో నమోదు చేయండి.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>కేటాయింపు AI సెట్టింగ్‌లను సేవ్ చేయలేకపోయాం.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>రేఖాచిత్రం</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>రేఖాచిత్రంలో చూడండి</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>{0}కు తిరుగు</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>టాస్క్ వివరాలకు తిరుగు</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>మళ్లీ</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>రేఖాచిత్రం రూపొందుతోంది.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>సిద్ధమైనప్పుడు, ఇక్కడ కనిపిస్తుంది.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>ఈ రిపోజిటరీలో ఇంకా రేఖాచిత్రాలు లేవు.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>రేఖాచిత్రం జోడించినప్పుడు, ఇక్కడ కనిపిస్తుంది.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>రేఖాచిత్రం రూపొందించలేకపోయాం.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>「మళ్లీ」 నొక్కి తిరిగి లోడ్ చేయండి.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>ప్రస్తుతం రేఖాచిత్రాన్ని చూపలేము.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>కాసేపటి తర్వాత 「మళ్లీ」 నొక్కండి.</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>తాజా కంటెంట్ పొందలేక, మునుపటి రేఖాచిత్రాన్ని చూపుతున్నాం.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>ఈ టాస్క్‌కు సంబంధించిన భాగం రేఖాచిత్రంలో లేదు.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>పనిలో</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>ప్రణాళిక</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>మారింది</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>తొలగింపు</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>ఈ టాస్క్</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>ప్రారంభం</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>ఎక్కడి నుంచైనా</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>జాబితా</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>మొత్తం చూపు</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>సంబంధిత రేఖాచిత్రాలు</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>సంబంధిత టాస్క్‌లు</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>సంబంధిత రేఖాచిత్రాలు లేదా టాస్క్‌లు లేవు.</value></data>
 </root>

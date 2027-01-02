@@ -1305,4 +1305,31 @@
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>অগ্রাধিকারপ্রাপ্ত AI {0}-এর পর আবার ব্যবহার করা হবে।</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API কীতে স্পেস ছাড়া ASCII অক্ষর, সংখ্যা ও চিহ্ন লিখুন।</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>রাউটিংয়ের AI সেটিংস সংরক্ষণ করা যায়নি।</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>চিত্র</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>চিত্রে দেখুন</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>{0}-এ ফিরুন</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>কাজের বিবরণে ফিরুন</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>আবার</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>চিত্র তৈরি হচ্ছে।</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>তৈরি হলে এখানে দেখানো হবে।</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>এই রিপোজিটরিতে এখনো কোনো চিত্র নেই।</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>চিত্র যোগ হলে এখানে দেখানো হবে।</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>চিত্র তৈরি করা যায়নি।</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>পুনরায় লোড করতে “আবার” চাপুন।</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>এখন চিত্র দেখানো যাচ্ছে না।</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>একটু পরে “আবার” চাপুন।</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>সর্বশেষ তথ্য নেওয়া যায়নি, তাই আগের চিত্র দেখানো হচ্ছে।</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>এই কাজের সংশ্লিষ্ট স্থান চিত্রে নেই।</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>চলছে</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>পরিকল্পিত</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>পরিবর্তিত</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>মুছে ফেলা</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>এই কাজ</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>শুরু</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>যেকোনো স্থান থেকে</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>তালিকা</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>পুরোটা দেখুন</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>সম্পর্কিত চিত্র</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>সম্পর্কিত কাজ</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>সম্পর্কিত চিত্র বা কাজ নেই।</value></data>
 </root>

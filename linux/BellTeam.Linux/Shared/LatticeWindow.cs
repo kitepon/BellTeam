@@ -258,7 +258,7 @@ public sealed class LatticeWindow : Window, IPageBack
     }
     /// <summary>A 接続 row of a task on another chart: that chart, and the card's 詳細 once its first snapshot is drawn.</summary>
     // The phone's back key closes 詳細 first; the next press leaves 工程表.
-    public bool GoBack() => Chart?.CloseReminderSettings() == true || Chart?.CloseDetail() == true || (Chart is null && ReturnToChart());
+    public bool GoBack() => Chart?.CloseReminderSettings() == true || Chart?.CloseDetail() == true || Chart?.DiagramBack() == true || (Chart is null && ReturnToChart());
 
     internal void OpenCard(string projectId, string? cardId)
     {
@@ -294,7 +294,11 @@ internal sealed class LatticeChartPage : Grid
     private bool Listed => narrow && View == "lanes";
     private readonly Border railGlass;
     private ScrollContentPresenter? presenter;
-    // ツリー / 担当 / 過去ログ ("tree" / "lanes" / "history"): ツリー by default, remembered while the app is open (screen-spec "ツリー").
+    // 図面: made on first use; it keeps the path the user took while this chart is open.
+    internal LatticeDiagramView? Diagrams { get; private set; }
+    // 「図面で見る」: the view, the tab's path and the card to come back to.
+    private (string View, DiagramTrail Trail, string Card)? visit;
+    // ツリー / 担当 / 過去ログ / 図面 ("tree" / "lanes" / "history" / "diagram"): ツリー by default, remembered while the app is open (screen-spec "ツリー").
     internal static string View { get; set; } = "tree";
     // 接続 panel: closed to a right-edge handle by default, open/closed remembered while the app is open (screen-spec, Owner 2026-11-14, as Mac).
     internal static bool WaitsOpen { get; set; }
@@ -427,7 +431,7 @@ internal sealed class LatticeChartPage : Grid
     public void Stop()
     {
         CloseReminderSettings();
-        Running = false; run?.Cancel(); run = null; past.Reset();
+        Running = false; run?.Cancel(); run = null; past.Reset(); Diagrams?.Stop();
     }
 
     private void OpenReminderSettings()
@@ -467,6 +471,8 @@ internal sealed class LatticeChartPage : Grid
     {
         narrow = Bounds.Width > 0 && Bounds.Width < Narrow;
         var snapshot = Feed.Snapshot; var now = window.Now();
+        // The key went away (the repository was unbound), or a chart without it opened on the last used view: ツリー.
+        if (View == "diagram" && snapshot is { Diagrams: false }) { View = "tree"; visit = null; Diagrams?.Stop(); Diagrams = null; }
         RenderToolbar(snapshot);
         bannerHost.Child = null;
         // Views that replace the chart: not found, not on this server, sign-in, not readable yet.
@@ -479,10 +485,19 @@ internal sealed class LatticeChartPage : Grid
             _ when snapshot is null => LatticeWindow.Notice(Feed.Connection == LatticeConnection.Reconnecting ? LatticeChart.Reconnecting : LinuxStrings.FeatureEditor_InitializeAsync_1, null, null),
             _ => null
         };
-        if (replaced is not null) { overlay.Children.Clear(); overlay.Children.Add(replaced); overlay.Children.Add(pills); RenderPills(); return; }
+        if (replaced is not null) { Diagrams?.Stop(); overlay.Children.Clear(); overlay.Children.Add(replaced); overlay.Children.Add(pills); RenderPills(); return; }
         if (!overlay.Children.Contains(stage)) { overlay.Children.Clear(); overlay.Children.Add(stage); overlay.Children.Add(pills); }
         if (LatticeChart.Banner(snapshot!) is { } banner) bannerHost.Child = Banner(banner);
-        if (snapshot!.Cards.Length == 0) { board.Children.Clear(); board.Children.Add(LatticeWindow.Notice(LatticeChart.NoCards, null, null)); }
+        ArgumentNullException.ThrowIfNull(snapshot);   // a missing snapshot is one of the replaced views above
+        var drawing = View == "diagram";
+        if (drawing)
+        {
+            var view = DiagramPage();
+            if (!board.Children.Contains(view)) { board.Children.Clear(); board.Children.Add(view); }
+            Board.Show(snapshot, Feed.LastDiff, now); Board.Highlight(HighlightedMember); Board.Select(SelectedCard);
+            if (Running) view.Start(); else view.Draw();
+        }
+        else if (snapshot!.Cards.Length == 0) { board.Children.Clear(); board.Children.Add(LatticeWindow.Notice(LatticeChart.NoCards, null, null)); }
         else
         {
             if (!board.Children.Contains(scroller)) { board.Children.Clear(); board.Children.Add(scroller); }
@@ -499,9 +514,11 @@ internal sealed class LatticeChartPage : Grid
             if (!ReferenceEquals(scroller.Content, center)) { scroller.Content = center; treeOpened = false; }
             if (View == "tree" && !treeOpened) Avalonia.Threading.Dispatcher.UIThread.Post(OpenTree, Avalonia.Threading.DispatcherPriority.Background);
         }
-        railGlass.IsVisible = waitColumn.IsVisible = !Listed;
-        SetColumn(board, Listed ? 0 : 1); SetColumnSpan(board, Listed ? 3 : 1);
-        board.Margin = Listed ? default : new Thickness(4, 4, 6, 16);
+        // 図面 takes the whole page: the rail and 接続 belong to the cards.
+        var whole = Listed || drawing;
+        railGlass.IsVisible = waitColumn.IsVisible = !whole;
+        SetColumn(board, whole ? 0 : 1); SetColumnSpan(board, whole ? 3 : 1);
+        board.Margin = Listed ? default : drawing ? new Thickness(8, 0, 8, 8) : new Thickness(4, 4, 6, 16);
         scroller.HorizontalScrollBarVisibility = Listed ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
         FadeRightEdge();
         var live = Feed.Connection == LatticeConnection.Live;
@@ -562,7 +579,7 @@ internal sealed class LatticeChartPage : Grid
         var livePill = Pill(Row(dot, Spaced(Text(live ? LinuxStrings.ApprovalsViews_Toolbar_4 : LinuxStrings.LatticeWindow_RenderToolbar_4, 12, live ? Color.FromRgb(0x17, 0x6A, 0x5D) : Muted, FontWeight.SemiBold), 6)), live ? Color.FromRgb(0x2E, 0xB3, 0x9E) : Muted, 0x1F);
         lead.Children.Add(livePill);
         if (snapshot is null or { State: "unavailable" }) return;
-        lead.Children.Add(ViewSwitch(LatticeChart.HistoryCount(snapshot)));
+        lead.Children.Add(ViewSwitch(LatticeChart.HistoryCount(snapshot), snapshot.Diagrams));
         var counts = LatticeChart.Counts(snapshot);
         var progress = Row(new LatticeRing(counts.Done, counts.Total, 40)); progress.Margin = new Thickness(0, 0, 14, 0);
         var stats = new WrapPanel { ItemSpacing = 8, LineSpacing = 10, Children = { progress } }; toolbar.Children.Add(stats);
@@ -572,10 +589,12 @@ internal sealed class LatticeChartPage : Grid
         stats.Children.Add(Counter(Shape(OctagonGeometry, 13, Red), LinuxStrings.LatticeWindow_RenderToolbar_8, counts.Blocked, Red));
     }
     /// <summary>The segmented control ツリー / 担当 / 過去ログ N.</summary>
-    private Border ViewSwitch(int finished)
+    private Border ViewSwitch(int finished, bool diagrams)
     {
         Button View_(string label, string view) => Segment(label, View == view, "lattice-view-" + view, () => SetView(view));
-        return new Border { Child = Row(View_(LinuxStrings.LatticeWindow_ViewSwitch_3, "tree"), View_(LinuxStrings.LatticeWindow_ViewSwitch_4, "lanes"), View_(LinuxStrings.LatticeWindow_ViewSwitch_5(finished), "history")), CornerRadius = new CornerRadius(10), Padding = new Thickness(3), Background = Brush(Muted, 0x1F), VerticalAlignment = VerticalAlignment.Center };
+        var parts = new List<Control> { View_(LinuxStrings.LatticeWindow_ViewSwitch_3, "tree"), View_(LinuxStrings.LatticeWindow_ViewSwitch_4, "lanes"), View_(LinuxStrings.LatticeWindow_ViewSwitch_5(finished), "history") };
+        if (diagrams) parts.Add(View_(LinuxStrings.Diagram_Tab, "diagram"));
+        return new Border { Child = Row([.. parts]), CornerRadius = new CornerRadius(10), Padding = new Thickness(3), Background = Brush(Muted, 0x1F), VerticalAlignment = VerticalAlignment.Center };
     }
     /// <summary>One part of a segmented control (the view switch, and 段ごと / 担当ごと in the narrow list).</summary>
     internal static Button Segment(string label, bool on, string id, Action click)
@@ -591,9 +610,45 @@ internal sealed class LatticeChartPage : Grid
     internal void SetView(string view)
     {
         if (View == view) return;
+        // Leaving a visit by the switch ends it: the tab keeps the path from before.
+        if (visit is { } from) { visit = null; Diagrams?.Use(from.Trail); }
         View = view; Render();
         if (SelectedCard is { } selected) { scroller.UpdateLayout(); ScrollToCard(selected); }
     }
+
+    private LatticeDiagramView DiagramPage() => Diagrams ??= new LatticeDiagramView(
+        (diagram, task) => decisionApi is { } api && Running ? ((onActivity, cancel) => api.DiagramEventsAsync(projectId, diagram, task, onActivity, cancel), connectionToken) : null,
+        id => _ = OpenTaskAsync(id), LeaveVisit) { Who = Who };
+    private string Who(DiagramTask task)
+        => Feed.Snapshot is { } snapshot && LatticeChart.Detail(past.With(snapshot), task.Id, window.Now()) is { } detail ? LatticeChart.NameOf(detail.Producer)
+            : window.Roster(task.Producer ?? task.Lane ?? "")?.Name ?? task.Producer ?? task.Lane ?? "";
+    // A task the chart snapshot no longer holds is found in the history pages.
+    private async Task OpenTaskAsync(string cardId)
+    {
+        while (Feed.Snapshot is { } snapshot && decisionApi is { } api && run is { } running)
+        {
+            if (LatticeChart.Detail(past.With(snapshot), cardId, window.Now()) is not null) { OpenDetail(cardId, morph: false); return; }
+            if (past.Loading || past.Failed || (past.Opened && past.Next is null)) return;
+            await past.LoadAsync((before, token) => api.LatticeHistoryAsync(projectId, before, token), running.Token);
+        }
+    }
+    /// <summary>「図面で見る」: 図面 at this task's parts; back from its first diagram returns to this 詳細.</summary>
+    internal void SeeInDiagram(string cardId)
+    {
+        var page = DiagramPage();
+        visit = (visit?.View ?? View, visit?.Trail ?? page.Trail, cardId);
+        CloseDetail();
+        page.Use(new DiagramTrail(cardId));
+        View = "diagram"; Render();
+    }
+    private void LeaveVisit()
+    {
+        if (visit is not { } from) return;
+        visit = null; Diagrams!.Use(from.Trail);
+        View = from.View; Render();
+        _ = OpenTaskAsync(from.Card);
+    }
+    internal bool DiagramBack() => View == "diagram" && Diagrams?.GoBack() == true;
 
     // a457: the first page when 過去ログ opens, the next when the list scrolls to its end while next is not null.
     private void LoadHistory()
@@ -816,7 +871,7 @@ internal sealed class LatticeChartPage : Grid
         var panel = detailHost.Content as LatticeDetailPanel;
         if (panel?.CardId != cardId)
         {
-            panel = new LatticeDetailPanel(cardId, new(() => CloseDetail(), GoTo, card => window.OpenCard(card.ProjectId, card.CardId), id => _ = window.OpenChatAsync(id), window.OpenDecision, window.Avatar));
+            panel = new LatticeDetailPanel(cardId, new(() => CloseDetail(), GoTo, card => window.OpenCard(card.ProjectId, card.CardId), id => _ = window.OpenChatAsync(id), window.OpenDecision, window.Avatar, Feed.Snapshot is { Diagrams: true } ? SeeInDiagram : null));
             AutomationProperties.SetAutomationId(panel, "lattice-detail");
             detailHost.Content = panel;
             PlaceDetail();
