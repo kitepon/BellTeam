@@ -161,6 +161,7 @@
     "test/ai-control-state-transfer.test.mjs",
     "test/ai-control.test.mjs",
     "test/aiterm-transport.test.mjs",
+    "test/code-mode-launch.test.mjs",
     "test/aiterm-wait-process.test.mjs",
     "test/interim-words-stream-read.test.mjs",
     "test/anis-stuck-wait.test.mjs",

@@ -122,6 +122,22 @@ test('hooks: merges only the hooks key, keeps other keys, never overwrites a non
   assert.ok(remoteCommand('hooks', '/x').args[1].length < 7000 && !/["%^&|<>!]/.test(remoteCommand('hooks', '/x').args[1]), 'one cmd-safe argument under the cmd line limit')
 })
 
+test('code-mode: the manifest file follows its text, is owner-only and never goes through a linked folder', async t => {
+  const bot = await temp(t), text = JSON.stringify({ version: 1, mcpServers: {} })
+  const { ok } = onTerminal('code-mode', bot, text)
+  assert.equal(ok.path, join(bot, '.bellteam', 'codemode', `${crypto.createHash('sha256').update(text).digest('hex').slice(0, 16)}.json`))
+  assert.equal(await readFile(ok.path, 'utf8'), text)
+  if (process.platform !== 'win32') assert.deepEqual([fs.statSync(ok.path).mode & 0o777, fs.statSync(join(bot, '.bellteam', 'codemode')).mode & 0o777], [0o600, 0o700])
+  assert.deepEqual(onTerminal('code-mode', bot, text), { ok }, 'idempotent')
+  assert.notEqual(onTerminal('code-mode', bot, '{}').ok.path, ok.path, 'another text is another file')
+  const linked = await temp(t), outside = await temp(t)
+  await symlink(outside, join(linked, '.bellteam'))
+  assert.deepEqual(onTerminal('code-mode', linked, text), { error: 'DOCS_NOT_DIRECTORY' })
+  assert.deepEqual(await readdir(outside), [])
+  const { args } = remoteCommand('code-mode', '/x')
+  assert.ok(args[1].length < 7000 && !/["%^&|<>!]/.test(args[1]), 'one cmd-safe argument under the cmd line limit')
+})
+
 test('codex-home: mirrors ~/.codex without AGENTS.md/AGENTS.override.md, shares sessions/, and stays under Windows cmd limit', async t => {
   const root = await temp(t), fakeHome = join(root, 'home'), hostCodex = join(fakeHome, '.codex'), target = join(root, 'workspace', 'codex-home')
   await mkdir(join(hostCodex, 'sessions'), { recursive: true })

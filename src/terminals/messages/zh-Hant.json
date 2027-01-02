@@ -28,7 +28,7 @@
   "secret.label": "終端機 {id} 的{kind}",
   "secret.loginLabel": "終端機 {id} 的 {os} 登入密碼",
   "folder.insideGit": "此資料夾位於 {os} 上的 Git 儲存庫內。請選擇任何儲存庫之外的資料夾。",
-  "products.node": "請將此終端的 Node.js 更新到 22 或更新版本。",
+  "products.node": "請將此終端的 Node.js 更新到 {version} 或更新版本。",
   "products.install": "在此終端上安裝失敗。下次啟動時會重試。",
   "products.addon": "設定 KiteTab：在此終端機上執行 npx kitetab@latest setup ，從 https://chromewebstore.google.com/detail/kitetab/ondgfinoneeljdegepkelifjkkhloleg 將 KiteTab 加到 Chrome，並在其彈出式視窗中同意。",
   "products.openChrome": "開啟 Chrome 並在 KiteTab 擴充功能中同意後，即可使用 KiteTab。",

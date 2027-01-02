@@ -5,7 +5,7 @@ model {
     p_lifecycle = port 'lifecycle' { metadata { entry ['src/lifecycle.mjs', 'src/runtime-selection.mjs', 'src/resume-storage.mjs'] } }
     p_seat_process = port 'seat-process' { metadata { entry ['src/seat-process.mjs', 'src/seat-command.mjs'] } }
     p_project_files = port 'project-files' { metadata { entry ['src/members-project-files.mjs', 'src/project-docs.mjs', 'src/bot-environment.mjs'] } }
-    p_cli_registration = port 'cli-registration' { metadata { entry ['src/harness-config.mjs', 'src/harness-entries.mjs#opencodePluginFiles', 'src/aiterm-hooks.mjs', 'src/usage-cli-effects.mjs'] } }
+    p_cli_registration = port 'cli-registration' { metadata { entry ['src/harness-config.mjs', 'src/harness-entries.mjs#opencodePluginFiles', 'src/codemode.mjs#codemodeLaunch', 'src/aiterm-hooks.mjs', 'src/usage-cli-effects.mjs'] } }
     p_module_runner = port 'module-runner' { metadata { entry ['src/module-ipc.mjs', 'src/module-locks.mjs', 'src/module-process.mjs', 'src/module-release.mjs', 'src/notifications-ipc.mjs', 'src/work-graph-locks.mjs', 'src/module-streams.mjs', 'src/module-child-restart.mjs', 'src/module-ready-probe.mjs', 'src/module-exchange-diagnostic.mjs', 'src/conversation-ipc.mjs', 'src/diagnostics-locks.mjs', 'src/lattice-locks.mjs', 'src/usage-locks.mjs', 'src/diagram-view-locks.mjs'] } }
     p_update = port 'update' { metadata { entry 'scripts/runtime_update.py' } }
     p_process_wait_host = port 'process-wait-host' { metadata { entry 'src/seat-process.mjs#createSeatProcessRunner' } }
@@ -63,7 +63,7 @@ model {
       metadata { source ['src/bot-environment.mjs', 'src/bundled-skills.mjs', 'src/bundled-skill.machine.json', 'src/seat-gitconfig-link.machine.json', 'scripts/smoke-bot-environment.mjs', 'integrations/assign-owner/who-owns.mjs'] }
     }
     cli = part 'CLI registration and launchers' {
-      metadata { source ['src/harness-config.mjs', 'src/harness-entries.mjs', 'integrations/opencode/bellteam-hooks/', 'src/rtk-hooks.mjs', 'src/aiterm-hooks.mjs', 'src/aiterm-native.mjs', 'src/cursor-instructions.mjs', 'src/personal-mcp-store.mjs', 'src/mcp-inventory.mjs', 'src/http-mcp-servers-api.mjs', 'src/user-tools.mjs', 'src/run-user-tool.mjs', 'src/usage-cli-effects.mjs', 'src/kitetab-launcher.mjs', 'src/throughline-runner.mjs', 'scripts/update-cursor.sh', 'scripts/cursor-update-entrypoint.sh'] }
+      metadata { source ['src/harness-config.mjs', 'src/harness-entries.mjs', 'src/codemode.mjs', 'integrations/opencode/bellteam-hooks/', 'src/rtk-hooks.mjs', 'src/aiterm-hooks.mjs', 'src/aiterm-native.mjs', 'src/cursor-instructions.mjs', 'src/personal-mcp-store.mjs', 'src/mcp-inventory.mjs', 'src/http-mcp-servers-api.mjs', 'src/user-tools.mjs', 'src/run-user-tool.mjs', 'src/usage-cli-effects.mjs', 'src/kitetab-launcher.mjs', 'src/throughline-runner.mjs', 'scripts/update-cursor.sh', 'scripts/cursor-update-entrypoint.sh'] }
     }
     selection = part 'Component selection' {
       metadata { source ['src/runtime-selection.mjs', 'scripts/runtime-exec.mjs'] }
@@ -171,6 +171,9 @@ model {
   }
   runtime.cli -[wire]-> ratchet.p_bellteam_harness_entries_v1_ratchet 'harness-entries.json' {
     metadata { caller 'src/harness-entries.mjs#configureHarnessEntries' callee 'integrations/ratchet/harness-entries.json' }
+  }
+  runtime.cli -[wire]-> mcp-lazy.p_codemode 'registers the gateway with its manifest' {
+    metadata { caller 'src/harness-entries.mjs#configureHarnessEntries' }
   }
   runtime.cli -[wire]-> mcp-lazy.p_relay 'wrap-entry' {
     metadata { caller 'src/harness-entries.mjs#wrapEntry' }
@@ -900,6 +903,12 @@ views {
     runtime.resume -> system.p_programs 'when the plan or volume check fails before the stop: reset path with a new volume (aiterm=reset is printed)'
     runtime.state -> runtime.resume 'resume_initialize after the old container stopped and the writer check'
     runtime.resume -> runtime.resumeData 'preserve: the volume must be unchanged (else RESUME_PRESERVE_UNCONFIRMED), selected stores are moved into .bellteam-reset and the result is logged; a failed apply prints aiterm-state-apply=failed and the install goes on'
+  }
+
+  dynamic view runtime_codemode_registration {
+    title 'Code Mode registration for a harness without its own'
+    runtime.cli -> runtime.cliFiles 'write codemode/<harness>.json (mode 0600, references only); antigravity gets bellteam and call-bridge, and no registration'
+    runtime.cli -> mcp-lazy.p_codemode 'register one stdio entry with that manifest, then remove the direct entries that moved; on a failure they stay'
   }
 
   dynamic view runtime_retention_run {

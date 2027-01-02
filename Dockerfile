@@ -33,8 +33,8 @@ ARG NPM_BUNDLED_MINIMATCH_VERSION=11.0.31
 ARG NPM_BUNDLED_TAR_VERSION=7.5.24
 ARG NPM_BUNDLED_POSTCSS_SELECTOR_PARSER_VERSION=7.1.8
 COPY scripts/patch-npm-bundled.sh /usr/local/share/patch-npm-bundled.sh
-RUN npm install --global npm@latest corepack@latest throughline@latest "aiterm-mcp@${AITERM_MCP_VERSION}" "kitetab@${KITETAB_VERSION}" \
-  && npm --version && corepack --version && throughline --version && kitetab --version \
+RUN npm install --global npm@latest corepack@latest throughline@latest mcp-lazy-codemode@latest "aiterm-mcp@${AITERM_MCP_VERSION}" "kitetab@${KITETAB_VERSION}" \
+  && npm --version && corepack --version && throughline --version && kitetab --version && mcp-lazy-codemode --version \
   && node -e 'for (const name of ["aiterm-mcp"]) console.log(name, require("/usr/local/lib/node_modules/" + name + "/package.json").version)' \
   && node -e 'const e=require("/usr/local/lib/node_modules/aiterm-mcp/package.json").exports;if(!e["./native-entry"])process.exit(1)' \
   && GLOB_VERSION="$NPM_BUNDLED_GLOB_VERSION" MINIMATCH_VERSION="$NPM_BUNDLED_MINIMATCH_VERSION" TAR_VERSION="$NPM_BUNDLED_TAR_VERSION" POSTCSS_SELECTOR_PARSER_VERSION="$NPM_BUNDLED_POSTCSS_SELECTOR_PARSER_VERSION" sh /usr/local/share/patch-npm-bundled.sh \

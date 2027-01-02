@@ -1,5 +1,5 @@
-// The program one terminal runs for the KiteTab / agent-desktop upkeep (README "Terminal products"). It travels on stdin of `node - <kitetab pin> <agent-desktop pin>`
-// and prints one JSON line: {busy:true} or {kitetab, agentDesktop}. It installs only into ~/.bellteam/products; the person's own packages and services are left alone.
+// The program one terminal runs for the KiteTab / agent-desktop upkeep (README "Terminal products"). It travels on stdin of `node - <kitetab pin> <agent-desktop pin> <codemode pin>`
+// and prints one JSON line: {busy:true} or {kitetab, agentDesktop, codemode, kiterecall}. It installs only into ~/.bellteam/products; the person's own packages and services are left alone.
 'use strict'
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), crypto = require('crypto'), childProcess = require('child_process')
 
@@ -54,13 +54,14 @@ async function upkeep(pins, deps = {}) {
     exec = (command, args, options = {}) => childProcess.spawnSync(command, args, { encoding: 'utf8', timeout: 60_000, windowsHide: true, ...options }) } = deps
   const win = platform === 'win32', mac = platform === 'darwin'
   const prefix = path.join(home, '.bellteam', 'products')
-  const modules = win ? path.join(prefix, 'node_modules') : path.join(prefix, 'lib', 'node_modules')
+  const modulesOf = at => win ? path.join(at, 'node_modules') : path.join(at, 'lib', 'node_modules')
+  const modules = modulesOf(prefix)
   const childEnv = { ...env, [win ? 'Path' : 'PATH']: path.dirname(execPath) + path.delimiter + (env.PATH || env.Path || '') }
   const run = (command, args, options) => exec(command, args, { env: childEnv, ...options })
   const ok = result => Boolean(result) && result.status === 0
   const read = file => { try { return fs.readFileSync(file, 'utf8') } catch { return null } }
   const json = text => { try { return JSON.parse(text) } catch { return null } }
-  const installed = name => json(read(path.join(modules, name, 'package.json')))?.version ?? null
+  const installed = (name, at = prefix) => json(read(path.join(modulesOf(at), name, 'package.json')))?.version ?? null
 
   fs.mkdirSync(prefix, { recursive: true })
   const lock = path.join(prefix, 'lock')
@@ -75,16 +76,17 @@ async function upkeep(pins, deps = {}) {
     if (!take()) return { busy: true }
   }
   try {
-    if (Number(nodeVersion.split('.')[0]) < 22) { const old = { state: 'failed', reason: 'NODE_TOO_OLD' }; return { kitetab: old, agentDesktop: old, kiterecall: await kiterecall(false) } }
-    const install = (name, pin) => {
-      if (installed(name) === pin) return { changed: false, ok: true }
-      const args = ['install', '-g', '--prefix', prefix, `${name}@${pin}`]
+    const major = Number(nodeVersion.split('.')[0]), old = { state: 'failed', reason: 'NODE_TOO_OLD' }
+    if (major < 22) return { kitetab: old, agentDesktop: old, codemode: old, kiterecall: await kiterecall(false) }
+    const install = (name, pin, at = prefix) => {
+      if (installed(name, at) === pin) return { changed: false, ok: true }
+      const args = ['install', '-g', '--prefix', at, `${name}@${pin}`]
       const result = win ? run(execPath, [path.join(path.dirname(execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js'), ...args], { timeout: INSTALL_MS }) : run('npm', args, { timeout: INSTALL_MS })
-      return { changed: true, ok: ok(result) && installed(name) === pin }
+      return { changed: true, ok: ok(result) && installed(name, at) === pin }
     }
     // KiteRecall last: it links to the kitetab copy installed just before.
-    const tab = await kitetab(install), desktop = agentDesktop(install)
-    return { kitetab: tab, agentDesktop: desktop, kiterecall: await kiterecall(tab.state === 'ready') }
+    const tab = await kitetab(install), desktop = agentDesktop(install), gateway = major < 24 ? old : codemode(install)
+    return { kitetab: tab, agentDesktop: desktop, codemode: gateway, kiterecall: await kiterecall(tab.state === 'ready') }
   } finally { fs.rmSync(lock, { force: true }) }
 
   async function kitetab(install) {
@@ -125,6 +127,19 @@ async function upkeep(pins, deps = {}) {
     // status alone says granted in an ssh session that has no desktop; only the window list shows it. macOS may simply have no window open.
     const windows = json(run(command, ['list-windows']).stdout)
     if (!windows?.ok || (!mac && !windows.data?.length)) return { state: 'needs-person', reason: 'NO_DESKTOP_SESSION', ...base }
+    return { state: 'ready', ...base }
+  }
+
+  // One folder per pin, never overwritten: the gateway of a running seat loads its files from disk.
+  function codemode(install) {
+    const name = 'mcp-lazy-codemode', at = path.join(prefix, 'codemode', pins.codemode)
+    if (!install(name, pins.codemode, at).ok) return { state: 'failed', reason: 'NPM_INSTALL_FAILED' }
+    const dir = path.join(modulesOf(at), name), bin = json(read(path.join(dir, 'package.json')))?.bin
+    const relative = typeof bin === 'string' ? bin : bin?.[name]
+    if (!relative) return { state: 'failed', reason: 'SELF_CHECK_FAILED', version: pins.codemode }
+    const base = { version: pins.codemode, command: execPath, args: [path.join(dir, relative)] }
+    // it answers "mcp-lazy-codemode <version>"
+    if (String(run(execPath, [...base.args, '--version']).stdout ?? '').trim().split(' ').at(-1) !== pins.codemode) return { state: 'failed', reason: 'SELF_CHECK_FAILED', ...base }
     return { state: 'ready', ...base }
   }
 
@@ -239,6 +254,6 @@ function relayAnswers(endpoint) {
   })
 }
 
-if (module.id === '[stdin]') upkeep({ kitetab: process.argv[2], agentDesktop: process.argv[3] })
+if (module.id === '[stdin]') upkeep({ kitetab: process.argv[2], agentDesktop: process.argv[3], codemode: process.argv[4] })
   .then(answer => process.stdout.write(JSON.stringify(answer) + '\n'), () => process.exit(1))
 else module.exports = { upkeep, relayAnswers }

@@ -37,6 +37,8 @@ import { ConfigurationRequests } from './configuration-requests.mjs'
 import { createManagedTransport } from './aiterm-transport.mjs'
 import { openCodePort } from './opencode-fuel.mjs'
 import { opencodePluginFiles } from './harness-entries.mjs'
+import { codemodeLaunch } from './codemode.mjs'
+import { runtimeHome } from './runtime-home.mjs'
 import { runWaitProcess } from './aiterm-wait-process.mjs'
 import { completedThroughlineTurns, latestThroughlineHandoffContext, throughlineActivity } from './throughline-context.mjs'
 import { AiControl, stopRegisteredWork } from './ai-control.mjs'
@@ -462,7 +464,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     const { stdout } = await createSeatProcessRunner(bot.project)(process.execPath, [fileURLToPath(new URL('./user-tools.mjs', import.meta.url)), 'list', bot.harness])
     const value = JSON.parse(stdout)
     if (value?.schema !== 'bellteam.user-tools.v1' || !Array.isArray(value.tools)) throw Object.assign(new Error('USER_TOOL_LIST_FAILED'), { code: 'USER_TOOL_LIST_FAILED' })
-    return value.tools.filter(tool => typeof tool?.name === 'string' && /^[A-Za-z0-9_-]{1,64}$/u.test(tool.name)).map(tool => ({ name: tool.name, kind: tool.kind }))
+    return value.tools.filter(tool => typeof tool?.name === 'string' && /^[A-Za-z0-9_-]{1,64}$/u.test(tool.name)).map(tool => ({ name: tool.name, kind: tool.kind, ...(tool.codemode === false ? { codemode: false } : {}) }))
   }
   // remote-user-tools.md U3: one host per (terminal seat, user tool), run as the seat user in the Bot's container folder.
   const userToolRelay = createUserToolRelay({ spawnHost: (binding, name) => {
@@ -582,7 +584,9 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       const geminiWebMount = geminiWebPort({ factory, harnesses: MEMBER_HARNESSES, seat: geminiSeat })
       geminiWebMounted = 'geminiWebSeat' in geminiWebMount
       const imageTrayMount = geminiWebImageTrayPort({ factory, harnesses: MEMBER_HARNESSES, tray: imageTray })
-      const localMcpPort = factory.supportsLocalSeatMcp === true && localSeatMcp ? { localSeatMcp } : {}
+      // codeMode(bot, harness) -> the gateway entry runtime prepared, or null; only engines that declare it get the key.
+      const localMcpPort = factory.supportsLocalSeatMcp === true && localSeatMcp ? { localSeatMcp: factory.supportsLocalSeatCodeMode === true
+        ? { ...localSeatMcp, codeMode: (bot, harness) => codemodeLaunch(runtimeHome(environment), harness, environment) } : localSeatMcp } : {}
       const fallbackSettings = usage?.settings
       // memory-budget.md: execution reads this on every check; unavailable settings (older usage module, state error) read as null = today's defaults.
       const memoryBudget = factory.supportsMemoryBudget === true && typeof usage?.settings?.memoryBudgetSync === 'function' ? readMemoryBudget : null

@@ -28,7 +28,7 @@
   "secret.label": "터미널 {id}의 {kind}",
   "secret.loginLabel": "터미널 {id}의 {os} 로그인 암호",
   "folder.insideGit": "{os}에서 이 폴더는 Git 저장소 안에 있습니다. 어떤 저장소에도 속하지 않는 폴더를 선택하세요.",
-  "products.node": "이 터미널의 Node.js를 22 이상으로 업데이트하세요.",
+  "products.node": "이 터미널의 Node.js를 {version} 이상으로 업데이트하세요.",
   "products.install": "이 터미널에 설치하지 못했습니다. 다음 실행 때 다시 시도합니다.",
   "products.addon": "KiteTab 설정: 이 단말에서 npx kitetab@latest setup 을 실행하고 https://chromewebstore.google.com/detail/kitetab/ondgfinoneeljdegepkelifjkkhloleg 에서 Chrome에 KiteTab을 추가한 뒤 팝업에서 동의해 주세요.",
   "products.openChrome": "Chrome이 열려 있고 KiteTab 확장 프로그램에 동의하면 KiteTab을 사용할 수 있습니다.",

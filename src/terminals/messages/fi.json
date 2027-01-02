@@ -28,7 +28,7 @@
   "secret.label": "Päätteen {id} {kind}",
   "secret.loginLabel": "Päätteen {id} {os}-koneen kirjautumissalasana",
   "folder.insideGit": "Tämä kansio on Git-repositoryn sisällä laitteella {os}. Valitse kansio, joka on kaikkien repositorioiden ulkopuolella.",
-  "products.node": "Päivitä tämän päätteen Node.js versioon 22 tai uudempaan.",
+  "products.node": "Päivitä tämän päätteen Node.js versioon {version} tai uudempaan.",
   "products.install": "Asennus epäonnistui tällä päätteellä. Sitä yritetään uudelleen seuraavalla käynnistyksellä.",
   "products.addon": "Ota KiteTab käyttöön: suorita npx kitetab@latest setup tällä päätteellä, lisää KiteTab Chromeen osoitteesta https://chromewebstore.google.com/detail/kitetab/ondgfinoneeljdegepkelifjkkhloleg ja anna suostumus sen ponnahdusikkunassa.",
   "products.openChrome": "KiteTab toimii, kun Chrome on auki ja KiteTab-laajennus on hyväksytty.",

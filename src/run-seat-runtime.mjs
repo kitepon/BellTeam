@@ -39,12 +39,12 @@ async function operate(request) {
     case 'configure-harnesses':
       await installBundledSkills(request.root)
       await ensureSharedGitConfig(request.root, { home: request.home })
-      return configureHarnesses(bots, request.home, { aiterm: async () => request.aiterm, callBridge: request.callBridge, personalMcps: request.personalMcps ?? [] })
+      return configureHarnesses(bots, request.home, { aiterm: async () => request.aiterm, callBridge: request.callBridge, personalMcps: request.personalMcps ?? [], ...(request.codemode === 'off' ? { codemodeActive: [] } : {}) })
     case 'list-user-tools':
       return Object.keys(HARNESS_TABLE).filter(id => HARNESS_TABLE[id].runsCli).flatMap(harness => { try { return listUserTools(harness, request.home).map(tool => ({ harness, ...tool })) } catch { return [] } })
     case 'write-harness-config':
       await ensureSharedGitConfig(request.root, { home: request.home })
-      return writeHarnessConfig(bots, request.home, { aiterm: async () => request.aiterm, callBridge: request.callBridge })
+      return writeHarnessConfig(bots, request.home, { aiterm: async () => request.aiterm, callBridge: request.callBridge, ...(request.codemode === 'off' ? { codemodeActive: [] } : {}) })
     case 'throughline-storage':
       return migrateThroughlineStorage(process.env)
     case 'remove-claude-copies':

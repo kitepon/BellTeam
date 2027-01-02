@@ -28,7 +28,7 @@
   "secret.label": "{kind} of terminal {id}",
   "secret.loginLabel": "Login password of the {os} of terminal {id}",
   "folder.insideGit": "This folder is inside a Git repository on the {os}. Choose a folder outside any repository.",
-  "products.node": "Update Node.js on this terminal to version 22 or later.",
+  "products.node": "Update Node.js on this terminal to version {version} or later.",
   "products.install": "Installation failed on this terminal. It will be retried at the next launch.",
   "products.addon": "To set up KiteTab: run npx kitetab@latest setup on this terminal, add KiteTab to Chrome from https://chromewebstore.google.com/detail/kitetab/ondgfinoneeljdegepkelifjkkhloleg , and agree in its popup.",
   "products.openChrome": "KiteTab works once Chrome is open with the KiteTab add-on agreed to.",

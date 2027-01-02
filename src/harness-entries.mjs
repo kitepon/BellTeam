@@ -1,7 +1,7 @@
 // bd14: BellTeam is the one writer of the MCP entries and hooks of the products in config/harness-products.json (E1/E2, cli-registration.md).
 // Each (product, server, harness) entry and each hook event is applied only when the seat's current content differs; an invalid product file keeps that product's state.
 import { execFile } from 'node:child_process'
-import { mkdir, readFile } from 'node:fs/promises'
+import { mkdir, readFile, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual, promisify } from 'node:util'
@@ -10,7 +10,8 @@ import { HARNESS_TABLE } from './members/harness-table.mjs'
 import { codexAppServer, trustCodexHook } from './rtk-hooks.mjs'
 import { runtimeEnvironment } from './runtime-home.mjs'
 import { throughlineBinary } from './throughline-runner.mjs'
-import { MANAGED_MCP_IDS } from './user-tools.mjs'
+import { CODEMODE_DIRECT, CODEMODE_REGISTERED, CURSOR_ALLOW, codemodeManifest, keepEnvVars, manifestServer, manifestVariables, readCodemodeManifest } from './codemode.mjs'
+import { CODEMODE_ID, MANAGED_MCP_IDS, codemodeManifestPath } from './user-tools.mjs'
 
 const ROWS = Object.entries(HARNESS_TABLE)
 const CLI_HARNESSES = ROWS.filter(([, row]) => row.runsCli).map(([id]) => id)
@@ -212,11 +213,13 @@ async function wrapEntry(run, relay, env, home, product, harness, entry, idleSto
   return wrapped
 }
 
-export async function configureHarnessEntries(home, { vars = {}, relay = null, registry = REGISTRY, run = execFileAsync, appServer = codexAppServer, report = message => process.stderr.write(`${message}\n`), overlay = OVERLAY, personalMcps = [] } = {}) {
+export async function configureHarnessEntries(home, { vars = {}, relay = null, registry = REGISTRY, run = execFileAsync, appServer = codexAppServer, report = message => process.stderr.write(`${message}\n`), overlay = OVERLAY, personalMcps = [], codemode = null } = {}) {
   const env = runtimeEnvironment(process.env, home)
   const recordPath = join(home, '.bellteam-cli-registration/applied.json')
   const applied = (await readJson(recordPath).catch(() => null)) ?? {}
   const items = [], hookProducts = [], settingItems = [], permissionProducts = []
+  // What this pass could not read (a product, or one of its entries): its server keeps its place behind the gateway.
+  const unread = []
   // A missing E2 is a packaging fault (Z4 lab 2026-11-14): fail loudly; configureHarnesses reports it and writes nothing.
   const commercial = await readJson(registry)
   if (!Array.isArray(commercial)) throw new Error(`E2 ${registry} がありません`)
@@ -242,6 +245,7 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
           for (const [harness, row] of ROWS) if (row.mcpEntryFrom === item.harness && !servers.some(other => other.name === item.name && other.harness === harness)) items.push({ ...item, harness, product, entry })
         } catch (error) {
           report(`BellTeam MCP ${product}: ${item.harness} の ${item.name} をmcp-lazyで包めなかったので現在の状態のままにします（${safeMessage(error)}）`)
+          unread.push({ product, harness: item.harness, name: item.name })
         }
       }
       if (cursorAllow.length) permissionProducts.push({ product, allow: cursorAllow })
@@ -253,6 +257,7 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
       if (Object.keys(hooks).length) hookProducts.push({ product, hooks, owns })
     } catch (error) {
       report(`BellTeam MCP ${product}: E1を使えないので現在の状態のままにします（${safeMessage(error)}）`)
+      unread.push({ product })
     }
   }
 
@@ -323,6 +328,72 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
     report(`BellTeam MCP ${item.product}: ${message}`)
   }
 
+  // Code Mode: write the manifest, register the gateway, and only then remove the direct entries that moved. A failed step leaves them direct.
+  const previousGateway = applied[CODEMODE_ID] ?? { entries: [], servers: {} }
+  const gateway = { version: 1, entries: [], servers: {} }
+  const wantsGateway = harness => codemode?.harnesses.includes(harness) ?? false
+  const secretPersonal = new Set(personalMcps.filter(record => record.env || record.headers).map(record => record.id))
+  const planGateway = async harness => {
+    const previous = readCodemodeManifest(home, harness)
+    const servers = {}, owners = {}, moved = [], variables = new Set(), envVars = {}
+    for (const [name, entry] of Object.entries(codemode.seatServers)) { servers[name] = manifestServer(entry); envVars[name] = entry.env_vars }
+    if (CODEMODE_REGISTERED.includes(harness)) {
+      for (const item of items.filter(entry => entry.harness === harness)) {
+        if (CODEMODE_DIRECT.includes(item.name) || item.name === CODEMODE_ID || (item.product === PERSONAL && secretPersonal.has(item.name))) continue
+        const server = manifestServer(item.entry)
+        if (!server) continue
+        servers[item.name] = server
+        owners[item.name] = item.product
+        moved.push(item)
+        envVars[item.name] = item.entry.env_vars
+        for (const variable of item.entry.env_vars ?? []) variables.add(variable)
+      }
+      const missed = (product, name) => unread.some(miss => miss.product === product && (!miss.name || (miss.harness === harness && miss.name === name)))
+      for (const [name, product] of Object.entries(previousGateway.servers?.[harness] ?? {})) if (!servers[name] && previous[name] && missed(product, name)) {
+        servers[name] = previous[name]
+        owners[name] = product
+      }
+    }
+    const path = codemodeManifestPath(home, harness)
+    const next = codemodeManifest(keepEnvVars(servers, envVars))
+    if (!isDeepStrictEqual(await readJson(path).catch(() => null), next)) {
+      await mkdir(dirname(path), { recursive: true })
+      await writeAtomic(path, next)
+    }
+    for (const variable of manifestVariables(servers)) variables.add(variable)
+    return { path, owners, moved, names: Object.keys(servers), variables: [...variables] }
+  }
+  const adopt = (harness, plan) => {
+    gateway.entries.push(`${harness}:${CODEMODE_ID}`)
+    gateway.servers[harness] = plan.owners
+    for (const item of plan.moved) { items.splice(items.indexOf(item), 1); done(item) }
+  }
+  const keepGateway = harness => {
+    if (!previousGateway.entries.includes(`${harness}:${CODEMODE_ID}`) || gateway.entries.includes(`${harness}:${CODEMODE_ID}`)) return
+    gateway.entries.push(`${harness}:${CODEMODE_ID}`)
+    gateway.servers[harness] = previousGateway.servers?.[harness] ?? {}
+  }
+  const gatewayFailed = (harness, error) => report(`BellTeam Code Mode: ${harness} の登録を適用できなかったので直接の登録のままにします（${safeMessage(error)}）`)
+  for (const harness of ['antigravity', 'cursor'].filter(wantsGateway)) {
+    try {
+      const plan = await planGateway(harness)
+      // antigravity: execution passes the gateway at launch; only the manifest is written here.
+      if (!CODEMODE_REGISTERED.includes(harness)) { adopt(harness, plan); continue }
+      const path = join(home, '.cursor/mcp.json')
+      const current = await readJson(path) ?? {}
+      const entry = codemode.entry(harness, plan)
+      if (!isDeepStrictEqual(current.mcpServers?.[CODEMODE_ID], entry)) {
+        await mkdir(dirname(path), { recursive: true })
+        await writeAtomic(path, { ...current, mcpServers: { ...current.mcpServers, [CODEMODE_ID]: entry } })
+      }
+      await appendCursorAllow(join(home, CURSOR_CLI_CONFIG), CURSOR_ALLOW)
+      adopt(harness, plan)
+      for (const name of plan.names) await removeJson(path, name)
+    } catch (error) { keepGateway(harness); gatewayFailed(harness, error) }
+  }
+  // Switched off: the direct entries are written again (here and by harness-config), then the gateway goes.
+  const retired = previousGateway.entries.map(key => key.split(':')[0]).filter(harness => !wantsGateway(harness))
+
   for (const harness of ['claude', 'grok', 'cursor', 'gemini', 'antigravity', 'opencode']) {
     for (const item of items.filter(entry => entry.harness === harness)) {
       try { await sync[harness](item); done(item) } catch (error) { failed(item, error) }
@@ -333,13 +404,28 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
   }
   const codexItems = items.filter(item => item.harness === 'codex')
   const codexGone = removedPersonal.filter(({ harness }) => harness === 'codex')
-  if (codexItems.length || settingItems.length || codexGone.length) {
+  if (codexItems.length || settingItems.length || codexGone.length || wantsGateway('codex')) {
     try {
       await appServer(env, async request => {
         const readConfig = async () => (await request('config/read', { cwd: join(home, '.codex'), includeLayers: false }))?.config ?? {}
         const read = async () => (await readConfig()).mcp_servers ?? {}
         const config = await readConfig()
         const current = config.mcp_servers ?? {}
+        if (wantsGateway('codex')) {
+          try {
+            const plan = await planGateway('codex')
+            const entry = codemode.entry('codex', plan)
+            const write = (name, value) => request('config/batchWrite', { edits: [{ keyPath: /^[\w-]+$/u.test(name) ? `mcp_servers.${name}` : `mcp_servers.${JSON.stringify(name)}`, value, mergeStrategy: 'replace' }], filePath: join(home, '.codex/config.toml') })
+            if (!codexMatches(current[CODEMODE_ID], entry)) {
+              await write(CODEMODE_ID, entry)
+              if (!codexMatches((await read())[CODEMODE_ID], entry)) throw new Error('書いた後の読み戻しが一致しません')
+            }
+            for (const item of plan.moved) codexItems.splice(codexItems.indexOf(item), 1)
+            adopt('codex', plan)
+            const registered = await read()
+            for (const name of plan.names) if (registered[name] !== undefined) await write(name, null)
+          } catch (error) { keepGateway('codex'); gatewayFailed('codex', error) }
+        }
         for (const item of codexItems) {
           try {
             if (!codexMatches(current[item.name], item.entry)) {
@@ -372,9 +458,23 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
     } catch (error) {
       for (const gone of codexGone) if (!applied[PERSONAL].entries.includes(gone.key)) applied[PERSONAL].entries.push(gone.key)
       if (!noCodex(error) && (codexGone.length || codexItems.some(item => item.product === PERSONAL))) personalFailure(`codex の設定を適用できませんでした（${safeMessage(error)}）`, error)
+      if (wantsGateway('codex')) keepGateway('codex')
       report(noCodex(error) ? 'BellTeam MCP: Codex が入っていないため、codex の設定を省きました' : `BellTeam MCP: Codexのapp-serverを使えませんでした（${safeMessage(error)}）`)
     }
   }
+
+  for (const harness of retired) {
+    try {
+      if (harness === 'codex') await appServer(env, request => request('config/batchWrite', { edits: [{ keyPath: `mcp_servers.${CODEMODE_ID}`, value: null, mergeStrategy: 'replace' }], filePath: join(home, '.codex/config.toml') }))
+      else if (harness === 'cursor') await removeJson(join(home, '.cursor/mcp.json'), CODEMODE_ID)
+      await rm(codemodeManifestPath(home, harness), { force: true })
+    } catch (error) {
+      keepGateway(harness)
+      report(`BellTeam Code Mode: ${harness} の登録を外せませんでした（${safeMessage(error)}）`)
+    }
+  }
+  if (gateway.entries.length) applied[CODEMODE_ID] = gateway
+  else delete applied[CODEMODE_ID]
 
   // Hooks, in E2 order; each (product, harness) is read and written alone, so a failure leaves only that file as it was.
   for (const { product, hooks, owns } of hookProducts) {

@@ -28,7 +28,7 @@
   "secret.label": "{kind} terminala {id}",
   "secret.loginLabel": "Lozinka za prijavu uređaja {os} terminala {id}",
   "folder.insideGit": "Ova se mapa na uređaju {os} nalazi unutar Git repozitorija. Odaberite mapu izvan bilo kojeg repozitorija.",
-  "products.node": "Ažurirajte Node.js na ovom terminalu na verziju 22 ili noviju.",
+  "products.node": "Ažurirajte Node.js na ovom terminalu na verziju {version} ili noviju.",
   "products.install": "Instalacija na ovom terminalu nije uspjela. Ponovit će se pri sljedećem pokretanju.",
   "products.addon": "Postavljanje KiteTaba: na ovom terminalu pokrenite npx kitetab@latest setup, dodajte KiteTab u Chrome s adrese https://chromewebstore.google.com/detail/kitetab/ondgfinoneeljdegepkelifjkkhloleg i dajte pristanak u njegovu skočnom prozoru.",
   "products.openChrome": "KiteTab radi kad je Chrome otvoren i kad je dodatak KiteTab prihvaćen.",

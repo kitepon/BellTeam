@@ -2,6 +2,7 @@ model {
   mcp-lazy = external 'mcp-lazy' {
     description '遅延起動中継'
     p_relay = port 'relay'
+    p_codemode = port 'codemode gateway'
   }
 }
 

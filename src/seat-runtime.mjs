@@ -9,6 +9,8 @@ import { createMemoryProcess } from './memory-process.mjs'
 export const SEAT_PROJECT_METHODS = ['ensureRoot', 'claim', 'initialize', 'remove']
 export const SEAT_MEMORY_METHODS = ['initialize', 'ensureScope', 'remember', 'reviseMemory', 'pinMemory', 'consolidateGrowth', 'recallMemory', 'recordKnowledge', 'searchKnowledge', 'rebuildKnowledgeIndex']
 const projects = bots => [...bots.values()].map(({ id, project }) => ({ id, project }))
+// The Body's Code Mode switch (codemode.md); the seat process has its own environment, so it travels in the request.
+const codemodeSwitch = () => process.env.BELLTEAM_CODEMODE === 'off' ? { codemode: 'off' } : {}
 
 // Short-lived seat operations. No server environment or configuration document
 // is sent to the child; each request supplies only its operation's inputs.
@@ -76,7 +78,7 @@ export class SeatRuntime {
   #configureHarnesses(action, bots, aiterm, callBridge) {
     // Bootstrap and feature changes share this owner, including all child hook writers.
     const pending = this.#harnessConfiguration.then(() => {
-      const pass = this.call(action, { profiles: projects(bots), aiterm, callBridge: { enabled: callBridge.enabled }, personalMcps: this.personalMcps() })
+      const pass = this.call(action, { profiles: projects(bots), aiterm, callBridge: { enabled: callBridge.enabled }, personalMcps: this.personalMcps(), ...codemodeSwitch() })
       return action === 'configure-harnesses' ? this.#register(pass) : pass
     })
     this.#harnessConfiguration = pending.catch(() => {})
@@ -95,7 +97,7 @@ export class SeatRuntime {
         || botIds.some(id => typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/u.test(id)))
         throw Object.assign(new Error('MEMBERS_PROJECT_INVALID'), { code: 'MEMBERS_PROJECT_INVALID' })
       return this.#register(this.call('configure-harnesses', { profiles: botIds.map(id => ({ id, project: join(this.root, 'bots', id) })),
-        aiterm, callBridge: { enabled: Boolean(callBridge().enabled) }, personalMcps: this.personalMcps() }))
+        aiterm, callBridge: { enabled: Boolean(callBridge().enabled) }, personalMcps: this.personalMcps(), ...codemodeSwitch() }))
     })
     this.#harnessConfiguration = pending.catch(() => {})
     return pending

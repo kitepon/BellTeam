@@ -4,11 +4,11 @@ import { mkdir } from 'node:fs/promises'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { writeAtomic } from './json-file.mjs'
-import { MANAGED_MCP_IDS } from './user-tools.mjs'
+import { CODEMODE_ID, MANAGED_MCP_IDS } from './user-tools.mjs'
 
 // BellTeam's own seat ports (4180 public, 4181 internal seat MCP, 4182/4183 reserved): a personal http MCP must not point a seat at them.
 const BLOCKED_PORTS = new Set(['4180', '4181', '4182', '4183'])
-export const RESERVED_MCP_IDS = Object.freeze([...MANAGED_MCP_IDS, 'lattice-code-graph', 'approval-box'])
+export const RESERVED_MCP_IDS = Object.freeze([...MANAGED_MCP_IDS, 'lattice-code-graph', 'approval-box', CODEMODE_ID])
 const ID = /^[a-z0-9][a-z0-9_-]{0,63}$/u
 const ENV_KEY = /^[A-Za-z_][A-Za-z0-9_]{0,127}$/u
 const ENV_DENIED = /^(?:LD_|DYLD_|BELLTEAM_|AITERM_)|^(?:NODE_OPTIONS|PATH|HOME)$/u

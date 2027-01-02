@@ -28,7 +28,7 @@
   "secret.label": "{kind} của thiết bị đầu cuối {id}",
   "secret.loginLabel": "Mật khẩu đăng nhập {os} của thiết bị đầu cuối {id}",
   "folder.insideGit": "Thư mục này nằm trong một kho Git trên {os}. Hãy chọn thư mục nằm ngoài mọi kho.",
-  "products.node": "Hãy cập nhật Node.js trên thiết bị đầu cuối này lên phiên bản 22 trở lên.",
+  "products.node": "Hãy cập nhật Node.js trên thiết bị đầu cuối này lên phiên bản {version} trở lên.",
   "products.install": "Cài đặt trên thiết bị đầu cuối này không thành công. Sẽ thử lại ở lần khởi chạy sau.",
   "products.addon": "Để thiết lập KiteTab: chạy npx kitetab@latest setup trên thiết bị đầu cuối này, thêm KiteTab vào Chrome từ https://chromewebstore.google.com/detail/kitetab/ondgfinoneeljdegepkelifjkkhloleg rồi đồng ý trong cửa sổ bật lên của tiện ích.",
   "products.openChrome": "KiteTab hoạt động khi Chrome đang mở và bạn đã đồng ý trong tiện ích KiteTab.",

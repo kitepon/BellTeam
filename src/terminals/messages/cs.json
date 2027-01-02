@@ -28,7 +28,7 @@
   "secret.label": "{kind} terminálu {id}",
   "secret.loginLabel": "Přihlašovací heslo zařízení ({os}) terminálu {id}",
   "folder.insideGit": "Tato složka je na zařízení {os} uvnitř repozitáře Git. Vyberte složku mimo jakýkoli repozitář.",
-  "products.node": "Aktualizujte Node.js na tomto terminálu na verzi 22 nebo novější.",
+  "products.node": "Aktualizujte Node.js na tomto terminálu na verzi {version} nebo novější.",
   "products.install": "Instalace na tomto terminálu se nezdařila. Při příštím spuštění se zopakuje.",
   "products.addon": "Nastavení KiteTab: na tomto terminálu spusťte npx kitetab@latest setup, přidejte KiteTab do Chromu z https://chromewebstore.google.com/detail/kitetab/ondgfinoneeljdegepkelifjkkhloleg a ve vyskakovacím okně doplňku vyjádřete souhlas.",
   "products.openChrome": "KiteTab funguje, když je otevřený Chrome a doplněk KiteTab je odsouhlasený.",

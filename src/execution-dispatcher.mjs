@@ -50,6 +50,8 @@ export const EXECUTION_SEAT_STREAM_DISPLAY = true
 export const EXECUTION_SEAT_STREAM_HARNESS_IDENTITY = true
 export const EXECUTION_SEAT_STREAM_FENCED_SEND = true
 export const EXECUTION_LOCAL_SEAT_MCP = true
+// Accepts the optional `localSeatMcp.codeMode` port; the Body passes it only to engines that say so.
+export const EXECUTION_LOCAL_SEAT_CODE_MODE = true
 export const EXECUTION_RATE_LIMIT_FALLBACK = true
 export const EXECUTION_MEMORY_BUDGET = true
 // opencode-seat.md: this engine accepts ports.openCode ({ creditEnabled, key }, usage's switch and key).
@@ -99,7 +101,8 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     throw failure('EXECUTION_PORTS_INVALID')
   const localSeatMcp = ports.localSeatMcp ?? null
   if (localSeatMcp && (!Number.isInteger(localSeatMcp.internalPort) || localSeatMcp.internalPort < 1
-    || localSeatMcp.internalPort > 65535 || typeof localSeatMcp.callBridgeEnabled !== 'function'))
+    || localSeatMcp.internalPort > 65535 || typeof localSeatMcp.callBridgeEnabled !== 'function'
+    || Object.hasOwn(localSeatMcp, 'codeMode') && typeof localSeatMcp.codeMode !== 'function'))
     throw failure('EXECUTION_PORTS_INVALID')
   if (handoff && (handoff.stateCompatibility !== COMPATIBILITY || handoff.generation === generation
     || typeof handoff.generation !== 'string')) throw failure('EXECUTION_STATE_INCOMPATIBLE')
@@ -111,7 +114,7 @@ export function createExecutionDispatcher({ generation, ports, handoff = null, b
     observer: ['appendInterimWords', 'emitQueue', 'report'], diagnostics: ['record', 'goalError'],
     continuation: ['models', 'harnessAuth', 'messenger', 'rateLimitFallback'],
     terminals: ['connection', 'watch', 'registry'], ingress: ['seatCredential', 'seatMcp', 'userTools'], harnessCli: ['installed', 'watch', 'recheck'], geminiWebSeat: ['ready', 'watch', 'run', 'stop', 'steer'], geminiWebImageTray: ['beginTurn', 'flushTurn', 'discardTurn', 'forget'], seatStream: ['cursor', 'ingest', 'displayFromStream', 'harnessIdentity'],
-    localSeatMcp: ['internalPort', 'callBridgeEnabled'], openCode: ['creditEnabled', 'key', 'language', 'pluginFiles'], seatClones: ['stopBot', 'abortBotRemoval', 'removeBot'],
+    localSeatMcp: ['internalPort', 'callBridgeEnabled', 'codeMode'], openCode: ['creditEnabled', 'key', 'language', 'pluginFiles'], seatClones: ['stopBot', 'abortBotRemoval', 'removeBot'],
   }
   for (const [name, allowed] of Object.entries(groups))
     if (ports[name] && Object.keys(ports[name]).some(key => !allowed.includes(key))) throw failure('EXECUTION_PORTS_INVALID')
