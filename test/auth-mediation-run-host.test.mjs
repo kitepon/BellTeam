@@ -100,6 +100,22 @@ test('core: a survive item goes to the run host (no fallback), a stop or revoke 
   store.policy.units[UNIT].grants = []; ended.push({ item: 'run cloudflared', holder: sent[0].holder, at: '2026-12-07T00:00:00.000Z', summary: { exit: 0, reason: 'exit' } })
   stops.length = 0; await core.reconcileRuns()
   assert.deepEqual(stops, ['run cloudflared']); const endLine = lines.find(l => l.outcome === 'run-ended'); assert.equal(endLine.item, 'run cloudflared'); assert.equal(endLine.via, 'run-host'); assert.equal(endLine.exit, 0)
+  // a revoke stops the host's run only when its holder lost the grant; a host that cannot be listed gets the stop anyway
+  store.write = async p => { store.policy = p }
+  const revoke = async unit => { stops.length = 0; await core.admin('bot-x', 'revoke', { unit, command: 'run cloudflared' }); await new Promise(r => setTimeout(r, 20)); return stops }
+  store.policy.units[UNIT].grants = [{ command: 'run cloudflared' }]
+  assert.deepEqual(await revoke('/home/kite/other'), [])
+  assert.deepEqual(await revoke(UNIT), ['run cloudflared'])
+  runHost.list = async () => { throw new Error('RUN_HOST_VERSION') }
+  assert.deepEqual(await revoke('/home/kite/other'), ['run cloudflared'])
+  // a flush of everything reaches the hosted runs too; an import ends the ones it stops
+  runHost.list = async () => live
+  const admin = async (verb, args) => { stops.length = 0; await core.admin('bot-x', verb, args); await new Promise(r => setTimeout(r, 20)); return stops }
+  assert.deepEqual(await admin('flush', {}), ['run cloudflared'])
+  store.policy.units[UNIT].grants = [{ command: 'run cloudflared' }]
+  assert.deepEqual(await admin('import', { host: 'main-server', policy: { bots: [] } }), [])
+  assert.deepEqual(await admin('import', { host: 'main-server', policy: { bots: [], stopped: ['run cloudflared'] } }), ['run cloudflared'])
+  store.policy.stopped = []
   const none = createAuthCore({ store, items, audit: l => lines.push(l), roots: () => ({}) })
   store.policy.units[UNIT].grants = [{ command: 'run cloudflared' }]
   assert.equal((await none.run({ name: 'cloudflared', via: 'host-socket', cwd: UNIT, unit: UNIT, stream: '/s/runs/z.sock' })).outcome, 'error') // no run host configured: refused, never run inside the child

@@ -27,8 +27,12 @@ const REFUSALS = { stopped: 'This command is stopped by the operator.', denied: 
 
 // store: {read, write}; items: createItemCache; audit: line => Promise; roots: () => {botId: absoluteRoot}.
 export function createAuthCore({ directEntry: entryDeps = null, store, items: itemCache, tokenState = null, runner = startRun, runHost = null, audit, roots, now = () => new Date(), realpath = fsRealpath, fetchImpl = fetch, httpIdleMs, mailConnect, imapConnect, vendorHost = () => Promise.reject(Object.assign(new Error('VENDOR_HOST'), { sent: false })) }) {
-  // A flush (stop, revoke, flush, a new token) also drops the OAuth tokens the http op keeps in memory: the key is a hash of the item, so all of them go (cost: one new token).
-  const items = { ...itemCache, get: (...a) => itemCache.get(...a), flush: name => { itemCache.flush(name); forgetTokens(); stopRuns(name); void runHost?.stop(name).catch(() => {}) } }
+  // A flush (stop, flush) and every policy change also drop the OAuth tokens the http op keeps in memory: the key is a hash of the item, so all of them go (cost: one new token).
+  const items = { ...itemCache, get: (...a) => itemCache.get(...a), drop: name => { itemCache.flush(name); forgetTokens() }, flush: name => { items.drop(name); stopRuns(name); void stopHosted(name).catch(() => {}) } }
+  // A flush of everything names no item, and the run host takes one item per stop: ask it what lives.
+  const stopHosted = async name => { if (!runHost) return; for (const item of name ? [name] : (await runHost.list()).map(live => live.item)) await runHost.stop(item) }
+  // Does the caller who started a run still hold the grant? The one judgement of a revoke and of the run-host reconcile.
+  const holds = (policy, holder, item, at) => { let h = null; try { h = JSON.parse(holder) } catch {} return !!h?.caller && authorize(policy, h.caller, item, h.cwd, at) === 'granted' }
   // An audit failure never refuses a request (the diagnostic is the caller's); it is swallowed here by design.
   // A held item is marked in the audit only (the answer keeps cache 'hit'); op_class says why it was held.
   const record = ({ held, ...rec }, outcome, extra = {}) => { void Promise.resolve(audit({ ...rec, outcome, ...extra, ...(held ? { cache: 'stale', op_class: held } : {}) })).catch(() => {}) }
@@ -116,7 +120,10 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     else if (verb === 'import') { const out = importV1(policy, args.policy, args.host); Object.assign(policy, out.policy); result = { count: out.count } }
     else return { outcome: 'error', error: 'Unknown verb.' }
     await store.write(policy)
-    if (args.command) items.flush(args.command)
+    // Live runs end by the verb (README F9): stop ends all of the command's, revoke only those whose caller lost the grant, grant and resume none.
+    if (verb === 'stop') items.flush(args.command)
+    else if (verb === 'import') { items.drop(); endRevoked(policy) } // an import can stop commands and narrow grants of any item
+    else if (args.command) { items.drop(args.command); if (verb === 'revoke') endRevoked(policy, args.command) }
     record(base(), verb, { target: args.bot ?? args.unit ?? (args.device && entryKey(args)), expires: args.expires, grant_cwd: args.cwd, decision, entry: verb === 'entry.set' ? policy.entry : undefined })
     return { outcome: 'ok', ...result }
   }
@@ -213,19 +220,28 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
     const found = await readItem(rec, item, policy.vault, policy.cache_seconds)
     if (!found?.fields) return unread(rec, found)
     try {
-      const plan = planRun(found.fields)
+      const plan = planRun(found.fields), holder = JSON.stringify({ caller, cwd: request.cwd ?? request.unit })
       if (plan.survive) { // README F25: the run lives in the run host, outside the Body's lifecycle; no fallback into the child (that would put it back into the Body's lifecycle silently)
         if (!runHost) throw refuse('The run host is not configured.')
         await reconcileRuns()
         const fields = Object.fromEntries(Object.entries(found.fields).filter(([label]) => label.startsWith('run_')))
-        const out = await runHost.run({ item, fields, stream: request.stream, holder: JSON.stringify({ caller, cwd: request.cwd ?? request.unit }) })
+        const out = await runHost.run({ item, fields, stream: request.stream, holder })
         record(rec, 'granted', { cache: found.hit ? 'hit' : 'miss', run: out.outcome })
         return { outcome: 'granted' }
       }
-      await runner(plan, { item, stream: request.stream, onEnd: end => record({ ...rec, request_id: randomUUID() }, 'run-ended', end) })
+      await runner(plan, { item, stream: request.stream, holder, onEnd: end => record({ ...rec, request_id: randomUUID() }, 'run-ended', end) })
       record(rec, 'granted', { cache: found.hit ? 'hit' : 'miss' })
       return { outcome: 'granted' }
     } catch (error) { record(rec, 'error', { cache: found.hit ? 'hit' : 'miss' }); return { outcome: 'error', error: error?.code === 'RUN_REFUSED' ? error.message : 'The run failed.' } }
+  }
+  // Ends the live runs (of one item, or of all) whose caller no longer holds the grant. The host holds one caller's survive run per item (attachRun), so its stop by item is exact.
+  function endRevoked(policy, item) {
+    const at = now().getTime()
+    stopRuns(item, (holder, ran) => !holds(policy, holder, ran, at))
+    if (runHost) void (async () => {
+      try { for (const live of await runHost.list()) if ((!item || live.item === item) && !holds(policy, live.holder, live.item, at)) await runHost.stop(live.item) }
+      catch { for (const name of item ? [item] : policy.stopped) await runHost.stop(name) } // a host that cannot be listed (RUN_HOST_VERSION) still takes a stop: a revoke is never lost
+    })().catch(() => {})
   }
   // Survive runs (F25) live on without the child. Each time the child serves a run, and once at its start: write the host's end records into the audit, and stop every live run whose
   // holder no longer holds a grant (a revoke or stop made while the child was away takes effect at the first moment the child can decide).
@@ -235,8 +251,7 @@ export function createAuthCore({ directEntry: entryDeps = null, store, items: it
       for (const ended of await runHost.drain()) { let h = {}; try { h = JSON.parse(ended.holder) } catch {} record({ time: ended.at, request_id: randomUUID(), caller: h.caller ? callerKey(h.caller) : null, item: ended.item, via: 'run-host', cwd: h.cwd }, 'run-ended', ended.summary) }
       const policy = await store.read(), at = now().getTime()
       for (const live of await runHost.list()) {
-        let h = null; try { h = JSON.parse(live.holder) } catch {}
-        if (!h?.caller || authorize(policy, h.caller, live.item, h.cwd, at) !== 'granted') await runHost.stop(live.item)
+        if (!holds(policy, live.holder, live.item, at)) await runHost.stop(live.item)
       }
     } catch {}
   }
