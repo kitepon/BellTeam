@@ -144,3 +144,34 @@ Matching Blue's `seat-clones/README.md` §11.4–11.6:
 | Old `usage` (returns only `{ enabled, epoch, apiKey }`) | Shared client treats TypeSafe as the sole provider, `roomRouting: enabled`, `cloneOffload: false` |
 | Old `seat-clones` (no `p_clone_launch`) | Stage 3 gets unavailable/error and falls through cleanly to normal main-seat dispatch |
 | New `seat-clones` with old `conversation` (no `deliverCloneReport` / `returnOffloadedDm`) | Per Blue §11.8, `seat-clones` keeps `pending = true` and retries on 60 s `tick` until upgraded |
+
+## 6. Public decision port `p_decision` (connection AI check)
+
+Design for `feat-lattice-connection-ai-check-20270102/d2-n102-conversation-design`. Flow: [module.c4](module.c4) view `conversation_e_decision_port`. The question texts and the truth table belong to `lattice`; the IPC effect `routing.decide` belongs to `integration`.
+
+**Holder.** The port is `decide` of the one instance that the Body parent makes with `createConversationRouting` (`src/conversation-services.mjs`) and already shares with room routing and DM offload. No second instance, no new wrapper. `integration` hands only `decide` to the `lattice` side; keys, `changed` and `withRouting` are not part of the port.
+
+**Input.** `decide(null, { state, questions, timeoutMs, feature })`
+
+| Field | Rule |
+| --- | --- |
+| first argument | caller context passed to the settings read; the Body read ignores it, pass `null` |
+| `state` | string or JSON-serializable object |
+| `questions` | `{ id: question }`; `noul`: `{ type, instructions, criteria: { true, false } }`, `choice`: `{ type, instructions, criteria: { optionId: text } }` |
+| `timeoutMs` | positive integer, per provider attempt (default 1500). With fallback one call can take twice this plus the settings read |
+| `feature` | `'connectionCheck'` for this consumer. `integration` sets it; the child does not choose it |
+
+**Output.** `{ answers: { id: { noul } | { choice } }, provider, fallback }`, or `{ unavailable: true, reason, lastErrorCode }` when routing is disabled, the feature is off, no key is configured, or every provider failed or is cooling down. `noul` is checked to be a finite number; the range is not checked.
+
+**Errors and fail-open.** Provider failures never throw. `decide` does throw for a settings read that fails or is malformed (`CONVERSATION_ROUTING_INPUT_INVALID`), a settings save during the call (`CONVERSATION_ROUTING_STALE`), and an unsupported question or timeout. The caller of the port treats every throw as `unavailable` and lets the work continue; `integration` validates the question shape and `timeoutMs` at its IPC boundary.
+
+**Feature flag.** `normalizeRead` accepts `features.connectionCheck` as an optional boolean: omitted (older settings, and the legacy one-key shape) means `true`; any other type is `CONVERSATION_ROUTING_INPUT_INVALID`. `enabled: false` still wins.
+
+**Shared failover and cooldown.** `routing-provider.machine.json` runs once per provider in the one instance and has no feature dimension, so `roomRouting`, `cloneOffload` and `connectionCheck` share cooldown, priority and the runtime status of `readRoutingRuntime()`. A `429` caused by a daily scan therefore also moves room routing to the other provider; `lattice` keeps its scan concurrency bounded.
+
+**Two corrections that `b2-n102-conversation-impl` carries, needed once a background consumer shares the instance:**
+
+1. A success that arrives while the provider is `coolingDown` (a request sent before another call got `429`/`402`/auth) must leave the cooldown as it is, as the machine draws it. Today the code zeroes `cooldownUntilMs` and the next call leaves the cooldown early (reproduced on `909b5329`).
+2. A call whose feature is off while routing is enabled returns `unavailable` without overwriting the runtime status. Today it sets `inactive`, so a switched-off feature would hide the status of the features in use.
+
+**Focused tests for b2:** omitted / `false` / non-boolean `connectionCheck`, shared cooldown across two features, the two corrections above.
