@@ -19,6 +19,8 @@
   "component.diagnostics.description": "Sammelt von Funktionen gemeldete Probleme und hält sie für die Untersuchung fest.",
   "component.work-graph.name": "Beziehungsdiagramm",
   "component.work-graph.description": "Macht aus den arbeitenden Mitgliedern und den Anfragen zwischen Bots Diagrammdaten.",
+  "component.diagram-view.name": "Diagramm-Tab",
+  "component.diagram-view.description": "Liefert dem Diagramm-Tab eines Plans Entwurfsdiagramme mit markiertem Arbeitsfortschritt.",
   "component.lattice.name": "Lattice-Ablaufplan",
   "component.lattice.description": "Speichert den Ablaufplan jedes Projekts und liefert ihn an die Werkzeuge der Sitzungen und die Oberfläche der App.",
   "component.approval-box-extension.name": "Approval-Box-Erweiterung",

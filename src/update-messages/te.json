@@ -19,6 +19,8 @@
   "component.diagnostics.description": "ఫీచర్‌లు నివేదించిన సమస్యలను సేకరించి, పరిశోధన కోసం నమోదు చేస్తుంది.",
   "component.work-graph.name": "సంబంధ చిత్రం",
   "component.work-graph.description": "పనిలో ఉన్న సభ్యులు, Bot‌ల మధ్య అభ్యర్థనలను చిత్ర డేటాగా అందిస్తుంది.",
+  "component.diagram-view.name": "రేఖాచిత్రాల ట్యాబ్",
+  "component.diagram-view.description": "చార్ట్ రేఖాచిత్రాల ట్యాబ్‌కు పని పురోగతి గుర్తించిన డిజైన్ రేఖాచిత్రాలను అందిస్తుంది.",
   "component.lattice.name": "Lattice ప్రాసెస్ చార్ట్",
   "component.lattice.description": "ప్రాజెక్ట్ వారీగా ప్రాసెస్ చార్ట్‌లను నిల్వ చేసి, సీట్ టూల్స్‌కు, యాప్ స్క్రీన్‌లకు అందిస్తుంది.",
   "component.approval-box-extension.name": "Approval Box పొడిగింపు",

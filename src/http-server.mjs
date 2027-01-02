@@ -12,6 +12,7 @@ import { createScheduleApi } from './http-schedule-api.mjs'
 import { createConversationApi } from './http-conversation-api.mjs'
 import { createGoalApi } from './http-goal-api.mjs'
 import { createWorkGraphApi } from './work-graph/http-api.mjs'
+import { createDiagramViewApi } from './diagram-view/http-api.mjs'
 import { createLatticeApi } from './lattice/http-api.mjs'
 import { createApprovalsApi } from './approval-box-extension/http-api.mjs'
 import { createAccountsApi } from './http-accounts-api.mjs'
@@ -47,7 +48,7 @@ export { EVENT_KEEPALIVE_MS, MESSAGE_EVENT_WINDOW_MS }
 // 手前の中継（cloudflaredの既定90秒）より長く保つ。
 export const KEEP_ALIVE_TIMEOUT_MS = 125000
 
-export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, messenger, store, transport, memory, ownerProfile, assets, models = new LiveModelCatalog(), scheduler = null, userRules = null, characterSheets = null, diagnostics = null, rosterRuntime = () => null, secretRequests = null, ownerQuestions = null, machineStream = null, ownerSecretGuide = null, notifications = null, subscriptions = null, settings = null, onboarding = null, harnessAuth = null, aiControl = null, administration = null, beforeRestart = null, goals = null, webGatewayControl = null, notificationsReleaseControl = null, updateCenter = null, containerMemoryControl = null, workGraph = null, lattice = null, approvals = null, accounts = null, membersAuthorization = null, usageAssembly = null, readRoutingRuntime = null, conversationAssembly = null, backgroundSummary = null, homeFront, deviceRoles, authMode = () => 'cloudflare', internal = false, seatMcp = null, seatClones = null, cloneSeat = null, terminals = () => null, runningExclusions = () => null, ratchetRules = createRatchetRulesPort(), mcpInventory = null, seatApprovals = null, workspace = null, browser = null, retention = null, providerIngress = null, eventKeepalive = EVENT_KEEPALIVE_MS, messageEventWindow = MESSAGE_EVENT_WINDOW_MS, writeLog = line => process.stderr.write(line) }) {
+export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, messenger, store, transport, memory, ownerProfile, assets, models = new LiveModelCatalog(), scheduler = null, userRules = null, characterSheets = null, diagnostics = null, rosterRuntime = () => null, secretRequests = null, ownerQuestions = null, machineStream = null, ownerSecretGuide = null, notifications = null, subscriptions = null, settings = null, onboarding = null, harnessAuth = null, aiControl = null, administration = null, beforeRestart = null, goals = null, webGatewayControl = null, notificationsReleaseControl = null, updateCenter = null, containerMemoryControl = null, workGraph = null, diagramView = null, lattice = null, approvals = null, accounts = null, membersAuthorization = null, usageAssembly = null, readRoutingRuntime = null, conversationAssembly = null, backgroundSummary = null, homeFront, deviceRoles, authMode = () => 'cloudflare', internal = false, seatMcp = null, seatClones = null, cloneSeat = null, terminals = () => null, runningExclusions = () => null, ratchetRules = createRatchetRulesPort(), mcpInventory = null, seatApprovals = null, workspace = null, browser = null, retention = null, providerIngress = null, eventKeepalive = EVENT_KEEPALIVE_MS, messageEventWindow = MESSAGE_EVENT_WINDOW_MS, writeLog = line => process.stderr.write(line) }) {
 
   if (typeof authorize !== 'function') throw new Error('BELLTEAM_AUTHORIZER_REQUIRED')
   // SK07: execution's live fork registry; engines without it have no forks.
@@ -85,6 +86,8 @@ export function createBellTeamServer({ bots, rooms, roomMessenger, authorize, me
     createSeatRequestApi({ machineStream, internal }),
     createSeatApprovalsApi({ seatApprovals, internal }),
     createWorkGraphApi({ facade: workGraph, internal }),
+    // Before the lattice API: its chart pattern does not match /diagram/events.
+    createDiagramViewApi({ facade: diagramView, internal }),
     createLatticeApi({ facade: lattice, internal }),
     ...(approvals ? [createApprovalsApi({ facade: approvals, internal })] : []),
     createAccountsApi({ accounts, internal }),

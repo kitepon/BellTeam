@@ -19,6 +19,8 @@
   "component.diagnostics.description": "फीचर्सनी कळवलेल्या समस्या गोळा करून तपासासाठी नोंदवते.",
   "component.work-graph.name": "संबंध आकृती",
   "component.work-graph.description": "काम करत असलेले सदस्य आणि Bot मधील विनंत्या आकृतीच्या डेटाच्या स्वरूपात पोहोचवते.",
+  "component.diagram-view.name": "आकृती टॅब",
+  "component.diagram-view.description": "चार्टच्या आकृती टॅबला कामाची प्रगती दर्शवलेल्या रचना आकृत्या पुरवते.",
   "component.lattice.name": "Lattice प्रक्रिया तक्ता",
   "component.lattice.description": "प्रकल्पानुसार प्रक्रिया तक्ते साठवून सीटच्या साधनांपर्यंत आणि अ‍ॅपच्या स्क्रीनपर्यंत पोहोचवते.",
   "component.approval-box-extension.name": "Approval Box विस्तार",

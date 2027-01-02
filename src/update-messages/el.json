@@ -19,6 +19,8 @@
   "component.diagnostics.description": "Συγκεντρώνει προβλήματα που αναφέρουν οι λειτουργίες και τα καταγράφει για διερεύνηση.",
   "component.work-graph.name": "Χάρτης σχέσεων",
   "component.work-graph.description": "Μετατρέπει τα μέλη που εργάζονται και τα αιτήματα μεταξύ Bot σε δεδομένα διαγράμματος.",
+  "component.diagram-view.name": "Καρτέλα διαγραμμάτων",
+  "component.diagram-view.description": "Παρέχει στην καρτέλα διαγραμμάτων ενός πλάνου σχεδιαστικά διαγράμματα με σημειωμένη την πρόοδο της εργασίας.",
   "component.lattice.name": "Πρόγραμμα εργασιών Lattice",
   "component.lattice.description": "Αποθηκεύει το πρόγραμμα εργασιών κάθε έργου και το παραδίδει στα εργαλεία των συνεδριών και στις οθόνες της εφαρμογής.",
   "component.approval-box-extension.name": "Επέκταση Approval Box",

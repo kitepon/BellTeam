@@ -19,6 +19,8 @@
   "component.diagnostics.description": "அம்சங்கள் தெரிவித்த சிக்கல்களைச் சேகரித்து ஆய்வுக்காகப் பதிவு செய்கிறது.",
   "component.work-graph.name": "தொடர்பு வரைபடம்",
   "component.work-graph.description": "பணியில் உள்ள உறுப்பினர்களுக்கும் Bot-களுக்கும் இடையிலான கோரிக்கைகளை வரைபடத் தரவாக மாற்றி வழங்குகிறது.",
+  "component.diagram-view.name": "வரைபடத் தாவல்",
+  "component.diagram-view.description": "அட்டவணையின் வரைபடத் தாவலுக்கு வேலையின் முன்னேற்றம் குறிக்கப்பட்ட வடிவமைப்பு வரைபடங்களை வழங்குகிறது.",
   "component.lattice.name": "Lattice பணிப்பட்டியல்",
   "component.lattice.description": "ஒவ்வொரு திட்டத்தின் பணிப்பட்டியலைச் சேமித்து, அமர்வின் கருவிகளுக்கும் செயலித் திரைக்கும் வழங்குகிறது.",
   "component.approval-box-extension.name": "Approval Box நீட்டிப்பு",

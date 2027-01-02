@@ -19,6 +19,8 @@
   "component.diagnostics.description": "फ़ीचर द्वारा बताई गई समस्याएँ इकट्ठा करके जाँच के लिए दर्ज करता है।",
   "component.work-graph.name": "संबंध मानचित्र",
   "component.work-graph.description": "काम कर रहे सदस्यों और Bot के बीच के अनुरोधों को आरेख के डेटा में बदलकर पहुँचाता है।",
+  "component.diagram-view.name": "आरेख टैब",
+  "component.diagram-view.description": "चार्ट के आरेख टैब को काम की प्रगति के निशान वाले डिज़ाइन आरेख देता है।",
   "component.lattice.name": "Lattice कार्य-सारणी",
   "component.lattice.description": "हर प्रोजेक्ट की कार्य-सारणी सहेजकर सीट के टूल और ऐप की स्क्रीन तक पहुँचाता है।",
   "component.approval-box-extension.name": "Approval Box एक्सटेंशन",

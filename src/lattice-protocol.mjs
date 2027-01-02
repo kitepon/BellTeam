@@ -347,7 +347,7 @@ const phase = value => latticeObject(value, ['id', 'title']) && str(value.id) &&
 const member = value => latticeObject(value, ['botId', 'name', 'color', 'avatarVersion']) && Object.values(value).every(str)
 const counts = value => latticeObject(value, ['total', 'done', 'working', 'waiting', 'blocked'], ['connections']) && Object.values(value).every(count)
 const snapshot = value => latticeObject(value, ['schema', 'epoch', 'version', 'at', 'projectId', 'name', 'createdBy', 'coordinator', 'state', 'verifiedAt', 'degraded',
-  'members', 'cards', 'edges', 'waits'], ['phases', 'externals', 'history', 'focus']) && value.schema === 'bellteam.lattice-chart.v1' && str(value.epoch) && value.epoch.length > 0
+  'members', 'cards', 'edges', 'waits'], ['phases', 'externals', 'history', 'focus', 'diagrams']) && (value.diagrams === undefined || value.diagrams === true) && value.schema === 'bellteam.lattice-chart.v1' && str(value.epoch) && value.epoch.length > 0
   && Number.isInteger(value.version) && value.version >= 1 && str(value.at) && validId(value.projectId) && strOrNull(value.name) && strOrNull(value.createdBy)
   && typeof value.coordinator === 'boolean'
   && DISPLAY_STATES.includes(value.state) && strOrNull(value.verifiedAt) && list(value.degraded, item => ['lattice-read', 'members'].includes(item))

@@ -6,12 +6,13 @@ import { createRequire } from 'node:module'
 import { assertMembersStateCompatibility } from './members/state-compatibility.mjs'
 import { assertMemoryStateCompatibility } from './memory/state-compatibility.mjs'
 
-const moduleEntries = Object.freeze({ usage: 'usage-entry', diagnostics: 'diagnostics-entry', conversation: 'conversation-entry', 'work-graph': 'work-graph-entry', lattice: 'lattice-entry', 'approval-box-extension': 'approval-box-extension-entry', 'auth-mediation': 'auth-mediation-entry', 'seat-clones': 'seat-clones-entry' })
+const moduleEntries = Object.freeze({ usage: 'usage-entry', diagnostics: 'diagnostics-entry', conversation: 'conversation-entry', 'work-graph': 'work-graph-entry', lattice: 'lattice-entry', 'diagram-view': 'diagram-view-entry', 'approval-box-extension': 'approval-box-extension-entry', 'auth-mediation': 'auth-mediation-entry', 'seat-clones': 'seat-clones-entry' })
 const requireModule = createRequire(import.meta.url)
 export function assertBusinessModuleCompatibility(component, value) {
   // Resolve only the selected module so independent installations remain loadable.
   if (component === 'usage') return requireModule('./usage/state-compatibility.mjs').assertUsageStateCompatibility(value)
   if (component === 'diagnostics') return requireModule('./diagnostics-protocol.mjs').assertDiagnosticsStateCompatibility(value)
+  if (component === 'diagram-view') return requireModule('./diagram-view-protocol.mjs').assertDiagramViewStateCompatibility(value)
   if (component === 'work-graph') return requireModule('./work-graph-protocol.mjs').assertWorkGraphStateCompatibility(value)
   if (component === 'lattice') return requireModule('./lattice-protocol.mjs').assertLatticeStateCompatibility(value)
   if (component === 'approval-box-extension') return requireModule('./approval-box-extension-protocol.mjs').assertApprovalsStateCompatibility(value)
@@ -177,6 +178,6 @@ async function prepareRelease(component, versionId, { signal } = {}, executionCo
   signal?.throwIfAborted()
   return { versionId, appRoot: join(codeDirectory, 'payload'), protocolVersion: component === 'notifications' ? 2 : 1,
     sourceCommit: manifest.sourceCommit, platform: { os: manifest.runtime.os, arch: manifest.runtime.arch },
-    ...(['members', 'memory', 'usage', 'diagnostics', 'conversation', 'execution', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones'].includes(component) ? { stateCompatibility: manifest.runtime.stateCompatibility } : component === 'notifications' ? { stateSchema: 2 } : {}),
+    ...(['members', 'memory', 'usage', 'diagnostics', 'conversation', 'execution', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones', 'diagram-view'].includes(component) ? { stateCompatibility: manifest.runtime.stateCompatibility } : component === 'notifications' ? { stateSchema: 2 } : {}),
     ...(component === 'conversation' ? { stateSchema: null } : {}) }
 }

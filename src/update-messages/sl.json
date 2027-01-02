@@ -19,6 +19,8 @@
   "component.diagnostics.description": "Zbira težave, ki so jih prijavile funkcije, in jih zapiše za preiskavo.",
   "component.work-graph.name": "Diagram odnosov",
   "component.work-graph.description": "Zahteve med člani pri delu in Boti dostavlja kot podatke za diagram.",
+  "component.diagram-view.name": "Zavihek diagramov",
+  "component.diagram-view.description": "Zavihku diagramov v načrtu zagotavlja načrtovalske diagrame z označenim napredkom dela.",
   "component.lattice.name": "Delovni načrt Lattice",
   "component.lattice.description": "Hrani delovne načrte po projektih in jih dostavlja orodjem sej ter zaslonom aplikacije.",
   "component.approval-box-extension.name": "Razširitev Approval Box",

@@ -19,6 +19,8 @@
   "component.diagnostics.description": "Zbiera problémy nahlásené funkciami a zaznamenáva ich na vyšetrenie.",
   "component.work-graph.name": "Diagram vzťahov",
   "component.work-graph.description": "Doručuje požiadavky medzi pracujúcimi členmi a Botmi ako údaje pre diagram.",
+  "component.diagram-view.name": "Karta diagramov",
+  "component.diagram-view.description": "Poskytuje karte diagramov v pláne návrhové diagramy s vyznačeným postupom práce.",
   "component.lattice.name": "Plán práce Lattice",
   "component.lattice.description": "Ukladá plány práce podľa projektov a doručuje ich nástrojom relácií a obrazovkám aplikácie.",
   "component.approval-box-extension.name": "Rozšírenie Approval Box",

@@ -19,6 +19,8 @@
   "component.diagnostics.description": "Samlar problem som funktioner har rapporterat och sparar dem för utredning.",
   "component.work-graph.name": "Relationskarta",
   "component.work-graph.description": "Levererar förfrågningarna mellan medlemmar i arbete och Botar som kartdata.",
+  "component.diagram-view.name": "Diagramfliken",
+  "component.diagram-view.description": "Förser en plans diagramflik med designdiagram där arbetets förlopp är markerat.",
   "component.lattice.name": "Lattice-arbetsplan",
   "component.lattice.description": "Lagrar arbetsplaner per projekt och levererar dem till sessionernas verktyg och appens skärmar.",
   "component.approval-box-extension.name": "Approval Box-tillägg",

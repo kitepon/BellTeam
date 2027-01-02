@@ -19,6 +19,8 @@
   "component.diagnostics.description": "Collects problems reported by features and records them for investigation.",
   "component.work-graph.name": "Relationship map",
   "component.work-graph.description": "Turns requests between working members and Bots into diagram data.",
+  "component.diagram-view.name": "Diagrams tab",
+  "component.diagram-view.description": "Provides the Diagrams tab of a chart with design diagrams marked with work progress.",
   "component.lattice.name": "Lattice charts",
   "component.lattice.description": "Stores each project's chart and delivers it to the seats' tools and the app screens.",
   "component.approval-box-extension.name": "Approval Box extension",

@@ -19,6 +19,8 @@
   "component.diagnostics.description": "Mengumpul masalah yang dilaporkan ciri dan merekodkannya untuk siasatan.",
   "component.work-graph.name": "Peta Hubungan",
   "component.work-graph.description": "Menukar permintaan antara ahli dan Bot yang sedang bekerja kepada data rajah.",
+  "component.diagram-view.name": "Tab rajah",
+  "component.diagram-view.description": "Membekalkan rajah reka bentuk bertanda kemajuan kerja kepada tab rajah pada carta.",
   "component.lattice.name": "Jadual Kerja Lattice",
   "component.lattice.description": "Menyimpan jadual kerja setiap projek dan menyampaikannya ke alat sesi serta skrin aplikasi.",
   "component.approval-box-extension.name": "Sambungan Approval Box",

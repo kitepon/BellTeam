@@ -19,6 +19,8 @@
   "component.diagnostics.description": "Збирає проблеми, про які повідомили функції, і записує їх для розслідування.",
   "component.work-graph.name": "Схема зв’язків",
   "component.work-graph.description": "Перетворює працюючих учасників і запити між Bot на дані для схеми.",
+  "component.diagram-view.name": "Вкладка діаграм",
+  "component.diagram-view.description": "Передає на вкладку діаграм плану проєктні діаграми з позначками про хід роботи.",
   "component.lattice.name": "План робіт Lattice",
   "component.lattice.description": "Зберігає план робіт за проєктами й доставляє його інструментам сесій та екранам застосунку.",
   "component.approval-box-extension.name": "Розширення Approval Box",

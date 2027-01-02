@@ -19,6 +19,8 @@
   "component.diagnostics.description": "ਫੀਚਰਾਂ ਵੱਲੋਂ ਦੱਸੀਆਂ ਸਮੱਸਿਆਵਾਂ ਇਕੱਠੀਆਂ ਕਰ ਕੇ ਜਾਂਚ ਲਈ ਦਰਜ ਕਰਦਾ ਹੈ।",
   "component.work-graph.name": "ਸਬੰਧ ਚਿੱਤਰ",
   "component.work-graph.description": "ਕੰਮ ਕਰ ਰਹੇ ਮੈਂਬਰਾਂ ਅਤੇ Bot ਵਿਚਕਾਰ ਬੇਨਤੀਆਂ ਨੂੰ ਚਿੱਤਰ ਦੇ ਡਾਟਾ ਵਜੋਂ ਪਹੁੰਚਾਉਂਦਾ ਹੈ।",
+  "component.diagram-view.name": "ਚਿੱਤਰ ਟੈਬ",
+  "component.diagram-view.description": "ਚਾਰਟ ਦੇ ਚਿੱਤਰ ਟੈਬ ਨੂੰ ਕੰਮ ਦੀ ਤਰੱਕੀ ਵਾਲੇ ਡਿਜ਼ਾਈਨ ਚਿੱਤਰ ਦਿੰਦਾ ਹੈ।",
   "component.lattice.name": "Lattice ਪ੍ਰਕਿਰਿਆ ਚਾਰਟ",
   "component.lattice.description": "ਪ੍ਰੋਜੈਕਟ ਅਨੁਸਾਰ ਪ੍ਰਕਿਰਿਆ ਚਾਰਟ ਸੰਭਾਲ ਕੇ ਸੀਟ ਦੇ ਟੂਲਾਂ ਅਤੇ ਐਪ ਦੀਆਂ ਸਕ੍ਰੀਨਾਂ ਤੱਕ ਪਹੁੰਚਾਉਂਦਾ ਹੈ।",
   "component.approval-box-extension.name": "Approval Box ਐਕਸਟੈਂਸ਼ਨ",

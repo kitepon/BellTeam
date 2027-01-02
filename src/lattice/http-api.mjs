@@ -98,7 +98,8 @@ export function createLatticeApi({ facade, internal, heartbeatMs = 15000 }) {
     // Snapshots pushed while the first one is read are held, then sent if newer than it.
     let held = [], last = null, heartbeat, closed = false
     const push = snapshot => {
-      if (last && snapshot.epoch === last.epoch && snapshot.version <= last.version) return
+      // A repository bound or unbound moves no version, only `diagrams`.
+      if (last && snapshot.epoch === last.epoch && (snapshot.version < last.version || snapshot.version === last.version && snapshot.diagrams === last.diagrams)) return
       last = snapshot
       response.write(`event: snapshot\ndata: ${JSON.stringify(snapshot)}\n\n`)
     }

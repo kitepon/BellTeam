@@ -264,6 +264,22 @@ BUSINESS_FILES = {
         'src/work-graph/core.mjs',
         'src/work-graph/projection.mjs',
     )},
+    'diagram-view': {'payload/' + name for name in (
+        'package-lock.json',
+        'package.json',
+        'src/diagram-view-dispatcher.mjs',
+        'src/diagram-view-entry.mjs',
+        'src/diagram-view-ipc.mjs',
+        'src/diagram-view-locks.mjs',
+        'src/diagram-view-protocol.mjs',
+        'src/diagram-view/core.mjs',
+        'src/diagram-view/layout.mjs',
+        'src/diagram-view/marks.mjs',
+        'src/module-ipc-call.machine.json',
+        'src/module-ipc.mjs',
+        'src/module-locks.mjs',
+        'src/module-streams.mjs',
+    )},
     # package/lock come from distribution/lattice (module_artifact_package.py), not the body's root.
     'lattice': {'payload/' + name for name in (
         'package-lock.json',
@@ -544,6 +560,7 @@ BUSINESS_STATE = {
     'usage': dict(settingsFeatures=['routing','callBridge','cloudflare','diagnostics','notifications','thinkingDisplay','openCodeCredit'], onboardingSchema='bellteam.onboarding.v1', subscriptionSchema='bellteam.subscription.v1', requestEncoding='json-files', secretEncoding='stored-or-private-reference-v2', handoffSchema='bellteam.usage-volatile.v1'),
     'diagnostics': dict(diagnostics='unversioned-rows-array', investigations='optional-fingerprint-map'),
     'work-graph': dict(state='none'),
+    'diagram-view': dict(state='none'),
     'lattice': dict(state='none'),
     'approval-box-extension': dict(state='none'),
     'auth-mediation': dict(state='policy-v2'),
@@ -573,7 +590,7 @@ def validate_memory_state(value):
 
 
 def contract(component):
-    require(component in ('web-gateway', 'notifications', 'members', 'memory', 'usage', 'diagnostics', 'execution', 'conversation', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones'), 'MODULE_COMPONENT_INVALID')
+    require(component in ('web-gateway', 'notifications', 'members', 'memory', 'usage', 'diagnostics', 'execution', 'conversation', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones', 'diagram-view'), 'MODULE_COMPONENT_INVALID')
     entry = 'payload/src/execution-dispatcher.mjs' if component == 'execution' else 'payload/src/run-memory-runtime.mjs' if component == 'memory' else ENTRY if component == 'web-gateway' else f'payload/src/{component}-entry.mjs'
     runtime = dict(os='linux', nodeMajor=26, parentProtocol=1)
     # Install accepts the module's own signed file list; only the public entry contract is fixed here.

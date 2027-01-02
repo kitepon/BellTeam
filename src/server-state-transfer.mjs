@@ -475,7 +475,7 @@ export async function migrateServerState({ root, direction, privateRoot = join(r
 
 // container-update.md "Removal of old module releases": move aside only, module-installer deletes later.
 export const releaseComponents = ['web-gateway', 'notifications', 'members', 'memory', 'usage', 'diagnostics', 'execution',
-  'conversation', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones']
+  'conversation', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones', 'diagram-view']
 const releaseName = /^[a-f0-9]{64}$/u
 const unreadableRecord = () => failure('MODULE_RELEASE_RECORD_INVALID')
 

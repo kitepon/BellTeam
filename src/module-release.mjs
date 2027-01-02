@@ -6,6 +6,7 @@ const validators = Object.freeze({
   conversation: value => assertBusinessModuleCompatibility('conversation', value),
   'work-graph': value => assertBusinessModuleCompatibility('work-graph', value),
   lattice: value => assertBusinessModuleCompatibility('lattice', value),
+  'diagram-view': value => assertBusinessModuleCompatibility('diagram-view', value),
   'approval-box-extension': value => assertBusinessModuleCompatibility('approval-box-extension', value),
   'auth-mediation': value => assertBusinessModuleCompatibility('auth-mediation', value),
   'seat-clones': value => assertBusinessModuleCompatibility('seat-clones', value),

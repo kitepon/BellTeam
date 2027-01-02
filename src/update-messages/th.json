@@ -19,6 +19,8 @@
   "component.diagnostics.description": "รวบรวมปัญหาที่ฟีเจอร์รายงานและบันทึกไว้เพื่อการตรวจสอบ",
   "component.work-graph.name": "แผนผังความสัมพันธ์",
   "component.work-graph.description": "แปลงคำขอระหว่างสมาชิกกับ Bot ที่กำลังทำงานเป็นข้อมูลแผนภาพ",
+  "component.diagram-view.name": "แท็บแผนภาพ",
+  "component.diagram-view.description": "ส่งแผนภาพการออกแบบที่ทำเครื่องหมายความคืบหน้าของงานให้แท็บแผนภาพของผังงาน",
   "component.lattice.name": "ตารางงาน Lattice",
   "component.lattice.description": "เก็บตารางงานของแต่ละโปรเจกต์ และส่งไปยังเครื่องมือของเซสชันและหน้าจอแอป",
   "component.approval-box-extension.name": "ส่วนขยาย Approval Box",

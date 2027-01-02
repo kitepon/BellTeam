@@ -19,6 +19,8 @@
   "component.diagnostics.description": "Reúne os problemas comunicados pelas funcionalidades e regista-os para investigação.",
   "component.work-graph.name": "Mapa de relações",
   "component.work-graph.description": "Transforma os membros em atividade e os pedidos entre Bots em dados de diagrama.",
+  "component.diagram-view.name": "Separador de diagramas",
+  "component.diagram-view.description": "Fornece ao separador de diagramas de um plano os diagramas de conceção com o progresso do trabalho assinalado.",
   "component.lattice.name": "Plano de trabalho Lattice",
   "component.lattice.description": "Guarda o plano de trabalho de cada projeto e o entrega às ferramentas das sessões e às ecrãs do aplicação.",
   "component.approval-box-extension.name": "Extensão do Approval Box",

@@ -19,6 +19,8 @@
   "component.diagnostics.description": "Kerää ominaisuuksien ilmoittamat ongelmat ja tallentaa ne selvitystä varten.",
   "component.work-graph.name": "Suhdekartta",
   "component.work-graph.description": "Muuttaa työskentelevät jäsenet ja Bottien väliset pyynnöt kaavion tiedoiksi.",
+  "component.diagram-view.name": "Kaaviot-välilehti",
+  "component.diagram-view.description": "Toimittaa suunnitelman Kaaviot-välilehdelle suunnittelukaaviot, joihin työn eteneminen on merkitty.",
   "component.lattice.name": "Lattice-työaikataulu",
   "component.lattice.description": "Säilyttää kunkin projektin työaikataulun ja toimittaa sen istuntojen työkaluille ja sovelluksen näkymille.",
   "component.approval-box-extension.name": "Approval Box -laajennus",

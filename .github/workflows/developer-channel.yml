@@ -100,6 +100,12 @@ jobs:
     uses: ./.github/workflows/publish-work-graph.yml
     permissions: { contents: read, id-token: write, attestations: write }
 
+  diagram-view:
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.components), 'diagram-view')
+    uses: ./.github/workflows/publish-diagram-view.yml
+    permissions: { contents: read, id-token: write, attestations: write }
+
   lattice:
     needs: plan
     if: contains(fromJSON(needs.plan.outputs.components), 'lattice')
@@ -125,7 +131,7 @@ jobs:
     permissions: { contents: read, id-token: write, attestations: write }
 
   publish:
-    needs: [plan, container, web-gateway, notifications, members, memory, usage, diagnostics, execution, conversation, work-graph, lattice, approval-box-extension, auth-mediation, seat-clones]
+    needs: [plan, container, web-gateway, notifications, members, memory, usage, diagnostics, execution, conversation, work-graph, lattice, approval-box-extension, auth-mediation, seat-clones, diagram-view]
     # A failed or skipped build does not hold the others back; with no successful build there is nothing to publish.
     if: >-
       ${{ !cancelled() && needs.plan.result == 'success' && (
@@ -142,7 +148,8 @@ jobs:
       needs['lattice'].result == 'success' ||
       needs['approval-box-extension'].result == 'success' ||
       needs['auth-mediation'].result == 'success' ||
-      needs['seat-clones'].result == 'success') }}
+      needs['seat-clones'].result == 'success' ||
+      needs['diagram-view'].result == 'success') }}
     uses: ./.github/workflows/publish-update-catalog.yml
     permissions: { contents: write, id-token: write, attestations: write, packages: write }
     with:

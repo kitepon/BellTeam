@@ -30,7 +30,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
   startPaused = false, restoreAfterRestart = async () => {}, exchangeMutex = null, spawnProcess = spawn, requestWaitMs = REQUEST_ADMISSION_WAIT_MS,
   // Optional (lattice): which calls only read. They keep the old child while writes drain and are sent again if it is retired under them.
   readOnly = null, abandonOnClose = null, killGroup = pid => process.kill(-pid, 'SIGKILL') }) {
-  if (!['conversation', 'usage', 'diagnostics', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones'].includes(component) || typeof root !== 'string'
+  if (!['conversation', 'usage', 'diagnostics', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones', 'diagram-view'].includes(component) || typeof root !== 'string'
     || typeof createChannel !== 'function' || typeof prepareRelease !== 'function' || typeof validateReady !== 'function'
     || component !== 'diagnostics' && investigationsFile !== null
     || startPaused && component !== 'usage'
@@ -240,8 +240,8 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
     try {
       markStage('channel')
       target.channel = createChannel(child, { generation: nextGeneration })
-      // work-graph, lattice and approval-box-extension effects run only inside their root calls, which waitActive already drains.
-      if (!['diagnostics', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones'].includes(component) && typeof target.channel.drainIncoming !== 'function') throw fail('CHANNEL_INVALID')
+      // work-graph, lattice, diagram-view and approval-box-extension effects run only inside their root calls, which waitActive already drains.
+      if (!['diagnostics', 'work-graph', 'lattice', 'approval-box-extension', 'auth-mediation', 'seat-clones', 'diagram-view'].includes(component) && typeof target.channel.drainIncoming !== 'function') throw fail('CHANNEL_INVALID')
       markStage('initialize')
       const params = await initializeParams({ generation: nextGeneration, mode, handoff })
       const initializing = target.channel.control('initialize', params, 45000)
