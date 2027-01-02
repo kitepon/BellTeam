@@ -218,7 +218,7 @@ public sealed class DiagramViewFeed
     private void Set(DiagramConnection next, bool force = false) { if (!force && next == Connection) return; link.Send(next.ToString().ToLowerInvariant()); Changed?.Invoke(); }
 }
 
-/// <summary>One level the user is on; the app keeps its zoom and position here (Scale 0 = fit). Diagram null = the server picks (the top, or the task's).</summary>
+/// <summary>One level the user is on; the app keeps its zoom and position here (Scale 0 = as first opened). Diagram null = the server picks (the top, or the task's).</summary>
 public sealed class DiagramLevel(string? diagram)
 {
     public string? Diagram { get; } = diagram;

@@ -1324,9 +1324,9 @@
   <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>도면 기능이 응답하지 않습니다. 자동으로 다시 연결합니다.</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>최신 도면을 불러올 수 없어 이전 내용을 표시하고 있습니다.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>이 작업이 영향을 주는 부분은 도면에 없습니다.</value></data>
-  <data name="LatticeDiagram_Working" xml:space="preserve"><value>진행 중</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>변경 예정</value></data>
-  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>변경 있음</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>작업 중</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>예정</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>변경</value></data>
   <data name="LatticeDiagram_Removed" xml:space="preserve"><value>삭제</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>이 작업</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>모든 상태에서</value></data>

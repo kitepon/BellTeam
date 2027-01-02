@@ -1325,9 +1325,9 @@
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση του τελευταίου διαγράμματος. Εμφανίζεται το προηγούμενο.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Τα μέρη που επηρεάζει αυτή η εργασία δεν υπάρχουν στο διάγραμμα.</value></data>
   <data name="LatticeDiagram_Working" xml:space="preserve"><value>Σε εξέλιξη</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Προσεχείς αλλαγές</value></data>
-  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Με αλλαγές</value></data>
-  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Διαγράφηκε</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Προγραμματισμένο</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Αλλαγή</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Αφαίρεση</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Αυτή η εργασία</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Από κάθε κατάσταση</value></data>
   <data name="LatticeDiagram_Related" xml:space="preserve"><value>Σχετικές ροές και καταστάσεις</value></data>

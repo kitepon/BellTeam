@@ -1325,7 +1325,7 @@
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Не удалось загрузить новую схему. Показана предыдущая версия.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Затрагиваемые задачей элементы отсутствуют на схеме.</value></data>
   <data name="LatticeDiagram_Working" xml:space="preserve"><value>В работе</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>В планах</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>В плане</value></data>
   <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Изменено</value></data>
   <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Удалено</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Эта задача</value></data>

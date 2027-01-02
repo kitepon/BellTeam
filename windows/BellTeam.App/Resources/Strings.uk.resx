@@ -1325,8 +1325,8 @@
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Не вдалося завантажити останню схему. Показано попередню версію.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>На схемі немає частин, яких стосується це завдання.</value></data>
   <data name="LatticeDiagram_Working" xml:space="preserve"><value>У роботі</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Зміни заплановано</value></data>
-  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Є зміни</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Заплановано</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Змінено</value></data>
   <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Видалено</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Це завдання</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>З будь-якого стану</value></data>

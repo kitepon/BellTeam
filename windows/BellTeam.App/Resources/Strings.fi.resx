@@ -1325,8 +1325,8 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Uusinta kaaviota ei voitu lukea. Näytetään edellinen versio.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Kaaviossa ei ole osia, joita tämä tehtävä koskee.</value></data>
   <data name="LatticeDiagram_Working" xml:space="preserve"><value>Työn alla</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Muutos suunnitteilla</value></data>
-  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Muokattu</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Suunniteltu</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Muutettu</value></data>
   <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Poistettu</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Tämä tehtävä</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Mistä tahansa tilasta</value></data>

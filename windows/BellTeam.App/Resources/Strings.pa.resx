@@ -1324,9 +1324,9 @@
   <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>ਚਿੱਤਰ ਸੇਵਾ ਜਵਾਬ ਨਹੀਂ ਦੇ ਰਹੀ। ਕਨੈਕਸ਼ਨ ਆਪਣੇ ਆਪ ਮੁੜ ਜੁੜੇਗਾ।</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>ਨਵਾਂ ਚਿੱਤਰ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ, ਇਸ ਲਈ ਪਿਛਲਾ ਚਿੱਤਰ ਦਿਖਾਇਆ ਜਾ ਰਿਹਾ ਹੈ।</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>ਇਸ ਕਾਰਜ ਨਾਲ ਪ੍ਰਭਾਵਿਤ ਹਿੱਸਾ ਚਿੱਤਰ ਵਿੱਚ ਨਹੀਂ ਹੈ।</value></data>
-  <data name="LatticeDiagram_Working" xml:space="preserve"><value>ਜਾਰੀ</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>ਤਬਦੀਲੀ ਦੀ ਯੋਜਨਾ</value></data>
-  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>ਤਬਦੀਲੀਆਂ ਹਨ</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>ਕੰਮ ਜਾਰੀ</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>ਯੋਜਿਤ</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>ਬਦਲਿਆ</value></data>
   <data name="LatticeDiagram_Removed" xml:space="preserve"><value>ਹਟਾਇਆ</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>ਇਹ ਕਾਰਜ</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>ਕਿਸੇ ਵੀ ਸਥਿਤੀ ਤੋਂ</value></data>

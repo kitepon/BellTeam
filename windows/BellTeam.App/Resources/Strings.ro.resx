@@ -1325,9 +1325,9 @@ Vreau să configurez asta</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Cea mai nouă diagramă nu a putut fi citită. Se afișează versiunea anterioară.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Părțile afectate de această sarcină nu apar în diagramă.</value></data>
   <data name="LatticeDiagram_Working" xml:space="preserve"><value>În lucru</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Modificare planificată</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Planificat</value></data>
   <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Modificat</value></data>
-  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Eliminare</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Eliminat</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Această sarcină</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Din orice stare</value></data>
   <data name="LatticeDiagram_Related" xml:space="preserve"><value>Fluxuri și stări asociate</value></data>

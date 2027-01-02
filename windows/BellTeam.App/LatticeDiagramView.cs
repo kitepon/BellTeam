@@ -144,7 +144,7 @@ internal sealed class LatticeDiagramView : Grid
         {
             var zoom = new StackPanel { Orientation = Orientation.Horizontal };
             zoom.Children.Add(Tool("\uE71F", AppStrings.LatticeDiagram_ZoomOut, "lattice-diagram-zoom-out", () => Zoom(1 / 1.25)));
-            zoom.Children.Add(Tool("\uE9A6", AppStrings.LatticeDiagram_Fit, "lattice-diagram-fit", () => { Trail.Current.Scale = 0; Scale(); }));
+            zoom.Children.Add(Tool("\uE9A6", AppStrings.LatticeDiagram_Fit, "lattice-diagram-fit", () => { Trail.Current.Scale = ScaleFor(opening: false); Scale(); }));
             zoom.Children.Add(Tool("\uE8A3", AppStrings.LatticeDiagram_ZoomIn, "lattice-diagram-zoom-in", () => Zoom(1.25)));
             DockPanel.SetDock(zoom, Dock.Right); bar.Children.Add(zoom);
         }
@@ -190,16 +190,20 @@ internal sealed class LatticeDiagramView : Grid
     {
         if (Feed?.Snapshot?.Diagram is null) return;
         var scale = canvas.LayoutTransform is ScaleTransform now ? now.ScaleX : 1;
-        Trail.Current.Scale = Math.Clamp(scale * factor, .15, 4); Scale();
+        Trail.Current.Scale = Math.Clamp(scale * factor, Math.Min(.15, scale), 4); Scale();
     }
     private void Scale()
     {
         if (canvas.Width is not > 0 || canvas.Height is not > 0) return;
         var scale = Trail.Current.Scale;
-        // Fit: never above 1, and no smaller than readable.
-        if (scale == 0) scale = scroller.ActualWidth > 0 ? Math.Clamp(Math.Min((scroller.ActualWidth - 12) / canvas.Width, (scroller.ActualHeight - 12) / canvas.Height), .35, 1) : 1;
+        if (scale == 0) scale = ScaleFor(opening: true);
         canvas.LayoutTransform = new ScaleTransform(scale, scale);
     }
+    private double ScaleFor(bool opening) =>
+        scroller.ActualWidth > 0 ? FitScale(scroller.ActualWidth - 12, scroller.ActualHeight - 12, canvas.Width, canvas.Height, opening) : 1;
+    /// <summary>Never above 1. A diagram opens no smaller than readable; the Fit button shows all of it.</summary>
+    internal static double FitScale(double width, double height, double diagramWidth, double diagramHeight, bool opening) =>
+        Math.Clamp(Math.Min(width / diagramWidth, height / diagramHeight), opening ? .6 : .05, 1);
 
     private void Draw(Diagram? diagram)
     {
@@ -215,7 +219,15 @@ internal sealed class LatticeDiagramView : Grid
         drawn = diagram.Id;
         Scale();
         if (placed) return;
-        placed = true; scroller.UpdateLayout(); scroller.ScrollToHorizontalOffset(Trail.Current.X); scroller.ScrollToVerticalOffset(Trail.Current.Y);
+        placed = true; scroller.UpdateLayout(); Scale(); scroller.UpdateLayout();
+        var (x, y) = (Trail.Current.X, Trail.Current.Y);
+        // First look from 「図面で見る」: the task's box in the middle, not the top left corner.
+        if (x == 0 && y == 0 && (diagram.Nodes.FirstOrDefault(node => node.Focus && node.Kind != "group") ?? diagram.Nodes.FirstOrDefault(node => node.Focus)) is { } focus)
+        {
+            var scale = ((ScaleTransform)canvas.LayoutTransform).ScaleX;
+            (x, y) = ((focus.X + focus.W / 2) * scale - scroller.ViewportWidth / 2, (focus.Y + focus.H / 2) * scale - scroller.ViewportHeight / 2);
+        }
+        scroller.ScrollToHorizontalOffset(x); scroller.ScrollToVerticalOffset(y);
     }
 
     private static Color? Tint(IReadOnlyList<string> marks) => DiagramView.Fill(marks) switch { "removed" => Orange, "changed" => Red, "planned" => Blue, _ => null };
@@ -224,9 +236,9 @@ internal sealed class LatticeDiagramView : Grid
     {
         if (focus) yield return ("◎", AppStrings.LatticeDiagram_Focus);
         if (working) yield return ("▶", AppStrings.LatticeDiagram_Working);
-        if (marks.Contains("removed")) yield return ("✕", AppStrings.LatticeDiagram_Removed);
-        if (marks.Contains("changed")) yield return ("◆", AppStrings.LatticeDiagram_Changed);
         if (marks.Contains("planned")) yield return ("◇", AppStrings.LatticeDiagram_Planned);
+        if (marks.Contains("changed")) yield return ("◆", AppStrings.LatticeDiagram_Changed);
+        if (marks.Contains("removed")) yield return ("✕", AppStrings.LatticeDiagram_Removed);
     }
     private void Blink(UIElement element) { if (Motion) element.ApplyAnimationClock(OpacityProperty, blink); }
 
