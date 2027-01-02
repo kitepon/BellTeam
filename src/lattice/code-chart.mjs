@@ -142,42 +142,46 @@ export function createCodeCharts({ cli, root = process.env.BELLTEAM_ROOT ?? '/sr
     },
     // Before a seat run on a code chart; at most once per dueMs. Never throws: the seat command runs on the checkout as it is.
     // `tokens` is an optional Map<githubOwnerLower, token> pre-fetched while the root RPC was active (never pass a live RPC effect here).
-    async maintain(id, tokens = null) {
+    async maintain(id, tokens = null, signal) {
       const entry = get(id)
-      if (!entry || !isDue(id)) return null
+      if (!entry || !isDue(id) || signal?.aborted) return null
       last.set(id, now())
       const bindingKey = `${entry.url}\n${entry.branch}\n${entry.noCodeLanes.join(',')}`
       const repo = repoSlugOf(entry.url)
       const token = repo && tokens instanceof Map ? tokens.get(ownerOfRepo(repo)) ?? null : null
       try {
         if (bound.get(id) !== bindingKey) {
-          await cli.repoBind(id, entry.url, entry.branch)
-          if (entry.noCodeLanes.length) await cli.setNoCodeLanes(id, entry.noCodeLanes)
+          await cli.repoBind(id, entry.url, entry.branch, signal)
+          if (entry.noCodeLanes.length) await cli.setNoCodeLanes(id, entry.noCodeLanes, signal)
           bound.set(id, bindingKey)
         }
         let result
         if (needsCredential.has(id) && repo && token !== null) {
-          result = await cli.repoSync(id, token, repo)
+          result = await cli.repoSync(id, token, repo, signal)
           if (result?.status === 'current' || result?.status === 'synced') needsCredential.delete(id)
         } else {
-          result = await cli.repoSync(id)
+          result = await cli.repoSync(id, null, null, signal)
           if (result?.status === 'current' || result?.status === 'synced') {
             publicCharts.add(id); needsCredential.delete(id)
-          } else if (isAuthFailure(result) && repo) {
+          } else if (isAuthFailure(result) && repo && !signal?.aborted) {
             if (token !== null) {
-              result = await cli.repoSync(id, token, repo)
+              result = await cli.repoSync(id, token, repo, signal)
               if (result?.status === 'current' || result?.status === 'synced') needsCredential.delete(id)
-              else needsCredential.add(id)
+              else if (!signal?.aborted) needsCredential.add(id)
             } else {
               needsCredential.add(id)
               log(`lattice-code ${id} auth-no-token ${repo}`)
             }
           }
         }
+        if (signal?.aborted) return null
         const status = typeof result?.status === 'string' ? result.status : 'failed'
         if (!['current', 'synced'].includes(status)) log(`lattice-code ${id} ${status}${result?.failure?.step ? ` ${result.failure.step}` : ''}`)
         return status
-      } catch (error) { log(`lattice-code ${id} ${error.code ?? 'LATTICE_CODE_FAILED'}`); return 'failed' }
+      } catch (error) {
+        if (signal?.aborted) return null
+        log(`lattice-code ${id} ${error.code ?? 'LATTICE_CODE_FAILED'}`); return 'failed'
+      }
     },
   }
 }

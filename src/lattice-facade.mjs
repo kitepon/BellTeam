@@ -7,6 +7,7 @@ const token = value => typeof value === 'string' && TOKEN.test(value) ? value : 
 const unavailable = cause => Object.assign(new Error(`LATTICE_UNAVAILABLE (cause ${cause})`), { code: 'LATTICE_UNAVAILABLE', status: 503, cause })
 // What the parent can tell of a child or controller error; a child that sends its own `cause` token is believed (shortcut: the wire does not carry one yet, Flora).
 const causeOf = error => token(error?.cause) ?? (error?.code === 'LATTICE_NOT_ACCEPTED' ? 'CHILD_NOT_ACCEPTED'
+  : error?.code === 'LATTICE_NOT_ACCEPTING' ? 'PARENT_NOT_ACCEPTING'
   : error?.code === 'LATTICE_UNAVAILABLE' ? 'CHILD_UNAVAILABLE'
   : /^LATTICE_/u.test(error?.code) ? token(error.code.replace(/^LATTICE_/u, 'CHILD_')) ?? 'CHILD_UNKNOWN' : token(error?.code && `PARENT_${error.code}`) ?? 'PARENT_UNKNOWN')
 // Not an error: the write was accepted and has not finished, running or queued behind others (docs/architecture/modules/runtime/lattice-child.md: Call queue).

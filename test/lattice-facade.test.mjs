@@ -555,6 +555,7 @@ test('LATTICE_UNAVAILABLE names the path that fired, to the caller and in one lo
   const cause = async () => (await facade.charts().catch(e => e)).cause
   assert.equal(await cause(), 'CHILD_UNAVAILABLE')
   error = Object.assign(new Error('x'), { code: 'LATTICE_NOT_ACCEPTED' }); assert.equal(await cause(), 'CHILD_NOT_ACCEPTED')
+  error = Object.assign(new Error('x'), { code: 'LATTICE_NOT_ACCEPTING' }); assert.equal(await cause(), 'PARENT_NOT_ACCEPTING')
   error = Object.assign(new Error('x'), { code: 'LATTICE_IPC_INVALID' }); assert.equal(await cause(), 'CHILD_IPC_INVALID')
   error = Object.assign(new Error('x'), { code: 'MODULE_NOT_AVAILABLE' }); assert.equal(await cause(), 'PARENT_MODULE_NOT_AVAILABLE')
   error = new Error('boom'); assert.equal(await cause(), 'PARENT_UNKNOWN')

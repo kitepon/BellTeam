@@ -221,3 +221,60 @@ test('core: a write releases its lane before its notices, and the next write doe
   assert.ok(order.includes('lane.release'))
   release(); await Promise.all([first, second])
 })
+
+test('quiesce aborts in-flight codeCharts.maintain and snapshots.refreshAll so drainAcks finishes promptly, and resume resets the signal', async () => {
+  const signals = []
+  let snapSignal
+  const waitAbort = signal => new Promise(resolve => {
+    if (signal.aborted) return resolve({ status: 'failed' })
+    signal.addEventListener('abort', () => resolve({ status: 'failed' }), { once: true })
+  })
+  const cli = {
+    coordinator: async () => ({ state: 'absent' }),
+    exists: async () => true,
+    readRetractHoldRecord: async () => ({}),
+    writeRetractHoldRecord: async () => {},
+    run: async () => ({ exitCode: 0, stdout: '{}', stderr: '' }),
+  }
+  const codeCharts = {
+    isCode: () => true,
+    maintain: async (id, tokens, signal) => { signals.push(signal); return waitAbort(signal) },
+  }
+  const snapshots = {
+    refresh: (id, tokens, signal) => { snapSignal = signal; return waitAbort(signal) },
+  }
+  const core = createLatticeCore({ cli, codeCharts, snapshots, log: () => {} })
+  await core.run({ from: 'bot-a', projectId: 'alpha', args: ['todo', 'note', '--plan', 'p', '--task', 't'], input: null })
+  assert.equal(signals.length, 1)
+  assert.equal(signals[0].aborted, false)
+  assert.equal(snapSignal.aborted, false)
+  await core.stopListRefresh()
+  assert.equal(signals[0].aborted, true)
+  assert.equal(snapSignal.aborted, true)
+  await core.drainAcks()
+  core.resumeListRefresh()
+  const logs = []
+  const ac = new AbortController()
+  const dir = await mkdtemp(join(tmpdir(), 'code-abort-'))
+  try {
+    ac.abort()
+    const cc2 = createCodeCharts({ cli: { repoBind: async () => { throw Object.assign(new Error('aborted'), { name: 'AbortError' }) } }, stateDir: dir, charts: { priv: { url: 'https://github.com/o/r.git', branch: 'main' } }, log: l => logs.push(l) })
+    assert.equal(await cc2.maintain('priv', null, ac.signal), null)
+    const ac3 = new AbortController()
+    let syncCalls = 0
+    const cc3 = createCodeCharts({
+      cli: {
+        repoBind: async () => ({}),
+        repoSync: async () => { syncCalls++; ac3.abort(); return { status: 'failed', failure: { step: 'fetch', message: 'Authentication failed' } } },
+      },
+      stateDir: dir,
+      charts: { priv: { url: 'https://github.com/o/r.git', branch: 'main' } },
+      log: l => logs.push(l),
+    })
+    assert.equal(await cc3.maintain('priv', new Map([['o', 'tok']]), ac3.signal), null)
+    assert.equal(syncCalls, 1, 'aborted repoSync must not retry with token')
+    assert.equal(logs.length, 0, 'aborted maintain must not log spurious failures')
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+})

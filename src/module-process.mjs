@@ -208,7 +208,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
         // Old callers retain their own outcomes; their effects cannot fence a new child after observed OS death.
         void Promise.resolve().then(() => target.channel?.reaped()).catch(error => reportTermination('reaped', 'failed', error))
         void Promise.resolve().then(() => target.channel?.drainIncoming?.()).catch(error => reportTermination('incoming', 'failed', error))
-        if (instance === target) { instance = null; state(closed ? 'closed' : 'unavailable') }
+        if (instance === target) { instance = null; if (!(target.intentional && exchanging)) state(closed ? 'closed' : 'unavailable') }
         reportTermination('lost', 'completed')
         return
       }
@@ -221,7 +221,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
         stage = 'reaped'; reportTermination(stage, 'waiting')
         if (!target.reaped) { await target.channel?.reaped(); target.reaped = true }
         reportTermination(stage, 'completed')
-        if (instance === target) { instance = null; state(closed ? 'closed' : 'unavailable') }
+        if (instance === target) { instance = null; if (!(target.intentional && exchanging)) state(closed ? 'closed' : 'unavailable') }
         stage = 'lost'; reportTermination(stage, 'completed')
       } catch (error) { reportTermination(stage, 'failed', error); throw error }
     })().finally(() => { target.termination = null })
@@ -306,7 +306,7 @@ export function createModuleProcess({ component, root, createChannel, prepareRel
     try {
       // A sealed writer closes through exitWriter (exit would wait for native deliveries); an unsealed one keeps exit.
       void target.channel.control(target.writerSealed ? 'exitWriter' : 'exit').catch(() => {})
-      timer = setTimeout(() => { if (!target.ended) { target.parentSignal = 'SIGKILL'; target.child.kill('SIGKILL') } }, 5000)
+      timer = setTimeout(() => { if (!target.ended) { target.parentSignal = 'SIGKILL'; if (target.child.pid && (readOnly || abandonOnClose)) killGroup(target.child.pid); else target.child.kill('SIGKILL') } }, 5000)
       await target.end
     } finally { clearTimeout(timer) }
   }
