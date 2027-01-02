@@ -89,15 +89,15 @@ test('MCPの設定APIは自分の秘密入力依頼だけを受け取り、生�
   await settings.initialize()
   const secretRequests = { get() { return { botId: 'bot-guide', toolId: 'bellteam-settings', status: 'submitted', path } } }
   const { base } = await listen(t, { authorize: () => true, settings, secretRequests, internal: true })
-  const patch = body => fetch(`${base}/api/settings/routing`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
-  assert.equal((await patch({ botId: 'bot-guide', enabled: true, values: { apiKey: '入力禁止' } })).status, 400)
+  const patch = body => fetch(`${base}/api/settings/diagnostics`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  assert.equal((await patch({ botId: 'bot-guide', enabled: true, values: { key: '入力禁止' } })).status, 400)
   assert.equal((await patch({ botId: 'bot-other', enabled: true, secretRequestId: 'request' })).status, 400)
   const response = await patch({ botId: 'bot-guide', enabled: true, secretRequestId: 'request' })
   assert.equal(response.status, 200)
   const text = await response.text()
   assert.doesNotMatch(text, /test-secret/u)
   assert.equal(JSON.parse(text).setting.fields[0].configured, true)
-  assert.equal(settings.configuration('routing').apiKey, 'test-secret')
+  assert.equal(settings.configuration('diagnostics').key, 'test-secret')
 })
 
 test('設定MCPは呼出し元を維持し、秘密の生値をschemaへ出さない', async () => {
