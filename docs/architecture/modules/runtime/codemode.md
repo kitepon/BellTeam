@@ -12,11 +12,14 @@ For a harness whose `HARNESS_TABLE[h].nativeCodeMode` is false (table owned by m
 | Container harness | Entry | Manifest |
 | --- | --- | --- |
 | claude, codex, cursor | runtime, in the CLI's user config | every server below marked manifest |
-| grok, antigravity | execution, at launch ([its design](../execution/code-mode.md)); runtime registers no `codemode` for them | `bellteam`, `call-bridge` (what the launch passes today) |
+| antigravity | execution, at launch ([its design](../execution/code-mode.md)); runtime registers no `codemode` for it | `bellteam`, `call-bridge` (what the launch passes today) |
+| grok | none: stays direct | none |
 | remote seats | execution and terminals (`d3`, `d4`) | theirs |
 
-Grok and Antigravity keep their other servers direct in the user config: fork and supervised seats read that config and
-get no gateway, so moving a server out of it would take the server away from them.
+Antigravity keeps its other servers direct in the user config: fork and supervised seats read that config and get no
+gateway, so moving a server out of it would take the server away from them. A container Grok seat without an ACP record
+starts as TUI `grok-cli` with no launch `mcp_config`, so Grok's `config.toml` keeps `bellteam` and `call-bridge`, and a
+gateway beside them would expose the same servers twice.
 
 Runtime port for execution, on the existing `localSeatMcp`: `codeMode(bot, harness) -> { command, args } | null`. Runtime
 has written the manifest it names. `null` means switched off: the launch passes today's entries.
@@ -80,12 +83,10 @@ The server image installs the released `mcp-lazy-codemode` from npm next to `mcp
   `REPL` with on-demand schema lookup. Wrapping it again is the double wrap this plan avoids. `d2` has to decide the Claude value
   from a measurement, not assume false.
 - B. Long calls: `execute` ends after at most 600 s. `ask_readonly` from a fork waits with no limit of its own today
-  (`harness-config.mjs` gives the CLI 30 days). Either the gateway contract allows a higher limit from the manifest, or fork
-  launches keep `bellteam` direct.
+  (`harness-config.mjs` gives the CLI 30 days). This is runtime's: local claude and codex forks read the user config. Either
+  the gateway contract allows a higher limit from the manifest, or claude, codex and cursor keep `bellteam` direct.
 - C. The ratchet hooks also match MCP tool names (`mcp__.*(_pull_request|patch_files|push_files|create_or_update_file|delete_file)`).
   Such a tool behind `execute` is not seen. No server BellTeam ships has one; a personal or host server can. Ratchet's owner decides
   whether `codemode: false` on such a server is enough.
 - D. Supervised claude, codex or cursor seats read the shared config, so one approval of `execute` covers every call of a
   script. Execution keeps its supervised seats direct; a config-based harness cannot do that per seat.
-- E. Grok's `config.toml` also holds `bellteam` and `call-bridge`, so a gateway passed at launch sits beside them. Runtime
-  omits them only if execution confirms that every container Grok seat gets them at launch (a TUI fallback included).
