@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { chmod, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -189,4 +189,25 @@ test('a link, another repository or a broken shape is not read', async t => {
   assert.equal(await readSnapshot(join(root, 'link.json'), 'o/r'), null)
   await writeFile(built, snapshot('o/r', '1', [5]))
   assert.equal(await readSnapshot(built, 'o/r'), null)
+})
+
+test('createBundle bundles only the tip and the seat script fetches it into a repo marked shallow at that tip', async t => {
+  const { execFileSync } = await import('node:child_process')
+  const { createBundle } = await import('../src/lattice/diagram-snapshot.mjs')
+  const root = await mkdtemp(join(tmpdir(), 'bundle-tip-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=a', '-c', 'user.email=a@a', ...args], { cwd, encoding: 'utf8' }).trim()
+  const store = join(root, 'store.git'), work = join(root, 'work'), out = join(root, 'out.bundle'), repo = join(root, 'repo')
+  git(root, 'init', '-q', '--bare', store)
+  git(root, 'clone', '-q', store, work)
+  for (const n of ['1', '2', '3']) { await writeFile(join(work, 'f'), n); git(work, 'add', 'f'); git(work, 'commit', '-qm', n) }
+  git(work, 'push', '-q', 'origin', 'HEAD:refs/remotes/origin/main')
+  assert.equal((await createBundle(store, 'refs/remotes/origin/main', out)).code, 0)
+  assert.equal(existsSync(`${out}.shallow`), false)
+  git(root, 'init', '-q', repo)
+  const lines = readFileSync(new URL('../src/lattice/diagram-snapshot.mjs', import.meta.url), 'utf8').split('\n')
+  const at = lines.findIndex(line => line.includes('tip="$(git bundle list-heads'))
+  execFileSync('sh', ['-c', `set -eu\n${lines.slice(at, at + 3).join('\n')}\ngit checkout -q --detach FETCH_HEAD`, 'x', '', '', '', '', out], { cwd: repo })
+  assert.equal(git(repo, 'rev-parse', 'HEAD'), git(work, 'rev-parse', 'HEAD'))
+  assert.equal(git(repo, 'rev-list', '--count', 'HEAD'), '1')
 })
