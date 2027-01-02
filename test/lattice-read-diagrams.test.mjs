@@ -98,7 +98,7 @@ test('live path check & non-HEAD summary use unique bundle filename, unlink in f
     codeCharts,
     diagramGate: { config: () => ({ state: 'off', repos: [] }), store: repo => join(stateDir, 'diagram-stores', `${repo.toLowerCase()}.git`) },
     root, stateDir, tool,
-    bundle: async (storePath, outPath) => { bundles.push(outPath); await writeFile(outPath, 'b'); return { code: 0, stderr: '' } },
+    bundle: async (storePath, ref, outPath, { base }) => { assert.deepEqual([ref, base], ['feat', 'main']); bundles.push(outPath); await writeFile(outPath, 'b'); return { code: 0, stderr: '' } },
     run: async args => {
       const action = args[5], bundlePath = args[8]
       if (!bundlePath) return { code: 128, stdout: '', stderr: 'Authentication failed', truncated: false, timedOut: false, aborted: false }
@@ -115,7 +115,7 @@ test('live path check & non-HEAD summary use unique bundle filename, unlink in f
   const tokens = new Map([['quolu', 'tok_priv']])
   const [checkRes, snapRes] = await Promise.all([
     rd.read({ project: 'books', action: 'check', baseRef: 'main', ref: 'feat' }, { tokens }),
-    rd.read({ project: 'books', action: 'summary', ref: 'feat' }, { tokens }),
+    rd.read({ project: 'books', action: 'summary', ref: 'feat', baseRef: 'main' }, { tokens }),
   ])
   assert.equal(checkRes.ok, true)
   assert.equal(checkRes.source, 'git')

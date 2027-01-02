@@ -268,7 +268,7 @@ views {
     lattice.child -> lattice.core 'root call'
     lattice.core -> lattice.diagram 'snapshot fast path (<50 ms) or live git check'
     lattice.child -> auth-mediation.p_repo_read_parent_only_reporead_acquire_the_body_ 'diagrams.credential (private repo, active root RPC)'
-    lattice.diagram -> lattice.diagramBundles 'credential-free git bundle with real history (unlinked in finally)'
+    lattice.diagram -> lattice.diagramBundles 'credential-free git bundle of the merge base and head trees, small files only (unlinked in finally)'
     lattice.diagram -> lattice.diagramsReadCache 'warm per-repo checkout (serialized mutex, 180 s self-exit)'
     lattice.diagram -> system.p_programs 'git fetch/merge-base, /usr/local/bin/diagrams check|snapshot'
     lattice.body <- lattice.child 'bellteam.read-diagrams.v1'
