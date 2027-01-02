@@ -82,24 +82,27 @@ def unnamed_data(source):
             and not any(posixpath.basename(name) in text for other, text in texts.items() if other != name)}
 
 
-def body_paths():
-    """What the image is built from, less the src files only a child loads: anything unplaced stays with the Body."""
+def body_paths(offered):
+    """What the image is built from, less the src files only an offered child loads: anything unplaced stays with the Body.
+    A child with no catalog row runs from the image, so its files are the Body's too."""
     paths = json.loads(run('node', 'scripts/package-server.mjs', '--paths'))
     source = set(tracked('src'))
-    modules = set().union(*module_sources(source).values())
+    loaded = module_sources(source)
+    modules = (set().union(*(files for name, files in loaded.items() if name in offered))
+               - set().union(*(files for name, files in loaded.items() if name not in offered)))
     named = {'src/' + found for name in tracked(*(path for path in paths if path != 'src')) if name not in FILE_LISTS
              for found in re.findall(r'(?<![\w-])src/([\w./-]+\.(?:mjs|cjs|json))', (ROOT / name).read_text(errors='ignore'))}
     named &= source
     # A Body file naming a child's entry launches or inspects that child: the file counts, not all it loads.
-    entries = {entry_of(name) for name in CATALOG_COMPONENTS if name != 'container'}
+    entries = {entry_of(name) for name in offered if name != 'container'}
     body = closure((source - modules) | (named - entries), source) | named
     return paths + [':(exclude)' + name for name in sorted(source - body)]
 
 
-def input_paths(component):
-    """Every repository path whose change changes the component's artifact."""
+def input_paths(component, offered=CATALOG_COMPONENTS):
+    """Every repository path whose change changes the component's artifact. offered: the components the catalog has rows of."""
     if component == 'container':
-        return body_paths()
+        return body_paths(offered)
     paths = source_paths(component)
     if 'src' in paths:
         source = set(tracked('src'))
@@ -118,8 +121,9 @@ def rows_of(catalog, component):
 def changed(catalog, head='HEAD'):
     """Compared with what the catalog offers, not with the last push, so skipped or failed merges are picked up."""
     found = []
-    for component in dict.fromkeys(row['componentId'] for row in catalog['releases']):
-        paths = input_paths(component)
+    offered = dict.fromkeys(row['componentId'] for row in catalog['releases'])
+    for component in offered:
+        paths = input_paths(component, offered)
         if any(run('git', 'diff', '--name-only', row['sourceCommit'], head, '--', *paths).strip()
                for row in rows_of(catalog, component)):
             found.append(component)
@@ -155,9 +159,9 @@ def changes(component, base, public, notes, today):
     return lines[:16]
 
 
-def commit_notes(component, since, head):
+def commit_notes(component, since, head, offered=CATALOG_COMPONENTS):
     """Release-Note trailers of the commits that touched the component."""
-    text = run('git', 'log', '--format=%(trailers:key=Release-Note,valueonly)', f'{since}..{head}', '--', *input_paths(component))
+    text = run('git', 'log', '--format=%(trailers:key=Release-Note,valueonly)', f'{since}..{head}', '--', *input_paths(component, offered))
     return [line.strip() for line in text.splitlines() if line.strip()]
 
 
@@ -229,7 +233,9 @@ def compose(artifacts):
         assets.extend([str(archive), str(archive) + '.sigstore.json'])
         return module_row(old, source, archive, tag)
 
-    catalog = next_catalog(base, public, built, source, row_for, commit_notes, datetime.now(timezone.utc))
+    offered = {row['componentId'] for row in base['releases']}
+    catalog = next_catalog(base, public, built, source, row_for,
+                           lambda *span: commit_notes(*span, offered), datetime.now(timezone.utc))
     if assets:
         run('gh', 'release', 'create', tag, *assets, '--repo', REPOSITORY, '--target', source, '--latest=false',
             '--title', 'BellTeam developer modules ' + tag, '--notes', 'Signed module archives built from main.')
