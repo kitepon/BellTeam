@@ -10,8 +10,9 @@ import { readMachine } from './machines.mjs'
 import { machineToMermaid, viewToMermaid } from './mermaid.mjs'
 
 const ROOT = 'docs/architecture', MODULES = `${ROOT}/modules`
+// Lattice reads these too and knows only *, ** and ?, no braces.
 // shortcut: no setting for other test folders; add one when a product keeps its tests where none of these matches.
-const TESTS = ['**/test/**', '**/tests/**', '**/__tests__/**', '**/*Tests/**', '**/*.{test,spec}.*', '**/*_test.*', '**/test_*.py', '**/conftest.py']
+const TESTS = ['**/test/**', '**/tests/**', '**/__tests__/**', '**/*Tests/**', '**/*.test.*', '**/*.spec.*', '**/*_test.*', '**/test_*.py', '**/conftest.py']
 const CODE = /\.(?:mjs|cjs|js|jsx|ts|tsx|py|cs|swift|c|cc|cpp|cxx|h|hh|hpp|m|mm|java|kt|kts|go|rs|rb|php|dart|scala|lua)$/u
 // Languages without a runner of ours: such a program reads only a flat machine.
 const NO_RUNNER = /\.(?:sh|ps1|py|c|cc|cpp|cxx|h|hh|hpp|m|mm|java|kt|kts|go|rs|rb|php|dart|scala|lua)$/u

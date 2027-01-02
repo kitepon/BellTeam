@@ -146,7 +146,7 @@ The names are invented. The id of a module is the name of its directory. The id 
 | `port` | a public entry. Its id begins with `p_` | `entry`: `path#symbol`, a whole file `path`, or a directory `path/`; one or several. A file or directory says that everything in it is public, so keep that for shared libraries. A product without code here has no `entry` | the entry exists and belongs to the module |
 | `part` | an inner block; optional | `source`: files or directories of the module | with parts, every code file of the module is in exactly one, also a script under `docs/` |
 | `store` | saved or shared data | - | only one module writes to it |
-| `calls` | imports it and calls it | - | in both directions: used but not drawn, drawn but not used |
+| `calls` | imports it and calls it, or imports only its types | - | in both directions: used but not drawn, drawn but not used |
 | `injected` | gets the function handed in at start, or loads it with a computed `import()` | `caller` and `callee`, each `path#symbol` (top-level code: see below) | both exist, each in its own module |
 | `wire` | another process, HTTP, MCP, a socket, a worker; write which as the label, after the target: `a -[wire]-> b 'label'` | `caller`, unless your product has no code in this repository; also `callee`, unless the other side is `external` | the same, and every file that opens such a connection is the `caller` of one |
 | `reads`, `writes` | uses a store | `caller` | the function exists |
