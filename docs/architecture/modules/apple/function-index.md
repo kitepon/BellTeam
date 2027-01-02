@@ -89,6 +89,7 @@ PR4の再起動操作と二つのcallback、直接試験は、固定source `22d5
 | [startGuide](../../../../ios/BellBot/BellBot/Core/AppStore.swift#L373) | 初回開始POST、ready確認 |
 | [enterConversations](../../../../ios/BellBot/BellBot/Core/AppStore.swift#L382) | 一覧取得・ready・SSE/購読/通知接続 |
 | [authorizeAIUse](../../../../ios/BellBot/BellBot/Core/AppStore.swift#L394) | 初期guideと購読によるAI利用照会 |
+| `AppStore.setPinned(_:_:)`（Room） | `PATCH /api/rooms/:id`へ`{"pinned"}`を1回送り、応答の`pinned`・`pinnedAt`を一覧の行へ写す。失敗は`pinError`と診断。`roomPinMenu`（`Views/HomeView.swift`）が呼ぶ |
 | `AppStore.setPinned(_:_:)`・`pinError`（`Core/AppStore.swift`、a480） | `PATCH /api/bots/:id`へ`{"pinned"}`を1回送り、成功で名簿を読み直す（本体の順を採る）。認証拒否はログインへ、他の失敗は`pinError`と診断。Bot行の`botPinMenu`（`Views/HomeView.swift`）が呼び、`pinErrorAlert`が表示 |
 | [restartConversation(target:)](../../../../ios/BellBot/BellBot/Core/AppStore.swift#L401) | authorizeAIUse後にEmptyBodyを`post(timeout: 180)`でPOSTしてAPIAcknowledgementを受領（サーバーは席が立ってから200、旧本体の202も成功）。DesktopInspector.profileとConversationDetailView.bodyのonRestartが呼び、失敗の画面処理は各callerに残す |
 | [activateNotifications](../../../../ios/BellBot/BellBot/Core/AppStore.swift#L406) | APIと署名取引を通知singletonへ |
@@ -189,7 +190,7 @@ PR4の再起動操作と二つのcallback、直接試験は、固定source `22d5
 | [roomsSection](../../../../ios/BellBot/BellBot/Views/HomeView.swift#L135) | RoomRowと会話へのリンク（縦並び） |
 | [botsSection](../../../../ios/BellBot/BellBot/Views/HomeView.swift#L154) | BotRowと会話へのリンク |
 | [sectionTitle](../../../../ios/BellBot/BellBot/Views/HomeView.swift#L174) | 一覧見出し |
-| [RoomRow.body / HomeRow](../../../../ios/BellBot/BellBot/Views/HomeView.swift#L180) | ルームの名前・日時・副題1行。HomeRowはBotRowと共通の行 |
+| [RoomRow.body / HomeRow](../../../../ios/BellBot/BellBot/Views/HomeView.swift#L180) | ルームの名前・日時・副題1行、稼働丸とピンの印。HomeRowはBotRowと共通の行 |
 | [BotRow.body](../../../../ios/BellBot/BellBot/Views/HomeView.swift#L226) | Botの名前・副題・日時・稼働丸。`seatLaunch.line`・`limitWait.line`があれば副題の下に`SeatLaunchLine` |
 
 ## Views/DesktopWorkspaceView.swift
@@ -198,7 +199,7 @@ PR4の再起動操作と二つのcallback、直接試験は、固定source `22d5
 
 | 型・関数・算出値 | 機能 |
 | --- | --- |
-| [selection / visibleBots / visibleRooms](../../../../ios/BellBot/BellBot/Views/DesktopWorkspaceView.swift#L15) | 選択と名前検索・recent文字列順 |
+| [selection / visibleBots / visibleRooms](../../../../ios/BellBot/BellBot/Views/DesktopWorkspaceView.swift#L15) | 選択と名前検索・recent文字列順（ピン済みが先） |
 | [body](../../../../ios/BellBot/BellBot/Views/DesktopWorkspaceView.swift#L25) | iPad/Macの列・詳細・sheet・エラー帯。詳細の列の画面はどれも自分のNavigationStackを持つ（予定・ゴール・設定・工程表は自前、相関図と会話・はじめの画面は`stacklessDetail`をここで包む）。持たない画面へ移ると、工程表のstackに積んだ工程表が列に残り、サイドバーが効かないように見えた（Owner 2026-11-14） |
 | stacklessDetail | 相関図（iPad）・会話と詳細パネル・はじめの画面。`.toolbar`の詳細パネルの切り替え（会話だけ） |
 | [sidebar](../../../../ios/BellBot/BellBot/Views/DesktopWorkspaceView.swift#L114) | 検索focus、行素材、予定/goal/設定への移動 |
