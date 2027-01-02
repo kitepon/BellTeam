@@ -15,7 +15,7 @@ const passed = new Map([['LATTICE_DECISIONS_REFUSED', 409], ['LATTICE_DECISIONS_
 const acknowledged = value => latticeObject(value, ['acknowledged']) && value.acknowledged === true
 
 // nudge holds the sweep's clone dispatch, which starts tasks before it answers: an effect is only accepted while its root call is pending.
-const LONG_CALLS = Object.freeze({ run: 70000, 'tasks.start': 70000, 'tasks.release': 70000, nudge: 5 * 60_000, 'retention.list': 70000, 'retention.export': 31 * 60_000, 'retention.remove': 11 * 60_000 })
+const LONG_CALLS = Object.freeze({ run: 70000, 'tasks.start': 70000, 'tasks.release': 70000, nudge: 5 * 60_000, 'retention.list': 70000, 'retention.export': 31 * 60_000, 'retention.remove': 11 * 60_000, 'diagrams.read': 195_000 })
 export function createLatticeParentChannel(child, { generation, onEffect }) {
   check(validLatticeGeneration(generation) && typeof onEffect === 'function')
   const ready = deferred()
@@ -61,7 +61,7 @@ export function createLatticeParentChannel(child, { generation, onEffect }) {
         // run may spend a 60 s CLI budget plus setup, so it outlives the default root timeout.
         // README L31: each outlives the child's CLI limit for it.
         const timeout = LONG_CALLS[method] ?? 60000
-        const cancellable = signal && method === 'run' && latticeRunCancels(params)
+        const cancellable = signal && (method === 'diagrams.read' || (method === 'run' && latticeRunCancels(params)))
         if (cancellable && signal.aborted) {
           const done = Promise.resolve(latticeCancelled())
           return Object.defineProperty(done.then(value => value), 'completion', { value: done })
@@ -163,7 +163,7 @@ export function createLatticeChildChannel({ dispatcher, event = process, version
       if (write) lanes.set(lane, freed.promise)
       active.add(done.promise)
       // Only a read gets a controller, so a write cannot be cancelled whatever the parent sends.
-      const controller = message.method === 'run' && latticeRunCancels(message.params) ? new AbortController() : null
+      const controller = message.method === 'diagrams.read' || (message.method === 'run' && latticeRunCancels(message.params)) ? new AbortController() : null
       if (controller) readRuns.set(message.id, controller)
       const effect = async (method, params) => {
         if (method === 'lane.release') freed.resolve()
