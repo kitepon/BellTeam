@@ -9,7 +9,7 @@ import { promisify } from 'node:util'
 import { savePolicy } from '../src/retention/policy.mjs'
 import { createRetention } from '../src/retention/run.mjs'
 import { createWorkFolders } from '../src/retention/work-folders.mjs'
-import { handle } from '../src/retention/work-folders-seat.mjs'
+import { folderPath, handle } from '../src/retention/work-folders-seat.mjs'
 
 const hasZstd = await promisify(execFile)('zstd', ['--version']).then(() => true, () => false)
 const here = path => access(path).then(() => true, () => false)
@@ -104,3 +104,18 @@ test('a folder that changed after it was copied is put back, and a wrong copy is
   assert.equal(await here(path), false)
 })
 const retentionRoot = work => join(work, '../../..')
+
+test('each finished clone folder is its own item; the container and a folder whose workspace remains are kept', async t => {
+  const { work, folder, workFolders, retention, nas } = await fixture(t)
+  const done = await folder('clone-out/aaaaaaaaaaaa', { 'a.txt': 'alpha' }), working = await folder('clone-out/bbbbbbbbbbbb', { b: '1' })
+  await mkdir(join(work, '.clones/bbbbbbbbbbbb'), { recursive: true })
+  const old = new Date('2027-01-01')
+  await utimes(join(work, 'clone-out'), old, old)
+  const result = await retention.run()
+  assert.deepEqual([result.moved, result.failed], [1, []])
+  assert.deepEqual([await here(done), await here(working)], [false, true])
+  assert.match(await readFile(join(work, 'clone-out/aaaaaaaaaaaa.moved.md'), 'utf8'), /clone-out#aaaaaaaaaaaa/u)
+  assert.deepEqual(await workFolders.restore('bot-1', 'clone-out#aaaaaaaaaaaa', { nas }), { restored: done })
+  assert.equal(await readFile(join(done, 'a.txt'), 'utf8'), 'alpha')
+  assert.throws(() => folderPath('clone-out#..'), /RETENTION_NAME_INVALID/u)
+})
