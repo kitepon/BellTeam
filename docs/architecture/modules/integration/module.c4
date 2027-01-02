@@ -274,6 +274,9 @@ model {
   integration.facades -[injected]-> seat-clones.p_seat_clones {
     metadata { caller 'src/work-graph-facade.mjs#createWorkGraphEffects' callee 'src/seat-clones-parent.mjs#createSeatClonesFacade' }
   }
+  integration.facades -[injected]-> conversation.p_decision {
+    metadata { caller 'src/lattice-facade.mjs#createLatticeEffects' callee 'src/conversation/routing.mjs#ConversationRouting.decide' }
+  }
   integration.facades -[injected]-> runtime.p_module_runner {
     metadata { caller 'src/work-graph-facade.mjs#createWorkGraphFacade' callee 'src/module-process.mjs#createModuleProcess' }
   }
@@ -742,6 +745,16 @@ views {
     integration.facades -> lattice 'answers or unavailable'
   }
 
+  dynamic view integration_schedule_connect {
+    title 'set_schedule with connect: a refused connection leaves no schedule change'
+    integration.assembly -> members 'read the stored schedule'
+    integration.assembly -> members 'new schedule: save first, the id comes from the save'
+    integration.assembly -> integration.facades 'condition add (scheduler.runLattice); an update adds before it saves'
+    integration.assembly <- integration.facades 'refused with next_action, or result unknown'
+    integration.assembly -> members 'refused: remove the new schedule; an update is not saved'
+    integration.assembly -> members 'update accepted or unknown: save'
+    integration.assembly -> integration.facades 'update whose save failed: condition remove'
+  }
   dynamic view integration_work_graph {
     title 'Work graph snapshot and events'
     integration.http -> work-graph 'createWorkGraphApi with the facade; internal seats get 403'
