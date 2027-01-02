@@ -88,10 +88,12 @@ function runAsSeat(args, { spawnImpl = spawn, limitMs = RUN_MS, signal } = {}) {
   })
 }
 
+// With `base`: two commits for read_diagrams, refs/remotes/origin/rd-base (the merge base of base and ref) and rd-head (ref, its child);
+// `commits` returns the real SHAs they stand for and the SHAs made. Names are tried as origin branches first.
 // Tip commit only: a full-history bundle (or a tip carrying multi-GB media blobs) outlasts the limit.
 // When the tip tree has blobs over maxBlobBytes, pack only the kept small blobs into a synthetic orphan commit whose message
 // records the real commit SHA (${TIP_MARKER}<sha>); SCRIPT maps that commit SHA back into snapshot.json and HEAD=.
-export function createBundle(storePath, ref, outPath, { spawnImpl = spawn, limitMs = 60000, maxBlobBytes = MAX_BUNDLE_BLOB_BYTES, signal } = {}) {
+export function createBundle(storePath, ref, outPath, { spawnImpl = spawn, limitMs = 60000, maxBlobBytes = MAX_BUNDLE_BLOB_BYTES, signal, base } = {}) {
   if (signal?.aborted) return Promise.resolve({ code: null, stderr: '' })
   const env = { PATH: '/usr/local/bin:/usr/bin:/bin', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_TERMINAL_PROMPT: '0' }
   const shallow = `${outPath}.shallow`
@@ -131,59 +133,97 @@ export function createBundle(storePath, ref, outPath, { spawnImpl = spawn, limit
     dst.once('error', () => { dstCode = null; src.kill('SIGTERM'); finish() })
     dst.once('close', code => { dstCode = code; finish() })
   })
+  const commitOf = async name => {
+    const found = await git(['-C', storePath, 'rev-parse', '--verify', '-q', '--end-of-options', `${name}^{commit}`], { captureStdout: true })
+    return { code: found.code, sha: found.stdout.toString('utf8').trim() }
+  }
+  const branchOrCommit = async name => {
+    const branch = await commitOf(`refs/remotes/origin/${name}`)
+    return branch.code === 0 ? branch : commitOf(name)
+  }
+  const listTree = async commit => {
+    const listed = await git(['-C', storePath, 'ls-tree', '-r', '-l', '-z', commit], { captureStdout: true })
+    const blobs = []
+    let hasLarge = false, start = 0
+    const buf = listed.stdout
+    while (start < buf.length) {
+      const end = buf.indexOf(0, start)
+      if (end === -1) break
+      const rec = buf.subarray(start, end)
+      start = end + 1
+      const tab = rec.indexOf(9)
+      if (tab === -1) continue
+      const [mode, type, sha, sizeText] = rec.subarray(0, tab).toString('utf8').split(/\s+/u)
+      if (type !== 'blob') continue
+      if (Number(sizeText) > maxBlobBytes) { hasLarge = true; continue }
+      blobs.push({ mode, sha, path: rec.subarray(tab + 1) })
+    }
+    return { code: listed.code, blobs, hasLarge }
+  }
+  // One commit in the shallow repo holding the small blobs of `real`'s tree.
+  const synthesize = async (real, blobs, parent) => {
+    let code = (await git(['-C', shallow, 'read-tree', '--empty'])).code
+    if (code === 0 && blobs.length > 0) {
+      code = await gitPipe(
+        ['-C', storePath, 'pack-objects', '-q', '--stdout'],
+        Buffer.from(`${[...new Set(blobs.map(blob => blob.sha))].join('\n')}\n`),
+        ['-C', shallow, 'index-pack', '--stdin'],
+      )
+      if (code === 0) {
+        const indexInfo = blobs.flatMap(blob => [Buffer.from(`${blob.mode} ${blob.sha}\t`), blob.path, Buffer.from([0])])
+        code = (await git(['-C', shallow, 'update-index', '-z', '--index-info'], { input: Buffer.concat(indexInfo) })).code
+      }
+    }
+    if (code !== 0) return { code }
+    const wt = await git(['-C', shallow, 'write-tree'], { captureStdout: true })
+    if (wt.code !== 0) return { code: wt.code }
+    const ct = await git(
+      ['-c', 'user.name=diagrams', '-c', 'user.email=diagrams@localhost', '-C', shallow, 'commit-tree', wt.stdout.toString('utf8').trim(), ...(parent ? ['-p', parent] : []), '-m', `${TIP_MARKER}${real}`],
+      { extraEnv: { GIT_AUTHOR_DATE: '@0 +0000', GIT_COMMITTER_DATE: '@0 +0000' }, captureStdout: true },
+    )
+    return { code: ct.code, sha: ct.stdout.toString('utf8').trim() }
+  }
+  const pack = async refs => (await git(['-C', shallow, 'bundle', 'create', outPath, ...refs])).code
+  const setRef = async (name, sha) => (await git(['-C', shallow, 'update-ref', name, sha])).code
+
+  const tipOnly = async () => {
+    const tip = await commitOf(ref)
+    if (tip.code !== 0) return { code: tip.code, stderr }
+    const tree = await listTree(tip.sha)
+    if (tree.code !== 0) return { code: tree.code, stderr }
+    let code = (await git(['init', '-q', '--bare', shallow])).code
+    if (code === 0 && !tree.hasLarge) {
+      code = (await git(['-C', shallow, 'fetch', '-q', '--depth=1', `file://${storePath}`, `${ref}:refs/heads/tip`])).code
+    } else if (code === 0) {
+      const made = await synthesize(tip.sha, tree.blobs)
+      code = made.code === 0 ? await setRef('refs/heads/tip', made.sha) : made.code
+    }
+    if (code === 0) code = await pack(['refs/heads/tip'])
+    return { code, stderr }
+  }
+  const baseAndHead = async () => {
+    const head = await branchOrCommit(ref), from = await branchOrCommit(base)
+    if (head.code !== 0 || from.code !== 0) return { code: head.code || from.code, stderr, missing: head.code !== 0 ? ref : base }
+    const merged = await git(['-C', storePath, 'merge-base', from.sha, head.sha], { captureStdout: true })
+    const mergeBase = merged.code === 0 ? merged.stdout.toString('utf8').trim() : from.sha
+    let code = (await git(['init', '-q', '--bare', shallow])).code
+    if (code !== 0) return { code, stderr }
+    const made = []
+    for (const real of mergeBase === head.sha ? [head.sha] : [mergeBase, head.sha]) {
+      const tree = await listTree(real)
+      const commit = tree.code === 0 ? await synthesize(real, tree.blobs, made.at(-1)) : tree
+      if (commit.code !== 0) return { code: commit.code, stderr }
+      made.push(commit.sha)
+    }
+    const refs = ['refs/remotes/origin/rd-base', 'refs/remotes/origin/rd-head']
+    code = await setRef(refs[0], made[0])
+    if (code === 0) code = await setRef(refs[1], made.at(-1))
+    if (code === 0) code = await pack(refs)
+    return { code, stderr, commits: { base: from.sha, mergeBase, head: head.sha, made: { mergeBase: made[0], head: made.at(-1) } } }
+  }
   return (async () => {
     try {
-      const tipRes = await git(['-C', storePath, 'rev-parse', '--verify', '-q', `${ref}^{commit}`], { captureStdout: true })
-      if (tipRes.code !== 0) return { code: tipRes.code, stderr }
-      const realTip = tipRes.stdout.toString('utf8').trim()
-      const treeList = await git(['-C', storePath, 'ls-tree', '-r', '-l', '-z', realTip], { captureStdout: true })
-      if (treeList.code !== 0) return { code: treeList.code, stderr }
-      let hasLarge = false
-      const keepShas = new Set(), indexInfo = []
-      let start = 0
-      const buf = treeList.stdout
-      while (start < buf.length) {
-        const end = buf.indexOf(0, start)
-        if (end === -1) break
-        const rec = buf.subarray(start, end)
-        start = end + 1
-        const tab = rec.indexOf(9)
-        if (tab === -1) continue
-        const [mode, type, sha, sizeText] = rec.subarray(0, tab).toString('utf8').split(/\s+/u)
-        if (type !== 'blob') continue
-        if (Number(sizeText) > maxBlobBytes) { hasLarge = true; continue }
-        keepShas.add(sha)
-        indexInfo.push(Buffer.from(`${mode} ${sha}\t`), rec.subarray(tab + 1), Buffer.from([0]))
-      }
-      let code = (await git(['init', '-q', '--bare', shallow])).code
-      if (code === 0 && !hasLarge) {
-        code = (await git(['-C', shallow, 'fetch', '-q', '--depth=1', `file://${storePath}`, `${ref}:refs/heads/tip`])).code
-      } else if (code === 0) {
-        if (keepShas.size > 0) {
-          code = await gitPipe(
-            ['-C', storePath, 'pack-objects', '-q', '--stdout'],
-            Buffer.from(`${[...keepShas].join('\n')}\n`),
-            ['-C', shallow, 'index-pack', '--stdin'],
-          )
-          if (code === 0) code = (await git(['-C', shallow, 'update-index', '-z', '--index-info'], { input: Buffer.concat(indexInfo) })).code
-        }
-        let treeSha = ''
-        if (code === 0) {
-          const wt = await git(['-C', shallow, 'write-tree'], { captureStdout: true })
-          code = wt.code; treeSha = wt.stdout.toString('utf8').trim()
-        }
-        let commitSha = ''
-        if (code === 0) {
-          const ct = await git(
-            ['-c', 'user.name=diagrams', '-c', 'user.email=diagrams@localhost', '-C', shallow, 'commit-tree', treeSha, '-m', `${TIP_MARKER}${realTip}`],
-            { extraEnv: { GIT_AUTHOR_DATE: '@0 +0000', GIT_COMMITTER_DATE: '@0 +0000' }, captureStdout: true },
-          )
-          code = ct.code; commitSha = ct.stdout.toString('utf8').trim()
-        }
-        if (code === 0) code = (await git(['-C', shallow, 'update-ref', 'refs/heads/tip', commitSha])).code
-      }
-      if (code === 0) code = (await git(['-C', shallow, 'bundle', 'create', outPath, 'refs/heads/tip'])).code
-      return { code, stderr }
+      return await (base === undefined ? tipOnly() : baseAndHead())
     } finally {
       clearTimeout(timer)
       signal?.removeEventListener('abort', stop)
