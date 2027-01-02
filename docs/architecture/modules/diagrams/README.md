@@ -8,7 +8,7 @@ One rule carries the design: **every fact is written once, in the file that is u
 
 | # | Point | Decision |
 |---|---|---|
-| 1 | Where it lives | In the BellTeam repository, as module `diagrams`: one self-contained directory `diagrams/` with its own `package.json` and lock. No new repository, no publishing. The runner that products load is `src/diagrams/`, because the image and every component package take `src/` and not `diagrams/`. The two directories import nothing else of BellTeam, so they can be split out together when a second product adopts them |
+| 1 | Where it lives | In the BellTeam repository, as module `diagrams`: one self-contained directory `diagrams/` with its own `package.json` and lock. No new repository, no publishing. The runner that products load is `src/diagrams/`, because the image and every component package take `src/` and not `diagrams/`. The two directories import nothing else of BellTeam, so other products use them from here ([design](#use-in-any-repository)) |
 | 2 | How a part is written, how the whole is composed | One `module.c4` beside each module's README. LikeC4 merges all `.c4` files under `docs/architecture` into one model; the whole view is a predicate (`include *`), so there is no list to maintain. `module.json` keeps only file ownership; `feature-map.md` and its generator are deleted |
 | 3 | What is compared and where it stops | Lattice compares the exported model with the uses written in the source ([contract](#what-the-comparison-needs-from-lattice)). A pull request is refused for a mismatch it **adds**, in the required check `Feature map and ownership`. Connections the source does not name are anchored to a function at each end |
 | 4 | XState version, C#, Swift, sharing | XState **v5** (stable, 5.33.5) on the server. The runner owns the timers, so v5's lost timer does not matter ([tried](#what-was-tried-2027-01-01-main-da9d2b6d)). One JSON definition is shared by server and apps, in a small portable subset, run by one thin runner per language. Order: JavaScript, C#, Swift |
@@ -253,6 +253,103 @@ Every `id`, `from` and `to` is a full id (`module`, `module.part`, `module.port`
 
 `new_findings` holds positions in `findings`: those that touch a moved module and were not in the snapshot of `previous_commit`. `moved` says whether the module [has moved](#state-transitions).
 
+## Use in any repository
+
+Status: design of `diagrams-commercial-20270102/d1-red-design` (Owner order 2027-01-02 11:49 JST), waiting for audit `a1-eternity-audit`; no code yet. Until `i1-red-diagrams` is on main, the sections above describe what runs. The same step then updates them and deletes this line.
+
+The goal: Books, OLT, every other product and a customer's project use the same command with the same rules. There is **no configuration file**. Everything a repository would have to configure can be read from it, and a setting would be a second place for the same fact.
+
+### Where the diagrams are
+
+Always `docs/architecture/` at the root of the repository, as in BellTeam (ruling of Trony, 2027-01-02): `house.c4`, and `modules/<id>/` with `module.json` and `module.c4`. Every path in them starts at the root. A repository that keeps its product in a directory writes that in `source`: Books lists `apps/kitepon-books/books/`. So nothing has to be searched or configured, and Ratchet, `who-owns`, Lattice and Git all read the same paths.
+
+Books' `.gitignore` admits only listed paths, and the command reads only what Git would track. Books must admit `docs/architecture/` there first; until then `check` says that there is no `.c4` file.
+
+### What is no longer fixed to BellTeam
+
+| Place | Now | Then |
+|---|---|---|
+| test files (`TESTS` in `model.mjs`) | three patterns of BellTeam | `**/test/**`, `**/tests/**`, `**/__tests__/**`, `**/*Tests/**`, `**/*.{test,spec}.*`, `**/*_test.*`, `**/test_*.py`, `**/conftest.py`. No setting; add one when a product keeps its tests where none of these matches |
+| code files (`CODE`) | JavaScript, TypeScript, Python, C#, Swift | also C, C++, Objective-C, Java, Kotlin, Go, Rust, Ruby, PHP, Dart, Scala and Lua. Without it a C++ module counts as "no code here", so it is `moved` with no diagram at all. `rag/` is left out, as for pages |
+| a flat machine is required | when `.sh` or `.py` loads it | when any language loads it that has no runner here: all except JavaScript, TypeScript, C# and Swift |
+| texts of the command | name `docs/architecture/modules/diagrams/writing.md` | name the `writing.md` beside the command by its real path |
+| `house.c4` | notation "BellTeam module", title "BellTeam: all modules" | "Module", "All modules". Its text stands in `writing.md` for a new repository to copy, and a test keeps BellTeam's own file equal to it |
+
+### Commands
+
+The five commands, their inputs, schemas and exit codes stay, with one exception: `snapshot` in a repository without a `.c4` file says so, writes nothing and ends with **exit 0** (today 1, without a word). The caller then needs no test of its own for such files.
+
+### How it is installed
+
+There is one command, `/usr/local/bin/diagrams`, a link to `/app/diagrams/bin/diagrams.mjs` in the server image (Molly). `SKILL.md` and `writing.md` lie in `diagrams/`, and the image places both in `shared/tools/diagrams-skill/`. `writing.md` moves there from this directory; its links into BellTeam's source become plain text or examples.
+
+- **`diagrams/install.sh` and the shared copy `shared/tools/diagrams/` are deleted**, and nobody looks there any more. They existed because the image did not have the command. Two copies could judge the same change differently, and every caller would need a rule which one wins.
+- **Consequence for BellTeam**: a seat's command is as old as the running image, while a pull request is checked by its own `diagrams/`. They differ only between a change to the tool and the next image. Whoever needs the newest runs `node diagrams/bin/diagrams.mjs` in the clone after `npm ci --prefix diagrams`.
+- **LikeC4**: `likec4` is replaced by `@likec4/language-services` with `jiti`, same version 1.62.0. It is the same parser without the web site. See the measurements below.
+- **Lattice**: `compare.mjs` keeps its path `diagrams/node_modules/@quolu/lattice`. In the image that may be a link to the copy of module lattice, as long as its version is not older than the one in `diagrams/package.json`.
+- **Remote terminal**: the skill is mirrored as today. The command is not installed there; the pull request check gives the same answer, and `writing.md` names the two lines that run it locally.
+
+### Check in another repository's pull requests
+
+`diagrams/action.yml` is a composite GitHub action of three steps: Node, `npm ci --prefix "$GITHUB_ACTION_PATH"`, and `check --base "origin/$GITHUB_BASE_REF"`. Another repository needs this one file:
+
+```yaml
+name: Diagrams
+on: pull_request
+permissions: { contents: read }
+jobs:
+  diagrams:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@<commit>
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: kitepon/BellTeam/diagrams@<commit of the BellTeam release>
+```
+
+- BellTeam's repository is public, so a private repository can use it, and nothing has to be published. The commit pins command, LikeC4 and Lattice together; a new rule never turns somebody's pull request red by itself.
+- Another CI runs the same three commands: clone BellTeam at that commit, `npm ci --prefix <clone>/diagrams`, `node <clone>/diagrams/bin/diagrams.mjs check --base <target branch>`.
+- The pull request that brings `house.c4` in passes, whatever it lists. From then on only what a change adds is refused, so a product can draw module by module.
+- This address is the only mention of `kitepon/BellTeam` in the shipped texts. It says where the tool comes from and binds no chart or project.
+- BellTeam's own workflow keeps calling `diagrams/` of the pull request, so a change to the tool is checked by itself.
+
+### State machines outside BellTeam
+
+The file format and its checks are the same. The runners are not offered to other products: nobody has asked, and each would be a library with versions to support. A product has two ways, and `writing.md` shows both: a flat machine, looked up in one line in any language, or in JavaScript XState itself, which loads the file. C# and Swift code without our runner must keep its machine flat by itself; the check cannot tell whether a runner reads it.
+
+### What other modules change
+
+Each was reproduced on 2027-01-02 on a copy of the repository named.
+
+| Owner | What is wrong today | Change |
+|---|---|---|
+| Lattice, `diagram-compare.mjs` (Snow White) | **Python**: `from pkg.b.m import f` in `src/pkg/a/m.py` is looked for only beside the file and at the root of the repository. The drawn and true call is refused as `connection_not_in_code` (small `src/` layout) | `pythonTargets` looks in every directory above the file, nearest first |
+| same | **Machine loaded by C++**: refused as `machine_not_loaded`, because C++ is no program file there (OLT) | the languages of the table above count as C# does: a file of the machine's module with `"<name>.machine.json"`; `.ps1` as Python and shell do |
+| runtime, `who-owns.mjs` (Molly) | looks for the command only in the shared copy and in the repository | `<repo>/diagrams/bin/diagrams.mjs` if there, else `/usr/local/bin/diagrams`. No support for directories or settings is needed |
+| execution, `module.c4` (Kilo) | three callers of `execution -> system.p_programs` are files in `runtime-live-delivery-adoption/test/`, which the wider patterns rightly call tests | delete these three callers |
+
+Module lattice (Flora) starts `/usr/local/bin/diagrams snapshot` in its clone and needs neither a flag for directories, nor a search for `.c4` files, nor the fallback to the shared copy. Ratchet changes nothing.
+
+### What was measured (2027-01-02)
+
+A prototype with the test patterns and the languages above, run on copies:
+
+| Repository | Result |
+|---|---|
+| BellTeam, main cb9474b94 | 37 of 37 moved; 4 findings: the three callers above, and one file below `rag/`, which the design leaves out |
+| Books, two trial modules with `source` below `apps/kitepon-books/` | Python imports between `server.py`, `client.py`, `app.py` and `books/` are compared, drawn and not drawn; nothing in `tests/` is reported |
+| OLT, two trial modules | C++ anchors are checked, a wrong one is refused with the nearest name. `#include` is **not** compared: the connections are counted as not judged (`unsupported_language`) |
+| `@likec4/language-services` in place of `likec4` | the same model and the same pictures for BellTeam; `node_modules` 208 MB instead of 357 MB. Of these, about 140 MB (Lattice, `tree-sitter-wasms`, `web-tree-sitter`, XState) are in the image already, so about 67 MB are new |
+
+### Limits a new product must know
+
+- In C++ and the other languages without import rules, `check` proves that ports, callers and machines exist. It does not find a connection that nobody drew. `check` counts these as not judged.
+- A new Mermaid drawing or state table is refused on every page that a moved module or nobody owns, except below `rag/` and the README files at the root, also in a tutorial. Draw it in `module.c4`, or show a picture file.
+- Lattice is licensed for noncommercial use. BellTeam's README allows business use "as part of BellTeam" during a subscription. Whether that covers a customer's CI runner, which installs Lattice from npm, is for the Owner to say before customers are told to use the action.
+
+### Tests of `i1-red-diagrams`
+
+The existing tests stay. New: a Python product below `apps/one/` with its tests in `apps/one/tests/` (check, show, snapshot); no `.c4` file (`snapshot` exit 0 without a file); a C++ module that is not `moved` without diagrams, and its machine that must be flat; `house.c4` equal to the text in `writing.md`. The action runs once in a test repository against the branch before the hand-over.
+
 ## What is guaranteed and what needs a reader
 
 | Statement | Guarantee |
@@ -277,4 +374,4 @@ Every `id`, `from` and `to` is a full id (`module`, `module.part`, `module.port`
 
 ## Not included
 
-A hosted diagram site, pictures committed to the repository, tests generated from machines, a history of findings, and use by other products. Nobody asked for them; `likec4 start` already gives a browser view to anyone who wants one.
+A hosted diagram site, pictures committed to the repository, tests generated from machines, and a history of findings. Nobody asked for them; `likec4 start` already gives a browser view to anyone who wants one.
