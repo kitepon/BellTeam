@@ -213,6 +213,29 @@ A clone has its main seat's authority. The contract and the per-tool effects are
 
 流れの図: `integration_seat_clone_entry`（`diagrams show integration_seat_clone_entry`）。
 
+### Manual `spawn_clone` MCP tool & module wiring (design `routing-ai-and-clone-offload-20270102/d4-molly-spawn-clone-design`)
+
+Design only (no code edits yet; ready for Eternity audit `a1-eternity-audit`). Aligned with Blue's `d3-blue-seat-clones-design` (`blue/routing-ai-seat-clones-design` @ `9bf21b6c27b9aee34c3d61fa04a27f092e890980`, `seat-clones/README.md` §11 `p_clone_launch`).
+
+- **Public MCP tool (`src/mcp-tools.mjs` + `src/seat-mcp.mjs`)**:
+  - Name: `spawn_clone`. Registered in `bellTeamTools`; NOT in `ownerSeatTools` (Owner seat receives `OWNER_SEAT_TOOL_REFUSED`).
+  - **Main-seat-only recursion guard** (checked in `integration` before calling `seat-clones` AND re-checked in `seat-clones` `launch`): refuse any caller whose resolved session is a clone (`clone !== null` or `/-clone-[0-9a-f]{12}$/u`) or a fork (`context.fork` or `/-fork-/u`) with `CLONE_RECURSION_REFUSED` (403, `effect: "not_started"`). Prevents runaway recursive spawns.
+  - **Two mutually exclusive modes** (closed input schema):
+    1. **Existing own-lane task (`mode: "task"`)**: `{ project, plan, task, note? }` — launches or reuses a standby clone for an existing startable own-lane task `<project>/<plan>/<task>`.
+    2. **Ad-hoc personal-chart task (`mode: "adhoc"`)**: `{ title, prompt, reportBack? }` (default `reportBack: true` for manual calls; caller `requestId` generated as UUID if omitted) — creates a single-task plan on the Bot's personal chart `<botId>` (`planKey = manual-<requestId>`), auto-archived when the task ends.
+  - **Call to `seat-clones.p_clone_launch` (`launch`)**:
+    - Passes `{ botId: from, callerSession: executionSource?.sourceSession, origin: "manual", mode, task | adhoc, reportBack }`. Never passes `dmOffload` for manual calls.
+    - Returns `{ accepted: true, cloneId, sessionName, taskKey, reused, adhocPlan }` on success.
+    - Forwards all existing `seat-clones` refusal/capacity/harness codes without swallowing or retrying: `CLONE_RECURSION_REFUSED`, `AI_STOPPED`, `BOT_REMOVING`, `BOT_NOT_FOUND`, `CLONE_PROBE_FAILED`, `TASK_NOT_STARTABLE`, `TASK_LEASED_TO_CLONE`, `CLONE_LAUNCH_HELD_MEMORY`, `CLONE_LAUNCH_HELD_SEAT`, `BOT_RATE_LIMIT_WAIT`, `CLONE_UNSUPPORTED`, `CLONE_LAUNCH_FAILED`, `SEAT_CLONES_UNAVAILABLE`. No per-Bot concurrency cap is added.
+- **Module wiring (`src/application-runtime.mjs`, `src/application-services.mjs`, `src/seat-clones-parent.mjs`)**:
+  - `integration` stays thin registration/wiring only (no business logic or state):
+    - **`usage` (`routingConfig`)**: pass `usage`'s routing configuration port into `conversation` (busy-seat DM offload & routing-AI decision config) when assembled.
+    - **`conversation` (decision client + busy-seat DM offload)**: receives `seatClones.launch` (`origin: "dm_offload"`, `dmOffload: { deliveryId }`) and exposes `deliverCloneReport` + `returnOffloadedDm` on `p_clone_delivery` (idempotent on `(cloneId, taskKey, outcome)` and `deliveryId`, respectively).
+    - **`seat-clones` (`p_clone_launch` + new effects)**: expose `launch(input)` on the `seat-clones` facade (`context.seatClones?.()`); forward new effects in `createSeatClonesEffects`: `lattice.taskCreateAdhoc`, `lattice.taskArchiveAdhoc`, `conversation.deliverCloneReport`, and `conversation.returnOffloadedDm`.
+    - **`lattice` (`p_lattice_clone_tasks`)**: wire `tasks.createAdhoc` and `tasks.archiveAdhoc` (existing product-chart `tasks.start`/`tasks.release`/`tasks.note` unchanged).
+- **State owner**: none in `integration` (clone lifecycle, `reportBack.pending`, and `dmOffload.pending` live in `seat-clones` `state.json`; personal-chart plans live in `lattice`).
+- **Mixed versions**: absent `seat-clones` child or older child without `launch` returns `SEAT_CLONES_UNAVAILABLE` / `SEAT_CLONES_IPC_INVALID` (`effect: "not_started"`); older `lattice` without `tasks.createAdhoc` refuses `mode: "adhoc"` while `mode: "task"` keeps working; older `conversation` without `deliverCloneReport`/`returnOffloadedDm` leaves `pending` retrying on `seat-clones`' 60 s `tick`.
+
 ## 席のMCPのセッションと道具一覧の更新（C5）
 
 本体の更新を越えて動き続ける席のCLIが、古い道具一覧を持ち続けないための接続。`src/seat-mcp.mjs`の`/mcp`（内部入口と`/api/seat-mcp`の両方）が持つ。
