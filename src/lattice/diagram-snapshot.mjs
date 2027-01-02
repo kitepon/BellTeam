@@ -29,7 +29,9 @@ if [ -n "\${5:-}" ]; then
     git -C "$2/repo" remote set-url origin "$3"
   fi
   cd "$2/repo"
-  git fetch -q "$5" "refs/remotes/origin/$4"
+  tip="$(git bundle list-heads "$5" | cut -d' ' -f1)"
+  grep -qx "$tip" .git/shallow 2>/dev/null || echo "$tip" >> .git/shallow
+  git fetch -q "$5" refs/heads/tip
 else
   [ -d "$2/repo/.git" ] || git clone -q --branch "$4" "$3" "$2/repo"
   cd "$2/repo"
@@ -60,16 +62,28 @@ function runAsSeat(args, { spawnImpl = spawn, limitMs = RUN_MS } = {}) {
   })
 }
 
-function createBundle(storePath, ref, outPath, { spawnImpl = spawn, limitMs = 60000 } = {}) {
-  return new Promise(resolve => {
-    const child = spawnImpl('git', ['-C', storePath, 'bundle', 'create', outPath, ref],
-      { env: { PATH: '/usr/local/bin:/usr/bin:/bin', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_TERMINAL_PROMPT: '0' }, stdio: ['ignore', 'ignore', 'pipe'] })
-    let stderr = ''
-    child.stderr?.on('data', chunk => { stderr = (stderr + chunk).slice(-500) })
-    const timer = setTimeout(() => child.kill('SIGTERM'), limitMs)
-    child.once('error', () => { clearTimeout(timer); resolve({ code: null, stderr }) })
-    child.once('close', code => { clearTimeout(timer); resolve({ code, stderr }) })
+// Tip commit only: a full-history bundle of a multi-GB repo outlasts the limit. The bundle comes from a depth-1 clone (no prerequisites);
+// the seat script marks that tip shallow before it fetches the bundle, so the missing parents are not demanded.
+export function createBundle(storePath, ref, outPath, { spawnImpl = spawn, limitMs = 60000 } = {}) {
+  const env = { PATH: '/usr/local/bin:/usr/bin:/bin', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_TERMINAL_PROMPT: '0' }
+  const shallow = `${outPath}.shallow`
+  let stderr = '', timedOut = false, current = null
+  const timer = setTimeout(() => { timedOut = true; current?.kill('SIGTERM') }, limitMs)
+  const git = args => new Promise(resolve => {
+    if (timedOut) return resolve(null)
+    current = spawnImpl('git', args, { env, stdio: ['ignore', 'ignore', 'pipe'] })
+    current.stderr?.on('data', chunk => { stderr = (stderr + chunk).slice(-500) })
+    current.once('error', () => resolve(null))
+    current.once('close', code => resolve(code))
   })
+  return (async () => {
+    try {
+      let code = await git(['init', '-q', '--bare', shallow])
+      if (code === 0) code = await git(['-C', shallow, 'fetch', '-q', '--depth=1', `file://${storePath}`, `${ref}:refs/heads/tip`])
+      if (code === 0) code = await git(['-C', shallow, 'bundle', 'create', outPath, 'refs/heads/tip'])
+      return { code, stderr }
+    } finally { clearTimeout(timer); await rm(shallow, { recursive: true, force: true }).catch(() => {}) }
+  })()
 }
 
 const headOf = stdout => {
