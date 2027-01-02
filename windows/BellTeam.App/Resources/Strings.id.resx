@@ -1234,10 +1234,18 @@ Mau siapkan ini</value></data>
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Log eksekusi AI</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>Pustaka unduhan dan berkas hasil</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>Tugas selesai</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>Catatan sesi kerja AI (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>Dihapus tanpa disalin. Catatan sesi kerja yang sudah selesai dan melewati masa simpan (teks percakapan, ringkasan, masukan/keluaran alat, dan salinan transkrip mentah) dihapus sekaligus. Sesi yang aktif, riwayat percakapan BellTeam, serta memori jangka panjang dan pengetahuan tetap disimpan.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>Semua ini dapat dibuat lagi, jadi tidak ada salinan yang disimpan.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>Dipindahkan ke lokasi tujuan</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>Dihapus tanpa disalin</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>Dihapus</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>Tidak dihapus</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>Selama “Hapus” dipilih, folder kerja tidak diubah.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} hari</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Tanpa batas</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Data yang melewati masa simpan akan dihapus. Tindakan ini tidak dapat dibatalkan.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Data yang melewati masa simpan akan disalin ke lokasi tujuan, diverifikasi, lalu dihapus dari server ini. Pustaka yang diunduh dan berkas hasil proses akan dihapus tanpa disalin. Siapa pun yang bisa mengakses lokasi tujuan dapat membaca isinya. Salinan di lokasi tujuan mungkin menjadi satu-satunya cadangan. Log audit autentikasi (pemanggil, nama item, folder, dan jalur API, tanpa nilai rahasia) juga akan disalin ke lokasi tujuan.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Data yang melewati masa simpan akan disalin ke lokasi tujuan, diverifikasi, lalu dihapus dari server ini. Item di bawah “Dihapus tanpa disalin” dihapus tanpa disalin ke lokasi tujuan. Siapa pun yang bisa mengakses lokasi tujuan dapat membaca isinya. Salinan di lokasi tujuan mungkin menjadi satu-satunya cadangan. Log audit autentikasi (pemanggil, nama item, folder, dan jalur API, tanpa nilai rahasia) juga akan disalin ke lokasi tujuan.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Riwayat percakapan lama tidak akan ditampilkan lagi.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Folder kerja yang tidak digunakan akan dipindahkan ke lokasi tujuan. Bot akan mengembalikannya saat diperlukan.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Setelah masa simpan berakhir, detail dan catatan tugas yang selesai akan dihapus. Judul dan tanggal tetap ada. Salinan dalam riwayat Git bagan tetap tersimpan.</value></data>

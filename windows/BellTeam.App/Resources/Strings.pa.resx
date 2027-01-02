@@ -1234,10 +1234,18 @@
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI ਦੇ ਚੱਲਣ ਦੇ ਰਿਕਾਰਡ</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>ਡਾਊਨਲੋਡ ਕੀਤੀਆਂ ਲਾਇਬ੍ਰੇਰੀਆਂ ਅਤੇ ਬਣੀਆਂ ਫ਼ਾਈਲਾਂ</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>ਪੂਰੇ ਹੋਏ ਕੰਮ</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>AI ਦੇ ਕੰਮ ਸੈਸ਼ਨਾਂ ਦੇ ਰਿਕਾਰਡ (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>ਬਿਨਾਂ ਕਾਪੀ ਕੀਤੇ ਮਿਟਾਏ ਜਾਂਦੇ ਹਨ। ਮਿੱਥੀ ਮਿਆਦ ਤੋਂ ਪੁਰਾਣੇ, ਪੂਰੇ ਹੋ ਚੁੱਕੇ ਕੰਮ ਸੈਸ਼ਨਾਂ ਦੇ ਰਿਕਾਰਡ (ਗੱਲਬਾਤ ਦੀ ਲਿਖਤ, ਸਾਰ, ਟੂਲ ਦੀ ਇਨਪੁੱਟ/ਆਉਟਪੁੱਟ ਅਤੇ ਅਸਲ ਟ੍ਰਾਂਸਕ੍ਰਿਪਟ ਦੀਆਂ ਕਾਪੀਆਂ) ਇਕੱਠੇ ਮਿਟਾਏ ਜਾਂਦੇ ਹਨ। ਚੱਲ ਰਹੇ ਸੈਸ਼ਨ, BellTeam ਦੀ ਗੱਲਬਾਤ ਦਾ ਇਤਿਹਾਸ ਅਤੇ ਲੰਮੇ ਸਮੇਂ ਦੀਆਂ ਯਾਦਾਂ ਤੇ ਗਿਆਨ ਬਣੇ ਰਹਿੰਦੇ ਹਨ।</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>ਇਹ ਦੁਬਾਰਾ ਬਣਾਈਆਂ ਜਾ ਸਕਦੀਆਂ ਹਨ, ਇਸ ਲਈ ਕੋਈ ਕਾਪੀ ਨਹੀਂ ਰੱਖੀ ਜਾਂਦੀ।</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>ਸਟੋਰੇਜ ਟਿਕਾਣੇ ’ਤੇ ਭੇਜੀਆਂ ਜਾਣਗੀਆਂ</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>ਬਿਨਾਂ ਕਾਪੀ ਕੀਤੇ ਮਿਟਾਈਆਂ ਜਾਣਗੀਆਂ</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>ਮਿਟਾਈਆਂ ਜਾਣਗੀਆਂ</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>ਮਿਟਾਈਆਂ ਨਹੀਂ ਜਾਣਗੀਆਂ</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>ਜਦੋਂ ਤੱਕ “ਮਿਟਾਓ” ਚੁਣਿਆ ਹੋਇਆ ਹੈ, ਕੰਮ ਦੇ ਫੋਲਡਰਾਂ ਨੂੰ ਨਹੀਂ ਛੇੜਿਆ ਜਾਂਦਾ।</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} ਦਿਨ</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>ਕੋਈ ਮਿਆਦ ਨਹੀਂ</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>ਤੈਅ ਮਿਆਦ ਤੋਂ ਪੁਰਾਣਾ ਡਾਟਾ ਮਿਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ। ਇਸਨੂੰ ਵਾਪਸ ਨਹੀਂ ਲਿਆਂਦਾ ਜਾ ਸਕਦਾ।</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>ਮਿੱਥੀ ਮਿਆਦ ਤੋਂ ਪੁਰਾਣਾ ਡਾਟਾ ਸਟੋਰੇਜ ਟਿਕਾਣੇ ’ਤੇ ਕਾਪੀ ਕਰਕੇ ਜਾਂਚਣ ਮਗਰੋਂ ਇਸ ਸਰਵਰ ਤੋਂ ਮਿਟਾਇਆ ਜਾਵੇਗਾ। ਡਾਊਨਲੋਡ ਕੀਤੀਆਂ ਲਾਇਬ੍ਰੇਰੀਆਂ ਅਤੇ ਬਣਾਈਆਂ ਫ਼ਾਈਲਾਂ ਬਿਨਾਂ ਕਾਪੀ ਕੀਤੇ ਮਿਟਾਈਆਂ ਜਾਣਗੀਆਂ। ਸਟੋਰੇਜ ਟਿਕਾਣਾ ਖੋਲ੍ਹ ਸਕਣ ਵਾਲਾ ਹਰ ਵਿਅਕਤੀ ਇਸ ਦੀ ਸਮੱਗਰੀ ਪੜ੍ਹ ਸਕਦਾ ਹੈ। ਉੱਥੇ ਰੱਖੀ ਕਾਪੀ ਹੀ ਇਕਲੌਤੀ ਬੈਕਅੱਪ ਕਾਪੀ ਹੋ ਸਕਦੀ ਹੈ। ਪ੍ਰਮਾਣੀਕਰਨ ਦੇ ਆਡਿਟ ਰਿਕਾਰਡ (ਕਾਲ ਕਰਨ ਵਾਲਾ, ਆਈਟਮ ਦਾ ਨਾਂ, ਫੋਲਡਰ, API ਪਾਥ। ਗੁਪਤ ਮੁੱਲ ਸ਼ਾਮਲ ਨਹੀਂ ਹਨ) ਵੀ ਸਟੋਰੇਜ ਟਿਕਾਣੇ ’ਤੇ ਕਾਪੀ ਕੀਤੇ ਜਾਣਗੇ।</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>ਮਿੱਥੀ ਮਿਆਦ ਤੋਂ ਪੁਰਾਣਾ ਡਾਟਾ ਸਟੋਰੇਜ ਟਿਕਾਣੇ ’ਤੇ ਕਾਪੀ ਕਰਕੇ ਜਾਂਚਣ ਮਗਰੋਂ ਇਸ ਸਰਵਰ ਤੋਂ ਮਿਟਾਇਆ ਜਾਵੇਗਾ। “ਬਿਨਾਂ ਕਾਪੀ ਕੀਤੇ ਮਿਟਾਈਆਂ ਜਾਣਗੀਆਂ” ਹੇਠ ਆਉਂਦੀਆਂ ਆਈਟਮਾਂ ਸਟੋਰੇਜ ਟਿਕਾਣੇ ’ਤੇ ਕਾਪੀ ਕੀਤੇ ਬਿਨਾਂ ਮਿਟਾਈਆਂ ਜਾਂਦੀਆਂ ਹਨ। ਸਟੋਰੇਜ ਟਿਕਾਣਾ ਖੋਲ੍ਹ ਸਕਣ ਵਾਲਾ ਹਰ ਵਿਅਕਤੀ ਇਸ ਦੀ ਸਮੱਗਰੀ ਪੜ੍ਹ ਸਕਦਾ ਹੈ। ਉੱਥੇ ਰੱਖੀ ਕਾਪੀ ਹੀ ਇਕਲੌਤੀ ਬੈਕਅੱਪ ਕਾਪੀ ਹੋ ਸਕਦੀ ਹੈ। ਪ੍ਰਮਾਣੀਕਰਨ ਦੇ ਆਡਿਟ ਰਿਕਾਰਡ (ਕਾਲ ਕਰਨ ਵਾਲਾ, ਆਈਟਮ ਦਾ ਨਾਂ, ਫੋਲਡਰ, API ਪਾਥ। ਗੁਪਤ ਮੁੱਲ ਸ਼ਾਮਲ ਨਹੀਂ ਹਨ) ਵੀ ਸਟੋਰੇਜ ਟਿਕਾਣੇ ’ਤੇ ਕਾਪੀ ਕੀਤੇ ਜਾਣਗੇ।</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>ਪੁਰਾਣੀ ਗੱਲਬਾਤ ਦਾ ਇਤਿਹਾਸ ਸਕ੍ਰੀਨ 'ਤੇ ਨਹੀਂ ਦਿਸੇਗਾ।</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>ਵਰਤੋਂ ਵਿੱਚ ਨਾ ਆਉਣ ਵਾਲੇ ਕੰਮ ਦੇ ਫੋਲਡਰ ਚੁਣੀ ਥਾਂ 'ਤੇ ਭੇਜੇ ਜਾਣਗੇ। ਲੋੜ ਪੈਣ 'ਤੇ Bot ਉਨ੍ਹਾਂ ਨੂੰ ਵਾਪਸ ਲਿਆਵੇਗਾ।</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>ਮਿਆਦ ਲੰਘਣ ’ਤੇ ਪੂਰੇ ਹੋਏ ਕੰਮਾਂ ਦੇ ਵੇਰਵੇ ਅਤੇ ਨੋਟ ਹਟਾ ਦਿੱਤੇ ਜਾਣਗੇ। ਸਿਰਲੇਖ ਅਤੇ ਤਾਰੀਖਾਂ ਰਹਿਣਗੇ। ਚਾਰਟ ਦੇ Git ਇਤਿਹਾਸ ਵਿੱਚ ਕਾਪੀਆਂ ਵੀ ਰਹਿਣਗੀਆਂ।</value></data>

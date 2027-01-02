@@ -34,7 +34,9 @@ public sealed partial class SettingsWindow
 internal sealed class RetentionView : StackPanel
 {
     private static readonly TimeSpan SignInPoll = TimeSpan.FromSeconds(5);
-    private static readonly string[] Kinds = ["chat", "workdirs", "transcripts", "projects", "lattice"];
+    private static readonly string[] Kinds = ["chat", "workdirs", "transcripts", "lattice", "projects", "throughline"];
+    // Deleted without a copy in every mode (data-retention.md "Settings contract").
+    private static readonly string[] NoCopyKinds = ["projects", "throughline"];
 
     private readonly Workspace workspace;
     private readonly CancellationToken token;
@@ -164,7 +166,7 @@ internal sealed class RetentionView : StackPanel
     private static string KindName(string kind) => kind switch
     {
         "chat" => AppStrings.Retention_Kind_chat, "workdirs" => AppStrings.Retention_Kind_workdirs, "transcripts" => AppStrings.Retention_Kind_transcripts,
-        "projects" => AppStrings.Retention_Kind_projects, "lattice" => AppStrings.Retention_Kind_lattice, _ => kind
+        "projects" => AppStrings.Retention_Kind_projects, "lattice" => AppStrings.Retention_Kind_lattice, "throughline" => AppStrings.Retention_Kind_throughline, _ => kind
     };
 
     private void Render()
@@ -190,15 +192,19 @@ internal sealed class RetentionView : StackPanel
 
         if (days.Count > 0)
         {
-            var group = new GroupCard();
-            foreach (var kind in days.Keys.OrderBy(kind => Array.IndexOf(Kinds, kind)).ToArray())
+            var kinds = days.Keys.OrderBy(kind => Array.IndexOf(Kinds, kind)).ToArray();
+            if (move)
             {
-                var options = RetentionPeriod.Choices.Select(period => new FormOption(Id(period), period.Days is { } count ? AppStrings.Retention_DayCount(count) : AppStrings.Retention_Never)).ToArray();
-                var row = SettingsWindow.Picker(KindName(kind), options, Id(days[kind]), value => days[kind] = RetentionPeriod.Choices.First(period => Id(period) == value));
-                row.IsEnabled = !Sending;
-                group.Add(row);
+                AddKinds(AppStrings.Retention_GroupMoved, kinds.Except(NoCopyKinds));
+                AddKinds(AppStrings.Retention_GroupNoCopy, kinds.Intersect(NoCopyKinds));
             }
-            Children.Add(FormSection(AppStrings.Retention_Days, group));
+            else if (choice == Retention.DeleteMode)
+            {
+                // Delete mode never touches work folders; their saved period is still sent.
+                AddKinds(AppStrings.Retention_GroupDeleted, kinds.Where(kind => kind != "workdirs"));
+                AddKinds(AppStrings.Retention_GroupKept, kinds.Where(kind => kind == "workdirs"), kept: true);
+            }
+            else AddKinds(AppStrings.Retention_Days, kinds);
             if (days.ContainsKey("chat")) Children.Add(Note(AppStrings.Retention_ChatNote));
             if (days.ContainsKey("lattice")) Children.Add(Note(AppStrings.Retention_LatticeNote));
             if (move && days.ContainsKey("workdirs")) Children.Add(Note(AppStrings.Retention_WorkdirsNote));
@@ -244,6 +250,24 @@ internal sealed class RetentionView : StackPanel
             Children.Add(Note(AppStrings.Retention_Counts(run.Removed, run.Moved, run.Failed.Length)));
             if (run.Blocked is { } blocked) Children.Add(Banner(AppStrings.Retention_Unavailable(Reason(blocked))));
         }
+    }
+
+    private void AddKinds(string header, IEnumerable<string> kinds, bool kept = false)
+    {
+        var group = new GroupCard();
+        var options = RetentionPeriod.Choices.Select(period => new FormOption(Id(period), period.Days is { } count ? AppStrings.Retention_DayCount(count) : AppStrings.Retention_Never)).ToArray();
+        foreach (var kind in kinds)
+        {
+            var row = SettingsWindow.Picker(KindName(kind), options, Id(days[kind]), value => days[kind] = RetentionPeriod.Choices.First(period => Id(period) == value));
+            row.IsEnabled = !Sending && !kept;
+            var note = kind switch { "projects" => AppStrings.Retention_ProjectsNote, "throughline" => AppStrings.Retention_ThroughlineNote, "workdirs" when kept => AppStrings.Retention_WorkdirsKeptNote, _ => null };
+            if (note is null) { group.Add(row); continue; }
+            var stack = new StackPanel { Children = { row } };
+            // Throughline's deletion is final in every mode: danger red.
+            stack.Children.Add(Text(note, 12, kind == "throughline" ? Red : Secondary, null, new Thickness(20, 0, 20, 10)));
+            group.Add(stack);
+        }
+        if (kinds.Any()) Children.Add(FormSection(header, group));
     }
 
     private void AddChoice(Panel panel, string id, string label)

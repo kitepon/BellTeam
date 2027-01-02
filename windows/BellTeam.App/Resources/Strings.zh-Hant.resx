@@ -1234,10 +1234,18 @@
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI 執行記錄</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>已下載的程式庫與產出檔案</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>已完成的任務</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>AI 工作階段記錄（Throughline）</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>不做複製，直接刪除。超過保留期限且已結束的工作階段記錄（對話內文、摘要、工具輸入輸出以及原始逐字記錄副本）會一併刪除。進行中的工作階段、BellTeam 對話記錄，以及長期記憶和知識會保留。</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>這些內容可以重新產生，因此不保留副本。</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>移至儲存位置的項目</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>不複製直接刪除的項目</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>刪除的項目</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>不刪除的項目</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>選擇「刪除」期間，不會更動工作資料夾。</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} 天</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>無期限</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>超過保留期限的資料將會刪除，且無法復原。</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>超過保留期限的資料會複製到儲存位置，確認後再從此伺服器刪除。已下載的程式庫和產生的檔案會直接刪除，不會複製。能開啟儲存位置的人都能讀取內容。儲存位置的副本可能是唯一的備份。驗證稽核記錄（呼叫來源、項目名稱、資料夾、API 路徑，不含機密值）也會複製到儲存位置。</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>超過保留期限的資料會複製到儲存位置，確認後再從此伺服器刪除。「不複製直接刪除的項目」中的項目不會複製到儲存位置，會直接刪除。能開啟儲存位置的人都能讀取內容。儲存位置的副本可能是唯一的備份。驗證稽核記錄（呼叫來源、項目名稱、資料夾、API 路徑，不含機密值）也會複製到儲存位置。</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>舊對話記錄將不再顯示於畫面上。</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>未使用的工作資料夾會移至儲存位置。需要時 Bot 會將其移回。</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>已完成的任務超過保留期限後，將移除詳細資料與備註，保留標題與日期。工程圖的 Git 歷程記錄中仍會保留副本。</value></data>

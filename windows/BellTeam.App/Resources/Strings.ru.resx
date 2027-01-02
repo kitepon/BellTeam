@@ -1234,10 +1234,18 @@
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Журналы работы ИИ</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>Загруженные библиотеки и артефакты</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>Завершённые задачи</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>Записи рабочих сеансов ИИ (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>Удаляются без копирования. Записи завершённых рабочих сеансов старше указанного срока (текст переписки, сводки, входные и выходные данные инструментов и копии исходных расшифровок) удаляются вместе. Активные сеансы, история чатов BellTeam, долговременная память и знания сохраняются.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>Их можно создать заново, поэтому копия не сохраняется.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>Переносится в место хранения</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>Удаляется без копирования</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>Удаляется</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>Не удаляется</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>Пока выбрано «Удалять», рабочие папки не затрагиваются.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} дн.</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Бессрочно</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Данные старше указанного срока будут удалены безвозвратно.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Данные старше указанного срока будут скопированы в место хранения и после проверки удалены с этого сервера. Загруженные библиотеки и созданные файлы будут удалены без копирования. Содержимое доступно всем, у кого есть доступ к месту хранения. Копия там может оказаться единственной. Журнал аудита аутентификации (источник вызова, имя элемента, папка, путь API, без секретных значений) также будет скопирован в место хранения.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Данные старше указанного срока будут скопированы в место хранения и после проверки удалены с этого сервера. Элементы из раздела «Удаляется без копирования» удаляются без копирования в место хранения. Содержимое доступно всем, у кого есть доступ к месту хранения. Копия там может оказаться единственной. Журнал аудита аутентификации (источник вызова, имя элемента, папка, путь API, без секретных значений) также будет скопирован в место хранения.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Старая история чатов больше не будет отображаться.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Неиспользуемые рабочие папки будут перемещены в хранилище. При необходимости Bot вернёт их.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>По истечении срока у завершённых задач удаляются детали и заметки. Названия и даты сохраняются. Копии остаются в истории Git графика задач.</value></data>

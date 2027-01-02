@@ -1234,10 +1234,18 @@
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Αρχεία καταγραφής εκτέλεσης AI</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>Ληφθείσες βιβλιοθήκες και παραγόμενα αρχεία</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>Ολοκληρωμένες εργασίες</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>Αρχεία συνεδριών εργασίας της τεχνητής νοημοσύνης (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>Διαγράφονται χωρίς αντιγραφή. Τα αρχεία των ολοκληρωμένων συνεδριών εργασίας που ξεπερνούν την περίοδο διατήρησης (κείμενο συνομιλιών, συνόψεις, είσοδοι και έξοδοι εργαλείων και αντίγραφα των ανεπεξέργαστων απομαγνητοφωνήσεων) διαγράφονται όλα μαζί. Οι ενεργές συνεδρίες, το ιστορικό συνομιλιών του BellTeam και οι μακροπρόθεσμες μνήμες και γνώσεις διατηρούνται.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>Μπορούν να δημιουργηθούν ξανά, επομένως δεν κρατείται αντίγραφο.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>Μεταφέρονται στον προορισμό</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>Διαγράφονται χωρίς αντίγραφο</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>Διαγράφονται</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>Δεν διαγράφονται</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>Όσο είναι επιλεγμένη η «Διαγραφή», οι φάκελοι εργασίας δεν πειράζονται.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} ημέρες</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Χωρίς λήξη</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Τα δεδομένα που υπερβαίνουν την περίοδο διατήρησης διαγράφονται οριστικά.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Τα δεδομένα που ξεπερνούν την περίοδο διατήρησης αντιγράφονται στον προορισμό και, μετά την επαλήθευση, διαγράφονται από αυτόν τον διακομιστή. Οι ληφθείσες βιβλιοθήκες και τα παραγόμενα αρχεία διαγράφονται χωρίς αντιγραφή. Όποιος έχει πρόσβαση στον προορισμό μπορεί να διαβάσει το περιεχόμενό του. Το αντίγραφο στον προορισμό ενδέχεται να είναι το μοναδικό. Αντιγράφονται επίσης τα αρχεία ελέγχου ταυτοποίησης (πηγή κλήσης, όνομα στοιχείου, φάκελος και διαδρομή API, χωρίς μυστικές τιμές).</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Τα δεδομένα που ξεπερνούν την περίοδο διατήρησης αντιγράφονται στον προορισμό και, μετά την επαλήθευση, διαγράφονται από αυτόν τον διακομιστή. Τα στοιχεία στην ενότητα «Διαγράφονται χωρίς αντίγραφο» διαγράφονται χωρίς να αντιγραφούν στον προορισμό. Όποιος έχει πρόσβαση στον προορισμό μπορεί να διαβάσει το περιεχόμενό του. Το αντίγραφο στον προορισμό ενδέχεται να είναι το μοναδικό. Αντιγράφονται επίσης τα αρχεία ελέγχου ταυτοποίησης (πηγή κλήσης, όνομα στοιχείου, φάκελος και διαδρομή API, χωρίς μυστικές τιμές).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Το παλιό ιστορικό συνομιλιών δεν θα εμφανίζεται πλέον.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Οι φάκελοι εργασίας που δεν χρησιμοποιούνται μεταφέρονται στον προορισμό. Το Bot θα τους επαναφέρει όταν χρειαστούν.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Μετά τη λήξη της περιόδου διατήρησης, αφαιρούνται οι λεπτομέρειες και οι σημειώσεις των ολοκληρωμένων εργασιών. Ο τίτλος και η ημερομηνία διατηρούνται. Τα αντίγραφα στο ιστορικό Git του διαγράμματος παραμένουν.</value></data>

@@ -1234,10 +1234,18 @@
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI అమలు రికార్డులు</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>డౌన్‌లోడ్ చేసిన లైబ్రరీలు, రూపొందించిన ఫైళ్లు</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>పూర్తయిన పనులు</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>AI పని సెషన్ రికార్డులు (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>కాపీ చేయకుండానే తొలగిస్తాం. నిర్దేశిత కాలం కంటే పాతవైన, ముగిసిన పని సెషన్ రికార్డులను (సంభాషణ పాఠం, సారాంశాలు, టూల్ ఇన్‌పుట్/అవుట్‌పుట్, ముడి ట్రాన్‌స్క్రిప్ట్ కాపీలు) కలిపి తొలగిస్తాం. కొనసాగుతున్న సెషన్‌లు, BellTeam సంభాషణ చరిత్ర, దీర్ఘకాలిక జ్ఞాపకాలు మరియు పరిజ్ఞానం అలాగే ఉంటాయి.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>వీటిని మళ్లీ రూపొందించవచ్చు, కాబట్టి ఏ కాపీనీ ఉంచము.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>నిల్వ స్థానానికి తరలించేవి</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>కాపీ చేయకుండా తొలగించేవి</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>తొలగించేవి</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>తొలగించనివి</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>“తొలగించు” ఎంచుకున్నంత వరకు పని ఫోల్డర్‌లను ముట్టుకోము.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} రోజులు</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>గడువు లేదు</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>నిర్దేశిత వ్యవధి కంటే పాత డేటా తొలగించబడుతుంది. తిరిగి పొందలేరు.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>నిర్దేశిత కాలం కంటే పాత డేటాను గమ్యస్థానానికి కాపీ చేసి, సరిచూసిన తర్వాత ఈ సర్వర్ నుంచి తొలగిస్తాం. డౌన్‌లోడ్ చేసిన లైబ్రరీలు, రూపొందించిన ఫైళ్లను కాపీ చేయకుండానే తొలగిస్తాం. గమ్యస్థానాన్ని తెరవగలవారు అందులోని సమాచారాన్ని చదవగలరు. అక్కడి కాపీ ఒక్కటే మిగిలి ఉండవచ్చు. ప్రామాణీకరణ ఆడిట్ రికార్డులను (కాల్ చేసిన మూలం, అంశం పేరు, ఫోల్డర్, API పాత్. రహస్య విలువలు ఉండవు) కూడా గమ్యస్థానానికి కాపీ చేస్తాం.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>నిర్దేశిత కాలం కంటే పాత డేటాను గమ్యస్థానానికి కాపీ చేసి, సరిచూసిన తర్వాత ఈ సర్వర్ నుంచి తొలగిస్తాం. “కాపీ చేయకుండా తొలగించేవి” కింద ఉన్న అంశాలను నిల్వ స్థానానికి కాపీ చేయకుండానే తొలగిస్తాం. గమ్యస్థానాన్ని తెరవగలవారు అందులోని సమాచారాన్ని చదవగలరు. అక్కడి కాపీ ఒక్కటే మిగిలి ఉండవచ్చు. ప్రామాణీకరణ ఆడిట్ రికార్డులను (కాల్ చేసిన మూలం, అంశం పేరు, ఫోల్డర్, API పాత్. రహస్య విలువలు ఉండవు) కూడా గమ్యస్థానానికి కాపీ చేస్తాం.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>పాత సంభాషణ చరిత్ర ఇకపై తెరపై కనిపించదు.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>వాడని పని ఫోల్డర్‌లను నిల్వ స్థానానికి తరలిస్తాం. అవసరమైనప్పుడు Bot వాటిని తిరిగి తెస్తుంది.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>నిర్ణీత కాలం దాటిన పూర్తయిన పనుల వివరాలు, గమనికలు తొలగిస్తాం. శీర్షిక, తేదీ అలాగే ఉంటాయి. చార్ట్ Git చరిత్రలోని ప్రతులు కూడా అలాగే ఉంటాయి.</value></data>

@@ -1234,10 +1234,18 @@ Szeretném ezt beállítani.</value></data>
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI-futtatási naplók</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>Letöltött könyvtárak és létrehozott fájlok</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>Befejezett feladatok</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>Az MI munkameneteinek feljegyzései (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>Másolás nélkül törlődik. A megadott időszaknál régebbi, befejezett munkamenetek feljegyzései (a beszélgetések szövege, az összefoglalók, az eszközök be- és kimenete, valamint a nyers átiratok másolatai) együtt törlődnek. Az aktív munkamenetek, a BellTeam beszélgetési előzményei, valamint a hosszú távú emlékek és a tudás megmaradnak.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>Újra létrehozhatók, ezért nem készül róluk másolat.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>Átkerül a célhelyre</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>Másolat nélkül törlődik</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>Törlődik</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>Nem törlődik</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>Amíg a „Törlés” van kiválasztva, a munkamappák érintetlenek maradnak.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} nap</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Korlátlan</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>A megadott időnél régebbi adatok törlődnek. Ez nem vonható vissza.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>A megadott időszaknál régebbi adatokat a célhelyre másoljuk, majd ellenőrzés után töröljük erről a szerverről. A letöltött programkönyvtárakat és a generált fájlokat másolás nélkül töröljük. Aki hozzáfér a célhelyhez, elolvashatja az adatokat. Előfordulhat, hogy a célhelyen lévő másolat az egyetlen biztonsági másolat. A hitelesítési naplóbejegyzéseket is a célhelyre másoljuk (hívó fél, elemnév, mappa, API-útvonal, titkos értékek nélkül).</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>A megadott időszaknál régebbi adatokat a célhelyre másoljuk, majd ellenőrzés után töröljük erről a szerverről. A(z) „Másolat nélkül törlődik” csoport elemei a célhelyre való másolás nélkül törlődnek. Aki hozzáfér a célhelyhez, elolvashatja az adatokat. Előfordulhat, hogy a célhelyen lévő másolat az egyetlen biztonsági másolat. A hitelesítési naplóbejegyzéseket is a célhelyre másoljuk (hívó fél, elemnév, mappa, API-útvonal, titkos értékek nélkül).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>A régi beszélgetési előzmények többé nem jelennek meg.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>A nem használt munkamappákat a célhelyre helyezzük át. Szükség esetén a Bot visszahelyezi őket.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>A megőrzési idő lejártával eltávolítjuk a befejezett feladatok részleteit és jegyzeteit. A cím és a dátum megmarad. A másolatok a terv Git-előzményeiben is megmaradnak.</value></data>

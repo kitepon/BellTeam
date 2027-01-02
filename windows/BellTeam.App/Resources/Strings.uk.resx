@@ -1234,10 +1234,18 @@
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Журнали роботи ШІ</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>Завантажені бібліотеки й створені файли</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>Завершені завдання</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>Записи робочих сеансів ШІ (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>Видаляються без копіювання. Записи завершених робочих сеансів, старші за вказаний строк (текст розмов, підсумки, вхідні й вихідні дані інструментів та копії необроблених розшифровок), видаляються разом. Активні сеанси, історія розмов BellTeam, а також довготривалі спогади й знання залишаються.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>Їх можна створити знову, тому копія не зберігається.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>Переміщується до сховища</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>Видаляється без копіювання</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>Видаляється</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>Не видаляється</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>Доки вибрано «Видаляти», робочі папки залишаються без змін.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} дн.</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Безстроково</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Дані, старші за цей строк, буде видалено безповоротно.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Дані, старші за вказаний строк, копіюються до місця зберігання й після перевірки видаляються з цього сервера. Завантажені бібліотеки та згенеровані файли видаляються без копіювання. Усі, хто має доступ до місця зберігання, можуть читати його вміст. Збережена копія може виявитися єдиною. Туди також копіюються записи аудиту автентифікації (джерело виклику, назва елемента, папка, шлях API, без секретних значень).</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Дані, старші за вказаний строк, копіюються до місця зберігання й після перевірки видаляються з цього сервера. Елементи з розділу «Видаляється без копіювання» видаляються без копіювання до сховища. Усі, хто має доступ до місця зберігання, можуть читати його вміст. Збережена копія може виявитися єдиною. Туди також копіюються записи аудиту автентифікації (джерело виклику, назва елемента, папка, шлях API, без секретних значень).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Історія старих розмов більше не відображатиметься.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Невикористовувані робочі папки буде переміщено до сховища. За потреби Bot поверне їх.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Після завершення строку зберігання деталі й нотатки виконаних завдань вилучаються. Назви й дати залишаються. Копії в історії Git графіка зберігаються.</value></data>

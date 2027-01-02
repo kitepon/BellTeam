@@ -1234,10 +1234,18 @@
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>บันทึกการทำงานของ AI</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>ไลบรารีที่ดาวน์โหลดและไฟล์ที่สร้างขึ้น</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>งานที่เสร็จแล้ว</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>บันทึกเซสชันการทำงานของ AI (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>ลบโดยไม่คัดลอก บันทึกเซสชันการทำงานที่สิ้นสุดแล้วและเก่ากว่าระยะเวลาที่กำหนด (ข้อความการสนทนา สรุป ข้อมูลเข้าและออกของเครื่องมือ และสำเนาบทถอดความดิบ) จะถูกลบพร้อมกัน เซสชันที่กำลังดำเนินอยู่ ประวัติการสนทนาของ BellTeam รวมถึงความจำระยะยาวและความรู้จะยังคงอยู่</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>สร้างใหม่ได้ จึงไม่เก็บสำเนาไว้</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>ย้ายไปยังปลายทาง</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>ลบโดยไม่คัดลอก</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>ลบ</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>ไม่ลบ</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>ขณะที่เลือก “ลบ” อยู่ โฟลเดอร์ทำงานจะไม่ถูกแตะต้อง</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} วัน</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>ไม่มีกำหนด</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>ข้อมูลที่เกินระยะเวลาจะถูกลบและกู้คืนไม่ได้</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>ข้อมูลที่เก่ากว่าระยะเวลาที่กำหนดจะถูกคัดลอกไปยังปลายทาง ตรวจสอบแล้วจึงลบออกจากเซิร์ฟเวอร์นี้ ไลบรารีที่ดาวน์โหลดและไฟล์ที่สร้างขึ้นจะถูกลบโดยไม่คัดลอก ผู้ที่เปิดปลายทางได้จะอ่านข้อมูลได้ สำเนาที่ปลายทางอาจเป็นสำเนาสำรองเพียงชุดเดียว บันทึกการตรวจสอบการยืนยันตัวตน (ผู้เรียก ชื่อรายการ โฟลเดอร์ และเส้นทาง API ไม่รวมค่าลับ) จะถูกคัดลอกไปยังปลายทางด้วย</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>ข้อมูลที่เก่ากว่าระยะเวลาที่กำหนดจะถูกคัดลอกไปยังปลายทาง ตรวจสอบแล้วจึงลบออกจากเซิร์ฟเวอร์นี้ รายการในหัวข้อ “ลบโดยไม่คัดลอก” จะถูกลบโดยไม่คัดลอกไปยังปลายทาง ผู้ที่เปิดปลายทางได้จะอ่านข้อมูลได้ สำเนาที่ปลายทางอาจเป็นสำเนาสำรองเพียงชุดเดียว บันทึกการตรวจสอบการยืนยันตัวตน (ผู้เรียก ชื่อรายการ โฟลเดอร์ และเส้นทาง API ไม่รวมค่าลับ) จะถูกคัดลอกไปยังปลายทางด้วย</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>ประวัติการสนทนาเก่าจะไม่แสดงบนหน้าจออีก</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>โฟลเดอร์ทำงานที่ไม่ได้ใช้จะถูกย้ายไปยังปลายทาง เมื่อจำเป็น Bot จะย้ายกลับมา</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>งานที่เสร็จแล้วและพ้นระยะเวลาที่กำหนดจะถูกนำรายละเอียดและบันทึกออก ชื่อและวันที่จะยังคงอยู่ รวมถึงสำเนาในประวัติ Git ของแผนภูมิ</value></data>

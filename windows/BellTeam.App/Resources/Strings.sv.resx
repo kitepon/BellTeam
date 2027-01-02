@@ -1234,10 +1234,18 @@ Jag vill sätta upp det här</value></data>
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI-körloggar</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>Hämtade bibliotek och genererade filer</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>Slutförda uppgifter</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>Uppgifter om AI:ns arbetssessioner (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>Raderas utan att kopieras. Uppgifter om avslutade arbetssessioner som är äldre än den angivna perioden (samtalstext, sammanfattningar, verktygens in- och utdata samt kopior av råa transkript) raderas tillsammans. Aktiva sessioner, chatthistoriken i BellTeam samt långtidsminnen och kunskap finns kvar.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>De kan skapas på nytt, så ingen kopia sparas.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>Flyttas till målet</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>Raderas utan kopia</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>Raderas</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>Raderas inte</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>Så länge ”Radera” är valt rörs inte arbetsmapparna.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} dagar</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Ingen tidsgräns</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Äldre data raderas. Det går inte att ångra.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Data som är äldre än den angivna perioden kopieras till målet och raderas från den här servern när kopian har verifierats. Hämtade bibliotek och genererade filer raderas utan att kopieras. Alla med åtkomst till målet kan läsa innehållet. Kopian på målet kan bli den enda som finns kvar. Även granskningsloggar för autentisering kopieras till målet (anropare, objektnamn, mappar och API-sökvägar, inga hemliga värden).</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Data som är äldre än den angivna perioden kopieras till målet och raderas från den här servern när kopian har verifierats. Objekt under ”Raderas utan kopia” raderas utan att kopieras till målet. Alla med åtkomst till målet kan läsa innehållet. Kopian på målet kan bli den enda som finns kvar. Även granskningsloggar för autentisering kopieras till målet (anropare, objektnamn, mappar och API-sökvägar, inga hemliga värden).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Äldre chatthistorik visas inte längre.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Oanvända arbetsmappar flyttas till lagringsplatsen. Bot hämtar tillbaka dem vid behov.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>När perioden löpt ut tas detaljer och anteckningar bort från slutförda uppgifter. Titlar och datum behålls. Kopior finns kvar i planens Git-historik.</value></data>

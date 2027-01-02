@@ -1234,10 +1234,18 @@ Quero configurar isto</value></data>
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Registos de execução da IA</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>Bibliotecas transferidas e ficheiros gerados</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>Tarefas concluídas</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>Registos das sessões de trabalho da IA (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>Eliminados sem serem copiados. Os registos de sessões de trabalho terminadas anteriores ao período definido (texto das conversas, resumos, entradas e saídas das ferramentas e cópias das transcrições em bruto) são eliminados em conjunto. As sessões ativas, o histórico de conversas do BellTeam e as memórias de longo prazo e os conhecimentos mantêm-se.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>Podem ser gerados novamente, pelo que não é guardada nenhuma cópia.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>Movidos para o destino</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>Eliminados sem cópia</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>Eliminados</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>Não são eliminados</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>Enquanto «Eliminar» estiver selecionado, as pastas de trabalho não são alteradas.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} dias</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Sem prazo</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Os dados anteriores ao período definido serão eliminados. Esta ação é irreversível.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Os dados anteriores ao período definido são copiados para o destino e, após verificação, eliminados deste servidor. As bibliotecas descarregadas e os ficheiros gerados são eliminados sem serem copiados. Quem tiver acesso ao destino pode ler o conteúdo. A cópia no destino pode ser a única existente. Os registos de auditoria da autenticação (origem do pedido, nome do item, pasta e caminho da API, sem valores secretos) também são copiados para o destino.</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Os dados anteriores ao período definido são copiados para o destino e, após verificação, eliminados deste servidor. Os itens em «Eliminados sem cópia» são eliminados sem serem copiados para o destino. Quem tiver acesso ao destino pode ler o conteúdo. A cópia no destino pode ser a única existente. Os registos de auditoria da autenticação (origem do pedido, nome do item, pasta e caminho da API, sem valores secretos) também são copiados para o destino.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>O histórico de conversas antigas deixará de aparecer no ecrã.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>As pastas de trabalho sem uso são movidas para o destino. O Bot repõe-nas quando necessário.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Após o prazo, os detalhes e as notas das tarefas concluídas são removidos. O título e as datas são mantidos, assim como as cópias no histórico Git do gráfico.</value></data>

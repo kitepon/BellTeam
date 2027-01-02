@@ -1234,10 +1234,18 @@ Dit wil ik instellen</value></data>
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>AI-uitvoeringslogboeken</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>Gedownloade bibliotheken en gegenereerde bestanden</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>Voltooide taken</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>Gegevens van AI-werksessies (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>Wordt zonder kopie verwijderd. Gegevens van beëindigde werksessies ouder dan de bewaartermijn (gesprekstekst, samenvattingen, invoer en uitvoer van tools en kopieën van onbewerkte transcripties) worden samen verwijderd. Actieve sessies, de chatgeschiedenis van BellTeam en langetermijnherinneringen en kennis blijven behouden.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>Ze kunnen opnieuw worden gemaakt, dus er wordt geen kopie bewaard.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>Wordt naar de opslaglocatie verplaatst</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>Wordt zonder kopie verwijderd</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>Wordt verwijderd</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>Wordt niet verwijderd</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>Zolang “Verwijderen” is gekozen, blijven werkmappen ongemoeid.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} dagen</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Onbeperkt</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Gegevens ouder dan de bewaartermijn worden definitief verwijderd.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Gegevens ouder dan de bewaartermijn worden naar de opslaglocatie gekopieerd, gecontroleerd en daarna van deze server verwijderd. Gedownloade bibliotheken en gegenereerde bestanden worden zonder kopie verwijderd. Iedereen met toegang tot de opslaglocatie kan de inhoud lezen. De kopie daar kan de enige reservekopie zijn. Ook de auditlogboeken voor authenticatie worden naar de opslaglocatie gekopieerd (aanroeper, itemnaam, map en API-pad, zonder geheime waarden).</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Gegevens ouder dan de bewaartermijn worden naar de opslaglocatie gekopieerd, gecontroleerd en daarna van deze server verwijderd. Items onder “Wordt zonder kopie verwijderd” worden verwijderd zonder naar de opslaglocatie te worden gekopieerd. Iedereen met toegang tot de opslaglocatie kan de inhoud lezen. De kopie daar kan de enige reservekopie zijn. Ook de auditlogboeken voor authenticatie worden naar de opslaglocatie gekopieerd (aanroeper, itemnaam, map en API-pad, zonder geheime waarden).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Oude chatgeschiedenis wordt niet meer weergegeven.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Ongebruikte werkmappen worden naar de opslaglocatie verplaatst. De Bot zet ze zo nodig terug.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Na de bewaartermijn worden details en notities van voltooide taken verwijderd. Titels en datums blijven bewaard, net als kopieën in de Git-geschiedenis van het schema.</value></data>

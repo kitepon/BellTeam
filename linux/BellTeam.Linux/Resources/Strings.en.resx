@@ -1239,7 +1239,7 @@ Please set this up for me</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Move to NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Move to Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Data older than the period is deleted. It cannot be brought back.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Older data is copied to your storage, checked, then removed from this server. Downloaded libraries and build output are deleted without a copy. Anyone who can open the storage can read the files. The copy there may be the only one. The authentication audit records (callers, item names, folders, API paths; no secret values) are copied there too.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Older data is copied to your storage, checked, then removed from this server. Items under "Deleted without a copy" are deleted without copying to your storage. Anyone who can open the storage can read the files. The copy there may be the only one. The authentication audit records (callers, item names, folders, API paths; no secret values) are copied there too.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Older conversation history no longer appears on screen.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Unused work folders are moved to your storage; a Bot brings one back when it needs it.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Nothing is being deleted: {0} Authentication audit records still expire after 90 days.</value></data>
@@ -1248,9 +1248,17 @@ Please set this up for me</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Conversation history</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Work folders</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI session records</value></data>
-  <data name="Retention_KindProjects" xml:space="preserve"><value>Libraries and build output</value></data>
+  <data name="Retention_KindProjects" xml:space="preserve"><value>Downloaded libraries and build output</value></data>
   <data name="Retention_KindLattice" xml:space="preserve"><value>Finished plans</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Details and notes of finished plans older than the period are removed; titles and dates stay. A copy in a chart's Git history remains.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>Moved to your storage</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>Deleted without a copy</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>Deleted</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>Not deleted</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>While "delete" is chosen, work folders are left alone.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>They can be made again, so no copy is kept.</value></data>
+  <data name="Retention_KindThroughline" xml:space="preserve"><value>AI working-session records (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>Deleted without copying. Finished working-session records older than the period (conversation text, summaries, tool input/output, and raw transcript copies) are deleted together. Active sessions, BellTeam chat history, and long-term memories and knowledge stay.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} days</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Never</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Server</value></data>

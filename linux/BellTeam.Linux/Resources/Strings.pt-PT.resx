@@ -1239,7 +1239,7 @@ Quero configurar isto</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Mover para NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Mover para Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Os dados anteriores ao período serão apagados. Não será possível recuperá-los.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Os dados anteriores ao período serão copiados para o destino e, após verificação, apagados deste servidor. As bibliotecas descarregadas e os conteúdos gerados serão apagados sem serem copiados. Quem tiver acesso ao destino poderá ler o conteúdo. A cópia no destino poderá ser a única cópia de segurança. Os registos de auditoria de autenticação (autores das chamadas, nomes de itens, pastas, caminhos de API; sem valores secretos) também são copiados para lá.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Os dados anteriores ao período serão copiados para o destino e, após verificação, apagados deste servidor. Os itens em “Apagados sem cópia” são apagados sem serem copiados para o destino. Quem tiver acesso ao destino poderá ler o conteúdo. A cópia no destino poderá ser a única cópia de segurança. Os registos de auditoria de autenticação (autores das chamadas, nomes de itens, pastas, caminhos de API; sem valores secretos) também são copiados para lá.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>O histórico de conversas antigas deixará de aparecer no ecrã.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>As pastas de trabalho não utilizadas serão movidas para o destino. O Bot irá repô-las quando forem necessárias.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Nada foi apagado. Motivo: {0}. Os registos de auditoria de autenticação continuam a expirar ao fim de 90 dias.</value></data>
@@ -1248,9 +1248,17 @@ Quero configurar isto</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Histórico de conversas</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Pastas de trabalho</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>Registos de execução de IA</value></data>
-  <data name="Retention_KindProjects" xml:space="preserve"><value>Bibliotecas e conteúdos gerados</value></data>
+  <data name="Retention_KindProjects" xml:space="preserve"><value>Bibliotecas descarregadas e conteúdos gerados</value></data>
   <data name="Retention_KindLattice" xml:space="preserve"><value>Planos concluídos</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Os detalhes e as notas dos planos concluídos mais antigos do que o período são removidos; os títulos e as datas mantêm-se. A cópia no histórico Git de um diagrama permanece.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>Movidos para o destino</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>Apagados sem cópia</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>Apagados</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>Não apagados</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>Enquanto “Apagar” estiver selecionado, as pastas de trabalho não são alteradas.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>Podem ser criados novamente, por isso não é guardada nenhuma cópia.</value></data>
+  <data name="Retention_KindThroughline" xml:space="preserve"><value>Registos de sessões de trabalho da IA (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>Apagados sem cópia. Os registos de sessões de trabalho terminadas anteriores ao período (texto das conversas, resumos, entradas e saídas de ferramentas e cópias das transcrições originais) são apagados em conjunto. As sessões ativas, o histórico de conversa do BellTeam e as memórias e conhecimentos de longo prazo mantêm-se.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} dias</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Nunca</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Servidor</value></data>

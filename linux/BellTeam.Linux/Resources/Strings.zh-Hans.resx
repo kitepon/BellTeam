@@ -1239,7 +1239,7 @@
   <data name="Retention_NasChoice" xml:space="preserve"><value>移至 NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>移至 Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>超过保留期限的数据将被删除，且无法恢复。</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>超过保留期限的数据会复制到保存位置，确认无误后从此服务器删除。下载的库和生成内容不会复制，将直接删除。能打开保存位置的人可以读取其中内容。保存位置中的副本有时可能是唯一备份。身份验证审计记录（调用方、项目名称、文件夹、API 路径；不含任何机密值）也会复制到该处。</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>超过保留期限的数据会复制到保存位置，确认无误后从此服务器删除。“不复制直接删除的内容”不会复制到保存位置，将直接删除。能打开保存位置的人可以读取其中内容。保存位置中的副本有时可能是唯一备份。身份验证审计记录（调用方、项目名称、文件夹、API 路径；不含任何机密值）也会复制到该处。</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>旧对话记录将不再显示在画面上。</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>不用的工作文件夹会移至保存位置。需要时 Bot 会将其移回。</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>未删除任何内容。原因：{0}。但身份验证审计记录仍会在 90 天后过期。</value></data>
@@ -1248,9 +1248,17 @@
   <data name="Retention_KindChat" xml:space="preserve"><value>对话记录</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>工作文件夹</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI 运行记录</value></data>
-  <data name="Retention_KindProjects" xml:space="preserve"><value>库和生成内容</value></data>
+  <data name="Retention_KindProjects" xml:space="preserve"><value>下载的库和生成内容</value></data>
   <data name="Retention_KindLattice" xml:space="preserve"><value>已完成的计划</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>超过保留期限的已完成计划会移除详情和备注；标题和日期保留。计划图 Git 历史中的副本仍会保留。</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>移至保存位置的内容</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>不复制直接删除的内容</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>删除的内容</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>不在范围内（不删除）</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>选择“删除”期间，不会动工作文件夹。</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>这些可以重新生成，因此不保留副本。</value></data>
+  <data name="Retention_KindThroughline" xml:space="preserve"><value>AI 工作会话记录（Throughline）</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>不复制直接删除。超过保留期限的已结束工作会话记录（对话正文、摘要、工具的输入输出和原始转录副本）会一并删除。进行中的会话、BellTeam 聊天记录以及长期记忆和知识会保留。</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0}天</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>不处理</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>服务器</value></data>

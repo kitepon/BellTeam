@@ -1234,10 +1234,18 @@ To želim nastaviti</value></data>
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Dnevniki izvajanja AI</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>Prenesene knjižnice in ustvarjene datoteke</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>Dokončane naloge</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>Zapisi delovnih sej umetne inteligence (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>Izbriše se brez kopiranja. Zapisi končanih delovnih sej, starejši od izbranega obdobja (besedilo pogovorov, povzetki, vhodi in izhodi orodij ter kopije neobdelanih prepisov), se izbrišejo skupaj. Aktivne seje, zgodovina pogovorov v BellTeam ter dolgoročni spomini in znanje ostanejo.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>Znova jih je mogoče ustvariti, zato se kopija ne hrani.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>Premakne se na cilj</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>Izbriše se brez kopije</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>Izbriše se</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>Ne izbriše se</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>Dokler je izbrano „Izbriši“, delovne mape ostanejo nedotaknjene.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} dni</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Brez omejitve</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Podatki, starejši od izbranega obdobja, bodo izbrisani. Tega ni mogoče razveljaviti.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Podatke, starejše od izbranega obdobja, kopiramo na cilj in jih po preverjanju izbrišemo s tega strežnika. Prenesene knjižnice in ustvarjene datoteke izbrišemo brez kopiranja. Vsebino lahko bere vsakdo z dostopom do cilja. Kopija na cilju je lahko edina varnostna kopija. Na cilj kopiramo tudi revizijske zapise preverjanja pristnosti (klicatelj, ime elementa, mapa in pot API-ja, brez skrivnih vrednosti).</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Podatke, starejše od izbranega obdobja, kopiramo na cilj in jih po preverjanju izbrišemo s tega strežnika. Elementi v razdelku „Izbriše se brez kopije“ se izbrišejo brez kopiranja na cilj. Vsebino lahko bere vsakdo z dostopom do cilja. Kopija na cilju je lahko edina varnostna kopija. Na cilj kopiramo tudi revizijske zapise preverjanja pristnosti (klicatelj, ime elementa, mapa in pot API-ja, brez skrivnih vrednosti).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Zgodovina starejših pogovorov ne bo več prikazana.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Neuporabljene delovne mape bodo premaknjene na cilj. Bot jih bo po potrebi vrnil.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Po izteku obdobja se odstranijo podrobnosti in zapiski dokončanih opravil. Naslovi in datumi se ohranijo. Kopije v zgodovini Git načrta se ohranijo.</value></data>

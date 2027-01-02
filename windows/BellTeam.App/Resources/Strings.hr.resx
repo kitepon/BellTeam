@@ -1234,10 +1234,18 @@ Zaustavljanje obavijesti također nije uspjelo.{0}</value></data>
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Zapisi izvršavanja AI-ja</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>Preuzete biblioteke i generirane datoteke</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>Dovršeni zadaci</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>Zapisi o radnim sesijama umjetne inteligencije (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>Briše se bez kopiranja. Zapisi završenih radnih sesija stariji od zadanog razdoblja (tekst razgovora, sažeci, ulazi i izlazi alata te kopije neobrađenih transkripata) brišu se zajedno. Aktivne sesije, povijest razgovora u aplikaciji BellTeam te dugoročna sjećanja i znanje ostaju.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>Mogu se ponovno izraditi, pa se kopija ne čuva.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>Premješta se na odredište</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>Briše se bez kopije</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>Briše se</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>Ne briše se</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>Dok je odabrano „Izbriši“, radne mape ne diraju se.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} dana</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Bez ograničenja</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Podaci stariji od zadanog razdoblja trajno će se izbrisati.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Podatke starije od zadanog razdoblja kopiramo na odredište i nakon provjere brišemo s ovog poslužitelja. Preuzete biblioteke i generirane datoteke brišemo bez kopiranja. Svatko tko ima pristup odredištu može čitati sadržaj. Kopija na odredištu može biti jedina preostala kopija. Na odredište kopiramo i revizijske zapise o autentifikaciji (pozivatelj, naziv stavke, mapa i putanja API-ja, bez tajnih vrijednosti).</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Podatke starije od zadanog razdoblja kopiramo na odredište i nakon provjere brišemo s ovog poslužitelja. Stavke pod „Briše se bez kopije“ brišu se bez kopiranja na odredište. Svatko tko ima pristup odredištu može čitati sadržaj. Kopija na odredištu može biti jedina preostala kopija. Na odredište kopiramo i revizijske zapise o autentifikaciji (pozivatelj, naziv stavke, mapa i putanja API-ja, bez tajnih vrijednosti).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Povijest starih razgovora više se neće prikazivati.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Nekorištene radne mape premjestit će se na odredište. Bot će ih vratiti po potrebi.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Nakon isteka roka uklanjaju se pojedinosti i bilješke dovršenih zadataka. Naslov i datumi ostaju. Kopije ostaju u Git povijesti plana.</value></data>

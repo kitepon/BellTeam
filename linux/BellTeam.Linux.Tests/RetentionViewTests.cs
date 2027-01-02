@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -48,6 +49,8 @@ public sealed class RetentionViewTests
             Assert.Equal("nas", sent.GetProperty("destination").GetString());
             Assert.True(Contains(LinuxStrings.Retention_KindLattice)); Assert.True(Contains(LinuxStrings.Retention_LatticeNote));
             Assert.Equal(["chat", "lattice"], sent.GetProperty("days").EnumerateObject().Select(day => day.Name));
+            // A server without Throughline: no row and no note for it.
+            Assert.False(Contains(LinuxStrings.Retention_KindThroughline));
         }
         finally { window.Close(); }
 
@@ -62,7 +65,57 @@ public sealed class RetentionViewTests
         bool Contains(string label) => window.GetVisualDescendants().OfType<TextBlock>().Any(text => text.Text?.Contains(label, StringComparison.Ordinal) == true);
     });
 
-    private sealed class Server : HttpMessageHandler
+    // data-retention.md "Settings contract": the groups follow the mode, Throughline is red in both, delete mode leaves work folders alone.
+    [Fact]
+    public Task GroupsTheKindsByWhatTheModeDoes() => Ui.Run(async () =>
+    {
+        var server = new Server("""{"policy":{"version":1,"mode":"delete","destination":null,"days":{"chat":90,"workdirs":14,"transcripts":30,"projects":14,"lattice":30,"throughline":7}},"destinations":{"nas":{"ready":true}},"lastRun":null}""");
+        using var workspace = new LinuxWorkspace(origin => new BellApi(origin, server));
+        await workspace.ConnectAsync("http://localhost:1/", listen: false);
+        var view = new RetentionView(workspace, CancellationToken.None, _ => { });
+        var window = new Window { Content = view, Width = 360, Height = 2000 };
+        window.Show();
+        try
+        {
+            await view.LoadAsync(); Layout();
+            Assert.Equal([LinuxStrings.Retention_GroupDeleted, LinuxStrings.Retention_KindChat, LinuxStrings.Retention_KindTranscripts, LinuxStrings.Retention_KindLattice, LinuxStrings.Retention_KindProjects, LinuxStrings.Retention_KindThroughline,
+                LinuxStrings.Retention_GroupKept, LinuxStrings.Retention_KindWorkdirs], Headings());
+            Assert.False(Picker(LinuxStrings.Retention_KindWorkdirs).IsEnabled);
+            Assert.True(Picker(LinuxStrings.Retention_KindThroughline).IsEnabled);
+            Assert.Same(BellTheme.Red, Line(LinuxStrings.Retention_ThroughlineNote).Foreground);
+            Assert.Contains(Texts(), text => text.Text == LinuxStrings.Retention_WorkdirsKeptNote);
+
+            await Click(LinuxStrings.Retention_Save);
+            Assert.Equal(14, server.Bodies[^1].GetProperty("days").GetProperty("workdirs").GetInt32());
+            Assert.Equal(7, server.Bodies[^1].GetProperty("days").GetProperty("throughline").GetInt32());
+
+            var nas = window.GetVisualDescendants().OfType<RadioButton>().First(radio => Equals(radio.Content, LinuxStrings.Retention_NasChoice));
+            nas.IsChecked = true; nas.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Layout();
+            Assert.Equal([LinuxStrings.Retention_GroupMoved, LinuxStrings.Retention_KindChat, LinuxStrings.Retention_KindWorkdirs, LinuxStrings.Retention_KindTranscripts, LinuxStrings.Retention_KindLattice,
+                LinuxStrings.Retention_GroupNoCopy, LinuxStrings.Retention_KindProjects, LinuxStrings.Retention_KindThroughline], Headings());
+            Assert.True(Picker(LinuxStrings.Retention_KindWorkdirs).IsEnabled);
+            Assert.Same(BellTheme.Red, Line(LinuxStrings.Retention_ThroughlineNote).Foreground);
+        }
+        finally { window.Close(); }
+
+        IEnumerable<TextBlock> Texts() => window.GetVisualDescendants().OfType<TextBlock>();
+        TextBlock Line(string text) => Texts().Single(line => line.Text == text);
+        // Group headings and kind names in screen order; the pickers' own text is left out.
+        string[] Headings() => view.Children.Select(child => child is DockPanel row ? row.Children.OfType<TextBlock>().SingleOrDefault()?.Text : (child as TextBlock)?.Text)
+            .Where(text => text is not null && new[] { LinuxStrings.Retention_GroupDeleted, LinuxStrings.Retention_GroupKept, LinuxStrings.Retention_GroupMoved, LinuxStrings.Retention_GroupNoCopy,
+                LinuxStrings.Retention_KindChat, LinuxStrings.Retention_KindWorkdirs, LinuxStrings.Retention_KindTranscripts, LinuxStrings.Retention_KindProjects, LinuxStrings.Retention_KindLattice, LinuxStrings.Retention_KindThroughline }.Contains(text)).ToArray()!;
+        ComboBox Picker(string kind) => window.GetVisualDescendants().OfType<ComboBox>().Single(box => AutomationProperties.GetName(box) == kind);
+        async Task Click(string label)
+        {
+            var button = window.GetVisualDescendants().OfType<Button>().First(item => Equals(item.Content, label));
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            for (var i = 0; i < 20; i++) { await Task.Delay(25); Dispatcher.UIThread.RunJobs(); }
+            Layout();
+        }
+        void Layout() { Dispatcher.UIThread.RunJobs(); window.UpdateLayout(); }
+    });
+
+    private sealed class Server(string? state = null) : HttpMessageHandler
     {
         public List<JsonElement> Bodies { get; } = [];
         private int setups;
@@ -72,13 +125,13 @@ public sealed class RetentionViewTests
             var path = request.RequestUri!.AbsolutePath;
             if (request.Content is { } content && path.StartsWith("/api/retention", StringComparison.Ordinal)) Bodies.Add(JsonDocument.Parse(await content.ReadAsStringAsync(token)).RootElement.Clone());
             if (path == "/api/retention")
-                return Json(HttpStatusCode.OK, """{"policy":{"version":1,"mode":"delete","destination":null,"days":{"chat":90,"lattice":90}},"destinations":{"nas":{"ready":false,"reason":"not_configured"}},"lastRun":null,"waiting":"no_choice"}""");
+                return Json(HttpStatusCode.OK, state ?? """{"policy":{"version":1,"mode":"delete","destination":null,"days":{"chat":90,"lattice":90}},"destinations":{"nas":{"ready":false,"reason":"not_configured"}},"lastRun":null,"waiting":"no_choice"}""");
             if (path == "/api/retention/destination")
                 return ++setups == 1
                     ? Json(HttpStatusCode.UnprocessableEntity, """{"error":"RETENTION_DESTINATION_UNREACHABLE","reason":"auth_failed"}""")
                     : Json(HttpStatusCode.OK, """{"destination":{"ready":true,"server":"nas.local","share":"s","folder":"","user":"u"}}""");
             if (path == "/api/retention/policy")
-                return Json(HttpStatusCode.OK, """{"policy":{"version":1,"mode":"move","destination":"nas","days":{"chat":90}}}""");
+                return Json(HttpStatusCode.OK, state is null ? """{"policy":{"version":1,"mode":"move","destination":"nas","days":{"chat":90}}}""" : $$"""{"policy":{{JsonDocument.Parse(state).RootElement.GetProperty("policy").GetRawText()}}}""");
             return path == "/api/bots" ? Json(HttpStatusCode.OK, """{"bots":[]}""") : path == "/api/rooms" ? Json(HttpStatusCode.OK, """{"rooms":[]}""") : Json(HttpStatusCode.NotFound, "{}");
         }
 

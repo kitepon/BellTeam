@@ -1234,10 +1234,18 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="Retention_Kind_transcripts" xml:space="preserve"><value>Tekoälyn suorituslokit</value></data>
   <data name="Retention_Kind_projects" xml:space="preserve"><value>Ladatut kirjastot ja tuotokset</value></data>
   <data name="Retention_Kind_lattice" xml:space="preserve"><value>Valmiit tehtävät</value></data>
+  <data name="Retention_Kind_throughline" xml:space="preserve"><value>Tekoälyn työistuntojen tallenteet (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>Poistetaan kopioimatta. Säilytysajan ylittäneet päättyneiden työistuntojen tallenteet (keskustelujen teksti, yhteenvedot, työkalujen syötteet ja tulosteet sekä raakojen litterointien kopiot) poistetaan yhdessä. Käynnissä olevat istunnot, BellTeamin keskusteluhistoria sekä pitkäkestoiset muistot ja tietämys säilyvät.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>Ne voidaan luoda uudelleen, joten kopiota ei säilytetä.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>Siirretään tallennuskohteeseen</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>Poistetaan ilman kopiota</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>Poistetaan</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>Ei poisteta</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>Kun ”Poista” on valittuna, työkansioihin ei kosketa.</value></data>
   <data name="Retention_DayCount" xml:space="preserve"><value>{0} pv</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Ei aikarajaa</value></data>
   <data name="Retention_DeleteNote" xml:space="preserve"><value>Säilytysajan ylittäneet tiedot poistetaan. Poistoa ei voi kumota.</value></data>
-  <data name="Retention_MoveNote" xml:space="preserve"><value>Säilytysajan ylittäneet tiedot kopioidaan tallennuskohteeseen ja poistetaan tältä palvelimelta, kun kopio on tarkistettu. Ladatut kirjastot ja luodut tiedostot poistetaan kopioimatta. Kaikki, joilla on pääsy tallennuskohteeseen, voivat lukea sen sisällön. Kohteeseen tallennettu kopio voi jäädä ainoaksi varmuuskopioksi. Myös tunnistautumisen tarkastuslokit kopioidaan kohteeseen (kutsuja, kohteen nimi, kansio ja API-polku, ei salaisia arvoja).</value></data>
+  <data name="Retention_MoveNote" xml:space="preserve"><value>Säilytysajan ylittäneet tiedot kopioidaan tallennuskohteeseen ja poistetaan tältä palvelimelta, kun kopio on tarkistettu. Kohdan ”Poistetaan ilman kopiota” sisältö poistetaan kopioimatta sitä tallennuskohteeseen. Kaikki, joilla on pääsy tallennuskohteeseen, voivat lukea sen sisällön. Kohteeseen tallennettu kopio voi jäädä ainoaksi varmuuskopioksi. Myös tunnistautumisen tarkastuslokit kopioidaan kohteeseen (kutsuja, kohteen nimi, kansio ja API-polku, ei salaisia arvoja).</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>Vanha keskusteluhistoria ei enää näy näytöllä.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Käyttämättömät työkansiot siirretään kohteeseen. Bot palauttaa ne tarvittaessa.</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Säilytysajan päätyttyä valmiiden tehtävien tiedot ja muistiinpanot poistetaan. Otsikko ja päivämäärä säilyvät. Myös kaavion Git-historiassa olevat kopiot säilyvät.</value></data>
