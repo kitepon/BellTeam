@@ -12,6 +12,7 @@ model {
     p_protocol = port 'lattice-protocol (methods, effects and their checks, shared with the body and distribution)' { metadata { entry 'src/lattice-protocol.mjs' } }
     p_child = port 'lattice-child (the child process runtime loads and its channel)' { metadata { entry ['src/lattice-entry.mjs', 'src/lattice-ipc.mjs'] } }
     p_read_diagrams = port 'read-diagrams (read-only summary/show/file/check backend for read_diagrams MCP; d2a-flora-design)' { metadata { entry 'src/lattice/read-diagrams.mjs#createReadDiagrams' } }
+    p_diagram_feed = port 'lattice-diagram-feed (diagrams.feed, diagrams.build, onChange; through the facade of the body; design d2)' { metadata { entry 'src/lattice/core.mjs#createLatticeCore' } }
 
     body = part 'Body side' {
       description 'Seat tool, app API, write gates and BellTeam-side settings in the body'

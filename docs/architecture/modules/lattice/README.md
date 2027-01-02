@@ -916,6 +916,41 @@ An accepted `todo start` whose answer has `diagram_context.modules[]` (shown in 
 
 Entries are written while the gate's repository list is not empty, and also while any held task has shown modules.
 
+### Diagram feed and triggers (design for `diagram-view`, `diagram-view-20270102/d2-flora-trigger`, pending audit a1)
+
+Owner 2027-01-02: 「ポーリングはしない」. No repository is fetched on a timer. Wire format of the apps: `docs/architecture/modules/diagram-view/app-contract.md`.
+
+**Build triggers.** Each queues a build of every chart bound to the same repository:
+
+1. An accepted `todo start|done|retract|retire` or `plan create|revise|backchain` on a bound chart (seat, Owner and extension writes all pass `runOnce`). Notes and reads trigger nothing.
+2. `repoBinding.set`.
+3. `diagrams.build` (`diagram-view`: the top diagram is opened, or the chart is written while the tab is open).
+4. The first `deliver` of a child generation, for all bound charts (covers a build lost to a hot swap).
+
+Builds run one at a time. A chart has at most one queued build that has not started; a trigger during a running build queues one more. This replaces the 120 s throttle. A failed build is not retried on a timer; the next trigger builds again. Every build is stopped by the background signal on quiesce and disconnect, and a waiting `diagrams.build` then answers `interrupted`.
+
+The token of a private repository is acquired inside the triggering root call. For a write, that happens after the write lane is released, so the chart lock is not held for it.
+
+**What relied on the sweep**
+
+| User | After |
+|---|---|
+| New findings to module owners | The sweep still sends them: it reads local files only. An untold snapshot no longer blocks the next build: placing appends the messages of its new findings to the delivery record, and the sweep sends and removes them. `lattice-diagram-snapshot` takes `REFRESH` and `PLACED` in `waiting` too |
+| `todo start` diagrams (`LATTICE_DIAGRAM_SNAPSHOT`) | The placed file is as of the last trigger. It is behind only after a merge that no chart write followed |
+| `read_diagrams` | The fast path is used only when `ref` equals the cached commit. Without `ref` it takes the live check path |
+| Diagram gate stores | Unchanged: `place` fetches the store before placing |
+
+**Port `lattice-diagram-feed`** (consumer `diagram-view`, through the body's lattice facade, owned by `integration`)
+
+- `diagrams.feed {projectId}`: read, no fetch. Answer `bellteam.lattice-diagram-feed.v1`: `{ projectId, repository | null, snapshot: { commit, path } | null, tasks: [{ plan, taskId, state, lane, title, files: { owns, reads } | null, diagrams: [ref] | null }], degraded: [] }`. `path` is the placed `diagrams.snapshot.v1` file (same uid, replaced by rename). `state` is `pending | ready | in-progress | done`; tasks of plans with no open task are left out. `files` are the declared files, `diagrams` the recorded diagram refs; `null` = no data.
+- `diagrams.build {projectId}`: read lane, long call (195 s, as `diagrams.read`). Queues or joins a build and answers when it ends: `{ result: 'placed' | 'unchanged' | 'none' | 'failed' | 'interrupted', commit | null }`. `none` = the repository has no diagrams. Every build that ends answers; a call with no answer is a failure for the consumer.
+- `onChange(projectId, listener)`: in the body only, no IPC. Fires after an accepted write of the chart and after `repoBinding.set`/`delete`.
+- An unbound chart answers `repository: null`. A child older than these methods is unavailable (503 `DIAGRAM_VIEW_UNAVAILABLE`).
+
+**Declared files.** `files` needs one Lattice read that does not exist yet: the declarations of every plan with an open task in one process, **including its finished tasks** (`witness declare` drops their rows today). Requested from Lattice. Until it is released `files` is `null`. No new declaration or step is asked of members, and BellTeam keeps no copy.
+
+**Tab offered.** The body's facade adds `"diagrams": true` to the chart snapshot of a bound chart (it learns the binding from `repoBinding.get` and drops that on `set`/`delete`). The child never sends the key, so no release order between body and child matters. `GET /api/lattice/charts/:projectId/diagram/events` is mounted by `diagram-view`'s own HTTP part, registered before the lattice API, as `work-graph` does.
+
 ## Size budget per hop (a457; root of a453's two failures, 2026-11-19)
 
 Why: the chart crosses each hop as one whole-chart message and the hops have fixed caps; what crossed had no bound and no stated size, and #1946 raised the first cap without following the bytes to the second. Every hop below states what crosses, what it grows with, its cap and bellteam's size on 2026-11-19.
