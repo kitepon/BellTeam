@@ -1515,3 +1515,35 @@ test('a non-Codex launch removes the old rules file by members mark; Codex, fork
   fork.seats.seatOf = async () => ({ botId: bot.id, terminalId: bot.terminalId, projectRoot: '/Users/quo/other' })
   await fork.seats.prepare(bot, { ...launchArgs, fork_from: { session_id: 'parent' } }, { harness: 'claude-code', kind: 'fork' })
 })
+
+test('remote Codex Turbo launch sets mcp_config approve:true only when terminal Aiterm >= 0.70.221', async () => {
+  const run = async ({ harness = 'codex-machine', runtimeMode = 'turbo', aitermVersion = '0.70.221' } = {}) => {
+    const { seats } = fixture()
+    seats.terminals.connection.target = async () => ({
+      terminal: { ref: 'term-ref', target: { host: 'host', user: 'user' } },
+      cwd: '/Users/quo/bot',
+      accountOwner: 'owner',
+      mcpServers: { kitetab: { type: 'http', url: 'http://127.0.0.1:9/kitetab' } },
+      ...(aitermVersion ? { aitermVersion } : {}),
+    })
+    seats.ingress.userTools = { callerReplace: true, list: async () => [{ name: 'notes' }] }
+    const prepared = await seats.prepare({ ...bot, runtimeMode }, { ...launchArgs, harness }, { harness: 'codex-cli' })
+    return { initial: prepared.args.mcp_config.mcpServers, rebuilt: prepared.configFor({ kitetab: { type: 'http', url: 'http://127.0.0.1:9/kitetab' } }, ['notes']).mcpServers }
+  }
+  for (const harness of ['codex-cli', 'codex-machine']) {
+    const { initial, rebuilt } = await run({ harness })
+    for (const servers of [initial, rebuilt]) {
+      assert.deepEqual(Object.keys(servers).sort(), ['bellteam', 'call-bridge', 'kitetab', 'notes'])
+      for (const [name, def] of Object.entries(servers)) assert.equal(def.approve, true, `${harness}:${name}`)
+    }
+  }
+  for (const opts of [
+    { runtimeMode: 'supervised', aitermVersion: '0.70.221' },
+    { runtimeMode: 'turbo', aitermVersion: '0.70.220' },
+    { runtimeMode: 'turbo', aitermVersion: null },
+    { harness: 'claude-code', runtimeMode: 'turbo', aitermVersion: '0.70.221' },
+  ]) {
+    const { initial } = await run(opts)
+    for (const [name, def] of Object.entries(initial)) assert.equal(Object.hasOwn(def, 'approve'), false, `${JSON.stringify(opts)}:${name}`)
+  }
+})
