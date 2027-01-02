@@ -173,6 +173,19 @@ test('a table of states and events is refused on the pages of a moved module and
   assert.equal(check().status, 0, check().out)
 })
 
+test('text that a product publishes may hold a drawing or a state table; design pages and READMEs beside it may not, and its code and machines are read', () => {
+  const page = '```mermaid\nflowchart LR\n```\n\n| State | Event | Next state |\n| --- | --- | --- |\n| x | y | z |\n'
+  const all = paths => Object.fromEntries(paths.map(path => [path, page])), { put, check } = repository()
+  put(all(['content/post/one.md', 'articles/two.md', 'src/a/content/en/spec/three.md', 'site/src/content/docs/four.md', 'README.md', 'README.ja.md', 'README.zh-Hans.md']))
+  assert.equal(check().status, 0, check().out)
+  const counted = ['docs/content/one.md', 'docs/articles/two.md', 'src/a/legal-content/three.md', 'src/a/Content/four.md', 'src/a/five.md', 'content/README.md', 'articles/README.ja.md', 'site/content/README.zh-Hans.md']
+  put(all(counted)); const { status, out } = check(); assert.equal(status, 1); assert.match(out, new RegExp(`${counted.length * 2} mismatches added`, 'u'))
+  for (const path of counted) for (const line of [1, 5]) assert.ok(out.includes(`  ${path}:${line}\n`), `${path}:${line}\n${out}`)
+  put(Object.fromEntries(counted.map(path => [path, null])))
+  put({ 'src/a/content/load.mjs': "import { other } from '../../b/other.mjs'\nexport const load = other\n", 'src/a/content/job.machine.json': '{}' })
+  const code = check().out; assert.match(code, /connection_not_drawn[\s\S]*src\/a\/content\/load\.mjs:1/u); assert.match(code, /src\/a\/content\/job\.machine\.json/u)
+})
+
 test('outside documents, the front page, and the ports of a product whose code is elsewhere are not left to move', () => {
   const drawing = '```mermaid\nflowchart LR\n```\n', json = 'docs/architecture/modules/a/module.json', far = 'docs/architecture/modules/far'
   const { run } = repository({ [json]: JSON.stringify({ ...JSON.parse(FILES[json]), source: ['src/a/', 'rag/a/', 'README.md', 'README.ja.md'] }), 'rag/a/raw/page.md': drawing, 'README.md': drawing, 'README.ja.md': drawing,

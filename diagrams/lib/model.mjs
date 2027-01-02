@@ -81,7 +81,10 @@ export async function readModel(repo, commit) {
   const machineFiles = tracked.filter(path => path.endsWith('.machine.json'))
   // rag/ keeps copies of outside documents; the README files at the root introduce the product to visitors. Neither is a design diagram of ours.
   const isCopy = path => path.startsWith('rag/')
-  const pages = tracked.filter(path => path.endsWith('.md') && !isCopy(path) && !/^README(?:\.\w+)?\.md$/u.test(path))
+  const isReadme = name => /^README(?:\.[\w-]+)?\.md$/u.test(name)
+  // Text a product publishes to its readers (Astro, Hugo, Nuxt, Zenn). A README in there still speaks to developers.
+  const isPublished = path => /(?:^|\/)(?:content|articles)\//u.test(path) && !path.startsWith('docs/') && !isReadme(posix.basename(path))
+  const pages = tracked.filter(path => path.endsWith('.md') && !isCopy(path) && !isPublished(path) && !isReadme(path))
   const isTest = path => TESTS.some(glob => matchesGlob(path, glob))
   const isCode = path => CODE.test(path) && !isTest(path) && !isCopy(path)
   const scripts = machineFiles.length ? tracked.filter(path => NO_RUNNER.test(path) && !isTest(path) && !isCopy(path)) : []

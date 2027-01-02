@@ -67,6 +67,7 @@ views {
 - **Every path starts at the root of the repository**, also when the product lies in a directory of it: `"source": ["apps/shop/src/"]`.
 - The command reads what Git tracks or would add. If `.gitignore` admits only listed paths, admit `docs/architecture/` and the `*.machine.json` files.
 - Tests are left out: `test/`, `tests/`, `__tests__/`, `...Tests/`, `*.test.*`, `*.spec.*`, `*_test.*`, `test_*.py`, `conftest.py`. So are copies of outside documents below `rag/`.
+- Drawings and state tables are looked for in every `.md` file except those below `rag/`, `README.md` and `README.<language>.md` at the root, and text that the product publishes to its readers: what lies below a directory named `content` or `articles`. Pages below `docs/` at the root count all the same, and so does a README anywhere but at the root. A design page under another name in `content` or `articles` is **not found**: keep it in `docs/`.
 - How much is compared depends on the language:
 
 | Language | Compared |
