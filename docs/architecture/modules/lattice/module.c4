@@ -264,7 +264,6 @@ views {
 
   dynamic view lattice_diagram_feed {
     title 'Chart event to diagram build and feed (diagram-view)'
-    integration -> lattice.p_diagram_feed 'diagrams.build, diagrams.feed {projectId}'
     lattice.body -> lattice.child 'IPC: accepted write, repoBinding.set, diagrams.build, diagrams.feed'
     lattice.child -> lattice.core 'root call'
     lattice.core -> lattice.diagram 'queue one build per chart of the repository'
