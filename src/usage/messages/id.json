@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "Tempel kunci ke kolom di bawah ini, lalu aktifkan pengaturannya.",
   "feature.openCodeCredit.guide.4": "AI milik anggota mana pun yang menggunakan model dengan kunci API dapat membaca kunci ini. Gunakan kunci khusus untuk BellTeam.",
   "feature.openCodeCredit.guide.link": "Buat kunci API di Google AI Studio",
-  "opencode.noAnswer": "Gemini tidak menjawab. Model lain mungkin bisa digunakan. Jawaban Google:"
+  "opencode.noAnswer": "Gemini tidak menjawab. Model lain mungkin bisa digunakan. Jawaban Google:",
+  "onboarding.openCodeSignIn": "Untuk menggunakan OpenCode, simpan kunci Gemini API, atau masuk dengan Google ke uji coba Google AI Ultra. Jika tidak ada tombol untuk itu, perbarui aplikasi ini.",
+  "backgroundAgent.unknownHarness": "Versi ini tidak mengenal AI yang dipilih untuk agen latar belakang. Pilih lagi agen latar belakang."
 }

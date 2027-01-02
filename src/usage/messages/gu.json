@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "નીચેના ખાનામાં કી પેસ્ટ કરો અને સેટિંગ ચાલુ કરો.",
   "feature.openCodeCredit.guide.4": "API કી વાળું મોડેલ વાપરતા કોઈપણ સભ્યનું AI આ કી વાંચી શકે છે. ફક્ત BellTeam માટેની અલગ કી વાપરો.",
   "feature.openCodeCredit.guide.link": "Google AI Studio માં API કી બનાવો",
-  "opencode.noAnswer": "Gemini એ જવાબ આપ્યો નથી. બીજું મૉડલ કામ કરી શકે છે. Google નો જવાબ:"
+  "opencode.noAnswer": "Gemini એ જવાબ આપ્યો નથી. બીજું મૉડલ કામ કરી શકે છે. Google નો જવાબ:",
+  "onboarding.openCodeSignIn": "OpenCode વાપરવા માટે Gemini API કી સાચવો, અથવા Google AI Ultra ટ્રાયલમાં Google વડે સાઇન ઇન કરો. આ માટે કોઈ બટન ન દેખાય તો આ ઍપ અપડેટ કરો.",
+  "backgroundAgent.unknownHarness": "બેકગ્રાઉન્ડ એજન્ટ માટે પસંદ કરેલી AI ને આ સંસ્કરણ ઓળખતું નથી. બેકગ્રાઉન્ડ એજન્ટ ફરીથી પસંદ કરો."
 }

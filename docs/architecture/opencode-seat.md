@@ -21,20 +21,7 @@ OpenCode is built like the other ACP seats (Antigravity, Cursor, Grok) and uses 
 - A feature is on for every harness in the table. An exception is a field in that harness's row with its reason, never a check for a harness name in the feature's code.
 - What differs on the wire, such as the call for steer, is one function of the harness's driver; queue, receipt and record stay in the shared host.
 
-Differences found in the code on 2027-01-02 that are not OpenCode's own. Each is closed by its module's owner, who removes the row.
-
-| Feature the other AIs have | Where OpenCode is left out | Owner |
-|---|---|---|
-| Clone seats | `clone-seats.mjs` refuses `opencode` | execution (Kiro) |
-| Hooks: memory (Throughline), Ratchet, RTK, Lattice | `harness-entries.mjs` `HOOK_HARNESSES`; OpenCode takes a plugin instead of a hook file | runtime (Molly) |
-| MCP inventory and the list of user tools | `mcp-inventory.mjs`, `run-seat-runtime.mjs` | runtime (Molly) |
-| Seat approvals | `seat-approvals.mjs` `HARNESSES` | execution (Kiro) |
-| KiteTab, Agent Desktop and KiteRecall on a terminal | `terminals/products.mjs` `GATED` | terminals (Crust) |
-| First setup, background agent, sign-out | `CLI_IDS`, `HARNESS_KIND`, `harness-auth.mjs` `removable`; `team-background-summary.mjs` | usage (Mika); execution (Kiro) for the background run |
-| Clean-up of old conversation files | `retention/transcripts-seat.mjs` | runtime (Molly) |
-| Goal (OpenCode 2.7.0 has `/goal` itself) | Aiterm has no goal adapter for it; `bot-goals.mjs` `goalHarnesses` | Aiterm (Elegg), execution (Kiro) |
-| Hooks on a terminal seat | `terminals/docs-sync.mjs`, `remote-seats.mjs` | terminals (Crust), execution (Kiro) |
-| Seat capabilities | `execution-seat-capabilities.mjs` keeps its own lists of harness names | execution (Kiro) |
+Differences found in the code on 2027-01-02 that are not OpenCode's own: all six rows (hooks, MCP inventory/user tools, terminal products, first setup/background agent/sign-out, conversation retention, and terminal hooks) are closed through the shared harness table and drivers.
 
 ## Google's rules (read 2027-01-01)
 Sources: [guide](https://aistudio.google.com/docs/google-ai-plan-in-other-apps), [announcement](https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/), [API terms](https://aistudio.google.com/docs/terms), [keys](https://aistudio.google.com/docs/api-key), [billing](https://aistudio.google.com/docs/billing).
@@ -70,7 +57,7 @@ Texts are answered in the caller's Accept-Language, like the other texts of the 
 | Setting read | `GET /api/settings`, item `openCodeCredit`: `enabled` (default false), `status` (`unconfigured` without a key), `fields: [{key:"apiKey", label:"Gemini APIキー", secret:true, value:"", configured, required:true}]`, `guide {steps, link}` in the existing shape. The value is never returned |
 | Setting write | `PATCH /api/settings/openCodeCredit` with `{enabled?, values?: {apiKey}}`. A missing `apiKey` keeps the saved key; `""` removes it. On without a key: 400 `FEATURE_UNCONFIGURED`; removing the key while on needs `enabled:false` in the same call. Spaces and line ends around a pasted key are removed first. A value that is not printable ASCII without spaces, or over 512 characters: 400 `FEATURE_VALUE_INVALID`. Owner only: a seat gets 403 `SETTINGS_FEATURE_OWNER_ONLY` for every write, because the key spends money |
 | Setting screen | the generic feature editor. It shows `guide` when the item has one, and can remove a saved secret (Windows and Linux can; Apple gains it) |
-| Install and sign-in | existing `/api/harness-auth` row and routes, id `opencode`, in every distribution. `remove` stays unavailable (Aiterm has no OpenCode sign-out) |
+| Install and sign-in | existing `/api/harness-auth` row and routes, id `opencode`, in every distribution. `remove` is available from Aiterm `0.70.221` |
 | Data terms of the trial | `startTerms` on the row, `terms_shown` on the start; see "Google's data terms come first" |
 | Sign-in on a terminal | the same routes with `?terminalId=<id>`; the terminal's list has the `opencode` row. Install stays unavailable there, as for every AI. A terminal whose Aiterm is too old gets the existing "update Aiterm" refusal |
 | Failure | a conversation row, see below |
@@ -199,7 +186,7 @@ Permission modes, also after a resume:
 | Supervised | `build` | false; the request appears as an approval |
 | Plan (a separate choice, with either of the above) | `plan` | as chosen above, like the other ACP seats in `modeControlLines` |
 
-Hooks: OpenCode has plugins instead of the hook files BellTeam writes. Throughline, Ratchet, RTK and Lattice hooks do not run on these seats in this version, also not the custom Prohibition Rules on a terminal; MCP and AGENTS.md do.
+Hooks: OpenCode has plugins instead of the hook files BellTeam writes; BellTeam's plugin runs the Ratchet, RTK and Lattice hooks and sends the turns to Throughline ([opencode-hooks.md](modules/runtime/opencode-hooks.md)). Terminal seats: terminals README.
 
 ## Older apps
 The server does not wait for them. In a version without this change: the trial sign-in is refused with the reason above; the key editor has no guide, but the field and its label work; the terminal page of Windows, Linux and Android has no OpenCode row; Apple can turn off or replace a saved key, not remove it. Outside Japanese, Windows shows its general error for the refusal. Everything else follows the server's list.

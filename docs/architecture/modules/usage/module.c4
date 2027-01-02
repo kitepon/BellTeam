@@ -42,6 +42,7 @@ model {
   usage -[calls]-> integration.p_http_response
   usage -[calls]-> integration.p_http_mcp
   usage -[calls]-> integration.p_json_file
+  usage -[calls]-> members.p_registry
   usage -[calls]-> runtime.p_cli_registration
   usage -[calls]-> runtime.p_module_runner
   usage.body -[calls]-> diagrams.p_runner
@@ -161,6 +162,8 @@ views {
     usage.child -> usage.body 'effect onboarding.ensureGuide'
     usage.body -> members.p_registry 'create or update the guide'
     usage.child -> usage.body 'effect onboarding.startConversation'
+    usage.body -> usage.child 'OpenCode: start the trial sign-in once its terms are agreed'
+    usage.body -> execution.p_model_catalog 'OpenCode: a model of the usable fuel for the guide'
     usage.body -> conversation.p_messages 'first turn of the guide'
   }
 

@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "キーを下の欄に貼って、オンにします。",
   "feature.openCodeCredit.guide.4": "このキーは、APIキーのモデルを選んだメンバーのAIから読めます。BellTeam専用のキーにしてください。",
   "feature.openCodeCredit.guide.link": "Google AI StudioでAPIキーを作る",
-  "opencode.noAnswer": "Geminiから答えをもらえませんでした。ほかのモデルなら答えられる場合があります。Googleからの返事："
+  "opencode.noAnswer": "Geminiから答えをもらえませんでした。ほかのモデルなら答えられる場合があります。Googleからの返事：",
+  "onboarding.openCodeSignIn": "OpenCodeは、Gemini APIキーを保存するか、Google AI Ultraのお試しにGoogleでログインすると使えます。ボタンが出ない時は、このアプリを更新してください。",
+  "backgroundAgent.unknownHarness": "裏方AIに選んだAIを、この版は知りません。裏方AIを選び直してください。"
 }

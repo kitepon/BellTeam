@@ -57,7 +57,7 @@ Flows: dynamic view `runtime_cli_registration`, `runtime_cli_entries`, `runtime_
 | 道は1つ | `bellteam`・`call-bridge`は起動時だけ。ほかの共有MCPはこのファイルだけ |
 | 保持 | 管理外のサーバーと他の設定は残す。外すのは個人MCPの削除分と`bellteam`・`call-bridge` |
 | 失敗 | 読めないファイルは書き換えず、理由を記録して続ける |
-| 限界 | claude項目の`headersHelper`はOpenCodeに対応する形が無く、書かない。hookは入らない（Throughline・Ratchet・RTK・Latticeのhookはこの席で動かない） |
+| 限界 | claude項目の`headersHelper`はOpenCodeに対応する形が無く、書かない。hookはBellTeamのpluginが動かす（[opencode-hooks.md](opencode-hooks.md)） |
 
 状態は持たない。起動時と再同期のたびに書き直し、再起動の後も同じ手順で揃う。
 

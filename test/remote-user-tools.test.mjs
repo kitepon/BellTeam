@@ -33,6 +33,12 @@ test('U1: each harness file gives names/kinds only; managed, disabled, sse and b
   await mkdir(join(home, '.gemini/config'), { recursive: true })
   await writeFile(join(home, '.gemini/config/mcp_config.json'), JSON.stringify({ mcpServers: { meta: { command: 'meta-mcp', env: { META_TOKEN: 'private-canary' } }, web: { url: 'https://x/mcp' } } }))
   assert.deepEqual(listUserTools('antigravity', home), [{ name: 'meta', kind: 'stdio' }, { name: 'web', kind: 'http' }])
+  await mkdir(join(home, '.config/opencode'), { recursive: true })
+  await writeFile(join(home, '.config/opencode/opencode.json'), JSON.stringify({ mcp: { servers: {
+    meta: { type: 'local', command: ['/bin/meta', 'mcp'], environment: { K: 'private-canary' } }, web: { type: 'remote', url: 'https://w.invalid/mcp' }, bellteam: { type: 'remote', url: 'https://b.invalid/mcp' },
+  } } }))
+  assert.deepEqual(listUserTools('opencode', home), [{ name: 'meta', kind: 'stdio' }, { name: 'web', kind: 'http' }])
+  assert.deepEqual(findUserTool('opencode', 'meta', home).spec, { type: 'local', command: '/bin/meta', args: ['mcp'], env: { K: 'private-canary' } })
   assert.throws(() => listUserTools('unknown-harness', home), { code: 'USER_TOOL_HARNESS_UNSUPPORTED' })
   for (const harness of ['claude', 'codex', 'grok', 'cursor', 'antigravity']) assert.doesNotMatch(JSON.stringify(listUserTools(harness, home)), /private-canary/)
   assert.deepEqual(findUserTool('codex', 'meta', home).spec, { command: 'meta-mcp', args: ['--a', 'b'], env: { META_TOKEN: 'private-canary' } })
@@ -170,4 +176,58 @@ test('U4: prepare adds one http entry per user tool with the seat headers; a lis
   assert.equal(Object.hasOwn(old.args.mcp_config.mcpServers.bellteam, 'replace'), false)
   const failed = await make(async () => { throw Object.assign(new Error('USER_TOOL_LIST_FAILED'), { code: 'USER_TOOL_LIST_FAILED' }) }).prepare(bot, args, { harness: 'claude-code' })
   assert.deepEqual(Object.keys(failed.args.mcp_config.mcpServers), ['bellteam', 'call-bridge'])
+})
+
+test('U3: concurrent calls with identical caller JSON-RPC ids use distinct wire ids and restore caller id', async () => {
+  const seen = []
+  const pendingReplies = []
+  const relay = createUserToolRelay({
+    spawnHost: () => {
+      const child = new EventEmitter()
+      child.stdin = new PassThrough(); child.stdout = new PassThrough(); child.stderr = new PassThrough()
+      child.kill = () => { if (!child.exited) { child.exited = true; child.emit('exit', 0) } }
+      createInterface({ input: child.stdin }).on('line', line => {
+        const message = JSON.parse(line)
+        seen.push(message)
+        if (message.method === 'initialize') child.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id: message.id, result: { protocolVersion: '2025-06-18', capabilities: {} } })}\n`)
+        else if (message.id !== undefined) pendingReplies.push(() => child.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id: message.id, result: { tag: message.params.tag } })}\n`))
+      })
+      return child
+    },
+    log: () => {},
+  })
+  const binding = { botId: 'bot-a', sessionName: 'bridge:bot-a' }
+  const headers = { 'mcp-session-id': 'bridge:bot-a:tool' }
+  const p1 = exchange(relay, binding, 'tool', { body: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { tag: 'first' } }, headers })
+  const p2 = exchange(relay, binding, 'tool', { body: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { tag: 'second' } }, headers })
+  await new Promise(resolve => setTimeout(resolve, 20))
+  assert.equal(pendingReplies.length, 2)
+  const wireIds = seen.filter(m => m.method === 'tools/call').map(m => m.id)
+  assert.notEqual(wireIds[0], wireIds[1], 'wire ids must be distinct')
+  pendingReplies.reverse().forEach(fn => fn())
+  const [r1, r2] = await Promise.all([p1, p2])
+  assert.equal(r1.body.id, 1); assert.equal(r2.body.id, 1)
+  assert.deepEqual([r1.body.result, r2.body.result], [{ tag: 'first' }, { tag: 'second' }])
+  relay.closeAll()
+})
+
+test('U3: readBody enforces maxBodyBytes with 413 and idle TTL stops only idle hosts', async () => {
+  let clock = 1000
+  const { started, spawnHost } = fakeHosts()
+  const relay = createUserToolRelay({ spawnHost, log: () => {}, maxBodyBytes: 64, idleMs: 500, now: () => clock })
+  const binding = { botId: 'bot-a', sessionName: 'bridge:bot-a' }
+  const headers = { 'mcp-session-id': 'bridge:bot-a:tool' }
+
+  const big = await exchange(relay, binding, 'tool', { body: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { pad: 'x'.repeat(100) } }, headers })
+  assert.equal(big.status, 413); assert.deepEqual(big.body, { error: 'REQUEST_TOO_LARGE' })
+
+  assert.equal((await exchange(relay, binding, 'tool', { body: { jsonrpc: '2.0', id: 1, method: 'tools/call' }, headers })).status, 200)
+  assert.equal(relay.size(), 1)
+  clock += 600
+  // Next request sweeps the expired host before adopting a fresh one.
+  assert.equal((await exchange(relay, binding, 'tool', { body: { jsonrpc: '2.0', id: 2, method: 'tools/call' }, headers })).status, 200)
+  assert.equal(started[0].child.exited, true)
+  assert.equal(started.length, 2)
+  assert.equal(relay.size(), 1)
+  relay.closeAll()
 })

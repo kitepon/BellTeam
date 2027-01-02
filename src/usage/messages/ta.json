@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "கீழே உள்ள புலத்தில் விசையை ஒட்டி, அமைப்பை இயக்குங்கள்.",
   "feature.openCodeCredit.guide.4": "API விசை மாடலைப் பயன்படுத்தும் எந்த உறுப்பினரின் AI-யும் இந்த விசையைப் படிக்க முடியும். BellTeam-க்கென தனி விசையைப் பயன்படுத்துங்கள்.",
   "feature.openCodeCredit.guide.link": "Google AI Studio-இல் API விசையை உருவாக்குங்கள்",
-  "opencode.noAnswer": "Gemini பதிலளிக்கவில்லை. வேறொரு மாடல் வேலை செய்யக்கூடும். Google அளித்த பதில்:"
+  "opencode.noAnswer": "Gemini பதிலளிக்கவில்லை. வேறொரு மாடல் வேலை செய்யக்கூடும். Google அளித்த பதில்:",
+  "onboarding.openCodeSignIn": "OpenCode-ஐப் பயன்படுத்த Gemini API விசையைச் சேமிக்கவும், அல்லது Google AI Ultra சோதனையில் Google மூலம் உள்நுழையவும். இதற்கான பொத்தான் தெரியாவிட்டால் இந்த ஆப்ஸைப் புதுப்பிக்கவும்.",
+  "backgroundAgent.unknownHarness": "பின்னணி ஏஜெண்டுக்குத் தேர்ந்தெடுத்த AI-ஐ இந்தப் பதிப்பு அறியாது. பின்னணி ஏஜெண்டை மீண்டும் தேர்ந்தெடுக்கவும்."
 }

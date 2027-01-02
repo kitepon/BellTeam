@@ -82,3 +82,10 @@ test('Supervised chosen during the launch wins over the older Turbo', async t =>
   assert.equal(seat.approve, false)
   assert.equal(calls.includes('approve:true'), false)
 })
+
+test('a Turbo OpenCode seat that asks again is told to stop asking before the words are sent', async t => {
+  const { transport, bot, calls } = await fake(t, { provider: 'opencode' })
+  transport.runtimeLaunches['bot-t'].harness = 'opencode-machine'
+  await transport.keepTurbo(bot, 'bot-t')
+  assert.deepEqual(calls, ['approve:true'])
+})

@@ -9,6 +9,7 @@ import { OS_LABEL, childPath, isEntryName, isTerminalPath, parentPath, workspace
 import { parseExport } from './trust-copy.mjs'
 import { LIMITS, exportLocal, importLocal, remoteCommand } from './docs-sync.mjs'
 import { trustWrite } from './host-trust.mjs'
+import { HARNESS_TABLE } from '../members/harness-table.mjs'
 
 export const CONNECTION_CODES = ['TERMINAL_UNAVAILABLE', 'CREDENTIAL_UNAVAILABLE', 'TARGET_MISMATCH', 'TERMINAL_TARGET_CHANGED']
 const MESSAGES = {
@@ -78,12 +79,19 @@ const isOlder = (remote, local) => {
   return i >= 0 && a[i] < b[i]
 }
 
+// Harness facts come from members' table (harness-table.md).
+const ROWS = Object.values(HARNESS_TABLE)
+const launchNames = test => ROWS.filter(row => row.aiterm.launch && test(row)).map(row => row.aiterm.launch)
 // C8 harnesses (Owner via Root 2026-11-10). codex-cli and grok-cli have no Aiterm launch auth preflight (Kiro, 0.70.9).
-const CLI_NAMES = { 'claude-code': 'Claude Code', 'codex-cli': 'Codex CLI', 'grok-cli': 'Grok CLI', 'cursor-cli': 'Cursor CLI' }
-const NO_LAUNCH_AUTH_CHECK = new Set(['codex-cli', 'grok-cli'])
-// The official ACP seats (Antigravity, OpenCode) ride the pinned remote input like the C8 harnesses, but runs no CLI command on the terminal (no agy or opencode at all):
+const CLI_NAMES = Object.fromEntries(ROWS.filter(row => row.maintenance && row.cliName).map(row => [row.aiterm.launch, row.cliName]))
+const NO_LAUNCH_AUTH_CHECK = new Set(launchNames(row => row.authCheckAfterMaintenance))
+// Seats with no maintenance (Antigravity, OpenCode) ride the pinned remote input like the C8 harnesses, but run no CLI command on the terminal (no agy or opencode at all):
 // the open itself gives the Aiterm version and trust the route needs. loggedIn stays null, so nothing is vetoed.
-const ACP_MACHINES = new Set(['antigravity-machine', 'opencode-machine'])
+const ACP_MACHINES = new Set(launchNames(row => !row.maintenance))
+const PRIVATE_HOME = new Set(ROWS.filter(row => row.privateHomeOnTerminal).flatMap(row => Object.values(row.aiterm)))
+// The Bot-folder hook file of each harness that has one, as path segments.
+const hookParts = harness => HARNESS_TABLE[harness].hooks.project.split('/')
+const PLUGIN_FILES = ['package.json', 'server.js']
 // Same shape as Aiterm's own launch refusal, so execution queues it like the other three harnesses' preflight (no execution change).
 function loginRequired(harness, os) {
   const action = message('login.required', { os: label(os), cli: CLI_NAMES[harness] })
@@ -564,7 +572,7 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
       }
       if (!current()) throw failure('TERMINAL_UNAVAILABLE')
       let codexHome, codexHomeFallback
-      if ((harness === 'codex-cli' || harness === 'codex-machine') && typeof native.runRemote === 'function') {
+      if (PRIVATE_HOME.has(harness) && typeof native.runRemote === 'function') {
         const built = inputFields.remote ? inputFields : await remoteForNow(terminalId, { direct: true })
         const remote = built.remote
         if (!current()) throw failure('TERMINAL_UNAVAILABLE')
@@ -872,13 +880,14 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
     if (typeof terminalId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(terminalId) || typeof botId !== 'string' || !BOT_ID.test(botId) || hooks === null || typeof hooks !== 'object' || Array.isArray(hooks) || !validCloneId(cloneId))
       throw Object.assign(new Error('writeClaudeHooks needs a terminal id, a botId and a hooks object'), { code: 'INVALID_PROJECT_HOOKS', status: 400 })
     const result = { terminalId, botId, observedAt: now().toISOString(), reason: null }
-    const data = Buffer.from(JSON.stringify(cloneId === undefined ? hooks : { harness: 'claude', hooks, cloneId }))
+    const parts = hookParts('claude')
+    const data = Buffer.from(JSON.stringify(cloneId === undefined ? hooks : { harness: 'claude', parts, hooks, cloneId }))
     if (data.length > LIMITS.file) return { ...result, reason: 'DOCS_TOO_LARGE' }
     try {
       const { botPath, failed, ...at } = await writePlace(terminalId, botId)
       if (failed) return { ...result, ...failed }
       const written = cloneId === undefined
-        ? await docsRun({ ...at, dir: childPath(at.record.os, childPath(at.record.os, botPath, '.claude'), 'settings.json') }, 'hooks', data)
+        ? await docsRun({ ...at, dir: parts.reduce((dir, part) => childPath(at.record.os, dir, part), botPath) }, 'hooks', data)
         : await docsRun({ ...at, dir: botPath }, 'harness-hooks', data)
       if (written.reason && !NO_REMOTE_IO.has(written.reason)) remembered.delete(folderKey(terminalId, botId))
       return written.reason ? { ...result, reason: written.reason } : { ...result, ...written.ok }
@@ -889,13 +898,19 @@ export function createTerminalConnection({ registry, secrets, native, keyReader 
   })
 
   // terminals.project.writeHarnessHooks: the same guard and transport for the other harnesses' hook files; the terminal resolves the file (its home, or the Bot folder). Reasons, never throws.
+  // A `via: 'plugin'` harness (OpenCode) takes the plugin's file texts and the names of the seat's MCP servers; its files go into the Bot folder,
+  // which a clone below it discovers, so `cloneId` adds nothing there.
   const writeHarnessHooks = request => track(async () => {
-    const { terminalId, botId, harness, hooks, cloneId } = request ?? {}
-    if (typeof terminalId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(terminalId) || typeof botId !== 'string' || !BOT_ID.test(botId) || !['codex', 'cursor', 'grok', 'antigravity'].includes(harness)
-      || hooks === null || typeof hooks !== 'object' || Array.isArray(hooks) || !validCloneId(cloneId))
-      throw Object.assign(new Error('writeHarnessHooks needs a terminal id, a botId, a harness (codex, cursor, grok or antigravity) and a hooks object'), { code: 'INVALID_PROJECT_HOOKS', status: 400 })
+    const { terminalId, botId, harness, hooks, cloneId, plugin, servers = [] } = request ?? {}
+    const via = harness !== 'claude' && Object.hasOwn(HARNESS_TABLE, harness) ? HARNESS_TABLE[harness].hooks?.via : undefined
+    if (typeof terminalId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(terminalId) || typeof botId !== 'string' || !BOT_ID.test(botId) || !via
+      || hooks === null || typeof hooks !== 'object' || Array.isArray(hooks) || !validCloneId(cloneId)
+      || (via === 'plugin' && !(PLUGIN_FILES.every(name => typeof plugin?.[name] === 'string' && plugin[name]) && Array.isArray(servers) && servers.every(name => typeof name === 'string'))))
+      throw Object.assign(new Error('writeHarnessHooks needs a terminal id, a botId, a harness with its own hooks and a hooks object (a plugin harness also the plugin files and server names)'), { code: 'INVALID_PROJECT_HOOKS', status: 400 })
     const result = { terminalId, botId, harness, observedAt: now().toISOString(), reason: null }
-    const data = Buffer.from(JSON.stringify({ harness, hooks, cloneId }))
+    const data = Buffer.from(JSON.stringify(via === 'plugin'
+      ? { harness, plugin: Object.fromEntries(PLUGIN_FILES.map(name => [name, plugin[name]])), hooks, servers }
+      : { harness, parts: hookParts(harness), hooks, cloneId }))
     if (data.length > LIMITS.file) return { ...result, reason: 'DOCS_TOO_LARGE' }
     try {
       const { botPath, failed, ...at } = await writePlace(terminalId, botId)

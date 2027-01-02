@@ -289,3 +289,18 @@ test('遠隔席の経路が取れない読み取りは診断せずunavailable、
   const other = fixture({ observe: async () => { throw Error('boom') } })
   assert.equal((await other.service.inspect(bot)).availability, 'unavailable'); assert.equal(other.reports.length, 1)
 })
+
+test('an OpenCode goal is read with its reason and offers pause or resume by its status', async () => {
+  const member = { ...bot, harness: 'opencode' }
+  const openCode = (status, reason = null) => ({ kind: 'opencode-machine',
+    native: { id: 'goal-1', objective: '人工の目的', status, reason, rounds: 1, maxRounds: 50, updatedAt: 1798800000000 } })
+  for (const [status, reason] of [['active', null], ['paused', 'Stopped by the user'], ['complete', null]]) {
+    const { service } = fixture({ result: native({ schema: 'aiterm.agent-goal-result.v2', harness: 'opencode-machine', goal: openCode(status, reason) }) })
+    const snapshot = await service.inspect(member)
+    assert.equal(snapshot.availability, 'available')
+    assert.deepEqual(snapshot.goal, openCode(status, reason))
+    assert.deepEqual([snapshot.capabilities.create, snapshot.capabilities.pause, snapshot.capabilities.resume], [false, status === 'active', status === 'paused'])
+  }
+  const { service } = fixture({ result: native({ schema: 'aiterm.agent-goal-result.v2', harness: 'opencode-machine', goal: { kind: 'opencode-machine', native: {} } }) })
+  assert.equal((await service.inspect(member)).availability, 'unavailable')
+})

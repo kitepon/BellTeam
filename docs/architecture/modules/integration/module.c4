@@ -427,11 +427,12 @@ views {
 
   dynamic view integration_mcp_bridge {
     title 'BellTeamMCP container reaches the tools'
-    integration.seat <- system.p_internet 'calls in: bridge listener, only /mcp, Bearer checked against its SHA-256'
+    integration.seat <- system.p_internet 'calls in: bridge listener, /mcp and /mcp/user/<name>, Bearer checked against its SHA-256'
     system.p_internet <- integration.seat '401 bad Bearer, 404 other path'
     integration.seat -> execution 'a name that may be a fork asks forkSeat, 503 when unavailable'
-    integration.seat -> integration.facades 'named seat must be a member, seat name owner gets the Owner grant'
-    system.p_internet <- integration.seat '400 unresolved seat, 404 unknown session so the client initializes again, 405 GET'
+    integration.seat -> integration.facades 'named seat must be a member, seat name owner gets the Owner grant on /mcp only'
+    system.p_internet <- integration.seat '400 unresolved seat, 403 FORK_USER_TOOL_NOT_ALLOWED on /mcp/user/<name>, 404 unknown session so the client initializes again, 405 GET'
+    integration.seat -> integration.assembly '/mcp/user/<name>: resolveInternalSeat refuses owner/fork, forwards {botId, sessionName:"bridge:"+botId} to userToolRelay (idle TTL cleanup)'
     integration.seat -> integration.assembly 'tool call runs under the bot actor, or the owner actor'
     integration.seat -> members 'Owner seat: list_bots'
     integration.seat -> conversation 'Owner seat: sendmessage from user (not to user, no image) and list_messages'

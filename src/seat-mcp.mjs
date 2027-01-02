@@ -197,16 +197,37 @@ export function mcpBridgeConfig(environment) {
   return { port, tokenSha256 }
 }
 
-export function createMcpBridgeServer({ tokenSha256, seatMcp }) {
+const BRIDGE_USER_TOOL_PATH = /^\/mcp\/user\/([A-Za-z0-9_-]{1,64})$/u
+
+export function createMcpBridgeServer({ tokenSha256, seatMcp, userTools = null, bots = null, forkSeat = null, cloneSeat = null }) {
   const want = Buffer.from(tokenSha256, 'hex')
   return createServer(async (request, response) => {
     try {
       const url = new URL(request.url, 'http://bellteam.local')
-      if (url.pathname !== BELLTEAM_MCP_PATH) return reply(response, 404, { error: 'NOT_FOUND' })
+      const userTool = BRIDGE_USER_TOOL_PATH.exec(url.pathname)?.[1]
+      if (url.pathname !== BELLTEAM_MCP_PATH && !userTool) return reply(response, 404, { error: 'NOT_FOUND' })
       const token = /^Bearer (\S+)$/u.exec(request.headers.authorization ?? '')?.[1]
       // 401, never 403 (see handle: Claude Code caches 403 as needs-auth).
       if (!token || !timingSafeEqual(createHash('sha256').update(token).digest(), want)) return reply(response, 401, { error: 'BRIDGE_UNAUTHORIZED' })
       delete request.headers.authorization
+      if (userTool) {
+        if (!userTools) return reply(response, 404, { error: 'NOT_FOUND' })
+        if (request.method !== 'POST' && request.method !== 'DELETE') return reply(response, 405, { error: 'METHOD_NOT_ALLOWED' }, { allow: 'POST, DELETE' })
+        const rawSeat = request.headers[SEAT_HEADER.toLowerCase()]
+        if (rawSeat === OWNER_SEAT) return reply(response, 400, { error: 'BELLTEAM_SEAT_UNRESOLVED' })
+        // Deterministic refusal for forks (active or inactive) without querying forkSeat.
+        if (typeof rawSeat === 'string' && rawSeat.includes('-fork-')) return reply(response, 403, { error: 'FORK_USER_TOOL_NOT_ALLOWED' })
+        if (!bots) return reply(response, 400, { error: 'BELLTEAM_SEAT_UNRESOLVED' })
+        let resolved
+        try { resolved = await resolveInternalSeat(request, bots, forkSeat, cloneSeat) }
+        catch (error) { return reply(response, error.status ?? 503, { error: error.code ?? 'MEMBERS_UNAVAILABLE' }) }
+        if (resolved.fork) return reply(response, 403, { error: 'FORK_USER_TOOL_NOT_ALLOWED' })
+        if (!resolved.botId) return reply(response, 400, { error: 'BELLTEAM_SEAT_UNRESOLVED' })
+        const binding = { botId: resolved.botId, sessionName: `bridge:${resolved.botId}` }
+        const sessionHeader = request.headers['mcp-session-id']
+        if (!sessionHeader || String(sessionHeader).startsWith('bridge:')) request.headers['mcp-session-id'] = `bridge:${resolved.botId}:${userTool}`
+        return await userTools.handle(request, response, binding, userTool)
+      }
       // bridge: the aggregator's authenticated calls may carry show_image payloads (Wave 2), so only this entrance takes the larger body.
       const grant = request.headers[SEAT_HEADER.toLowerCase()] === OWNER_SEAT ? { owner: true } : { bridge: true }
       return await seatMcp()(request, response, url, null, grant)

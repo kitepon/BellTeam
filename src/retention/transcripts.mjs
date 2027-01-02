@@ -45,8 +45,9 @@ export function createTranscriptsRetention({ root, aiterm, home = runtimeHome(),
     async remove(itemId, { proof }) {
       const { outcome, thread, reason } = await seat.call(home, { op: 'remove', home, item: listed.get(itemId), proof })
       if (outcome !== 'failed') return outcome
-      console.error(JSON.stringify({ component: 'retention', event: 'CODEX_DELETE_FAILED', item: itemId, thread, reason }))
-      throw failure('RETENTION_CODEX_DELETE_FAILED')
+      const harness = listed.get(itemId).harness.toUpperCase()
+      console.error(JSON.stringify({ component: 'retention', event: `${harness}_DELETE_FAILED`, item: itemId, thread, reason }))
+      throw failure(`RETENTION_${harness}_DELETE_FAILED`)
     },
   }
 }

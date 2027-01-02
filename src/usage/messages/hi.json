@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "नीचे के बॉक्स में कुंजी पेस्ट करें और सेटिंग चालू करें।",
   "feature.openCodeCredit.guide.4": "API कुंजी वाला मॉडल इस्तेमाल करने वाले किसी भी सदस्य का AI इस कुंजी को पढ़ सकता है। सिर्फ़ BellTeam के लिए अलग कुंजी इस्तेमाल करें।",
   "feature.openCodeCredit.guide.link": "Google AI Studio में API कुंजी बनाएँ",
-  "opencode.noAnswer": "Gemini ने जवाब नहीं दिया। हो सकता है कि कोई दूसरा मॉडल काम करे। Google का जवाब:"
+  "opencode.noAnswer": "Gemini ने जवाब नहीं दिया। हो सकता है कि कोई दूसरा मॉडल काम करे। Google का जवाब:",
+  "onboarding.openCodeSignIn": "OpenCode इस्तेमाल करने के लिए Gemini API कुंजी सहेजें, या Google AI Ultra के ट्रायल में Google से साइन इन करें। इसके लिए कोई बटन न दिखे तो यह ऐप अपडेट करें।",
+  "backgroundAgent.unknownHarness": "बैकग्राउंड एजेंट के लिए चुने गए AI को यह वर्शन नहीं पहचानता। बैकग्राउंड एजेंट फिर से चुनें।"
 }

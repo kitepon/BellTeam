@@ -6,21 +6,31 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual, promisify } from 'node:util'
 import { writeAtomic } from './json-file.mjs'
+import { HARNESS_TABLE } from './members/harness-table.mjs'
 import { codexAppServer, trustCodexHook } from './rtk-hooks.mjs'
 import { runtimeEnvironment } from './runtime-home.mjs'
 import { throughlineBinary } from './throughline-runner.mjs'
+import { MANAGED_MCP_IDS } from './user-tools.mjs'
 
-const HARNESSES = ['claude', 'codex', 'grok', 'cursor', 'gemini', 'antigravity']
-const HOOK_HARNESSES = ['claude', 'codex', 'cursor', 'grok', 'antigravity']
+const ROWS = Object.entries(HARNESS_TABLE)
+const CLI_HARNESSES = ROWS.filter(([, row]) => row.runsCli).map(([id]) => id)
+// E1 MCP keys: the CLIs, plus the product-manifest word 'gemini'.
+const HARNESSES = [...CLI_HARNESSES, 'gemini']
+const FILE_HOOKS = ROWS.filter(([, row]) => row.hooks?.via === 'file')
+const HOOK_HARNESSES = FILE_HOOKS.map(([id]) => id)
 // Hook files no CLI writes. claude/codex hold native groups {matcher?, hooks:[item]} per event, cursor holds native items; grok is one whole file per product.
-const HOOK_FILES = { claude: '.claude/settings.json', codex: '.codex/hooks.json', cursor: '.cursor/hooks.json', antigravity: '.gemini/config/hooks.json' }
+const HOOK_FILES = Object.fromEntries(FILE_HOOKS.filter(([, row]) => !row.hooks.home.endsWith('/')).map(([id, row]) => [id, row.hooks.home]))
+// A harness that takes hooks through BellTeam's plugin gets these products' groups, in the format of the harness it takes (opencode-hooks.md).
+const PLUGIN_HARNESSES = ROWS.filter(([, row]) => row.hooks?.via === 'plugin')
+const PLUGIN_HOOK_PRODUCTS = ['lattice', 'ratchet', 'rtk']
+const PLUGIN_DIR = fileURLToPath(new URL('../integrations/opencode/bellteam-hooks', import.meta.url))
 const CURSOR_CLI_CONFIG = '.cursor/cli-config.json'
 const REGISTRY = fileURLToPath(new URL('../config/harness-products.json', import.meta.url))
 // Host-only products (internal tools) live in this optional overlay, never in the image (docs/architecture/modules/runtime/mcp-inventory.md). Absent = silent.
 const OVERLAY = process.env.BELLTEAM_HARNESS_OVERLAY ?? '/srv/bellteam/shared/tools/harness-products.local.json'
 // Personal MCPs (the Owner's own list) go to every harness but gemini, whose entry is antigravity's.
 const PERSONAL = 'personal-mcps'
-const PERSONAL_HARNESSES = ['claude', 'codex', 'grok', 'cursor', 'antigravity', 'opencode']
+const PERSONAL_HARNESSES = CLI_HARNESSES
 const execFileAsync = promisify(execFile)
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 // E1 merge rule (contract v1.1): the product's declared keys win; existing keys it does not declare stay; env merges by key (E1 wins), so env:{} clears nothing.
@@ -60,6 +70,38 @@ export async function writeOpencodeServers(home, servers, remove = []) {
   if (isDeepStrictEqual(before, next)) return
   await mkdir(dirname(path), { recursive: true })
   await writeAtomic(path, { ...current, mcp: { ...current.mcp, servers: next } })
+}
+
+// The plugin's files as text, for a seat that does not have the server's /app (a terminal).
+export async function opencodePluginFiles() {
+  return Object.fromEntries(await Promise.all(['package.json', 'server.js'].map(async name => [name, await readFile(join(PLUGIN_DIR, name), 'utf8')])))
+}
+
+// Registers the plugin in opencode.json `plugins` (other entries stay) and writes what it reads next to it.
+async function configureOpencodePlugin(home, hookProducts, applied, report) {
+  const configPath = join(home, '.config/opencode/opencode.json')
+  const current = await readJson(configPath) ?? {}
+  const plugins = current.plugins ?? []
+  if (!Array.isArray(plugins)) throw new Error(`${configPath} のpluginsが配列ではありません`)
+  if (!plugins.includes(PLUGIN_DIR)) {
+    await mkdir(dirname(configPath), { recursive: true })
+    await writeAtomic(configPath, { ...current, plugins: [...plugins, PLUGIN_DIR] })
+  }
+  const path = join(home, '.config/opencode/bellteam-hooks.json')
+  for (const [harness, row] of PLUGIN_HARNESSES) for (const { product, hooks, owns } of hookProducts) {
+    const native = hooks[row.hooks.takes]
+    if (!native || !PLUGIN_HOOK_PRODUCTS.includes(product)) continue
+    try {
+      await patchHookFile(path, row.hooks.takes, native, owns)
+      applied[product].entries.push(...Object.keys(native).map(event => `${harness}:hooks:${event}`))
+    } catch (error) { report(`BellTeam hook ${product}: ${harness} のhookを適用できませんでした（${safeMessage(error)}）`) }
+  }
+  const hooksFile = await readJson(path) ?? {}
+  const throughline = await throughlineBinary().catch(() => null)
+  const next = { ...hooksFile, servers: [...MANAGED_MCP_IDS], ...(throughline ? { throughline } : {}) }
+  if (isDeepStrictEqual(next, hooksFile)) return
+  await mkdir(dirname(path), { recursive: true })
+  await writeAtomic(path, next)
 }
 
 // One personal MCP record -> the harness's native entry (secrets stay in the seat's own config; only the Body's store and this write carry them).
@@ -196,8 +238,8 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
         try {
           const entry = wrap && relay ? await wrapEntry(run, relay, env, home, product, item.harness, item.entry, idleStop) : item.entry
           items.push({ ...item, product, entry })
-          // OpenCode has no E1 entry of its own: it takes the claude one, as wrapped.
-          if (item.harness === 'claude') items.push({ ...item, harness: 'opencode', product, entry })
+          // A harness that takes another's entry (OpenCode takes the claude one, as wrapped) when the product declares none of its own.
+          for (const [harness, row] of ROWS) if (row.mcpEntryFrom === item.harness && !servers.some(other => other.name === item.name && other.harness === harness)) items.push({ ...item, harness, product, entry })
         } catch (error) {
           report(`BellTeam MCP ${product}: ${item.harness} の ${item.name} をmcp-lazyで包めなかったので現在の状態のままにします（${safeMessage(error)}）`)
         }
@@ -349,6 +391,10 @@ export async function configureHarnessEntries(home, { vars = {}, relay = null, r
         report(`BellTeam hook ${product}: ${harness} のhookを適用できませんでした（${safeMessage(error)}）`)
       }
     }
+  }
+
+  try { await configureOpencodePlugin(home, hookProducts, applied, report) } catch (error) {
+    report(`BellTeam hook: OpenCodeのpluginを登録できませんでした（${safeMessage(error)}）`)
   }
 
   // Cursor permissions: append the E1 items the seat lacks (E1 order); the file is written only when something is added.

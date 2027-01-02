@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "కింది ఫీల్డ్‌లో కీని అతికించి, సెట్టింగ్‌ను ఆన్ చేయండి.",
   "feature.openCodeCredit.guide.4": "API కీ మోడల్‌ను ఉపయోగించే ఏ సభ్యుని AI అయినా ఈ కీని చదవగలదు. BellTeam కోసం మాత్రమే ప్రత్యేకించిన కీని ఉపయోగించండి.",
   "feature.openCodeCredit.guide.link": "Google AI Studio‌లో API కీని సృష్టించండి",
-  "opencode.noAnswer": "Gemini సమాధానం ఇవ్వలేదు. మరొక మోడల్ పని చేయవచ్చు. Google సమాధానం:"
+  "opencode.noAnswer": "Gemini సమాధానం ఇవ్వలేదు. మరొక మోడల్ పని చేయవచ్చు. Google సమాధానం:",
+  "onboarding.openCodeSignIn": "OpenCode వాడటానికి Gemini API కీని సేవ్ చేయండి, లేదా Google AI Ultra ట్రయల్‌లో Googleతో సైన్ ఇన్ చేయండి. దీనికి బటన్ కనిపించకపోతే ఈ యాప్‌ను అప్‌డేట్ చేయండి.",
+  "backgroundAgent.unknownHarness": "బ్యాక్‌గ్రౌండ్ ఏజెంట్‌కు ఎంచుకున్న AI ఈ వెర్షన్‌కు తెలియదు. బ్యాక్‌గ్రౌండ్ ఏజెంట్‌ను మళ్లీ ఎంచుకోండి."
 }

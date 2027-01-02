@@ -5,6 +5,7 @@ import * as fs from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { HARNESS_TABLE } from '../src/members/harness-table.mjs'
 import { remoteCommand } from '../src/terminals/docs-sync.mjs'
 
 // stand-in: lists the project hooks only once the project is trusted, "trusted" once their hash was written (as codex 0.177.3 does)
@@ -32,7 +33,7 @@ test('writeHarnessHooks script: each harness file, other keys kept, Codex truste
   fs.writeFileSync(join(bin, 'codex'), CODEX, { mode: 0o755 })
   const run = (harness, hooks, env = {}) => {
     const { args } = remoteCommand('harness-hooks', botDir)
-    const ran = spawnSync(process.execPath, args, { input: JSON.stringify({ harness, hooks }), encoding: 'utf8', env: { ...process.env, HOME: home, USERPROFILE: home, PATH: bin + ':' + process.env.PATH, LOG: log, ...env } })
+    const ran = spawnSync(process.execPath, args, { input: JSON.stringify({ harness, parts: HARNESS_TABLE[harness].hooks.project.split('/'), hooks }), encoding: 'utf8', env: { ...process.env, HOME: home, USERPROFILE: home, PATH: bin + ':' + process.env.PATH, LOG: log, ...env } })
     return JSON.parse(ran.stdout)
   }
   const read = file => JSON.parse(fs.readFileSync(file, 'utf8'))
@@ -68,7 +69,7 @@ test('writeHarnessHooks script: each harness file, other keys kept, Codex truste
   const cloneId = '0123456789ab', cloneDir = join(botDir, 'work', '.clones', cloneId)
   const runClone = (harness, value) => {
     const { args } = remoteCommand('harness-hooks', botDir)
-    return JSON.parse(spawnSync(process.execPath, args, { input: JSON.stringify({ harness, hooks: value, cloneId }), encoding: 'utf8', env: { ...process.env, HOME: home, USERPROFILE: home, PATH: `${bin}:${process.env.PATH}`, LOG: log } }).stdout)
+    return JSON.parse(spawnSync(process.execPath, args, { input: JSON.stringify({ harness, parts: HARNESS_TABLE[harness].hooks.project.split('/'), hooks: value, cloneId }), encoding: 'utf8', env: { ...process.env, HOME: home, USERPROFILE: home, PATH: `${bin}:${process.env.PATH}`, LOG: log } }).stdout)
   }
   assert.equal(runClone('claude', hooks).error, 'FOLDER_MISSING')
   assert.ok(!fs.existsSync(join(botDir, 'work')), 'a missing clone is not created')
@@ -87,6 +88,19 @@ test('writeHarnessHooks script: each harness file, other keys kept, Codex truste
   fs.symlinkSync(home, cloneDir)
   assert.equal(runClone('cursor', hooks).error, 'DOCS_NOT_DIRECTORY')
   assert.ok(!fs.existsSync(join(home, '.cursor')), 'nothing written through the link')
+
+  // OpenCode: the plugin folder of the Bot, server.js and the server names beside it; a linked folder refuses it
+  const plugin = { 'package.json': '{"type":"module"}', 'server.js': 'export default {}' }
+  const runPlugin = () => JSON.parse(spawnSync(process.execPath, remoteCommand('harness-hooks', botDir).args, { input: JSON.stringify({ harness: 'opencode', plugin, hooks, servers: ['bellteam'] }), encoding: 'utf8' }).stdout)
+  assert.ok(runPlugin().ok)
+  const pluginDir = join(botDir, '.opencode/plugins/bellteam-hooks')
+  assert.equal(fs.readFileSync(join(pluginDir, 'server.js'), 'utf8'), plugin['server.js'])
+  assert.equal(fs.readFileSync(join(pluginDir, 'package.json'), 'utf8'), plugin['package.json'])
+  assert.deepEqual(read(join(pluginDir, 'bellteam-hooks.json')), { hooks, servers: ['bellteam'] })
+  fs.rmSync(join(botDir, '.opencode'), { recursive: true })
+  fs.symlinkSync(home, join(botDir, '.opencode'))
+  assert.equal(runPlugin().error, 'DOCS_NOT_DIRECTORY')
+  assert.ok(!fs.existsSync(join(home, 'plugins')), 'nothing written through the link')
 
   const line = remoteCommand('harness-hooks', 'C:\\Users\\someone\\BellTeam\\bots\\bot-12345678').args.join(' ')
   assert.ok(line.length < 8000, 'Windows cmd line limit 8191: ' + line.length)

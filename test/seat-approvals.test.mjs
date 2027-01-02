@@ -277,7 +277,7 @@ test('an idle seat without a pending row is not inspected at all', async t => {
 })
 
 test('all 5 harnesses (cursor, grok, antigravity, codex-machine) route bound stream approvals through machineStream without screenApproval', async t => {
-  for (const harness of ['codex', 'cursor', 'grok', 'antigravity']) {
+  for (const harness of ['codex', 'cursor', 'grok', 'antigravity', 'opencode']) {
     const dir = await mkdtemp(join(tmpdir(), `seat-approvals-${harness}-`))
     t.after(() => rm(dir, { recursive: true, force: true }))
     const bot = { id: `bot-${harness}01`, name: harness, harness }
@@ -297,6 +297,7 @@ test('all 5 harnesses (cursor, grok, antigravity, codex-machine) route bound str
     const [entry] = await approvals.list()
     assert.ok(entry, `${harness} bound approval should open an entry`)
     assert.equal(entry.harness, harness)
+    assert.match(entry.reason, /^(Codex|Cursor|Grok|Antigravity|OpenCode) が、この操作の許可を求めています。$/u)
     assert.equal(entry.tool, 'shell')
     assert.equal(screenCalls, 0, `${harness} bound approval must not call screenApproval`)
     await approvals.answer(entry.id, 'approve_once')

@@ -148,5 +148,7 @@
   "feature.openCodeCredit.guide.3": "താഴെയുള്ള ഫീൽഡിൽ കീ ഒട്ടിച്ച് ക്രമീകരണം ഓണാക്കുക.",
   "feature.openCodeCredit.guide.4": "API കീ മോഡൽ ഉപയോഗിക്കുന്ന ഏത് അംഗത്തിന്റെയും AI-ക്ക് ഈ കീ വായിക്കാനാകും. BellTeam-നായി മാത്രമുള്ള ഒരു കീ ഉപയോഗിക്കുക.",
   "feature.openCodeCredit.guide.link": "Google AI Studio-യിൽ ഒരു API കീ സൃഷ്ടിക്കുക",
-  "opencode.noAnswer": "Gemini മറുപടി നൽകിയില്ല. മറ്റൊരു മോഡൽ പ്രവർത്തിച്ചേക്കാം. Google-ന്റെ മറുപടി:"
+  "opencode.noAnswer": "Gemini മറുപടി നൽകിയില്ല. മറ്റൊരു മോഡൽ പ്രവർത്തിച്ചേക്കാം. Google-ന്റെ മറുപടി:",
+  "onboarding.openCodeSignIn": "OpenCode ഉപയോഗിക്കാൻ ഒരു Gemini API കീ സേവ് ചെയ്യുക, അല്ലെങ്കിൽ Google AI Ultra ട്രയലിലേക്ക് Google ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യുക. ഇതിനുള്ള ബട്ടൺ കാണുന്നില്ലെങ്കിൽ ഈ ആപ്പ് അപ്ഡേറ്റ് ചെയ്യുക.",
+  "backgroundAgent.unknownHarness": "പശ്ചാത്തല ഏജന്റിനായി തിരഞ്ഞെടുത്ത AI-യെ ഈ പതിപ്പിന് അറിയില്ല. പശ്ചാത്തല ഏജന്റിനെ വീണ്ടും തിരഞ്ഞെടുക്കുക."
 }
