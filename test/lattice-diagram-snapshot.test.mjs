@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { createCodeCharts } from '../src/lattice/code-chart.mjs'
 import { createLatticeCore } from '../src/lattice/core.mjs'
+import { latticeRunReads, validateLatticeResult } from '../src/lattice-protocol.mjs'
 import { createDiagramSnapshots, readSnapshot } from '../src/lattice/diagram-snapshot.mjs'
 
 const snapshot = (repo, commit, news = [0]) => JSON.stringify({ schema: 'diagrams.snapshot.v1', repository: repo, commit: commit.repeat(40),
@@ -46,21 +47,21 @@ test('builds per chart, fetches store before placing, tells each owner once, iso
   world.next.olt = snapshot('o/olt', 'a', [])
   assert.deepEqual(snapshots.env('books'), {})
   assert.deepEqual(snapshots.env('unbound'), {})
-  await snapshots.refresh('books')
-  await snapshots.refresh('olt')
+  await snapshots.request('books')
+  await snapshots.request('olt')
   assert.deepEqual(world.fetched.map(f => f.repo), ['o/r', 'o/olt'])
   assert.deepEqual(snapshots.env('books'), { LATTICE_DIAGRAM_SNAPSHOT: placedOf('books') })
   assert.deepEqual(snapshots.env('olt'), { LATTICE_DIAGRAM_SNAPSHOT: placedOf('olt') })
   assert.deepEqual(snapshots.env('unbound'), {})
   world.clock += 120000; world.next.books = snapshot('o/r', '2', [])
-  await snapshots.refresh('books')
-  assert.equal(world.runs.filter(r => r[1].endsWith('/books')).length, 1, 'not rebuilt before it is told')
+  await snapshots.request('books')
+  assert.equal(JSON.parse(await readFile(placedOf('books'), 'utf8')).commit, '2'.repeat(40), 'a newer commit is placed while messages are still pending')
   await snapshots.deliver(sender(sent, id => id === 'bot-bbbbbbbb' ? 'failed' : 'delivered'))
   await make().deliver(sender(sent)) // restarted child sends only what is left
   await snapshots.deliver(sender(sent))
   assert.deepEqual(sent, ['bot-aaaaaaaa', 'bot-bbbbbbbb', 'bot-bbbbbbbb'])
   world.clock += 120000
-  await snapshots.refresh('books')
+  await snapshots.request('books')
   assert.equal(JSON.parse(await readFile(placedOf('books'), 'utf8')).commit, '2'.repeat(40))
 })
 
@@ -76,7 +77,7 @@ test('private repo listed in diagram-gate places snapshot without redundant anon
     },
   })
   const snapshots = make()
-  await snapshots.refresh('books', new Map([['o', 'tok_priv']]))
+  await snapshots.request('books', new Map([['o', 'tok_priv']]))
   assert.equal(world.fetched.length, 2, 'only buildWithBundle fetched (anonymous + authenticated); no redundant anonymous fetch in place()')
   assert.deepEqual(snapshots.env('books'), { LATTICE_DIAGRAM_SNAPSHOT: placedOf('books') })
   assert.equal(JSON.parse(await readFile(placedOf('books'), 'utf8')).commit, '5'.repeat(40))
@@ -107,7 +108,7 @@ test('private repo creates credential-free git bundle from refs/remotes/origin/<
   await mkdir(legacyDir, { recursive: true })
   const tokens = new Map([['o', 'tok_priv']])
   const snapshots = make()
-  await snapshots.refresh('books', tokens)
+  await snapshots.request('books', tokens)
   assert.equal(world.bundles.length, 1)
   assert.equal(world.bundles[0].ref, 'refs/remotes/origin/main')
   assert.equal(world.fetched[1].token, 'tok_priv')
@@ -117,7 +118,7 @@ test('private repo creates credential-free git bundle from refs/remotes/origin/<
   assert.deepEqual(snapshots.env('books'), { LATTICE_DIAGRAM_SNAPSHOT: placedOf('books') })
 })
 
-test('multi-chart refreshAll via core.nudge pre-fetches one token per account and finishes all private charts after nudge returns', async t => {
+test('the first deliver of a child generation builds every chart with one token per account, and never calls effect after it returned', async t => {
   const { make, placedOf, codeCharts } = await fixture(t, {
     gateRepos: [],
     charts: {
@@ -142,7 +143,6 @@ test('multi-chart refreshAll via core.nudge pre-fetches one token per account an
     codeCharts,
     snapshots,
     diagramGate: { active: () => false, config: () => ({ state: 'off', repos: [] }) },
-    firstNudgeMs: 100000,
     log: line => logs.push(line),
   })
   const effect = async (method, params) => {
@@ -154,8 +154,8 @@ test('multi-chart refreshAll via core.nudge pre-fetches one token per account an
     }
     return {}
   }
-  await core.nudge({ projectIds: [] }, effect)
-  nudgeActive = false // nudge returned; detached refreshAll must never call effect().
+  await core.deliver({}, effect).catch(() => {}) // the notice part has no Lattice here
+  nudgeActive = false // deliver returned; the detached builds must never call effect().
   await new Promise(r => setTimeout(r, 200))
   assert.equal(creds.length, 2, 'one credential call per GitHub account (quolu, kitepon)')
   assert.ok(existsSync(placedOf('books')))
@@ -167,14 +167,14 @@ test('multi-chart refreshAll via core.nudge pre-fetches one token per account an
 test('no .c4 repo exits 0 with no snapshot and clears stale placed snapshot; clear() unlinks on delete', async t => {
   const { world, make, placedOf } = await fixture(t)
   const snapshots = make()
-  await snapshots.refresh('books')
+  await snapshots.request('books')
   assert.ok(snapshots.env('books').LATTICE_DIAGRAM_SNAPSHOT)
   world.clock += 120000
   world.next.books = null
   const workDir = world.runs[0][1]
   await rm(join(workDir, 'snapshot.json'), { force: true })
   await snapshots.deliver(sender([]))
-  await snapshots.refresh('books')
+  await snapshots.request('books')
   assert.deepEqual(snapshots.env('books'), {})
   assert.equal(existsSync(placedOf('books')), false)
 })
@@ -240,6 +240,13 @@ test('createBundle omits oversized media blobs at tip and SCRIPT maps the synthe
   assert.equal(existsSync(join(workDir, 'repo', 'big.mp4')), false)
   assert.equal(readFileSync(join(workDir, 'repo', 'docs', 'sub dir', 'model.c4'), 'utf8'), 'specification {}\n')
   assert.equal(JSON.parse(readFileSync(join(workDir, 'snapshot.json'), 'utf8')).commit, realTip)
+
+  // Power loss leaves zero-byte files; the next boot (another boot id) must rebuild the work repo instead of failing forever.
+  await writeFile(join(workDir, 'repo', '.git', 'HEAD'), '')
+  await writeFile(join(workDir, 'snapshot.json'), '')
+  await writeFile(join(workDir, 'boot'), 'earlier-boot\n')
+  const again = execFileSync('sh', ['-c', script, 'diagram-snapshot', tool, workDir, 'https://github.com/o/r.git', 'main', out], { encoding: 'utf8' })
+  assert.equal(again.trim(), `HEAD=${realTip}`)
 })
 
 test('createBundle and refreshAll respect AbortSignal without spawning or logging spurious failures', async t => {
@@ -281,4 +288,98 @@ test('createBundle and refreshAll respect AbortSignal without spawning or loggin
   world.runs.length = 0
   await snap2.refreshAll(null, ac2.signal)
   assert.equal(world.runs.length, 1, 'refreshAll stops after abort signal fires')
+})
+
+test('createBundle with base makes two small commits holding only the merge base and head trees, mapped to the real SHAs', async t => {
+  const { execFileSync } = await import('node:child_process')
+  const { createBundle } = await import('../src/lattice/diagram-snapshot.mjs')
+  const root = await mkdtemp(join(tmpdir(), 'bundle-base-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=a', '-c', 'user.email=a@a', ...args], { cwd, encoding: 'utf8' }).trim()
+  const store = join(root, 'store.git'), work = join(root, 'work'), out = join(root, 'out.bundle'), repo = join(root, 'repo')
+  git(root, 'init', '-q', '--bare', store)
+  git(root, 'clone', '-q', store, work)
+  const commit = async (name, content, message) => { await writeFile(join(work, name), content); git(work, 'add', '.'); git(work, 'commit', '-qm', message); return git(work, 'rev-parse', 'HEAD') }
+  await commit('old.mp4', Buffer.alloc(64 * 1024, 1), 'media in history')
+  git(work, 'rm', '-q', 'old.mp4')
+  const mergeBase = await commit('a', '1', 'base')
+  git(work, 'switch', '-qc', 'feat')
+  const head = await commit('b', '2', 'head')
+  git(work, 'push', '-q', 'origin', `${mergeBase}:refs/remotes/origin/main`, 'feat:refs/remotes/origin/feat')
+
+  const made = await createBundle(store, 'feat', out, { base: 'main', maxBlobBytes: 1024 })
+  assert.equal(made.code, 0)
+  assert.deepEqual([made.commits.base, made.commits.mergeBase, made.commits.head], [mergeBase, mergeBase, head])
+  assert.ok((await stat(out)).size < 4096, 'history blobs must not be packed')
+  git(root, 'init', '-q', repo)
+  git(repo, 'fetch', '-q', out, '+refs/remotes/origin/*:refs/remotes/origin/*')
+  assert.equal(git(repo, 'merge-base', 'origin/rd-base', 'origin/rd-head'), made.commits.made.mergeBase)
+  assert.equal(git(repo, 'diff', '--name-only', 'origin/rd-base', 'origin/rd-head'), 'b')
+  assert.equal((await createBundle(store, 'nope', out, { base: 'main' })).missing, 'nope')
+})
+
+test('a snapshot placed without views is replaced at the same commit without telling its findings again', async t => {
+  const { world, make, placedOf } = await fixture(t)
+  const snapshots = make(), sent = []
+  await snapshots.request('books')
+  await snapshots.deliver(sender(sent))
+  world.next.books = JSON.stringify({ ...JSON.parse(world.next.books), views: {} })
+  assert.deepEqual(await snapshots.request('books'), { result: 'placed', commit: '1'.repeat(40) })
+  assert.ok(JSON.parse(await readFile(placedOf('books'), 'utf8')).views)
+  await snapshots.deliver(sender(sent))
+  assert.deepEqual(sent, ['bot-aaaaaaaa', 'bot-bbbbbbbb'])
+  assert.deepEqual(await snapshots.request('books'), { result: 'unchanged', commit: '1'.repeat(40) })
+})
+
+test('triggers during a running build queue one more build, and an open screen goes first', async t => {
+  let release
+  const gate = new Promise(resolve => { release = resolve }), order = []
+  const { make } = await fixture(t, {
+    charts: Object.fromEntries(['a', 'b', 'c'].map(id => [id, { url: 'https://github.com/o/r.git', branch: 'main' }])),
+    runImpl: async id => { order.push(id); await gate; return { code: 0, stdout: '', stderr: '' } },
+  })
+  const snapshots = make()
+  const first = snapshots.request('a')
+  await new Promise(resolve => setImmediate(resolve))
+  const again = [snapshots.request('a'), snapshots.request('a')]
+  const back = snapshots.request('b'), front = snapshots.request('c', null, undefined, { front: true })
+  release()
+  await Promise.all([first, ...again, back, front])
+  assert.equal(again[0], again[1])
+  assert.deepEqual(order, ['a', 'c', 'a', 'b'])
+})
+
+test('the witness list is a read', () => {
+  assert.equal(latticeRunReads({ args: ['todo', 'independence', 'witness', 'list', '--json'] }), true)
+})
+
+test('diagrams.feed and diagrams.build: declared files, deletes and recorded diagrams per open task, and the card button', async t => {
+  const ref = { repository: 'o/r', commit: null, path: 'docs/a.md', heading: 'A', blob: null }
+  const witness = { schema: 'lattice.todo_witness_list_result.v1', project_id: 'books', unreadable: [{ plan_key: 'x', reason: 'damaged' }],
+    plans: [{ plan_key: 'p', tasks: [
+      { task_id: 't1', declaration: { owns: ['src/a.mjs'], reads: [], writes: [] }, deletes: null, diagrams: null },
+      { task_id: 't2', declaration: null, deletes: [{ path: 'src/b.mjs', symbol: null }, { path: 'src/c.mjs', symbol: 'f' }], diagrams: [{ task_id: 't2', function: ref, data_flow: null, state: null }] }] }] }
+  const display = { state: 'verified', store: { members: [{ plan: { plan_key: 'p', tasks: [{ task_id: 't1', title: 'one', lane: 'main' }, { task_id: 't2', title: 'two' }] }, tasks: [], activity: {} }] } }
+  const { make, codeCharts } = await fixture(t)
+  const snapshots = make()
+  const cli = {
+    coordinator: async () => ({ state: 'absent' }), exists: async () => true, readArchiveRecord: async () => ({ books: {} }),
+    sources: async ids => new Map(ids.map(id => [id, '1'])), list: async () => [{ id: 'books', name: 'b', createdBy: null, source: '1' }],
+    run: async ({ args }) => ({ exitCode: 0, stderr: '', stdout: JSON.stringify(args[2] === 'witness' ? witness : args[1] === 'display' ? display : { next_ready: [] }) }),
+  }
+  const core = createLatticeCore({ cli, codeCharts, snapshots, diagramGate: { active: () => false, config: () => ({ state: 'off', repos: [] }) }, log: () => {} })
+  const effect = async () => ({ members: [] })
+  assert.deepEqual(await core['diagrams.build']({ projectId: 'books' }, effect), { result: 'placed', commit: '1'.repeat(40) })
+  const feed = await core['diagrams.feed']({ projectId: 'books' }, effect)
+  validateLatticeResult('diagrams.feed', feed)
+  assert.equal(feed.repository, 'o/r')
+  assert.equal(feed.snapshot.commit, '1'.repeat(40))
+  assert.deepEqual(feed.tasks.map(task => [task.taskId, task.lane, task.files, task.diagrams]), [
+    ['t1', null, { owns: ['src/a.mjs'], reads: [] }, null],
+    ['t2', null, { owns: [], reads: [], deletes: ['src/b.mjs'] }, [ref]]])
+  assert.deepEqual(feed.degraded, ['unreadable:x'])
+  const chart = await core.chart({ projectId: 'books' }, effect)
+  validateLatticeResult('chart', chart)
+  assert.deepEqual(chart.cards.map(card => card.diagram === true), [true, false])
+  assert.deepEqual((await core['diagrams.feed']({ projectId: 'unbound' }, effect)).repository, null)
 })

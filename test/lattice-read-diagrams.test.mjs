@@ -65,7 +65,7 @@ test('fast path serves summary, show, file from cached snapshot (all 4 modules, 
   await mkdir(join(stateDir, 'diagram-snapshots'), { recursive: true })
   await writeFile(join(stateDir, 'diagram-snapshots/bellteam.json'), makeSnapshot('kitepon/BellTeam', COMMIT_A))
   const codeCharts = createCodeCharts({ cli: {}, stateDir, charts: { bellteam: { url: 'https://github.com/kitepon/BellTeam.git', branch: 'main' } } })
-  const rd = createReadDiagrams({ cli: {}, codeCharts, diagramGate: { config: () => ({ state: 'off', repos: [] }) }, root, stateDir, tool: join(root, 'missing') })
+  const rd = createReadDiagrams({ cli: {}, codeCharts, diagramGate: { config: () => ({ state: 'off', repos: [] }) }, root, stateDir, tool: join(root, 'missing'), tip: async () => COMMIT_A })
 
   const summary = await rd.read({ project: 'bellteam', action: 'summary' })
   assert.equal(summary.ok, true)
@@ -84,6 +84,18 @@ test('fast path serves summary, show, file from cached snapshot (all 4 modules, 
   assert.equal(file.findings.length, 1)
 })
 
+test('without ref the cache is not served once the branch moved', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'rd-moved-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const stateDir = join(root, 'state/lattice-module')
+  await mkdir(join(stateDir, 'diagram-snapshots'), { recursive: true })
+  await writeFile(join(stateDir, 'diagram-snapshots/bellteam.json'), makeSnapshot('kitepon/BellTeam', COMMIT_A))
+  const codeCharts = createCodeCharts({ cli: {}, stateDir, charts: { bellteam: { url: 'https://github.com/kitepon/BellTeam.git', branch: 'main' } } })
+  const rd = createReadDiagrams({ cli: {}, codeCharts, diagramGate: { config: () => ({ state: 'off', repos: [] }) }, root, stateDir, tool: join(root, 'missing'), tip: async () => COMMIT_B })
+  assert.equal((await rd.read({ project: 'bellteam', action: 'summary' })).error.code, 'DIAGRAM_UNAVAILABLE', 'takes the live path')
+  assert.equal((await rd.read({ project: 'bellteam', action: 'summary', ref: COMMIT_A })).source, 'snapshot')
+})
+
 test('live path check & non-HEAD summary use unique bundle filename, unlink in finally, and serialize per-repo mutex', async t => {
   const root = await mkdtemp(join(tmpdir(), 'rd-live-'))
   t.after(() => rm(root, { recursive: true, force: true }))
@@ -98,7 +110,7 @@ test('live path check & non-HEAD summary use unique bundle filename, unlink in f
     codeCharts,
     diagramGate: { config: () => ({ state: 'off', repos: [] }), store: repo => join(stateDir, 'diagram-stores', `${repo.toLowerCase()}.git`) },
     root, stateDir, tool,
-    bundle: async (storePath, outPath) => { bundles.push(outPath); await writeFile(outPath, 'b'); return { code: 0, stderr: '' } },
+    bundle: async (storePath, ref, outPath, { base }) => { assert.deepEqual([ref, base], ['feat', 'main']); bundles.push(outPath); await writeFile(outPath, 'b'); return { code: 0, stderr: '' } },
     run: async args => {
       const action = args[5], bundlePath = args[8]
       if (!bundlePath) return { code: 128, stdout: '', stderr: 'Authentication failed', truncated: false, timedOut: false, aborted: false }
@@ -115,7 +127,7 @@ test('live path check & non-HEAD summary use unique bundle filename, unlink in f
   const tokens = new Map([['quolu', 'tok_priv']])
   const [checkRes, snapRes] = await Promise.all([
     rd.read({ project: 'books', action: 'check', baseRef: 'main', ref: 'feat' }, { tokens }),
-    rd.read({ project: 'books', action: 'summary', ref: 'feat' }, { tokens }),
+    rd.read({ project: 'books', action: 'summary', ref: 'feat', baseRef: 'main' }, { tokens }),
   ])
   assert.equal(checkRes.ok, true)
   assert.equal(checkRes.source, 'git')

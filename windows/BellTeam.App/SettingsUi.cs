@@ -163,6 +163,14 @@ internal static class SettingsUi
         return new ToggleButton { Template = template, Cursor = System.Windows.Input.Cursors.Hand, Margin = new Thickness(0), VerticalAlignment = VerticalAlignment.Center };
     }
 
+    // A small on/off pill for a secondary action; checked means the action is armed.
+    public static ToggleButton ToggleChip(string label)
+    {
+        var template = (ControlTemplate)XamlReader.Parse(
+            "<ControlTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" TargetType=\"ToggleButton\"><Border x:Name=\"Chrome\" Background=\"#F2F2F7\" CornerRadius=\"8\" Padding=\"10,4\"><ContentPresenter HorizontalAlignment=\"Center\" VerticalAlignment=\"Center\"/></Border><ControlTemplate.Triggers><Trigger Property=\"IsMouseOver\" Value=\"True\"><Setter TargetName=\"Chrome\" Property=\"Opacity\" Value=\"0.8\"/></Trigger><Trigger Property=\"IsKeyboardFocused\" Value=\"True\"><Setter TargetName=\"Chrome\" Property=\"Opacity\" Value=\"0.8\"/></Trigger><Trigger Property=\"IsChecked\" Value=\"True\"><Setter TargetName=\"Chrome\" Property=\"Background\" Value=\"#FFE5E3\"/><Setter Property=\"Foreground\" Value=\"#C4271C\"/></Trigger><Trigger Property=\"IsEnabled\" Value=\"False\"><Setter TargetName=\"Chrome\" Property=\"Opacity\" Value=\"0.4\"/></Trigger></ControlTemplate.Triggers></ControlTemplate>");
+        return new ToggleButton { Content = label, Template = template, Foreground = Ink, FontSize = 12, Cursor = System.Windows.Input.Cursors.Hand, Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+    }
+
     // A labeled switch row, as the other settings toggles (全体停止): the label on the left, the switch on the right.
     public static (Grid Row, ToggleButton Switch) SwitchRow(string label)
     {

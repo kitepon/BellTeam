@@ -1,14 +1,14 @@
 // Read-only read_diagrams backend (docs/architecture/modules/lattice/README.md, d2a-flora-design, Eternity a0 C1/C2/C3/C4/C6).
 // Fast path (<50 ms): reads cached diagram-snapshots/<projectId>.json.
 // Live path (non-HEAD ref or check): public HTTPS or uid-1001 credential-free git bundle -> uid-1000 detached process-group wrapper inside bellteam-seat-exec.
-import { spawn } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { chmod, mkdir, rename, rm, rmdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { READ_DIAGRAMS_SCHEMA, validDiagramRepo } from '../lattice-protocol.mjs'
 import { ownerOfRepo } from './code-chart.mjs'
-import { DIAGRAMS_BIN, readSnapshot } from './diagram-snapshot.mjs'
+import { DIAGRAMS_BIN, createBundle, readSnapshot } from './diagram-snapshot.mjs'
 
 const SEAT_EXEC = '/usr/local/libexec/bellteam-seat-exec'
 const RUN_MS = 180_000
@@ -133,6 +133,10 @@ ALL_FLAG="$7"
 MODULE_ID="$8"
 BUNDLE="\${9:-}"
 mkdir -p "$WORK"
+# git does not fsync refs or the checkout: a repo last used before this boot may hold zero-byte files.
+BOOT="$(cat /proc/sys/kernel/random/boot_id 2>/dev/null || true)"
+[ "$(cat "$WORK/boot" 2>/dev/null || true)" = "$BOOT" ] || rm -rf "$WORK/repo"
+echo "$BOOT" > "$WORK/boot"
 if [ -n "$BUNDLE" ]; then
   if [ ! -d "$WORK/repo/.git" ]; then
     git init -q "$WORK/repo"
@@ -216,19 +220,6 @@ function runAsSeatGroup(args, { spawnImpl = spawn, limitMs = RUN_MS, signal } = 
   })
 }
 
-function createBundleRemotes(storePath, outPath, { spawnImpl = spawn, limitMs = 60_000 } = {}) {
-  return new Promise(resolve => {
-    // C2: bundle named refs via --remotes (never bare 40-hex; diagram-store uses --no-tags).
-    const child = spawnImpl('git', ['-C', storePath, 'bundle', 'create', outPath, '--remotes'],
-      { env: { PATH: '/usr/local/bin:/usr/bin:/bin', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_TERMINAL_PROMPT: '0' }, stdio: ['ignore', 'ignore', 'pipe'] })
-    let stderr = ''
-    child.stderr?.on('data', chunk => { stderr = (stderr + chunk).slice(-500) })
-    const timer = setTimeout(() => child.kill('SIGTERM'), limitMs)
-    child.once('error', () => { clearTimeout(timer); resolve({ code: null, stderr }) })
-    child.once('close', code => { clearTimeout(timer); resolve({ code, stderr }) })
-  })
-}
-
 function parseMeta(stdout) {
   const lines = stdout.split('\n')
   let baseCommit = '', headCommit = '', mergeBaseCommit = '', exitCode = 2
@@ -257,8 +248,8 @@ export function isRepoAdmitted(repo, { codeCharts, diagramGate, allowedOwners = 
 }
 
 export function createReadDiagrams({ cli, codeCharts, diagramGate, root = process.env.BELLTEAM_ROOT ?? '/srv/bellteam',
-  stateDir = join(root, 'state', 'lattice-module'), tool = DIAGRAMS_BIN, run = runAsSeatGroup, bundle = createBundleRemotes,
-  allowedOwners = parseAllowedOwners(process.env.BELLTEAM_DIAGRAM_ALLOWED_OWNERS), log = () => {} }) {
+  stateDir = join(root, 'state', 'lattice-module'), tool = DIAGRAMS_BIN, run = runAsSeatGroup, bundle = createBundle,
+  allowedOwners = parseAllowedOwners(process.env.BELLTEAM_DIAGRAM_ALLOWED_OWNERS), log = () => {}, tip = null }) {
   const snapshotsDir = join(stateDir, 'diagram-snapshots')
   const bundlesDir = join(root, 'state', 'diagram-bundles')
   const storesDir = join(stateDir, 'diagram-stores')
@@ -288,6 +279,14 @@ export function createReadDiagrams({ cli, codeCharts, diagramGate, root = proces
     return cli.fetchDiagrams(repository, 120, token, extraEnv)
   }
 
+  // The branch tip after a fetch of the store; null when it cannot be told.
+  async function storeTip(repository, branch, tokens) {
+    if ((await fetchStore(repository, tokens)).exitCode !== 0) return null
+    const store = diagramGate?.store ? diagramGate.store(repository) : join(storesDir, `${repository.toLowerCase()}.git`)
+    return new Promise(resolve => execFile('git', ['-C', store, 'rev-parse', '--verify', '-q', '--end-of-options', `refs/remotes/origin/${branch}^{commit}`],
+      { env: { PATH: '/usr/local/bin:/usr/bin:/bin', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null' }, timeout: 10_000 }, (error, stdout) => resolve(error ? null : stdout.trim())))
+  }
+
   return {
     resolveRepo(params) {
       if (params.project) {
@@ -312,7 +311,9 @@ export function createReadDiagrams({ cli, codeCharts, diagramGate, root = proces
       if (['summary', 'show', 'file'].includes(params.action) && projectId) {
         const snapPath = join(snapshotsDir, `${projectId}.json`)
         const cached = await readSnapshot(snapPath, repo)
-        if (cached && (!params.ref || params.ref.toLowerCase() === cached.value.commit.toLowerCase())) {
+        // Nothing builds on a timer, so without `ref` the cache serves only while it is the branch tip.
+        const wanted = cached && (params.ref ?? await (tip ?? storeTip)(repo, defaultBranch, tokens))
+        if (cached && wanted?.toLowerCase() === cached.value.commit.toLowerCase()) {
           return formatFromSnapshot(cached.value, params, { source: 'snapshot' })
         }
       }
@@ -327,7 +328,7 @@ export function createReadDiagrams({ cli, codeCharts, diagramGate, root = proces
       return withRepoLock(key, async () => {
         const baseArgs = [tool, workDir, url, baseRef, headRef, params.action, params.all ? '1' : '0', params.module ?? '']
         // Try anonymous public HTTPS first; fall back to uid-1001 credential-free bundle on auth failure.
-        let result = await run(baseArgs, { signal })
+        let result = await run(baseArgs, { signal }), commits = null
         if (result.aborted) return refusal('DIAGRAM_TIMEOUT', 'read_diagrams cancelled.')
         if (result.timedOut) return refusal('DIAGRAM_TIMEOUT', 'read_diagrams exceeded 180 s limit.')
         if (result.code !== 0) {
@@ -345,14 +346,18 @@ export function createReadDiagrams({ cli, codeCharts, diagramGate, root = proces
           const bundleTmp = join(bundlesDir, `read-${key}.${process.pid}.${nonce}.bundle.tmp`)
           const bundlePath = join(bundlesDir, `read-${key}.${process.pid}.${nonce}.bundle`)
           try {
-            const created = await bundle(storePath, bundleTmp)
+            // Only the two trees the action reads, small files only: history and media of a large repository do not fit the limit.
+            const created = await bundle(storePath, headRef, bundleTmp, { base: baseRef, signal })
+            if (signal?.aborted) return refusal('DIAGRAM_TIMEOUT', 'read_diagrams cancelled.')
+            if (created.missing !== undefined) return refusal('DIAGRAM_UNAVAILABLE', `${repo} has no commit ${created.missing}.`)
             if (created.code !== 0) {
               log(`lattice-read-diagrams ${repo} bundle ${created.code}`)
               return refusal('DIAGRAM_UNAVAILABLE', `Failed to bundle ${repo}.`)
             }
             await chmod(bundleTmp, 0o644)
             await rename(bundleTmp, bundlePath)
-            result = await run([...baseArgs, bundlePath], { signal })
+            commits = created.commits
+            result = await run([tool, workDir, url, 'rd-base', 'rd-head', ...baseArgs.slice(5), bundlePath], { signal })
           } finally {
             await rm(bundleTmp, { force: true }).catch(() => {})
             await rm(bundlePath, { force: true }).catch(() => {})
@@ -365,6 +370,10 @@ export function createReadDiagrams({ cli, codeCharts, diagramGate, root = proces
           return refusal('DIAGRAM_UNAVAILABLE', `diagrams ${params.action} failed for ${repo}.`)
         }
         const meta = parseMeta(result.stdout)
+        if (commits) {
+          for (const key of ['mergeBase', 'head']) meta.output = meta.output.replaceAll(commits.made[key], commits[key]).replaceAll(commits.made[key].slice(0, 9), commits[key].slice(0, 9))
+          Object.assign(meta, { baseCommit: commits.base, headCommit: commits.head, mergeBaseCommit: commits.mergeBase })
+        }
         if (params.action === 'check') {
           return {
             schema: READ_DIAGRAMS_SCHEMA,
@@ -382,7 +391,7 @@ export function createReadDiagrams({ cli, codeCharts, diagramGate, root = proces
         // C2: non-HEAD summary/show/file passes diagrams snapshot output through the exact same formatter as the fast path.
         const built = await readSnapshot(join(workDir, 'read-snapshot.json'), repo)
         if (!built) return refusal('DIAGRAM_UNAVAILABLE', `Repository ${repo} has no .c4 diagrams at ${headRef}.`)
-        return formatFromSnapshot(built.value, params, {
+        return formatFromSnapshot(commits ? { ...built.value, commit: commits.head } : built.value, params, {
           source: 'git',
           extra: {
             baseCommit: meta.baseCommit,
