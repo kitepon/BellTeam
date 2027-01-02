@@ -132,8 +132,7 @@ test('the OpenCode row signs in through opencode-machine with the trial provider
   assert.equal(usageEffectValid('auth.call', { ...effect, harness: 'codex-cli' }, context, { harness: 'codex' }), false)
 
   assert.match(started.startTerms, /Google AI Ultra/u)
-  assert.deepEqual([row.removable, Boolean(row.startTerms)], [false, true])
-  await assert.rejects(auth.remove('opencode'), { code: 'HARNESS_AUTH_LOGOUT_UNSUPPORTED' })
+  assert.deepEqual([row.removable, Boolean(row.startTerms)], [true, true])
 
   // A terminal signs in by itself, with the extra sentence in its terms.
   const remote = await auth.start('opencode', { terminalId: 't1' })
@@ -146,7 +145,7 @@ test('the OpenCode row signs in through opencode-machine with the trial provider
   const api = createUsageApi({ harnessAuth: auth, bots, developerAccessAllowed: false })
   assert.equal((await http(api, 'GET', '/api/harness-auth')).body.harnesses.find(item => item.id === 'opencode').members, 1)
   const terminal = (await http(api, 'GET', '/api/harness-auth?terminalId=t1')).body.harnesses.find(item => item.id === 'opencode')
-  assert.deepEqual([terminal.members, terminal.removable], [1, false])
+  assert.deepEqual([terminal.members, terminal.removable], [1, true])
   assert.match(terminal.startTerms, /サーバー側/u)
   // No terms_shown, no start.
   const before = calls.length
@@ -165,17 +164,17 @@ test('the OpenCode row is corrected on the Antigravity relogin list too', async 
   assert.equal(rows.find(row => row.id === 'opencode').members, 1)
 })
 
-test('OpenCode is not offered for removal: Aiterm has no logout for it, and remove is refused before anything is sent', async () => {
+test('OpenCode is offered for removal from Aiterm 0.70.221 and sends logout', async () => {
   const calls = []
   const client = { async call(name, args) {
     calls.push(args.action)
     return { structuredContent: { schema: 'aiterm.agent-auth-result.v1', status: 'authenticated', session_id: null, url: null, user_code: null, input_required: false, message: null } }
   } }
   const auth = new HarnessAuth({ bots: new Map(), client, cli: { view: () => ({ state: 'installed' }), absent: () => false } })
-  assert.equal(auth.list().harnesses.find(item => item.id === 'opencode').removable, false)
-  assert.equal((await auth.status('opencode')).removable, false)
-  await assert.rejects(auth.remove('opencode'), { code: 'HARNESS_AUTH_LOGOUT_UNSUPPORTED', status: 409 })
-  assert.deepEqual(calls, ['status'])
+  assert.equal(auth.list().harnesses.find(item => item.id === 'opencode').removable, true)
+  assert.equal((await auth.status('opencode')).removable, true)
+  await auth.remove('opencode')
+  assert.deepEqual(calls, ['status', 'logout'])
 })
 
 test('OpenCode: a refused address is told in auth.message and auth_ui.message; before that the instruction stays', async () => {

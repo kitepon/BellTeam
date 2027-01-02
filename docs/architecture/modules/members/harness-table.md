@@ -34,7 +34,7 @@ A module filters the table for the list it needs. What is a function on the wire
 | `goal` | true | true | true | false | false | true | false |
 | `background` | true | true | true | true | false | true | false |
 | `probedByParent` (a Body older than the harness cannot answer its startup probe) | false | false | false | false | true | true | false |
-| `logoutSinceAiterm` (`null`: no sign-in row) | any | any | any | any | any | `unreleased` (after 0.70.216) | null |
+| `logoutSinceAiterm` (`null`: no sign-in row) | any | any | any | any | any | `0.70.221` | null |
 | `signInTerms` (message id; agreed before any sign-in) | null | null | null | null | null | auth.openCode.startTerms | null |
 | `readyBySetting` (ready without sign-in while on) | null | null | null | null | null | openCodeCredit | null |
 | `authProviders` (`allowed_providers` of sign-in and sign-out) | null | null | null | null | null | [google-ai-plan] | null |
@@ -64,7 +64,6 @@ Reasons of every "cannot", kept in the row as `why.<field>`:
 | grok, antigravity, opencode: `machineTakesFast` | the machine launch takes no fast flag. A TUI launch keeps today's handling |
 | antigravity: `background` | not offered ([current-work.md](../execution/current-work.md)) |
 | cursor, antigravity: `goal` | the CLI has no goal |
-| opencode: `logoutSinceAiterm` | aiterm-mcp 0.70.216 refuses `logout` for `opencode-machine`; until the numbered release `removable` is false |
 
 ## Versions
 Every published module archive carries its own copy of `src` (`scripts/module_artifact_package.py`), and so does the Body. A module reads the table it was built with; no module reads another version's table, and no new wire exists. Therefore:
