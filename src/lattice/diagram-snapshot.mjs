@@ -3,7 +3,7 @@
 // server uid 1001 fetches into the bare store and exports a credential-free git bundle.
 import { spawn } from 'node:child_process'
 import { constants, existsSync, readFileSync } from 'node:fs'
-import { chmod, mkdir, open, rename, rm, rmdir, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, open, readdir, rename, rm, rmdir, stat, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { createRunner } from '../diagrams/runner.mjs'
 import { LATTICE_PROJECT_ID } from '../lattice-protocol.mjs'
@@ -247,6 +247,15 @@ const headOf = stdout => {
   return match ? match[1] : null
 }
 
+// A process that ends mid-run never reaches `finally`; a live bundle is gone within RUN_MS, so older files are orphans.
+export async function sweepBundles(dir, { now = Date.now(), maxAgeMs = 3600000 } = {}) {
+  for (const name of await readdir(dir).catch(() => [])) {
+    if (!/\.bundle(\.tmp(\.shallow)?)?(\.lock)?$/u.test(name)) continue
+    const found = await stat(join(dir, name)).catch(() => null)
+    if (found && now - found.mtimeMs > maxAgeMs) await rm(join(dir, name), { recursive: true, force: true }).catch(() => {})
+  }
+}
+
 const text = value => typeof value === 'string'
 // The seat can write this file: no link, a size cap and the shape that is used here and by Lattice. null = not usable.
 export async function readSnapshot(path, repository) {
@@ -351,6 +360,7 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
     const storePath = diagramGate.store ? diagramGate.store(repository) : join(storesDir, `${repository.toLowerCase()}.git`)
     await mkdir(bundlesDir, { recursive: true, mode: 0o711 })
     await chmod(bundlesDir, 0o711)
+    await sweepBundles(bundlesDir)
     await rmdir(legacyBundlesDir).catch(() => {})
     const bundleTmp = join(bundlesDir, `${id}.${process.pid}.${Date.now()}.bundle.tmp`)
     const bundlePath = join(bundlesDir, `${id}.bundle`)
