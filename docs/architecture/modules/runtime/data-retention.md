@@ -196,21 +196,24 @@ Codex has no command for this, so this is an unofficial adapter, confined to `tr
 - Otherwise the `workdirs` rules as they are: move mode only, age by the newest file inside, the same in-use checks (path mentions use `work/clone-out/<cloneId>`), copy checked before removal.
 - Done evidence cites paths under this folder: after the move the note beside the old place says how to call it back.
 
-### Settings contract (agreement with Princess pending)
+### Settings contract (agreed with Princess, 2027-01-02)
 
-HTTP is unchanged: `days` gains the key `throughline`. The apps group the kinds by what happens to the data:
+HTTP is unchanged: `days` gains the key `throughline`. The apps group the kinds by what the chosen mode does to the data:
 
-| Group (ja / en) | Kinds |
-| --- | --- |
-| delete mode: 消すもの / Deleted; move mode: 保存先へ移すもの / Moved to your storage | `chat`, `transcripts`, `lattice`, `workdirs` |
-| コピーせずに消すもの / Deleted without a copy | `projects`, `throughline` |
+| Chosen mode | Group (ja / en) | Kinds |
+| --- | --- | --- |
+| move | 保存先へ移すもの / Moved to your storage | `chat`, `workdirs`, `transcripts`, `lattice` |
+| move | コピーせずに消すもの / Deleted without a copy | `projects`, `throughline` |
+| delete | 消すもの / Deleted | `chat`, `transcripts`, `lattice`, `projects`, `throughline` |
+| delete | 対象外（消しません） / Not deleted | `workdirs`, its picker disabled; the saved `days.workdirs` is still sent on save |
 
 | Where | Japanese | English |
 | --- | --- | --- |
+| move mode, top note (replaces 「ダウンロードしたライブラリと生成物はコピーせずに消します。」) | 「コピーせずに消すもの」は保存先へ移さず削除します。 | Items under "Deleted without a copy" are deleted without copying to your storage. |
 | `workdirs`, delete mode | 「消す」を選んでいる間は、作業フォルダには手を付けません。 | While "delete" is chosen, work folders are left alone. |
 | `projects` label and note | ダウンロードしたライブラリと生成物 ／ また作れるので、控えは取りません。 | Downloaded libraries and build output / They can be made again, so no copy is kept. |
 | `throughline` label | AIの記憶の詳しい記録 | Detailed AI memory records |
-| `throughline` note, red (danger) in both modes | 期間を過ぎた、道具の入出力などの詳しい記録を消します。会話の本文と要約は残ります。保存先を選んでいてもコピーしません。元に戻せません。 | Detailed records older than the period, such as tool input and output, are deleted. Conversation text and summaries stay. No copy is made even when a storage is chosen. This cannot be undone. |
+| `throughline` note, red (danger) in both modes, contrast at least 4.5:1 on the card background (WCAG) | 期間を過ぎた、道具の入出力などの詳しい記録を消します。会話の本文と要約は残ります。保存先を選んでいてもコピーしません。元に戻せません。 | Detailed records older than the period, such as tool input and output, are deleted. Conversation text and summaries stay. No copy is made even when a storage is chosen. This cannot be undone. |
 
 - The second sentence of the `throughline` note follows Throughline's audited design; if that design changes what stays, this text changes with it.
 - Released apps: Apple shows only the kinds it knows and sends the rest back unchanged; Windows and Linux show a row labelled `throughline`. Neither loses the saved value.
