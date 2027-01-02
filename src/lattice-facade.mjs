@@ -41,7 +41,7 @@ export const QUEUE_WAIT_MS = 50_000
 // Extension writes keep their place in the lane until sent, however long the lane was busy (L20: a queued ownerTask is not discarded by age).
 const NO_AGE_EXPIRY = new Set(['ownerTask', 'link', 'unlink', 'repoBinding.set', 'repoBinding.delete'])
 // Seat-clone writes: nobody reads their error and they are asked again, so a queue expiry is not an outage.
-const CLONE_WRITES = new Set(['tasks.note', 'tasks.start', 'tasks.release'])
+const CLONE_WRITES = new Set(['tasks.note', 'tasks.start', 'tasks.release', 'tasks.createAdhoc', 'tasks.archiveAdhoc'])
 // A tasks.note still unanswered this long after its IPC deadline is a hung child: above the child chain (120 s + 60 s), below seat-clones' 600 s effect budget.
 export const NOTE_HUNG_MS = 150_000
 // Seat writes: Claude Code aborts the MCP call at 60 s ("The operation timed out."), so the seat gets a definite answer first (a162).
@@ -289,6 +289,8 @@ export function createLatticeFacade({ controller, reminders = null, harnessOf = 
     // Seat clones: the task is started under the clone's session before the clone exists, and taken back when its launch certainly failed.
     tasksStart: ({ botId, sessionName, taskKey }) => cloneWrite('tasks.start', { botId, sessionName, taskKey }, 'started'),
     tasksRelease: ({ botId, sessionName, taskKey, reason }) => cloneWrite('tasks.release', { botId, sessionName, taskKey, reason }, 'released'),
+    tasksCreateAdhoc: ({ botId, planKey, title, prompt, sessionName }) => cloneWrite('tasks.createAdhoc', { botId, planKey, title, prompt, sessionName }, 'started'),
+    tasksArchiveAdhoc: ({ botId, planKey }) => call('tasks.archiveAdhoc', { botId, planKey }),
     history: ({ projectId, before = null, limit = 50 }) => call('history', { projectId, before, limit }),
     readDiagrams: (params, { signal } = {}) => send('diagrams.read', params, signal),
     async run({ from, projectId, args, input = null, name, session }, { waitForCompletion = false, signal } = {}) {
