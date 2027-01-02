@@ -37,6 +37,10 @@
         "CLEAN": {
           "target": "idle",
           "description": "Queue empty, nothing to send."
+        },
+        "EXPIRED": {
+          "target": "idle",
+          "description": "The first tick an hour or more after the saved start, also after a restart."
         }
       },
       "after": {
@@ -56,6 +60,10 @@
         "NOT_ACCEPTED": {
           "target": "sending",
           "description": "The remaining owners are tried at the next tick."
+        },
+        "EXPIRED": {
+          "target": "idle",
+          "description": "The first tick an hour or more after the saved start, also after a restart."
         }
       },
       "after": {
