@@ -1333,8 +1333,8 @@ Vull configurar-ho</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>No s'ha pogut llegir el diagrama més recent. Es mostra la versió anterior.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>La part que afecta aquesta tasca no apareix al diagrama.</value></data>
   <data name="LatticeDiagram_Working" xml:space="preserve"><value>En curs</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Canvi previst</value></data>
-  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Amb canvis</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Previst</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Canviat</value></data>
   <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Eliminat</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Aquesta tasca</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Des de qualsevol estat</value></data>

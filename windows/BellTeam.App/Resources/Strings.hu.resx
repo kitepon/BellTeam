@@ -1333,9 +1333,9 @@ Szeretném ezt beállítani.</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>A legfrissebb ábra nem olvasható be. Az előző változat látható.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>A feladat által érintett részek nem szerepelnek az ábrán.</value></data>
   <data name="LatticeDiagram_Working" xml:space="preserve"><value>Folyamatban</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Tervezett módosítás</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Tervezett</value></data>
   <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Módosult</value></data>
-  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Törlés</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Törölve</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Ez a feladat</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Bármely állapotból</value></data>
   <data name="LatticeDiagram_Related" xml:space="preserve"><value>Kapcsolódó folyamatok és állapotok</value></data>

@@ -1332,7 +1332,7 @@ Please set this up for me</value></data>
   <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>The diagram service isn't responding. Reconnecting automatically.</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Couldn't load the latest diagram. Showing the previous version.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>The parts this task affects aren't shown in the diagram.</value></data>
-  <data name="LatticeDiagram_Working" xml:space="preserve"><value>In Progress</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>In progress</value></data>
   <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Planned</value></data>
   <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Changed</value></data>
   <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Removed</value></data>

@@ -1333,9 +1333,9 @@ Zaustavljanje obavijesti također nije uspjelo.{0}</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Najnoviji dijagram nije moguće učitati. Prikazuje se prethodna verzija.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Dijelovi na koje ovaj zadatak utječe nisu na dijagramu.</value></data>
   <data name="LatticeDiagram_Working" xml:space="preserve"><value>U tijeku</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Planirana izmjena</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Planirano</value></data>
   <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Izmijenjeno</value></data>
-  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Uklanjanje</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Uklonjeno</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Ovaj zadatak</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Iz bilo kojeg stanja</value></data>
   <data name="LatticeDiagram_Related" xml:space="preserve"><value>Povezani tijekovi i stanja</value></data>

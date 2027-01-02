@@ -11,6 +11,19 @@ namespace BellTeam.Linux;
 public sealed class LatticeDiagramTests
 {
     [Fact]
+    public void ALargeDrawingOpensReadableAndASmallOneFitted()
+    {
+        var phone = new Avalonia.Size(400, 600);
+        Assert.Null(LatticeDiagramView.Opening(phone, new(500, 500), null));
+        // Wide: top left, and centred on the side that already fits.
+        Assert.Equal((.65, 8d, 300 - 200 * .65 / 2), LatticeDiagramView.Opening(phone, new(2000, 200), null));
+        // The task's part is brought to the middle, without leaving blank space past the drawing's edge.
+        var focused = LatticeDiagramView.Opening(phone, new(2000, 2000), new Avalonia.Rect(950, 1900, 100, 100))!.Value;
+        Assert.Equal(200 - 1000 * .65, focused.X, 6);
+        Assert.Equal(600 - 8 - 2000 * .65, focused.Y, 6);
+    }
+
+    [Fact]
     public Task TheTabDrillsDownListsTasksAndReturnsToTheDetail() => Ui.Run(async () =>
     {
         var motion = LatticeLook.Motion; var view = LatticeChartPage.View; LatticeLook.Motion = false; LatticeChartPage.View = "tree";

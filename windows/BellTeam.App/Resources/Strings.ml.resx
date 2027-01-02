@@ -1332,9 +1332,9 @@
   <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>രേഖാചിത്ര സംവിധാനം പ്രതികരിക്കുന്നില്ല. സ്വയം വീണ്ടും ബന്ധിപ്പിക്കും.</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>പുതിയ രേഖാചിത്രം വായിക്കാനാകാത്തതിനാൽ പഴയത് കാണിക്കുന്നു.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>ഈ ടാസ്‌ക് ബാധിക്കുന്ന ഭാഗം രേഖാചിത്രത്തിലില്ല.</value></data>
-  <data name="LatticeDiagram_Working" xml:space="preserve"><value>പുരോഗതിയിൽ</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>മാറ്റം ആസൂത്രിതം</value></data>
-  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>മാറ്റമുണ്ട്</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>നടക്കുന്നു</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>ആസൂത്രിതം</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>മാറ്റം</value></data>
   <data name="LatticeDiagram_Removed" xml:space="preserve"><value>നീക്കി</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>ഈ ടാസ്‌ക്</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>ഏത് അവസ്ഥയിൽ നിന്നും</value></data>

@@ -1333,9 +1333,9 @@ Das möchte ich einrichten</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Das aktuelle Diagramm konnte nicht geladen werden. Die vorherige Version wird angezeigt.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Die von dieser Aufgabe betroffenen Bereiche fehlen im Diagramm.</value></data>
   <data name="LatticeDiagram_Working" xml:space="preserve"><value>In Arbeit</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Änderung geplant</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Geplant</value></data>
   <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Geändert</value></data>
-  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Gelöscht</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Entfernt</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Diese Aufgabe</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Aus jedem Zustand</value></data>
   <data name="LatticeDiagram_Related" xml:space="preserve"><value>Zugehörige Abläufe und Zustände</value></data>

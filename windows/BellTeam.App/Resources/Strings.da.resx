@@ -1333,9 +1333,9 @@ Jeg vil gerne sætte det op</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Det nyeste diagram kunne ikke indlæses. Den forrige version vises.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>De dele, som opgaven berører, findes ikke i diagrammet.</value></data>
   <data name="LatticeDiagram_Working" xml:space="preserve"><value>I gang</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Planlagt ændring</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Planlagt</value></data>
   <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Ændret</value></data>
-  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Slettet</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Fjernet</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Denne opgave</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Fra alle tilstande</value></data>
   <data name="LatticeDiagram_Related" xml:space="preserve"><value>Relaterede forløb og tilstande</value></data>

@@ -1332,8 +1332,8 @@ Saya mahu sediakan ini</value></data>
   <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>Fungsi rajah tidak bertindak balas. Sambungan akan dipulihkan secara automatik.</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Rajah terkini tidak dapat dibaca. Rajah sebelumnya dipaparkan.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Bahagian yang terlibat dalam tugas ini tiada dalam rajah.</value></data>
-  <data name="LatticeDiagram_Working" xml:space="preserve"><value>Sedang dibuat</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Akan diubah</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>Dalam proses</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Dirancang</value></data>
   <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Diubah</value></data>
   <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Dipadam</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Tugas ini</value></data>

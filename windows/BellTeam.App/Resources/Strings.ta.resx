@@ -1332,10 +1332,10 @@
   <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>வரைபடச் சேவை பதிலளிக்கவில்லை. தானாக மீண்டும் இணையும்.</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>புதிய வரைபடத்தைப் படிக்க முடியாததால் முந்தையது காட்டப்படுகிறது.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>இந்தப் பணி பாதிக்கும் பகுதி வரைபடத்தில் இல்லை.</value></data>
-  <data name="LatticeDiagram_Working" xml:space="preserve"><value>நடைபெறுகிறது</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>மாற்றத் திட்டம்</value></data>
-  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>மாற்றம் உள்ளது</value></data>
-  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>நீக்கப்பட்டது</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>செயலில்</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>திட்டமிட்டது</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>மாற்றம்</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>நீக்கம்</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>இந்தப் பணி</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>எந்த நிலையிலிருந்தும்</value></data>
   <data name="LatticeDiagram_Related" xml:space="preserve"><value>தொடர்புள்ள ஓட்டங்களும் நிலைகளும்</value></data>

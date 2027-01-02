@@ -1333,8 +1333,8 @@ Mau siapkan ini</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Diagram terbaru tidak dapat dimuat. Versi sebelumnya ditampilkan.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Bagian yang dipengaruhi tugas ini tidak ada di diagram.</value></data>
   <data name="LatticeDiagram_Working" xml:space="preserve"><value>Dikerjakan</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Akan diubah</value></data>
-  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Ada perubahan</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Rencana</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Diubah</value></data>
   <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Dihapus</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Tugas ini</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Dari semua status</value></data>

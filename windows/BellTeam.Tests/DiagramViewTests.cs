@@ -23,6 +23,14 @@ public sealed class DiagramViewTests
         """)!.Change!;
 
     [Fact]
+    public void ALargeDiagramOpensReadableAndFitShowsAllOfIt()
+    {
+        Assert.Equal(.6, BellTeam.App.LatticeDiagramView.FitScale(1000, 600, 832, 2184, opening: true));
+        Assert.Equal(600d / 2184, BellTeam.App.LatticeDiagramView.FitScale(1000, 600, 832, 2184, opening: false), 9);
+        Assert.Equal(1, BellTeam.App.LatticeDiagramView.FitScale(1000, 600, 400, 300, opening: true));
+    }
+
+    [Fact]
     public void A_snapshot_is_read_and_a_change_is_applied_in_place()
     {
         var before = Snapshot();

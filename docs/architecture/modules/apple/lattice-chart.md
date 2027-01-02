@@ -140,7 +140,7 @@ screen-specの表をそのまま描く。図がある間は消さない（帯と
 
 ## 図面
 
-通信の形と動きは [app-contract](../diagram-view/app-contract.md) が正本。`Core/LatticeDiagram.swift`が型・差分の適用・戻る道（`DiagramPath`）・SSE（`DiagramModel`）を持ち、接続の状態は工程表と同じ`lattice-chart-connection.machine.json`を使う。`Views/LatticeDiagramView.swift`がサーバーの座標のまま描き（水平な線の文字は線の上、向かい合う2本は左向きを下に置き、矢印に重ねない）、送りと拡大は`UIScrollView`（倍率と位置を階層ごとに保つ）。切り替えの「図面」はsnapshotの`diagrams`がtrueの時だけ、詳細の「図面で見る」は札の`diagram`がtrueの時だけ出る。戻るは前の図の名前のボタン・左端からの送り・Esc。`DiagramModel`は`LatticeChartScreen`が持つので、工程表を開いている間は道のりが残り、読むのは図面が前面にある間だけ。
+通信の形と動きは [app-contract](../diagram-view/app-contract.md) が正本。`Core/LatticeDiagram.swift`が型・差分の適用・戻る道（`DiagramPath`）・SSE（`DiagramModel`）を持ち、接続の状態は工程表と同じ`lattice-chart-connection.machine.json`を使う。`Views/LatticeDiagramView.swift`がサーバーの座標のまま描き（水平な線の文字は線の上、向かい合う2本は左向きを下に置き、矢印に重ねない）、送りと拡大は`UIScrollView`（倍率と位置を階層ごとに保つ）。開いた時は読める倍率（全体が入る倍率と0.65の大きい方、上限1）で、この工程の箱が中央、なければ上端に一番上の箱が見える位置。指の操作か「縮小」ボタンで全体まで縮められる。長い図の題名は折り返す。切り替えの「図面」はsnapshotの`diagrams`がtrueの時だけ、詳細の「図面で見る」は札の`diagram`がtrueの時だけ出る。戻るは前の図の名前のボタン・左端からの送り・Esc。`DiagramModel`は`LatticeChartScreen`が持つので、工程表を開いている間は道のりが残り、読むのは図面が前面にある間だけ。
 
 ## 未対応（契約にデータが無いもの）
 

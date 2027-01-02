@@ -1333,9 +1333,9 @@
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>नवीनतम आकृती वाचता येत नसल्याने आधीची आकृती दाखवत आहोत.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>या कामाशी संबंधित भाग आकृतीत नाही.</value></data>
   <data name="LatticeDiagram_Working" xml:space="preserve"><value>काम सुरू</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>बदल नियोजित</value></data>
-  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>बदल झाले</value></data>
-  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>हटवले</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>नियोजित</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>बदलले</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>काढले</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>हे काम</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>कोणत्याही स्थितीतून</value></data>
   <data name="LatticeDiagram_Related" xml:space="preserve"><value>संबंधित प्रवाह व स्थिती</value></data>

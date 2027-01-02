@@ -1332,10 +1332,10 @@
   <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>రేఖాచిత్ర సేవ స్పందించడం లేదు. స్వయంచాలకంగా మళ్లీ కనెక్ట్ అవుతుంది.</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>తాజా రేఖాచిత్రాన్ని చదవలేకపోవడంతో మునుపటి దాన్ని చూపిస్తున్నాం.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>ఈ పనికి సంబంధించిన భాగాలు రేఖాచిత్రంలో లేవు.</value></data>
-  <data name="LatticeDiagram_Working" xml:space="preserve"><value>పని జరుగుతోంది</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>మార్పు ప్రణాళికలో ఉంది</value></data>
-  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>మార్పులు ఉన్నాయి</value></data>
-  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>తొలగించబడింది</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>పనిలో</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>ప్రణాళిక</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>మారింది</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>తొలగింపు</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>ఈ పని</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>ఏ స్థితి నుంచైనా</value></data>
   <data name="LatticeDiagram_Related" xml:space="preserve"><value>సంబంధిత ప్రవాహాలు, స్థితులు</value></data>

@@ -1332,10 +1332,10 @@
   <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>આકૃતિની સુવિધા પ્રતિસાદ આપતી નથી. આપમેળે ફરી જોડાશે.</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>નવીનતમ આકૃતિ વાંચી શકાઈ નથી, તેથી અગાઉની આકૃતિ દેખાય છે.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>આ કાર્યથી અસર પામતો ભાગ આકૃતિમાં નથી.</value></data>
-  <data name="LatticeDiagram_Working" xml:space="preserve"><value>ચાલુ</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>ફેરફારનું આયોજન</value></data>
-  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>ફેરફાર છે</value></data>
-  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>દૂર કરેલ</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>પ્રગતિમાં</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>નિયોજિત</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>ફેરફાર</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>કાઢ્યું</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>આ કાર્ય</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>કોઈપણ સ્થિતિમાંથી</value></data>
   <data name="LatticeDiagram_Related" xml:space="preserve"><value>સંબંધિત પ્રવાહો અને સ્થિતિઓ</value></data>

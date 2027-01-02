@@ -1333,9 +1333,9 @@ To želim nastaviti</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Najnovejšega diagrama ni bilo mogoče prebrati. Prikazana je prejšnja različica.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Delov, na katere vpliva to opravilo, ni na diagramu.</value></data>
   <data name="LatticeDiagram_Working" xml:space="preserve"><value>V teku</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Načrtovana sprememba</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Načrtovano</value></data>
   <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Spremenjeno</value></data>
-  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Odstranitev</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Odstranjeno</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>To opravilo</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Iz katerega koli stanja</value></data>
   <data name="LatticeDiagram_Related" xml:space="preserve"><value>Povezani poteki in stanja</value></data>

@@ -1332,10 +1332,10 @@
   <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>ರೇಖಾಚಿತ್ರ ಸೇವೆ ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿಲ್ಲ. ತಾನಾಗಿ ಮರುಸಂಪರ್ಕಗೊಳ್ಳುತ್ತದೆ.</value></data>
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>ಇತ್ತೀಚಿನ ರೇಖಾಚಿತ್ರ ಓದಲು ಆಗದ ಕಾರಣ ಹಿಂದಿನದನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>ಈ ಕಾರ್ಯಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ಭಾಗ ರೇಖಾಚಿತ್ರದಲ್ಲಿಲ್ಲ.</value></data>
-  <data name="LatticeDiagram_Working" xml:space="preserve"><value>ಪ್ರಗತಿಯಲ್ಲಿದೆ</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>ಬದಲಾವಣೆ ಯೋಜಿಸಲಾಗಿದೆ</value></data>
-  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>ಬದಲಾವಣೆಗಳಿವೆ</value></data>
-  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>ಅಳಿಸಲಾಗಿದೆ</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>ಪ್ರಗತಿಯಲ್ಲಿ</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>ಯೋಜಿತ</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>ಬದಲಾದ</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>ತೆಗೆದ</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>ಈ ಕಾರ್ಯ</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>ಯಾವುದೇ ಸ್ಥಿತಿಯಿಂದ</value></data>
   <data name="LatticeDiagram_Related" xml:space="preserve"><value>ಸಂಬಂಧಿತ ಹರಿವುಗಳು ಮತ್ತು ಸ್ಥಿತಿಗಳು</value></data>

@@ -1333,9 +1333,9 @@
   <data name="LatticeDiagram_Stale" xml:space="preserve"><value>無法讀取最新圖面，目前顯示先前的內容。</value></data>
   <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>圖面中沒有此任務涉及的部分。</value></data>
   <data name="LatticeDiagram_Working" xml:space="preserve"><value>進行中</value></data>
-  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>預計變更</value></data>
-  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>有變更</value></data>
-  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>已刪除</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>預定</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>變更</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>刪除</value></data>
   <data name="LatticeDiagram_Focus" xml:space="preserve"><value>此任務</value></data>
   <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>從任一狀態</value></data>
   <data name="LatticeDiagram_Related" xml:space="preserve"><value>相關流程與狀態</value></data>
