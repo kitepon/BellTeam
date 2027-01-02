@@ -139,6 +139,86 @@ The run reads the policy again before each kind, so a `never` saved during a lon
 
 `throughline.db` is not in scope: it is the memory that remains.
 
+## Extension 2027-01-02 (design d1, not built)
+
+Chart `feat-retention-10yr-20270102`. Owner rulings 2027-01-02: Throughline's detail records get a retention period with a 7-day default; all of it stays under `Settings > 古いデータ`. Existing defaults (chat 90, workdirs 14, transcripts 30, projects 14, lattice 30) do not change. Sections above describe what runs today; b1 merges this section into them.
+
+Measured on main-server 2027-01-02: Throughline `throughline.db` 16 GiB; Codex `thread_history_1.sqlite` 4.8 GiB with 90% free pages (`auto_vacuum=2`); `~/.grok/sessions` 369 MiB; rebuildable folders outside `work/` about 3.5 GiB.
+
+### throughline (new kind, 7)
+
+Owner of the data: Throughline. BellTeam only calls its CLI; it never opens or writes Throughline files.
+
+| Item | Contract |
+| --- | --- |
+| Policy | `days.throughline`, default `7`, periods `7, 14, 30, 90, 180, 365, never`. A saved policy without it reads as 7, so it acts on every install from the first release that carries it. |
+| Copy | none (`noCopy`), in `move` mode too. The deletion is final. |
+| Call | `createThroughlineRunner({ root, seatCommands: true })` (UID 1000, the server's own binary; `THROUGHLINE_HOME` already passes `seat-exec`): `storage prune --days <N> --json`. |
+| Reply | exit 0 with `schema: "throughline.storage_prune.v1"` counts as one removal. Anything else is a failed item (`RETENTION_THROUGHLINE_PRUNE_FAILED`, stderr logged) and the next daily run calls again. No other field of the reply is used. |
+| Time limit | 2 hours (`AbortSignal`), for the first `VACUUM` of 16 GiB. It protects the later daily runs from one hung call; an interrupted `VACUUM` leaves the database as it was. |
+| Order | last kind of the run, so the first long call delays no other kind. |
+| Period handed over | `run.mjs` adds `days` to the arguments of `remove`; the owner has one item, `shared`. |
+
+- What is deleted and kept is Throughline's contract (chart `throughline/storage-retention-compaction-20270102`). The release waits for its publication and the bundled `runtime-throughline` is raised to that version (`i1`). A selected older Throughline fails the item and deletes nothing.
+- As for every kind: a `move` destination that is not usable stops the whole run, this kind included.
+- Rolling the Body back: an older Body refuses a saved policy with an unknown kind (`policy_unreadable`), so its run deletes nothing until the newer Body returns.
+
+### transcripts: Grok sessions
+
+- Record: `~/.grok/sessions/<encoded cwd>/<id>/`; the recorded folder is `info.cwd` of `summary.json`, the age the newest file.
+- One item is a family: a session with every session named under its `subagents/`, through all levels (they are their own session folders). Kept when any member is held by a seat, any recorded folder is outside the BellTeam root, any member is newer than the period, or a member cannot be read.
+- `move` copies the members' folders. Removal judges the family again, then runs `grok sessions delete <id>`, subagents first. A folder still there afterwards is a failure (`GROK_DELETE_FAILED`); BellTeam does not delete Grok's folders or its `session_search.sqlite` itself.
+- To be established by `b1` on a scratch `GROK_HOME` with the real CLI before the source is listed: what one delete removes, and that the seat list reports `vendor_session_id` for Grok seats. While a Grok seat has no reported id, no Grok session is listed.
+- `~/.grok/downloads` and `runtime` are programs, not records: not touched.
+
+### transcripts: Codex history database compaction
+
+Codex has no command for this, so this is an unofficial adapter, confined to `transcripts-seat.mjs`, as the seat user.
+
+- Target: the `thread_history_N.sqlite` the CLI opens (same lookup as [Codex family](#codex-family)), only when `auto_vacuum` is 2 (incremental).
+- Action: `PRAGMA incremental_vacuum` in steps until no free page is left, then a passive WAL checkpoint. No row and no schema changes; no full `VACUUM`.
+- `SQLITE_BUSY` ends the attempt; the next run goes on. Any other error is reported for `transcripts` and does not stop the run.
+- It runs in `prepare`, so also when the period is `never`: nothing is removed by it.
+
+### projects: the whole Bot project
+
+- Searched: all of `bots/<id>/`, not only `work/`. Never entered: `environment/`, `integrations/`, `docs/`, `assets/`, `.local/`, `.git`.
+- `integrations/` is left out as a whole: a tool that is not running now cannot be told from a retired one, and removing its `node_modules` stops the tool.
+- The rest of the rule is unchanged (manifest beside it, ignored and untracked, unchanged for the period, no process inside, judged again before deleting). One addition: where the enclosing repository is the Bot project itself, the "project" that must be unchanged and idle is the folder holding the manifest, because the Bot's own records change every day.
+- Caches under `bots/<id>/.cache/`: `npm`, `pip`, `uv`, `go-build`, `nuget`, `puppeteer`. A Puppeteer browser does not come back by itself: `npx puppeteer browsers install` (to be written in `docs/bot-environment.md`).
+
+### workdirs: clone deliverables
+
+`work/clone-out` holds one folder per finished clone (`work/clone-out/<cloneId>/`, [seat-clones](../seat-clones/README.md)): about 7.6 GiB on 2027-01-02. It is a container whose time moves with every new clone, so as one work folder it would never age.
+
+- `work/clone-out` itself is never an item. Each `work/clone-out/<cloneId>/` directory is one, named `clone-out#<cloneId>` (item id, place at the destination, and the `name` for `restore_work_folder`; the note `work/clone-out/<cloneId>.moved.md` says that name).
+- Kept while `work/.clones/<cloneId>/out` links to it: that clone still writes there.
+- Otherwise the `workdirs` rules as they are: move mode only, age by the newest file inside, the same in-use checks (path mentions use `work/clone-out/<cloneId>`), copy checked before removal.
+- Done evidence cites paths under this folder: after the move the note beside the old place says how to call it back.
+
+### Settings contract (agreed with Princess, 2027-01-02)
+
+HTTP is unchanged: `days` gains the key `throughline`. The apps group the kinds by what the chosen mode does to the data:
+
+| Chosen mode | Group (ja / en) | Kinds |
+| --- | --- | --- |
+| move | 保存先へ移すもの / Moved to your storage | `chat`, `workdirs`, `transcripts`, `lattice` |
+| move | コピーせずに消すもの / Deleted without a copy | `projects`, `throughline` |
+| delete | 消すもの / Deleted | `chat`, `transcripts`, `lattice`, `projects`, `throughline` |
+| delete | 対象外（消しません） / Not deleted | `workdirs`, its picker disabled; the saved `days.workdirs` is still sent on save |
+
+| Where | Japanese | English |
+| --- | --- | --- |
+| move mode, top note (replaces 「ダウンロードしたライブラリと生成物はコピーせずに消します。」) | 「コピーせずに消すもの」は保存先へ移さず削除します。 | Items under "Deleted without a copy" are deleted without copying to your storage. |
+| `workdirs`, delete mode | 「消す」を選んでいる間は、作業フォルダには手を付けません。 | While "delete" is chosen, work folders are left alone. |
+| `projects` label and note | ダウンロードしたライブラリと生成物 ／ また作れるので、控えは取りません。 | Downloaded libraries and build output / They can be made again, so no copy is kept. |
+| `throughline` label | AIの記憶の詳しい記録 | Detailed AI memory records |
+| `throughline` note, red (danger) in both modes, contrast at least 4.5:1 on the card background (WCAG) | 期間を過ぎた、道具の入出力などの詳しい記録を消します。会話の本文と要約は残ります。保存先を選んでいてもコピーしません。元に戻せません。 | Detailed records older than the period, such as tool input and output, are deleted. Conversation text and summaries stay. No copy is made even when a storage is chosen. This cannot be undone. |
+
+- The second sentence of the `throughline` note follows Throughline's audited design; if that design changes what stays, this text changes with it.
+- Released apps: Apple shows only the kinds it knows and sends the rest back unchanged; Windows and Linux show a row labelled `throughline`. Neither loses the saved value.
+- Release notes name the kind, 7 days, that deletion is final and where to change it. Poli is told before the release.
+
 ## Destinations
 
 [rclone](https://rclone.org/) (MIT), pinned and sha256-checked in the image; read-back check with [`check --download`](https://rclone.org/commands/rclone_check/) or an equivalent streamed read. Its configs `state/retention/rclone.conf` (NAS password) and `drive.conf` (Drive token), 0600 and owned by the server user, are separate so that setting up one never rewrites the other; they are never logged, returned by HTTP or put on a command line.

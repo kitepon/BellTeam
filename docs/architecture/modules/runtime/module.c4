@@ -919,6 +919,12 @@ views {
     runtime.retention -> system.p_programs 'OpenCode: families read from its database; move copies each opencode session export; delete judges again and runs opencode session delete, deepest first'
   }
 
+  dynamic view runtime_retention_throughline {
+    title 'Designed (d1, not built): Throughline detail records past the period are pruned by Throughline itself'
+    runtime.retention -> runtime.seat 'as the seat user, the server Throughline: storage prune --days N --json, no copy, last kind of the run'
+    runtime.retention -> system.p_programs 'throughline storage prune; only exit 0 with throughline.storage_prune.v1 counts'
+  }
+
   dynamic view runtime_retention_lattice {
     title 'Archived lattice plans are retired'
     runtime.retention -> lattice.p_child 'charts, then list archived plans of each project before the period'
