@@ -2,6 +2,7 @@
 import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { withCheckout } from './compare.mjs'
 import { commitOf, git, renamesBetween, workingCommit } from './git.mjs'
+import { NO_DIAGRAMS } from './guide.mjs'
 import { readModel } from './model.mjs'
 
 // Between two modules the parts do not count: an owner who divides a module into parts has not added its old mismatches.
@@ -28,7 +29,7 @@ const count = (number, noun) => `${number} ${noun}${number === 1 ? '' : noun.end
 
 export async function check(repo, { base = 'origin/main', all = false, module } = {}, print = console.log) {
   const head = workingCommit(repo), read = await readModel(repo, head)
-  if (!read) { print('diagrams: there is no .c4 file under docs/architecture'); return 2 }
+  if (!read) { print(NO_DIAGRAMS); return 2 }
   if (all) {
     if (!read.valid) { read.findings.forEach(one => print(show(one))); return 1 }
     const { findings, unjudged } = await withCheckout(repo, checkout => findingsOf(read, checkout))
@@ -69,7 +70,8 @@ export async function check(repo, { base = 'origin/main', all = false, module } 
 
 export async function showView(repo, id, print = console.log) {
   const read = await readModel(repo, workingCommit(repo))
-  if (!read?.valid) { read?.findings.forEach(one => print(show(one))); return 1 }
+  if (!read) { print(NO_DIAGRAMS); return 1 }
+  if (!read.valid) { read.findings.forEach(one => print(show(one))); return 1 }
   if (!id) { for (const [name, title] of Object.entries(read.titles)) print(`${name}\t${title}`); return 0 }
   if (!Object.hasOwn(read.mermaid, id)) { print(`diagrams: no view or machine "${id}"; run diagrams show for the list`); return 1 }
   print(read.mermaid[id]); return 0
@@ -77,13 +79,14 @@ export async function showView(repo, id, print = console.log) {
 
 export async function printModel(repo, ref, print = console.log) {
   const read = await readModel(repo, ref ? commitOf(repo, ref) : workingCommit(repo))
-  if (!read?.valid) { (read?.findings ?? []).forEach(one => console.error(show(one))); if (!read) console.error('diagrams: there is no .c4 file under docs/architecture'); return 1 }
+  if (!read?.valid) { (read?.findings ?? []).forEach(one => console.error(show(one))); if (!read) console.error(NO_DIAGRAMS); return 1 }
   print(JSON.stringify(read.model)); return 0
 }
 
 export async function snapshot(repo, out, print = console.log) {
   const commit = commitOf(repo, 'HEAD'), read = await readModel(repo, commit)
-  if (!read?.valid) { read?.findings.forEach(one => print(show(one))); return 1 }
+  if (!read) { print(NO_DIAGRAMS); return 0 } // a caller runs this on every repository it has
+  if (!read.valid) { read.findings.forEach(one => print(show(one))); return 1 }
   const repository = /[/:]([^/:]+\/[^/]+?)(?:\.git)?\/?$/u.exec(git(repo, ['remote', 'get-url', 'origin']).trim())?.[1]
   if (!repository) throw new Error('the remote origin names no owner/repo')
   let previous = null

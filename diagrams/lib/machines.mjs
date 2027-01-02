@@ -1,6 +1,7 @@
 // Rules for *.machine.json that the runner does not need at run time: every state can be reached and has a way out.
 import { createMachine } from 'xstate'
 import { inspectDefinition } from '../../src/diagrams/definition.mjs'
+import { GUIDE } from './guide.mjs'
 
 const exitsOf = node => [...[...node.transitions.values()].flat(), ...(node.always ?? [])]
 const upFrom = node => node ? [node, ...upFrom(node.parent)] : []
@@ -23,10 +24,10 @@ function reachable(root) {
   return seen
 }
 
-// Shell and Python have no runner: they read only states[state].on[event].target, so nothing else may be there to pass over.
+// Programs in a language without a runner read only states[state].on[event].target, so nothing else may be there to pass over.
 function notFlat(definition) {
   const problems = []
-  const bad = (state, detail, write) => problems.push({ code: 'machine_not_flat', state, detail: `${detail}, and the shell or Python code that loads this file does not read that`, write })
+  const bad = (state, detail, write) => problems.push({ code: 'machine_not_flat', state, detail: `${detail}, and a program without a runner loads this file, which does not read that`, write })
   const only = (value, allowed, state, where) => { for (const key of Object.keys(value)) if (!allowed.includes(key)) bad(state, `${where} has "${key}"`, 'let the program do it and send an event, or load the machine with a runner') }
   only(definition, ['id', 'version', 'initial', 'states', 'tags', 'description'], '', 'the machine')
   for (const [name, state] of Object.entries(definition.states)) {
@@ -49,7 +50,7 @@ export function readMachine(text, withoutRunner = false) {
   try { definition = JSON.parse(text) } catch (error) { return { id: null, machine: null, problems: [{ code: 'machine_invalid', state: '', detail: `not JSON: ${error.message}`, write: 'correct the JSON' }] } }
   const id = typeof definition?.id === 'string' ? definition.id : null
   const { problems: found } = inspectDefinition(definition)
-  if (found.length) return { id, machine: null, problems: found.map(({ at, text }) => ({ code: 'machine_invalid', state: at, detail: text, write: 'use only the keys listed in docs/architecture/modules/diagrams/writing.md' })) }
+  if (found.length) return { id, machine: null, problems: found.map(({ at, text }) => ({ code: 'machine_invalid', state: at, detail: text, write: `use only the keys listed in ${GUIDE}` })) }
   let machine
   try { machine = createMachine(definition) } catch (error) { return { id, machine: null, problems: [{ code: 'machine_invalid', state: '', detail: error.message, write: 'correct the state or target it names' }] } }
 

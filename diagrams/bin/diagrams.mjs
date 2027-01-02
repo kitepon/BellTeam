@@ -2,6 +2,7 @@
 import { parseArgs } from 'node:util'
 import { check, printModel, showView, snapshot } from '../lib/commands.mjs'
 import { git } from '../lib/git.mjs'
+import { GUIDE } from '../lib/guide.mjs'
 
 const USAGE = `Usage (run inside the clone, or add --repo <clone>):
   diagrams check [--base <ref>]          mismatches between diagrams and code that this change adds (default base: origin/main)
@@ -9,7 +10,7 @@ const USAGE = `Usage (run inside the clone, or add --repo <clone>):
   diagrams show [<view or machine id>]   the diagram as Mermaid text; without an id, the list
   diagrams model [--ref <ref>]           the drawn model as JSON
   diagrams snapshot --out <file>         model, diagrams and mismatches of HEAD in one file
-How to write a diagram: docs/architecture/modules/diagrams/writing.md`
+How to start, and how to write a diagram: ${GUIDE}`
 
 async function main() {
   const { values, positionals: [command, id, ...more] } = parseArgs({ allowPositionals: true, options: { repo: { type: 'string', default: '.' }, base: { type: 'string' }, all: { type: 'boolean' }, module: { type: 'string' }, ref: { type: 'string' }, out: { type: 'string' }, help: { type: 'boolean', short: 'h' } } })

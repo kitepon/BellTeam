@@ -13,7 +13,7 @@ import { readMachine } from '../lib/machines.mjs'
 const BIN = fileURLToPath(new URL('../bin/diagrams.mjs', import.meta.url)), made = []
 after(() => made.forEach(path => rmSync(path, { recursive: true, force: true })))
 
-const HOUSE = readFileSync(new URL('../../docs/architecture/house.c4', import.meta.url), 'utf8')
+const HOUSE = readFileSync(new URL('../../docs/architecture/house.c4', import.meta.url), 'utf8'), GUIDE = readFileSync(new URL('../writing.md', import.meta.url), 'utf8')
 const manifest = (id, external = false) => JSON.stringify({ owner: id.toUpperCase(), botId: `bot-${id}`, external, source: external ? [] : [`src/${id}/`] })
 const A = `model {
   a = module 'A' {
@@ -48,7 +48,7 @@ const FILES = {
 function repository(changes = {}) {
   const root = mkdtempSync(join(tmpdir(), 'diagrams-test-')); made.push(root)
   const git = (...args) => execFileSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@localhost', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
-  const put = files => { for (const [path, text] of Object.entries(files)) { if (text === null) { rmSync(join(root, path)); continue } mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text) } }
+  const put = files => { for (const [path, text] of Object.entries(files)) { if (text === null) { rmSync(join(root, path), { force: true }); continue } mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text) } }
   const commit = files => { put(files); git('add', '-A'); git('commit', '-q', '-m', 'x', '--allow-empty') }
   git('init', '-q', '-b', 'main'); git('remote', 'add', 'origin', 'https://github.com/example/house.git')
   commit({ ...FILES, ...changes })
@@ -196,6 +196,34 @@ test('show, model and usage', () => {
   assert.equal(run('nonsense').status, 2); assert.ok(existsSync(root))
 })
 
+test('a repository without diagrams: a snapshot is no failure and writes nothing, and the messages name the guide', () => {
+  const { root, commit, run } = repository(), out = `${root}.json`; made.push(out)
+  commit(Object.fromEntries(Object.keys(FILES).filter(path => path.endsWith('.c4')).map(path => [path, null])))
+  const first = run('snapshot', '--out', out); assert.deepEqual([first.status, existsSync(out)], [0, false], first.out)
+  for (const [command, status] of [['check', 2], ['show', 1], ['model', 1]]) { const { status: got, out: text } = run(command); assert.equal(got, status, command); assert.match(text, /no \.c4 file/u); assert.ok(existsSync(text.trim().split(' ').at(-1)), text) }
+})
+
+test('the house.c4 that the guide gives to a new repository is the one BellTeam uses', () => {
+  assert.equal(`${/```likec4\n([^]*?)```/u.exec(GUIDE)[1]}`, HOUSE)
+})
+
+test('a Python product in a directory of its repository: paths start at the root, its tests are left out', () => {
+  const shop = (id, uses = '') => ({ [`docs/architecture/modules/${id}/module.json`]: JSON.stringify({ owner: id, source: [`apps/shop/${id}/`] }),
+    [`docs/architecture/modules/${id}/module.c4`]: `model {\n  ${id} = module '${id}' { p_run = port 'run' { metadata { entry 'apps/shop/${id}/main.py#run' } } all = part 'All' { metadata { source 'apps/shop/${id}/main.py' } } }\n  ${uses}\n}\n` })
+  const ab = repository({ ...shop('a', 'a.all -[calls]-> b.p_run'), ...shop('b'), 'apps/shop/a/main.py': 'from ..b.main import run as other\n\ndef run():\n    return other()\n', 'apps/shop/b/main.py': 'def run():\n    return 1\n',
+    'apps/shop/a/tests/test_main.py': 'from ...b import hidden\n', 'apps/shop/a/test_more.py': 'import subprocess\n' })
+  const all = ab.run('check', '--all'); assert.match(all.out, /2 modules moved, 0 mismatches/u, all.out)
+  ab.put({ ...shop('a') }); const { status, out } = ab.check()
+  assert.equal(status, 1); assert.match(out, /connection_not_drawn[^]*apps\/shop\/a\/main\.py:1/u)
+})
+
+test('a module in C++ needs its diagrams like any other, and the machine it loads must be flat', () => {
+  const { put, check, run } = repository({ 'docs/architecture/modules/b/module.c4': B.replace('src/b/run.mjs#run', 'src/b/run.cpp#run'), 'src/b/run.mjs': null, 'src/b/other.mjs': null, 'src/b/run.cpp': 'int run() { return 1; }\n', 'src/a/go.mjs': 'export function go() { return 1 }\n', 'docs/architecture/modules/a/module.c4': A.replace('a -[calls]-> b.p_run', "a -[wire]-> b.p_run { metadata { caller 'src/a/go.mjs#go' callee 'src/b/run.cpp#run' } }") })
+  assert.match(run('check', '--all').out, /== b: not moved, missing: function view[^]*1 of 2 modules moved, 0 mismatches/u)
+  put({ 'src/b/run.cpp': 'int run() { return load("job.machine.json"); }\n', 'src/b/job.machine.json': JSON.stringify({ id: 'job', version: '1', initial: 'idle', states: { idle: { after: { 5: { target: 'end' } } }, end: { type: 'final' } } }) })
+  assert.match(check().out, /^machine_not_flat/mu)
+})
+
 test('a snapshot names what is new since the last one, for moved modules, and a failure keeps the old file', () => {
   const { root, commit, run } = repository(), out = join(root, '..', `${root.split('/').at(-1)}.json`); made.push(out)
   const read = () => JSON.parse(readFileSync(out, 'utf8'))
@@ -248,7 +276,7 @@ test('a machine that a script loads must be flat; a packing list and a script of
 })
 
 test('the shell and Python lines of the guide give the next state that XState gives', () => {
-  const guide = readFileSync(new URL('../../docs/architecture/modules/diagrams/writing.md', import.meta.url), 'utf8').split('### A state machine in shell or Python')[1]
+  const guide = GUIDE.split('### A flat machine in any language')[1]
   const lines = language => guide.match(new RegExp(`\`{3}${language}\n([^]*?)\`{3}`, 'u'))[1]
   const { root, put } = repository(), to = target => ({ target }), open = { tags: ['open-ended'], description: 'until an event' }
   const definition = { id: 'job', version: '1', initial: 'idle', states: { idle: { ...open, on: { GO: to('busy') } }, busy: { ...open, on: { GO: to('busy'), DONE: to('end'), LOST: to('idle') } }, end: { type: 'final' } } }
