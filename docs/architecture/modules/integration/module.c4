@@ -174,6 +174,9 @@ model {
   integration.seat -[calls]-> integration.http
   integration.seat -[calls]-> lattice.p_lattice_read_arm
   integration.seat -[calls]-> lattice.p_lattice_seat
+  integration.seat -[injected]-> lattice.p_read_diagrams {
+    metadata { caller 'src/lattice-facade.mjs#createLatticeFacade' callee 'src/lattice/read-diagrams.mjs#createReadDiagrams' }
+  }
   integration.seat -[calls]-> members.p_process_waits
   integration.seat -[calls]-> members.p_registry
   integration.seat -[calls]-> members.p_schedules
