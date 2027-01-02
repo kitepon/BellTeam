@@ -150,7 +150,7 @@ public partial class MainWindow : Window, IInspectorHost
             if (model.Selected?.Target == entry.Target && page is null && openWorkspaces.TryGetValue((entry.Target.IsRoom, entry.Target.Id), out var saved)) ShowWorkspace(saved.Path, saved.Tab);
         }
     }
-    private void Row_ContextMenuOpening(object sender, ContextMenuEventArgs e) { if (sender is FrameworkElement { DataContext: ConversationEntry { IsMember: false } }) e.Handled = true; }
+    private void Row_ContextMenuOpening(object sender, ContextMenuEventArgs e) { if (sender is FrameworkElement { DataContext: ConversationEntry { CanPin: false } }) e.Handled = true; }
     // a480: one PATCH per click, never resent on failure (a repeat gives the same result); the roster comes back in the server's order.
     private static bool? RoomGroup(object sender) => (sender as FrameworkElement)?.DataContext is System.Windows.Data.CollectionViewGroup group ? group.Items.OfType<ConversationEntry>().FirstOrDefault()?.Target.IsRoom : null;
     private void Fold_Loaded(object sender, RoutedEventArgs e)
@@ -168,7 +168,7 @@ public partial class MainWindow : Window, IInspectorHost
     private async void Pin_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: ConversationEntry entry }) return;
-        try { await model.SetPinnedAsync(entry.Target.Id, !entry.Pinned); }
+        try { await (entry.Target.IsRoom ? model.SetRoomPinnedAsync(entry.Target.Id, !entry.Pinned) : model.SetPinnedAsync(entry.Target.Id, !entry.Pinned)); }
         catch (Exception error) when (error is not OperationCanceledException) { model.ReportActionError(AppStrings.MainWindow_xaml_Pin_Click_1(UserError.Text(error))); }
     }
     private bool touchDriven;
