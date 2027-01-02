@@ -7,7 +7,7 @@ import { createServer, request as httpRequest } from 'node:http'
 import { connect as netConnect } from 'node:net'
 import { chmod, chown, mkdir, readdir, readFile, rm, stat } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
-import { createPeerCheck, createStuckSlots, previousBoot, probeBrowserWs, readBootRecord, selfExitAllowed, stopProcess, writeBootRecord } from './runtime.mjs'
+import { createPeerCheck, createStuckSlots, measureRebuildable, previousBoot, probeBrowserWs, readBootRecord, removeRebuildable, selfExitAllowed, stopProcess, writeBootRecord } from './runtime.mjs'
 import { createRunner } from '../../src/diagrams/runner.mjs'
 import slotMachine from './slot.machine.json' with { type: 'json' }
 
@@ -24,6 +24,10 @@ const MAX_INSTANCES = Number(process.env.BELLTEAM_BROWSER_MAX_PROFILES ?? 16) //
 const UPLOADS_ROOT = resolve(process.env.BELLTEAM_BROWSER_UPLOADS ?? '/tmp/bellteam-uploads')
 const DOWNLOADS_ROOT = resolve(process.env.BELLTEAM_BROWSER_DOWNLOADS ?? '/tmp/bellteam-downloads')
 const MAX_STAGE_BYTES = 64 * 1024 * 1024
+// Disk bound of the profile volume: Chromium's own cap per cache, and a budget over the rebuildable directories of stopped slots. Env knobs are for tests only.
+const DISK_CACHE_BYTES = 200 * 1024 * 1024
+const CACHE_BUDGET_BYTES = Number(process.env.BELLTEAM_BROWSER_CACHE_BUDGET_BYTES ?? 4 * 1024 ** 3)
+const PRUNE_INTERVAL_MS = Number(process.env.BELLTEAM_BROWSER_PRUNE_INTERVAL_MS ?? 60 * 60_000)
 
 const instances = new Map() // slot -> { proc, xvfb, port, wsEndpoint, clients, lastActiveAt, startedAt, lastCdpOkAt, misses, probing, wedged }
 let nextDisplay = 20
@@ -78,8 +82,9 @@ async function fetchDebuggerUrl(port) {
 }
 
 const releasing = new Map() // slot -> Promise: a Chromium still shutting down owns the profile dir, so ensure waits for it
+const pruning = new Map() // slot -> Promise: its caches are being removed, so ensure waits for it too
 
-// Where a slot stands, and what moves it, is slot.machine.json (one runner per slot). instances, releasing and stuck hold what the states carry.
+// Where a slot stands, and what moves it, is slot.machine.json (one runner per slot). instances, releasing, pruning and stuck hold what the states carry.
 const slots = new Map() // slot -> runner
 function slotState(slot) {
   if (!slots.has(slot)) slots.set(slot, createRunner(slotMachine, {
@@ -137,8 +142,42 @@ async function ensureProfileInstance(rawSlot) {
   } finally { starting.delete(slot) }
 }
 
+// Only a slot nobody holds or is about to hold: removing files under a running Chromium corrupts its profile.
+const isStopped = slot => !instances.has(slot) && !starting.has(slot) && !releasing.has(slot) && !pruning.has(slot) && !stuck.has(slot)
+
+function pruneSlot(slot) {
+  slotState(slot).send({ type: 'PRUNE' })
+  const done = removeRebuildable(join(PROFILES_ROOT, slot))
+    .catch(err => console.error(`bellteam-browser: prune of ${slot} failed, retried at the next pass: ${err.code ?? err.message}`))
+    .finally(() => { pruning.delete(slot); slotState(slot).send({ type: 'PRUNED' }) })
+  pruning.set(slot, done)
+  return done
+}
+
+// Over budget, stopped slots lose their rebuildable directories, the one used longest ago first.
+let passing = false
+async function prunePass() {
+  if (passing) return
+  passing = true
+  try {
+    const found = []
+    for (const entry of await readdir(PROFILES_ROOT, { withFileTypes: true })) {
+      if (!entry.isDirectory() || !isStopped(entry.name)) continue
+      found.push({ slot: entry.name, ...await measureRebuildable(join(PROFILES_ROOT, entry.name)) })
+    }
+    let total = found.reduce((sum, f) => sum + f.bytes, 0)
+    for (const f of found.sort((a, b) => a.lastUsedMs - b.lastUsedMs)) {
+      if (total <= CACHE_BUDGET_BYTES) break
+      if (isStopped(f.slot)) await pruneSlot(f.slot)
+      total -= f.bytes // pruned, or running again and no longer counted
+    }
+  } catch (err) {
+    console.error(`bellteam-browser: prune pass failed: ${err.code ?? err.message}`)
+  } finally { passing = false }
+}
+
 async function startProfileInstance(slot) {
-  await releasing.get(slot)
+  while (releasing.has(slot) || pruning.has(slot)) await (releasing.get(slot) ?? pruning.get(slot))
   stuck.assertFree(slot)
   const state = slotState(slot)
   const existing = instances.get(slot)
@@ -173,6 +212,7 @@ async function startProfileInstance(slot) {
     `--user-data-dir=${profileDir}`,
     '--password-store=basic',
     '--disable-save-password-bubble',
+    `--disk-cache-size=${DISK_CACHE_BYTES}`, // caps the HTTP cache and the code cache
     '--disable-blink-features=AutomationControlled',
     ...(process.env.BELLTEAM_BROWSER_NO_SANDBOX === '1' ? ['--no-sandbox'] : []),
     '--no-first-run',
@@ -465,3 +505,5 @@ if (LISTEN) {
   if (!host || !Number.isInteger(port)) throw new Error('BELLTEAM_BROWSER_LISTEN_INVALID')
   serve({ checkPeer: true }).listen(port, host)
 }
+void prunePass()
+setInterval(() => { void prunePass() }, PRUNE_INTERVAL_MS).unref()

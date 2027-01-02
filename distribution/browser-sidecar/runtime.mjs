@@ -2,8 +2,8 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { connect, isIP } from 'node:net'
 import { lookup } from 'node:dns/promises'
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
-import { dirname } from 'node:path'
+import { lstat, mkdir, readdir, readFile, rename, rm, utimes, writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
 
 const GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
 
@@ -106,4 +106,42 @@ export function createPeerCheck(peerHost, resolve = host => lookup(host, { all: 
     inflight ??= Promise.resolve().then(() => resolve(peerHost)).finally(() => { inflight = null })
     try { return (await inflight).some(entry => plain(entry.address) === peer) } catch { return false }
   }
+}
+
+// Disk bound of the profile volume (browser profile-cache.md): the only directories ever removed, all refilled by Chromium. Logins and site storage are not among them.
+const REBUILDABLE = ['Default/Cache', 'Default/Code Cache', 'component_crx_cache', 'WasmTtsEngine', 'OnDeviceHeadSuggestModel']
+
+const isRealDir = async path => (await lstat(path).catch(() => null))?.isDirectory() === true
+// lstat throughout: a symlink on the way (slot, Default, target) or inside is never followed.
+async function rebuildableDirs(slotDir) {
+  if (!await isRealDir(slotDir)) return []
+  const found = []
+  for (const name of REBUILDABLE) {
+    if (name.startsWith('Default/') && !await isRealDir(join(slotDir, 'Default'))) continue
+    if (await isRealDir(join(slotDir, name))) found.push(join(slotDir, name))
+  }
+  return found
+}
+
+async function diskBytes(path) {
+  const st = await lstat(path).catch(() => null)
+  if (!st) return 0
+  let bytes = st.blocks * 512
+  if (st.isDirectory()) for (const name of await readdir(path).catch(() => [])) bytes += await diskBytes(join(path, name))
+  return bytes
+}
+
+// Bytes of the slot's rebuildable directories and when the slot was last used (its directory mtime).
+export async function measureRebuildable(slotDir) {
+  let bytes = 0
+  for (const dir of await rebuildableDirs(slotDir)) bytes += await diskBytes(dir)
+  return { bytes, lastUsedMs: (await lstat(slotDir).catch(() => null))?.mtimeMs ?? 0 }
+}
+
+export async function removeRebuildable(slotDir) {
+  const dirs = await rebuildableDirs(slotDir)
+  if (!dirs.length) return
+  const { atime, mtime } = await lstat(slotDir)
+  // Removing a direct child moves the slot's mtime, which is its last use: put it back.
+  try { for (const dir of dirs) await rm(dir, { recursive: true, force: true }) } finally { await utimes(slotDir, atime, mtime).catch(() => {}) }
 }
