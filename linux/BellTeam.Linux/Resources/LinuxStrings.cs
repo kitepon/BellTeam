@@ -58,6 +58,14 @@ internal static class LinuxStrings
     public static string Retention_KindProjects => Get("Retention_KindProjects");
     public static string Retention_KindLattice => Get("Retention_KindLattice");
     public static string Retention_LatticeNote => Get("Retention_LatticeNote");
+    public static string Retention_GroupMoved => Get("Retention_GroupMoved");
+    public static string Retention_GroupNoCopy => Get("Retention_GroupNoCopy");
+    public static string Retention_GroupDeleted => Get("Retention_GroupDeleted");
+    public static string Retention_GroupKept => Get("Retention_GroupKept");
+    public static string Retention_WorkdirsKeptNote => Get("Retention_WorkdirsKeptNote");
+    public static string Retention_ProjectsNote => Get("Retention_ProjectsNote");
+    public static string Retention_KindThroughline => Get("Retention_KindThroughline");
+    public static string Retention_ThroughlineNote => Get("Retention_ThroughlineNote");
     public static string Retention_Days(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Retention_Days"), a0);
     public static string Retention_Never => Get("Retention_Never");
     public static string Retention_Server => Get("Retention_Server");

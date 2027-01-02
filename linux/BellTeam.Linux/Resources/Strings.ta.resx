@@ -1239,7 +1239,7 @@
   <data name="Retention_NasChoice" xml:space="preserve"><value>NAS-க்கு மாற்று</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Google Drive-க்கு மாற்று</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>காலத்தைவிடப் பழைய தரவு நீக்கப்படும். மீட்டெடுக்க முடியாது.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>காலத்தைவிடப் பழைய தரவு சேமிப்பிடத்திற்கு நகலெடுக்கப்பட்டு, சரிபார்த்த பின் இந்தச் சர்வரிலிருந்து நீக்கப்படும். பதிவிறக்கிய நூலகங்களும் உருவாக்கங்களும் நகலெடுக்காமல் நீக்கப்படும். சேமிப்பிடத்தை அணுகுபவர்கள் அதன் உள்ளடக்கத்தைப் படிக்கலாம். சேமிப்பிட நகல் மட்டுமே ஒரே காப்பாக இருக்கக்கூடும். அங்கீகரிப்புத் தணிக்கைப் பதிவுகளும் (அழைத்தவர்கள், உருப்படிப் பெயர்கள், கோப்புறைகள், API பாதைகள்; ரகசிய மதிப்புகள் இல்லை) அங்கு நகலெடுக்கப்படும்.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>காலத்தைவிடப் பழைய தரவு சேமிப்பிடத்திற்கு நகலெடுக்கப்பட்டு, சரிபார்த்த பின் இந்தச் சர்வரிலிருந்து நீக்கப்படும். “நகலின்றி நீக்கப்படுபவை” என்பதில் உள்ளவை சேமிப்பிடத்திற்கு நகலெடுக்காமல் நீக்கப்படும். சேமிப்பிடத்தை அணுகுபவர்கள் அதன் உள்ளடக்கத்தைப் படிக்கலாம். சேமிப்பிட நகல் மட்டுமே ஒரே காப்பாக இருக்கக்கூடும். அங்கீகரிப்புத் தணிக்கைப் பதிவுகளும் (அழைத்தவர்கள், உருப்படிப் பெயர்கள், கோப்புறைகள், API பாதைகள்; ரகசிய மதிப்புகள் இல்லை) அங்கு நகலெடுக்கப்படும்.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>பழைய உரையாடல் வரலாறு திரையில் காட்டப்படாது.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>பயன்பாட்டில் இல்லாத பணிக் கோப்புறைகள் சேமிப்பிடத்திற்கு மாற்றப்படும். தேவைப்பட்டால் Bot அவற்றை மீட்டெடுக்கும்.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>எதுவும் நீக்கப்படவில்லை. காரணம்: {0}. ஆனாலும் அங்கீகரிப்புத் தணிக்கைப் பதிவுகள் 90 நாட்களுக்குப் பிறகு காலாவதியாகும்.</value></data>
@@ -1248,9 +1248,17 @@
   <data name="Retention_KindChat" xml:space="preserve"><value>உரையாடல் வரலாறு</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>பணிக் கோப்புறைகள்</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>AI இயக்கப் பதிவுகள்</value></data>
-  <data name="Retention_KindProjects" xml:space="preserve"><value>நூலகங்களும் உருவாக்கங்களும்</value></data>
+  <data name="Retention_KindProjects" xml:space="preserve"><value>பதிவிறக்கிய நூலகங்களும் உருவாக்கங்களும்</value></data>
   <data name="Retention_KindLattice" xml:space="preserve"><value>முடிந்த திட்டங்கள்</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>காலத்தை விடப் பழைய முடிந்த திட்டங்களின் விவரங்களும் குறிப்புகளும் நீக்கப்படும்; தலைப்புகளும் தேதிகளும் இருக்கும். வரைபடத்தின் Git வரலாற்றில் உள்ள நகல் இருக்கும்.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>சேமிப்பிடத்திற்கு நகர்த்தப்படுபவை</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>நகலின்றி நீக்கப்படுபவை</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>நீக்கப்படுபவை</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>பொருந்தாது (நீக்கப்படாது)</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>“நீக்கு” தேர்ந்தெடுக்கப்பட்டிருக்கும் வரை பணிக் கோப்புறைகள் தொடப்படாது.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>இவற்றை மீண்டும் உருவாக்கலாம், எனவே நகல் வைக்கப்படாது.</value></data>
+  <data name="Retention_KindThroughline" xml:space="preserve"><value>AI பணி அமர்வுப் பதிவுகள் (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>நகலெடுக்காமல் நீக்கப்படும். காலத்தைவிடப் பழைய, முடிந்த பணி அமர்வுகளின் பதிவுகள் (உரையாடல் உரை, சுருக்கங்கள், கருவிகளின் உள்ளீடு/வெளியீடு, மூலப் படியெடுப்புகளின் நகல்கள்) ஒன்றாக நீக்கப்படும். நடப்பில் உள்ள அமர்வுகள், BellTeam அரட்டை வரலாறு, நீண்டகால நினைவகம் மற்றும் அறிவு ஆகியவை இருக்கும்.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} நாட்கள்</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>வேண்டாம்</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>சர்வர்</value></data>

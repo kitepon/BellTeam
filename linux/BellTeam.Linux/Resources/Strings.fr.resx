@@ -1239,7 +1239,7 @@ Je veux configurer ceci</value></data>
   <data name="Retention_NasChoice" xml:space="preserve"><value>Déplacer vers le NAS</value></data>
   <data name="Retention_DriveChoice" xml:space="preserve"><value>Déplacer vers Google Drive</value></data>
   <data name="Retention_DeleteText" xml:space="preserve"><value>Les données plus anciennes seront supprimées définitivement.</value></data>
-  <data name="Retention_MoveText" xml:space="preserve"><value>Les données plus anciennes seront copiées vers la destination, vérifiées, puis supprimées de ce serveur. Les bibliothèques téléchargées et les fichiers générés seront supprimés sans être copiés. Toute personne ayant accès à la destination pourra en lire le contenu. La copie de destination peut devenir l’unique sauvegarde. Les journaux d’audit d’authentification (appelants, noms d’éléments, dossiers, chemins d’API ; aucune valeur secrète) y sont aussi copiés.</value></data>
+  <data name="Retention_MoveText" xml:space="preserve"><value>Les données plus anciennes seront copiées vers la destination, vérifiées, puis supprimées de ce serveur. Les éléments sous « Supprimés sans copie » sont supprimés sans être copiés vers la destination. Toute personne ayant accès à la destination pourra en lire le contenu. La copie de destination peut devenir l’unique sauvegarde. Les journaux d’audit d’authentification (appelants, noms d’éléments, dossiers, chemins d’API ; aucune valeur secrète) y sont aussi copiés.</value></data>
   <data name="Retention_ChatNote" xml:space="preserve"><value>L’ancien historique des conversations ne sera plus affiché.</value></data>
   <data name="Retention_WorkdirsNote" xml:space="preserve"><value>Les dossiers de travail inutilisés seront déplacés vers la destination. Un Bot les restaurera au besoin.</value></data>
   <data name="Retention_Unavailable" xml:space="preserve"><value>Rien n’a été supprimé. Motif : {0}. Les journaux d’audit d’authentification expirent toujours après 90 jours.</value></data>
@@ -1248,9 +1248,17 @@ Je veux configurer ceci</value></data>
   <data name="Retention_KindChat" xml:space="preserve"><value>Historique des conversations</value></data>
   <data name="Retention_KindWorkdirs" xml:space="preserve"><value>Dossiers de travail</value></data>
   <data name="Retention_KindTranscripts" xml:space="preserve"><value>Journaux d’exécution de l’IA</value></data>
-  <data name="Retention_KindProjects" xml:space="preserve"><value>Bibliothèques et fichiers générés</value></data>
+  <data name="Retention_KindProjects" xml:space="preserve"><value>Bibliothèques téléchargées et fichiers générés</value></data>
   <data name="Retention_KindLattice" xml:space="preserve"><value>Plans terminés</value></data>
   <data name="Retention_LatticeNote" xml:space="preserve"><value>Les détails et les notes des plans terminés plus anciens que la période sont retirés ; les titres et les dates restent. La copie présente dans l’historique Git d’un diagramme est conservée.</value></data>
+  <data name="Retention_GroupMoved" xml:space="preserve"><value>Déplacés vers la destination</value></data>
+  <data name="Retention_GroupNoCopy" xml:space="preserve"><value>Supprimés sans copie</value></data>
+  <data name="Retention_GroupDeleted" xml:space="preserve"><value>Supprimés</value></data>
+  <data name="Retention_GroupKept" xml:space="preserve"><value>Non supprimés</value></data>
+  <data name="Retention_WorkdirsKeptNote" xml:space="preserve"><value>Tant que « Supprimer » est choisi, les dossiers de travail ne sont pas touchés.</value></data>
+  <data name="Retention_ProjectsNote" xml:space="preserve"><value>Ils peuvent être recréés, aucune copie n’est donc conservée.</value></data>
+  <data name="Retention_KindThroughline" xml:space="preserve"><value>Enregistrements des sessions de travail de l’IA (Throughline)</value></data>
+  <data name="Retention_ThroughlineNote" xml:space="preserve"><value>Supprimés sans être copiés. Les enregistrements des sessions de travail terminées antérieurs à la période (texte des conversations, résumés, entrées et sorties des outils et copies des transcriptions brutes) sont supprimés ensemble. Les sessions en cours, l’historique de discussion de BellTeam ainsi que la mémoire et les connaissances à long terme sont conservés.</value></data>
   <data name="Retention_Days" xml:space="preserve"><value>{0} jours</value></data>
   <data name="Retention_Never" xml:space="preserve"><value>Jamais</value></data>
   <data name="Retention_Server" xml:space="preserve"><value>Serveur</value></data>
