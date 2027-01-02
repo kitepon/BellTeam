@@ -65,6 +65,10 @@ test('every row has the same fields, and a reason for each thing it cannot do', 
   }
 })
 
+test('only claude and opencode have native Code Mode', () => {
+  for (const [id, row] of Object.entries(HARNESS_TABLE)) assert.equal(row.nativeCodeMode, id === 'claude' || id === 'opencode', id)
+})
+
 test('GET /api/harnesses offers what this distribution serves and the members child accepts', async () => {
   const api = createMemberProfileApi({ bots: { acceptedHarnesses: async () => ['claude', 'grok', 'gemini-web'] } })
   let body
