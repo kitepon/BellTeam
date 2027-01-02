@@ -29,3 +29,12 @@ test('explicit builtin current uses the real parent source; release, unknown and
   assert.equal(createUpdateCenter({ usage }).snapshot().components.find(value => value.id === 'usage').current, null)
   assert.equal(createModuleUpdateAdapters({ usage, gateway: () => null }).usage.current(), null)
 })
+
+test('a module that reports no builtin source can still roll back to the built-in of this image', async () => {
+  const imageSource = 'a'.repeat(40), release = 'c'.repeat(64)
+  const seatClones = { snapshot: () => ({ currentVersionId: release, currentTarget: 'release', available: true }) }
+  const adapter = createModuleUpdateAdapters({ builtinSourceCommit: imageSource, seatClones, gateway: () => null })['seat-clones']
+  const step = sourceCommit => ({ target: { origin: 'builtin', version: sourceCommit, sourceCommit, digest: null } })
+  await adapter.prepare(step(imageSource))
+  await assert.rejects(adapter.prepare(step('b'.repeat(40))), { code: 'UPDATE_ROLLBACK_UNAVAILABLE' })
+})

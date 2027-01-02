@@ -76,6 +76,8 @@ function validateManifest(manifest, component, executionCompatibility) {
     ? ['usage/channel', 'usage/channel-dispatcher', 'usage/services', 'usage/state-compatibility', 'usage-locks']
     : component === 'work-graph'
     ? ['work-graph-ipc', 'work-graph-dispatcher', 'work-graph-protocol', 'work-graph/projection']
+    : component === 'diagram-view'
+    ? ['diagram-view-ipc', 'diagram-view-dispatcher', 'diagram-view-protocol', 'diagram-view/core']
     : component === 'lattice'
     ? ['lattice-ipc', 'lattice-dispatcher', 'lattice-protocol', 'lattice/core']
     : component === 'approval-box-extension'

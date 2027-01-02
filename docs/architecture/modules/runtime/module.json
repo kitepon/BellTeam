@@ -378,6 +378,7 @@
     "test/usage-process.test.mjs",
     "test/web-gateway-install-plan.test.mjs",
     "test/web-gateway-release.test.mjs",
+    "test/module-release-inventory.test.mjs",
     "test/run-host-compose.test.mjs",
     "test/vendor-host-unit.test.mjs"
   ]

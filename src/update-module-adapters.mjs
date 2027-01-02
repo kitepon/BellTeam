@@ -28,7 +28,8 @@ export function createModuleUpdateAdapters({ gateway, builtinSourceCommit = null
       canRollback: () => true,
       async prepare(step) {
         if (step.target.origin === 'builtin') {
-          if (snapshot().builtinSourceCommit !== step.target.sourceCommit) fail('UPDATE_ROLLBACK_UNAVAILABLE')
+          // module-process children report no built-in source: the built-in code is this image's, as in current().
+          if ((snapshot().builtinSourceCommit ?? builtinSourceCommit) !== step.target.sourceCommit) fail('UPDATE_ROLLBACK_UNAVAILABLE')
           return
         }
         if (typeof prepare[id] !== 'function') fail('UPDATE_EXECUTOR_UNAVAILABLE')
