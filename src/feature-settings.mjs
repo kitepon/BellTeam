@@ -76,14 +76,88 @@ function validateValues(feature, values) {
   }
 }
 
+export const ROUTING_SETTINGS_SCHEMA = 'bellteam.routing-settings.v1'
+export const ROUTING_CONFIG_SCHEMA = 'bellteam.routing-config.v1'
+export const ROUTING_KEY_PATTERN = /^[\x21-\x7e]{1,512}$/u
+export const ROUTING_PROVIDERS = Object.freeze(['typesafe', 'gemini'])
+export const ROUTING_FALLBACK_REASONS = Object.freeze(['quota', 'rate_limit', 'auth', 'timeout', 'server_error'])
+const ROUTING_STRUCTURED_KEYS = ['revision', 'typesafeApiKey', 'geminiApiKey', 'priority', 'features']
+const ROUTING_LEGACY_KEYS = ['enabled', 'values']
+const routingMessages = {
+  ROUTING_INPUT_INVALID: message('routing.inputInvalid'),
+  ROUTING_REVISION_CONFLICT: message('routing.revisionConflict'),
+  ROUTING_KEY_REQUIRED: message('routing.keyRequired'),
+  ROUTING_CONFIG_UNREADABLE: message('routing.configUnreadable'),
+}
+export function routingError(code, status = 400, routing = undefined) {
+  const error = new FeatureSettingsError(code, status, routingMessages[code] ?? code)
+  if (routing !== undefined) error.routing = routing
+  return error
+}
+const routingKeyValueValid = value => typeof value === 'string' && !value.includes('\0')
+  && (value.trim() === '' || ROUTING_KEY_PATTERN.test(value.trim()))
+export function routingFeaturesValid(value) {
+  return object(value) && Object.keys(value).length === 2
+    && typeof value.roomRouting === 'boolean' && typeof value.cloneOffload === 'boolean'
+}
+export function routingInputValid(input) {
+  if (!object(input)) return false
+  const keys = Object.keys(input)
+  const hasStructured = keys.some(key => ROUTING_STRUCTURED_KEYS.includes(key))
+  const hasLegacy = keys.some(key => ROUTING_LEGACY_KEYS.includes(key) || key === 'secretRequestId')
+  if (hasStructured && hasLegacy) return false
+  if (hasStructured) {
+    if (keys.some(key => !ROUTING_STRUCTURED_KEYS.includes(key))) return false
+    if (typeof input.revision !== 'string' || !input.revision || input.revision.includes('\0')) return false
+    if (!ROUTING_PROVIDERS.includes(input.priority) || !routingFeaturesValid(input.features)) return false
+    if (Object.hasOwn(input, 'typesafeApiKey') && !routingKeyValueValid(input.typesafeApiKey)) return false
+    if (Object.hasOwn(input, 'geminiApiKey') && !routingKeyValueValid(input.geminiApiKey)) return false
+    return true
+  }
+  if (keys.some(key => !ROUTING_LEGACY_KEYS.includes(key))) return false
+  if (Object.hasOwn(input, 'enabled') && typeof input.enabled !== 'boolean') return false
+  if (Object.hasOwn(input, 'values')) {
+    if (!object(input.values) || Object.keys(input.values).some(key => key !== 'apiKey')) return false
+    if (Object.hasOwn(input.values, 'apiKey') && !routingKeyValueValid(input.values.apiKey)) return false
+  }
+  return true
+}
+export function routingPublicValid(value) {
+  if (!object(value) || value.schema !== ROUTING_SETTINGS_SCHEMA) return false
+  if (typeof value.revision !== 'string' || !value.revision) return false
+  if (!ROUTING_PROVIDERS.includes(value.priority) || !routingFeaturesValid(value.features)) return false
+  if (!object(value.providers) || Object.keys(value.providers).length !== 2) return false
+  if (!object(value.providers.typesafe) || typeof value.providers.typesafe.configured !== 'boolean') return false
+  if (!object(value.providers.gemini) || typeof value.providers.gemini.configured !== 'boolean') return false
+  if (value.error !== null && (!object(value.error) || typeof value.error.code !== 'string' || typeof value.error.message !== 'string')) return false
+  return Object.keys(value).every(key => ['schema', 'revision', 'providers', 'priority', 'features', 'runtime', 'error'].includes(key))
+}
+export function routingRuntimeConfigValid(value) {
+  const providerValid = item => object(item) && Object.keys(item).length === 2
+    && typeof item.configured === 'boolean'
+    && (item.apiKey === null || typeof item.apiKey === 'string' && item.apiKey.length > 0 && !item.apiKey.includes('\0'))
+  return object(value)
+    && Object.keys(value).length === 5
+    && Number.isSafeInteger(value.epoch) && value.epoch >= 0
+    && ROUTING_PROVIDERS.includes(value.priority)
+    && routingFeaturesValid(value.features)
+    && typeof value.enabled === 'boolean'
+    && object(value.providers) && Object.keys(value.providers).length === 2
+    && providerValid(value.providers.typesafe) && providerValid(value.providers.gemini)
+}
+
 export class FeatureSettings {
   constructor({ root, environment = process.env, onChange = async () => {} }) {
     this.root = root
     this.path = join(root, 'shared/tools/bellteam-settings/settings.json')
+    this.routingConfigPath = join(dirname(this.path), 'routing-config.json')
+    this.routingGeminiKeyPath = join(dirname(this.path), 'routing-gemini-key.json')
     this.environment = environment
     this.onChange = onChange
     this.errors = new Map()
     this.routingEpoch = 0
+    this.routingConfig = { revision: '', priority: 'typesafe', features: { roomRouting: false, cloneOffload: false } }
+    this.routingGeminiKey = { apiKey: '', revision: '' }
     this.settings = Object.fromEntries(features.map(feature => [feature.id, {
       enabled: false, ...Object.fromEntries(feature.fields.map(field => [field.key, ''])),
     }]))
@@ -137,6 +211,7 @@ export class FeatureSettings {
       } catch (cause) {
         throw new FeatureSettingsError('FEATURE_SETTINGS_INVALID', 500, message('feature.settingsUnreadable'), cause)
       }
+      await this.initializeRoutingState()
       return this.list()
     }
     if (readOnly) throw new FeatureSettingsError('FEATURE_SETTINGS_MISSING', 503, message('feature.settingsMissing'))
@@ -153,13 +228,101 @@ export class FeatureSettings {
       this.settings[feature.id].enabled = feature.fields.length > 0 && configured(feature, values)
     }
     this.settings = withKey(this.settings)
+    await this.initializeRoutingState()
     await this.save(this.settings)
     return this.list()
+  }
+
+  // Load sidecar files for unified routing AI; memoize the initial revision once when routing-config.json is ENOENT (C6).
+  async initializeRoutingState() {
+    const geminiKey = await this.readRoutingKeyFile(this.routingGeminiKeyPath)
+    if (geminiKey.error) this.setError('routing', geminiKey.error)
+    this.routingGeminiKey = { apiKey: geminiKey.apiKey, revision: geminiKey.revision }
+    const migrated = {
+      revision: this.routingConfig.revision || randomUUID(),
+      priority: 'typesafe',
+      features: { roomRouting: Boolean(this.settings.routing.enabled), cloneOffload: false },
+    }
+    try {
+      const saved = JSON.parse(await readFile(this.routingConfigPath, 'utf8'))
+      if (saved?.schema !== ROUTING_CONFIG_SCHEMA || typeof saved.revision !== 'string' || !saved.revision
+        || !ROUTING_PROVIDERS.includes(saved.priority) || !routingFeaturesValid(saved.features)) {
+        throw new Error('ROUTING_CONFIG_SHAPE')
+      }
+      this.routingConfig = { revision: saved.revision, priority: saved.priority, features: { ...saved.features } }
+    } catch (error) {
+      this.routingConfig = migrated
+      if (error.code !== 'ENOENT') this.setError('routing', { code: 'ROUTING_CONFIG_UNREADABLE' })
+    }
+  }
+
+  async readRoutingKeyFile(path) {
+    const none = { apiKey: '', revision: '' }
+    try {
+      const saved = JSON.parse(await readFile(path, 'utf8'))
+      if (!ROUTING_KEY_PATTERN.test(saved?.apiKey) || typeof saved.revision !== 'string' || !saved.revision) throw new Error('FEATURE_KEY_SHAPE')
+      return { apiKey: saved.apiKey, revision: saved.revision }
+    } catch (error) {
+      return error.code === 'ENOENT' ? none : { ...none, error: { code: 'FEATURE_KEY_UNREADABLE' } }
+    }
+  }
+
+  routingHasAnyKey(settings = this.settings, geminiKey = this.routingGeminiKey) {
+    return Boolean(settings.routing.apiKey.trim() || geminiKey.apiKey.trim())
+  }
+
+  routingEffectiveEnabled(settings = this.settings, config = this.routingConfig, geminiKey = this.routingGeminiKey) {
+    return this.routingHasAnyKey(settings, geminiKey) && (config.features.roomRouting || config.features.cloneOffload)
+  }
+
+  routingPublic() {
+    if (!this.routingConfig.revision) this.routingConfig.revision = randomUUID()
+    return {
+      schema: ROUTING_SETTINGS_SCHEMA,
+      revision: this.routingConfig.revision,
+      providers: {
+        typesafe: { configured: Boolean(this.settings.routing.apiKey.trim()) },
+        gemini: { configured: Boolean(this.routingGeminiKey.apiKey.trim()) },
+      },
+      priority: this.routingConfig.priority,
+      features: { ...this.routingConfig.features },
+      error: this.errors.get('routing') ?? null,
+    }
+  }
+
+  routingRuntimeConfig() {
+    const enabled = this.routingEffectiveEnabled()
+    const typesafeKey = this.settings.routing.apiKey.trim()
+    const geminiKey = this.routingGeminiKey.apiKey.trim()
+    return {
+      enabled,
+      epoch: this.routingEpoch,
+      priority: this.routingConfig.priority,
+      features: { ...this.routingConfig.features },
+      providers: {
+        typesafe: { configured: Boolean(typesafeKey), apiKey: enabled && typesafeKey ? typesafeKey : null },
+        gemini: { configured: Boolean(geminiKey), apiKey: enabled && geminiKey ? geminiKey : null },
+      },
+    }
   }
 
   list() {
     return features.map(feature => {
       const values = this.settings[feature.id]
+      if (feature.id === 'routing') {
+        const hasAnyKey = this.routingHasAnyKey()
+        const enabled = this.routingEffectiveEnabled()
+        return {
+          id: feature.id, title: feature.title, enabled,
+          status: !hasAnyKey ? 'unconfigured' : enabled ? 'enabled' : 'disabled',
+          ...(this.errors.has(feature.id) ? { error: this.errors.get(feature.id) } : {}),
+          fields: feature.fields.map(field => ({
+            key: field.key, label: field.label, secret: field.secret === true,
+            value: '', configured: Boolean(values[field.key].trim()),
+            required: false,
+          })),
+        }
+      }
       return {
         id: feature.id, title: feature.title, enabled: values.enabled,
         status: !configured(feature, values) ? 'unconfigured' : values.enabled ? 'enabled' : 'disabled',
@@ -233,7 +396,15 @@ export class FeatureSettings {
         await this.saveKey(feature, next, () => this.save(settings))
       } else await this.save(settings)
       this.settings = settings
-      if (id === 'routing') this.routingEpoch += 1
+      if (id === 'routing') {
+        const nextFeatures = input.enabled === false
+          ? { roomRouting: false, cloneOffload: false }
+          : input.enabled === true
+            ? { ...this.routingConfig.features, roomRouting: true }
+            : { ...this.routingConfig.features }
+        this.routingConfig = { ...this.routingConfig, revision: this.routingConfig.revision || randomUUID(), features: nextFeatures }
+        this.routingEpoch += 1
+      }
       this.setError(id, null)
       try { await this.onChange(id, this.configuration(id)) }
       catch (cause) {
@@ -241,6 +412,83 @@ export class FeatureSettings {
         throw new FeatureSettingsError('FEATURE_APPLY_FAILED', 500, message('feature.applyFailedShort'), cause)
       }
       return this.list().find(item => item.id === id)
+    }
+    const result = this.pending.then(run, run)
+    this.pending = result
+    return result
+  }
+
+  updateRouting(input) {
+    const run = async () => {
+      if (!routingInputValid(input)) throw routingError('ROUTING_INPUT_INVALID', 400)
+      if (!this.routingConfig.revision) this.routingConfig.revision = randomUUID()
+      const structured = Object.hasOwn(input, 'revision')
+      if (structured && input.revision !== this.routingConfig.revision) {
+        throw routingError('ROUTING_REVISION_CONFLICT', 409, this.routingPublic())
+      }
+      let nextTypesafeKey = this.settings.routing.apiKey.trim()
+      let nextGeminiKey = this.routingGeminiKey.apiKey.trim()
+      let nextPriority = this.routingConfig.priority
+      let nextFeatures = { ...this.routingConfig.features }
+      if (structured) {
+        if (Object.hasOwn(input, 'typesafeApiKey')) nextTypesafeKey = input.typesafeApiKey.trim()
+        if (Object.hasOwn(input, 'geminiApiKey')) nextGeminiKey = input.geminiApiKey.trim()
+        nextPriority = input.priority
+        nextFeatures = { ...input.features }
+      } else {
+        if (input.values && Object.hasOwn(input.values, 'apiKey')) nextTypesafeKey = input.values.apiKey.trim()
+        if (input.enabled === false) nextFeatures = { roomRouting: false, cloneOffload: false }
+        else if (input.enabled === true) nextFeatures = { ...nextFeatures, roomRouting: true }
+      }
+      const hasAnyKey = Boolean(nextTypesafeKey || nextGeminiKey)
+      if ((nextFeatures.roomRouting || nextFeatures.cloneOffload) && !hasAnyKey) {
+        throw routingError('ROUTING_KEY_REQUIRED', 400)
+      }
+      const nextGeminiRecord = nextGeminiKey === this.routingGeminiKey.apiKey.trim()
+        ? this.routingGeminiKey
+        : { apiKey: nextGeminiKey, revision: nextGeminiKey ? randomUUID() : '' }
+      const nextConfig = { revision: randomUUID(), priority: nextPriority, features: nextFeatures }
+      const diskEnabled = Boolean(nextTypesafeKey) && (nextFeatures.roomRouting || nextFeatures.cloneOffload)
+      const nextSettings = { ...this.settings, routing: { enabled: hasAnyKey && (nextFeatures.roomRouting || nextFeatures.cloneOffload), apiKey: nextTypesafeKey } }
+      const geminiChanged = nextGeminiRecord !== this.routingGeminiKey
+      const readPrev = async file => {
+        try { return await readFile(file, 'utf8') }
+        catch (error) { return error.code === 'ENOENT' ? null : undefined }
+      }
+      const restorePrev = async (file, previous) => {
+        if (previous === null) await rm(file, { force: true })
+        else if (previous !== undefined) await writeFile(file, previous, { mode: 0o600 })
+      }
+      const prevGemini = geminiChanged ? await readPrev(this.routingGeminiKeyPath) : undefined
+      const prevConfig = await readPrev(this.routingConfigPath)
+      await mkdir(dirname(this.path), { recursive: true, mode: 0o700 })
+      if (geminiChanged) {
+        if (nextGeminiRecord.apiKey) await writeAtomic(this.routingGeminiKeyPath, nextGeminiRecord)
+        else await rm(this.routingGeminiKeyPath, { force: true })
+      }
+      try {
+        await writeAtomic(this.routingConfigPath, { schema: ROUTING_CONFIG_SCHEMA, ...nextConfig })
+        try {
+          await this.save({ ...nextSettings, routing: { enabled: diskEnabled, apiKey: nextTypesafeKey } })
+        } catch (error) {
+          await restorePrev(this.routingConfigPath, prevConfig)
+          throw error
+        }
+      } catch (error) {
+        if (geminiChanged) await restorePrev(this.routingGeminiKeyPath, prevGemini)
+        throw error
+      }
+      this.routingGeminiKey = nextGeminiRecord
+      this.routingConfig = nextConfig
+      this.settings = nextSettings
+      this.routingEpoch += 1
+      this.setError('routing', null)
+      try { await this.onChange('routing', this.configuration('routing')) }
+      catch (cause) {
+        this.setError('routing', cause)
+        throw new FeatureSettingsError('FEATURE_APPLY_FAILED', 500, message('feature.applyFailedShort'), cause)
+      }
+      return { routing: this.routingPublic(), setting: this.list().find(item => item.id === 'routing') }
     }
     const result = this.pending.then(run, run)
     this.pending = result
@@ -281,8 +529,11 @@ export class FeatureSettings {
   async save(settings) {
     await mkdir(dirname(this.path), { recursive: true, mode: 0o700 })
     // An older server refuses a stored id it does not know, so the switch is on disk only while it is on: turning it off is the rollback step.
-    const { openCodeCredit, ...rest } = settings
-    await writeFile(`${this.path}.tmp`, JSON.stringify(openCodeCredit?.enabled ? { ...rest, openCodeCredit: { enabled: true } } : rest) + '\n', { mode: 0o600 })
+    // On disk, routing.enabled stays false when the TypeSafe key is empty so a rolled-back server never throws FEATURE_SETTINGS_UNCONFIGURED.
+    const { openCodeCredit, routing, ...rest } = settings
+    const safeRouting = routing ? { ...routing, enabled: Boolean(routing.apiKey.trim()) && routing.enabled } : routing
+    const payload = { ...rest, ...(routing ? { routing: safeRouting } : {}), ...(openCodeCredit?.enabled ? { openCodeCredit: { enabled: true } } : {}) }
+    await writeFile(`${this.path}.tmp`, JSON.stringify(payload) + '\n', { mode: 0o600 })
     await chmod(`${this.path}.tmp`, 0o600)
     await rename(`${this.path}.tmp`, this.path)
   }

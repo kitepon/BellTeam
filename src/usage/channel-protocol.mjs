@@ -46,7 +46,7 @@ const inputParamsValid = params => params.action !== 'input'
 const allowed = {
   'backgroundAgent.models': ['settings.updateBackgroundAgent'], 'backgroundAgent.probe': ['settings.updateBackgroundAgent'], 'backgroundAgent.changed': ['settings.updateBackgroundAgent'],
   'memoryBudget.changed': ['settings.updateMemoryBudget'],
-  'settings.changed': ['settings.update'], 'onboarding.ensureGuide': ['onboarding.select'],
+  'settings.changed': ['settings.update', 'settings.updateRouting'], 'onboarding.ensureGuide': ['onboarding.select'],
   'onboarding.prepareStartup': ['onboarding.prepareStartup'], 'onboarding.startConversation': ['onboarding.start'],
   'secret.created': ['secrets.create'], 'question.created': ['questions.create'],
   'secret.completed': ['secrets.submit', 'secrets.cancel'], 'question.answered': ['questions.answer'],
@@ -111,7 +111,7 @@ export function usageEffectValid(method, params, context, rootParams = {}) {
     && params.configuration.selection !== null && ['harness', 'model', 'reasoningEffort'].every(key => params.configuration.selection[key] === rootParams[key])
   if (method === 'memoryBudget.changed') return exact(params, 'configuration') && memoryBudgetRecordValid(params.configuration)
     && ['limitGb', 'softPercent', 'holdPercent', 'idleMinutes'].every(key => params.configuration.settings[key] === rootParams[key])
-  if (method === 'settings.changed') return exact(params, 'id,configuration,epoch') && params.id === rootParams.id && object(params.configuration) && Number.isSafeInteger(params.epoch) && params.epoch >= 0
+  if (method === 'settings.changed') return exact(params, 'id,configuration,epoch') && (context.method === 'settings.updateRouting' ? params.id === 'routing' : params.id === rootParams.id) && object(params.configuration) && Number.isSafeInteger(params.epoch) && params.epoch >= 0
   if (method === 'onboarding.ensureGuide') return exact(params, 'harness') && Object.hasOwn(HARNESS_KIND, params.harness) && params.harness === rootParams.harness
   if (method === 'onboarding.prepareStartup') return exact(params, 'botId,text') && params.botId === rootParams.botId && text(params.text)
   if (method === 'onboarding.startConversation') return exact(params, 'botId,message') && params.botId === GUIDE_BOT_ID && text(params.message)
