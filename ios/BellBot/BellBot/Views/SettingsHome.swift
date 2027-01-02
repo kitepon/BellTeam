@@ -19,6 +19,8 @@ final class SettingsHomeState: ObservableObject {
     private var exclusionsReads = 0
     /// 古いデータ: nil until read, and after a failed read.
     @Published private(set) var retention: RetentionStatus?
+    /// A read has ended without an answer; before that the page is still loading.
+    @Published private(set) var retentionFailed = false
     /// The entry exists unless the server said 404 or 503 (an older server); unknown until it answers.
     @Published private(set) var retentionOffered = false
     /// Model names for the 仕事の要約を書くAI line; empty until read (the line then shows the saved id).
@@ -104,14 +106,17 @@ final class SettingsHomeState: ObservableObject {
         do {
             retention = try await store.api.get("/api/retention")
             retentionOffered = true
+            retentionFailed = false
         } catch is CancellationError { }
         catch let error where BellAPIError.isAuthenticationError(error) { store.requireLogin(for: error) }
         catch BellAPIError.httpStatus(let status, _, _) where status == 404 || status == 503 {
             retention = nil
             retentionOffered = false
+            retentionFailed = true
         } catch {
             retention = nil
             retentionOffered = true
+            retentionFailed = true
             store.api.diagnostics.report(error, path: "/api/retention", method: "GET", observation: .read(error, retainedData: false))
         }
     }

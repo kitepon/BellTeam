@@ -16,7 +16,7 @@
 
 流れの図：[module.c4](module.c4) の`apple_retention`。
 
-The entry is hidden until `GET /api/retention` answers, and again on 404/503. One write at a time ([retention-write.machine.json](../../../../ios/BellBot/BellBot/Views/retention-write.machine.json)); a refusal (400/422) shows its reason from the closed list and keeps the input. While a Drive sign-in code waits, the open page reads every 5 s.
+The entry is hidden until `GET /api/retention` answers, and again on 404/503. An open page shows a progress indicator until a read has failed. One write at a time ([retention-write.machine.json](../../../../ios/BellBot/BellBot/Views/retention-write.machine.json)); a refusal (400/422) shows its reason from the closed list and keeps the input. While a Drive sign-in code waits, the open page reads every 5 s.
 
 When the server lists the `lattice` kind, its period row carries one line: finished plans older than the period lose details and notes, titles and dates stay, a Git-history copy remains.
 
