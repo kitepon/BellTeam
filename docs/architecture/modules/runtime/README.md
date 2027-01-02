@@ -76,7 +76,7 @@ Flows: dynamic view `runtime_bundled_skills` in [module.c4](module.c4).
 
 One state per skill folder, at each configure:
 
-The states are [bundled-skill.machine.json](../../../../src/bundled-skill.machine.json) (`diagrams show runtime-bundled-skill`). `diagrams/install.sh` writes `diagrams-skill/SKILL.md` without a marker, which makes that folder the install's own.
+The states are [bundled-skill.machine.json](../../../../src/bundled-skill.machine.json) (`diagrams show runtime-bundled-skill`). A folder whose `SKILL.md` lacks the `.bellteam-bundled` marker is treated as the install's own and left untouched (`diagrams/install.sh` was removed in `diagrams-commercial-20270102`).
 
 | At configure, when the shared gitconfig | What happens |
 | --- | --- |

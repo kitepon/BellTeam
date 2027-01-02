@@ -13,7 +13,7 @@
 
 [Product Page](https://bellteam.kitepon.dev/en/) · [Quick Start](#quick-start-3-steps) · [Server Installation](docs/server-installation.en.md) · [Onboarding & Features](docs/onboarding.en.md) · [Server Administration](docs/server-administration.en.md) · [Current Design (JA)](docs/current-design.md) · [Docs Index](docs/README.md) · [MIT License (source)](LICENSE) · [Third-Party Notices](THIRD_PARTY_NOTICES.md)
 
-BellTeam's source code is MIT-licensed. The server also bundles Lattice, licensed under PolyForm Noncommercial 1.0.0, which is free for noncommercial use. While your BellTeam subscription is active, you may also use it for business as part of BellTeam. Any other commercial use requires a separate license.
+BellTeam's source code is MIT-licensed. The server also bundles Lattice, licensed under PolyForm Noncommercial 1.0.0, which is free for noncommercial use. While your BellTeam subscription is active, you may also use it for business as part of BellTeam, including running BellTeam's `diagrams` PR check (`@quolu/lattice` from npm via `diagrams/action.yml`) in your CI. Any other commercial use requires a separate license.
 
 **Run an autonomous team of AI coding & operations agents on your own machine — and direct conversations, code diffs, live browser handoffs, and approvals from native apps across phone, tablet, and desktop.**
 

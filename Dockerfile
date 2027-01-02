@@ -121,6 +121,15 @@ RUN ln -s /app/scripts/bellteam-clone-worktree.mjs /usr/local/bin/bellteam-clone
 RUN chmod 0755 /app/src/kitetab-launcher.mjs && ln -s /app/src/kitetab-launcher.mjs /usr/local/bin/bellteam-kitetab
 RUN ln -s /app/src/lattice/node_modules/@quolu/lattice/bin/lattice-mcp.mjs /usr/local/bin/lattice-mcp \
   && install -o root -g root -m 0755 scripts/lattice-sensor-init /usr/local/bin/lattice-sensor-init
+# Bundled diagrams CLI (d1/d3, C3b): reuse @quolu/lattice, tree-sitter-wasms, web-tree-sitter, and xstate from /app in one layer (~67 MB net vs ~208 MB).
+RUN npm ci --omit=dev --cache /root/.npm --prefix /app/diagrams \
+  && rm -rf /app/diagrams/node_modules/@quolu/lattice /app/diagrams/node_modules/tree-sitter-wasms /app/diagrams/node_modules/web-tree-sitter /app/diagrams/node_modules/xstate \
+  && ln -s /app/src/lattice/node_modules/@quolu/lattice /app/diagrams/node_modules/@quolu/lattice \
+  && ln -s /app/src/lattice/node_modules/tree-sitter-wasms /app/diagrams/node_modules/tree-sitter-wasms \
+  && ln -s /app/src/lattice/node_modules/web-tree-sitter /app/diagrams/node_modules/web-tree-sitter \
+  && ln -s /app/node_modules/xstate /app/diagrams/node_modules/xstate \
+  && chmod 0755 /app/diagrams/bin/diagrams.mjs \
+  && ln -s /app/diagrams/bin/diagrams.mjs /usr/local/bin/diagrams
 # Seat ssh defaults (docs/architecture/modules/distribution/README.md, Seat-container SSH client timeouts).
 RUN install -D -o root -g root -m 0644 config/ssh/90-bellteam-timeout.conf /etc/ssh/ssh_config.d/90-bellteam-timeout.conf
 RUN install -o root -g root -m 0755 scripts/cursor-update-entrypoint.sh /usr/local/bin/bellteam-update-cursor \

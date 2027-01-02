@@ -27,6 +27,6 @@
 
 ## 公開・配布の状況
 
-- BellTeam本体のソースコードはMITライセンスです。サーバーに同梱するLatticeはPolyForm Noncommercial 1.0.0で、非商用の利用は無料です。BellTeamの購読中は、BellTeamの一部として業務にも使えます。それ以外の商用利用には、別途ライセンスが必要です。
+- BellTeam本体のソースコードはMITライセンスです。サーバーに同梱するLatticeはPolyForm Noncommercial 1.0.0で、非商用の利用は無料です。BellTeamの購読中は、BellTeamの一部として業務にも使えます（`diagrams/action.yml` による CI 上の `diagrams` PR チェック実行を含みます）。それ以外の商用利用には、別途ライセンスが必要です。
 - ソースコードは公開されており、一般配布の Docker イメージ（`ghcr.io/kitepon/bellteam-server`）と設置用ファイルは未認証で取得できる。
 - Android 版は Google Play で公開中、Windows 版（`windows-app`）・Linux 版（`linux-app`）は GitHub Releases / 公式サイトで公開中、Apple 版（iPhone / iPad / Mac Catalyst）は TestFlight 配布および App Store 審査・公開手順に沿って運用する（ストア設定の詳細は [subscription-setup.json](subscription-setup.json) を参照）。

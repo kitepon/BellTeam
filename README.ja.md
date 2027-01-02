@@ -13,7 +13,7 @@
 
 [製品紹介](https://bellteam.kitepon.dev/) · [最短3ステップ導入](#最短3ステップで始める) · [サーバー導入ガイド](docs/server-installation.md) · [初回設定と追加機能](docs/onboarding.md) · [現行設計](docs/current-design.md) · [ドキュメント索引](docs/README.md) · [MIT License（ソースコード）](LICENSE) · [第三者ライセンス表示](THIRD_PARTY_NOTICES.md)
 
-BellTeam本体のソースコードはMITライセンスです。サーバーに同梱するLatticeはPolyForm Noncommercial 1.0.0で、非商用の利用は無料です。BellTeamの購読中は、BellTeamの一部として業務にも使えます。それ以外の商用利用には、別途ライセンスが必要です。
+BellTeam本体のソースコードはMITライセンスです。サーバーに同梱するLatticeはPolyForm Noncommercial 1.0.0で、非商用の利用は無料です。BellTeamの購読中は、BellTeamの一部として業務にも使えます（`diagrams/action.yml` による CI 上の `diagrams` PR チェック実行を含みます）。それ以外の商用利用には、別途ライセンスが必要です。
 
 **自分のマシンと自分のAI契約で自律連携するAIチームを動かし、スマホ・タブレット・PCのネイティブアプリから会話・コード編集・ライブブラウザ引き継ぎ・決裁までまとめて監督できます。**
 
