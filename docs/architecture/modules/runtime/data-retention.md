@@ -15,7 +15,7 @@ Flows: dynamic view `runtime_retention_run`, `runtime_retention_codex`, `runtime
 
 ```json
 { "version": 1, "mode": "delete | move", "destination": null,
-  "days": { "chat": 90, "workdirs": 14, "transcripts": 30, "projects": 14, "lattice": 30 } }
+  "days": { "chat": 90, "workdirs": 14, "transcripts": 30, "projects": 14, "lattice": 30, "throughline": 7 } }
 ```
 
 - `delete` is the default on every install, new or existing; no file means the defaults. The release notes say so. Days: 7, 14, 30, 90, 180, 365 or never.
@@ -59,6 +59,7 @@ Each kind implements `list(before, mode)`, `export(item)` and `remove(item, dige
 - Item: one folder `bots/<id>/work/<name>` with everything in it, unpushed and untracked files included. Move mode only; delete mode never touches it.
 - Past the period: no file inside changed for it.
 - In use, so kept: a process has its working directory, an open file or a command-line path inside; it is a linked git worktree or has linked worktrees; another repository borrows its objects (`objects/info/alternates`, at any depth); its path is in the Bot's `env.sh`, `setup.sh` or an active command schedule.
+- `work/clone-out` is a container; each folder in it is an item of its own, see [clone deliverables](#workdirs-clone-deliverables).
 - Remove: rename to `work/.retention-removing-<name>`, repeat the in-use checks and compare path, size, mtime, mode and link target with what was sent, then delete; a difference renames it back. If `work/<name>` has been made again, the old folder stays as `work/<name>.retention-kept` and is reported. A restart repeats this step.
 - The seat learns it from `work/<name>.moved.md` (when, where, size, unpushed branches, how to call it back); `docs/bot-environment.md` says the same once.
 - `restore_work_folder(name)` (BellTeam MCP, own folders only): fetch, check the digest, unpack. It never overwrites an existing folder, touches the folder so the period starts again, and removes the note.
@@ -67,8 +68,8 @@ Each kind implements `list(before, mode)`, `export(item)` and `remove(item, dige
 
 | Kind | Owner | Item and in-use rule |
 | --- | --- | --- |
-| `transcripts` (30) | runtime | one session, Codex family, Antigravity family or OpenCode family. Kept: used by a running, hibernated or vanished seat (aiterm list; an unreadable record removes nothing), or not started by BellTeam (recorded working folder outside the BellTeam root, or none). Antigravity: `agy conversations clean --yes <id>`, then `brain/<id>/.system_generated`; generated media stays. Codex: one item is a whole family, see [Codex family](#codex-family). Claude: the folder `<session>/` belongs to the item; when BellTeam must keep sessions longer than Claude does (move mode, or days over 30) it sets `cleanupPeriodDays` and puts the previous value back afterwards. Built (`src/retention/transcripts.mjs`, `transcripts-seat.mjs`): the seat list is `pty_list` with `include: ['vanished']`, and a non-empty or missing `unreadable_sessions` removes nothing; the records are those under the shared HOME of this server; the period counts from the newest file of the item, judged again before removing; an Antigravity family is a conversation and its child conversations, its folder the parent's workspace; "keeping longer" is set as `cleanupPeriodDays: 36500` in `~/.claude/settings.json` by `prepare` (so also when the destination is down or the kind is `never`), the previous value recorded beside it, and a value someone else wrote meanwhile is left. A moved record has no restore tool; its `tar.zst` holds the paths relative to HOME. |
-| `projects` (14) | runtime | deleted without a copy in both modes (rebuilt by tools): `node_modules`, `target`, `.venv`, `.next` beside their manifest, ignored and untracked, project unchanged, no process inside; `bots/<id>/.cache/{npm,pip,uv,go-build}` unchanged and no process inside. No other `.cache` folder. Built (`src/retention/projects.mjs`, `projects-seat.mjs`): looked for under `bots/<id>/work`; the project is the enclosing git repository (outside one nothing is taken), unchanged by its file times with the rebuildable folders left out; manifests are `package.json`, `Cargo.toml` / `pom.xml`, `pyproject.toml` / `requirements.txt` / `setup.py` / `Pipfile`; everything is judged again directly before deleting. |
+| `transcripts` (30) | runtime | one session, Codex family, Antigravity family, OpenCode family or [Grok family](#transcripts-grok-sessions). Kept: used by a running, hibernated or vanished seat (aiterm list; an unreadable record removes nothing), or not started by BellTeam (recorded working folder outside the BellTeam root, or none). Antigravity: `agy conversations clean --yes <id>`, then `brain/<id>/.system_generated`; generated media stays. Codex: one item is a whole family, see [Codex family](#codex-family). Claude: the folder `<session>/` belongs to the item; when BellTeam must keep sessions longer than Claude does (move mode, or days over 30) it sets `cleanupPeriodDays` and puts the previous value back afterwards. Built (`src/retention/transcripts.mjs`, `transcripts-seat.mjs`): the seat list is `pty_list` with `include: ['vanished']`, and a non-empty or missing `unreadable_sessions` removes nothing; the records are those under the shared HOME of this server; the period counts from the newest file of the item, judged again before removing; an Antigravity family is a conversation and its child conversations, its folder the parent's workspace; "keeping longer" is set as `cleanupPeriodDays: 36500` in `~/.claude/settings.json` by `prepare` (so also when the destination is down or the kind is `never`), the previous value recorded beside it, and a value someone else wrote meanwhile is left. A moved record has no restore tool; its `tar.zst` holds the paths relative to HOME. |
+| `projects` (14) | runtime | deleted without a copy in both modes (rebuilt by tools): `node_modules`, `target`, `.venv`, `.next` beside their manifest, ignored and untracked, project unchanged, no process inside; `bots/<id>/.cache/{npm,pip,uv,go-build,nuget,puppeteer}` unchanged and no process inside. No other `.cache` folder. Built (`src/retention/projects.mjs`, `projects-seat.mjs`): looked for under the whole `bots/<id>/`, see [projects](#projects-the-whole-bot-project); the project is the enclosing git repository (outside one nothing is taken), unchanged by its file times with the rebuildable folders left out; manifests are `package.json`, `Cargo.toml` / `pom.xml`, `pyproject.toml` / `requirements.txt` / `setup.py` / `Pipfile`; everything is judged again directly before deleting. |
 | `audit` | auth-mediation (Rai) | copy closed request day files before the module's own 90-day expiry; nothing else changes. Built (`src/retention/audit.mjs`, parent-only port of [auth-mediation](../auth-mediation/README.md)): `moveOnly`, no policy day, `list` ignores the period, `archived` is not counted as moved. It is the one exception to "nothing is deleted": if copying keeps failing, the 90-day expiry removes the file without a copy |
 | `lattice` (30) | Lattice (module port), runtime (adapter) | finished archived plans; see [lattice](#lattice-archived-plans) |
 
@@ -138,6 +139,86 @@ The run reads the policy again before each kind, so a `never` saved during a lon
 - Release floor: before the release that lists the kind, the lattice module and the Body's built-in Lattice are 0.140.0 or later and Flora has confirmed that every seat runs it; after the first removal neither ever goes below 0.140.0.
 
 `throughline.db` is not in scope: it is the memory that remains.
+
+## Added 2027-01-02
+
+Chart `feat-retention-10yr-20270102`. Owner rulings 2027-01-02: Throughline's detail records get a retention period with a 7-day default; all of it stays under `Settings > 古いデータ`. Existing defaults (chat 90, workdirs 14, transcripts 30, projects 14, lattice 30) do not change. Built (`src/retention/throughline.mjs`, `transcripts-seat.mjs`, `projects-seat.mjs`, `work-folders-seat.mjs`).
+
+Measured on main-server 2027-01-02: Throughline `throughline.db` 16 GiB; Codex `thread_history_1.sqlite` 4.8 GiB with 90% free pages (`auto_vacuum=2`); `~/.grok/sessions` 369 MiB; rebuildable folders outside `work/` about 3.5 GiB.
+
+### throughline (new kind, 7)
+
+Owner of the data: Throughline. BellTeam only calls its CLI; it never opens or writes Throughline files.
+
+| Item | Contract |
+| --- | --- |
+| Policy | `days.throughline`, default `7`, periods `7, 14, 30, 90, 180, 365, never`. A saved policy without it reads as 7, so it acts on every install from the first release that carries it. |
+| Copy | none (`noCopy`), in `move` mode too. The deletion is final. |
+| Call | `createThroughlineRunner({ root, seatCommands: true })` (UID 1000, the server's own binary; `THROUGHLINE_HOME` already passes `seat-exec`): `storage prune --days <N> --json`. |
+| Reply | exit 0 with `schema: "throughline.storage_prune.v1"` counts as one removal. Anything else is a failed item (`RETENTION_THROUGHLINE_PRUNE_FAILED`, stderr logged) and the next daily run calls again. No other field of the reply is used. |
+| Time limit | 2 hours (`AbortSignal`), for the first `VACUUM` of 16 GiB. It protects the later daily runs from one hung call; an interrupted `VACUUM` leaves the database as it was. |
+| Order | last kind of the run, so the first long call delays no other kind. |
+| Period handed over | `run.mjs` adds `days` to the arguments of `remove`; the owner has one item, `shared`. |
+
+- What is deleted and kept is Throughline's contract (chart `throughline/storage-retention-compaction-20270102`). `storage prune` is in Throughline 0.32.0 and later; the image installs `throughline@latest` without a build cache, so a new Body carries it. A selected older Throughline fails the item and deletes nothing.
+- As for every kind: a `move` destination that is not usable stops the whole run, this kind included.
+- Rolling the Body back: an older Body refuses a saved policy with an unknown kind (`policy_unreadable`), so its run deletes nothing until the newer Body returns.
+
+### transcripts: Grok sessions
+
+- Record: `~/.grok/sessions/<encoded cwd>/<id>/`; the recorded folder is `info.cwd` of `summary.json`, the age the newest file.
+- One item is a family: a session with every session named under its `subagents/`, through all levels (they are their own session folders). Kept when any member is held by a seat, any recorded folder is outside the BellTeam root, any member is newer than the period, or a member cannot be read. While a Grok seat has no reported `vendor_session_id`, no Grok session is listed.
+- `move` copies the members' folders. Removal judges the family again, then runs `grok sessions delete <id>`, parents first. A folder still there afterwards is a failure (`GROK_DELETE_FAILED`).
+- Measured with grok 1.0.122 on a scratch `GROK_HOME` (2027-01-02): deleting a parent leaves its subagents' folders, and deleting a subagent's session answers `Session '<id>' not found.` with exit 0 and removes nothing. Only a folder Grok disowns with that answer is removed by BellTeam itself (unofficial adapter). `session_search.sqlite` is not touched.
+- `~/.grok/downloads` and `runtime` are programs, not records: not touched.
+
+### transcripts: Codex history database compaction
+
+Codex has no command for this, so this is an unofficial adapter, confined to `transcripts-seat.mjs`, as the seat user.
+
+- Target: the `thread_history_N.sqlite` the CLI opens (same lookup as [Codex family](#codex-family)), only when `auto_vacuum` is 2 (incremental).
+- Action: `PRAGMA incremental_vacuum(4096)` in steps (`busy_timeout` 1.5 s) until no free page is left, then a passive WAL checkpoint. No row and no schema changes; no full `VACUUM`.
+- `SQLITE_BUSY` ends the attempt; the next run goes on. Any other error is reported for `transcripts` and does not stop the run.
+- It runs in `prepare`, so also when the period is `never`: nothing is removed by it.
+
+### projects: the whole Bot project
+
+- Searched: all of `bots/<id>/`, not only `work/`. Never entered: `environment/`, `integrations/`, `docs/`, `assets/`, `.local/`, `.git`, `work/.clones` and any folder holding `.bellteam-clone` (seat-clones owns them).
+- `integrations/` is left out as a whole: a tool that is not running now cannot be told from a retired one, and removing its `node_modules` stops the tool.
+- The rest of the rule is unchanged (manifest beside it, ignored and untracked, unchanged for the period, no process inside, judged again before deleting). One addition: where the enclosing repository is the Bot project itself, the "project" that must be unchanged and idle is the folder holding the manifest, because the Bot's own records change every day; a manifest in the Bot project root itself keeps its folder.
+- Caches under `bots/<id>/.cache/`: `npm`, `pip`, `uv`, `go-build`, `nuget`, `puppeteer`. A Puppeteer browser does not come back by itself: `npx puppeteer browsers install` (to be written in `docs/bot-environment.md`).
+
+### workdirs: clone deliverables
+
+`work/clone-out` holds one folder per finished clone (`work/clone-out/<cloneId>/`, [seat-clones](../seat-clones/README.md)): about 7.6 GiB on 2027-01-02. It is a container whose time moves with every new clone, so as one work folder it would never age.
+
+- `work/clone-out` itself is never an item. Each `work/clone-out/<cloneId>/` directory is one, named `clone-out#<cloneId>` (item id, place at the destination, and the `name` for `restore_work_folder`; the note `work/clone-out/<cloneId>.moved.md` says that name).
+- Kept while `work/.clones/<cloneId>` exists: that clone may still write there.
+- Otherwise the `workdirs` rules as they are: move mode only, age by the newest file inside, the same in-use checks (path mentions use `work/clone-out/<cloneId>`), copy checked before removal.
+- Done evidence cites paths under this folder: after the move the note beside the old place says how to call it back.
+
+### Settings contract (agreed with Princess, 2027-01-02)
+
+HTTP is unchanged: `days` gains the key `throughline`. The apps group the kinds by what the chosen mode does to the data:
+
+| Chosen mode | Group (ja / en) | Kinds |
+| --- | --- | --- |
+| move | 保存先へ移すもの / Moved to your storage | `chat`, `workdirs`, `transcripts`, `lattice` |
+| move | コピーせずに消すもの / Deleted without a copy | `projects`, `throughline` |
+| delete | 消すもの / Deleted | `chat`, `transcripts`, `lattice`, `projects`, `throughline` |
+| delete | 対象外（消しません） / Not deleted | `workdirs`, its picker disabled; the saved `days.workdirs` is still sent on save |
+
+| Where | Japanese | English |
+| --- | --- | --- |
+| move mode, top note (replaces 「ダウンロードしたライブラリと生成物はコピーせずに消します。」) | 「コピーせずに消すもの」は保存先へ移さず削除します。 | Items under "Deleted without a copy" are deleted without copying to your storage. |
+| `workdirs`, delete mode | 「消す」を選んでいる間は、作業フォルダには手を付けません。 | While "delete" is chosen, work folders are left alone. |
+| `projects` label and note | ダウンロードしたライブラリと生成物 ／ また作れるので、控えは取りません。 | Downloaded libraries and build output / They can be made again, so no copy is kept. |
+| `throughline` label | AIの作業記憶（Throughline） | AI working-session records (Throughline) |
+| `throughline` note, red (danger) in both modes, contrast at least 4.5:1 on the card background (WCAG) | 退避せずに消します。期間を過ぎた古い作業セッションの記録（やり取りの本文・要約・道具の入出力・控え）をまとめて消します。進行中のセッション、BellTeamの会話画面の履歴、長期メモリ・ナレッジは残ります。 | Deleted without copying. Finished working-session records older than the period (conversation text, summaries, tool input/output, and raw transcript copies) are deleted together. Active sessions, BellTeam chat history, and long-term memories and knowledge stay. |
+
+- The `throughline` note states what Throughline's audited prune deletes (whole finished sessions); if that changes, this text changes with it.
+- Released apps: Apple shows only the kinds it knows and sends the rest back unchanged; Windows and Linux show a row labelled `throughline`. Neither loses the saved value.
+- Release notes name the kind, 7 days, that deletion is final and where to change it. Poli is told before the release.
 
 ## Destinations
 

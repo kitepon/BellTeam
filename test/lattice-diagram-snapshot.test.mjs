@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { chmod, mkdir, mkdtemp, readdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -7,7 +8,7 @@ import test from 'node:test'
 import { createCodeCharts } from '../src/lattice/code-chart.mjs'
 import { createLatticeCore } from '../src/lattice/core.mjs'
 import { latticeRunReads, validateLatticeResult } from '../src/lattice-protocol.mjs'
-import { createDiagramSnapshots, readSnapshot, sweepBundles } from '../src/lattice/diagram-snapshot.mjs'
+import { createDiagramSnapshots, gcDiagramStores, readSnapshot, sweepBundles } from '../src/lattice/diagram-snapshot.mjs'
 
 const snapshot = (repo, commit, news = [0]) => JSON.stringify({ schema: 'diagrams.snapshot.v1', repository: repo, commit: commit.repeat(40),
   modules: [{ id: 'a', botId: 'bot-aaaaaaaa' }, { id: 'b', botId: 'bot-bbbbbbbb' }, { id: 'apple', botId: '' }],
@@ -393,4 +394,23 @@ test('sweepBundles removes only old bundle leftovers', async t => {
   assert.equal(existsSync(join(dir, 'a.bundle')), true, 'a live bundle stays')
   await sweepBundles(dir, { now: Date.now() + 7200000 })
   assert.deepEqual(await readdir(dir), ['keep.txt'])
+})
+
+test('gcDiagramStores repacks each store without losing unreachable commits, once per period', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'store-gc-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const store = join(root, 'o', 'r.git')
+  const git = (...args) => execFileSync('git', ['--git-dir', store, '-c', 'user.name=t', '-c', 'user.email=t@localhost', ...args], { encoding: 'utf8', input: '' }).trim()
+  execFileSync('git', ['init', '-q', '--bare', store])
+  const tree = git('mktree')
+  const kept = git('commit-tree', tree, '-m', 'kept')
+  git('update-ref', 'refs/remotes/origin/main', kept)
+  const dropped = git('commit-tree', tree, '-m', 'unreachable')
+  await gcDiagramStores(root)
+  assert.ok((await readdir(join(store, 'objects', 'pack'))).some(name => name.endsWith('.pack')), 'packed')
+  assert.equal(git('cat-file', '-t', dropped), 'commit')
+  assert.equal(existsSync(join(store, 'refs', 'remotes', 'origin', 'main')), true, 'refs are left alone')
+  const loose = git('commit-tree', tree, '-m', 'later')
+  await gcDiagramStores(root)
+  assert.equal(existsSync(join(store, 'objects', loose.slice(0, 2), loose.slice(2))), true, 'not run again within the period')
 })

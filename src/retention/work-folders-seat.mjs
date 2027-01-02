@@ -3,12 +3,21 @@
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { lstat, mkdir, mkdtemp, readdir, readFile, readlink, rename, rm, utimes, writeFile } from 'node:fs/promises'
-import { dirname, join, resolve, sep } from 'node:path'
+import { basename, dirname, join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 
 export const FOLDER_NAME = /^(?!\.)[A-Za-z0-9._#-]{1,150}$/u
 const REMOVING = '.retention-removing-', DELETING = '.retention-deleting-', RESTORING = '.retention-restoring-', KEPT = '.retention-kept'
+// Finished clones leave their deliverables in work/clone-out/<cloneId>/. The container's time moves with every new clone,
+// so it is never an item itself; each folder in it is one, named clone-out#<cloneId>.
+const CLONE_OUT = 'clone-out', CLONE = CLONE_OUT + '#'
+export function folderPath(name) {
+  if (!name.startsWith(CLONE)) return name
+  const id = name.slice(CLONE.length)
+  if (!FOLDER_NAME.test(id)) throw new Error('RETENTION_NAME_INVALID')
+  return join(CLONE_OUT, id)
+}
 const git = promisify(execFile)
 const absent = error => { if (error.code === 'ENOENT') return null; throw error }
 const inside = (path, folder) => path === folder || path.startsWith(folder + sep)
@@ -91,9 +100,11 @@ const tops = ({ bots, shared }) => [...bots.map(bot => bot.project), shared]
 
 // `at` is where the folder is now (renamed while it is being removed); `folder` is the path others know it by.
 async function inUse(request, bot, name, at, state, borrowed) {
-  const folder = join(bot.project, 'work', name)
+  const path = folderPath(name), folder = join(bot.project, 'work', path)
+  // The clone that still has its workspace writes there.
+  if (name.startsWith(CLONE) && await exists(join(bot.project, 'work/.clones', basename(path)))) return true
   return state.linked || borrowed.some(([from, to]) => inside(to, folder) && !inside(from, at) && !inside(from, folder))
-    || await processUses(at) || await mentioned(request, bot, name, folder)
+    || await processUses(at) || await mentioned(request, bot, path, folder)
 }
 
 async function putBack(work, from, name) {
@@ -115,20 +126,22 @@ const operations = {
     const items = []
     for (const bot of request.bots) {
       const work = join(bot.project, 'work')
-      await recover(work, await readdir(work).catch(absent) ?? [])
-      for (const entry of await readdir(work, { withFileTypes: true }).catch(absent) ?? []) {
-        if (!entry.isDirectory() || !FOLDER_NAME.test(entry.name) || entry.name.endsWith(KEPT)) continue
-        const folder = join(work, entry.name)
-        try {
-          const state = await inspect(folder)
-          if (state.latest < request.before && !await inUse(request, bot, entry.name, folder, state, borrowed)) items.push({ botId: bot.id, name: entry.name })
-        } catch { /* a folder that cannot be read completely is kept */ }
+      for (const [parent, prefix] of [[work, ''], [join(work, CLONE_OUT), CLONE]]) {
+        await recover(parent, await readdir(parent).catch(absent) ?? [])
+        for (const entry of await readdir(parent, { withFileTypes: true }).catch(absent) ?? []) {
+          if (!entry.isDirectory() || !FOLDER_NAME.test(entry.name) || entry.name.endsWith(KEPT) || (!prefix && entry.name === CLONE_OUT)) continue
+          const folder = join(parent, entry.name), name = prefix + entry.name
+          try {
+            const state = await inspect(folder)
+            if (state.latest < request.before && !await inUse(request, bot, name, folder, state, borrowed)) items.push({ botId: bot.id, name })
+          } catch { /* a folder that cannot be read completely is kept */ }
+        }
       }
     }
     return { items }
   },
   async describe({ bot, name }) {
-    const folder = join(bot.project, 'work', name)
+    const folder = join(bot.project, 'work', folderPath(name))
     const { proof, bytes } = await inspect(folder)
     const branches = []
     if (await exists(join(folder, '.git'))) {
@@ -142,16 +155,16 @@ const operations = {
   },
   async remove(request) {
     const { bot, name, proof, note } = request
-    const work = join(bot.project, 'work'), folder = join(work, name), held = join(work, REMOVING + name)
+    const folder = join(bot.project, 'work', folderPath(name)), parent = dirname(folder), base = basename(folder), held = join(parent, REMOVING + base)
     if (!await exists(folder)) return { outcome: 'gone' }
     await rename(folder, held)
     let verified = false
     try {
       const state = await inspect(held)
       verified = state.proof === proof && !await inUse(request, bot, name, held, state, await borrowings(tops(request)))
-    } finally { if (!verified) await putBack(work, held, name) }
+    } finally { if (!verified) await putBack(parent, held, base) }
     if (!verified) return { outcome: 'changed' }
-    const doomed = join(work, DELETING + name)
+    const doomed = join(parent, DELETING + base)
     await rename(held, doomed)
     await writeFile(folder + '.moved.md', note)
     await rm(doomed, { recursive: true, force: true })
@@ -159,14 +172,15 @@ const operations = {
   },
   async restoreBegin({ bot, name }) {
     const work = join(bot.project, 'work')
-    if (await exists(join(work, name))) return { exists: true }
+    if (await exists(join(work, folderPath(name)))) return { exists: true }
     await mkdir(work, { recursive: true })
     return { temporary: await mkdtemp(join(work, RESTORING)) }
   },
   async restoreCommit({ bot, name, temporary }) {
-    const folder = join(bot.project, 'work', name)
+    const folder = join(bot.project, 'work', folderPath(name))
     if (await exists(folder)) { await rm(temporary, { recursive: true, force: true }); return { exists: true } }
-    await rename(join(temporary, name), folder)
+    await mkdir(dirname(folder), { recursive: true })
+    await rename(join(temporary, basename(folder)), folder)
     const now = new Date()
     await utimes(folder, now, now) // the period starts again
     await rm(temporary, { recursive: true, force: true })

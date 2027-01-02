@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
 import { createServer, request } from 'node:http'
 import { networkInterfaces, tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -225,4 +225,63 @@ for (const allowed of [false, true]) test(`sc-peer-${allowed ? 'allowed' : 'refu
   // SEC-359: the socket directory keeps seats out even when the group change is refused (this test is not in group 1001); the entrypoint grants that group.
   if (process.platform !== 'win32') assert.equal(statSync(join(dir, 'run')).mode & 0o777, 0o750)
   assert.match(readFileSync(join(root, 'distribution/browser-sidecar/entrypoint.sh'), 'utf8'), /setpriv --reuid=1002 --regid=1002 --groups=1001 /u)
+})
+
+test('sc-prune sc-disk-cache-flag over budget the stopped slots used longest ago lose only their rebuildable directories; a running slot and symlink targets stay', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'sidecar-prune-'))
+  const bin = join(dir, 'bin'); mkdirSync(bin)
+  const profiles = join(dir, 'profiles'), outside = join(dir, 'outside')
+  writeFileSync(join(bin, 'Xvfb'), FAKE_XVFB); chmodSync(join(bin, 'Xvfb'), 0o755)
+  writeFileSync(join(bin, 'chromium'), `#!/usr/bin/env node
+import { createServer } from 'node:http'
+import { existsSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+const dataDir = process.argv.find(a => a.startsWith('--user-data-dir=')).slice(16)
+writeFileSync(join(dataDir, 'argv.json'), JSON.stringify(process.argv))
+writeFileSync(join(dataDir, 'cache-at-start'), String(existsSync(join(dataDir, 'Default/Cache'))))
+const server = createServer((req, res) => res.end(JSON.stringify({ webSocketDebuggerUrl: 'ws://127.0.0.1:' + server.address().port + '/devtools/browser/fake' })))
+server.listen(0, '127.0.0.1', () => writeFileSync(join(dataDir, 'DevToolsActivePort'), server.address().port + '\\n'))
+${EXIT_WITH_LAUNCHER}
+`); chmodSync(join(bin, 'chromium'), 0o755)
+  const put = path => { mkdirSync(join(path, '..'), { recursive: true }); writeFileSync(path, Buffer.alloc(40_000, 1)) }
+  const rebuildable = ['Default/Cache/data', 'Default/Code Cache/js/data', 'component_crx_cache/data', 'WasmTtsEngine/data', 'OnDeviceHeadSuggestModel/data']
+  const kept = ['Default/Cookies', 'Default/Local Storage/data', 'Default/Service Worker/data', 'CertificateRevocation/data']
+  const used = { oldest: 3000, middle: 2000, newest: 1000 } // seconds ago
+  for (const [slot, ago] of Object.entries(used)) {
+    for (const name of [...rebuildable, ...kept]) put(join(profiles, slot, name))
+    const at = new Date(Date.now() - ago * 1000); utimesSync(join(profiles, slot), at, at)
+  }
+  put(join(outside, 'Cache/data'))
+  mkdirSync(join(profiles, 'linked')); symlinkSync(outside, join(profiles, 'linked', 'Default'))
+  // Enough files that the first removal is still under way when the ensure below arrives.
+  const slow = join(profiles, 'slow/Default/Cache'); mkdirSync(slow, { recursive: true })
+  for (let i = 0; i < 20_000; i++) writeFileSync(join(slow, 'f' + i), 'x')
+  utimesSync(join(profiles, 'slow'), new Date(Date.now() - 4_000_000), new Date(Date.now() - 4_000_000))
+  const oldestMtime = statSync(join(profiles, 'oldest')).mtimeMs
+  const port = await freePort()
+  const launcher = spawn(process.execPath, [join(root, 'distribution/browser-sidecar/launcher.mjs')], { stdio: 'ignore', env: {
+    PATH: bin + ':' + process.env.PATH, CHROMIUM_BIN: join(bin, 'chromium'), BELLTEAM_BROWSER_PROFILES: profiles, BELLTEAM_BROWSER_SOCKET: join(dir, 'run/sidecar.sock'), BELLTEAM_BROWSER_LISTEN: '127.0.0.1:' + port,
+    BELLTEAM_BROWSER_CACHE_BUDGET_BYTES: '300000', BELLTEAM_BROWSER_PRUNE_INTERVAL_MS: '200', ...(process.platform === 'linux' ? {} : { BELLTEAM_BROWSER_CDP_SOURCE: '127.0.0.1' }) } })
+  t.after(() => launcher.kill('SIGKILL'))
+  const has = (slot, names) => names.map(name => existsSync(join(profiles, slot, name)))
+  const all = (names, value) => names.map(() => value)
+  const ensure = profileSlot => fetch('http://127.0.0.1:' + port + '/v1/profiles/ensure', { method: 'POST', body: JSON.stringify({ profileSlot }) })
+  for (let i = 0; i < 200; i++) { try { if ((await fetch('http://127.0.0.1:' + port + '/healthz')).ok) break } catch {} await new Promise(r => setTimeout(r, 20)) }
+  for (let i = 0; i < 2000 && existsSync(slow) && readdirSync(slow).length === 20_000; i++) await new Promise(r => setTimeout(r, 5))
+  assert.equal((await ensure('slow')).status, 200)
+  assert.equal(readFileSync(join(profiles, 'slow/cache-at-start'), 'utf8'), 'false') // Chromium started only after the removal ended
+  // One slot holds five 40 kB files, so a budget of 300 kB keeps exactly the newest one.
+  for (let i = 0; i < 50 && existsSync(join(profiles, 'middle/Default/Cache')); i++) await new Promise(r => setTimeout(r, 100))
+  assert.deepEqual(has('oldest', rebuildable), all(rebuildable, false))
+  assert.deepEqual(has('middle', rebuildable), all(rebuildable, false))
+  assert.deepEqual(has('newest', rebuildable), all(rebuildable, true))
+  for (const slot of Object.keys(used)) assert.deepEqual(has(slot, kept), all(kept, true))
+  assert.equal(statSync(join(profiles, 'oldest')).mtimeMs, oldestMtime) // last use survives the removal
+  assert.equal(existsSync(join(outside, 'Cache/data')), true)
+  const res = await ensure('oldest')
+  assert.equal(res.status, 200) // a pruned slot starts again
+  assert.ok(JSON.parse(readFileSync(join(profiles, 'oldest/argv.json'), 'utf8')).includes('--disk-cache-size=209715200'))
+  for (let i = 0; i < 20; i++) put(join(profiles, 'oldest', 'Default/Cache', 'f' + i))
+  await new Promise(r => setTimeout(r, 600))
+  assert.equal(existsSync(join(profiles, 'oldest/Default/Cache/f0')), true) // running: never touched
 })

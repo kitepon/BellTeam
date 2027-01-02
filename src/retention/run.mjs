@@ -7,7 +7,8 @@
 //   prepare(policy)                            optional; called by every run, before the destination is asked
 //   list({ before, mode, failed })             [{ item_id }] past the period and safe to remove; failed(item, error) reports a part it could not list
 //   export(item_id)                            { name, stream, proof }; proof is whatever remove() needs to see that the source is unchanged
-//   remove(item_id, { mode, before, proof, stored })   'removed' | 'gone' | 'changed'; 'changed' removes nothing
+//   remove(item_id, { mode, before, days, proof, stored })   'removed' | 'gone' | 'changed'; 'changed' removes nothing
+//   close()                                    optional; the Body is stopping, end a call still running
 //
 // Destination port; a failure in any of these is a destination error and stops the run:
 //   state()                                    { ready: true } | { ready: false, reason }
@@ -121,7 +122,7 @@ export function createRetention({ root, owners = [], destinations = {}, notify =
             if (!SEGMENT.test(itemId)) throw new Error('RETENTION_ITEM_INVALID')
             const copy = destination && !owner.noCopy ? { ...await copyAndCheck(owner, destination, itemId), destination: policy.destination } : {}
             if (closed()) break
-            const outcome = await owner.remove(itemId, { mode: policy.mode, before, ...copy })
+            const outcome = await owner.remove(itemId, { mode: policy.mode, before, days, ...copy })
             if (outcome === 'removed') result[copy.stored ? 'moved' : 'removed'] += 1
           } catch (error) {
             if (error instanceof DestinationError) throw error
@@ -169,6 +170,7 @@ export function createRetention({ root, owners = [], destinations = {}, notify =
     async close() {
       advance('CLOSE')
       clearInterval(timer)
+      for (const owner of owners) owner.close?.()
       if (!running) return
       // shortcut: a step stuck at a destination is left after 5 s so the Body stop goes on (it removes and writes nothing afterwards); abort the stream itself if that ever matters.
       let bound

@@ -19,6 +19,20 @@
               "type": "hold"
             }
           ]
+        },
+        "PRUNE": {
+          "target": "pruning"
+        }
+      }
+    },
+    "pruning": {
+      "tags": [
+        "open-ended"
+      ],
+      "description": "the caches of a stopped slot are being removed; ends with PRUNED, removed or not, and an ensure waits for it",
+      "on": {
+        "PRUNED": {
+          "target": "absent"
         }
       }
     },

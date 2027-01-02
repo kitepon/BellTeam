@@ -13,6 +13,7 @@ export const IDLE_STANDBY_MS = Number(Object.keys(machine.states.standby.after)[
 const STANDBY_TIMER = { state: `${machine.id}.standby`, delay: IDLE_STANDBY_MS }
 const RETRY_MS = [5, 15, 60].map(minutes => minutes * 60_000)
 const RETENTION_MS = 24 * 60 * 60_000
+const SWEEP_EVERY_MS = 24 * 60 * 60_000
 // AGAIN_MIN of the nudge: how long a clone that took nothing keeps the same tasks from counting again.
 const BACKOFF_MS = [1, 5, 15].map(minutes => minutes * 60_000)
 const UNCONFIRMED_MS = 10 * 60_000
@@ -873,7 +874,9 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       : record.outcome === 'merged' ? `Merged ${record.branch} ${record.head} into ${record.target}.`
         : `Left on branch ${record.on ?? record.branch} ${record.head}${record.outcome === 'conflict' ? ` (conflicts with ${record.target})` : ''}${whyLeft(clone, record)}.`),
     clone.manifest ? `Deliverables: ${outFolder(clone)} (if any).` : '',
-    clone.result?.retained ? `Folder retained, remove it after taking the files: ${clone.cloneDir}` : '',
+    clone.state !== 'kept' && clone.manifest && workspace.keepsFolder(clone.manifest) ? `Folder retained (repositories or unreadable worktrees inside), remove them after taking the files: ${clone.cloneDir}` : '',
+    clone.state !== 'kept' && clone.manifest && !workspace.keepsFolder(clone.manifest) && workspace.looseFiles(clone.manifest).length
+      ? `Loose files of the folder move to ${pathIn(clone.bot, outFolder(clone), 'left')}.` : '',
     clone.bot.terminalId
       ? `Record: throughline detail --clone ${clone.cloneId} --bot ${clone.botId} on the server, or throughline detail --clone ${clone.cloneId} in ${clone.bot.projectRoot} on the terminal.`
       : `Record: throughline detail --clone ${clone.cloneId}`,
@@ -1149,7 +1152,14 @@ export async function createCloneManager({ stateFile, members, lattice, executio
       const { state } = await execution.cloneStatus(target(clone))
       if (state === 'unknown') return
       if (state !== 'absent') return execution.stopClone(target(clone), { force: true })
-      await files(clone, 'cleanup', { retain: clone.result?.retained === true })
+      const answer = await files(clone, 'reclaim')
+      // A folder the manifest did not predict to stay: the note written at integrate did not say so.
+      if (answer?.removed === false && !(clone.manifest && workspace.keepsFolder(clone.manifest))) {
+        for (const taskKey of [...keysOf(clone), ...clone.dropped]) {
+          try { await lattice.taskNote({ botId: clone.botId, taskKey, text: `Clone ${clone.number} (${clone.cloneId}) folder retained, ${answer.reason}: ${clone.cloneDir}` }) }
+          catch (error) { if (error.permanent !== true) throw error }
+        }
+      }
       return move(clone, 'CLEANED')
     }
     if (clone.state === 'cleaned' && now() - clone.closedAt >= RETENTION_MS) delete data.clones[clone.cloneId]
@@ -1162,7 +1172,36 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     barred.delete(botId)
   }
 
+  // Folders no record of any state owns (README §12.4). Runs beside the sweep lock; one folder at a time.
+  let sweptAt = -Infinity, sweeping = null, reclaiming = null, draining = false
+  const sweepOrphans = async () => {
+    for (const { botId, cloneId } of await workspace.list()) {
+      if (draining) return
+      // Named protection: data loss. A record, a live seat or a Bot being removed leaves the folder alone.
+      const owned = () => barred.has(botId) || Boolean(data.clones[cloneId])
+      if (owned()) continue
+      const done = (async () => {
+        const bot = await members.bot(botId)
+        if (!bot || bot.terminalId) return
+        const seat = { bot: { id: bot.id, project: bot.project, harness: bot.harness }, cloneId, sessionName: cloneSessionName(botId, cloneId) }
+        if ((await execution.cloneStatus(seat)).state !== 'absent' || owned()) return
+        const answer = await workspace.reclaim(join(bot.project, 'work', '.clones', cloneId))
+        if (answer?.removed === false) log('reclaim kept', cloneId, answer.reason)
+      })().catch(error => log('reclaim', cloneId, error))
+      reclaiming = { botId, done }
+      await done
+      reclaiming = null
+    }
+  }
+  const sweepIfDue = () => {
+    if (sweeping || draining || now() - sweptAt < SWEEP_EVERY_MS) return
+    sweptAt = now()
+    // A list that failed (old Body, restart) is asked again at the next tick.
+    sweeping = sweepOrphans().catch(error => { sweptAt = -Infinity; log('sweepOrphans', error) }).finally(() => { sweeping = null })
+  }
+
   const tick = () => locked(async () => {
+    sweepIfDue()
     // A Bot deleted while the child was down never got removeBot. Only a positive null counts.
     for (const botId of new Set(all().map(clone => clone.botId))) {
       try { if (await members.bot(botId) === null) forget(botId) }
@@ -1299,11 +1338,12 @@ export async function createCloneManager({ stateFile, members, lattice, executio
   return {
     // Called once the child is resumed: restored clones show without waiting for a save.
     startObserving() {
+      draining = false
       observing = Boolean(observe); accepted = null; publishCounts()
       restoreTimers()
     },
     // Quiesce: no timer starts work while the child is drained.
-    stopTimers() { for (const clone of all()) disarm(clone) },
+    stopTimers() { draining = true; for (const clone of all()) disarm(clone) },
     onCloneWords,
     held,
     dispatch,
@@ -1324,7 +1364,10 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     },
     stopBot(botId, { forRemoval = false } = {}) {
       if (forRemoval) barred.add(botId)
-      return locked(() => stopClones(all().filter(clone => clone.botId === botId)))
+      // A reclaim in flight writes refs and clone-out in the project: a removal waits for it.
+      const inFlight = reclaiming?.botId === botId ? reclaiming.done : null
+      const stop = () => locked(() => stopClones(all().filter(clone => clone.botId === botId)))
+      return inFlight ? inFlight.then(stop) : stop()
     },
     releaseBot(botId) { barred.delete(botId) },
     removeBot: botId => locked(() => forget(botId)),
@@ -1355,6 +1398,6 @@ export async function createCloneManager({ stateFile, members, lattice, executio
     listActiveClones: () => all().filter(clone => !CLOSED.has(clone.state))
       .map(clone => ({ cloneId: clone.cloneId, cloneNumber: clone.number, botId: clone.botId, taskKeys: keysOf(clone), state: clone.state, startedAt: clone.startedAt })),
     // Waits for launches in flight (child quiesce and tests).
-    async settled() { await Promise.all(launches.values()); await Promise.all(sends.values()); await queue; await Promise.all(lanes.values()); await saving },
+    async settled() { await sweeping; await Promise.all(launches.values()); await Promise.all(sends.values()); await queue; await Promise.all(lanes.values()); await saving },
   }
 }

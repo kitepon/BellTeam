@@ -6,7 +6,7 @@ import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { cloneSessionName, createCloneManager, FOLD_SETTLE_MS, IDLE_STANDBY_MS } from '../src/seat-clones/manager.mjs'
-import { addWorktree, capture, cleanup, createWorkspace, captureReadOnly, hasArtifacts, integrate, outDir, recycle, retained } from '../src/seat-clones/workspace.mjs'
+import { addWorktree, capture, cleanup, createWorkspace, captureReadOnly, hasArtifacts, integrate, keepsFolder, looseFiles, outDir, reclaim, recycle, retained } from '../src/seat-clones/workspace.mjs'
 
 const sh = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8' })
 const temp = async t => {
@@ -322,7 +322,7 @@ async function harness(t) {
     },
   }
   // The real workspace, with the integration outcome chosen by the test (merge behaviour is tested above).
-  ports.workspace = { META: '.bellteam-clone', createWorkspace, capture, hasArtifacts, cleanup, captureReadOnly, retained, recycle, remove: path => rm(path, { recursive: true, force: true }),
+  ports.workspace = { META: '.bellteam-clone', createWorkspace, capture, hasArtifacts, cleanup, captureReadOnly, retained, recycle, reclaim, list: async () => [], looseFiles, keepsFolder, remove: path => rm(path, { recursive: true, force: true }),
     integrate: async (cloneDir, { manifest, merge } = {}) => {
       if (!existsSync(cloneDir)) return { gone: true, worktrees: [], retained: false }
       if (!manifest) return null
@@ -1311,4 +1311,85 @@ test('a relaunch refused at the usage limit gives the step back too', async t =>
   await manager.settled()
   assert.deepEqual(released, ['p/x/1'])
   assert.equal(manager.leaseOf({ taskKey: 'p/x/1' }), null)
+})
+
+test('reclaim moves loose files to clone-out and removes the folder without losing unmerged work', async t => {
+  const dir = await temp(t)
+  const repo = await repository(dir)
+  const cloneDir = join(dir, 'work', '.clones', 'aaaaaaaaaaa1')
+  await createWorkspace(cloneDir, 'task')
+  const made = await addWorktree(cloneDir, repo, 'main')
+  await writeFile(join(made.worktreePath, 'a.txt'), 'dirty\n')
+  await writeFile(join(made.worktreePath, 'secret.log'), 's')
+  await mkdir(join(cloneDir, 'scratch'))
+  await writeFile(join(cloneDir, 'scratch', 'test.log'), 'log')
+  assert.deepEqual(await reclaim(cloneDir), { removed: true })
+  assert.equal(existsSync(cloneDir), false)
+  assert.equal(await readFile(join(outDir(cloneDir), 'left', 'scratch', 'test.log'), 'utf8'), 'log')
+  assert.equal(existsSync(join(outDir(cloneDir), 'left', 'repos')), false)
+  assert.equal(sh(repo, 'show', `${made.branch}:a.txt`), 'dirty\n')
+  assert.deepEqual(await reclaim(cloneDir), { removed: true })
+})
+
+test('reclaim keeps a folder with a nested repository, a differing target, or no clone metadata', async t => {
+  const dir = await temp(t)
+  const nested = join(dir, 'work', '.clones', 'aaaaaaaaaaa2')
+  await createWorkspace(nested, 'task')
+  await mkdir(join(nested, 'own'))
+  sh(join(nested, 'own'), 'init', '-q')
+  assert.equal((await reclaim(nested)).removed, false)
+  assert.equal(existsSync(join(nested, 'own', '.git')), true)
+
+  const clash = join(dir, 'work', '.clones', 'aaaaaaaaaaa3')
+  await createWorkspace(clash, 'task')
+  await writeFile(join(clash, 'x.log'), 'new')
+  await mkdir(join(outDir(clash), 'left'), { recursive: true })
+  await writeFile(join(outDir(clash), 'left', 'x.log'), 'old')
+  assert.equal((await reclaim(clash)).removed, false)
+  assert.equal(await readFile(join(clash, 'x.log'), 'utf8'), 'new')
+  // The clone can write clone-out: a link there does not redirect the move.
+  await rm(join(outDir(clash), 'left'), { recursive: true })
+  await symlink(dir, join(outDir(clash), 'left'))
+  assert.equal((await reclaim(clash)).removed, false)
+  assert.equal(existsSync(join(dir, 'x.log')), false)
+
+  const bare = join(dir, 'work', '.clones', 'aaaaaaaaaaa4')
+  await mkdir(bare, { recursive: true })
+  assert.equal((await reclaim(bare)).removed, false)
+  assert.equal(existsSync(bare), true)
+  await assert.rejects(reclaim(join(dir, 'work', '.clones', 'bt-main')), { code: 'CLONE_WORKSPACE_INVALID' })
+})
+
+test('the orphan sweep reclaims only folders with no record and no seat, and a removal waits for it', async t => {
+  const dir = await temp(t)
+  const calls = []
+  let release, status = { state: 'live' }, clock = 0
+  const manager = await createCloneManager({
+    stateFile: join(dir, 'state.json'), now: () => clock,
+    members: { bot: async id => ({ id, project: dir, harness: 'claude-machine' }), cancelClone: async () => ({ stopConfirmed: true }) },
+    lattice: { taskStates: async () => ({ states: {} }) },
+    execution: { cloneStatus: async () => status },
+    conversation: { releaseCloneDeliveries: async () => {} },
+    workspace: { list: async () => [{ botId: 'bot-a', cloneId: 'aaaaaaaaaaa1' }],
+      reclaim: cloneDir => new Promise(resolve => { calls.push(cloneDir); release = () => resolve({ removed: true }) }) },
+  })
+  await manager.tick()
+  await manager.settled()
+  assert.deepEqual(calls, [])
+  status = { state: 'absent' }
+  clock += 24 * 60 * 60_000
+  await manager.tick()
+  while (!calls.length) await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(calls, [join(dir, 'work', '.clones', 'aaaaaaaaaaa1')])
+  let stopped = false
+  const stop = manager.stopBot('bot-a', { forRemoval: true }).then(() => { stopped = true })
+  await new Promise(resolve => setTimeout(resolve, 20))
+  assert.equal(stopped, false)
+  release()
+  await stop
+  clock += 24 * 60 * 60_000
+  await manager.tick()
+  await manager.settled()
+  assert.equal(calls.length, 1)
+  manager.stopTimers()
 })

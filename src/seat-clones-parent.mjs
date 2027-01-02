@@ -1,5 +1,6 @@
 // Body side of the seat-clones child (docs/architecture/modules/seat-clones/README.md §1 "Child hosting", SC7).
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { SEAT_BYTES } from './memory-pressure.mjs'
 import * as workspaces from './seat-clones/workspace.mjs'
@@ -103,7 +104,23 @@ export function createCloneWorkspacePort({ bots, runnerFor = null, connection = 
     entry.done.then(drop, drop)
     return entry.done
   }
-  return Object.assign(port, { probe })
+  // The clone folders of every local Bot, for the orphan sweep (README §12.4).
+  const list = async () => {
+    const found = []
+    for (const bot of bots.values()) {
+      if (bot.terminalId || !bot.project) continue
+      try {
+        for (const entry of await readdir(join(bot.project, 'work', '.clones'), { withFileTypes: true })) {
+          if (entry.isDirectory() && /^[0-9a-f]{12}$/u.test(entry.name)) found.push({ botId: bot.id, cloneId: entry.name })
+        }
+      } catch (error) {
+        // One unreadable project must not stop the sweep of the others.
+        if (error.code !== 'ENOENT') process.stderr.write(`seat-clones list ${bot.id}: ${error.message}\n`)
+      }
+    }
+    return found
+  }
+  return Object.assign(port, { probe, list })
 }
 
 // SC6: the last counts the child published, display only. A child restart keeps them until the new child publishes.
@@ -161,6 +178,8 @@ export function createSeatClonesEffects({ bots, transport, lattice, processWaits
     'workspace.captureReadOnly': ({ cloneDir, at }) => workspace('captureReadOnly', cloneDir, { at }),
     'workspace.recycle': ({ cloneDir, options, at }) => workspace('recycle', cloneDir, { options, at }),
     'workspace.probe': ({ botId }) => workspace.probe(botId),
+    'workspace.reclaim': ({ cloneDir, at }) => workspace('reclaim', cloneDir, { at }),
+    'workspace.list': () => workspace.list(),
   }
   return async (method, params) => effects[method](params)
 }

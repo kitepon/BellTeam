@@ -3,14 +3,14 @@
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdir, readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { PassThrough, Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { fileURLToPath } from 'node:url'
 import { writeAtomic } from '../json-file.mjs'
 import { seatCommandSpec } from '../seat-command.mjs'
 import { createSeatProcessRunner } from '../seat-process.mjs'
-import { FOLDER_NAME } from './work-folders-seat.mjs'
+import { FOLDER_NAME, folderPath } from './work-folders-seat.mjs'
 
 const WORKER = fileURLToPath(new URL('./work-folders-seat.mjs', import.meta.url))
 const failure = code => Object.assign(new Error(code), { code })
@@ -74,7 +74,8 @@ export function createWorkFolders({ root, bots, commands = async () => ({}), sea
     async export(itemId) {
       const { bot, name } = await find(itemId)
       const proof = await seat.call(bot.project, { op: 'describe', bot, name })
-      return { name: `${name}.tar.zst`, stream: tarStream(seat, bot.project, join(bot.project, 'work'), [name]), proof }
+      const path = folderPath(name)
+      return { name: `${name}.tar.zst`, stream: tarStream(seat, bot.project, join(bot.project, 'work', dirname(path)), [basename(path)]), proof }
     },
     async remove(itemId, { proof, stored, digest, bytes, destination }) {
       const { bot, name } = await find(itemId)
