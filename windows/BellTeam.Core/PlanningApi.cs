@@ -62,6 +62,8 @@ public sealed class PlanningApi(BellApi api)
         try { return (await api.GetAsync<JsonElement>("/api/settings", token)).GetProperty("settings").EnumerateArray().Select(FeatureSetting.Read).ToArray(); }
         catch (Exception) { throw new BellApiException(CoreStrings.PlanningApi_FeaturesAsync_1); }
     }
+    public Task<RoutingSettings?> RoutingSettingsAsync(CancellationToken token = default) => RoutingSettingsTransport.GetAsync(api, token);
+    public Task<RoutingSaveResult> SaveRoutingSettingsAsync(RoutingSettingsUpdate update, CancellationToken token = default) => RoutingSettingsTransport.SaveAsync(api, update, token);
     public async Task<FeatureSetting> SaveFeatureAsync(string id, bool? enabled, Dictionary<string, string> values, CancellationToken token = default)
     {
         try
