@@ -865,10 +865,9 @@ Contract: [diagrams README](../diagrams/README.md) "Daily work" and "Mismatches 
 
 ### Per-chart paths and tool lookup
 
-- **Tool binary** (coordinated with Red `d1-red-design` and Molly `d3-molly-design`):
-  1. Primary (commercial container): `/usr/local/bin/diagrams` (executed directly).
-  2. Fallback (BellTeam seat / dev install): `<root>/shared/tools/diagrams/bin/diagrams.mjs` (invoked via `node`).
-  3. If neither exists: skip gracefully (no error, no `LATTICE_DIAGRAM_SNAPSHOT` env var).
+- **Tool binary** (aligned with Red `d1-red-design`, `bell/diagrams-commercial-design @ 0573b6598`, and Molly `d3-molly-design`):
+  - Commercial container binary: `/usr/local/bin/diagrams` (executed directly under `bellteam-seat-exec`; no fallback to `shared/tools/diagrams/bin/diagrams.mjs`, which is removed once the image ships the command).
+  - If `/usr/local/bin/diagrams` does not exist: skip gracefully (no error, no `LATTICE_DIAGRAM_SNAPSHOT` env var).
 - **Per-chart state** (replaces single-file `diagram-snapshot.json` / `diagram-snapshot-delivered.json`):
   - Placed snapshot: `<stateDir>/diagram-snapshots/<projectId>.json`
   - Delivery record: `<stateDir>/diagram-snapshots/<projectId>.delivered.json`
@@ -878,8 +877,8 @@ Contract: [diagrams README](../diagrams/README.md) "Daily work" and "Mismatches 
   - `snapshots.env(id)` checks `LATTICE_PROJECT_ID.test(id)` and `existsSync(join(snapshotsDir, `${id}.json`))`; returns `{ LATTICE_DIAGRAM_SNAPSHOT: <path> }` only when that chart's own snapshot exists, else `{}`.
   - Unbound charts, charts with no `.c4` files, and global host commands receive no `LATTICE_DIAGRAM_SNAPSHOT` (never leak another chart's snapshot into `todo start` / `todo diagrams set`).
 - **Graceful skip when repo has no `.c4` diagrams**:
-  - In the seat-user snapshot script, before invoking `diagrams snapshot`, check whether the bound repo root contains any `*.c4` file (excluding `.git/` and `node_modules/`). (`diagrams` always reads `docs/architecture/` from repo root; no `subdir` option.)
-  - If none exist, exit `0` without writing `snapshot.json` and without error noise (no `LATTICE_DIAGRAM_SNAPSHOT` is placed for that chart).
+  - Run `/usr/local/bin/diagrams snapshot --out <work>/snapshot.json` in the clone root (`diagrams` always reads `docs/architecture/` from repo root; no `subdir` option).
+  - Per `d1-red-design`, `diagrams snapshot` writes nothing and exits `0` when the repository has no `.c4` files, so no separate `*.c4` scan is needed in the seat script.
 - **Scheduling and concurrency**:
   - `refresh(projectId, effect)` runs at most once per `DUE_MS` (120 s) per chart when a seat writes to that code chart (`core.mjs`), and `refreshAll(effect)` iterates `codeCharts.ids()` on the 1-minute sweep (one build running at a time so CPU does not spike across many bound repos).
   - `deliver(effect)` iterates every bound chart with a placed `diagram-snapshots/<projectId>.json` and updates only that chart's `diagram-snapshots/<projectId>.delivered.json`.
@@ -903,7 +902,7 @@ Contract: [diagrams README](../diagrams/README.md) "Daily work" and "Mismatches 
 
 ### Function diagram
 
-The server uid never executes anything under `shared/tools` or the fallback script directly; `/usr/local/bin/diagrams` and the fallback both run under `bellteam-seat-exec`. No seat command waits for a snapshot. An install with neither `/usr/local/bin/diagrams` nor `shared/tools/diagrams/bin/diagrams.mjs` runs nothing and sets no variable.
+The server uid never executes `/usr/local/bin/diagrams` directly; it runs under `bellteam-seat-exec`. No seat command waits for a snapshot. An install without `/usr/local/bin/diagrams` runs nothing and sets no variable.
 
 ### Snapshot states
 
