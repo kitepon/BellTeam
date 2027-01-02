@@ -159,9 +159,9 @@ enum DiagramMark: String, CaseIterable {
     }
     var color: Color {
         switch self {
-        case .removed: .orange
-        case .changed: .red
-        case .planned: .blue
+        case .removed: BellTheme.warning
+        case .changed: BellTheme.danger
+        case .planned: BellTheme.headingBlue
         }
     }
 }
