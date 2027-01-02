@@ -22,7 +22,7 @@ Defined in [lattice "Diagram feed and triggers"](../lattice/README.md#diagram-fe
 
 Both come from the same feed; wire rules in [app-contract.md](app-contract.md).
 
-- **Task to diagram** (`?task=`): the task's files or recorded diagrams are resolved by rules 1 and 2 of Marks; the result is `focus`, never a mark. The diagram is the one module touched, else the top. A task of a finished plan is not in `tasks[]`, so this module asks `diagrams.feed {projectId, task: {plan, taskId}}` and the feed adds that one task.
+- **Task to diagram** (`?task=`): the task's files or recorded diagrams are resolved by rules 1 and 2 of Marks; the result is `focus`, never a mark. The diagram is the one module touched, else the top. A task of a finished plan is not in `tasks[]`, so this module asks `diagrams.feed {projectId, task: {plan, taskId}}` and the feed adds that one task. Its `files` is always `null` (the bulk declaration read covers plans with an open task), so it focuses recorded diagrams only.
 - **Part to tasks**: a part node's `tasks` are the `tasks[]` whose files resolve to it (`state` `ready` as `pending`). A change of that list is a node change.
 - **Module to tasks**: `diagram.tasks` of a module diagram are the `tasks[]` that resolve to the module (rule 1 or 2 of Marks) and to none of its parts. A change of that list is sent like `diagram.related`.
 - **Card id and who**: a list item's `id` is `<plan>/<taskId>`, the chart card's id. `producer` and `lane` are passed as the feed gives them; this module resolves no member.
@@ -30,7 +30,7 @@ Both come from the same feed; wire rules in [app-contract.md](app-contract.md).
 
 Asked of lattice (d2): the card key, the optional `task` of `diagrams.feed`, and `tasks[].producer` with the same rule as the chart card's (`lane` null for `main`, as on the card).
 
-One more addition asked of the port: `tasks[].files.deletes: [path]`, the paths of structure effect `delete`. Without it only nodes gone from a new snapshot are `removed`.
+One more addition asked of the port: `tasks[].files.deletes: [path]`, the paths of structure effect `delete`. Without it, or until the Lattice read carries structure effect `delete`, only nodes gone from a new snapshot are `removed`.
 
 ### diagrams (Red): structured views in the snapshot
 
