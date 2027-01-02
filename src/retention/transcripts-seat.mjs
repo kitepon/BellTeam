@@ -16,6 +16,7 @@ const run = promisify(execFile)
 const ID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
 const UUID = new RegExp(`^${ID}$`, 'u'), ROLLOUT = new RegExp(`^rollout-.*-(${ID})(?:_[0-9a-f-]+)?[.]jsonl(?:[.]zst)?$`, 'u')
 const CLAUDE = '.claude/projects', CODEX = ['.codex/sessions', '.codex/archived_sessions'], AGY = '.gemini/antigravity-cli'
+const GROK = '.grok/sessions'
 const OPENCODE_DB = '.local/share/opencode/opencode.db', OPENCODE_COPY = '.cache/bellteam-retention/opencode'
 const KEEP_DAYS = 36500
 const absent = error => { if (error.code === 'ENOENT') return null; throw error }
@@ -70,16 +71,24 @@ async function claude(home) {
 
 // The databases the CLI itself opens: `sqlite_home` (config.toml, then CODEX_SQLITE_HOME), else CODEX_HOME; the highest number.
 // One that is there and cannot be read throws: without it the families are unknown.
-async function codexRows(home) {
+async function codexStore(home) {
   const base = join(home, '.codex')
   const top = (await readFile(join(base, 'config.toml'), 'utf8').catch(absent) ?? '').split(/^\s*\[/mu)[0]
   const set = /^\s*sqlite_home\s*=\s*(?:"([^"]*)"|'([^']*)')/mu.exec(top)
   const folder = resolve(base, set?.[1] ?? set?.[2] ?? process.env.CODEX_SQLITE_HOME ?? '')
   const names = await readdir(folder).catch(absent) ?? []
-  const read = (prefix, queries) => {
+  return prefix => {
     const versions = names.flatMap(name => new RegExp(`^${prefix}_(\\d+)[.]sqlite$`, 'u').exec(name)?.[1] ?? [])
-    if (!versions.length) return queries.map(() => [])
-    const database = new DatabaseSync(join(folder, `${prefix}_${Math.max(...versions.map(Number))}.sqlite`), { readOnly: true, timeout: 5000 })
+    return versions.length ? join(folder, `${prefix}_${Math.max(...versions.map(Number))}.sqlite`) : null
+  }
+}
+
+async function codexRows(home) {
+  const newest = await codexStore(home)
+  const read = (prefix, queries) => {
+    const path = newest(prefix)
+    if (!path) return queries.map(() => [])
+    const database = new DatabaseSync(path, { readOnly: true, timeout: 5000 })
     try { return queries.map(query => database.prepare(query).all()) } finally { database.close() }
   }
   const [edges, threads] = read('state', ['SELECT * FROM thread_spawn_edges', 'SELECT * FROM threads'])
@@ -150,6 +159,62 @@ async function codex(home) {
       latest: Math.max(0, ...only.map(id => updated.get(id) ?? Infinity)), folder: async () => cwds })
   }
   return families
+}
+
+// A Grok session is a folder; the sessions it started stand under its subagents/ and are session folders of their own.
+// A family is all of them through every level.
+async function grok(home) {
+  const sessions = new Map()
+  for (const project of await entries(join(home, GROK))) {
+    if (!project.isDirectory()) continue
+    for (const entry of await entries(join(home, GROK, project.name))) {
+      if (!entry.isDirectory() || !UUID.test(entry.name)) continue
+      const path = join(GROK, project.name, entry.name)
+      const cwd = await json(join(home, path, 'summary.json')).then(summary => summary?.info?.cwd ?? null, () => null)
+      const children = (await entries(join(home, path, 'subagents'))).map(child => child.name).filter(name => UUID.test(name))
+      sessions.set(entry.name, { path, cwd, children })
+    }
+  }
+  const linked = new Map(), started = new Set()
+  const add = (from, to) => linked.set(from, [...linked.get(from) ?? [], to])
+  for (const [id, { children }] of sessions) for (const child of children) if (sessions.has(child)) { add(id, child); add(child, id); started.add(child) }
+  const grouped = new Set(), families = []
+  for (const start of [...sessions.keys()].sort()) {
+    if (grouped.has(start)) continue
+    const ids = [start]
+    grouped.add(start)
+    for (const id of ids) for (const next of linked.get(id) ?? []) if (!grouped.has(next)) { grouped.add(next); ids.push(next) }
+    ids.sort()
+    const order = [], seen = new Set()
+    const visit = id => {
+      if (seen.has(id) || !sessions.has(id)) return
+      seen.add(id)
+      order.push(id)
+      sessions.get(id).children.forEach(visit)
+    }
+    ids.filter(id => !started.has(id)).forEach(visit)
+    ids.forEach(visit)
+    families.push({ harness: 'grok', id: ids.find(id => !started.has(id)) ?? ids[0], ids, order,
+      paths: ids.map(id => sessions.get(id).path).sort(), folder: async () => ids.map(id => sessions.get(id).cwd) })
+  }
+  return families
+}
+
+// Parents first, by Grok's own command. Grok (1.0.122) does not manage a subagent's session: deleting its parent leaves the
+// folder, and deleting it answers "not found" with exit 0. Only a folder Grok disowns that way is removed here (unofficial). Grok's own files and search index are left to Grok.
+async function deleteGrok(home, family) {
+  const path = id => join(home, family.paths.find(found => found.endsWith(sep + id)))
+  for (const id of family.order) {
+    if (!existsSync(path(id))) continue
+    try {
+      const { stdout, stderr } = await run('grok', ['sessions', 'delete', id], { cwd: home, env: { ...process.env, HOME: home, GROK_HOME: join(home, '.grok') }, timeout: 120_000 })
+      if (existsSync(path(id)) && `${stdout}${stderr}`.includes(`'${id}' not found`)) await rm(path(id), { recursive: true, force: true })
+    } catch (error) {
+      return { outcome: 'failed', thread: id, reason: String(error.stderr || error.message).slice(0, 500) }
+    }
+  }
+  const left = family.order.find(id => existsSync(path(id)))
+  return left ? { outcome: 'failed', thread: left, reason: 'the folder is still there after delete' } : { outcome: 'removed' }
 }
 
 // A family is a conversation with the ones it started as children; it is kept or removed as a whole.
@@ -282,15 +347,15 @@ async function deleteThreads(ids, env) {
 }
 
 const operations = {
-  async list({ home, root, before, held, mode }) {
+  async list({ home, root, before, held, mode, holdAllGrok }) {
     const used = new Set(held), items = [], failed = []
     const inside = cwd => cwd === root || cwd?.startsWith(root + sep)
     // Copies an earlier run could not finish.
     await rm(join(home, OPENCODE_COPY), { recursive: true, force: true })
-    for (const source of [claude, codex, antigravity, opencode]) {
+    for (const source of [claude, codex, antigravity, opencode, ...holdAllGrok ? [] : [grok]]) {
       let found
       try { found = await source(home) } catch (error) {
-        if (source !== codex && source !== opencode) throw error
+        if (source !== codex && source !== opencode && source !== grok) throw error
         failed.push({ item: source.name, error: `RETENTION_${source.name.toUpperCase()}_UNREADABLE` })
         continue
       }
@@ -318,9 +383,9 @@ const operations = {
   async remove({ home, item, proof }) {
     if (item.harness === 'opencode') return removeOpencode(home, item, proof)
     let family
-    if (item.harness === 'codex') {
+    if (item.harness === 'codex' || item.harness === 'grok') {
       // The family is built again: a member or file that appeared since the copy keeps all of it.
-      family = (await codex(home)).find(found => found.id === item.id)
+      family = (await (item.harness === 'codex' ? codex : grok)(home)).find(found => found.id === item.id)
       if (!family) return { outcome: (await inspect(home, item.paths)).files.length ? 'changed' : 'gone' }
       if (String([family.ids, family.paths]) !== String([item.ids, item.paths])) return { outcome: 'changed' }
       if (proof ? family.uncopied : family.latest >= item.before) return { outcome: 'changed' }
@@ -330,7 +395,8 @@ const operations = {
     if (proof ? now.proof !== proof : now.latest >= item.before) return { outcome: 'changed' }
     const options = { env: { ...process.env, HOME: home, CODEX_HOME: join(home, '.codex') }, timeout: 120_000 }
     // One thread at a time, children and forks first, so no delete reaches a thread that was not judged.
-    if (family) return deleteThreads(family.order, options.env)
+    if (item.harness === 'grok') return deleteGrok(home, family)
+    else if (family) return deleteThreads(family.order, options.env)
     else if (item.harness === 'antigravity') {
       for (const id of item.ids) {
         if (await lstat(join(home, AGY, 'conversations', `${id}.db`)).catch(absent)) await run('agy', ['conversations', 'clean', '--yes', id], options)
@@ -338,6 +404,29 @@ const operations = {
       }
     } else for (const path of item.paths) await rm(join(home, path), { recursive: true, force: true })
     return { outcome: 'removed' }
+  },
+  // Codex has no command for this (an unofficial adapter): the history database the CLI opens gives its free pages back to the
+  // file system. No row or schema changes and no full VACUUM; only a database already set to incremental vacuum.
+  async compactCodex({ home }) {
+    const path = (await codexStore(home))('thread_history')
+    if (!path) return {}
+    const database = new DatabaseSync(path, { timeout: 1500 })
+    const pragma = name => database.prepare(`PRAGMA ${name}`).get()[name]
+    try {
+      if (pragma('auto_vacuum') !== 2) return {}
+      for (let free = pragma('freelist_count'); free;) {
+        database.exec('PRAGMA incremental_vacuum(4096)')
+        const left = pragma('freelist_count')
+        if (left >= free) break
+        free = left
+      }
+      database.exec('PRAGMA wal_checkpoint(PASSIVE)')
+      return {}
+    } catch (error) {
+      // SQLITE_BUSY: Codex is writing. The next run goes on.
+      if ((error.errcode & 0xff) === 5) return { busy: true }
+      throw error
+    } finally { database.close() }
   },
   // While BellTeam keeps sessions longer than Claude does, Claude is told not to delete them; the previous value comes back afterwards.
   async claudeCleanup({ home, keep }) {

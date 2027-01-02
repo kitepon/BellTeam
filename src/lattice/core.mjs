@@ -741,6 +741,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       if (!tagged(warmupMachine, now() - startedAt < firstNudgeMs ? 'warming' : 'sweeping', 'sweeps')) return empty
       const control = await aiControl(effect)
       if (control?.paused) return empty
+      snapshots?.gcStores?.(bgSignal)
       try { await snapshots?.deliver(effect) } catch (error) { log(`lattice-diagram-snapshot deliver ${error?.code ?? 'FAILED'}`) }
       // README L12: charts the generation's deliver ran out of time for; a failed read or send ends this part of the tick, the next tick retries.
       if (notices.hasUnvisited()) try { await rosterReader(effect)(); await notices.deliverUnvisited({ roster, effect, lock: noticing }) } catch (error) { log(`lattice-deliver-resume ${error?.code ?? 'FAILED'}`) }

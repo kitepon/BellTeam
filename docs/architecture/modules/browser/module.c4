@@ -211,4 +211,10 @@ views {
     browser.sidecar -> system.p_programs 'Xvfb and Chromium'
     browser.drivers <- browser.sidecar 'CDP endpoint'
   }
+
+  dynamic view browser_profile_prune {
+    title 'The sidecar bounds the profile volume'
+    browser.sidecar -> browser.profiles 'size of the caches of stopped slots'
+    browser.sidecar -> browser.profiles 'over budget: remove caches, oldest slot first'
+  }
 }

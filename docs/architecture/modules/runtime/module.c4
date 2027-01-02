@@ -27,7 +27,7 @@ model {
     executionAdoption = store 'execution-release.json'
     p_memory_process = port 'memory-process' { metadata { entry 'src/memory-process.mjs#createMemoryProcess' } }
     p_body_updater = port 'body-updater' { metadata { entry 'scripts/container-update-service.py#ContainerUpdater' } }
-    p_assembly = port 'files that only integration puts together at the start' { metadata { entry ['src/aiterm-generation-client.mjs', 'src/approval-box-parent-effects.mjs', 'src/auth-mediation-effects.mjs', 'src/body-quiesce.mjs', 'src/configuration-state-anchor.mjs', 'src/container-update-client.mjs', 'src/conversation-assets.mjs', 'src/conversation-process.mjs', 'src/execution-adoption.mjs', 'src/execution-loader.mjs', 'src/gemini-web-mount.mjs', 'src/http-mcp-servers-api.mjs', 'src/http-retention-api.mjs', 'src/install-config.mjs', 'src/members-process.mjs', 'src/members-release.mjs', 'src/members-runtime-effects.mjs', 'src/memory-release.mjs', 'src/notifications-process.mjs', 'src/notifications-release.mjs', 'src/retention/audit.mjs', 'src/retention/drive.mjs', 'src/retention/lattice.mjs', 'src/retention/nas.mjs', 'src/retention/projects.mjs', 'src/retention/run.mjs', 'src/retention/transcripts.mjs', 'src/retention/work-folders.mjs', 'src/usage-process.mjs', 'src/web-gateway-release.mjs'] } }
+    p_assembly = port 'files that only integration puts together at the start' { metadata { entry ['src/aiterm-generation-client.mjs', 'src/approval-box-parent-effects.mjs', 'src/auth-mediation-effects.mjs', 'src/body-quiesce.mjs', 'src/configuration-state-anchor.mjs', 'src/container-update-client.mjs', 'src/conversation-assets.mjs', 'src/conversation-process.mjs', 'src/execution-adoption.mjs', 'src/execution-loader.mjs', 'src/gemini-web-mount.mjs', 'src/http-mcp-servers-api.mjs', 'src/http-retention-api.mjs', 'src/install-config.mjs', 'src/members-process.mjs', 'src/members-release.mjs', 'src/members-runtime-effects.mjs', 'src/memory-release.mjs', 'src/notifications-process.mjs', 'src/notifications-release.mjs', 'src/retention/audit.mjs', 'src/retention/drive.mjs', 'src/retention/lattice.mjs', 'src/retention/nas.mjs', 'src/retention/projects.mjs', 'src/retention/run.mjs', 'src/retention/throughline.mjs', 'src/retention/transcripts.mjs', 'src/retention/work-folders.mjs', 'src/usage-process.mjs', 'src/web-gateway-release.mjs'] } }
 
     boot = part 'Body start and stop' {
       metadata { source ['src/supervisor.mjs', 'src/lifecycle.mjs', 'src/body-quiesce.mjs', 'scripts/server-start.c'] }
@@ -211,6 +211,9 @@ model {
   runtime.retention -[wire]-> system.p_programs 'codex app-server and agy' {
     metadata { caller 'src/retention/transcripts-seat.mjs#deleteThreads' }
   }
+  runtime.retention -[wire]-> system.p_programs 'grok sessions delete' {
+    metadata { caller 'src/retention/transcripts-seat.mjs#deleteGrok' }
+  }
   runtime.retention -[wire]-> system.p_programs 'opencode session export and delete' {
     metadata { caller 'src/retention/transcripts-seat.mjs#removeOpencode' }
   }
@@ -252,6 +255,9 @@ model {
   }
   runtime.state -[wire]-> system.p_programs 'docker' {
     metadata { caller 'src/server-state-transfer.mjs' }
+  }
+  runtime.cli -[wire]-> throughline.p_storage_throughline_home_locate_export 'storage prune' {
+    metadata { caller 'src/throughline-runner.mjs#createThroughlineRunner' }
   }
   runtime.cli -[wire]-> throughline.p_context_cli 'observer-check' {
     metadata { caller 'src/throughline-runner.mjs#runObserverCommand' }
@@ -345,6 +351,7 @@ model {
 runtime.retention -[calls]-> integration.p_http_response
   runtime.retention -[calls]-> integration.p_json_file
   runtime.retention -[calls]-> runtime.seat
+  runtime.retention -[calls]-> runtime.cli
   runtime.runner -[calls]-> integration.p_json_file
   runtime.runner -[calls]-> runtime.children
   runtime.runner -[calls]-> runtime.gateway
@@ -901,7 +908,7 @@ views {
     runtime.retention <- runtime.retentionPolicy 'at start and hourly, a run is due 24 h after the last one; read again before each data kind, and a kind set to never is skipped'
     runtime.retention -> runtime.seat 'first in every run: the transcripts owner sets or puts back Claude cleanupPeriodDays'
     runtime.retention -> system.p_internet 'move mode: the NAS or Google Drive destination must be ready first; otherwise the run is blocked and the Owner is told once per reason'
-    runtime.retention -> runtime.seat 'work folders (move mode only), projects and transcripts are listed, judged and removed as the seat user'
+    runtime.retention -> runtime.seat 'work folders (move mode only; each work/clone-out folder is one), projects (the whole Bot project) and transcripts are listed, judged and removed as the seat user'
     runtime.retention -> conversation.p_retention 'conversation past its period'
     runtime.retention -> lattice.p_child 'archived plans past their period'
     runtime.retention -> auth-mediation.p_audit_retention_archive_parent_only_retention_li 'move mode only: audit files are listed, read and marked archived; the source stays'
@@ -912,11 +919,18 @@ views {
   dynamic view runtime_retention_codex {
     title 'A family of Codex sessions is retired as a whole'
     runtime.retention -> aiterm.p_mcp_tools_stdio 'pty_list including vanished: sessions held by seats; any unreadable session removes no transcript'
-    runtime.retention -> runtime.seat 'transcripts-seat.mjs as the seat user: list'
+    runtime.retention -> runtime.seat 'transcripts-seat.mjs as the seat user: compact the Codex history database, then list'
+    runtime.retention -> system.p_programs 'Grok: a session with its subagents is one family; none while a Grok seat has no reported id; grok sessions delete, parents first'
     runtime.retention -> system.p_programs 'read the Codex state and history databases and session files; a family is taken only when no member is held, all are old and every recorded folder is inside the root; an unreadable database is reported and Codex is skipped'
     runtime.retention -> system.p_internet 'move mode: the family goes as one tar.zst, read back and compared'
     runtime.retention -> system.p_programs 'both modes: the family is built and judged again (changed keeps all of it), then codex app-server deletes the threads, children and forks first, stopping at the first failure'
     runtime.retention -> system.p_programs 'OpenCode: families read from its database; move copies each opencode session export; delete judges again and runs opencode session delete, deepest first'
+  }
+
+  dynamic view runtime_retention_throughline {
+    title 'Throughline records past the period are pruned by Throughline itself'
+    runtime.retention -> runtime.cli 'the server Throughline as the seat user: storage prune --days N --json, no copy, last kind of the run'
+    runtime.cli -> throughline.p_storage_throughline_home_locate_export 'storage prune; only exit 0 with throughline.storage_prune.v1 counts'
   }
 
   dynamic view runtime_retention_lattice {

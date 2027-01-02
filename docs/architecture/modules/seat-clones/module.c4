@@ -189,4 +189,17 @@ views {
     seat-clones.body -> lattice.p_lattice_clone_tasks 'tasks.archiveAdhoc (adhoc only)'
     seat-clones.body -> conversation.p_clone_delivery 'deliverCloneReport / returnOffloadedDm'
   }
+
+  dynamic view seat_clones_reclaim {
+    title 'Clone folders are reclaimed without losing work'
+    seat-clones.child -> seat-clones.manager 'tick: fold cleanup, or the orphan sweep'
+    seat-clones.child -> seat-clones.body 'list clone folders (sweep)'
+    seat-clones.body -> seat-clones.workspace 'list'
+    seat-clones.manager -> seat-clones.state 'a folder with any record is excluded'
+    seat-clones.child -> seat-clones.body 'seat status, then reclaim'
+    seat-clones.body -> execution.p_clone_seats 'cloneStatus must be absent'
+    seat-clones.body -> seat-clones.workspace 'capture, move loose files to clone-out, remove'
+    seat-clones.workspace -> system.p_programs 'pin commits, drop merged branches'
+    seat-clones.workspace -> seat-clones.folders 'removed, or kept with the reason'
+  }
 }

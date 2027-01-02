@@ -11,7 +11,7 @@ Throughline 0.20.0。旧い総称 `context` は次の二つの接続線に分け
 | 入口（接続線の名前） | 中身 | BellTeam側の使い手 |
 | --- | --- | --- |
 | `context CLI` | observer-read、handoff-context、observer-check、room-context、remote-handoff-context、remote-ingest、install | conversation（N102）、execution（キロ）、memory（ビスケット）、runtime（モリー、installとobserver-checkの確認） |
-| `storage: THROUGHLINE_HOME, locate, export` | 置き場は環境変数 `THROUGHLINE_HOME`、場所の問合せ `throughline storage locate --json`、バックアップは `throughline storage export --to <dir> --json`（[ADR 0073](https://github.com/kitepon/Throughline/blob/main/docs/adr/0073-storage-location-and-export-contract.md)） | runtime（モリー）。コンテナのmount・バックアップ・配布の確認は、置き場の並びを知らずにこの三つだけで行う |
+| `storage: THROUGHLINE_HOME, locate, export` | 置き場は環境変数 `THROUGHLINE_HOME`、場所の問合せ `throughline storage locate --json`、バックアップは `throughline storage export --to <dir> --json`、保存期間を過ぎた記録の削除は `throughline storage prune --days <N> --json`（Throughline 0.32.0 以上。[runtime の data-retention](../runtime/data-retention.md)。[ADR 0073](https://github.com/kitepon/Throughline/blob/main/docs/adr/0073-storage-location-and-export-contract.md)） | runtime（モリー）。コンテナのmount・バックアップ・配布の確認は、置き場の並びを知らずにこの三つだけで行う |
 
 `context CLI` の内訳：handoff-context（throughline.handoff_context.v1）、observer-check（request/result v1）、observer-read（v1/v2）、room-context（throughline.room_context.v1）をまとめた公開窓口。hook登録はinstall、診断はfactory-diagnostics。起動/配送はキロ、部屋/自主回答はN102、記憶の利用方針はビスケット、席実行/hook登録はエピネルへ接続する。
 

@@ -11,23 +11,33 @@ const run = promisify(execFile)
 // Rebuildable folder name -> the manifests (beside it) its tool rebuilds it from.
 const MANIFESTS = new Map([['node_modules', ['package.json']], ['target', ['Cargo.toml', 'pom.xml']],
   ['.venv', ['pyproject.toml', 'requirements.txt', 'setup.py', 'Pipfile']], ['.next', ['package.json']]])
-const CACHES = ['npm', 'pip', 'uv', 'go-build']
+const CACHES = ['npm', 'pip', 'uv', 'go-build', 'nuget', 'puppeteer']
+// Top folders of a Bot project that are never entered. integrations/ holds live tools, which cannot be told from retired ones;
+// the caches are judged on their own.
+const KEPT_TOPS = new Set(['environment', 'integrations', 'docs', 'assets', '.local', '.cache'])
 
 const isFolder = path => lstat(path).then(info => info.isDirectory(), () => false)
 const entries = path => readdir(path, { withFileTypes: true })
 const rebuildable = (parent, list, entry) => entry.isDirectory() && Boolean(MANIFESTS.get(entry.name)?.some(name => list.some(other => other.name === name)))
 
 // Every rebuildable folder under `path` with the git repository it sits in; outside a repository nothing is "ignored", so nothing is taken.
-async function* candidates(path, repo = null) {
+// Clone workspaces belong to seat-clones and are not entered.
+async function* candidates(top, path = top, repo = null) {
   const list = await entries(path).catch(() => [])
+  if (list.some(entry => entry.name === '.bellteam-clone')) return
   if (list.some(entry => entry.name === '.git')) repo = path
   for (const entry of list) {
     if (!entry.isDirectory() || entry.name === '.git') continue
     const child = join(path, entry.name)
+    if ((path === top && KEPT_TOPS.has(entry.name)) || child === join(top, 'work/.clones')) continue
     if (rebuildable(path, list, entry)) { if (repo) yield { path: child, repo } }
-    else if (!MANIFESTS.has(entry.name)) yield* candidates(child, repo)
+    else if (!MANIFESTS.has(entry.name)) yield* candidates(top, child, repo)
   }
 }
+
+// What has to be unchanged and idle. The Bot's own repository changes every day, so there it is the folder holding the
+// manifest; the Bot project itself is never idle and keeps its folder.
+const owning = (bot, { path, repo }) => repo !== bot.project ? repo : dirname(path) !== bot.project ? dirname(path) : null
 
 // Newest file or link under `path`, the rebuildable folders left out. Folder times are not used: removing one candidate changes its parent's.
 async function newest(path) {
@@ -54,11 +64,13 @@ const operations = {
   async list({ bots, before }) {
     const items = []
     for (const bot of bots) {
-      const repos = new Map()
-      for await (const found of candidates(join(bot.project, 'work'))) {
+      const judged = new Map()
+      for await (const found of candidates(bot.project)) {
         try {
-          if (!repos.has(found.repo)) repos.set(found.repo, await idle(found.repo, before))
-          if (repos.get(found.repo) && await ignoredAndUntracked(found)) items.push({ botId: bot.id, path: found.path })
+          const project = owning(bot, found)
+          if (!project) continue
+          if (!judged.has(project)) judged.set(project, await idle(project, before))
+          if (judged.get(project) && await ignoredAndUntracked(found)) items.push({ botId: bot.id, path: found.path })
         } catch { /* a project that cannot be read completely is kept */ }
       }
       for (const name of CACHES) {
@@ -76,8 +88,8 @@ const operations = {
     const cache = join(bot.project, '.cache')
     if (dirname(path) === cache) { if (CACHES.includes(basename(path)) && await isFolder(cache)) project = path }
     else {
-      for await (const found of candidates(join(bot.project, 'work')))
-        if (found.path === path) { if (await ignoredAndUntracked(found)) project = found.repo; break }
+      for await (const found of candidates(bot.project))
+        if (found.path === path) { if (await ignoredAndUntracked(found)) project = owning(bot, found); break }
     }
     if (!project || !await idle(project, before)) return { outcome: 'changed' }
     await rm(path, { recursive: true, force: true })

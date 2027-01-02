@@ -2,7 +2,7 @@
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { lstat, mkdir, readFile, readdir, readlink, realpath, rm, rmdir, symlink, writeFile } from 'node:fs/promises'
+import { lstat, mkdir, readFile, readdir, readlink, realpath, rename, rm, rmdir, symlink, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { promisify } from 'node:util'
 import { writeAtomic } from '../json-file.mjs'
@@ -54,6 +54,7 @@ export async function runOperation(op, cloneDir, input = {}) {
     captureReadOnly: () => captureReadOnly(cloneDir),
     recycle: () => recycle(cloneDir, input.options),
     remove: () => remove(cloneDir),
+    reclaim: () => reclaim(cloneDir),
   }[op]
   if (!run) throw new Error('CLONE_WORKSPACE_OPERATION_INVALID')
   // A failure is an answer, not an exit: the seat process runner drops stderr, and the reason must reach the Body log.
@@ -278,9 +279,43 @@ export const hasArtifacts = manifest => manifest.files.length > 0 || manifest.re
 
 // The one retain rule (README §6 Step 3): loose files outside inspected worktrees, unrecorded repositories, skipped records.
 export function retained(manifest) {
+  return keepsFolder(manifest) || looseFiles(manifest).length > 0
+}
+
+export function looseFiles(manifest) {
   const inspected = manifest.worktrees.filter(record => record.inspected)
-  return manifest.repositories.length > 0 || manifest.skipped?.length > 0
-    || manifest.files.some(file => !inspected.some(record => file.relativePath.startsWith(`repos/${record.worktreePath.split(/[\\/]/u).filter(Boolean).at(-1)}/`)))
+  return manifest.files.filter(file => !inspected.some(record => file.relativePath.startsWith(`repos/${record.worktreePath.split(/[\\/]/u).filter(Boolean).at(-1)}/`)))
+}
+
+// Content whose commits cannot be proven safe: reclaim leaves the whole folder.
+export const keepsFolder = manifest => manifest.repositories.length > 0 || manifest.skipped?.length > 0
+
+const sameContent = async (a, b) => {
+  const [x, y] = await Promise.all([lstat(a), lstat(b)])
+  if (x.isSymbolicLink() && y.isSymbolicLink()) return await readlink(a) === await readlink(b)
+  return x.isFile() && y.isFile() && await sha256(a) === await sha256(b)
+}
+
+// Removes a clone folder without losing anything (README §12.3): loose files move to clone-out/<cloneId>/left.
+export async function reclaim(cloneDir) {
+  // Named protection: wrong target. Only a folder named like a clone and carrying its metadata is ever reclaimed.
+  if (!/^[0-9a-f]{12}$/u.test(basename(cloneDir))) throw Object.assign(new Error(`not a clone folder: ${cloneDir}`), { code: 'CLONE_WORKSPACE_INVALID' })
+  if (await orAbsent(lstat(cloneDir), null) === null) return { removed: true }
+  if (await orAbsent(lstat(join(cloneDir, META)), null) === null) return { removed: false, reason: 'the folder has no clone metadata' }
+  const manifest = await capture(cloneDir)
+  if (keepsFolder(manifest)) return { removed: false, reason: 'it holds unrecorded repositories or unreadable worktrees' }
+  const left = join(await realpath(dirname(dirname(cloneDir))), 'clone-out', basename(cloneDir), 'left')
+  for (const { relativePath } of looseFiles(manifest)) {
+    const from = join(cloneDir, relativePath), to = join(left, relativePath)
+    await mkdir(dirname(to), { recursive: true })
+    // The clone could write clone-out: a link there must not send the file elsewhere.
+    if (await realpath(dirname(to)) !== dirname(to)) return { removed: false, reason: `${to} goes through a link` }
+    if (await orAbsent(lstat(to), null) === null) await rename(from, to)
+    else if (await sameContent(from, to)) await rm(from)
+    else return { removed: false, reason: `${to} already exists with other content` }
+  }
+  await cleanup(cloneDir)
+  return { removed: true }
 }
 
 const isAncestor = (repo, a, b) => git(repo, 'merge-base', '--is-ancestor', a, b).then(() => true, error => { if (error.code !== 1) throw error; return false })

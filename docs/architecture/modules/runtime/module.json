@@ -60,6 +60,7 @@
     "src/runtime-home.mjs",
     "src/bot-environment.mjs",
     "src/retention/policy.mjs",
+    "src/retention/throughline.mjs",
     "src/retention/lattice.mjs",
     "src/retention/run.mjs",
     "src/retention/projects.mjs",
@@ -338,6 +339,7 @@
     "test/retention-projects.test.mjs",
     "test/retention-transcripts.test.mjs",
     "test/retention-audit.test.mjs",
+    "test/retention-throughline.test.mjs",
     "test/retention-work-folders.test.mjs",
     "test/retention-nas.test.mjs",
     "test/retention-drive.test.mjs",
@@ -376,6 +378,7 @@
     "test/usage-process.test.mjs",
     "test/web-gateway-install-plan.test.mjs",
     "test/web-gateway-release.test.mjs",
+    "test/module-release-inventory.test.mjs",
     "test/run-host-compose.test.mjs",
     "test/vendor-host-unit.test.mjs"
   ]

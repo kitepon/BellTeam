@@ -1,6 +1,6 @@
 // The neighbors of createCloneManager, as effects of the Body (seat-clones README §3). The child is the server uid and cannot
 // write a Bot project, so the workspace runs in the Body as the seat user.
-import { hasArtifacts, META, retained } from './workspace.mjs'
+import { hasArtifacts, keepsFolder, looseFiles, META, retained } from './workspace.mjs'
 
 export function createChildPorts(effect) {
   return {
@@ -22,7 +22,7 @@ export function createChildPorts(effect) {
       returnOffloadedDm: input => effect('conversation.returnOffloadedDm', input),
     },
     workspace: {
-      META, hasArtifacts, retained,
+      META, hasArtifacts, retained, keepsFolder, looseFiles,
       // `at` (botId, terminalId, projectRoot) only for a folder on a terminal.
       createWorkspace: (cloneDir, taskText, at) => effect('workspace.createWorkspace', { cloneDir, taskText, ...(at && { at }) }),
       capture: (cloneDir, at) => effect('workspace.capture', { cloneDir, ...(at && { at }) }),
@@ -31,6 +31,8 @@ export function createChildPorts(effect) {
       captureReadOnly: (cloneDir, at) => effect('workspace.captureReadOnly', { cloneDir, ...(at && { at }) }),
       recycle: (cloneDir, options, at) => effect('workspace.recycle', { cloneDir, options, ...(at && { at }) }),
       remove: (cloneDir, at) => effect('workspace.remove', { cloneDir, ...(at && { at }) }),
+      reclaim: (cloneDir, at) => effect('workspace.reclaim', { cloneDir, ...(at && { at }) }),
+      list: () => effect('workspace.list', {}),
       probe: ({ botId }) => effect('workspace.probe', { botId }),
     },
   }
