@@ -1305,4 +1305,31 @@ Jeg vil konfigurere dette</value></data>
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>Den foretrukne AI bruges igen efter {0}.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API-nøglen må kun indeholde ASCII-bogstaver, tal og symboler uden mellemrum.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Indstillingerne for AI til fordeling kunne ikke gemmes.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>Diagram</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>Se i diagram</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>Tilbage til {0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>Tilbage til opgaven</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>Prøv igen</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>Opretter diagram.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>Når det er klart, vises det her.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>Dette repository har endnu intet diagram.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>Nye diagrammer vises her.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>Diagrammet kunne ikke oprettes.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>Tryk på »Prøv igen« for at genindlæse.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>Diagrammet kan ikke vises nu.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>Vent lidt, og tryk på »Prøv igen«.</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>De nyeste data kunne ikke hentes, så det forrige diagram vises.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>Denne opgaves område findes ikke i diagrammet.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>I gang</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>Planlagt</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>Ændret</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>Fjernet</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>Denne opgave</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>Start</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>Hvor som helst</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>Liste</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>Vis alt</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>Relaterede diagrammer</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>Relaterede opgaver</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>Der er ingen relaterede diagrammer eller opgaver.</value></data>
 </root>

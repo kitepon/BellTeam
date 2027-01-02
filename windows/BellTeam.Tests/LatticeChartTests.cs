@@ -716,6 +716,67 @@ public sealed class LatticeChartTests
         finally { LatticeChartPage.View = "tree"; window.Close(); }
     });
 
+    // 図面: the tab, drill-down and back, the list of a part, and the visit from a task's 詳細 (diagram-view app-contract.md).
+    [Fact]
+    public void TheDiagramViewDrillsDownAndComesBackToTheTask() => RunSta(() =>
+    {
+        using var workspace = new Workspace(origin => new BellApi(origin, new LatticeFixture("diagram")));
+        Await(workspace.ConnectAsync("http://localhost", listen: false));
+        var window = new LatticeWindow(workspace, _ => Task.CompletedTask) { Rendering = true };
+        window.Sync(); Until(() => window.ListSettled);
+        window.OpenChart("lattice"); var chart = window.Chart!;
+        Until(() => chart.Feed.Snapshot is not null);
+        window.Show();
+        try
+        {
+            var shots = Environment.GetEnvironmentVariable("BELLTEAM_SHOTS");
+            void Shot(string name)
+            {
+                if (shots is null) return;
+                var root = (FrameworkElement)window.Content; root.UpdateLayout(); Pump();
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                var visual = new System.Windows.Media.DrawingVisual();
+                using (var draw = visual.RenderOpen()) { var area = new Rect(0, 0, root.ActualWidth, root.ActualHeight); draw.DrawRectangle(System.Windows.Media.Brushes.White, null, area); draw.DrawRectangle(new System.Windows.Media.VisualBrush(root), null, area); }
+                bitmap.Render(visual);
+                var png = new System.Windows.Media.Imaging.PngBitmapEncoder(); png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                using var file = System.IO.File.Create(System.IO.Path.Combine(shots, name + ".png")); png.Save(file);
+            }
+            chart.SetView("diagram");
+            var view = chart.Diagram!;
+            Until(() => view.Feed?.Snapshot is not null);
+            Assert.Equal("top", view.Feed!.Snapshot!.Diagram!.Id);
+            Shot("1-top");
+            view.Open("m-lattice");
+            Until(() => view.Feed?.Snapshot?.Diagram?.Id == "m-lattice");
+            Press(view, "node:read");
+            Shot("2-module");
+            Assert.True(view.Escape());   // the list first
+            Assert.True(view.Escape());   // then one level back
+            Until(() => view.Feed?.Snapshot?.Diagram?.Id == "top");
+            Assert.False(view.Escape());
+
+            chart.SetView("tree");
+            Assert.False(view.Running);
+            chart.OpenDetail("p1/t08", morph: false);
+            chart.ShowInDiagram("p1/t08");
+            var visit = chart.Diagram!;
+            Until(() => visit.Feed?.Snapshot is not null);
+            Assert.Equal("p1/t08", visit.Trail.Task);
+            Assert.Null(chart.SelectedCard);
+            Shot("3-from-task");
+            Assert.True(visit.Escape());
+            Assert.Equal(("tree", "p1/t08"), (LatticeChartPage.View, chart.SelectedCard));
+            Shot("4-back");
+            chart.Stop();
+        }
+        finally { LatticeChartPage.View = "tree"; window.Close(); }
+    });
+    private static void Press(LatticeDiagramView view, string tag)
+    {
+        view.UpdateLayout();
+        LogicalTree.Find<Button>(view).Single(button => button.Tag as string == tag).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+    }
+
     private static void Pump() { var frame = new DispatcherFrame(); Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => frame.Continue = false)); Dispatcher.PushFrame(frame); }
     private static void Await(Task task) { Until(() => task.IsCompleted); task.GetAwaiter().GetResult(); }
     private static void Until(Func<bool> done) { var until = DateTime.UtcNow.AddSeconds(10); while (!done()) { if (DateTime.UtcNow > until) throw new TimeoutException(); Pump(); Thread.Sleep(1); } }

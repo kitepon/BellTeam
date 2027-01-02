@@ -1305,4 +1305,31 @@ Je veux configurer ceci</value></data>
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>L’IA prioritaire sera réutilisée après {0}.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>La clé API doit contenir uniquement des lettres, chiffres et symboles demi-chasse, sans espaces.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Impossible d’enregistrer les réglages de l’IA dédiée au routage.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>Schéma</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>Voir le schéma</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>Retour à {0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>Retour aux détails de la tâche</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>Création du schéma.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>Il s’affichera ici une fois prêt.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>Ce dépôt n’a pas encore de schéma.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>Les nouveaux schémas s’afficheront ici.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>Impossible de créer le schéma.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>Appuyez sur « Réessayer » pour recharger.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>Schéma indisponible pour l’instant.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>Attendez un peu, puis appuyez sur « Réessayer ».</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>Le contenu récent n’ayant pu être chargé, l’ancien schéma est affiché.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>Les zones touchées par cette tâche ne figurent pas au schéma.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>En cours</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>Prévu</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>Modifié</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>Supprimé</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>Cette tâche</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>Début</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>N’importe où</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>Liste</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>Tout afficher</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>Schémas liés</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>Tâches liées</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>Aucun schéma ni tâche connexe.</value></data>
 </root>

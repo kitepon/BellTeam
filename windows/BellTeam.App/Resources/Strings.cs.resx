@@ -1313,4 +1313,30 @@ Chci to nastavit</value></data>
   <data name="Routing_Save" xml:space="preserve"><value>Uložit</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>Ukládání…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>Uloženo.</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>Diagram</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>Zobrazit v diagramu</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>Zpět na {0}</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>Detail úkolu</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>Vytváří se diagram. Po dokončení se automaticky zobrazí.</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>Tento repozitář zatím nemá diagram. Po vytvoření se zobrazí zde.</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>Diagram se nepodařilo vytvořit. Zvolte „Zkusit znovu“.</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>Zkusit znovu</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>Služba diagramů neodpovídá. Připojení se automaticky obnoví.</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Nejnovější diagram nelze načíst. Zobrazuje se předchozí verze.</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Části, kterých se tento úkol týká, v diagramu nejsou.</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>Probíhá</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Plánovaná změna</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Změněno</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Odstraněno</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Tento úkol</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Z libovolného stavu</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>Související toky a stavy</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>Úkoly</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>Žádné související toky ani úkoly.</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>Celý diagram</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>Zavřít seznam</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>Přiblížit</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>Oddálit</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>Zobrazit vše</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>Tento úkol nebyl nalezen.</value></data>
 </root>

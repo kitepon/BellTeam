@@ -1313,4 +1313,30 @@ Saya mahu sediakan ini</value></data>
   <data name="Routing_Save" xml:space="preserve"><value>Simpan</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>Menyimpan…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>Disimpan.</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>Rajah</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>Lihat rajah</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>Kembali ke {0}</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>Butiran tugas</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>Rajah sedang dijana. Rajah akan dipaparkan secara automatik apabila siap.</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>Repositori ini belum mempunyai rajah. Rajah akan dipaparkan di sini apabila siap.</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>Gagal menjana rajah. Pilih “Cuba lagi” untuk menjana semula.</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>Cuba lagi</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>Fungsi rajah tidak bertindak balas. Sambungan akan dipulihkan secara automatik.</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Rajah terkini tidak dapat dibaca. Rajah sebelumnya dipaparkan.</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Bahagian yang terlibat dalam tugas ini tiada dalam rajah.</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>Sedang dibuat</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Akan diubah</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Diubah</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Dipadam</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Tugas ini</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Dari mana-mana keadaan</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>Aliran dan keadaan berkaitan</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>Tugas</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>Tiada aliran atau tugas berkaitan.</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>Seluruh rajah ini</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>Tutup senarai</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>Zum masuk</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>Zum keluar</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>Papar semua</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>Tugas ini tidak ditemukan.</value></data>
 </root>

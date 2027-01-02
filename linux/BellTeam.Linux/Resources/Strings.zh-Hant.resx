@@ -1305,4 +1305,31 @@
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>將於 {0} 後重新使用優先 AI。</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API 金鑰請輸入不含空格的半形英數字與符號。</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>無法儲存分流專用 AI 設定。</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>圖面</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>在圖面中查看</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>返回{0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>返回任務詳情</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>再試一次</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>正在建立圖面。</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>完成後會顯示在這裡。</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>此儲存庫尚無圖面。</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>新增圖面後會顯示在這裡。</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>無法建立圖面。</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>按「再試一次」即可重新載入。</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>目前無法顯示圖面。</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>請稍候再按「再試一次」。</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>因未能載入最新內容，目前顯示先前的圖面。</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>此任務涉及的位置不在圖面中。</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>進行中</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>預定</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>變更</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>刪除</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>此任務</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>開始</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>任意位置</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>清單</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>顯示全圖</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>相關圖面</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>相關任務</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>沒有相關圖面或任務。</value></data>
 </root>

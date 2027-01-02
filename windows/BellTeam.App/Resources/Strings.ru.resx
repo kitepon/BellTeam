@@ -1313,4 +1313,30 @@
   <data name="Routing_Save" xml:space="preserve"><value>Сохранить</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>Сохранение…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>Сохранено.</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>Схема</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>На схеме</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>Назад к {0}</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>Детали задачи</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>Создаём схему. Она появится автоматически.</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>В этом репозитории пока нет схемы. Когда она будет готова, она появится здесь.</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>Не удалось создать схему. Нажмите «Повторить», чтобы создать её заново.</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>Повторить</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>Сервис схем не отвечает. Переподключимся автоматически.</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Не удалось загрузить новую схему. Показана предыдущая версия.</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Затрагиваемые задачей элементы отсутствуют на схеме.</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>В работе</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>В планах</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Изменено</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Удалено</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Эта задача</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Из любого состояния</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>Связанные процессы и состояния</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>Задачи</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>Нет связанных процессов или задач.</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>Вся схема</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>Закрыть список</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>Увеличить</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>Уменьшить</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>Показать всё</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>Задача не найдена.</value></data>
 </root>

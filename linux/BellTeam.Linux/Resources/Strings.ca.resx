@@ -1305,4 +1305,31 @@ Vull configurar-ho</value></data>
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>L'IA prioritària es tornarà a provar després de {0}.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Introduïu la clau de l'API amb caràcters alfanumèrics i símbols ASCII, sense espais.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>No s'ha pogut desar la configuració de la IA dedicada a l'assignació.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>Diagrama</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>Veure al diagrama</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>Torna a {0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>Torna als detalls de la tasca</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>Torna-ho a provar</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>S'està creant el diagrama.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>Quan estigui llest, apareixerà aquí.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>Aquest repositori encara no té cap diagrama.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>Quan se n'afegeixi un, apareixerà aquí.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>No s'ha pogut crear el diagrama.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>Prem «Torna-ho a provar» per recarregar-lo.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>Ara no es pot mostrar el diagrama.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>Espera una mica i prem «Torna-ho a provar».</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>Es mostra el diagrama anterior perquè no s'ha pogut carregar el contingut més recent.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>Les àrees afectades per aquesta tasca no són al diagrama.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>En curs</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>Previst</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>Canviat</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>Eliminat</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>Aquesta tasca</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>Inici</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>Des de qualsevol lloc</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>Llista</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>Mostra-ho tot</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>Diagrames relacionats</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>Tasques relacionades</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>No hi ha diagrames ni tasques relacionats.</value></data>
 </root>

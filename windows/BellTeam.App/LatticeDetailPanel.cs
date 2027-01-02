@@ -8,7 +8,7 @@ using static BellTeam.App.LatticeLook;
 namespace BellTeam.App;
 
 /// <summary>What the 詳細 panel may do; the page does it.</summary>
-internal sealed record LatticeDetailActions(Action Close, Action<string> GoTo, Action<LatticeCardRef> OpenCard, Action<string> Chat, Action<string>? Decision, Func<string, string, Task<System.Windows.Media.Imaging.BitmapSource>> Avatar);
+internal sealed record LatticeDetailActions(Action Close, Action<string> GoTo, Action<LatticeCardRef> OpenCard, Action<string> Chat, Action<string>? Decision, Func<string, string, Task<System.Windows.Media.Imaging.BitmapSource>> Avatar, Action? ShowDiagram = null);
 
 /// <summary>
 /// 詳細 of one card (screen-spec "詳細: layout and order"): a fixed header of at most half the panel and a scrolling body. It lives as long as that card is open and owns
@@ -61,11 +61,16 @@ internal sealed class LatticeDetailPanel : Border
         titleScroll.MaxHeight = Math.Max(TitleLine, room);
     }
 
-    public void Draw(LatticeDetail detail, LatticeNow now, LatticeDecision? decision)
+    public void Draw(LatticeDetail detail, LatticeNow now, LatticeDecision? decision, bool diagram = false)
     {
         var focused = Keyboard.FocusedElement is FrameworkElement at && IsInside(at) ? at.Tag as string : null;
         header.Children.Clear(); body.Children.Clear();
         Header(detail);
+        if (diagram && actions.ShowDiagram is { } look)
+        {
+            var button = Action(AppStrings.LatticeDiagram_Show, "", true); button.Tag = "diagram"; button.HorizontalAlignment = HorizontalAlignment.Left; button.Margin = new Thickness(0, 8, 0, 0); button.Click += (_, _) => look();
+            System.Windows.Automation.AutomationProperties.SetAutomationId(button, "lattice-diagram-show"); header.Children.Add(button);
+        }
         Now(detail, now, decision);
         // screen-spec L31: data retention removed them; one line instead of an empty memo.
         if (detail.Card.Stored is { } stored)

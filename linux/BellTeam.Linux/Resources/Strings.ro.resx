@@ -1305,4 +1305,31 @@ Vreau să configurez asta</value></data>
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>AI-ul preferat va fi refolosit după {0}.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Introduceți cheia API cu caractere alfanumerice și simboluri cu lățime simplă, fără spații.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>Setările AI-ului dedicat rutării nu au putut fi salvate.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>Diagramă</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>Vezi în diagramă</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>Înapoi la {0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>Înapoi la detaliile sarcinii</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>Reîncearcă</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>Se creează diagrama.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>Va apărea aici când e gata.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>Acest depozit nu are încă diagrame.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>Diagramele noi vor apărea aici.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>Diagrama nu a putut fi creată.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>Apasă „Reîncearcă” pentru reîncărcare.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>Diagrama nu poate fi afișată acum.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>Așteaptă puțin, apoi apasă „Reîncearcă”.</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>Conținutul nou nu a fost preluat; se afișează diagrama anterioară.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>Zonele vizate de această sarcină nu apar în diagramă.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>În lucru</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>Planificat</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>Modificat</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>Eliminat</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>Această sarcină</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>Start</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>De oriunde</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>Listă</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>Afișează tot</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>Diagrame asociate</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>Sarcini asociate</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>Nu există diagrame sau sarcini asociate.</value></data>
 </root>

@@ -1313,4 +1313,30 @@
   <data name="Routing_Save" xml:space="preserve"><value>Αποθήκευση</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>Αποθήκευση…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>Αποθηκεύτηκε.</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>Διάγραμμα</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>Προβολή σε διάγραμμα</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>Επιστροφή σε {0}</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>Λεπτομέρειες εργασίας</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>Δημιουργείται το διάγραμμα. Θα εμφανιστεί αυτόματα μόλις είναι έτοιμο.</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>Δεν υπάρχει ακόμη διάγραμμα για αυτό το αποθετήριο. Θα εμφανιστεί εδώ μόλις δημιουργηθεί.</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>Η δημιουργία του διαγράμματος απέτυχε. Πατήστε «Ξανά» για νέα προσπάθεια.</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>Ξανά</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>Η υπηρεσία διαγραμμάτων δεν αποκρίνεται. Θα γίνει αυτόματη επανασύνδεση.</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση του τελευταίου διαγράμματος. Εμφανίζεται το προηγούμενο.</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Τα μέρη που επηρεάζει αυτή η εργασία δεν υπάρχουν στο διάγραμμα.</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>Σε εξέλιξη</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Προσεχείς αλλαγές</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Με αλλαγές</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Διαγράφηκε</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Αυτή η εργασία</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Από κάθε κατάσταση</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>Σχετικές ροές και καταστάσεις</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>Εργασίες</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>Δεν υπάρχουν σχετικές ροές ή εργασίες.</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>Όλο το διάγραμμα</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>Κλείσιμο λίστας</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>Μεγέθυνση</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>Σμίκρυνση</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>Προβολή όλων</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>Η εργασία δεν βρέθηκε.</value></data>
 </root>

@@ -1313,4 +1313,30 @@ Haluan ottaa tämän käyttöön</value></data>
   <data name="Routing_Save" xml:space="preserve"><value>Tallenna</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>Tallennetaan…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>Tallennettu.</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>Kaavio</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>Näytä kaaviossa</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>Takaisin kohteeseen {0}</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>Tehtävän tiedot</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>Kaaviota luodaan. Se näkyy automaattisesti valmistuttuaan.</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>Tässä tietovarastossa ei vielä ole kaaviota. Se näkyy tässä valmistuttuaan.</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>Kaavion luonti epäonnistui. Valitse ”Yritä uudelleen”.</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>Yritä uudelleen</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>Kaaviotoiminto ei vastaa. Yhteys muodostetaan automaattisesti uudelleen.</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Uusinta kaaviota ei voitu lukea. Näytetään edellinen versio.</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Kaaviossa ei ole osia, joita tämä tehtävä koskee.</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>Työn alla</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Muutos suunnitteilla</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Muokattu</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Poistettu</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Tämä tehtävä</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Mistä tahansa tilasta</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>Liittyvät kulut ja tilat</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>Tehtävät</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>Ei liittyviä kulkuja tai tehtäviä.</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>Koko kaavio</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>Sulje luettelo</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>Lähennä</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>Loitonna</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>Näytä kaikki</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>Tehtävää ei löytynyt.</value></data>
 </root>

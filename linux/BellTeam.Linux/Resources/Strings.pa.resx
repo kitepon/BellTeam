@@ -1305,4 +1305,31 @@
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>ਤਰਜੀਹੀ AI ਨੂੰ {0} ਤੋਂ ਬਾਅਦ ਮੁੜ ਵਰਤਿਆ ਜਾਵੇਗਾ।</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API ਕੁੰਜੀ ਬਿਨਾਂ ਖਾਲੀ ਥਾਂ ਦੇ ASCII ਅੱਖਰਾਂ, ਅੰਕਾਂ ਅਤੇ ਚਿੰਨ੍ਹਾਂ ਨਾਲ ਦਰਜ ਕਰੋ।</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>ਵੰਡ ਲਈ AI ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਸੇਵ ਨਹੀਂ ਹੋ ਸਕੀਆਂ।</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>ਚਿੱਤਰ</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>ਚਿੱਤਰ ਵਿੱਚ ਵੇਖੋ</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>{0} ’ਤੇ ਵਾਪਸ</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>ਟਾਸਕ ਵੇਰਵਿਆਂ ’ਤੇ ਵਾਪਸ</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>ਮੁੜ ਕੋਸ਼ਿਸ਼</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>ਚਿੱਤਰ ਬਣ ਰਿਹਾ ਹੈ।</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>ਬਣਨ ’ਤੇ ਇੱਥੇ ਦਿਖੇਗਾ।</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>ਇਸ ਰਿਪੋਜ਼ਟਰੀ ਵਿੱਚ ਹਾਲੇ ਕੋਈ ਚਿੱਤਰ ਨਹੀਂ ਹੈ।</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>ਚਿੱਤਰ ਜੋੜਨ ’ਤੇ ਇੱਥੇ ਦਿਖੇਗਾ।</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>ਚਿੱਤਰ ਨਹੀਂ ਬਣ ਸਕਿਆ।</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>“ਮੁੜ ਕੋਸ਼ਿਸ਼” ਦਬਾ ਕੇ ਮੁੜ ਲੋਡ ਕਰੋ।</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>ਹੁਣ ਚਿੱਤਰ ਨਹੀਂ ਦਿਖਾ ਸਕਦੇ।</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ “ਮੁੜ ਕੋਸ਼ਿਸ਼” ਦਬਾਓ।</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>ਨਵੀਂ ਸਮੱਗਰੀ ਨਹੀਂ ਮਿਲੀ, ਇਸ ਲਈ ਪਿਛਲਾ ਚਿੱਤਰ ਦਿਖਾ ਰਹੇ ਹਾਂ।</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>ਇਸ ਟਾਸਕ ਨਾਲ ਜੁੜੀਆਂ ਥਾਵਾਂ ਚਿੱਤਰ ਵਿੱਚ ਨਹੀਂ ਹਨ।</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>ਕੰਮ ਜਾਰੀ</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>ਯੋਜਿਤ</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>ਬਦਲਿਆ</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>ਹਟਾਇਆ</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>ਇਹ ਟਾਸਕ</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>ਸ਼ੁਰੂ</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>ਕਿਤੋਂ ਵੀ</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>ਸੂਚੀ</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>ਪੂਰਾ ਵੇਖੋ</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>ਸੰਬੰਧਿਤ ਚਿੱਤਰ</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>ਸੰਬੰਧਿਤ ਟਾਸਕ</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>ਕੋਈ ਸੰਬੰਧਿਤ ਚਿੱਤਰ ਜਾਂ ਟਾਸਕ ਨਹੀਂ ਹੈ।</value></data>
 </root>

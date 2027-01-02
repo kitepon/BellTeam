@@ -1313,4 +1313,30 @@ Jeg vil sette opp dette</value></data>
   <data name="Routing_Save" xml:space="preserve"><value>Lagre</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>Lagrer…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>Lagret.</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>Diagram</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>Vis i diagram</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>Tilbake til {0}</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>Oppgavedetaljer</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>Lager diagrammet. Det vises når det er klart.</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>Dette repositoriet har ikke noe diagram ennå. Det vises her når det er klart.</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>Kunne ikke lage diagrammet. Velg «Prøv igjen».</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>Prøv igjen</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>Diagramtjenesten svarer ikke. Kobler til på nytt automatisk.</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>Kunne ikke lese det nyeste diagrammet. Viser forrige versjon.</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>Delene denne oppgaven berører, finnes ikke i diagrammet.</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>Pågår</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>Planlagt endring</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>Endret</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>Fjernes</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>Denne oppgaven</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>Fra alle tilstander</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>Relaterte flyter og tilstander</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>Oppgaver</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>Ingen relaterte flyter eller oppgaver.</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>Hele diagrammet</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>Lukk listen</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>Zoom inn</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>Zoom ut</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>Tilpass til visningen</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>Fant ikke oppgaven.</value></data>
 </root>

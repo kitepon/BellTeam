@@ -1313,4 +1313,30 @@
   <data name="Routing_Save" xml:space="preserve"><value>ਸੰਭਾਲੋ</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>ਸੰਭਾਲ ਰਿਹਾ ਹੈ…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>ਸੰਭਾਲਿਆ ਗਿਆ।</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>ਚਿੱਤਰ</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>ਚਿੱਤਰ ਵਿੱਚ ਵੇਖੋ</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>{0} ’ਤੇ ਵਾਪਸ ਜਾਓ</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>ਕਾਰਜ ਦੇ ਵੇਰਵੇ</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>ਚਿੱਤਰ ਬਣ ਰਿਹਾ ਹੈ। ਤਿਆਰ ਹੋਣ ’ਤੇ ਆਪਣੇ ਆਪ ਦਿਸੇਗਾ।</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>ਇਸ ਰਿਪੋਜ਼ਟਰੀ ਵਿੱਚ ਹਾਲੇ ਕੋਈ ਚਿੱਤਰ ਨਹੀਂ ਹੈ। ਬਣਨ ’ਤੇ ਇੱਥੇ ਦਿਸੇਗਾ।</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>ਚਿੱਤਰ ਨਹੀਂ ਬਣ ਸਕਿਆ। ਮੁੜ ਬਣਾਉਣ ਲਈ “ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ” ਦਬਾਓ।</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>ਚਿੱਤਰ ਸੇਵਾ ਜਵਾਬ ਨਹੀਂ ਦੇ ਰਹੀ। ਕਨੈਕਸ਼ਨ ਆਪਣੇ ਆਪ ਮੁੜ ਜੁੜੇਗਾ।</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>ਨਵਾਂ ਚਿੱਤਰ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ, ਇਸ ਲਈ ਪਿਛਲਾ ਚਿੱਤਰ ਦਿਖਾਇਆ ਜਾ ਰਿਹਾ ਹੈ।</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>ਇਸ ਕਾਰਜ ਨਾਲ ਪ੍ਰਭਾਵਿਤ ਹਿੱਸਾ ਚਿੱਤਰ ਵਿੱਚ ਨਹੀਂ ਹੈ।</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>ਜਾਰੀ</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>ਤਬਦੀਲੀ ਦੀ ਯੋਜਨਾ</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>ਤਬਦੀਲੀਆਂ ਹਨ</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>ਹਟਾਇਆ</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>ਇਹ ਕਾਰਜ</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>ਕਿਸੇ ਵੀ ਸਥਿਤੀ ਤੋਂ</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>ਸੰਬੰਧਿਤ ਪ੍ਰਵਾਹ ਅਤੇ ਸਥਿਤੀਆਂ</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>ਕਾਰਜ</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>ਕੋਈ ਸੰਬੰਧਿਤ ਪ੍ਰਵਾਹ ਜਾਂ ਕਾਰਜ ਨਹੀਂ ਹੈ।</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>ਪੂਰਾ ਚਿੱਤਰ</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>ਸੂਚੀ ਬੰਦ ਕਰੋ</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>ਵੱਡਾ ਕਰੋ</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>ਛੋਟਾ ਕਰੋ</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>ਪੂਰਾ ਚਿੱਤਰ ਵੇਖਾਓ</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>ਇਹ ਕਾਰਜ ਨਹੀਂ ਮਿਲਿਆ।</value></data>
 </root>

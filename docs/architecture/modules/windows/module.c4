@@ -160,6 +160,14 @@ views {
     windows.app <- windows.core 'commercial rows read only, personal rows editable; sync again after apply_failed'
   }
 
+  dynamic view windows_diagrams {
+    title 'Diagram tab: one diagram at a time'
+    windows.app -> windows.core 'open a diagram while the chart says diagrams (or 図面で見る on a card that says diagram)'
+    windows.core -> integration.p_http_sse 'subscribe GET /api/lattice/charts/:projectId/diagram/events (SSE), one stream for the open diagram'
+    windows.core <- integration.p_http_sse 'snapshot, then change; gone; a skipped version reconnects'
+    windows.app <- windows.core 'diagram with the changes applied; the drawing stays while reconnecting'
+  }
+
   dynamic view windows_retention {
     title 'Old data settings'
     windows.app -> windows.core 'open the settings window or the page'

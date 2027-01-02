@@ -1313,4 +1313,30 @@
   <data name="Routing_Save" xml:space="preserve"><value>सहेजें</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>सहेजा जा रहा है…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>सहेजा गया।</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>आरेख</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>आरेख में देखें</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>{0} पर लौटें</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>कार्य का विवरण</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>आरेख बन रहा है। तैयार होते ही अपने आप दिखेगा।</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>इस रिपॉज़िटरी में अभी कोई आरेख नहीं है। बनते ही यहाँ दिखेगा।</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>आरेख नहीं बन सका। फिर से बनाने के लिए “पुनः प्रयास करें” चुनें।</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>पुनः प्रयास करें</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>आरेख सेवा जवाब नहीं दे रही है। कनेक्शन अपने आप फिर से बनेगा।</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>नवीनतम आरेख लोड नहीं हो सका, इसलिए पिछला आरेख दिख रहा है।</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>इस कार्य से प्रभावित हिस्सा आरेख में नहीं है।</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>काम जारी</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>बदलाव नियोजित</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>बदलाव हुए</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>हटाया गया</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>यह कार्य</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>किसी भी स्थिति से</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>संबंधित प्रवाह और स्थितियाँ</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>कार्य</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>कोई संबंधित प्रवाह या कार्य नहीं है।</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>पूरा आरेख</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>सूची बंद करें</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>ज़ूम इन</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>ज़ूम आउट</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>पूरा दिखाएँ</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>यह कार्य नहीं मिला।</value></data>
 </root>

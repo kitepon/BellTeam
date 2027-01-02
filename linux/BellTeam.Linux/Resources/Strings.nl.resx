@@ -1305,4 +1305,31 @@ Ik wil dit instellen</value></data>
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>De voorkeurs-AI wordt na {0} opnieuw gebruikt.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>Voer een API-sleutel in met alleen ASCII-letters, cijfers en symbolen, zonder spaties.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>De instellingen voor de routerings-AI konden niet worden opgeslagen.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>Diagram</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>In diagram</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>Terug naar {0}</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>Terug naar taakdetails</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>Opnieuw</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>Diagram wordt gemaakt.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>Na voltooiing verschijnt het hier.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>Deze repository heeft nog geen diagram.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>Nieuwe diagrammen verschijnen hier.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>Diagram maken mislukt.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>Druk op ‘Opnieuw’ om te herladen.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>Diagram nu niet beschikbaar.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>Wacht even en druk op ‘Opnieuw’.</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>De nieuwste inhoud ontbreekt; het vorige diagram wordt getoond.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>Wat deze taak raakt, staat niet in het diagram.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>Bezig</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>Gepland</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>Gewijzigd</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>Verwijderd</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>Deze taak</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>Start</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>Overal</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>Lijst</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>Alles tonen</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>Verwante diagrammen</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>Verwante taken</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>Geen verwante diagrammen of taken.</value></data>
 </root>

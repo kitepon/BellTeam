@@ -1305,4 +1305,31 @@
   <data name="RoutingSettings_Cooldown" xml:space="preserve"><value>മുൻഗണനാ AI {0}-ന് ശേഷം വീണ്ടും ഉപയോഗിക്കും.</value></data>
   <data name="RoutingSettings_InvalidKey" xml:space="preserve"><value>API കീ സ്പേസുകളില്ലാത്ത ASCII അക്ഷരങ്ങൾ, അക്കങ്ങൾ, ചിഹ്നങ്ങൾ എന്നിവ ഉപയോഗിച്ച് നൽകുക.</value></data>
   <data name="RoutingSettings_SaveFailed" xml:space="preserve"><value>വിതരണത്തിനുള്ള AI ക്രമീകരണം സേവ് ചെയ്യാനായില്ല.</value></data>
+  <data name="Diagram_Tab" xml:space="preserve"><value>ഡയഗ്രം</value></data>
+  <data name="Diagram_SeeInDiagram" xml:space="preserve"><value>ഡയഗ്രത്തിൽ കാണുക</value></data>
+  <data name="Diagram_Back" xml:space="preserve"><value>{0}-ലേക്ക് മടങ്ങുക</value></data>
+  <data name="Diagram_BackToTask" xml:space="preserve"><value>ടാസ്‌ക് വിശദാംശങ്ങളിലേക്ക് മടങ്ങുക</value></data>
+  <data name="Diagram_Retry" xml:space="preserve"><value>വീണ്ടും</value></data>
+  <data name="Diagram_Building" xml:space="preserve"><value>ഡയഗ്രം തയ്യാറാക്കുന്നു.</value></data>
+  <data name="Diagram_BuildingNext" xml:space="preserve"><value>തയ്യാറായാൽ ഇവിടെ കാണിക്കും.</value></data>
+  <data name="Diagram_Empty" xml:space="preserve"><value>ഈ റിപ്പോസിറ്ററിയിൽ ഇതുവരെ ഡയഗ്രങ്ങളില്ല.</value></data>
+  <data name="Diagram_EmptyNext" xml:space="preserve"><value>ഡയഗ്രങ്ങൾ ചേർത്താൽ ഇവിടെ കാണിക്കും.</value></data>
+  <data name="Diagram_Failed" xml:space="preserve"><value>ഡയഗ്രം തയ്യാറാക്കാനായില്ല.</value></data>
+  <data name="Diagram_FailedNext" xml:space="preserve"><value>「വീണ്ടും」 അമർത്തിയാൽ വീണ്ടും ലോഡ് ചെയ്യും.</value></data>
+  <data name="Diagram_Unavailable" xml:space="preserve"><value>ഇപ്പോൾ ഡയഗ്രം കാണിക്കാനാവില്ല.</value></data>
+  <data name="Diagram_UnavailableNext" xml:space="preserve"><value>അല്പം കാത്ത ശേഷം 「വീണ്ടും」 അമർത്തുക.</value></data>
+  <data name="Diagram_Degraded" xml:space="preserve"><value>പുതിയ ഉള്ളടക്കം ലഭിക്കാത്തതിനാൽ പഴയ ഡയഗ്രം കാണിക്കുന്നു.</value></data>
+  <data name="Diagram_TaskNotDrawn" xml:space="preserve"><value>ഈ ടാസ്‌ക് ബാധിക്കുന്ന ഭാഗങ്ങൾ ഡയഗ്രത്തിലില്ല.</value></data>
+  <data name="Diagram_Working" xml:space="preserve"><value>നടക്കുന്നു</value></data>
+  <data name="Diagram_Planned" xml:space="preserve"><value>ആസൂത്രിതം</value></data>
+  <data name="Diagram_Changed" xml:space="preserve"><value>മാറ്റം</value></data>
+  <data name="Diagram_Removed" xml:space="preserve"><value>നീക്കി</value></data>
+  <data name="Diagram_Focus" xml:space="preserve"><value>ഈ ടാസ്‌ക്</value></data>
+  <data name="Diagram_Initial" xml:space="preserve"><value>തുടക്കം</value></data>
+  <data name="Diagram_Any" xml:space="preserve"><value>എവിടെനിന്നും</value></data>
+  <data name="Diagram_List" xml:space="preserve"><value>പട്ടിക</value></data>
+  <data name="Diagram_Fit" xml:space="preserve"><value>മുഴുവനും കാണുക</value></data>
+  <data name="Diagram_Related" xml:space="preserve"><value>ബന്ധപ്പെട്ട ഡയഗ്രങ്ങൾ</value></data>
+  <data name="Diagram_Tasks" xml:space="preserve"><value>ബന്ധപ്പെട്ട ടാസ്‌കുകൾ</value></data>
+  <data name="Diagram_NoItems" xml:space="preserve"><value>ബന്ധപ്പെട്ട ഡയഗ്രങ്ങളോ ടാസ്‌കുകളോ ഇല്ല.</value></data>
 </root>

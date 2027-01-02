@@ -1313,4 +1313,30 @@
   <data name="Routing_Save" xml:space="preserve"><value>ಉಳಿಸಿ</value></data>
   <data name="Routing_Saving" xml:space="preserve"><value>ಉಳಿಸುತ್ತಿದೆ…</value></data>
   <data name="Routing_Saved" xml:space="preserve"><value>ಉಳಿಸಲಾಗಿದೆ.</value></data>
+  <data name="LatticeDiagram_View" xml:space="preserve"><value>ರೇಖಾಚಿತ್ರ</value></data>
+  <data name="LatticeDiagram_Show" xml:space="preserve"><value>ರೇಖಾಚಿತ್ರದಲ್ಲಿ ನೋಡಿ</value></data>
+  <data name="LatticeDiagram_Back" xml:space="preserve"><value>{0}ಗೆ ಹಿಂತಿರುಗಿ</value></data>
+  <data name="LatticeDiagram_TaskDetail" xml:space="preserve"><value>ಕಾರ್ಯದ ವಿವರಗಳು</value></data>
+  <data name="LatticeDiagram_Building" xml:space="preserve"><value>ರೇಖಾಚಿತ್ರ ತಯಾರಾಗುತ್ತಿದೆ. ಸಿದ್ಧವಾದಾಗ ತಾನಾಗಿ ಕಾಣಿಸುತ್ತದೆ.</value></data>
+  <data name="LatticeDiagram_Empty" xml:space="preserve"><value>ಈ ರೆಪೊಸಿಟರಿಯಲ್ಲಿ ಇನ್ನೂ ರೇಖಾಚಿತ್ರವಿಲ್ಲ. ಸಿದ್ಧವಾದಾಗ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.</value></data>
+  <data name="LatticeDiagram_Failed" xml:space="preserve"><value>ರೇಖಾಚಿತ್ರ ರಚಿಸಲು ಆಗಲಿಲ್ಲ. ಮರುರಚಿಸಲು “ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ” ಒತ್ತಿ.</value></data>
+  <data name="LatticeDiagram_Retry" xml:space="preserve"><value>ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ</value></data>
+  <data name="LatticeDiagram_Unavailable" xml:space="preserve"><value>ರೇಖಾಚಿತ್ರ ಸೇವೆ ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿಲ್ಲ. ತಾನಾಗಿ ಮರುಸಂಪರ್ಕಗೊಳ್ಳುತ್ತದೆ.</value></data>
+  <data name="LatticeDiagram_Stale" xml:space="preserve"><value>ಇತ್ತೀಚಿನ ರೇಖಾಚಿತ್ರ ಓದಲು ಆಗದ ಕಾರಣ ಹಿಂದಿನದನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.</value></data>
+  <data name="LatticeDiagram_NoFocus" xml:space="preserve"><value>ಈ ಕಾರ್ಯಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ಭಾಗ ರೇಖಾಚಿತ್ರದಲ್ಲಿಲ್ಲ.</value></data>
+  <data name="LatticeDiagram_Working" xml:space="preserve"><value>ಪ್ರಗತಿಯಲ್ಲಿದೆ</value></data>
+  <data name="LatticeDiagram_Planned" xml:space="preserve"><value>ಬದಲಾವಣೆ ಯೋಜಿಸಲಾಗಿದೆ</value></data>
+  <data name="LatticeDiagram_Changed" xml:space="preserve"><value>ಬದಲಾವಣೆಗಳಿವೆ</value></data>
+  <data name="LatticeDiagram_Removed" xml:space="preserve"><value>ಅಳಿಸಲಾಗಿದೆ</value></data>
+  <data name="LatticeDiagram_Focus" xml:space="preserve"><value>ಈ ಕಾರ್ಯ</value></data>
+  <data name="LatticeDiagram_AnyState" xml:space="preserve"><value>ಯಾವುದೇ ಸ್ಥಿತಿಯಿಂದ</value></data>
+  <data name="LatticeDiagram_Related" xml:space="preserve"><value>ಸಂಬಂಧಿತ ಹರಿವುಗಳು ಮತ್ತು ಸ್ಥಿತಿಗಳು</value></data>
+  <data name="LatticeDiagram_Tasks" xml:space="preserve"><value>ಕಾರ್ಯಗಳು</value></data>
+  <data name="LatticeDiagram_NoItems" xml:space="preserve"><value>ಸಂಬಂಧಿತ ಹರಿವುಗಳು ಅಥವಾ ಕಾರ್ಯಗಳಿಲ್ಲ.</value></data>
+  <data name="LatticeDiagram_WholeDiagram" xml:space="preserve"><value>ಇಡೀ ರೇಖಾಚಿತ್ರ</value></data>
+  <data name="LatticeDiagram_CloseList" xml:space="preserve"><value>ಪಟ್ಟಿ ಮುಚ್ಚಿ</value></data>
+  <data name="LatticeDiagram_ZoomIn" xml:space="preserve"><value>ಹಿಗ್ಗಿಸಿ</value></data>
+  <data name="LatticeDiagram_ZoomOut" xml:space="preserve"><value>ಕುಗ್ಗಿಸಿ</value></data>
+  <data name="LatticeDiagram_Fit" xml:space="preserve"><value>ಪೂರ್ಣವಾಗಿ ತೋರಿಸಿ</value></data>
+  <data name="LatticeDiagram_TaskMissing" xml:space="preserve"><value>ಈ ಕಾರ್ಯ ಕಂಡುಬಂದಿಲ್ಲ.</value></data>
 </root>

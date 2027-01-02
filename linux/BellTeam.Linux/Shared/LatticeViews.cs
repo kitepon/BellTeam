@@ -48,6 +48,7 @@ internal static class LatticeLook
     public const string ListGlyph = "M9,6 H20 M9,12 H20 M9,18 H20 M4.5,6 H5 M4.5,12 H5 M4.5,18 H5";
     public const string ChatGlyph = Icons.Chat;
     public const string ForwardGlyph = Forward;
+    public const string BackGlyph = ChevronLeft;
     public static Control Icon(string data, double size, Color color, bool filled = false) => Icons.Draw(data, size, Brush(color), filled, 2);
     public static Control BackIcon(double size, Color color) => Icon(ChevronLeft, size, color);
     public static Control PlusIcon(double size, Color color) => Icon(Plus, size, color);

@@ -8,6 +8,7 @@ public sealed class LiveViewMachineTests
 {
     [Theory]
     [InlineData("lattice-connection", "live reconnecting unsupported live notfound login")]
+    [InlineData("diagram-view-connection", "live reconnecting unavailable live reconnecting gone")]
     [InlineData("work-graph-connection", "live unreadable reconnecting unsupported failed")]
     public void The_core_stream_reaches_the_state_asked_for(string id, string path) => Walk(new(StateMachines.Load(id)), path);
 
