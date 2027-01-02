@@ -546,7 +546,7 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     // One K2 probe answers both the existence check and the read's change token.
     const wanted = [projectId, ...othersOf(memos.get(projectId) ?? {})]
     // Held tokens need no process for `chart` (README L4d); `diagrams.feed` probes as before.
-    const sources = (!fresh && cli.held?.(wanted)) ?? await cli.sources(wanted).catch(() => null)
+    const sources = (fresh ? null : cli.held?.(wanted)) ?? await cli.sources(wanted).catch(() => null)
     if (!sources) await mustExist(projectId) // a failed probe: the existence check reports it as before
     else if (sources.get(projectId) == null) throw latticeError('LATTICE_CHART_NOT_FOUND', 404)
     const [memo] = sources ? await syncAll([projectId], effect, new Map([[projectId, { id: projectId, source: sources.get(projectId) }]]), sources, false, limit) : await syncAll([projectId], effect, undefined, undefined, false, limit)

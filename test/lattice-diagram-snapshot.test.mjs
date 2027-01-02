@@ -388,10 +388,10 @@ test('diagrams.feed and diagrams.build: declared files, deletes and recorded dia
 test('diagrams.feed probes fresh K2 tokens past cli.held and refreshes witness declarations on token moves or repoBinding.set', async t => {
   const { make, codeCharts } = await fixture(t)
   const snapshots = make()
-  let sourceToken = 'tok-1', taskStatus = 'in_progress', witnessOwns = ['src/a.mjs'], witnessCalls = 0
+  let sourceToken = 'tok-1', taskStatus = 'in_progress', witnessOwns = ['src/a.mjs'], witnessCalls = 0, existsCalls = 0
   const cli = {
     coordinator: async () => ({ state: 'absent' }),
-    exists: async () => true,
+    exists: async () => { existsCalls++; return true },
     readArchiveRecord: async () => ({ books: { at: '2027-01-02T00:00:00Z' } }),
     writeArchiveRecord: async () => {},
     held: ids => new Map(ids.map(id => [id, 'tok-1'])),
@@ -434,7 +434,9 @@ test('diagrams.feed probes fresh K2 tokens past cli.held and refreshes witness d
   const heldChart = await core.chart({ projectId: 'books' }, effect)
   assert.equal(heldChart.cards.find(c => c.taskId === 't1').state, 'in-progress', 'chart() keeps L4d cli.held')
 
+  existsCalls = 0
   const feed2 = await core['diagrams.feed']({ projectId: 'books' }, effect)
+  assert.equal(existsCalls, 0, 'a successful source probe needs no existence check')
   validateLatticeResult('diagrams.feed', feed2)
   assert.equal(feed2.tasks.find(x => x.taskId === 't1').state, 'done')
   assert.deepEqual(feed2.tasks.find(x => x.taskId === 't1').files, { owns: ['src/a.mjs', 'src/b.mjs'], reads: [] })
