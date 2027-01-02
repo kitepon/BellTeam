@@ -6,7 +6,7 @@ export const SEAT_CLONES_METHODS = Object.freeze(['held', 'dispatch', 'launch', 
 export const SEAT_CLONES_EFFECTS = Object.freeze(['member.bot', 'member.cancelClone', 'lattice.taskStates', 'lattice.taskNote', 'lattice.taskStart', 'lattice.taskRelease',
   'lattice.taskCreateAdhoc', 'lattice.taskArchiveAdhoc', 'execution.runClone', 'execution.sendClone',
   'execution.cloneStatus', 'execution.stopClone', 'conversation.releaseCloneDeliveries', 'conversation.deliverCloneReport', 'conversation.returnOffloadedDm',
-  'workspace.createWorkspace', 'workspace.capture', 'workspace.integrate', 'workspace.cleanup', 'workspace.remove', 'workspace.captureReadOnly', 'workspace.recycle', 'workspace.probe', 'observe.activeCounts', 'conversation.recordCloneTurn'])
+  'workspace.createWorkspace', 'workspace.capture', 'workspace.integrate', 'workspace.cleanup', 'workspace.remove', 'workspace.captureReadOnly', 'workspace.recycle', 'workspace.probe', 'workspace.reclaim', 'workspace.list', 'observe.activeCounts', 'conversation.recordCloneTurn'])
 export const seatClonesError = (code, status = 400) => Object.assign(new Error(code), { code, status, outcome: 'not_accepted' })
 export const seatClonesObject = (value, required, optional = []) => value && typeof value === 'object' && !Array.isArray(value)
   && required.every(key => Object.hasOwn(value, key)) && Object.keys(value).every(key => required.includes(key) || optional.includes(key))

@@ -74,8 +74,8 @@ async function harness(t) {
   const dir = await temp(t)
   const world = { probe: { ready: true }, bot: { terminalId: 't1', projectRoot: root }, status: { state: 'live', turn: 'working' },
     launches: [], notes: [], calls: [], started: [], down: false }
-  const workspace = { META: '.bellteam-clone', hasArtifacts: () => false, retained: () => false, probe: async () => world.probe }
-  for (const op of ['createWorkspace', 'capture', 'integrate', 'cleanup', 'remove', 'captureReadOnly', 'recycle']) workspace[op] = async (cloneDir, ...args) => {
+  const workspace = { META: '.bellteam-clone', hasArtifacts: () => false, retained: () => false, keepsFolder: () => false, looseFiles: () => [], list: async () => [], probe: async () => world.probe }
+  for (const op of ['createWorkspace', 'capture', 'integrate', 'cleanup', 'remove', 'captureReadOnly', 'recycle', 'reclaim']) workspace[op] = async (cloneDir, ...args) => {
     world.calls.push({ op, cloneDir, at: args.at(-1) })
     if (world.down) throw Object.assign(new Error('WORKSPACE_UNREACHABLE'), { code: 'WORKSPACE_UNREACHABLE' })
     return { worktrees: [], repositories: [], files: [], skipped: [] }
