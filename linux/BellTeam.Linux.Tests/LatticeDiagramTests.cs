@@ -35,7 +35,7 @@ public sealed class LatticeDiagramTests
             await Until(() => Title() == "全体");
             Assert.Equal(3, All("lattice-diagram-node").Count());
             var label = window.GetVisualDescendants().OfType<Border>().Single(border => AutomationProperties.GetName(border) == "読む");
-            Assert.True(Canvas.GetTop(label) + label.DesiredSize.Height <= 88);   // the fixture's line is level at y = 88
+            Assert.True(label.Bounds.Height > 0 && label.Bounds.Bottom <= 88);   // the fixture's line is level at y = 88
             Press(All("lattice-diagram-node").First());            // 工程表 opens its inside
             await Until(() => Title() == "工程表");
             Assert.True(window.GoBack());

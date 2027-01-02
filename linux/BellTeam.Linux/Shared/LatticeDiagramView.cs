@@ -278,8 +278,10 @@ internal sealed class LatticeDiagramView : Grid
         AutomationProperties.SetName(label, Spoken([edge.Label], edge.Marks, edge.Working, false));
         label.Measure(Size.Infinity);
         // Above a level line: a long label centred on it hides the line and its arrow head.
-        var top = a.Y == b.Y ? a.Y - label.DesiredSize.Height - 1 : (a.Y + b.Y - label.DesiredSize.Height) / 2;
-        Canvas.SetLeft(label, (a.X + b.X - label.DesiredSize.Width) / 2); Canvas.SetTop(label, top);
+        Canvas.SetLeft(label, (a.X + b.X - label.DesiredSize.Width) / 2);
+        // By its bottom edge: measured outside the tree, the label is shorter than it is drawn.
+        if (a.Y == b.Y) Canvas.SetBottom(label, surface.Height - a.Y + 1);
+        else Canvas.SetTop(label, (a.Y + b.Y - label.DesiredSize.Height) / 2);
         surface.Children.Add(label);
     }
 
