@@ -1282,4 +1282,35 @@
   <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio の API キー</value></data>
   <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>このキーで使う</value></data>
   <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>同意して始める</value></data>
+  <data name="Routing_SectionKeys" xml:space="preserve"><value>API キー</value></data>
+  <data name="Routing_SectionPriority" xml:space="preserve"><value>優先順位と使う機能</value></data>
+  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>TypeSafe API キー</value></data>
+  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>TypeSafe API キーを入力</value></data>
+  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>TypeSafe API キーの形式が正しくありません（空白や改行を含まない半角英数字・記号）。</value></data>
+  <data name="Routing_GeminiKey" xml:space="preserve"><value>Google Gemini 有料版 API キー</value></data>
+  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Google Gemini 有料版 API キーを入力</value></data>
+  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Google Gemini API キーの形式が正しくありません（空白や改行を含まない半角英数字・記号）。</value></data>
+  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>Google Gemini の有料版（Paid tier）API キー専用・無料枠不可・OpenCode 用キーとは別管理</value></data>
+  <data name="Routing_Priority" xml:space="preserve"><value>優先するプロバイダ</value></data>
+  <data name="Routing_FallbackNote" xml:space="preserve"><value>両方のキーがあると、優先側が使えない時にもう一方へ自動で切り替わります。</value></data>
+  <data name="Routing_RoomToggle" xml:space="preserve"><value>ルーム応答の振り分け</value></data>
+  <data name="Routing_CloneToggle" xml:space="preserve"><value>忙しい時の分身への振り分け</value></data>
+  <data name="Routing_ClearKey" xml:space="preserve"><value>削除する</value></data>
+  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>保存時に削除</value></data>
+  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>保存時に削除されます</value></data>
+  <data name="Routing_ReplaceHint" xml:space="preserve"><value>変更する場合のみ入力</value></data>
+  <data name="Routing_StatusEnabled" xml:space="preserve"><value>有効</value></data>
+  <data name="Routing_StatusDisabled" xml:space="preserve"><value>オフ</value></data>
+  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>未設定</value></data>
+  <data name="Routing_StatusError" xml:space="preserve"><value>反映エラー</value></data>
+  <data name="Routing_Configured" xml:space="preserve"><value>設定済み</value></data>
+  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>機能を有効にするには、TypeSafe または Google Gemini の API キーを 1 つ以上設定してください。</value></data>
+  <data name="Routing_ConflictNotice" xml:space="preserve"><value>別の端末で設定が更新されました。最新の内容を読み込みました。入力中の内容は保持しています。もう一度「保存」を押してください。</value></data>
+  <data name="Routing_LoadFailed" xml:space="preserve"><value>振り分け専用 AI の設定を読み込めませんでした。</value></data>
+  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>予備のプロバイダへ切り替えています。</value></data>
+  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>一時的に利用できない状態です。</value></data>
+  <data name="Routing_ResumeAt" xml:space="preserve"><value>再開予定: {0}</value></data>
+  <data name="Routing_Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Routing_Saving" xml:space="preserve"><value>保存中…</value></data>
+  <data name="Routing_Saved" xml:space="preserve"><value>保存しました。</value></data>
 </root>

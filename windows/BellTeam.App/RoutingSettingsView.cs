@@ -34,24 +34,24 @@ internal sealed class RoutingSettingsView
     private readonly Border errorCard = new() { Background = Brushes.White, CornerRadius = new CornerRadius(10), Padding = new Thickness(18, 12, 18, 12), Margin = new Thickness(0, 12, 0, 0) };
     private readonly TextBlock serverErrorLine = Text("", 12, Red);
 
-    private readonly PasswordBox typeSafeBox = MakeSecretBox("TypeSafe API キー");
+    private readonly PasswordBox typeSafeBox = MakeSecretBox(AppStrings.Routing_TypeSafeKey);
     private readonly TextBlock typeSafeHint = Text("", 13, Secondary);
     private readonly TextBlock typeSafeState = Text("", 12, Muted);
-    private readonly ToggleButton typeSafeClear = new() { Content = "削除する", FontSize = 12, Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+    private readonly ToggleButton typeSafeClear = new() { Content = AppStrings.Routing_ClearKey, FontSize = 12, Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
 
-    private readonly PasswordBox geminiBox = MakeSecretBox("Google Gemini 有料版 API キー");
+    private readonly PasswordBox geminiBox = MakeSecretBox(AppStrings.Routing_GeminiKey);
     private readonly TextBlock geminiHint = Text("", 13, Secondary);
     private readonly TextBlock geminiState = Text("", 12, Muted);
-    private readonly ToggleButton geminiClear = new() { Content = "削除する", FontSize = 12, Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+    private readonly ToggleButton geminiClear = new() { Content = AppStrings.Routing_ClearKey, FontSize = 12, Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
 
     private readonly ComboBox priorityBox;
-    private readonly (Grid Row, ToggleButton Switch) roomParts = SwitchRow("ルーム応答の振り分け");
-    private readonly (Grid Row, ToggleButton Switch) cloneParts = SwitchRow("忙しい時の分身への振り分け");
+    private readonly (Grid Row, ToggleButton Switch) roomParts = SwitchRow(AppStrings.Routing_RoomToggle);
+    private readonly (Grid Row, ToggleButton Switch) cloneParts = SwitchRow(AppStrings.Routing_CloneToggle);
     private readonly TextBlock guardLine = Text("", 12, Orange);
     private readonly TextBlock noticeLine = Text("", 12, Orange);
     private readonly TextBlock savedLine = Text("", 12, Green);
     private readonly TextBlock formErrorLine = Text("", 12, Red);
-    private readonly Button save = Capsule("保存", Violet, Brushes.White, 8, 13, new Thickness(18, 8, 18, 8));
+    private readonly Button save = Capsule(AppStrings.Routing_Save, Violet, Brushes.White, 8, 13, new Thickness(18, 8, 18, 8));
     private readonly GroupCard saveGroup = new();
     private readonly Border guardRow, noticeRow, savedRow, errorRow;
     private bool updatingUi;
@@ -92,7 +92,7 @@ internal sealed class RoutingSettingsView
             FontSize = 13,
             Padding = new Thickness(10, 5, 10, 5),
         };
-        System.Windows.Automation.AutomationProperties.SetName(priorityBox, "優先するプロバイダ");
+        System.Windows.Automation.AutomationProperties.SetName(priorityBox, AppStrings.Routing_Priority);
         System.Windows.Automation.AutomationProperties.SetAutomationId(priorityBox, "routing-priority");
         priorityBox.SelectionChanged += (_, _) =>
         {
@@ -117,23 +117,23 @@ internal sealed class RoutingSettingsView
         var tsHead = new DockPanel();
         DockPanel.SetDock(typeSafeClear, Dock.Right); tsHead.Children.Add(typeSafeClear);
         DockPanel.SetDock(typeSafeState, Dock.Right); tsHead.Children.Add(typeSafeState);
-        tsHead.Children.Add(Text("TypeSafe API キー", 13, Ink, FontWeights.SemiBold));
+        tsHead.Children.Add(Text(AppStrings.Routing_TypeSafeKey, 13, Ink, FontWeights.SemiBold));
         var tsInput = new Grid { Margin = new Thickness(0, 8, 0, 0) }; tsInput.Children.Add(typeSafeBox); tsInput.Children.Add(typeSafeHint);
 
         var gmHead = new DockPanel();
         DockPanel.SetDock(geminiClear, Dock.Right); gmHead.Children.Add(geminiClear);
         DockPanel.SetDock(geminiState, Dock.Right); gmHead.Children.Add(geminiState);
-        gmHead.Children.Add(Text("Google Gemini 有料版 API キー", 13, Ink, FontWeights.SemiBold));
+        gmHead.Children.Add(Text(AppStrings.Routing_GeminiKey, 13, Ink, FontWeights.SemiBold));
         var gmInput = new Grid { Margin = new Thickness(0, 8, 0, 0) }; gmInput.Children.Add(geminiBox); gmInput.Children.Add(geminiHint);
-        var paidNote = Text("Google Gemini の有料版（Paid tier）API キー専用・無料枠不可・OpenCode 用キーとは別管理", 12, Muted, null, new Thickness(0, 6, 0, 0));
+        var paidNote = Text(AppStrings.Routing_GeminiPaidNote, 12, Muted, null, new Thickness(0, 6, 0, 0));
 
         var keysGroup = new GroupCard(
             Row(new StackPanel { Children = { tsHead, tsInput } }),
             Row(new StackPanel { Children = { gmHead, gmInput, paidNote } }));
 
         var routingGroup = new GroupCard(
-            Row(new ChoiceRow("優先するプロバイダ", priorityBox)),
-            Row(Text("両方のキーがあると、優先側が使えない時にもう一方へ自動で切り替わります。", 12, Muted), 36),
+            Row(new ChoiceRow(AppStrings.Routing_Priority, priorityBox)),
+            Row(Text(AppStrings.Routing_FallbackNote, 12, Muted), 36),
             Row(roomParts.Row, 40),
             Row(cloneParts.Row, 40));
 
@@ -145,19 +145,19 @@ internal sealed class RoutingSettingsView
 
         var headRow = new DockPanel();
         DockPanel.SetDock(headerBadgeHost, Dock.Right); headRow.Children.Add(headerBadgeHost);
-        headRow.Children.Add(Text("振り分け専用 AI", 17, Ink, FontWeights.Bold));
+        headRow.Children.Add(Text(AppStrings.SettingsPages_Heading_Routing, 17, Ink, FontWeights.Bold));
 
         content.Children.Add(headRow);
         content.Children.Add(runtimeCard);
         content.Children.Add(errorCard);
-        content.Children.Add(FormSection("API キー", keysGroup));
-        content.Children.Add(FormSection("優先順位と使う機能", routingGroup));
+        content.Children.Add(FormSection(AppStrings.Routing_SectionKeys, keysGroup));
+        content.Children.Add(FormSection(AppStrings.Routing_SectionPriority, routingGroup));
         content.Children.Add(new StackPanel { Margin = new Thickness(0, 22, 0, 0), Children = { saveGroup } });
 
         var reload = Capsule(AppStrings.OnePasswordView_OnePasswordView_6, Fill, Ink, 8, 13, new Thickness(12, 6, 12, 6));
         reload.HorizontalAlignment = HorizontalAlignment.Left; reload.Margin = new Thickness(0, 8, 0, 0);
         reload.Click += async (_, _) => await LoadAsync(preserveDraft: false);
-        loadFailure.Children.Add(Text("振り分け専用 AI の設定を読み込めませんでした。", 15, Ink, FontWeights.SemiBold));
+        loadFailure.Children.Add(Text(AppStrings.Routing_LoadFailed, 15, Ink, FontWeights.SemiBold));
         loadFailure.Children.Add(loadErrorLine);
         loadFailure.Children.Add(reload);
 
@@ -223,11 +223,11 @@ internal sealed class RoutingSettingsView
     internal static string? GuardProblem(RoutingSettings snapshot, RoutingSettingsUpdate update)
     {
         if (update.TypeSafeApiKey is { Length: > 0 } ts && !RoutingSettings.IsValidApiKey(ts))
-            return "TypeSafe API キーの形式が正しくありません（空白や改行を含まない半角英数字・記号）。";
+            return AppStrings.Routing_TypeSafeKeyInvalid;
         if (update.GeminiApiKey is { Length: > 0 } gm && !RoutingSettings.IsValidApiKey(gm))
-            return "Google Gemini API キーの形式が正しくありません（空白や改行を含まない半角英数字・記号）。";
+            return AppStrings.Routing_GeminiKeyInvalid;
         if (update.Features is { } f && (f.RoomRouting || f.CloneOffload) && !update.WillHaveAnyKey(snapshot.Providers))
-            return "機能を有効にするには、TypeSafe または Google Gemini の API キーを 1 つ以上設定してください。";
+            return AppStrings.Routing_KeyRequiredGuard;
         return null;
     }
 
@@ -242,14 +242,14 @@ internal sealed class RoutingSettingsView
             var result = await workspace.Planning.SaveRoutingSettingsAsync(update);
             ApplySnapshot(result.Routing, preserveDraft: false);
             ClearSecrets();
-            savedText = "保存しました。";
+            savedText = AppStrings.Routing_Saved;
             if (result.Setting is { } setting) changed?.Invoke(setting);
         }
         catch (RoutingSettingsException conflict) when (conflict.IsConflict)
         {
             if (conflict.ConflictRouting is { } server) ApplySnapshot(server, preserveDraft: true);
             else _ = LoadAsync(preserveDraft: true);
-            noticeText = "別の端末で設定が更新されました。最新の内容を読み込みました。入力中の内容は保持しています。もう一度「保存」を押してください。";
+            noticeText = AppStrings.Routing_ConflictNotice;
         }
         catch (RoutingSettingsException oldServer) when (oldServer.IsOldServer)
         {
@@ -277,10 +277,10 @@ internal sealed class RoutingSettingsView
 
         var (badgeText, tone) = snapshot.Status switch
         {
-            "error" => ("反映エラー", SettingsTone.Orange),
-            "enabled" => ("有効", SettingsTone.Green),
-            "disabled" => ("オフ", SettingsTone.Gray),
-            _ => ("未設定", SettingsTone.Gray),
+            "error" => (AppStrings.Routing_StatusError, SettingsTone.Orange),
+            "enabled" => (AppStrings.Routing_StatusEnabled, SettingsTone.Green),
+            "disabled" => (AppStrings.Routing_StatusDisabled, SettingsTone.Gray),
+            _ => (AppStrings.Routing_StatusUnconfigured, SettingsTone.Gray),
         };
         headerBadgeHost.Child = Badge(badgeText, tone);
 
@@ -288,8 +288,8 @@ internal sealed class RoutingSettingsView
         runtimeCard.Visibility = showRuntime ? Visibility.Visible : Visibility.Collapsed;
         if (showRuntime)
         {
-            runtimeLine.Text = snapshot.Runtime.Message ?? (snapshot.Runtime.State == "fallback" ? "予備のプロバイダへ切り替えています。" : "一時的に利用できない状態です。");
-            var cooldown = snapshot.Runtime.CooldownUntil is { } until ? $"再開予定: {until.ToLocalTime():yyyy/MM/dd HH:mm}" : "";
+            runtimeLine.Text = snapshot.Runtime.Message ?? (snapshot.Runtime.State == "fallback" ? AppStrings.Routing_RuntimeFallback : AppStrings.Routing_RuntimeUnavailable);
+            var cooldown = snapshot.Runtime.CooldownUntil is { } until ? AppStrings.Routing_ResumeAt($"{until.ToLocalTime():yyyy/MM/dd HH:mm}") : "";
             runtimeSub.Text = cooldown;
             runtimeSub.Visibility = cooldown.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
@@ -300,16 +300,16 @@ internal sealed class RoutingSettingsView
         updatingUi = true;
         try
         {
-            typeSafeState.Text = snapshot.Providers.TypeSafe.Configured ? (clearTypeSafe ? "保存時に削除" : "設定済み") : "未設定";
+            typeSafeState.Text = snapshot.Providers.TypeSafe.Configured ? (clearTypeSafe ? AppStrings.Routing_RemoveOnSave : AppStrings.Routing_Configured) : AppStrings.Routing_StatusUnconfigured;
             typeSafeClear.Visibility = snapshot.Providers.TypeSafe.Configured ? Visibility.Visible : Visibility.Collapsed;
             typeSafeClear.IsChecked = clearTypeSafe;
-            typeSafeHint.Text = clearTypeSafe ? "保存時に削除されます" : snapshot.Providers.TypeSafe.Configured ? "変更する場合のみ入力" : "TypeSafe API キーを入力";
+            typeSafeHint.Text = clearTypeSafe ? AppStrings.Routing_RemoveOnSaveHint : snapshot.Providers.TypeSafe.Configured ? AppStrings.Routing_ReplaceHint : AppStrings.Routing_TypeSafeKeyPlaceholder;
             typeSafeHint.Visibility = typeSafeBox.Password.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
 
-            geminiState.Text = snapshot.Providers.Gemini.Configured ? (clearGemini ? "保存時に削除" : "設定済み") : "未設定";
+            geminiState.Text = snapshot.Providers.Gemini.Configured ? (clearGemini ? AppStrings.Routing_RemoveOnSave : AppStrings.Routing_Configured) : AppStrings.Routing_StatusUnconfigured;
             geminiClear.Visibility = snapshot.Providers.Gemini.Configured ? Visibility.Visible : Visibility.Collapsed;
             geminiClear.IsChecked = clearGemini;
-            geminiHint.Text = clearGemini ? "保存時に削除されます" : snapshot.Providers.Gemini.Configured ? "変更する場合のみ入力" : "Google Gemini 有料版 API キーを入力";
+            geminiHint.Text = clearGemini ? AppStrings.Routing_RemoveOnSaveHint : snapshot.Providers.Gemini.Configured ? AppStrings.Routing_ReplaceHint : AppStrings.Routing_GeminiKeyPlaceholder;
             geminiHint.Visibility = geminiBox.Password.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
 
             priorityBox.SelectedValue = priority;
@@ -324,7 +324,7 @@ internal sealed class RoutingSettingsView
         savedLine.Text = savedText ?? ""; saveGroup.SetVisible(savedRow, savedText is not null);
         formErrorLine.Text = errorText ?? ""; saveGroup.SetVisible(errorRow, errorText is not null);
 
-        save.Content = saving ? "保存中…" : "保存";
+        save.Content = saving ? AppStrings.Routing_Saving : AppStrings.Routing_Save;
         save.IsEnabled = !saving && !loading && guard is null;
     }
 

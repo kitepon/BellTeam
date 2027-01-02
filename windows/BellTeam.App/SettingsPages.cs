@@ -555,7 +555,7 @@ public sealed partial class SettingsWindow
     private async Task OpenRoutingSubPageAsync(FeatureSetting feature, CancellationToken token)
     {
         var form = new StackPanel { Margin = new Thickness(20, 28, 20, 24), MaxWidth = 720 };
-        ShowSubPage("振り分け専用 AI", new ScrollViewer { Content = form, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled }, Reopen);
+        ShowSubPage(AppStrings.SettingsPages_Heading_Routing, new ScrollViewer { Content = form, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled }, Reopen);
         var view = routingView = new RoutingSettingsView(
             workspace, form, token,
             busy => Busy = busy,

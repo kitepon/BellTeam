@@ -1277,4 +1277,36 @@ internal static class AppStrings
     public static string Retention_Reason_copy_mismatch => Get("Retention_Reason_copy_mismatch");
     public static string Retention_Reason_policy_unreadable => Get("Retention_Reason_policy_unreadable");
     public static string Retention_Reason_failed => Get("Retention_Reason_failed");
+
+    public static string Routing_SectionKeys => Get("Routing_SectionKeys");
+    public static string Routing_SectionPriority => Get("Routing_SectionPriority");
+    public static string Routing_TypeSafeKey => Get("Routing_TypeSafeKey");
+    public static string Routing_TypeSafeKeyPlaceholder => Get("Routing_TypeSafeKeyPlaceholder");
+    public static string Routing_TypeSafeKeyInvalid => Get("Routing_TypeSafeKeyInvalid");
+    public static string Routing_GeminiKey => Get("Routing_GeminiKey");
+    public static string Routing_GeminiKeyPlaceholder => Get("Routing_GeminiKeyPlaceholder");
+    public static string Routing_GeminiKeyInvalid => Get("Routing_GeminiKeyInvalid");
+    public static string Routing_GeminiPaidNote => Get("Routing_GeminiPaidNote");
+    public static string Routing_Priority => Get("Routing_Priority");
+    public static string Routing_FallbackNote => Get("Routing_FallbackNote");
+    public static string Routing_RoomToggle => Get("Routing_RoomToggle");
+    public static string Routing_CloneToggle => Get("Routing_CloneToggle");
+    public static string Routing_ClearKey => Get("Routing_ClearKey");
+    public static string Routing_RemoveOnSave => Get("Routing_RemoveOnSave");
+    public static string Routing_RemoveOnSaveHint => Get("Routing_RemoveOnSaveHint");
+    public static string Routing_ReplaceHint => Get("Routing_ReplaceHint");
+    public static string Routing_StatusEnabled => Get("Routing_StatusEnabled");
+    public static string Routing_StatusDisabled => Get("Routing_StatusDisabled");
+    public static string Routing_StatusUnconfigured => Get("Routing_StatusUnconfigured");
+    public static string Routing_StatusError => Get("Routing_StatusError");
+    public static string Routing_Configured => Get("Routing_Configured");
+    public static string Routing_KeyRequiredGuard => Get("Routing_KeyRequiredGuard");
+    public static string Routing_ConflictNotice => Get("Routing_ConflictNotice");
+    public static string Routing_LoadFailed => Get("Routing_LoadFailed");
+    public static string Routing_RuntimeFallback => Get("Routing_RuntimeFallback");
+    public static string Routing_RuntimeUnavailable => Get("Routing_RuntimeUnavailable");
+    public static string Routing_ResumeAt(object? a0) => string.Format(CultureInfo.CurrentCulture, Get("Routing_ResumeAt"), a0);
+    public static string Routing_Save => Get("Routing_Save");
+    public static string Routing_Saving => Get("Routing_Saving");
+    public static string Routing_Saved => Get("Routing_Saved");
 }
