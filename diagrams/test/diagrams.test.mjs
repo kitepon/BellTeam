@@ -217,6 +217,26 @@ test('a Python product in a directory of its repository: paths start at the root
   assert.equal(status, 1); assert.match(out, /connection_not_drawn[^]*apps\/shop\/a\/main\.py:1/u)
 })
 
+test('a test file beside the code is no code for Lattice either', () => {
+  const { put, check } = repository()
+  for (const name of ['go.test.mjs', 'go.spec.mjs']) put({ [`src/a/${name}`]: "import http from 'node:http'\nimport { other } from '../b/other.mjs'\nhttp.createServer(other)\n" })
+  const { status, out } = check()
+  assert.equal(status, 0, out); assert.match(out, /nothing added/u)
+})
+
+test('a shallow clone: work that is not committed, and a commit made after the first run, are compared', () => {
+  const { root } = repository(), clone = mkdtempSync(join(tmpdir(), 'diagrams-test-')); made.push(clone)
+  const git = (...args) => execFileSync('git', ['-C', clone, '-c', 'user.name=t', '-c', 'user.email=t@localhost', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+  const check = () => { const { status, stdout, stderr } = spawnSync(process.execPath, [BIN, 'check', '--repo', clone], { encoding: 'utf8' }); return [status, /connection_not_drawn/u.test(stdout), stderr] }
+  git('clone', '-q', '--depth', '1', `file://${root}`, '.')
+  assert.equal(git('rev-parse', '--is-shallow-repository'), 'true\n')
+  assert.deepEqual(check(), [0, false, ''])
+  writeFileSync(join(clone, 'src/a/go.mjs'), USES_OTHER)
+  assert.deepEqual(check(), [1, true, ''])
+  git('commit', '-qam', 'x')
+  assert.deepEqual(check(), [1, true, ''])
+})
+
 test('a module in C++ needs its diagrams like any other, and the machine it loads must be flat', () => {
   const { put, check, run } = repository({ 'docs/architecture/modules/b/module.c4': B.replace('src/b/run.mjs#run', 'src/b/run.cpp#run'), 'src/b/run.mjs': null, 'src/b/other.mjs': null, 'src/b/run.cpp': 'int run() { return 1; }\n', 'src/a/go.mjs': 'export function go() { return 1 }\n', 'docs/architecture/modules/a/module.c4': A.replace('a -[calls]-> b.p_run', "a -[wire]-> b.p_run { metadata { caller 'src/a/go.mjs#go' callee 'src/b/run.cpp#run' } }") })
   assert.match(run('check', '--all').out, /== b: not moved, missing: function view[^]*1 of 2 modules moved, 0 mismatches/u)

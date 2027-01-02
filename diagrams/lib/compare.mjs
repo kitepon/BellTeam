@@ -20,7 +20,7 @@ const alive = pid => { try { process.kill(pid, 0); return true } catch (error) {
 
 /** One checkout that moves from commit to commit, so Lattice's index is brought forward and not built again. It is kept in the git directory as a cache. */
 export async function withCheckout(repo, use) {
-  const kept = resolve(repo, git(repo, ['rev-parse', '--git-common-dir']).trim(), 'diagrams'), lock = join(kept, 'pid')
+  const shared = resolve(repo, git(repo, ['rev-parse', '--git-common-dir']).trim()), kept = join(shared, 'diagrams'), lock = join(kept, 'pid')
   let directory = kept
   mkdirSync(kept, { recursive: true })
   const take = () => { try { writeFileSync(lock, String(process.pid), { flag: 'wx' }); return true } catch (error) { if (error.code === 'EEXIST') return false; throw error } }
@@ -31,6 +31,7 @@ export async function withCheckout(repo, use) {
   const checkout = join(directory, 'checkout')
   try {
     if (!existsSync(join(checkout, '.git', 'HEAD'))) { rmSync(checkout, { recursive: true, force: true }); git(repo, ['clone', '-q', '--shared', '--no-checkout', repo, checkout]) }
+    writeFileSync(join(checkout, '.git', 'objects', 'info', 'alternates'), `${join(shared, 'objects')}\n`) // git ignores --shared for a shallow clone, and later commits would be missing
     return await use({
       path: checkout,
       moveTo: commit => { rmSync(join(checkout, '.git', 'index.lock'), { force: true }); git(checkout, ['-c', 'advice.detachedHead=false', 'checkout', '-q', '--force', '--detach', commit]); git(checkout, ['clean', '-qfd']) },
