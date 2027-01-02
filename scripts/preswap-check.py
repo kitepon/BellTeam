@@ -191,8 +191,9 @@ class Install:
         wanted = '%s-%s' % (left, right)
         def answered():
             status, value = self.call('GET', '/api/bots/%s/messages' % seat)
-            return status == 200 and any(wanted in str(item.get('message') or (item.get('machine_event') or {}).get('text') or '')
-                                         for item in (value or {}).get('items', []))
+            # A Cursor seat can put a preamble in message and the reply in the event text, so both are read.
+            return status == 200 and any(wanted in str(text or '') for item in (value or {}).get('items', [])
+                                         for text in (item.get('message'), (item.get('machine_event') or {}).get('text')))
         until(answered, seconds, 'reply %s from %s' % (wanted, seat), self.every)
 
 

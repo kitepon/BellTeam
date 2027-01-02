@@ -50,7 +50,7 @@ class Stub(BaseHTTPRequestHandler):
         # The seat answers on the third read with the two quoted words joined by a hyphen.
         if state['reads'] >= 3 and state.get('answers', True):
             left, right = state['sent'].split('「')[1].split('」')[0], state['sent'].split('「')[2].split('」')[0]
-            items.append({'kind': 'machine_event', 'machine_event': {'view': 'words', 'text': '%s-%s' % (left, right)}})
+            items.append({'kind': 'machine_event', 'message': state.get('preamble'), 'machine_event': {'view': 'words', 'text': '%s-%s' % (left, right)}})
         self.answer(200, {'items': items})
 
 
@@ -105,6 +105,10 @@ class PreswapTest(unittest.TestCase):
         self.assertGreaterEqual(self.server.state['reads'], 3)
         self.server.state.update(reads=0, answers=False)
         with self.assertRaisesRegex(preswap.Failed, 'reply PRESWAP-'): self.lab.reply('bot-00000001', seconds=1)
+
+    def test_a_preamble_in_the_message_does_not_hide_the_reply_in_the_event_text(self):
+        self.server.state['preamble'] = 'The owner asked for only the hyphenated string:'
+        self.lab.reply('bot-00000001', seconds=1)
 
     def test_export_carries_the_records_and_only_the_releases_they_name(self):
         source, target = Path(self.temp.name, 'from'), Path(self.temp.name, 'to')
