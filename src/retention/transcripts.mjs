@@ -19,17 +19,21 @@ export function createTranscriptsRetention({ root, aiterm, home = runtimeHome(),
   async function held() {
     const list = (await aiterm.call('pty_list', { include: ['vanished'] })).structuredContent
     if (!Array.isArray(list?.sessions) || !Array.isArray(list.unreadable_sessions) || list.unreadable_sessions.length) throw failure('RETENTION_SEATS_UNREADABLE')
-    return list.sessions.flatMap(row => row.vendor_session_id ? [row.vendor_session_id] : [])
+    return { held: list.sessions.flatMap(row => row.vendor_session_id ? [row.vendor_session_id] : []),
+      // A Grok seat without a reported id may hold any Grok session: none is listed then.
+      holdAllGrok: list.sessions.some(row => row.harness?.startsWith('grok') && !row.vendor_session_id) }
   }
   return {
     kind: 'transcripts',
     // Claude deletes its own sessions after 30 days unless told otherwise.
     async prepare({ mode, days }) {
       await seat.call(home, { op: 'claudeCleanup', home, keep: mode === 'move' || days.transcripts === 'never' || days.transcripts > 30 })
+      // Removes no record, so it also runs while the period is "never".
+      await seat.call(home, { op: 'compactCodex', home })
     },
     async list({ before, mode, failed = () => {} }) {
       listed.clear()
-      const { items, failed: unlisted = [] } = await seat.call(home, { op: 'list', home, root, before: before.getTime(), held: await held(), mode })
+      const { items, failed: unlisted = [] } = await seat.call(home, { op: 'list', home, root, before: before.getTime(), ...await held(), mode })
       for (const { item, error } of unlisted) failed(item, error)
       return items.map(item => {
         const id = `${item.harness}#${item.id}`

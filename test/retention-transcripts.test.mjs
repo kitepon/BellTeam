@@ -41,6 +41,8 @@ async function fixture(t) {
   if [ -n "$t" ]; then echo "delete $t" >> "$HOME/calls"; find "$CODEX_HOME" -name "*-$t.jsonl" -delete; fi
   echo "{\\"id\\":$n,\\"result\\":{}}"
 done`)
+  // As the real one: a subagent's session is "not found", with exit 0.
+  await stub('grok', `case "$3" in *000000000002) echo "Session '$3' not found." ;; *) rm -rf "$GROK_HOME"/sessions/*/"$3" ;; esac`)
   await stub('agy', 'rm "$HOME/.gemini/antigravity-cli/conversations/$4.db"')
   const path = process.env.PATH
   process.env.PATH = `${join(home, 'bin')}:${path}`
@@ -89,6 +91,40 @@ test('only old records that BellTeam started and no seat holds are removed, per 
   assert.deepEqual(gone, [`.claude/projects/-p/${id(1)}.jsonl`, `.claude/projects/-p/${id(1)}`, rollout(7),
     `${agy}/conversations/${id(8)}.db`, `${agy}/conversations/${id(9)}.db`, `${agy}/brain/${id(8)}/.system_generated`])
   assert.match(await readFile(join(home, 'calls'), 'utf8'), new RegExp(`codex app-server --stdio\\ndelete ${id(7)}\\nagy conversations clean --yes ${id(8)}`, 'u'))
+})
+
+test('a Grok family is listed and removed as a whole, and none while a Grok seat has no reported id', async t => {
+  const { root, home, file } = await fixture(t)
+  const session = async (n, cwd, at) => file(`.grok/sessions/p/${id(n)}/summary.json`, JSON.stringify({ info: { id: id(n), cwd } }), at)
+  await session(1, root); await session(2, root)
+  await file(`.grok/sessions/p/${id(1)}/subagents/${id(2)}/meta.json`)
+  await session(3, '/home/someone/own')
+  await session(4, root, recent)
+  let sessions = [{ harness: 'grok-cli' }]
+  const aiterm = { call: async () => ({ structuredContent: { sessions, unreadable_sessions: [] } }) }
+  const owner = createTranscriptsRetention({ root, home, aiterm, seat })
+  assert.deepEqual(await owner.list({ before: new Date('2027-02-01') }), [])
+  sessions = []
+  const items = await owner.list({ before: new Date('2027-02-01') })
+  assert.deepEqual(items, [{ item_id: `grok#${id(1)}` }])
+  assert.equal(await owner.remove(items[0].item_id, {}), 'removed')
+  assert.match(await readFile(join(home, 'calls'), 'utf8'), new RegExp(`grok sessions delete ${id(1)}\\ngrok sessions delete ${id(2)}`, 'u'))
+  assert.deepEqual(await Promise.all([1, 2, 3, 4].map(n => here(join(home, `.grok/sessions/p/${id(n)}`)))), [false, false, true, true])
+})
+
+test('the Codex history database gives its free pages back and keeps its rows', async t => {
+  const { home } = await fixture(t)
+  await mkdir(join(home, '.codex'), { recursive: true })
+  const path = join(home, '.codex/thread_history_1.sqlite')
+  let database = new DatabaseSync(path)
+  database.exec('PRAGMA auto_vacuum = INCREMENTAL; PRAGMA journal_mode = WAL; CREATE TABLE t (x blob)')
+  for (let n = 0; n < 200; n++) database.prepare('INSERT INTO t VALUES (zeroblob(100000))').run()
+  database.exec('DELETE FROM t WHERE rowid > 1')
+  database.close()
+  assert.deepEqual(await seat.call(home, { op: 'compactCodex', home }), {})
+  database = new DatabaseSync(path)
+  t.after(() => database.close())
+  assert.deepEqual([database.prepare('PRAGMA freelist_count').get().freelist_count, database.prepare('SELECT count(*) AS n FROM t').get().n], [0, 1])
 })
 
 test('a seat record Aiterm cannot read removes nothing', async t => {

@@ -14,6 +14,7 @@ import { createNasDestination } from './retention/nas.mjs'
 import { createChatRetention } from './chat-retention.mjs'
 import { createLatticeRetention } from './retention/lattice.mjs'
 import { createAuditRetention } from './retention/audit.mjs'
+import { createThroughlineRetention } from './retention/throughline.mjs'
 import { createDriveDestination, readClientSecret } from './retention/drive.mjs'
 import { createApplicationFeatures } from './application-features.mjs'
 import { createBellTeamServer } from './http-server.mjs'
@@ -86,7 +87,9 @@ export async function createApplicationRuntime({ root, appRoot, bootstrap, envir
   const retention = { root, destinations: retentionDestinations, retention: createRetention({ root, destinations: retentionDestinations, owners: [workFolders.owner, createChatRetention({ root, machineStream }),
     createProjectsRetention({ bots: () => [...bots.values()].map(({ id, project }) => ({ id, project })) }), createTranscriptsRetention({ root, home, aiterm: { call: (...args) => transport.client.call(...args) } }),
     ...services.lattice ? [createLatticeRetention({ root, port: services.lattice.retention })] : [],
-    ...services.authMediationRetention ? [createAuditRetention({ port: services.authMediationRetention })] : []],
+    ...services.authMediationRetention ? [createAuditRetention({ port: services.authMediationRetention })] : [],
+    // Last: its first call can take long and must delay no other kind.
+    createThroughlineRetention({ root })],
     notify: reason => {
       // The Owner reads Bot conversations only, so the notice goes out as the first Bot's (as a failed schedule's does), inside the scheduler context.
       const from = [...bots.values()][0]?.id

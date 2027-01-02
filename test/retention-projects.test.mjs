@@ -45,6 +45,14 @@ test('only ignored rebuildable folders of idle projects and idle caches are dele
   await file('.cache/npm/entry')
   await file('.cache/pip/entry', 'x', recent)
   await file('.cache/other/entry')
+  // The whole Bot project, here itself a repository: the folder with the manifest is what must be idle.
+  await file('.gitignore', 'node_modules/\n')
+  for (const top of ['tool', 'integrations/live', 'environment/env', 'work/.clones/c1', 'copy']) {
+    await file(`${top}/package.json`, '{}')
+    await file(`${top}/node_modules/dep.js`)
+  }
+  await file('copy/.bellteam-clone')
+  execFileSync('git', ['init', '-q', project])
   const server = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { cwd: join(project, 'work/running') })
   t.after(() => server.kill())
   await new Promise(done => server.once('spawn', done))
@@ -55,10 +63,10 @@ test('only ignored rebuildable folders of idle projects and idle caches are dele
   await savePolicy(root, { version: 1, mode: 'move', destination: 'nas', days: {} })
   const result = await retention.run()
   assert.deepEqual(result.failed, [])
-  assert.equal(result.removed, 3)
+  assert.equal(result.removed, 5)
   const left = {}
   for (const path of ['work/idle/node_modules', 'work/idle/target', 'work/idle/.venv', 'work/active/node_modules', 'work/running/node_modules',
-    'work/tracked/node_modules', 'work/plain/node_modules', '.cache/npm', '.cache/pip', '.cache/other']) left[path] = await here(join(project, path))
-  assert.deepEqual(Object.entries(left).filter(([, stays]) => !stays).map(([path]) => path), ['work/idle/node_modules', 'work/idle/target', '.cache/npm'])
+    'work/tracked/node_modules', 'work/plain/node_modules', 'tool/node_modules', 'integrations/live/node_modules', 'environment/env/node_modules', 'work/.clones/c1/node_modules', 'copy/node_modules', '.cache/npm', '.cache/pip', '.cache/other']) left[path] = await here(join(project, path))
+  assert.deepEqual(Object.entries(left).filter(([, stays]) => !stays).map(([path]) => path), ['work/idle/node_modules', 'work/idle/target', 'work/plain/node_modules', 'tool/node_modules', '.cache/npm'])
   assert.equal(await here(join(project, 'work/idle/package.json')), true)
 })
