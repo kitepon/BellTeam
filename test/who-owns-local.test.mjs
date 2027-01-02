@@ -44,3 +44,18 @@ test('with module.c4, connections come from diagrams model; without the command 
   assert.match(run('--check').stdout, /0 unmatched uses/u)
   assert.match(run('--file', 'lib.js').stdout, /lib \| Lib \| owner o/u)
 })
+
+test('longest-matching entry wins; equal-length ties stay listed', async () => {
+  const repo = await mkdtemp(join(tmpdir(), 'who-owns-'))
+  for (const [id, source] of [['books', ['books']], ['ledger', ['books/ledger.py']], ['tie-a', ['shared/x.js']], ['tie-b', ['shared/x.js']]]) {
+    await mkdir(join(repo, 'docs/architecture/modules', id), { recursive: true })
+    await writeFile(join(repo, 'docs/architecture/modules', id, 'module.json'), JSON.stringify({ owner: 'o', source }))
+  }
+  const git = (...args) => execFileSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { stdio: 'ignore' })
+  git('init', '-q'); git('add', '.'); git('commit', '-qm', 'x')
+  const script = fileURLToPath(new URL('../integrations/assign-owner/who-owns.mjs', import.meta.url))
+  const file = p => spawnSync(process.execPath, [script, '--repo', repo, '--file', p], { encoding: 'utf8' }).stdout.trim()
+  assert.equal(file('books/ledger.py'), 'file books/ledger.py: ledger | owner o')
+  assert.equal(file('books/other.py'), 'file books/other.py: books | owner o')
+  assert.equal(file('shared/x.js'), 'file shared/x.js: tie-a | owner o / tie-b | owner o')
+})
