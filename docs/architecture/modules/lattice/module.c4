@@ -262,6 +262,18 @@ views {
     lattice.diagram -> lattice.snapshot 'diagram-snapshots/<projectId>.json'
   }
 
+  dynamic view lattice_diagram_feed {
+    title 'Chart event to diagram build and feed (diagram-view)'
+    integration -> lattice.p_diagram_feed 'diagrams.build, diagrams.feed {projectId}'
+    lattice.body -> lattice.child 'IPC: accepted write, repoBinding.set, diagrams.build, diagrams.feed'
+    lattice.child -> lattice.core 'root call'
+    lattice.core -> lattice.diagram 'queue one build per chart of the repository'
+    lattice.diagram -> system.p_programs 'git fetch, /usr/local/bin/diagrams snapshot'
+    lattice.diagram -> lattice.snapshot 'diagram-snapshots/<projectId>.json'
+    lattice.core -> lattice.runner 'todo independence witness list --json'
+    lattice.body <- lattice.child 'bellteam.lattice-diagram-feed.v1'
+  }
+
   dynamic view lattice_read_diagrams {
     title 'Read-only read_diagrams request (snapshot fast path and git check path)'
     integration -> lattice.p_read_diagrams 'diagrams.read {project|repo, action, ref?, baseRef?, modules?, views?, path?, all?, module?}'

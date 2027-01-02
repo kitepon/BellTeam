@@ -5,16 +5,16 @@
   "states": {
     "idle": {
       "tags": ["open-ended"],
-      "description": "No snapshot placed, or the placed one is told: a refresh builds the next. Ends when a new commit is placed.",
+      "description": "Nothing to tell. Builds are queued by chart events, not by this state. Ends when a newer snapshot is placed.",
       "on": {
-        "REFRESH": { "target": "idle", "actions": [{ "type": "build" }] },
         "PLACED": { "target": "waiting", "actions": [{ "type": "place" }] }
       }
     },
     "waiting": {
       "tags": ["open-ended"],
-      "description": "A placed snapshot is not told yet: no next one is built. A sweep sends; owners already sent to are not sent to again. Ends when every message is taken or refused for good.",
+      "description": "Messages of placed snapshots are pending; a newer snapshot is still placed and appends its own. A sweep sends and removes them. Ends when every message is taken or refused for good.",
       "on": {
+        "PLACED": { "target": "waiting", "actions": [{ "type": "place" }] },
         "SWEEP": { "target": "waiting", "actions": [{ "type": "deliver" }] },
         "TOLD": { "target": "idle", "actions": [{ "type": "record" }] }
       }

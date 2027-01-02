@@ -4,7 +4,7 @@ import { SEAT_COMMANDS, asCaller, checkSeatArgs } from './cli.mjs'
 import { CLONE_HELD_STATES, isPlanList, latticeCliCode, latticeError, latticeItem, latticeRunReads, NOTE_REFUSALS } from '../lattice-protocol.mjs'
 import { todoStartTarget, todoRetractTarget } from './add-gate.mjs'
 import { laneResolver, projectChart, projectHistory } from './projection.mjs'
-import { createCodeCharts } from './code-chart.mjs'
+import { createCodeCharts, repoSlugOf } from './code-chart.mjs'
 import { changesPermission, chartRows, createDiagramGate, reposOfRefs } from './diagram-gate.mjs'
 import { createNoticeDelivery } from './notices.mjs'
 import { holdAfter, liveHold, nudgeSweep, processWaitEntry, RETRACT_HOLD_MS } from './nudge.mjs'
@@ -166,7 +166,54 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     return { name: found.name, createdBy: found.createdBy }
   }
 
-  const snapshotOf = (id, memo) => ({ schema: 'bellteam.lattice-chart.v1', epoch, version: memo.version, at: iso(now()), projectId: id, ...memo.content })
+  // Declared files and recorded diagrams per task, from Lattice's one read of all open plans; a Lattice without the command gives none.
+  // Marked stale by every accepted write of the chart; the old value serves until the next read answers.
+  const declared = new Map(), NOTHING = { tasks: new Map(), unreadable: [] }
+  const ownerOfCards = value => [...value.tasks].filter(([, row]) => row.declaration?.owns?.length).map(([id]) => id).sort().join()
+  function declarationsOf(id) {
+    let kept = declared.get(id)
+    if (!kept) declared.set(id, kept = { value: NOTHING, stale: true, read: null })
+    if (kept.stale && !kept.read) {
+      kept.stale = false
+      kept.read = cli.run({ id, args: ['todo', 'independence', 'witness', 'list', '--json'], env: { LATTICE_SEAT_ID: 'scheduler' }, input: null }).then(result => {
+        const answer = result.exitCode === 0 ? parse(result.stdout) : null
+        if (answer?.schema !== 'lattice.todo_witness_list_result.v1') return
+        const value = { tasks: new Map(answer.plans.flatMap(plan => plan.tasks.map(task => [`${plan.plan_key}/${task.task_id}`, task]))), unreadable: answer.unreadable.map(item => item.plan_key) }
+        const changed = ownerOfCards(value) !== ownerOfCards(kept.value), memo = memos.get(id)
+        kept.value = value
+        // The chart was sent without waiting for this read: a new version carries the button.
+        if (changed && memo) memo.version++
+      }).catch(() => {}).finally(() => { kept.read = null })
+    }
+    return kept.read ? kept.read.then(() => kept.value) : Promise.resolve(kept.value)
+  }
+  const staleDeclarations = id => { const kept = declared.get(id); if (kept) kept.stale = true }
+  // Recorded diagrams of a task as refs, from a witness list row or a display read row.
+  const refsOf = row => (Array.isArray(row) ? row : row?.sources ?? []).flatMap(source => [source?.function, source?.data_flow, source?.state].filter(Boolean))
+  // The card key "diagram" (「図面で見る」): only on a bound chart, for a task with declared files or recorded diagrams.
+  const withButton = (id, memo, content) => {
+    if (!codeCharts.isCode?.(id) || !content?.cards?.length) return content
+    declarationsOf(id)
+    const kept = declared.get(id).value
+    return { ...content, cards: content.cards.map(card => kept.tasks.get(card.id)?.declaration?.owns?.length || refsOf(memo.projection?.diagrams?.get(card.id)).length ? { ...card, diagram: true } : card) }
+  }
+  const snapshotOf = (id, memo) => ({ schema: 'bellteam.lattice-chart.v1', epoch, version: memo.version, at: iso(now()), projectId: id, ...withButton(id, memo, memo.content) })
+
+  // Diagram builds are queued by chart events, never by a timer. `effect` is the triggering root call: a private repository's token is asked only inside it.
+  async function queueBuilds(ids, effect, options) {
+    const repos = [...new Set(ids.flatMap(id => snapshots?.authReposFor?.(id) ?? []))]
+    const tokens = repos.length && effect ? await acquireRepoTokens(repos, effect) : null
+    const signal = backgroundController.signal
+    const jobs = ids.map(id => Promise.resolve(snapshots?.request?.(id, tokens, signal, options)))
+    snapshotting = Promise.all([snapshotting, ...jobs.map(job => job.catch(() => {}))])
+    return { jobs }
+  }
+  // Every chart bound to the same repository.
+  const sameRepo = projectId => {
+    const repo = codeCharts.repoOf?.(projectId)?.toLowerCase()
+    return repo ? (codeCharts.ids?.() ?? [projectId]).filter(id => codeCharts.repoOf(id)?.toLowerCase() === repo) : []
+  }
+  let generationBuilt = false
   function commit(id, memo, content) {
     const key = JSON.stringify({ ...content, verifiedAt: content.state === 'verified' ? null : content.verifiedAt })
     memo.content = content
@@ -668,6 +715,11 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       ? runOnce(params, effect, true, signal) : written(params.projectId, effect, later => runOnce(params, effect, false, signal, later)),
     // Each new child generation (parent onGeneration): unacked notices of every chart, at most NOTICE_SLICE sends.
     async deliver(params, effect) {
+      // The first of a child generation also builds every bound chart: a build lost to a hot swap is made again.
+      if (!generationBuilt) {
+        generationBuilt = true
+        await queueBuilds(codeCharts.ids?.() ?? [], effect).catch(error => log(`lattice-diagram-snapshot ${error?.code ?? 'FAILED'}`))
+      }
       const { ids, rows } = await listed()
       // Once per child generation: what BellTeam kept inside Lattice's root before a102 moves out (names to Lattice, the record to BellTeam's state).
       try { const moved = await cli.migrateLegacy([...rows.values()]); if (moved.names) catalogueRows.clear(); if (moved.names || moved.record) log(`lattice-migrated names=${moved.names} record=${moved.record}`) } catch (error) { log(`lattice-migrate ${error?.code ?? 'FAILED'}`) }
@@ -682,12 +734,10 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       // One K1 per tick (215 charts, 3.5-8 s each): after the entry sync has listed, the sweep takes the kept copy of that answer, which this child's own writes keep current (L6a).
       const entriesListed = diagramGate.active() && !(await aiControl(effect))?.paused && await syncEntries(effect)
       const tickList = () => listed(entriesListed ? { forSummary: true } : undefined)
-      const wantedRepos = [...new Set([...(snapshots?.pendingAuthRepos?.() ?? []), ...(codeCharts.pendingAuthRepos?.() ?? [])])]
+      const wantedRepos = codeCharts.pendingAuthRepos?.() ?? []
       const tokens = wantedRepos.length && effect ? await acquireRepoTokens(wantedRepos, effect) : null
       const bgSignal = backgroundController.signal
       for (const id of codeCharts.needsCredentialIds?.() ?? []) maintaining = Promise.all([maintaining, codeCharts.maintain(id, tokens, bgSignal)])
-      const snap = snapshots?.refreshAll ? snapshots.refreshAll(tokens, bgSignal) : snapshots?.refresh?.(undefined, tokens, bgSignal)
-      if (snap) snapshotting = Promise.all([snapshotting, snap.catch(() => {})])
       if (!tagged(warmupMachine, now() - startedAt < firstNudgeMs ? 'warming' : 'sweeping', 'sweeps')) return empty
       const control = await aiControl(effect)
       if (control?.paused) return empty
@@ -840,12 +890,40 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       const tokens = effect ? await acquireRepoTokens([resolved.repo], effect) : null
       return readDiagrams.read(params, { tokens, signal })
     },
+    // Port `lattice-diagram-feed` (README "Diagram feed and triggers"). A read: no repository fetch.
+    async 'diagrams.feed'({ projectId }, effect) {
+      const answer = { schema: 'bellteam.lattice-diagram-feed.v1', projectId, repository: null, snapshot: null, tasks: [], degraded: [] }
+      const entry = codeCharts.get?.(projectId)
+      if (!entry) return answer
+      const chart = await this.chart({ projectId }, effect)
+      const diagrams = memos.get(projectId)?.projection?.diagrams
+      const kept = await declarationsOf(projectId)
+      const open = new Set(chart.cards.filter(card => card.state !== 'done' && card.state !== 'retired').map(card => card.plan))
+      return { ...answer, repository: codeCharts.repoOf(projectId) && (repoSlugOf(entry.url) ?? entry.url), snapshot: await snapshots?.placed?.(projectId) ?? null,
+        // shortcut: done tasks of a finished tree inside an open plan are not in the open read, so they are not listed.
+        tasks: chart.cards.filter(card => open.has(card.plan) && card.state !== 'retired').map(card => {
+          const row = kept.tasks.get(card.id)
+          const deletes = (row?.deletes ?? []).filter(item => item.symbol === null).map(item => item.path)
+          const refs = refsOf(row?.diagrams ?? diagrams?.get(card.id))
+          return { plan: card.plan, taskId: card.taskId, state: ['ready', 'in-progress', 'done'].includes(card.state) ? card.state : 'pending', lane: card.lane, producer: card.producer, title: card.title,
+            files: row?.declaration || deletes.length ? { owns: row.declaration?.owns ?? [], reads: row.declaration?.reads ?? [], ...deletes.length && { deletes } } : null,
+            diagrams: refs.length ? refs : null }
+        }),
+        degraded: [...chart.degraded, ...chart.state === 'verified' ? [] : ['lattice-read'], ...kept.unreadable.map(plan => `unreadable:${plan}`)] }
+    },
+    // An open screen's build goes before the background ones and answers when it ends.
+    async 'diagrams.build'({ projectId }, effect) {
+      if (!codeCharts.isCode?.(projectId)) return { result: 'none', commit: null }
+      const { jobs: [job] } = await queueBuilds([projectId], effect, { front: true })
+      return await job ?? { result: 'failed', commit: null }
+    },
     // Per-chart repo binding API (README "Code charts", C2a): Owner-only HTTP /api/lattice/charts/:id/repo.
     'repoBinding.get': async ({ projectId }) => ({ projectId, repo: codeCharts.get?.(projectId) ?? null }),
-    async 'repoBinding.set'({ projectId, url, branch, noCodeLanes }) {
+    async 'repoBinding.set'({ projectId, url, branch, noCodeLanes }, effect) {
       const prev = codeCharts.get?.(projectId) ?? null
       const repo = codeCharts.set(projectId, { url, branch, ...(noCodeLanes !== undefined && { noCodeLanes }) })
       if (prev && prev.url !== repo.url) await snapshots?.clear?.(projectId)
+      await queueBuilds([projectId], effect).catch(error => log(`lattice-diagram-snapshot ${projectId} ${error?.code ?? 'FAILED'}`))
       return { projectId, repo }
     },
     async 'repoBinding.delete'({ projectId }) {
@@ -1137,17 +1215,11 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     // Pre-fetch per-account credentials while this root RPC is still active so detached maintain/refresh never call an expired effect.
     const wantedRepos = !read && effect ? [...new Set([
       ...(codeCharts.needsAuth?.(projectId) ? [codeCharts.repoOf?.(projectId)] : []),
-      ...(codeCharts.isCode?.(projectId) ? snapshots?.authReposFor?.(projectId) ?? [] : []),
     ].filter(Boolean))] : []
     const tokens = wantedRepos.length ? await acquireRepoTokens(wantedRepos, effect) : null
     // Not awaited: a repo and sensor sync takes up to a minute and no write waits for it.
     const bgSignal = backgroundController.signal
     if (!read) maintaining = Promise.all([maintaining, codeCharts.maintain(projectId, tokens, bgSignal)])
-    // Not awaited: a snapshot takes half a minute.
-    if (!read && codeCharts.isCode?.(projectId)) {
-      const snap = snapshots?.refresh(projectId, tokens, bgSignal)
-      if (snap) snapshotting = Promise.all([snapshotting, snap.catch(() => {})])
-    }
     // Owner 2026-11-28 (six charts renamed 'x'): a name given with a command only names a chart this command makes; an existing chart is renamed by `args: []` + name alone.
     const existed = !naming || await cli.exists(projectId)
     const start = !read && effect ? todoStartTarget(projectId, args) : null
@@ -1176,14 +1248,20 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
     // Delivery never changes the seat's result; its failures stay unacked in Lattice and are re-listed later.
     // A seat's own `todo notice list|ack` is not a release write: its notices are that seat's reading, never sent or acked here.
     const notify = effect && !read && result.exitCode === 0 && !(args[0] === 'todo' && args[1] === 'notice')
+    const accepted = !read && result.exitCode === 0
+    if (accepted) staleDeclarations(projectId)
+    // An accepted change of tasks builds the diagrams again, after the write lane is released; the build itself is not awaited.
+    const rebuild = accepted && (args[0] === 'todo' && ['start', 'done', 'retract', 'retire'].includes(args[1])
+      || args[0] === 'plan' && ['create', 'revise', 'backchain'].includes(args[1]))
     const follow = () => Promise.all([
+      rebuild && queueBuilds(sameRepo(projectId), effect).catch(error => log(`lattice-diagram-snapshot ${projectId} ${error?.code ?? 'FAILED'}`)),
       sync && syncing(projectId, () => syncChartEntries(projectId, effect)),
       notify && noticing(projectId, async () => {
         try { await rosterReader(effect)(); await notices.afterRun(projectId, value, { from: sender, roster, effect }) } catch (error) { log(`lattice-notice ${projectId} ${error?.code ?? 'FAILED'}`) }
       }),
     ])
     if (!later) await follow()
-    else if (sync || notify) later(follow)
+    else if (sync || notify || rebuild) later(follow)
     // A refusal parsed from stderr is the result; repeating it as raw stderr doubles what the seat reads (tool-efficiency C7).
     const fromStderr = out === undefined && value !== undefined
     return { exitCode: result.exitCode, result: value === undefined ? null : value, stdout: value === undefined ? result.stdout.slice(0, STDOUT_KEPT) : null, stderr: fromStderr ? '' : result.stderr }

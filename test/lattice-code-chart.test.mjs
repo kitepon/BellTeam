@@ -238,13 +238,15 @@ test('quiesce aborts in-flight codeCharts.maintain and snapshots.refreshAll so d
   }
   const codeCharts = {
     isCode: () => true,
+    ids: () => ['alpha'],
+    repoOf: () => 'o/r',
     maintain: async (id, tokens, signal) => { signals.push(signal); return waitAbort(signal) },
   }
   const snapshots = {
-    refresh: (id, tokens, signal) => { snapSignal = signal; return waitAbort(signal) },
+    request: (id, tokens, signal) => { snapSignal = signal; return waitAbort(signal) },
   }
   const core = createLatticeCore({ cli, codeCharts, snapshots, log: () => {} })
-  await core.run({ from: 'bot-a', projectId: 'alpha', args: ['todo', 'note', '--plan', 'p', '--task', 't'], input: null })
+  await core.run({ from: 'bot-a', projectId: 'alpha', args: ['todo', 'done', '--plan', 'p', '--task', 't'], input: null })
   assert.equal(signals.length, 1)
   assert.equal(signals[0].aborted, false)
   assert.equal(snapSignal.aborted, false)

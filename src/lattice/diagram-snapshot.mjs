@@ -15,7 +15,7 @@ export const SNAPSHOT_SCHEMA = 'diagrams.snapshot.v1'
 export const DIAGRAMS_BIN = '/usr/local/bin/diagrams'
 export const MAX_BUNDLE_BLOB_BYTES = 2 * 1024 * 1024
 const TIP_MARKER = 'bellteam-diagram-tip:'
-const DUE_MS = 120000, RUN_MS = 600000, MAX_BYTES = 16 * 1024 * 1024, MESSAGE_MAX = 4000
+const RUN_MS = 600000, MAX_BYTES = 16 * 1024 * 1024, MESSAGE_MAX = 4000
 const SEAT_EXEC = '/usr/local/libexec/bellteam-seat-exec'
 // $1 = diagrams binary, $2 = work directory, $3 = clean HTTPS repo URL, $4 = branch, $5 = optional read-only git bundle path.
 // Do NOT remove $2/snapshot.json before running diagrams snapshot (it reads --out for previous_commit/new_findings).
@@ -56,7 +56,10 @@ if [ -n "\${5:-}" ]; then
   MARKER="$(git log -1 --format=%s HEAD | sed -n 's/^${TIP_MARKER}\\([0-9a-f]\\{40\\}\\)$/\\1/p')"
   [ -n "$MARKER" ] && TARGET="$MARKER"
 fi
-grep -q "\\"commit\\": *\\"$TARGET\\"" "$2/snapshot.json" 2>/dev/null || "$1" snapshot --out "$2/snapshot.json"
+# A snapshot without views is rebuilt once the tool is newer than it.
+if ! grep -q "\\"commit\\": *\\"$TARGET\\"" "$2/snapshot.json" 2>/dev/null || { ! grep -q "\\"views\\"" "$2/snapshot.json" && [ "$1" -nt "$2/snapshot.json" ]; }; then
+  "$1" snapshot --out "$2/snapshot.json"
+fi
 if [ "$TARGET" != "$HEAD" ] && [ -f "$2/snapshot.json" ]; then
   sed "s/\\"commit\\": *\\"$HEAD\\"/\\"commit\\":\\"$TARGET\\"/g" "$2/snapshot.json" > "$2/snapshot.json.tmp" && mv "$2/snapshot.json.tmp" "$2/snapshot.json"
 fi
@@ -298,7 +301,24 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
   const recordOf = id => join(snapshotsDir, `${id}.delivered.json`)
   const workOf = id => join(root, 'shared', 'tools', 'diagrams-snapshot', id)
   const readRecord = id => { try { return JSON.parse(readFileSync(recordOf(id), 'utf8')) } catch { return {} } }
-  const stateOf = (id, current) => current && readRecord(id).commit !== current.value.commit ? 'waiting' : 'idle'
+  // The delivery record is { commit, pending: [[botId, message]] }; the two older forms ({commit} = told, {sending, sent}) are read too.
+  const recordFor = (id, current) => {
+    const saved = readRecord(id)
+    if (Array.isArray(saved.pending)) return saved
+    const commit = current?.value.commit ?? null
+    if (!current || saved.commit === commit) return { commit, pending: [] }
+    const sent = new Set(saved.sending === commit ? saved.sent : [])
+    return { commit, pending: [...messagesOf(current.value)].filter(([botId]) => !sent.has(botId)) }
+  }
+  const stateOf = record => record.pending.length ? 'waiting' : 'idle'
+  const writeRecord = (id, record) => replace(recordOf(id), JSON.stringify(record) + '\n')
+  // Placing and telling rewrite the same two files across awaits: one at a time per chart.
+  const turns = new Map()
+  const chartTurn = (id, fn) => {
+    const next = (turns.get(id) ?? Promise.resolve()).then(fn, fn)
+    turns.set(id, next.then(() => {}, () => {}))
+    return next
+  }
 
   async function replace(path, content) {
     await mkdir(dirname(path), { recursive: true, mode: 0o700 })
@@ -351,76 +371,113 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
     }
   }
 
+  const newer = (next, current) => next.value.commit !== current?.value.commit || (next.value.views !== undefined && current.value.views === undefined)
+
   // Placed only when the bare store already holds its commit (when diagram-gate lists it), or Lattice refuses todo start's diagrams as commit_not_found.
-  // true = the built file is newer than the placed one, whether or not it could be placed now.
-  async function place(id, repository, current, tokens = null, alreadyFetched = false, signal) {
+  async function place(id, repository, tokens, alreadyFetched, signal) {
     const built = join(workOf(id), 'snapshot.json')
     const next = await readSnapshot(built, repository)
-    if (!next || next.value.commit === current?.value.commit) return false
+    if (!next) return 'failed'
+    if (!newer(next, await readSnapshot(placedOf(id), repository))) return 'unchanged'
     const { state, repos } = diagramGate.config()
     if (!alreadyFetched && state === 'on' && repos.some(item => item.toLowerCase() === repository.toLowerCase())) {
       const { exitCode } = await fetchStore(repository, tokens, signal)
-      if (signal?.aborted) return true
-      if (exitCode !== 0) { log(`lattice-diagram-snapshot ${id} fetch ${exitCode}`); return true }
+      if (signal?.aborted) return 'interrupted'
+      if (exitCode !== 0) { log(`lattice-diagram-snapshot ${id} fetch ${exitCode}`); return 'failed' }
     }
-    await on('idle', 'PLACED', () => replace(placedOf(id), next.raw))
-    return true
+    return chartTurn(id, async () => {
+      const current = await readSnapshot(placedOf(id), repository)
+      const record = recordFor(id, current)
+      // Findings of a commit already placed were told (or are pending) already.
+      const pending = next.value.commit === current?.value.commit ? record.pending : [...record.pending, ...messagesOf(next.value)]
+      await on(stateOf(record), 'PLACED', async () => {
+        await writeRecord(id, { commit: next.value.commit, pending })
+        await replace(placedOf(id), next.raw)
+      })
+      return 'placed'
+    })
   }
 
-  const last = new Map(), privateCharts = new Set(), publicCharts = new Set()
-  let running = null
-  const isDue = id => now() - (last.get(id) ?? -Infinity) >= DUE_MS
+  const privateCharts = new Set(), publicCharts = new Set()
   const authRepoOf = id => {
     const entry = codeCharts.get(id)
     const repo = entry ? repoSlugOf(entry.url) : null
-    return repo && isDue(id) && (privateCharts.has(id) || !publicCharts.has(id)) ? repo : null
+    return repo && (privateCharts.has(id) || !publicCharts.has(id)) ? repo : null
   }
 
   async function build(id, tokens, signal) {
     const entry = codeCharts.get(id)
-    if (!entry || signal?.aborted) return
+    if (signal?.aborted) return 'interrupted'
+    if (!entry) return 'none'
     const repository = repoSlugOf(entry.url) ?? entry.url
-    const placed = placedOf(id), built = join(workOf(id), 'snapshot.json')
-    const current = await readSnapshot(placed, repository)
-    // A snapshot whose findings are not told yet is not replaced (no REFRESH while waiting): the next one would no longer call them new.
-    await on(stateOf(id, current), 'REFRESH', async () => {
-      if (await place(id, repository, current, tokens, false, signal) || signal?.aborted) return
-      let result, usedBundle = false
-      if (privateCharts.has(id) && repoSlugOf(entry.url)) {
+    let result, usedBundle = false
+    if (privateCharts.has(id) && repoSlugOf(entry.url)) {
+      usedBundle = true
+      result = await buildWithBundle(id, entry, repository, tokens, signal)
+    } else {
+      result = await run([tool, workOf(id), entry.url, entry.branch], { signal })
+      if (signal?.aborted) return 'interrupted'
+      if (result.code === 0) {
+        publicCharts.add(id)
+      } else if (repoSlugOf(entry.url)) {
+        privateCharts.add(id)
         usedBundle = true
         result = await buildWithBundle(id, entry, repository, tokens, signal)
-      } else {
-        result = await run([tool, workOf(id), entry.url, entry.branch], { signal })
-        if (signal?.aborted) return
-        if (result.code === 0) {
-          publicCharts.add(id)
-        } else if (repoSlugOf(entry.url)) {
-          privateCharts.add(id)
-          usedBundle = true
-          result = await buildWithBundle(id, entry, repository, tokens, signal)
-        }
       }
-      if (signal?.aborted) return
-      if (result.code !== 0) {
-        if (result.code !== null) log(`lattice-diagram-snapshot ${id} run ${result.code} ${(result.stderr ?? '').trim().split('\n').at(-1) ?? ''}`)
-        return
-      }
-      // C1b: if diagrams snapshot wrote nothing or a commit different from HEAD (e.g. repo has no .c4 files), remove stale placed snapshot.
-      const head = headOf(result.stdout)
-      const next = await readSnapshot(built, repository)
-      if (!next || (head && next.value.commit !== head)) {
-        await rm(placed, { force: true }).catch(() => {})
+    }
+    if (signal?.aborted) return 'interrupted'
+    if (result.code !== 0) {
+      if (result.code !== null) log(`lattice-diagram-snapshot ${id} run ${result.code} ${(result.stderr ?? '').trim().split('\n').at(-1) ?? ''}`)
+      return 'failed'
+    }
+    // C1b: if diagrams snapshot wrote nothing or a commit different from HEAD (e.g. repo has no .c4 files), remove stale placed snapshot.
+    const head = headOf(result.stdout)
+    const next = await readSnapshot(join(workOf(id), 'snapshot.json'), repository)
+    if (!next || (head && next.value.commit !== head)) {
+      await chartTurn(id, async () => {
+        await rm(placedOf(id), { force: true }).catch(() => {})
         await rm(recordOf(id), { force: true }).catch(() => {})
-        return
-      }
-      await place(id, repository, current, tokens, usedBundle, signal)
-    })
+      })
+      return 'none'
+    }
+    return place(id, repository, tokens, usedBundle, signal)
   }
 
-  const enqueue = fn => {
-    const next = (running ?? Promise.resolve()).then(fn, fn)
-    running = next.then(() => { if (running === next) running = null }, () => { if (running === next) running = null })
-    return next
+  // One build at a time; a chart has at most one queued build that has not started. A screen's build (front) goes first.
+  const queue = []
+  let running = null
+  async function pump() {
+    while (queue.length) {
+      const job = queue.shift()
+      let result = 'interrupted', commit = null
+      if (!job.signal?.aborted) result = await build(job.id, job.tokens, job.signal).catch(error => {
+        if (job.signal?.aborted) return 'interrupted'
+        log(`lattice-diagram-snapshot ${job.id} ${error?.code ?? 'FAILED'}`)
+        return 'failed'
+      })
+      if (result === 'placed' || result === 'unchanged') commit = (await readSnapshot(placedOf(job.id), repoSlugOf(codeCharts.get(job.id)?.url ?? '') ?? codeCharts.get(job.id)?.url ?? ''))?.value.commit ?? null
+      job.done({ result, commit })
+    }
+    running = null
+  }
+  function request(id, tokens = null, signal, { front = false } = {}) {
+    if (!id || !LATTICE_PROJECT_ID.test(id) || !codeCharts.isCode(id)) return Promise.resolve({ result: 'none', commit: null })
+    if (!existsSync(tool)) return Promise.resolve({ result: 'failed', commit: null })
+    if (signal?.aborted) return Promise.resolve({ result: 'interrupted', commit: null })
+    let job = queue.find(item => item.id === id)
+    if (job) {
+      if (tokens) job.tokens = new Map([...job.tokens ?? [], ...tokens])
+      job.signal = signal
+      if (front) queue.splice(queue.indexOf(job), 1)
+    } else {
+      job = { id, tokens, signal }
+      job.promise = new Promise(resolve => { job.done = resolve })
+    }
+    if (front) queue.unshift(job)
+    else if (!queue.includes(job)) queue.push(job)
+    // Deferred a tick so the job is the caller's to join before it starts.
+    running ??= Promise.resolve().then(pump)
+    return job.promise
   }
 
   return {
@@ -434,7 +491,6 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
       if (!id || !LATTICE_PROJECT_ID.test(id)) return
       privateCharts.delete(id)
       publicCharts.delete(id)
-      last.delete(id)
       await rm(placedOf(id), { force: true }).catch(() => {})
       await rm(recordOf(id), { force: true }).catch(() => {})
     },
@@ -444,25 +500,17 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
       return repo ? [repo] : []
     },
     pendingAuthRepos: () => existsSync(tool) ? codeCharts.ids().map(authRepoOf).filter(Boolean) : [],
-    // Never awaited by a seat: one build at a time, at most once per DUE_MS per chart. An install without /usr/local/bin/diagrams does nothing.
-    // `tokens` is an optional Map<githubOwnerLower, token> pre-fetched while the root RPC was active (never pass a live RPC effect here).
-    refresh(id, tokens = null, signal) {
-      if (!id || !LATTICE_PROJECT_ID.test(id) || !codeCharts.isCode(id) || !existsSync(tool) || signal?.aborted) return running
-      if (!isDue(id)) return running
-      last.set(id, now())
-      return enqueue(() => signal?.aborted ? undefined : build(id, tokens, signal).catch(error => { if (!signal?.aborted) log(`lattice-diagram-snapshot ${id} ${error?.code ?? 'FAILED'}`) }))
+    async placed(id) {
+      const entry = codeCharts.get(id)
+      const current = entry && await readSnapshot(placedOf(id), repoSlugOf(entry.url) ?? entry.url)
+      return current ? { commit: current.value.commit, path: placedOf(id) } : null
     },
-    refreshAll(tokens = null, signal) {
-      if (!existsSync(tool) || signal?.aborted) return running
-      const ids = codeCharts.ids().filter(isDue)
-      if (!ids.length) return running
-      for (const id of ids) last.set(id, now())
-      return enqueue(async () => {
-        for (const id of ids) {
-          if (signal?.aborted) break
-          await build(id, tokens, signal).catch(error => { if (!signal?.aborted) log(`lattice-diagram-snapshot ${id} ${error?.code ?? 'FAILED'}`) })
-        }
-      })
+    // Never awaited by a seat. An install without /usr/local/bin/diagrams does nothing.
+    // `tokens` is an optional Map<githubOwnerLower, token> pre-fetched while the root RPC was active (never pass a live RPC effect here).
+    request,
+    refreshAll(tokens = null, signal, ids = codeCharts.ids()) {
+      if (!existsSync(tool) || signal?.aborted) return null
+      return Promise.all(ids.map(id => request(id, tokens, signal)))
     },
     // Inside a sweep (effects need a root call). A stop between a send and its record repeats that message once.
     async deliver(effect) {
@@ -470,19 +518,21 @@ export function createDiagramSnapshots({ cli, codeCharts, diagramGate, root = pr
         const entry = codeCharts.get(id)
         if (!entry) continue
         const repository = repoSlugOf(entry.url) ?? entry.url
-        const current = await readSnapshot(placedOf(id), repository)
-        if (!current) continue
-        await on(stateOf(id, current), 'SWEEP', async () => {
-          const { commit } = current.value, saved = readRecord(id)
-          const sent = new Set(saved.sending === commit ? saved.sent : [])
-          for (const [botId, message] of messagesOf(current.value)) {
-            if (sent.has(botId)) continue
-            const { delivery } = await effect('messages.send', { from: 'scheduler', target: botId, message })
-            if (['failed', 'stopped'].includes(delivery)) return
-            sent.add(botId)
-            await replace(recordOf(id), JSON.stringify({ sending: commit, sent: [...sent] }) + '\n')
-          }
-          await on('waiting', 'TOLD', () => replace(recordOf(id), JSON.stringify({ commit }) + '\n'))
+        await chartTurn(id, async () => {
+          const current = await readSnapshot(placedOf(id), repository)
+          if (!current) return
+          const record = recordFor(id, current)
+          await on(stateOf(record), 'SWEEP', async () => {
+            const pending = [...record.pending]
+            while (pending.length) {
+              const [botId, message] = pending[0]
+              const { delivery } = await effect('messages.send', { from: 'scheduler', target: botId, message })
+              if (['failed', 'stopped'].includes(delivery)) return
+              pending.shift()
+              if (pending.length) await writeRecord(id, { commit: record.commit, pending })
+            }
+            await on('waiting', 'TOLD', () => writeRecord(id, { commit: record.commit, pending: [] }))
+          })
         })
       }
     },

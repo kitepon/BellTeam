@@ -879,9 +879,7 @@ Contract: [diagrams README](../diagrams/README.md) "Daily work" and "Mismatches 
 - **Graceful skip when repo has no `.c4` diagrams**:
   - Run `/usr/local/bin/diagrams snapshot --out <work>/snapshot.json` in the clone root (`diagrams` always reads `docs/architecture/` from repo root; no `subdir` option).
   - Per `d1-red-design`, `diagrams snapshot` writes nothing and exits `0` when the repository has no `.c4` files, so no separate `*.c4` scan is needed in the seat script.
-- **Scheduling and concurrency**:
-  - `refresh(projectId, effect)` runs at most once per `DUE_MS` (120 s) per chart when a seat writes to that code chart (`core.mjs`), and `refreshAll(effect)` iterates `codeCharts.ids()` on the 1-minute sweep (one build running at a time so CPU does not spike across many bound repos).
-  - `deliver(effect)` iterates every bound chart with a placed `diagram-snapshots/<projectId>.json` and updates only that chart's `diagram-snapshots/<projectId>.delivered.json`.
+- **Scheduling and concurrency**: no timer. Builds are queued by chart events ([Diagram feed and triggers](#diagram-feed-and-triggers)), one runs at a time. `deliver(effect)` (the sweep, local files only) sends the pending messages of every bound chart; placing and delivering of one chart take turns, since both rewrite `<projectId>.delivered.json` (`{commit, pending: [[botId, message]]}`; the older `{commit}` and `{sending, sent}` forms are read).
 - **Legacy single-file migration**: old `state/lattice-module/diagram-snapshot.json` and `diagram-snapshot-delivered.json` are no longer read or written. During production cutover (`t1-trony-live`), the operator may optionally copy the old `diagram-snapshot-delivered.json` to `diagram-snapshots/bellteam.delivered.json` to avoid a one-time duplicate notice for the already-told commit; otherwise the first sweep rebuilds `diagram-snapshots/bellteam.json` cleanly.
 
 ### Diagram gate opt-in and private repositories (zero tokens in uid 1000)
@@ -916,7 +914,7 @@ An accepted `todo start` whose answer has `diagram_context.modules[]` (shown in 
 
 Entries are written while the gate's repository list is not empty, and also while any held task has shown modules.
 
-### Diagram feed and triggers (design for `diagram-view`, `diagram-view-20270102/d2-flora-trigger`, pending audit a1)
+### Diagram feed and triggers
 
 Owner 2027-01-02: 「ポーリングはしない」. No repository is fetched on a timer. Wire format of the apps: `docs/architecture/modules/diagram-view/app-contract.md`.
 
@@ -931,25 +929,24 @@ Builds run one at a time. A chart has at most one queued build that has not star
 
 The token of a private repository is acquired inside the triggering root call. For a write, that happens after the write lane is released, so the chart lock is not held for it.
 
-**What relied on the sweep**
-
-| User | After |
+| Reader of a placed snapshot | As of the last trigger |
 |---|---|
-| New findings to module owners | The sweep still sends them: it reads local files only. An untold snapshot no longer blocks the next build: placing appends the messages of its new findings to the delivery record, and the sweep sends and removes them. `lattice-diagram-snapshot` takes `REFRESH` and `PLACED` in `waiting` too |
-| `todo start` diagrams (`LATTICE_DIAGRAM_SNAPSHOT`) | The placed file is as of the last trigger. It is behind only after a merge that no chart write followed |
-| `read_diagrams` | The fast path is used only when `ref` equals the cached commit. Without `ref` it takes the live check path |
-| Diagram gate stores | Unchanged: `place` fetches the store before placing |
+| New findings to module owners | Placing appends the messages of the new findings to the delivery record; the sweep sends and removes them. Untold messages do not stop a newer snapshot |
+| `todo start` diagrams (`LATTICE_DIAGRAM_SNAPSHOT`) | Behind only after a merge that no chart write followed |
+| `read_diagrams` | Without `ref` the store is fetched and the cache serves only while it is the branch tip |
+
+A snapshot without `views` is rebuilt once the tool is newer than it, and placed at the same commit without telling its findings again.
 
 **Port `lattice-diagram-feed`** (consumer `diagram-view`, through the body's lattice facade, owned by `integration`)
 
-- `diagrams.feed {projectId}`: read, no fetch. Answer `bellteam.lattice-diagram-feed.v1`: `{ projectId, repository | null, snapshot: { commit, path } | null, tasks: [{ plan, taskId, state, lane, producer, title, files: { owns, reads, deletes? } | null, diagrams: [ref] | null }], degraded: [] }`. `producer` follows the chart card's rule (`projection.mjs`), and `lane` is `null` for `main` as on the card. With the optional `task: { plan, taskId }` the answer also holds that one task when its plan is finished (recorded diagrams only; `files` is `null`). `files.deletes` are the paths of structure effect `delete`, present once the Lattice read carries them. `path` is the placed `diagrams.snapshot.v1` file (same uid, replaced by rename). `state` is `pending | ready | in-progress | done`; tasks of plans with no open task are left out. `files` are the declared files, `diagrams` the recorded diagram refs; `null` = no data.
-- `diagrams.build {projectId}`: read lane, long call (195 s, as `diagrams.read`). Queues or joins a build and answers when it ends: `{ result: 'placed' | 'unchanged' | 'none' | 'failed' | 'interrupted', commit | null }`. `none` = the repository has no diagrams. Every build that ends answers; a call with no answer is a failure for the consumer.
-- `onChange(projectId, listener)`: in the body only, no IPC. Fires after an accepted write of the chart and after `repoBinding.set`/`delete`.
+- `diagrams.feed {projectId}`: read, no fetch. Answer `bellteam.lattice-diagram-feed.v1`: `{ projectId, repository | null, snapshot: { commit, path } | null, tasks: [{ plan, taskId, state, lane, producer, title, files: { owns, reads, deletes? } | null, diagrams: [ref] | null }], degraded: [] }`. `producer` follows the chart card's rule (`projection.mjs`), and `lane` is `null` for `main` as on the card. 「図面で見る」 is not offered on cards of finished plans (history page), so there is no single-task read. `files.deletes` are the paths of structure effect `delete`, only whole files (`symbol: null`), kept even without a declaration; present once the Lattice read carries them. `path` is the placed `diagrams.snapshot.v1` file (same uid, replaced by rename). `state` is `pending | ready | in-progress | done`; tasks of plans with no open task are left out (shortcut: so are done tasks of a finished tree inside an open plan, which the open chart read does not carry). `degraded` holds the chart's codes and `unreadable:<plan>` for a plan whose declarations Lattice could not read. `files` are the declared files, `diagrams` the recorded diagram refs; `null` = no data.
+- `diagrams.build {projectId}`: read lane, long call (195 s, as `diagrams.read`). Queues or joins a build and answers when it ends: `{ result: 'placed' | 'unchanged' | 'none' | 'failed' | 'interrupted', commit | null }`. `none` = the repository has no diagrams. Every build that ends answers. A screen's build goes before the queued background ones. A call that times out is not a failed build: the consumer joins again while a stream is open.
+- `onChange(projectId, listener)`: in the body only, no IPC. Fires when the child's call really completes (also after a seat was already answered PENDING), for every write path: `run`, `ownerTask`, `unblock`, `tasks.start/release/createAdhoc/archiveAdhoc`, `repoBinding.set/delete`.
 - An unbound chart answers `repository: null`. A child older than these methods is unavailable (503 `DIAGRAM_VIEW_UNAVAILABLE`).
 
-**Declared files.** `files` needs one Lattice read that does not exist yet: the declarations of every plan with an open task in one process, **including its finished tasks** (`witness declare` drops their rows today). Requested from Lattice. Until it is released `files` is `null`. No new declaration or step is asked of members, and BellTeam keeps no copy.
+**Declared files.** One Lattice read, `todo independence witness list --json` (Lattice `dfd-witness-declare.md`): the declarations, deletes and recorded diagrams of every task of the plans with an open task, finished tasks included. A Lattice without the command refuses it: `files` is then `null` and recorded diagrams come from the display read. Every accepted write of the chart marks the kept answer stale (a re-declaration moves no chart token). No new declaration or step is asked of members; nothing is stored.
 
-**Card button.** A chart card gets `"diagram": true` when the task has non-empty `files.owns` or recorded diagrams; lattice maps no paths, and while `files` is `null` it follows recorded diagrams only. The declared files are read at most once per chart version. The body's card validator (`src/lattice-protocol.mjs`) refuses unknown keys, so the body that accepts `diagram` is live before the child that sends it.
+**Card button.** A card of a bound chart gets `"diagram": true` when the task has non-empty declared `owns` or recorded diagrams; lattice maps no paths. The chart never waits for the declaration read: when its answer changes which tasks declared files, the chart version moves. A failed read only leaves the key out. Unbound charts are not read. The body's card validator (`src/lattice-protocol.mjs`) refuses unknown keys, so the body that accepts `diagram` is live before the child that sends it.
 
 **Tab offered.** The body's facade adds `"diagrams": true` to the chart snapshot of a bound chart (it learns the binding from `repoBinding.get` and drops that on `set`/`delete`). The child never sends this key, so it needs no release order. `GET /api/lattice/charts/:projectId/diagram/events` is mounted by `diagram-view`'s own HTTP part, registered before the lattice API, as `work-graph` does.
 
@@ -962,6 +959,7 @@ Why: the chart crosses each hop as one whole-chart message and the hops have fix
 | 1 Lattice CLI stdout -> child (cli.mjs `STDOUT_LIMIT`, 64 MiB since #1946) | K3 open read (a page of K10 on demand) | 64 MiB (Lattice's own checkpoint cap) | open trees only (history page: its `--limit`, at most 100 cards) | full 17,502,583 B; compact 4,690,207 B (Tronie, production); open: measured after the train (a457) |
 | 2 child -> body, module IPC (`MODULE_PAYLOAD_LIMIT` in module-ipc.mjs; the limit stays, it bounds memory) | the projected snapshot (cards with title, designMemo, doneCondition; edges; waits); `refresh` may carry several snapshots in one frame; a history page | 16 MiB | the cards of open trees and their text (a design memo is at most 16 KB, so the strict bound is open tasks x 16 KB, a history page at most 100 x 16 KB) | 1,454,938 B served (Tronie, 18:38 JST, 1,430 cards, Z117), about 1,000 B per card; after a457 only the open trees |
 | 2b same hop, seat `run` result | the command's parsed JSON | 16 MiB | what the seat asks. A result (or input) over the frame is a size refusal, not an outage (BugHub d0a42588 r5, Tronie ruling 2026-12-13): the seat tool answers 413 `LATTICE_RESULT_TOO_LARGE` with a `next_action` (add `--open` to `todo display read`, or `--plan` / `--task`; or use `todo status`, `todo display history --limit`, `plan list`), and no `LATTICE_UNAVAILABLE` diagnostics row is filed. Named protection: parent and child memory (the frame bound stays). The full display read of bellteam answers it | `plan show bellteam-dev-added` 978,945 B |
+| 2c diagram feed: child -> body -> `diagram-view` child | `diagrams.feed` answer: every task of the plans with an open task (title, declared paths, diagram refs) | 16 MiB per frame, 30 s effect | open plans x tasks and their declared paths | 11 plans, 37 open tasks on 2027-01-02: well under 1 MiB (estimate, about 500 B per task) |
 | 3 body -> app (HTTP, SSE) | the same snapshot per version change | none stated | as hop 2 | 1.45 MB per change |
 
 Time, not size: Lattice replays every journal on each read of bellteam (about 3.8 s); a read after a token move waits for it. The K3 open read keeps the bytes small, not Lattice's replay time (Lattice's cost).
