@@ -73,7 +73,7 @@ test('秘密の登録・無効化・読戻しとUIからの明示削除を扱う
   const { settings, root } = await fixture(t)
   const enabled = await settings.update('routing', { enabled: true, values: { apiKey: '  routing-secret  ' } }, { allowSecretValues: true })
   assert.equal(enabled.status, 'enabled')
-  assert.deepEqual(enabled.fields[0], { key: 'apiKey', label: 'TypeSafe APIキー', secret: true, value: '', configured: true, required: true })
+  assert.deepEqual(enabled.fields[0], { key: 'apiKey', label: 'TypeSafe APIキー', secret: true, value: '', configured: true, required: false })
   assert.equal((await settings.update('routing', { enabled: false })).status, 'disabled')
   const restored = new FeatureSettings({ root, environment: {} })
   await restored.initialize()

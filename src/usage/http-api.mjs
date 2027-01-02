@@ -1,5 +1,5 @@
 import { developerAccessAllowed as distributionDeveloperAccess } from '../distribution-profile.mjs'
-import { rateLimitFallbackError, rateLimitFallbackInputValid } from '../feature-settings.mjs'
+import { rateLimitFallbackError, rateLimitFallbackInputValid, routingError, routingInputValid, ROUTING_FALLBACK_REASONS } from '../feature-settings.mjs'
 import { json, readJson } from '../http-response.mjs'
 import { SubscriptionAccessError } from '../subscriptions.mjs'
 import { harnessAuthSlot, harnessAuthTerminalValid, HarnessAuthError } from '../harness-auth.mjs'
@@ -46,7 +46,7 @@ const ownerLocale = request => {
   return locale === 'ja' ? undefined : locale
 }
 
-export function createUsageApi({ onboarding, internal, notify, harnessAuth, settings, secretRequests, subscriptions, bots, transport, notifications, ownerQuestions, authMode, captureUsageContext, resolveSeat, backgroundSummary, developerAccessAllowed = distributionDeveloperAccess }) {
+export function createUsageApi({ onboarding, internal, notify, harnessAuth, settings, secretRequests, subscriptions, bots, transport, notifications, ownerQuestions, authMode, captureUsageContext, resolveSeat, backgroundSummary, readRoutingRuntime, developerAccessAllowed = distributionDeveloperAccess }) {
   // a374: the setup record crosses the usage IPC with its six fields; the notice for a retired AI is added here.
   // a451: an install takes minutes and is one long usage operation. Answer when it has visibly started (the parent copy shows busy) or has ended.
   const started = pending => {
@@ -275,6 +275,68 @@ export function createUsageApi({ onboarding, internal, notify, harnessAuth, sett
         throw error
       }
       return json(response, 200, { memoryBudget })
+    }
+    if (url.pathname === '/api/settings/routing') {
+      if (!['GET', 'PATCH'].includes(request.method)) return json(response, 405, { error: 'METHOD_NOT_ALLOWED' })
+      if (internal) return json(response, 403, { error: 'SETTINGS_FEATURE_OWNER_ONLY', message: message('settings.ownerRequired', {}, request.headers?.['accept-language']) })
+      if (!settings) return json(response, 404, { error: 'NOT_FOUND' })
+      const locale = resolveLocale(request.headers?.['accept-language'])
+      const composeRuntime = routing => {
+        const hasAnyKey = Boolean(routing.providers?.typesafe?.configured || routing.providers?.gemini?.configured)
+        const enabled = hasAnyKey && Boolean(routing.features?.roomRouting || routing.features?.cloneOffload)
+        const effectivePrimary = !enabled ? null : routing.providers?.[routing.priority]?.configured ? routing.priority : routing.priority === 'typesafe' ? 'gemini' : 'typesafe'
+        let snap = null
+        try { snap = readRoutingRuntime?.() ?? null } catch { snap = null }
+        if (!snap) {
+          return { state: enabled ? 'normal' : 'inactive', activeProvider: effectivePrimary, fallbackFrom: null, fallbackReason: null, cooldownUntil: null, message: null }
+        }
+        const reason = ROUTING_FALLBACK_REASONS.includes(snap.fallbackReason) ? snap.fallbackReason : null
+        const fallbackKeys = {
+          quota: 'routing.fallback.quota',
+          rate_limit: 'routing.fallback.rate_limit',
+          auth: 'routing.fallback.auth',
+          timeout: 'routing.fallback.timeout',
+          server_error: 'routing.fallback.server_error',
+        }
+        return {
+          state: ['inactive', 'normal', 'fallback', 'unavailable'].includes(snap.state) ? snap.state : enabled ? 'normal' : 'inactive',
+          activeProvider: snap.activeProvider ?? effectivePrimary,
+          fallbackFrom: snap.fallbackFrom ?? null,
+          fallbackReason: reason,
+          cooldownUntil: typeof snap.cooldownUntil === 'string' ? snap.cooldownUntil : null,
+          message: reason ? message(fallbackKeys[reason], {}, locale) : null,
+        }
+      }
+      const readCurrent = async () => {
+        const routing = settings.routing ? await settings.routing({ usageContext: await context('settings.routing') }) : settings.routingPublic()
+        return { ...routing, runtime: composeRuntime(routing) }
+      }
+      try {
+        if (request.method === 'GET') {
+          return json(response, 200, { routing: await readCurrent() })
+        }
+        if (!/^application\/json(?:\s*;|$)/iu.test(request.headers['content-type'] ?? '')) throw routingError('ROUTING_INPUT_INVALID', 400)
+        const input = await readJson(request, 32768)
+        if (!routingInputValid(input)) throw routingError('ROUTING_INPUT_INVALID', 400)
+        const updated = await settings.updateRouting(input, { usageContext: await context('settings.updateRouting') })
+        notify?.({ type: 'settings', featureId: 'routing' })
+        return json(response, 200, { routing: { ...updated.routing, runtime: composeRuntime(updated.routing) }, setting: updated.setting })
+      } catch (error) {
+        if (['INVALID_JSON', 'REQUEST_TOO_LARGE'].includes(error.message)) {
+          return json(response, 400, { error: 'ROUTING_INPUT_INVALID', message: message('routing.inputInvalid', {}, locale) })
+        }
+        if (error.code === 'ROUTING_REVISION_CONFLICT') {
+          const routing = error.routing ? { ...error.routing, runtime: composeRuntime(error.routing) } : await readCurrent().catch(() => null)
+          return json(response, 409, { error: 'ROUTING_REVISION_CONFLICT', message: message('routing.revisionConflict', {}, locale), ...(routing ? { routing } : {}) })
+        }
+        if (error.code === 'ROUTING_INPUT_INVALID') {
+          return json(response, 400, { error: 'ROUTING_INPUT_INVALID', message: message('routing.inputInvalid', {}, locale) })
+        }
+        if (error.code === 'ROUTING_KEY_REQUIRED') {
+          return json(response, 400, { error: 'ROUTING_KEY_REQUIRED', message: message('routing.keyRequired', {}, locale) })
+        }
+        throw error
+      }
     }
     const settingsMatch = url.pathname.match(/^\/api\/settings\/([A-Za-z]+)$/u)
     if (settingsMatch && request.method === 'PATCH') {

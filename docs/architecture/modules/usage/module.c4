@@ -18,6 +18,7 @@ model {
       metadata { source ['services/notifications/index.mjs', 'services/notifications/relay.mjs'] }
     }
     p_settings = port 'settings' { metadata { entry 'src/usage/application-features.mjs' } }
+    p_routing_config = port 'routingConfig' { metadata { entry ['src/feature-settings.mjs', 'src/usage/conversation-effects.mjs', 'src/usage/http-api.mjs'] } }
     p_notify = port 'notify' { metadata { entry ['src/usage/notifications.mjs', 'src/usage/fcm-schema.mjs'] } }
     p_auth = port 'auth' { metadata { entry ['src/harness-auth.mjs', 'src/onboarding.mjs'] } }
     p_secrets = port 'secrets' { metadata { entry ['src/secret-requests.mjs', 'src/secret-use.mjs', 'src/usage/secret-credentials.mjs', 'src/usage/native-secret-credentials.mjs'] } }
@@ -76,6 +77,9 @@ model {
   }
   usage -[injected]-> conversation.p_seatstream_cursor_ingest {
     metadata { caller 'src/usage/application-features.mjs#createApplicationFeatures' callee 'src/machine-stream.mjs#MachineStream.displayChanged' }
+  }
+  usage.body -[injected]-> conversation.p_child 'routing.changed {enabled, epoch, resetCooldown:true}' {
+    metadata { caller 'src/usage/application-features.mjs#createApplicationFeatures' callee 'src/conversation/routing.mjs#ConversationRouting.changed' }
   }
   usage -[injected]-> runtime.p_cli_registration {
     metadata { caller 'src/usage-parent-effects.mjs#createUsageParentEffects' callee 'src/harness-config.mjs#writeHarnessConfig' }
@@ -173,6 +177,7 @@ views {
     usage.child -> usage.body 'saved, then effect settings.changed'
     usage.body -> execution.p_configuration 'close seats so they read the new MCP entries'
     usage.body -> usage.notify 'apply the notification setting'
+    usage.body -> conversation.p_child 'routing: routing.changed {enabled, epoch, resetCooldown:true} (no secrets)'
     usage.body -> usage.child 'record an apply error on the same epoch'
   }
 

@@ -1,4 +1,4 @@
-import { rateLimitFallbackInputValid } from '../feature-settings.mjs'
+import { rateLimitFallbackInputValid, routingInputValid } from '../feature-settings.mjs'
 import { HARNESS_KIND } from '../onboarding.mjs'
 import { backgroundInputValid } from './background-agent-settings.mjs'
 import { memoryBudgetInputValid } from './memory-budget-settings.mjs'
@@ -33,6 +33,9 @@ export const usageMethods = {
   'settings.list': spec(none),
   'settings.rateLimitFallback': spec(none, ['owner', 'system']),
   'settings.updateRateLimitFallback': spec(rateLimitFallbackInputValid, kinds.owner),
+  'settings.routing': spec(none, ['owner', 'system']),
+  'settings.updateRouting': spec(routingInputValid, kinds.owner),
+  'settings.routingRuntimeConfig': spec(none, kinds.system),
   'settings.backgroundAgent': spec(none),
   'settings.updateBackgroundAgent': spec(backgroundInputValid, kinds.owner),
   'settings.memoryBudget': spec(none),
