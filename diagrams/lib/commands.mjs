@@ -99,7 +99,7 @@ export async function snapshot(repo, out, print = console.log) {
   const added = previous ? new Set(addedTo(previous.findings, findings, renames).filter(one => one.modules.some(id => moved.has(id)))) : new Set()
   const temporary = `${out}.${process.pid}.tmp`
   try {
-    writeFileSync(temporary, JSON.stringify({ schema: 'diagrams.snapshot.v1', repository, commit, previous_commit: previous?.commit ?? null, model: read.model, modules: read.modules.map(({ missing, ...one }) => one), mermaid: read.mermaid, findings, new_findings: findings.flatMap((one, index) => added.has(one) ? [index] : []) }))
+    writeFileSync(temporary, JSON.stringify({ schema: 'diagrams.snapshot.v1', repository, commit, previous_commit: previous?.commit ?? null, model: read.model, modules: read.modules.map(({ missing, ...one }) => one), views: read.views, mermaid: read.mermaid, findings, new_findings: findings.flatMap((one, index) => added.has(one) ? [index] : []) }))
     renameSync(temporary, out)
   } finally { rmSync(temporary, { force: true }) }
   print(`diagrams snapshot: ${commit.slice(0, 12)}, ${count(findings.length, 'mismatch')}, ${added.size} new`)

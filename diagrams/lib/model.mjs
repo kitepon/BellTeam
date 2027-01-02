@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url'
 import { fromWorkspace } from '@likec4/language-services/node'
 import { filesOf, readFiles } from './git.mjs'
 import { readMachine } from './machines.mjs'
-import { machineToMermaid, viewToMermaid } from './mermaid.mjs'
+import { toMermaid } from './mermaid.mjs'
+import { machineData, viewData } from './views.mjs'
 
 const ROOT = 'docs/architecture', MODULES = `${ROOT}/modules`
 // Lattice reads these too and knows only *, ** and ?, no braces.
@@ -167,7 +168,7 @@ export async function readModel(repo, commit) {
   })
 
   // State machines
-  const machines = [], machineText = new Map(), machineIds = new Map()
+  const machines = [], machineViews = [], machineIds = new Map()
   // A program that writes the full path only lists the file, for example for packing; any other naming loads it.
   const loads = (script, path) => text.get(script).replaceAll(path, '').split(/[^\w.-]+/u).includes(posix.basename(path))
   for (const path of machineFiles) {
@@ -178,7 +179,7 @@ export async function readModel(repo, commit) {
     if (!id) continue
     if (machineIds.has(id)) add('machine_id_twice', [id], { module, path, detail: `"${id}" is also the id of ${machineIds.get(id)}`, write: 'give each machine its own id' })
     machineIds.set(id, path); machines.push({ id, module, file: path })
-    if (machine) machineText.set(id, machineToMermaid(machine))
+    if (machine) machineViews.push([id, machineData(machine, { module, file: path })])
   }
 
   const drawn = Map.groupBy(pages.filter(path => drawings(text.get(path)).length), path => ownerIn(units, path))
@@ -209,11 +210,13 @@ export async function readModel(repo, commit) {
     stateTables(text.get(path)).forEach((line, index) => add('state_table', [path, String(index + 1)], { module, path, line, detail: 'a table of states and events is a state diagram that no code runs',
       write: 'if the code keeps this state, make it a *.machine.json that the code loads and delete the table; if not, write the rules without these columns, or delete the table' }))
   }
+  const drawnViews = Object.fromEntries([...views.map(view => [view.id, viewData(view, data.relations)]), ...machineViews])
   return {
     commit, valid: true, findings,
     model: { schema: 'diagrams.model.v1', tests: TESTS, modules, connections: connections.map(({ label, ...one }) => one), machines },
     modules: described,
-    mermaid: Object.fromEntries([...views.map(view => [view.id, viewToMermaid(view)]), ...machineText]),
+    views: drawnViews,
+    mermaid: Object.fromEntries(Object.entries(drawnViews).map(([id, view]) => [id, toMermaid(view)])),
     titles: Object.fromEntries([...views.map(view => [view.id, view.title ?? '']), ...machines.map(one => [one.id, `state machine, ${one.file}`])]),
   }
 }
