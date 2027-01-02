@@ -796,7 +796,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       decisions: createLatticeDecisions({ port: () => approvals?.decisions }),
       openCards: () => approvals?.openCards, // built after the Lattice one, like decisions
       processWaits: () => processWaits, // the members process-wait host (L30); null until it exists
-      selfRemoved: () => scheduler?.selfRemovedIds() ?? [], // L26: connected schedules their own Bot removed
+      routing: conversationRouting,
       seatClones: () => seatClones, cloneLoad: () => cloneEngine() ? transport.cloneLoad?.() ?? [] : [],
       runAs: (actor, send) => conversationAssembly ? conversationAssembly.run(actor, send) : send() })
     latticeModule = latticeFactory({ root, exchangeMutex, prepareRelease: prepareLattice, onEffect: latticeEffects,

@@ -153,18 +153,21 @@ test('the terminal workspace watch refreshes bound profiles, hydrates a new gene
 })
 
 // a164 (lattice README L21): the parent adds the Lattice 接続 right after a save that carries `connect`; members never calls Lattice.
-test('a164: set_schedule with connect adds the 接続 for a new schedule or a changed connect only; a refused add removes a created schedule', async () => {
+test('a164: set_schedule with connect adds the 接続 once, never with the command; a refused add leaves no schedule change', async () => {
   const calls = []
-  let added = { exitCode: 0 }, scheduler = null
-  const row = (id, connect) => ({ id, name: 'ci', kind: 'cron', expression: '* * * * *', command: 'x', lastRunAt: null, nextRunAt: null, revision: 1, connect })
+  let added = { exitCode: 0 }, scheduler = null, saveFails = false
+  const row = (id, connect, name = 'ci') => ({ id, name, kind: 'cron', expression: '* * * * *', command: 'x', lastRunAt: null, nextRunAt: null, revision: 1, connect })
   const connect = { project: 'bellteam', plan: 'plan-a', task: 'task-b' }
   const assembly = createMembersAssembly({ root: '/synthetic', membersAdmission: new MembersAdmission(), membersAuthorization: createMembersOwnerAuthorization(),
     diagnostics: { record() {} }, aiterm: {}, settings: { configuration: () => ({}) }, models: { forHarness: async () => ({ efforts: [], models: [] }) },
     dependencies: () => ({ scheduler }),
     createProcess: () => ({ async request(method, params) {
       calls.push(method)
-      if (method === 'schedules.list') return { schedules: [row('sch-old', connect)] }
-      if (method === 'schedules.set') return { schedule: row(params.input.id ?? 'sch-new', params.input.connect ?? connect) }
+      if (method === 'schedules.list') return { schedules: [row('sch-old', connect), row('sch-plain', undefined, '')] }
+      if (method === 'schedules.set') {
+        if (saveFails) throw Object.assign(new Error('SAVE_FAILED'), { code: 'SAVE_FAILED' })
+        return { schedule: row(params.input.id ?? 'sch-new', params.input.connect ?? connect, params.input.name ?? 'ci') }
+      }
       return { removed: params.scheduleId }
     } }) })
   const lattice = []
@@ -172,8 +175,8 @@ test('a164: set_schedule with connect adds the 接続 for a new schedule or a ch
   await assert.rejects(assembly.bots.setSchedule('bot-test', { kind: 'cron', command: 'x', connect }), { code: 'SCHEDULE_CONNECT_FAILED' })
   assert.deepEqual(calls, [])
   const facade = createLatticeFacade({ controller: { async request(method, { from, projectId, args }) {
-    lattice.push([from, projectId, args])
-    return added
+    lattice.push([from, projectId, args]); calls.push('lattice ' + args[3])
+    return args[3] === 'add' ? added : { exitCode: 0 }
   } } })
   scheduler = new BotScheduler({ lattice: () => facade })
   const saved = await assembly.bots.setSchedule('bot-test', { kind: 'cron', command: 'x', connect })
@@ -185,14 +188,26 @@ test('a164: set_schedule with connect adds the 接続 for a new schedule or a ch
   assert.deepEqual(lattice, [])
   calls.length = 0; added = { exitCode: null, result: { code: 'LATTICE_WRITE_PENDING' } }
   await assert.rejects(assembly.bots.setSchedule('bot-test', { kind: 'cron', command: 'x', connect }), { code: 'SCHEDULE_CONNECT_FAILED', message: /LATTICE_WRITE_PENDING.*schedule:sch-new/ })
-  assert.deepEqual(calls, ['schedules.set'])
-  calls.length = 0; added = { exitCode: 1, result: { code: 'CONNECTION_INVALID' } }
-  await assert.rejects(assembly.bots.setSchedule('bot-test', { kind: 'cron', command: 'x', connect }), { code: 'SCHEDULE_CONNECT_FAILED' })
-  assert.deepEqual(calls, ['schedules.set', 'schedules.remove'])
+  assert.deepEqual(calls, ['schedules.set', 'lattice add'])
+  calls.length = 0; added = { exitCode: 1, result: { code: 'LATTICE_CONNECTION_SEMANTIC_REJECTED', next_action: 'drop the wait' } }
+  await assert.rejects(assembly.bots.setSchedule('bot-test', { kind: 'cron', command: 'x', connect }), { code: 'SCHEDULE_CONNECT_FAILED', next_action: 'drop the wait', message: /drop the wait/ })
+  assert.deepEqual(calls, ['schedules.set', 'lattice add', 'schedules.remove'])
+  // An update that adds `connect` adds first: a refusal saves nothing. The reason is the name, never the command.
+  const update = { id: 'sch-plain', kind: 'cron', command: 'secret --token=1', connect }
   calls.length = 0; lattice.length = 0
-  await assert.rejects(assembly.bots.setSchedule('bot-test', { id: 'sch-old', kind: 'cron', command: 'x', connect: { ...connect, task: 'other' } }), { code: 'SCHEDULE_CONNECT_FAILED' })
-  assert.equal(lattice.length, 1) // a changed connect on an update adds; its failure keeps the stored schedule
-  assert.deepEqual(calls, ['schedules.list', 'schedules.set'])
+  await assert.rejects(assembly.bots.setSchedule('bot-test', update), { code: 'SCHEDULE_CONNECT_FAILED', next_action: 'drop the wait' })
+  assert.deepEqual(calls, ['schedules.list', 'lattice add'])
+  assert.equal(lattice.at(-1)[2].at(-1), 'command schedule')
+  calls.length = 0; added = { exitCode: 0 }
+  await assembly.bots.setSchedule('bot-test', { ...update, name: 'store review' })
+  assert.deepEqual(calls, ['schedules.list', 'lattice add', 'schedules.set'])
+  assert.equal(lattice.at(-1)[2].at(-1), 'store review')
+  calls.length = 0; saveFails = true
+  await assert.rejects(assembly.bots.setSchedule('bot-test', update), { code: 'SAVE_FAILED' })
+  assert.deepEqual(calls, ['schedules.list', 'lattice add', 'schedules.set', 'lattice remove'])
+  calls.length = 0; saveFails = false; added = { exitCode: null, result: { code: 'LATTICE_WRITE_PENDING' } }
+  await assert.rejects(assembly.bots.setSchedule('bot-test', update), { code: 'SCHEDULE_CONNECT_FAILED', message: /schedule:sch-plain retained/ })
+  assert.deepEqual(calls, ['schedules.list', 'lattice add', 'schedules.set'])
 })
 
 test('schedules.connectionRemoved releases as the scheduler, so its notice is not refused as the removing Bot', async () => {

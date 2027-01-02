@@ -9,7 +9,6 @@ model {
     p_diagnostics = port 'diagnostics' { metadata { entry 'src/diagnostic-request-context.mjs' } }
     p_remote_seat_port = port 'remote-seat-port' { metadata { entry 'src/remote-seat-port.mjs' } }
     p_lattice_effect_schedules_read_extended_process_w = port 'lattice-effect: schedules.read (extended, process_wait entries)' { metadata { entry 'src/lattice-facade.mjs#createLatticeFacade' } }
-    p_lattice_effect_schedules_selfremoved = port 'lattice-effect: schedules.selfRemoved' { metadata { entry 'src/lattice-facade.mjs#createLatticeFacade' } }
     p_lattice_effect_aicontrol_read = port 'lattice-effect: aiControl.read' { metadata { entry 'src/lattice-facade.mjs#createLatticeFacade' } }
     p_lattice_effect_routing_decide = port 'lattice-effect: routing.decide' { metadata { entry 'src/lattice-facade.mjs#createLatticeEffects' } }
     p_work_graph_facade = port 'work-graph facade: snapshot/subscribe' { metadata { entry 'src/work-graph-facade.mjs' } }

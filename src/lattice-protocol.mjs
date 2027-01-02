@@ -3,7 +3,7 @@ export const LATTICE_STATE_COMPATIBILITY = Object.freeze({ state: 'none' })
 export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'tasks.note', 'tasks.start', 'tasks.release', 'tasks.createAdhoc', 'tasks.archiveAdhoc', 'retention.charts', 'retention.list', 'retention.export', 'retention.remove', 'repoBinding.get', 'repoBinding.set', 'repoBinding.delete', 'diagrams.read', 'diagrams.feed', 'diagrams.build'])
 // Roots that never wait behind a write lane (README L3, L20): chart reads and the extension's L20 observations, so a receipt is readable while its write is queued or running.
 export const LATTICE_READ_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'retention.charts', 'retention.list', 'retention.export', 'repoBinding.get', 'diagrams.read', 'diagrams.feed', 'diagrams.build'])
-export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'turns.lastEndedAt', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards', 'processWaits.taskEnded', 'schedules.selfRemoved', 'clones.held', 'clones.dispatch', 'clones.leaseOf', 'clones.bind', 'clones.confirm', 'clones.unbind', 'aiControl.read', 'diagrams.credential', 'routing.decide', 'lane.release'])
+export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'turns.lastEndedAt', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards', 'processWaits.taskEnded', 'clones.held', 'clones.dispatch', 'clones.leaseOf', 'clones.bind', 'clones.confirm', 'clones.unbind', 'aiControl.read', 'diagrams.credential', 'routing.decide', 'lane.release'])
 // A seat clone's session (seat-clones README §3): any name of at most 64 characters ending -clone-<12 hex>.
 export const CLONE_SESSION = /^.{0,45}-clone-[0-9a-f]{12}$/u
 // Lease states that keep the main seat off a task (SC3 lease).
@@ -236,7 +236,7 @@ export function validateLatticeEffect(method, params) {
   if (method.startsWith('clones.') ? !cloneParams(method, params)
     : method === 'diagrams.credential' ? !latticeObject(params, ['repository']) || !sendText(params.repository, 200)
     : method === 'members.list' ? !latticeObject(params, [], ['jobTitle', 'sessions']) || !['jobTitle', 'sessions'].every(key => params[key] === undefined || typeof params[key] === 'boolean')
-    : method === 'claude.load' || method === 'reminders.read' || method === 'schedules.read' || method === 'schedules.selfRemoved' || method === 'aiControl.read' || method === 'lane.release' ? !latticeObject(params, [])
+    : method === 'claude.load' || method === 'reminders.read' || method === 'schedules.read' || method === 'aiControl.read' || method === 'lane.release' ? !latticeObject(params, [])
     : method === 'routing.decide' ? !routingParams(params)
     : method === 'decisions.file' ? !latticeObject(params, ['title', 'context', 'options', 'requester', 'session_label']) || !sendText(params.title, 120)
       || !sendText(params.context, 20000) || !sendText(params.requester, 60) || !sendText(params.session_label, 200)
@@ -285,11 +285,9 @@ export function validateLatticeEffectResult(method, value) {
     && SCHEDULE_ROW_KEYS.every(key => item[key] === undefined || strOrNull(item[key]))
     && sendText(item.id, 128) && typeof item.name === 'string' && typeof item.enabled === 'boolean' && strOrNull(item.nextRunAt)
     && (PROCESS_WAIT_ROW_KEYS.every(key => item[key] === undefined) && item.cloneId === undefined || processWaitRow(item))))
-  // Connected schedules their own Bot removed (README L26): the child advances their schedule_removed news silently.
   // README "Connection checks": the Body's answer to one decision request.
   else if (method === 'routing.decide') need(value?.unavailable === true ? latticeObject(value, ['unavailable']) : latticeObject(value, ['answers']) && plain(value.answers)
     && Object.values(value.answers).every(answer => latticeObject(answer, ['noul']) && Number.isFinite(answer.noul)))
-  else if (method === 'schedules.selfRemoved') need(latticeObject(value, ['ids']) && list(value.ids, id => sendText(id, 128)))
   else if (method === 'processWaits.taskEnded') need(latticeObject(value, ['accepted']) && list(value.accepted, id => sendText(id, 128) && id.startsWith('pw-')))
   else if (method === 'claude.load') need(latticeObject(value, ['cap', 'claude', 'working'], ['geminiWeb']) && Number.isInteger(value.cap) && value.cap >= 1
     && list(value.claude, id => sendText(id, 128)) && list(value.working, id => sendText(id, 128)) && (value.geminiWeb === undefined || list(value.geminiWeb, id => sendText(id, 128))))

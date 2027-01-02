@@ -624,15 +624,32 @@ test('orphan-wait: unlink is a write on the shared lane beside link; approvals.o
   for (const port of [null, () => undefined, () => null, () => async () => { throw new Error('APPROVALS_UNAVAILABLE') }, () => async () => ({ nonsense: true })]) assert.deepEqual(await answer(port), unknown)
 })
 
-test('schedules.selfRemoved: the parent scheduler\'s ids reach the child; no getter answers none; a bad id is refused', async () => {
+test('routing.decide: the child\'s connection check reaches the real ConversationRouting; no key crosses, every failure is unavailable', async () => {
   const { validateLatticeEffect, validateLatticeEffectResult } = await import('../src/lattice-protocol.mjs')
-  validateLatticeEffect('schedules.selfRemoved', {})
-  assert.throws(() => validateLatticeEffect('schedules.selfRemoved', { x: 1 }), { code: 'LATTICE_INVALID' })
-  const effect = createLatticeEffects({ bots: {}, selfRemoved: () => ['s-1', 's-2'] })
-  const result = await effect('schedules.selfRemoved', {})
-  assert.deepEqual(result, { ids: ['s-1', 's-2'] }); validateLatticeEffectResult('schedules.selfRemoved', result)
-  assert.deepEqual(await createLatticeEffects({ bots: {} })('schedules.selfRemoved', {}), { ids: [] })
-  assert.throws(() => validateLatticeEffectResult('schedules.selfRemoved', { ids: [''] }), { code: 'LATTICE_IPC_INVALID' })
+  const { ConversationRouting } = await import('../src/conversation/routing.mjs')
+  const { ask, QUESTIONS } = await import('../src/lattice/connection-check.mjs')
+  let enabled = true
+  const routing = new ConversationRouting({ read: async () => ({ enabled, epoch: enabled ? 1 : 2, apiKey: enabled ? 'secret-key' : null }),
+    fetcher: async () => ({ ok: true, json: async () => ({ answers: Object.fromEntries(Object.keys(QUESTIONS).map(id => [id, { noul: 0.9, extra: 1 }])) }) }) })
+  const crossed = []
+  // The parent channel's own checks around the handler.
+  const through = effects => async (method, params) => {
+    validateLatticeEffect(method, params)
+    const value = await effects(method, params)
+    validateLatticeEffectResult(method, value); crossed.push(params, value)
+    return value
+  }
+  const effect = through(createLatticeEffects({ bots: {}, routing }))
+  assert.deepEqual(await ask(effect, { waitingTask: {} }), ['non_release_on_store_review', 'watch_or_unrelated_hold'])
+  assert.deepEqual(Object.keys(crossed.at(-1).answers), Object.keys(QUESTIONS))
+  assert.ok(!JSON.stringify(crossed).includes('secret-key'))
+  enabled = false
+  assert.equal(await ask(effect, {}), null)
+  assert.deepEqual(crossed.at(-1), { unavailable: true })
+  for (const broken of [null, { decide: async () => { throw new Error('CONVERSATION_ROUTING_STALE') } }]) {
+    assert.equal(await ask(through(createLatticeEffects({ bots: {}, routing: broken })), {}), null)
+    assert.deepEqual(crossed.at(-1), { unavailable: true })
+  }
 })
 
 test('close stops the timers: no nudge, deliver or refresh starts afterwards', async () => {
