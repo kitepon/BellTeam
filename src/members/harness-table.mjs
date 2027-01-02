@@ -16,7 +16,7 @@ const row = extra => ({
   autoApproveAtLaunch: false, seatMcpAtLaunch: false, machineTakesFast: false, launchSet: null, mcpEntryFrom: null,
   maintenance: null, authCheckAfterMaintenance: false, terminalSeatSince: null, privateHomeOnTerminal: false, goal: false,
   background: true, probedByParent: false, logoutSinceAiterm: 'any', signInTerms: null, readyBySetting: null, authProviders: null,
-  olderUsageRefusesId: false, extraAccounts: false, fork: false, clone: true, planMode: true, fallbackTarget: true, why: {},
+  olderUsageRefusesId: false, extraAccounts: false, fork: false, clone: true, planMode: true, fallbackTarget: true, nativeCodeMode: false, why: {},
   ...extra,
 })
 
@@ -24,7 +24,7 @@ export const HARNESS_TABLE = freeze({
   claude: row({
     name: 'Claude', cliName: 'Claude Code', aiterm: { cli: 'claude-code', launch: 'claude-code', machine: 'claude-machine' }, protocol: 'claude',
     screenApproval: true, machineTakesFast: true, hooks: file('.claude/settings.json'), maintenance: 'claude', stdioMcpSince: 'any',
-    goal: true, extraAccounts: true, fork: true,
+    goal: true, extraAccounts: true, fork: true, nativeCodeMode: true,
   }),
   codex: row({
     name: 'Codex', cliName: 'Codex CLI', aiterm: { cli: 'codex-cli', launch: 'codex-cli', machine: 'codex-machine' }, protocol: 'codex',
@@ -53,7 +53,7 @@ export const HARNESS_TABLE = freeze({
     asksApprovalsOverAcp: true, autoApproveAtLaunch: true, seatMcpAtLaunch: true, launchSet: 'openCodeFuel',
     hooks: { via: 'plugin', takes: 'claude' }, mcpEntryFrom: 'claude', stdioMcpSince: '0.70.207', terminalSeatSince: '0.70.210',
     goal: true, probedByParent: true, logoutSinceAiterm: '0.70.221', signInTerms: 'auth.openCode.startTerms', readyBySetting: 'openCodeCredit',
-    authProviders: ['google-ai-plan'], olderUsageRefusesId: true,
+    authProviders: ['google-ai-plan'], olderUsageRefusesId: true, nativeCodeMode: true,
     why: { fork: ACP_FORK, machineTakesFast: NO_FAST },
   }),
   'gemini-web': row({
