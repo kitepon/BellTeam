@@ -32,7 +32,8 @@ test('both HTTP lists project only after awaits and Room reuses current particip
   mutateRoom = true; projections = []
   const fresh = await (await fetch(base + '/api/rooms')).json()
   assert.equal(fresh.rooms.length, 1); assert.equal(fresh.rooms[0].currentWork.members.length, 1); assert.deepEqual(projections, [a.id])
-  assert.equal(legacyOnlineReads, 1)
+  // GET /api/rooms reads runningBots once per request for each member's online.
+  assert.equal(legacyOnlineReads, 3)
 })
 
 test('missing or invalid current-work data stays unknown without exposing provider metadata', async t => {
