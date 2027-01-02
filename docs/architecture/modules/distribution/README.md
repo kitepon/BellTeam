@@ -87,3 +87,36 @@ GitHub pull request targeting main or push to main → read-only checkout (`fetc
 ## distribution-profile（読み取り窓口）
 
 公開窓口 `distribution-profile`：配布 profile（`src/distribution-profile.mjs`、配布物では `distribution/server/distribution-profile.mjs` に置き換わる）の定数 `developerAccessAllowed` の **読み取りのみ**。呼び出し元は members の harness 一覧（`gemini-web` を一覧へ含めるかのゲート）。profile の中身と置き換えは distribution が持つ。
+
+## Commercial container bundling of `diagrams` (design, `diagrams-commercial-20270102/d3-molly-design`)
+
+Owner ruling (2027-01-02 11:49 JST): ship `diagrams` as a lean commercial standard feature in the Body image (no 6-OS app UI redesign).
+
+### Build context & `Dockerfile` plan (no code yet; implemented in `i3-molly-integrate`)
+
+- **Build context (`scripts/package-server.mjs`)**: currently archives only `'diagrams/SKILL.md'` (line 21); `src/diagrams/` is already included via `'src'`. Extend the archive list to include `diagrams/` (`package.json`, `package-lock.json`, `bin/`, `lib/`, `SKILL.md`, `install.sh`; excluding `test/` and `traces/` if unnecessary in the image) and `docs/architecture/modules/diagrams/writing.md`.
+- **Installation (`Dockerfile`, `server` stage, beside `lattice-mcp`)**:
+  - Install `diagrams/node_modules` with `npm ci --omit=dev --cache /root/.npm --prefix /app/diagrams` while reusing already-installed packages (below).
+  - Expose `/usr/local/bin/diagrams` as a `root:root` symlink to `/app/diagrams/bin/diagrams.mjs` (`0755`, executable under `bellteam-seat-exec` as UID 1000 and readable by UID 1001, matching `/usr/local/bin/lattice-mcp`).
+  - Matches `lattice` (`d2-flora-design`): `/usr/local/bin/diagrams` is the primary executable with fallback `<root>/shared/tools/diagrams/bin/diagrams.mjs`.
+
+### Measured image-size impact (measured 2027-01-02 from current image & `/srv/bellteam/shared/tools/diagrams`)
+
+| Package / tree | Size | Reuse in `/app` | Status |
+| --- | ---: | --- | --- |
+| Full `/srv/bellteam/shared/tools/diagrams` | 357 MiB | — | Baseline without reuse |
+| `@quolu/lattice` | 82 MiB | `/app/src/lattice/node_modules/@quolu/lattice` (`0.142.6` in image vs `0.142.2` in `diagrams/package.json`) | Symlink or resolver fallback in `diagrams/lib/compare.mjs:9` (coordinate version range with Red `d1-red-design`) — saves **82 MiB** (23%) |
+| `xstate` | 2.7 MiB | `/app/node_modules/xstate` (`5.33.5`, exact match) | Node parent-module resolution or symlink — saves **2.7 MiB** |
+| Remaining `likec4@1.62.0` dependency tree (`@likec4` 59M, `tree-sitter-wasms` 50M, `@mantine` 32M, `@rolldown` 26M, `likec4` 15M, `playwright-core` 14M, `lightningcss-linux-x64-gnu` 9.6M, `framer-motion` 9.5M, `zod` 8.2M, `react-dom` 7.9M, `motion-dom` 6.7M, `web-tree-sitter` 5.7M, `playwright` 5.1M, plus smaller transitive packages) | ~272 MiB | Not in `/app` | Required transitively by `likec4@1.62.0` (not by BellTeam UI code) |
+| **Net estimated image delta with reuse** | **~272 MiB** | — | vs. ~357 MiB naive `npm ci --prefix /app/diagrams` |
+
+### Hardcoded reference check (`kitepon/BellTeam` & internal paths)
+
+- `diagrams/bin/`, `diagrams/lib/`, and `src/diagrams/`: **zero** `kitepon/BellTeam` literals (verified via `git grep`).
+- `diagrams/install.sh:20,36`: contains `kitepon/BellTeam@$commit` in generated `README.md` text — coordinate with Red (`d1-red-design`) to remove or parameterize before commercial bundling.
+- `diagrams/SKILL.md:10,17` and `docs/architecture/modules/diagrams/writing.md:5,98`: reference `/srv/bellteam/shared/tools/diagrams/bin/diagrams.mjs` and `/srv/bellteam/shared/tools/assign-owner/who-owns.mjs` — coordinate with Red (`d1-red-design`) so commercial seats call `diagrams` from `PATH` (`/usr/local/bin/diagrams`), keeping `/srv/bellteam/shared/tools/diagrams` documented as an optional override.
+
+### Override compatibility
+
+- `/srv/bellteam/shared/tools/diagrams` (when placed by `diagrams/install.sh` on an internal install) overrides the image-bundled `/usr/local/bin/diagrams`. `who-owns.mjs` checks `../diagrams/bin/diagrams.mjs` and `<repo>/diagrams/bin/diagrams.mjs` first, then falls back to `/usr/local/bin/diagrams` (coordinate with Red `d1-red-design`).
+- `diagrams-skill/` override semantics are unchanged (see [runtime/README.md](../runtime/README.md#install-config-and-bundled-skills)).
