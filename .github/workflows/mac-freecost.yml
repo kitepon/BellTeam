@@ -12,9 +12,9 @@ jobs:
           set -eu
           sysctl hw.memsize hw.ncpu machdep.cpu.brand_string
           clang -O1 -o freecost freecost.c; clang -O1 -o fill fill.c
-          for mb in 0 0 2000 4000 4000 6000; do
+          for mb in 0 0 0 3000 4000 5000 5000; do
             echo "=== fill $mb MB"; rm -f go
-            ./freecost 0 go > out.txt & p=$!
+            ./freecost 0 go 3000 > out.txt & p=$!
             until grep -q built out.txt; do sleep 1; done
             if [ $mb -gt 0 ]; then ./fill $mb > fill.txt & f=$!; n=0; until grep -q filled fill.txt || [ $n -ge 120 ]; do sleep 1; n=$((n+1)); done; sleep 5; kill $f || true; wait $f 2>/dev/null || true; sleep 3; fi
             sysctl vm.swapusage; touch go; wait $p; cat out.txt
