@@ -38,7 +38,7 @@ function distances(items, edges) {
 const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
 
 // Siblings in rows (function views) or columns (machines), by rank then id.
-function fresh(items, rank, sizes, horizontal) {
+function fresh(items, rank, sizes, horizontal, between) {
   const lanes = []
   for (const item of [...items].sort((a, b) => rank.get(a.id) - rank.get(b.id) || (a.id < b.id ? -1 : 1))) {
     let lane = lanes.at(-1)
@@ -56,7 +56,7 @@ function fresh(items, rank, sizes, horizontal) {
       places.set(id, horizontal ? { x: depth, y: Math.round(offset) } : { x: Math.round(offset), y: depth })
       offset += sizes.get(id)[along] + GAP
     }
-    depth += Math.max(...lane.ids.map(id => sizes.get(id)[across])) + GAP
+    depth += Math.max(...lane.ids.map(id => sizes.get(id)[across])) + between
   }
   return places
 }
@@ -80,9 +80,10 @@ function keep(items, places, sizes, previous, horizontal) {
 
 /**
  * nodes: [{ id, parent, title, kind, initial }], edges: [{ from, to }]; previous: Map id -> place inside its parent.
+ * between: the space from one rank to the next, wide enough for the line labels.
  * Returns { boxes: Map id -> absolute {x,y,w,h}, places: Map id -> place inside its parent, width, height }.
  */
-export function layered(nodes, edges, { horizontal = false, previous = new Map() } = {}) {
+export function layered(nodes, edges, { horizontal = false, previous = new Map(), between = GAP } = {}) {
   const byId = new Map(nodes.map(node => [node.id, node]))
   const parentOf = node => byId.has(node.parent) ? node.parent : null
   const children = new Map()
@@ -102,7 +103,7 @@ export function layered(nodes, edges, { horizontal = false, previous = new Map()
     }
     const lifted = edges.map(edge => [under(edge.from, group), under(edge.to, group)]).filter(([from, to]) => from && to && from !== to)
     const rank = horizontal ? distances(items, lifted) : ranks(items.map(item => item.id), lifted)
-    const first = fresh(items, rank, sizes, horizontal)
+    const first = fresh(items, rank, sizes, horizontal, between)
     const chosen = keep(items, first, sizes, previous, horizontal) ?? first
     for (const [id, place] of chosen) places.set(id, place)
     return { w: Math.max(0, ...items.map(item => chosen.get(item.id).x + sizes.get(item.id).w)), h: Math.max(0, ...items.map(item => chosen.get(item.id).y + sizes.get(item.id).h)) }
@@ -127,10 +128,44 @@ function border(box, towards) {
   return [Math.round(cx + dx * scale), Math.round(cy + dy * scale)]
 }
 
-export function line(from, to) {
-  if (from !== to) return [border(from, to), border(to, from)]
-  const right = from.x + from.w, top = from.y
-  return [[right - 32, top], [right - 32, top - 16], [right + 16, top - 16], [right + 16, top + 16], [right, top + 16]]
+// Line labels are one line of small text; the apps centre them on the middle of the middle segment.
+const LABEL_H = 16
+export const labelWidth = label => [...label].reduce((sum, char) => sum + (char.codePointAt(0) > 0x2e7f ? 11.5 : 6.5), 8)
+export const labelBox = ([x, y], label) => ({ x: x - labelWidth(label) / 2, y: y - LABEL_H / 2, w: labelWidth(label), h: LABEL_H })
+const covered = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y))
+const ALONG = [.5, .38, .62, .26, .74, .14, .86], ASIDE = [0, -18, 18, -36, 36, -54, 54]
+
+/**
+ * The points of each line ([{ from, to, label }]), so that a label covers no box and no other label where there is room:
+ * a label leaves the middle by two extra points around its place. A line to itself goes over its box.
+ */
+export function route(edges, boxes, obstacles) {
+  const taken = [...obstacles], loops = new Map()
+  return edges.map(({ from, to, label }) => {
+    const a = boxes.get(from), b = boxes.get(to)
+    if (from === to) {
+      const k = loops.get(from) ?? 0, x = Math.round(a.x + a.w / 2), half = 32 + 4 * k, top = a.y - 24 - 20 * k
+      loops.set(from, k + 1)
+      if (label) taken.push(labelBox([x, top], label))
+      return [[x + half, a.y], [x + half, top], [x - half, top], [x - half, a.y]]
+    }
+    const start = border(a, b), end = border(b, a)
+    if (!label) return [start, end]
+    const dx = end[0] - start[0], dy = end[1] - start[1], length = Math.hypot(dx, dy) || 1, ux = dx / length, uy = dy / length
+    // Apps may lift a label off a level line, so there it takes the room of both places.
+    const roomAt = at => { const box = labelBox(at, label); return start[1] === end[1] ? { ...box, y: box.y - 9, h: box.h + 9 } : box }
+    let best = null
+    for (const aside of ASIDE) for (const t of ALONG) {
+      if (best?.cost === 0) break
+      const at = [Math.round(start[0] + dx * t - uy * aside), Math.round(start[1] + dy * t + ux * aside)]
+      const box = roomAt(at), cost = taken.reduce((sum, other) => sum + covered(box, other), 0)
+      if (!best || cost < best.cost) best = { at, box, cost, straight: t === .5 && !aside }
+    }
+    taken.push(best.box)
+    if (best.straight) return [start, end]
+    const step = [Math.round(ux * 2), Math.round(uy * 2)]
+    return [start, [best.at[0] - step[0], best.at[1] - step[1]], [best.at[0] + step[0], best.at[1] + step[1]], end]
+  })
 }
 
 const LANE = 240, STEP = 56

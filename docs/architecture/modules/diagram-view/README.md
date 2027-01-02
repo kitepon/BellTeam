@@ -65,7 +65,7 @@ A gone box and its lines stay with `removed` while a plan that had a task on it 
 
 ## Layout
 
-Pure and deterministic: function views in rows by connection direction (cycles broken by id order, at most four boxes a row), a module's own box as a `group` around its parts, flows as a grid with lifelines, machines in columns. Box size from the text length. The places already given are kept: a node that stays keeps `x` and `y` inside its group, a new one takes a free place in its row. A group is laid out anew only when keeping would put boxes on each other.
+Pure and deterministic: function views in rows by connection direction (cycles broken by id order, at most four boxes a row), a module's own box as a `group` around its parts, flows as a grid with lifelines, machines in columns. Box size from the text length. Rows and columns are far enough apart for the line labels; apps centre a label on the middle of the middle segment, so a line may have extra points that move its label off a box or another label, a line to itself goes over its box, and the diagram grows to hold every label. A node that has a module diagram `opens` it, also when drawn as `external`. Places saved by an older layout are dropped once. The places already given are kept: a node that stays keeps `x` and `y` inside its group, a new one takes a free place in its row. A group is laid out anew only when keeping would put boxes on each other.
 
 ## Flow of data
 
