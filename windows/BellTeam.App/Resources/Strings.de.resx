@@ -1067,7 +1067,7 @@ Das möchte ich einrichten</value></data>
   <data name="MachineTool_After" xml:space="preserve"><value>Nachher</value></data>
   <data name="MachineTool_Truncated" xml:space="preserve"><value>Die Ausgabe war zu lang und wurde gekürzt.</value></data>
   <data name="MachineTool_ExitCode" xml:space="preserve"><value>Exitcode {0}</value></data>
-  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Antwortenden im Raum automatisch wählen</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Routing-KI</value></data>
   <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>Benachrichtigungen vom Server</value></data>
   <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>Externer Zugriff (Cloudflare Access)</value></data>
   <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>KI-Denkprozess anzeigen</value></data>
@@ -1282,4 +1282,35 @@ Das möchte ich einrichten</value></data>
   <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>API-Schlüssel von Google AI Studio</value></data>
   <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Diesen Schlüssel verwenden</value></data>
   <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Zustimmen und starten</value></data>
+  <data name="Routing_SectionKeys" xml:space="preserve"><value>API-Schlüssel</value></data>
+  <data name="Routing_SectionPriority" xml:space="preserve"><value>Priorität und Funktionen</value></data>
+  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>TypeSafe-API-Schlüssel</value></data>
+  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>TypeSafe-API-Schlüssel eingeben</value></data>
+  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>Ungültiges Format des TypeSafe-API-Schlüssels (druckbares ASCII ohne Leerzeichen oder Zeilenumbrüche).</value></data>
+  <data name="Routing_GeminiKey" xml:space="preserve"><value>Kostenpflichtiger Google-Gemini-API-Schlüssel</value></data>
+  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Kostenpflichtigen Google-Gemini-API-Schlüssel eingeben</value></data>
+  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Ungültiges Format des Google-Gemini-API-Schlüssels (druckbares ASCII ohne Leerzeichen oder Zeilenumbrüche).</value></data>
+  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>Nur kostenpflichtiger Google-Gemini-API-Schlüssel (kein Free Tier, getrennt vom OpenCode-Schlüssel).</value></data>
+  <data name="Routing_Priority" xml:space="preserve"><value>Bevorzugter Anbieter</value></data>
+  <data name="Routing_FallbackNote" xml:space="preserve"><value>Sind beide Schlüssel hinterlegt, wird bei Ausfall des bevorzugten Anbieters automatisch der andere verwendet.</value></data>
+  <data name="Routing_RoomToggle" xml:space="preserve"><value>Raumantwort-Routing</value></data>
+  <data name="Routing_CloneToggle" xml:space="preserve"><value>Bei Auslastung an Klone auslagern</value></data>
+  <data name="Routing_ClearKey" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>Beim Speichern entfernen</value></data>
+  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>Wird beim Speichern entfernt</value></data>
+  <data name="Routing_ReplaceHint" xml:space="preserve"><value>Nur zum Ersetzen eingeben</value></data>
+  <data name="Routing_StatusEnabled" xml:space="preserve"><value>Ein</value></data>
+  <data name="Routing_StatusDisabled" xml:space="preserve"><value>Aus</value></data>
+  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>Nicht eingerichtet</value></data>
+  <data name="Routing_StatusError" xml:space="preserve"><value>Fehler beim Anwenden</value></data>
+  <data name="Routing_Configured" xml:space="preserve"><value>Eingerichtet</value></data>
+  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>Hinterlege mindestens einen TypeSafe- oder Google-Gemini-API-Schlüssel, um Routing-Funktionen zu aktivieren.</value></data>
+  <data name="Routing_ConflictNotice" xml:space="preserve"><value>Die Einstellungen wurden auf einem anderen Gerät geändert. Der neueste Stand wurde geladen, dein Entwurf bleibt erhalten. Bitte erneut speichern.</value></data>
+  <data name="Routing_LoadFailed" xml:space="preserve"><value>Einstellungen für die Routing-KI konnten nicht geladen werden.</value></data>
+  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>Es wird der Ersatzanbieter verwendet.</value></data>
+  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>Vorübergehend nicht verfügbar.</value></data>
+  <data name="Routing_ResumeAt" xml:space="preserve"><value>Wiederaufnahme um: {0}</value></data>
+  <data name="Routing_Save" xml:space="preserve"><value>Speichern</value></data>
+  <data name="Routing_Saving" xml:space="preserve"><value>Speichern…</value></data>
+  <data name="Routing_Saved" xml:space="preserve"><value>Gespeichert.</value></data>
 </root>

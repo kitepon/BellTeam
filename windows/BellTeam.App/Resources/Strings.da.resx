@@ -1067,7 +1067,7 @@ Jeg vil gerne sætte det op</value></data>
   <data name="MachineTool_After" xml:space="preserve"><value>Efter</value></data>
   <data name="MachineTool_Truncated" xml:space="preserve"><value>En del er udeladt, fordi teksten er for lang til at vise.</value></data>
   <data name="MachineTool_ExitCode" xml:space="preserve"><value>Afslutningskode {0}</value></data>
-  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Automatisk valg af svarperson i rum</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Routing-AI</value></data>
   <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>Serverens notifikationer</value></data>
   <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>Ekstern adgang (Cloudflare Access)</value></data>
   <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>Vis AI-tanker</value></data>
@@ -1282,4 +1282,35 @@ Jeg vil gerne sætte det op</value></data>
   <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>API-nøgle til Google AI Studio</value></data>
   <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Brug denne nøgle</value></data>
   <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Accepter og start</value></data>
+  <data name="Routing_SectionKeys" xml:space="preserve"><value>API-nøgler</value></data>
+  <data name="Routing_SectionPriority" xml:space="preserve"><value>Prioritet og funktioner</value></data>
+  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>TypeSafe API-nøgle</value></data>
+  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>Indtast TypeSafe API-nøgle</value></data>
+  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>Ugyldigt format for TypeSafe API-nøgle (ASCII uden mellemrum eller linjeskift).</value></data>
+  <data name="Routing_GeminiKey" xml:space="preserve"><value>Betalt Google Gemini API-nøgle</value></data>
+  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Indtast betalt Google Gemini API-nøgle</value></data>
+  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Ugyldigt format for Google Gemini API-nøgle (ASCII uden mellemrum eller linjeskift).</value></data>
+  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>Kun betalt Google Gemini API-nøgle (gratisniveau understøttes ikke; separat fra OpenCode-nøglen).</value></data>
+  <data name="Routing_Priority" xml:space="preserve"><value>Primær udbyder</value></data>
+  <data name="Routing_FallbackNote" xml:space="preserve"><value>Når begge nøgler er konfigureret, bruges den anden udbyder automatisk, hvis den primære ikke er tilgængelig.</value></data>
+  <data name="Routing_RoomToggle" xml:space="preserve"><value>Routing af rumsvar</value></data>
+  <data name="Routing_CloneToggle" xml:space="preserve"><value>Aflastning til kloner ved travlhed</value></data>
+  <data name="Routing_ClearKey" xml:space="preserve"><value>Fjern</value></data>
+  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>Fjernes ved gem</value></data>
+  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>Fjernes, når du gemmer</value></data>
+  <data name="Routing_ReplaceHint" xml:space="preserve"><value>Indtast kun for at erstatte</value></data>
+  <data name="Routing_StatusEnabled" xml:space="preserve"><value>Til</value></data>
+  <data name="Routing_StatusDisabled" xml:space="preserve"><value>Fra</value></data>
+  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>Ikke konfigureret</value></data>
+  <data name="Routing_StatusError" xml:space="preserve"><value>Anvendelsesfejl</value></data>
+  <data name="Routing_Configured" xml:space="preserve"><value>Konfigureret</value></data>
+  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>Konfigurer mindst én TypeSafe- eller Google Gemini API-nøgle for at aktivere routing.</value></data>
+  <data name="Routing_ConflictNotice" xml:space="preserve"><value>Indstillingerne blev opdateret på en anden enhed. Seneste status er indlæst, og din kladde er bevaret. Tryk på Gem igen.</value></data>
+  <data name="Routing_LoadFailed" xml:space="preserve"><value>Kunne ikke indlæse indstillinger for routing-AI.</value></data>
+  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>Bruger reserveudbyderen.</value></data>
+  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>Midlertidigt utilgængelig.</value></data>
+  <data name="Routing_ResumeAt" xml:space="preserve"><value>Genoptages: {0}</value></data>
+  <data name="Routing_Save" xml:space="preserve"><value>Gem</value></data>
+  <data name="Routing_Saving" xml:space="preserve"><value>Gemmer…</value></data>
+  <data name="Routing_Saved" xml:space="preserve"><value>Gemt.</value></data>
 </root>

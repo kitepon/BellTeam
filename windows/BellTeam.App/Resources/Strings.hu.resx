@@ -1067,7 +1067,7 @@ Szeretném ezt beállítani.</value></data>
   <data name="MachineTool_After" xml:space="preserve"><value>Utána</value></data>
   <data name="MachineTool_Truncated" xml:space="preserve"><value>A szöveg túl hosszú, ezért csak részben jelenik meg.</value></data>
   <data name="MachineTool_ExitCode" xml:space="preserve"><value>Kilépési kód: {0}</value></data>
-  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Válaszoló automatikus kijelölése a szobában</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Irányító AI</value></data>
   <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>Szerverértesítések küldése</value></data>
   <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>Külső kapcsolat (Cloudflare Access)</value></data>
   <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>AI-gondolatmenet megjelenítése</value></data>
@@ -1282,4 +1282,35 @@ Szeretném ezt beállítani.</value></data>
   <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Google AI Studio API-kulcs</value></data>
   <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Kulcs használata</value></data>
   <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Elfogadás és indítás</value></data>
+  <data name="Routing_SectionKeys" xml:space="preserve"><value>API-kulcsok</value></data>
+  <data name="Routing_SectionPriority" xml:space="preserve"><value>Prioritás és funkciók</value></data>
+  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>TypeSafe API-kulcs</value></data>
+  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>Add meg a TypeSafe API-kulcsot</value></data>
+  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>Érvénytelen TypeSafe API-kulcs formátum (szóköz és sortörés nélküli ASCII).</value></data>
+  <data name="Routing_GeminiKey" xml:space="preserve"><value>Fizetős Google Gemini API-kulcs</value></data>
+  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Add meg a fizetős Google Gemini API-kulcsot</value></data>
+  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Érvénytelen Google Gemini API-kulcs formátum (szóköz és sortörés nélküli ASCII).</value></data>
+  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>Csak fizetős Google Gemini API-kulcs (az ingyenes csomag nem támogatott, külön áll az OpenCode-kulcstól).</value></data>
+  <data name="Routing_Priority" xml:space="preserve"><value>Elsődleges szolgáltató</value></data>
+  <data name="Routing_FallbackNote" xml:space="preserve"><value>Mindkét kulcs megadásakor az elsődleges kiesésekor a rendszer automatikusan a másikra vált.</value></data>
+  <data name="Routing_RoomToggle" xml:space="preserve"><value>Szobaválaszok irányítása</value></data>
+  <data name="Routing_CloneToggle" xml:space="preserve"><value>Átadás klónoknak terheléskor</value></data>
+  <data name="Routing_ClearKey" xml:space="preserve"><value>Eltávolítás</value></data>
+  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>Törlés mentéskor</value></data>
+  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>Mentéskor eltávolításra kerül</value></data>
+  <data name="Routing_ReplaceHint" xml:space="preserve"><value>Csak cseréhez add meg</value></data>
+  <data name="Routing_StatusEnabled" xml:space="preserve"><value>Bekapcsolva</value></data>
+  <data name="Routing_StatusDisabled" xml:space="preserve"><value>Kikapcsolva</value></data>
+  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>Nincs beállítva</value></data>
+  <data name="Routing_StatusError" xml:space="preserve"><value>Alkalmazási hiba</value></data>
+  <data name="Routing_Configured" xml:space="preserve"><value>Beállítva</value></data>
+  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>Az irányítás bekapcsolásához állíts be legalább egy TypeSafe vagy Google Gemini API-kulcsot.</value></data>
+  <data name="Routing_ConflictNotice" xml:space="preserve"><value>A beállítások másik eszközön frissültek. A legfrissebb állapot betöltődött a piszkozat megtartásával. Nyomd meg újra a Mentés gombot.</value></data>
+  <data name="Routing_LoadFailed" xml:space="preserve"><value>Nem sikerült betölteni az irányító AI beállításait.</value></data>
+  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>Tartalék szolgáltató van használatban.</value></data>
+  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>Átmenetileg nem elérhető.</value></data>
+  <data name="Routing_ResumeAt" xml:space="preserve"><value>Újraindulás: {0}</value></data>
+  <data name="Routing_Save" xml:space="preserve"><value>Mentés</value></data>
+  <data name="Routing_Saving" xml:space="preserve"><value>Mentés…</value></data>
+  <data name="Routing_Saved" xml:space="preserve"><value>Elmentve.</value></data>
 </root>

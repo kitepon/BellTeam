@@ -1067,7 +1067,7 @@ To želim nastaviti</value></data>
   <data name="MachineTool_After" xml:space="preserve"><value>Po</value></data>
   <data name="MachineTool_Truncated" xml:space="preserve"><value>Del vsebine je izpuščen, ker je predolga za prikaz.</value></data>
   <data name="MachineTool_ExitCode" xml:space="preserve"><value>Izhodna koda {0}</value></data>
-  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Samodejna izbira člana za odgovor v sobi</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>AI za usmerjanje</value></data>
   <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>Pošiljanje obvestil s strežnika</value></data>
   <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>Zunanja povezava (Cloudflare Access)</value></data>
   <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>Prikaz razmišljanja AI</value></data>
@@ -1282,4 +1282,35 @@ To želim nastaviti</value></data>
   <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Ključ API za Google AI Studio</value></data>
   <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Uporabi ta ključ</value></data>
   <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Strinjam se in začni</value></data>
+  <data name="Routing_SectionKeys" xml:space="preserve"><value>Ključi API</value></data>
+  <data name="Routing_SectionPriority" xml:space="preserve"><value>Prioriteta in funkcije</value></data>
+  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>Ključ API TypeSafe</value></data>
+  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>Vnesite ključ API TypeSafe</value></data>
+  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>Neveljavna oblika ključa API TypeSafe (ASCII brez presledkov in prelomov vrstic).</value></data>
+  <data name="Routing_GeminiKey" xml:space="preserve"><value>Plačljivi ključ API Google Gemini</value></data>
+  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Vnesite plačljivi ključ API Google Gemini</value></data>
+  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Neveljavna oblika ključa API Google Gemini (ASCII brez presledkov in prelomov vrstic).</value></data>
+  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>Samo plačljivi ključ API Google Gemini (brezplačni nivo ni podprt, ločeno od ključa OpenCode).</value></data>
+  <data name="Routing_Priority" xml:space="preserve"><value>Glavni ponudnik</value></data>
+  <data name="Routing_FallbackNote" xml:space="preserve"><value>Ko sta nastavljena oba ključa, se ob nedosegljivosti glavnega samodejno uporabi drugi ponudnik.</value></data>
+  <data name="Routing_RoomToggle" xml:space="preserve"><value>Usmerjanje odgovorov v sobi</value></data>
+  <data name="Routing_CloneToggle" xml:space="preserve"><value>Prenos na klone ob zasedenosti</value></data>
+  <data name="Routing_ClearKey" xml:space="preserve"><value>Odstrani</value></data>
+  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>Odstrani ob shranjevanju</value></data>
+  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>Odstranjeno bo ob shranjevanju</value></data>
+  <data name="Routing_ReplaceHint" xml:space="preserve"><value>Vnesite samo za zamenjavo</value></data>
+  <data name="Routing_StatusEnabled" xml:space="preserve"><value>Vklopljeno</value></data>
+  <data name="Routing_StatusDisabled" xml:space="preserve"><value>Izklopljeno</value></data>
+  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>Ni nastavljeno</value></data>
+  <data name="Routing_StatusError" xml:space="preserve"><value>Napaka uveljavitve</value></data>
+  <data name="Routing_Configured" xml:space="preserve"><value>Nastavljeno</value></data>
+  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>Za vklop usmerjanja nastavite vsaj en ključ API TypeSafe ali Google Gemini.</value></data>
+  <data name="Routing_ConflictNotice" xml:space="preserve"><value>Nastavitve so bile posodobljene na drugi napravi. Naloženo je najnovejše stanje z ohranjenim osnutkom. Ponovno pritisnite Shrani.</value></data>
+  <data name="Routing_LoadFailed" xml:space="preserve"><value>Nastavitev AI za usmerjanje ni bilo mogoče naložiti.</value></data>
+  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>Uporablja se nadomestni ponudnik.</value></data>
+  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>Začasno nedosegljivo.</value></data>
+  <data name="Routing_ResumeAt" xml:space="preserve"><value>Nadaljevanje ob: {0}</value></data>
+  <data name="Routing_Save" xml:space="preserve"><value>Shrani</value></data>
+  <data name="Routing_Saving" xml:space="preserve"><value>Shranjevanje…</value></data>
+  <data name="Routing_Saved" xml:space="preserve"><value>Shranjeno.</value></data>
 </root>

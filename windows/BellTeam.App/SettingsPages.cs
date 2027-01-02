@@ -544,11 +544,27 @@ public sealed partial class SettingsWindow
             var card = new StackPanel();
             if (heading is { Length: > 0 }) card.Children.Add(Text(heading, 13, Secondary, FontWeights.SemiBold));
             foreach (var feature in matched)
-                card.Children.Add(FeatureRowItem(feature, feature.Id == OnePasswordItem.Id ? () => _ = OpenOnePasswordSubPageAsync(token) : null));
+                card.Children.Add(FeatureRowItem(feature, feature.Id == OnePasswordItem.Id ? () => _ = OpenOnePasswordSubPageAsync(token) : feature.Id == RoutingSettings.FeatureId ? () => _ = OpenRoutingSubPageAsync(feature, token) : null));
             var holder = Card(card); holder.Margin = new Thickness(0, 14, 0, 0); page.Children.Add(holder);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception error) { page.Children.Add(Banner(UserError.Text(error))); }
+    }
+
+    private RoutingSettingsView? routingView;
+    private async Task OpenRoutingSubPageAsync(FeatureSetting feature, CancellationToken token)
+    {
+        var form = new StackPanel { Margin = new Thickness(20, 28, 20, 24), MaxWidth = 720 };
+        ShowSubPage(AppStrings.SettingsPages_Heading_Routing, new ScrollViewer { Content = form, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled }, Reopen);
+        var view = routingView = new RoutingSettingsView(
+            workspace, form, token,
+            busy => Busy = busy,
+            fallbackToLegacy: () => _ = OpenFeatureAsync(feature),
+            item => { features = [.. (features ?? []).Where(other => other.Id != item.Id), item]; RefreshRows(); });
+        EventHandler clear = (_, _) => view.ClearSecrets();
+        Deactivated += clear;
+        token.Register(() => { Deactivated -= clear; view.ClearSecrets(); });
+        await view.Ready;
     }
 
     private async Task OpenOnePasswordSubPageAsync(CancellationToken token)

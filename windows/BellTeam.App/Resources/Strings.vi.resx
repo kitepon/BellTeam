@@ -1067,7 +1067,7 @@ Muốn cài cái này</value></data>
   <data name="MachineTool_After" xml:space="preserve"><value>Sau khi sửa</value></data>
   <data name="MachineTool_Truncated" xml:space="preserve"><value>Nội dung vượt giới hạn hiển thị nên đã lược bớt.</value></data>
   <data name="MachineTool_ExitCode" xml:space="preserve"><value>Mã thoát {0}</value></data>
-  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>Tự chọn người trả lời trong phòng</value></data>
+  <data name="SettingsPages_Heading_Routing" xml:space="preserve"><value>AI định tuyến</value></data>
   <data name="SettingsPages_Heading_ServerNotifications" xml:space="preserve"><value>Gửi thông báo từ máy chủ</value></data>
   <data name="SettingsPages_Heading_Cloudflare" xml:space="preserve"><value>Kết nối ngoài (Cloudflare Access)</value></data>
   <data name="SettingsPages_Heading_ThinkingDisplay" xml:space="preserve"><value>Hiển thị suy nghĩ của AI</value></data>
@@ -1282,4 +1282,35 @@ Muốn cài cái này</value></data>
   <data name="Onboarding_OpenCodeKey" xml:space="preserve"><value>Khóa API Google AI Studio</value></data>
   <data name="Onboarding_OpenCodeUseKey" xml:space="preserve"><value>Dùng khóa này</value></data>
   <data name="Onboarding_OpenCodeAgree" xml:space="preserve"><value>Đồng ý và bắt đầu</value></data>
+  <data name="Routing_SectionKeys" xml:space="preserve"><value>Khóa API</value></data>
+  <data name="Routing_SectionPriority" xml:space="preserve"><value>Ưu tiên và tính năng</value></data>
+  <data name="Routing_TypeSafeKey" xml:space="preserve"><value>Khóa API TypeSafe</value></data>
+  <data name="Routing_TypeSafeKeyPlaceholder" xml:space="preserve"><value>Nhập khóa API TypeSafe</value></data>
+  <data name="Routing_TypeSafeKeyInvalid" xml:space="preserve"><value>Định dạng khóa API TypeSafe không hợp lệ (ASCII không có dấu cách hoặc xuống dòng).</value></data>
+  <data name="Routing_GeminiKey" xml:space="preserve"><value>Khóa API trả phí Google Gemini</value></data>
+  <data name="Routing_GeminiKeyPlaceholder" xml:space="preserve"><value>Nhập khóa API trả phí Google Gemini</value></data>
+  <data name="Routing_GeminiKeyInvalid" xml:space="preserve"><value>Định dạng khóa API Google Gemini không hợp lệ (ASCII không có dấu cách hoặc xuống dòng).</value></data>
+  <data name="Routing_GeminiPaidNote" xml:space="preserve"><value>Chỉ dùng khóa API trả phí Google Gemini (không hỗ trợ gói miễn phí, tách biệt với khóa OpenCode).</value></data>
+  <data name="Routing_Priority" xml:space="preserve"><value>Nhà cung cấp ưu tiên</value></data>
+  <data name="Routing_FallbackNote" xml:space="preserve"><value>Khi cả hai khóa được cấu hình, nhà cung cấp còn lại sẽ tự động được dùng nếu nhà cung cấp chính không khả dụng.</value></data>
+  <data name="Routing_RoomToggle" xml:space="preserve"><value>Định tuyến phản hồi phòng</value></data>
+  <data name="Routing_CloneToggle" xml:space="preserve"><value>Chuyển cho bản sao khi bận</value></data>
+  <data name="Routing_ClearKey" xml:space="preserve"><value>Xóa</value></data>
+  <data name="Routing_RemoveOnSave" xml:space="preserve"><value>Sẽ xóa khi lưu</value></data>
+  <data name="Routing_RemoveOnSaveHint" xml:space="preserve"><value>Sẽ được xóa khi lưu</value></data>
+  <data name="Routing_ReplaceHint" xml:space="preserve"><value>Chỉ nhập để thay thế</value></data>
+  <data name="Routing_StatusEnabled" xml:space="preserve"><value>Bật</value></data>
+  <data name="Routing_StatusDisabled" xml:space="preserve"><value>Tắt</value></data>
+  <data name="Routing_StatusUnconfigured" xml:space="preserve"><value>Chưa thiết lập</value></data>
+  <data name="Routing_StatusError" xml:space="preserve"><value>Lỗi áp dụng</value></data>
+  <data name="Routing_Configured" xml:space="preserve"><value>Đã thiết lập</value></data>
+  <data name="Routing_KeyRequiredGuard" xml:space="preserve"><value>Hãy cấu hình ít nhất một khóa API TypeSafe hoặc Google Gemini để bật định tuyến.</value></data>
+  <data name="Routing_ConflictNotice" xml:space="preserve"><value>Cài đặt đã được cập nhật từ thiết bị khác. Đã tải trạng thái mới nhất và giữ nguyên bản nháp. Nhấn Lưu lại.</value></data>
+  <data name="Routing_LoadFailed" xml:space="preserve"><value>Không thể tải cài đặt AI định tuyến.</value></data>
+  <data name="Routing_RuntimeFallback" xml:space="preserve"><value>Đang dùng nhà cung cấp dự phòng.</value></data>
+  <data name="Routing_RuntimeUnavailable" xml:space="preserve"><value>Tạm thời không khả dụng.</value></data>
+  <data name="Routing_ResumeAt" xml:space="preserve"><value>Tiếp tục lúc: {0}</value></data>
+  <data name="Routing_Save" xml:space="preserve"><value>Lưu</value></data>
+  <data name="Routing_Saving" xml:space="preserve"><value>Đang lưu…</value></data>
+  <data name="Routing_Saved" xml:space="preserve"><value>Đã lưu.</value></data>
 </root>
