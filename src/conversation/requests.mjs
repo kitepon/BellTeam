@@ -33,7 +33,7 @@ const image = value => {
     : fields(value, { mime: oneOf('image/png', 'image/jpeg', 'image/webp', 'image/gif'), data: text })
 }
 const changes = value => fields(value, {}, {
-  name: text, purpose: text, memberIds: array(id), defaultBotId: nullable(id), avatar: text,
+  name: text, purpose: text, memberIds: array(id), defaultBotId: nullable(id), avatar: text, pinned: bool,
 })
 const schedule = value => fields(value, { kind: oneOf('once', 'cron', 'interval_days', 'interval_hours') }, {
   id: nonempty, name: text, prompt: text, command: text, enabled: bool, at: text,
@@ -69,7 +69,11 @@ export function validateConversationInput(method, params, actor) {
     case 'room.create': return fields(params, { name: text, memberIds: array(id) }, {
       purpose: text, defaultBotId: nullable(id), avatar: text,
     })
-    case 'room.update': return fields(params, { roomId, changes })
+    case 'room.update':
+      // The pin is the Owner's switch: a member Bot may change the rest of its room, not this.
+      if (actor.kind !== 'owner' && Object.hasOwn(params?.changes ?? {}, 'pinned'))
+        throw Object.assign(new Error('CONVERSATION_METHOD_FORBIDDEN'), { code: 'CONVERSATION_METHOD_FORBIDDEN', status: 403, outcome: 'not_accepted' })
+      return fields(params, { roomId, changes })
     case 'room.invite': case 'room.leave': return fields(params, { roomId, botId: id })
     case 'room.schedules.set': return fields(params, { roomId, schedule })
     case 'room.schedules.remove': return fields(params, { roomId, scheduleId: nonempty })

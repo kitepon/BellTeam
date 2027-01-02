@@ -236,14 +236,14 @@ Whether the index comes from a checkpoint is [room-timeline-index.machine.json](
 
 One `setMany` per read with the same result as before (also a bad line in a later piece); restore + tail equals a full read, with rows changed before, during and after the save and equal times; wrong ref: one failed call, file gone, next read correct; draw failure during a running append read; many mid-size rooms in one `recentRooms`; leftover tmp.
 
-## 部屋のピン留めと稼働状態（Owner 2027-01-02、設計。未実装）
+## 部屋のピン留めと稼働状態（Owner 2027-01-02）
 
 図は[module.c4](module.c4)の`conversation_c_room_pin`。Botのピン留め（[members/profiles.md](../members/profiles.md)、a480）と同じ規則にする。
 
 ### 保存
 
 - `room.json`に任意の`pinnedAt`（ISO 8601）を足す。schemaは`bellteam.room.v1`のまま（状態互換の7値を変えない）。未ピンはキーを書かない（今のfileと同じ内容になる）。
-- `normalizeRoom`は日時として読める文字列だけを残す。読めない値は未ピンとして扱い、一覧を失敗させない。
+- `normalizeRoom`は日時として読める文字列だけを残す。ISO 8601の形でないか読めない値は未ピンとして扱い、一覧を失敗させない。
 - `RoomRegistry.update`は`pinned`（boolean）を受ける。`true`は`current.pinnedAt ?? now()`（再ピンで順番を変えない）、`false`はキーを消す。boolean以外は`ROOM_PINNED_INVALID`。他の項目の更新と`removeBot`は`pinnedAt`を保つ。
 - `pinnedAt`を外から指定できない：`update`は今の`ROOM_UPDATE_FIELD_INVALID`、`create`は入力の`pinnedAt`を捨てる。
 
@@ -251,10 +251,10 @@ One `setMany` per read with the same result as before (also a bad line in a late
 
 | 入口 | 内容 |
 |---|---|
-| `PATCH /api/rooms/:id`（Ownerの認証済みHTTP） | `{"pinned": boolean}`。他の項目と一緒でもよい。boolean以外は親の`http-room-api`が`400 {"error":"ROOM_PINNED_INVALID"}`で断り、何も保存しない。返り値の`room`は下の2項目を持つ |
+| `PATCH /api/rooms/:id`（Ownerの認証済みHTTP） | `{"pinned": boolean}`。他の項目と一緒でもよい。boolean以外は親の`http-room-api`が`400 {"error":"ROOM_PINNED_INVALID"}`、`pinnedAt`を含むかobjectでない本文は`400 ROOM_UPDATE_FIELD_INVALID`で断り、何も保存しない。Bot席（内部HTTP）の`pinned`は`403 CONVERSATION_METHOD_FORBIDDEN`（親と、子の`requests.mjs`の二か所。Botの他の項目の更新は通る）。返り値の`room`は下の2項目を持つ |
 | `GET /api/rooms`の各部屋、`GET /api/rooms/:id`（POST・PATCHの`room`も） | `pinned: boolean`と`pinnedAt: string \| null`を常に持つ。親が`room.pinnedAt`から作る |
 | `GET /api/rooms`の並び | ピン済みが先頭で`pinnedAt`の古い順（同時刻は`id`順）。残りは今の順（`id`順）のまま |
-| `GET /api/rooms`の各部屋だけ | `online: boolean`（削除中でないメンバーの誰かが`transport.runningBots`にいる）と`working: boolean`（誰かの`currentWork.state === 'working'`）。削除中の判定はメンバー一覧と同じ（`bot.deleting`または`bots.clientListingState`が`pending`）。`runningBots`は全部屋のメンバーの和集合に一回だけ呼ぶ |
+| `GET /api/rooms`の各部屋だけ | `online: boolean`（削除中でないメンバーの誰かが`transport.runningBots`にいる）と`working: boolean`（誰かの`currentWork.state === 'working'`）。数えるメンバー（`currentWork.members`と`summary`も同じ）はメンバー一覧と同じ在籍中だけ（`bot.deleting`でなく、`bots.clientListingState`があれば`active`）。`runningBots`は全部屋のメンバーの和集合に一回だけ呼ぶ |
 | Bot MCP `update_room` | 入力schemaに`pinned`を足さない。含む呼出しは今のschema検査が断る |
 | SSE | 新しいtopicは無い。ピンの保存は今の`room.update`の変更通知（`rooms`を含む）で届く |
 
@@ -275,9 +275,11 @@ One `setMany` per read with the same result as before (also a bad line in a late
 | 旧 | 新（ピン済みの部屋がある） | **旧親の閉じた返値検査が`pinnedAt`を断り、`rooms.list`が503になる**。本体を戻す時は会話の子も同じ版へ戻す |
 | 旧 | 新（ピン済みが無い） | 返値は今と同じで動く（旧親はピンを保存できない） |
 
-### 試験（実装と一緒に）
+本体同梱（builtin）の会話の子は本体と一緒に戻る。`state/conversation-release.json`で単独の会話releaseを固定している時だけ、本体を戻す時に会話もbuiltinか対応する版へ戻す。
 
-ピン・再ピンで順番が変わらない・解除でキーが消える・boolean以外は400で保存無し・`create`の`pinnedAt`は捨てる・不正な保存値は未ピン・一覧の並び・他の更新と`removeBot`がピンを保つ・子の入力と返値の検査・`online`/`working`（削除中のメンバーを除く）・`update_room`が`pinned`を断る。
+### 試験
+
+ピン・再ピンで順番が変わらない・解除でキーが消える・boolean以外は400で保存無し・`create`の`pinnedAt`は捨てる・不正な保存値は未ピン・一覧の並び・他の更新と`removeBot`がピンを保つ・子の入力と返値の検査・`online`/`working`（削除中のメンバーを除く）・`update_room`が`pinned`を断る（`test/room-pin.test.mjs`）。
 
 ## 部屋予定の消化保存
 

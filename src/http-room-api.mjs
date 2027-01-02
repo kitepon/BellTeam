@@ -15,7 +15,17 @@ export function roomSummary(members) {
   return found.sort((a, b) => b.at.localeCompare(a.at) || a.botId.localeCompare(b.botId))[0] ?? null
 }
 
-export function createRoomApi({ bots, rooms, transport, sources, messagePage, roomMessenger }) {
+const formatRoom = room => ({ ...room, pinned: Boolean(room.pinnedAt), pinnedAt: room.pinnedAt ?? null })
+// Pinned rooms first, by the time they were pinned; the rest keep their order (Array sort is stable).
+const pinnedFirst = (a, b) => Number(b.pinned) - Number(a.pinned)
+  || (a.pinned && b.pinned ? Date.parse(a.pinnedAt) - Date.parse(b.pinnedAt) || a.id.localeCompare(b.id) : 0)
+// Same "active member" rule as the member list (members/profiles-http.mjs).
+const activeBot = (bots, botId) => {
+  const bot = bots?.get(botId)
+  return bot && !bot.deleting && (typeof bots.clientListingState !== 'function' || bots.clientListingState(botId) === 'active') ? bot : null
+}
+
+export function createRoomApi({ bots, rooms, transport, sources, messagePage, roomMessenger, internal = false }) {
   return async (request, response, url) => {
     if (request.method === 'GET' && url.pathname === '/api/rooms') {
       const refreshed = rooms.refresh()
@@ -34,21 +44,25 @@ export function createRoomApi({ bots, rooms, transport, sources, messagePage, ro
         histories.push({ id: room.id, recent })
       }
       const work = new Map(), list = []
+      const active = new Map(histories.flatMap(({ id }) => rooms.get(id)?.memberIds ?? [])
+        .flatMap(botId => { const bot = activeBot(bots, botId); return bot ? [[botId, bot]] : [] }))
+      const running = typeof transport?.runningBots === 'function' ? await transport.runningBots([...active.values()]) : new Set()
       for (const history of histories) {
         const room = rooms.get(history.id)
         if (!room) continue
         const members = [...new Set(room.memberIds ?? [])].flatMap(botId => {
-          const bot = bots?.get(botId)
-          if (!bot || bot.deleting) return []
+          const bot = active.get(botId)
+          if (!bot) return []
           if (!work.has(botId)) work.set(botId, readCurrentWork(transport, bot))
           return [{ botId, currentWork: work.get(botId) }]
         })
-        list.push({ ...room, ...listAvatar(room.avatar, url), recent: history.recent, summary: roomSummary(members), currentWork: { scope: 'participants', members } })
+        list.push({ ...formatRoom(room), ...listAvatar(room.avatar, url), recent: history.recent, summary: roomSummary(members), currentWork: { scope: 'participants', members },
+          online: members.some(({ botId }) => running.has(botId)), working: members.some(({ currentWork }) => currentWork?.state === 'working') })
       }
-      return sendList(request, response, { rooms: list })
+      return sendList(request, response, { rooms: list.sort(pinnedFirst) })
     }
     if (request.method === 'POST' && url.pathname === '/api/rooms') {
-      return json(response, 201, { room: await rooms.create(await readJson(request)) })
+      return json(response, 201, { room: formatRoom(await rooms.create(await readJson(request))) })
     }
     const roomAvatarMatch = url.pathname.match(/^\/api\/rooms\/([a-z0-9-]+)\/avatar$/u)
     if (request.method === 'GET' && roomAvatarMatch) {
@@ -61,8 +75,17 @@ export function createRoomApi({ bots, rooms, transport, sources, messagePage, ro
       await rooms.refresh()
       const roomId = roomMatch[1]
       if (!rooms.has(roomId)) return json(response, 404, { error: 'ROOM_NOT_FOUND' })
-      if (request.method === 'GET') return json(response, 200, { room: rooms.get(roomId) })
-      if (request.method === 'PATCH') return json(response, 200, { room: await rooms.update(roomId, await readJson(request)) })
+      if (request.method === 'GET') return json(response, 200, { room: formatRoom(rooms.get(roomId)) })
+      if (request.method === 'PATCH') {
+        const changes = await readJson(request)
+        if (!changes || typeof changes !== 'object' || Array.isArray(changes) || Object.hasOwn(changes, 'pinnedAt'))
+          return json(response, 400, { error: 'ROOM_UPDATE_FIELD_INVALID' })
+        if (Object.hasOwn(changes, 'pinned')) {
+          if (internal) return json(response, 403, { error: 'CONVERSATION_METHOD_FORBIDDEN' })
+          if (typeof changes.pinned !== 'boolean') return json(response, 400, { error: 'ROOM_PINNED_INVALID' })
+        }
+        return json(response, 200, { room: formatRoom(await rooms.update(roomId, changes)) })
+      }
       if (request.method === 'DELETE') {
         await rooms.remove(roomId)
         response.writeHead(204)
