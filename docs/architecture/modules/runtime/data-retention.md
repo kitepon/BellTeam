@@ -160,7 +160,7 @@ Owner of the data: Throughline. BellTeam only calls its CLI; it never opens or w
 | Order | last kind of the run, so the first long call delays no other kind. |
 | Period handed over | `run.mjs` adds `days` to the arguments of `remove`; the owner has one item, `shared`. |
 
-- What is deleted and kept is Throughline's contract (chart `throughline/storage-retention-compaction-20270102`). The release waits for its publication and the bundled `runtime-throughline` is raised to that version (`i1`). A selected older Throughline fails the item and deletes nothing.
+- What is deleted and kept is Throughline's contract (chart `throughline/storage-retention-compaction-20270102`). `storage prune` is in Throughline 0.32.0 and later; the image installs `throughline@latest` without a build cache, so a new Body carries it. A selected older Throughline fails the item and deletes nothing.
 - As for every kind: a `move` destination that is not usable stops the whole run, this kind included.
 - Rolling the Body back: an older Body refuses a saved policy with an unknown kind (`policy_unreadable`), so its run deletes nothing until the newer Body returns.
 

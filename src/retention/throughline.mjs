@@ -1,5 +1,6 @@
 // docs/architecture/modules/runtime/data-retention.md "throughline". The records are Throughline's: BellTeam only calls its CLI,
 // as the seat user with the server's own binary, and never opens or writes a Throughline file.
+// `storage prune` is in Throughline 0.32.0 and later; an older one fails the item and deletes nothing.
 import { createThroughlineRunner } from '../throughline-runner.mjs'
 
 // The first VACUUM of a large database takes long. The bound keeps one hung call from stopping every later daily run.
