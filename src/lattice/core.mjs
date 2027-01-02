@@ -843,6 +843,84 @@ export function createLatticeCore({ cli, now = () => Date.now(), refreshMs = 200
       await snapshots?.clear?.(projectId)
       return { projectId, repo: null }
     },
+    // Ad-hoc clone tasks on personal chart <botId> (d5-flora-lattice-design, Eternity C2).
+    async 'tasks.createAdhoc'({ botId, planKey, title, prompt, sessionName }, effect) {
+      const taskKey = `${botId}/${planKey}/run`
+      const input = {
+        schema: 'lattice.plan_create_input.v7',
+        plan_key: planKey,
+        phases: [{ phase_id: 'main', title: 'main' }],
+        tasks: [{
+          task_id: 'run',
+          purpose: `Ad-hoc clone request ${planKey} has a recorded outcome or hand-back on personal chart ${botId}.`,
+          title,
+          kind: 'task',
+          lane: botId,
+          phase_id: 'main',
+          design_memo: prompt,
+        }],
+        hard_dependencies: [],
+      }
+      try {
+        return await written(botId, effect, async later => {
+          const created = await cli.run({ id: botId, args: ['plan', 'create', '--json'], input, env: { LATTICE_SEAT_ID: botId, LATTICE_TODO_ACTOR_SESSION: sessionName } })
+          if (created.exitCode === null) return { unknown: true }
+          if (created.exitCode !== 0) {
+            const code = parse(created.stderr)?.code ?? parse(created.stdout)?.code
+            if (code !== 'PLAN_EXISTS' && code !== 'PLAN_ALREADY_EXISTS') return { refused: code ?? 'LATTICE_CLI_FAILED' }
+            const shown = await cli.run({ id: botId, args: ['todo', 'show', '--plan', planKey, '--task', 'run', '--json'], env: {} })
+            const status = parse(shown.stdout)?.state?.status
+            if (shown.exitCode !== 0 || status === 'done' || status === 'retired') return { refused: 'PLAN_ALREADY_CLOSED' }
+          }
+          const { exitCode, result } = await runOnce({ from: botId, projectId: botId, session: sessionName, args: ['todo', 'start', '--plan', planKey, '--task', 'run'], input: null }, effect, false, undefined, later)
+          if (exitCode === null) return { unknown: true }
+          if (exitCode !== 0) return { refused: result?.code ?? 'LATTICE_CLI_FAILED' }
+          if (result?.status === 'in-progress') return { started: true, taskKey }
+          return result?.status === 'pending' ? { refused: 'FUNCTION_SPLIT_HELD' } : { unknown: true }
+        })
+      } catch (error) {
+        log(`lattice-task-create-adhoc ${error?.code ?? 'FAILED'}`)
+        return { unknown: true }
+      }
+    },
+    async 'tasks.archiveAdhoc'({ botId, planKey }, effect) {
+      if (!await cli.exists(botId)) return { archived: true }
+      return written(botId, effect, async () => {
+        const shown = await cli.run({ id: botId, args: ['todo', 'show', '--plan', planKey, '--task', 'run', '--json'], env: {} })
+        if (shown.exitCode !== 0) {
+          const code = parse(shown.stderr)?.code ?? parse(shown.stdout)?.code
+          if (['PLAN_ARCHIVED', 'PLAN_NOT_FOUND', 'NOTE_TASK_NOT_FOUND', 'CHART_NOT_FOUND', 'STORE_UNINITIALIZED'].includes(code)) return { archived: true }
+          throw latticeError(latticeCliCode(shown.exitCode, shown.stderr), 503)
+        }
+        const status = parse(shown.stdout)?.state?.status
+        if (status && status !== 'done' && status !== 'retired') {
+          const retired = await cli.run({ id: botId, args: ['todo', 'retire', '--plan', planKey, '--task', 'run', '--reason', 'ad-hoc clone ended'], env: { LATTICE_SEAT_ID: botId } })
+          if (retired.exitCode !== 0) {
+            const code = parse(retired.stderr)?.code ?? parse(retired.stdout)?.code
+            if (!['PLAN_ARCHIVED', 'PLAN_NOT_FOUND', 'TASK_ALREADY_RETIRED'].includes(code)) throw latticeError(latticeCliCode(retired.exitCode, retired.stderr), 503)
+          }
+        }
+        // C2: inspect todo phase status (accept phase_gate_not_ready when run is already retired/closed) before close-unaudited + archive.
+        const phaseStatus = await cli.run({ id: botId, args: ['todo', 'phase', 'status', '--plan', planKey, '--json'], env: {} })
+        const phaseCode = phaseStatus.exitCode !== 0 ? (parse(phaseStatus.stderr)?.code ?? parse(phaseStatus.stdout)?.code) : null
+        const phases = phaseStatus.exitCode === 0 ? parse(phaseStatus.stdout)?.phases ?? [] : []
+        const mainPhase = phases.find(p => p?.phase_id === 'main')
+        const shouldClose = mainPhase ? ['gate_ready', 'reviewing', 'rejected', 'audit_pending'].includes(mainPhase.status) : phaseStatus.exitCode === 0
+        if (shouldClose && phaseCode !== 'phase_gate_not_ready') {
+          const closed = await cli.run({ id: botId, args: ['todo', 'phase', 'close-unaudited', '--plan', planKey, '--phase', 'main', '--reason', 'ad-hoc clone plan closed'], env: { LATTICE_SEAT_ID: botId } })
+          if (closed.exitCode !== 0) {
+            const code = parse(closed.stderr)?.code ?? parse(closed.stdout)?.code
+            if (!['PLAN_ARCHIVED', 'PLAN_NOT_FOUND', 'phase_gate_not_ready', 'PHASE_ALREADY_CLOSED'].includes(code)) throw latticeError(latticeCliCode(closed.exitCode, closed.stderr), 503)
+          }
+        }
+        const archived = await cli.run({ id: botId, args: ['todo', 'archive', '--json'], env: { LATTICE_SEAT_ID: 'scheduler' } })
+        if (archived.exitCode !== 0) {
+          const code = parse(archived.stderr)?.code ?? parse(archived.stdout)?.code
+          if (!['PLAN_ARCHIVED', 'PLAN_NOT_FOUND', 'STORE_UNINITIALIZED'].includes(code)) throw latticeError(latticeCliCode(archived.exitCode, archived.stderr), 503)
+        }
+        return { archived: true }
+      })
+    },
     // Owner stop list (L16): a read, so no chart lock; a chart that fails is named in unreadCharts.
     async blockers() {
       const { ids, rows: listedRows } = await listed(), rows = [], unreadCharts = []

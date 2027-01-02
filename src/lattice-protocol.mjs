@@ -1,6 +1,6 @@
 export const LATTICE_PROTOCOL_VERSION = 1
 export const LATTICE_STATE_COMPATIBILITY = Object.freeze({ state: 'none' })
-export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'tasks.note', 'tasks.start', 'tasks.release', 'retention.charts', 'retention.list', 'retention.export', 'retention.remove', 'repoBinding.get', 'repoBinding.set', 'repoBinding.delete', 'diagrams.read'])
+export const LATTICE_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'run', 'deliver', 'nudge', 'blockers', 'unblock', 'link', 'unlink', 'ownerTask', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'tasks.note', 'tasks.start', 'tasks.release', 'tasks.createAdhoc', 'tasks.archiveAdhoc', 'retention.charts', 'retention.list', 'retention.export', 'retention.remove', 'repoBinding.get', 'repoBinding.set', 'repoBinding.delete', 'diagrams.read'])
 // Roots that never wait behind a write lane (README L3, L20): chart reads and the extension's L20 observations, so a receipt is readable while its write is queued or running.
 export const LATTICE_READ_METHODS = Object.freeze(['charts', 'chart', 'history', 'refresh', 'blockers', 'ownerTaskReceipt', 'ownerLinkState', 'tasks.state', 'retention.charts', 'retention.list', 'retention.export', 'repoBinding.get', 'diagrams.read'])
 export const LATTICE_EFFECTS = Object.freeze(['members.list', 'messages.send', 'turns.read', 'turns.lastEndedAt', 'claude.load', 'reminders.read', 'schedules.read', 'decisions.file', 'decisions.read', 'decisions.cancel', 'approvals.openCards', 'processWaits.taskEnded', 'schedules.selfRemoved', 'clones.held', 'clones.dispatch', 'clones.leaseOf', 'clones.bind', 'clones.confirm', 'clones.unbind', 'aiControl.read', 'diagrams.credential', 'lane.release'])
@@ -35,7 +35,11 @@ export const latticeRunReads = ({ args, input = null, name } = {}) => name === u
 export const latticeRunCancels = params => latticeRunReads(params) && !isPlanList(params.args)
 // An aborted read settles as this result: nothing failed, so no caller files an outage for it.
 export const latticeCancelled = () => ({ exitCode: null, result: null, stdout: null, stderr: 'LATTICE_CANCELLED' })
-export const latticeWriteLane = (method, params) => ['nudge', 'deliver', 'link', 'unlink'].includes(method) ? 'shared' : `project:${method.startsWith('tasks.') ? params.taskKey.split('/')[0] : params.projectId}`
+// Ad-hoc clone plan key on a seat personal chart (d5-flora-lattice-design, routing-ai-and-clone-offload-20270102).
+export const ADHOC_PLAN_KEY = /^(dm|manual)-[a-z0-9][a-z0-9-]{0,56}$/u
+export const latticeWriteLane = (method, params) => ['nudge', 'deliver', 'link', 'unlink'].includes(method) ? 'shared'
+  : ['tasks.createAdhoc', 'tasks.archiveAdhoc'].includes(method) ? `project:${params.botId}`
+  : `project:${method.startsWith('tasks.') ? params.taskKey.split('/')[0] : params.projectId}`
 export const latticeError = (code, status = 400) => Object.assign(new Error(code), { code, status, outcome: 'not_accepted' })
 export const latticeObject = (value, required, optional = []) => value && typeof value === 'object' && !Array.isArray(value)
   && required.every(key => Object.hasOwn(value, key)) && Object.keys(value).every(key => required.includes(key) || optional.includes(key))
@@ -183,6 +187,14 @@ export function validateLatticeRequest(method, params, context) {
     check(latticeObject(params, ['taskKeys']) && list(params.taskKeys, validTaskKey) && params.taskKeys.length <= 200)
   } else if (method === 'tasks.note') {
     check(latticeObject(params, ['botId', 'taskKey', 'text']) && sendText(params.botId, 128) && validTaskKey(params.taskKey) && sendText(params.text, 8000))
+  } else if (method === 'tasks.createAdhoc') {
+    check(latticeObject(params, ['botId', 'planKey', 'title', 'prompt', 'sessionName']) && validId(params.botId)
+      && str(params.planKey) && ADHOC_PLAN_KEY.test(params.planKey)
+      && str(params.title) && params.title === params.title.trim() && [...params.title].length >= 1 && [...params.title].length <= 120 && !/\p{Cc}/u.test(params.title)
+      && sendText(params.prompt, 16000)
+      && str(params.sessionName) && CLONE_SESSION.test(params.sessionName))
+  } else if (method === 'tasks.archiveAdhoc') {
+    check(latticeObject(params, ['botId', 'planKey']) && validId(params.botId) && str(params.planKey) && ADHOC_PLAN_KEY.test(params.planKey))
   } else if (method === 'tasks.start' || method === 'tasks.release') {
     check(latticeObject(params, method === 'tasks.start' ? ['botId', 'sessionName', 'taskKey'] : ['botId', 'sessionName', 'taskKey', 'reason']) && sendText(params.botId, 128)
       && str(params.sessionName) && CLONE_SESSION.test(params.sessionName) && validTaskKey(params.taskKey) && (method === 'tasks.start' || sendText(params.reason, 2000)))
@@ -365,7 +377,14 @@ export function validateLatticeResult(method, value) {
   else if (method === 'tasks.state') need(latticeObject(value, ['states']) && plain(value.states) && Object.values(value.states).every(state => state === 'unknown'
     || latticeObject(state, ['status', 'openWait', 'holderSession', 'evidence']) && CARD_STATES.includes(state.status) && ['none', 'process_wait_own', 'other_wait'].includes(state.openWait)
       && strOrNull(state.holderSession) && strOrNull(state.evidence)))
-  else if (method === 'tasks.start' || method === 'tasks.release') {
+  else if (method === 'tasks.createAdhoc') {
+    need(latticeObject(value, ['started', 'taskKey']) && value.started === true && validTaskKey(value.taskKey)
+      || latticeObject(value, ['unknown']) && value.unknown === true
+      || latticeObject(value, ['refused']) && str(value.refused) && TOKEN_CODE.test(value.refused))
+  } else if (method === 'tasks.archiveAdhoc') {
+    need(latticeObject(value, ['archived']) && value.archived === true
+      || latticeObject(value, ['refused']) && str(value.refused) && TOKEN_CODE.test(value.refused))
+  } else if (method === 'tasks.start' || method === 'tasks.release') {
     const done = method === 'tasks.start' ? 'started' : 'released'
     need(latticeObject(value, [done]) && value[done] === true || latticeObject(value, ['unknown']) && value.unknown === true
       || latticeObject(value, ['refused']) && str(value.refused) && TOKEN_CODE.test(value.refused))
