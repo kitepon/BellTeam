@@ -18,7 +18,7 @@ model {
       metadata { source ['services/notifications/index.mjs', 'services/notifications/relay.mjs'] }
     }
     p_settings = port 'settings' { metadata { entry 'src/usage/application-features.mjs' } }
-    p_routing_config = port 'routingConfig' { metadata { entry ['src/feature-settings.mjs', 'src/usage/conversation-effects.mjs', 'src/usage/http-api.mjs'] } }
+    p_routing_config = port 'routingConfig' { description 'Owner-saved routing keys, priority and switches (roomRouting, cloneOffload, connectionCheck); keys leave only for an enabled config' metadata { entry ['src/feature-settings.mjs', 'src/usage/conversation-effects.mjs', 'src/usage/http-api.mjs'] } }
     p_notify = port 'notify' { metadata { entry ['src/usage/notifications.mjs', 'src/usage/fcm-schema.mjs'] } }
     p_auth = port 'auth' { metadata { entry ['src/harness-auth.mjs', 'src/onboarding.mjs'] } }
     p_secrets = port 'secrets' { metadata { entry ['src/secret-requests.mjs', 'src/secret-use.mjs', 'src/usage/secret-credentials.mjs', 'src/usage/native-secret-credentials.mjs'] } }
@@ -179,6 +179,15 @@ views {
     usage.body -> usage.notify 'apply the notification setting'
     usage.body -> conversation.p_child 'routing: routing.changed {enabled, epoch, resetCooldown:true} (no secrets)'
     usage.body -> usage.child 'record an apply error on the same epoch'
+  }
+
+  dynamic view usage_routing_config {
+    title '振り分け専用 AI の設定'
+    usage.body -> usage.child 'Owner reads or saves keys, priority, roomRouting / cloneOffload / connectionCheck (omitted connectionCheck keeps the saved value)'
+    usage.child -> usage.body 'secret-free routing, saved files, effect settings.changed'
+    usage.body -> conversation.p_child 'routing.changed {enabled, epoch, resetCooldown:true} (no secrets)'
+    usage.body -> usage.child 'system only: routingRuntimeConfig for the one ConversationRouting in the Body parent'
+    usage.body <- usage.child 'enabled, epoch, priority, features, keys (null unless enabled)'
   }
 
   dynamic view usage_notify {

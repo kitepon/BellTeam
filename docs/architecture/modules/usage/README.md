@@ -36,7 +36,7 @@ Rabbit認証consumerの未配布候補は[認証runとOwner案内の契約](olrw
 
 [全体の背景要約agent設定](background-agent-settings.md)に、Ownerの三項目・全体一件record・モデル個別検証・revisionと実行側への接続を置く。
 
-[振り分け専用 AI 設定（routing・設計）](routing-settings.md)に、TypeSafe / Google Gemini Paid の2鍵保管・優先provider・機能スイッチ（roomRouting / cloneOffload）・フォールバック状態表示・`1.0.27` 互換移行・`conversation` 向け `routingConfig` portを置く。
+[振り分け専用 AI 設定（routing・設計）](routing-settings.md)に、TypeSafe / Google Gemini Paid の2鍵保管・優先provider・機能スイッチ（roomRouting / cloneOffload / connectionCheck）・フォールバック状態表示・`1.0.27` 互換移行・`conversation` 向け `routingConfig` portを置く。
 
 [初期設定・背景要約agent・ログアウトへのOpenCode追加（設計）](opencode-setup.md)は、共通のharness表から一覧を作る形と、各アプリの変更を置く。
 
