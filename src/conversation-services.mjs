@@ -11,8 +11,11 @@ import { checkObserverProjects } from './observer-check.mjs'
 import { chooseRoomMember } from './room-routing.mjs'
 import { ConversationRouting } from './conversation/routing.mjs'
 
+// Body親が唯一の経路所有者を作るための入口。
+export const createConversationRouting = options => new ConversationRouting(options)
+
 // 最初に直接会話を接続し、初期案内の初期化後に観測と部屋を初期化する。
-export function createConversationServices({ root, bots, transport, notifications, aiControl, settings, seatRuntime = null, seatObservation = true, onLogCorruption,
+export function createConversationServices({ root, bots, transport, notifications, aiControl, settings, seatRuntime = null, seatObservation = true, onLogCorruption, routing: sharedRouting = null,
   readRemovalStates = () => bots.readRemovalStates() }) {
   const logPath = join(root, 'logs/direct-messages.jsonl')
   const store = new ConversationStore({ logPath, onCorruption: onLogCorruption })
@@ -47,7 +50,7 @@ export function createConversationServices({ root, bots, transport, notification
     const rooms = new RoomRegistry({ roomsRoot: join(root, 'rooms'), bots, onCorruption: onLogCorruption })
     await rooms.initialize()
     sourceRooms = rooms
-    const routing = new ConversationRouting({ read: () => {
+    const routing = sharedRouting ?? new ConversationRouting({ read: () => {
       const config = settings.configuration('routing')
       if (config && Object.hasOwn(config, 'providers')) return config
       const enabled = Boolean(config?.enabled)

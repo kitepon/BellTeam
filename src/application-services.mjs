@@ -20,7 +20,7 @@ import { createMembersAssembly } from './members-assembly.mjs'
 import { MembersAdmission } from './members-admission.mjs'
 import { createMembersOwnerAuthorization } from './members-owner-authorization.mjs'
 import { basename, dirname, join } from 'node:path'
-import { createConversationServices } from './conversation-services.mjs'
+import { createConversationServices, createConversationRouting } from './conversation-services.mjs'
 import { CharacterSheets } from './character-sheets.mjs'
 import { BotAdministration } from './bot-administration.mjs'
 import { RoomRowFanIn } from './room-row-fan-in.mjs'
@@ -431,7 +431,19 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
       : Promise.reject(Object.assign(new Error('EXECUTION_REQUEST_INVALID'), { code: 'EXECUTION_REQUEST_INVALID' })),
   })
   await machineStream.initialize()
-  const conversationPorts = { bots, settings, seatRuntime, aiControl, seatStream: machineStream, conversationUsage: createConversationUsage({ settings, notifications }) }
+  // Single canonical Body-parent ConversationRouting owner (C1): no API keys enter the conversation child.
+  const conversationRouting = createConversationRouting({
+    read: async () => {
+      if (usageAssembly?.facade?.settings?.routingRuntimeConfig) {
+        return usageAssembly.facade.settings.routingRuntimeConfig({ usageContext: usageAssembly.systemContext('settings.routingRuntimeConfig') })
+      }
+      const config = settings.configuration('routing')
+      if (config && Object.hasOwn(config, 'providers')) return config
+      const enabled = Boolean(config?.enabled)
+      return { enabled, epoch: Number.isSafeInteger(config?.epoch) ? config.epoch : 0, apiKey: enabled && config?.apiKey ? config.apiKey : null }
+    },
+  })
+  const conversationPorts = { bots, settings, seatRuntime, aiControl, seatStream: machineStream, conversationRouting, conversationUsage: createConversationUsage({ settings, notifications }) }
   if (conversationFactory) conversationAssembly = conversationFactory({ root, membersAdmission, exchangeMutex, onModuleChildExit: moduleChildExitReporter.observe, onModuleRestartLimit: moduleChildExitReporter.observeRestartLimit, getServices: () => conversationPorts,
     onDiagnostic: conversationDiagnosticPort(diagnostics), onState: state => { updateCenter?.notify(); if (state.phase === 'running' && state.available) directMessages?.requestDrain() } })
   // Remote seats (remote-seat-ingress.md): terminals core is an in-parent injectable; seat credentials are parent state.
@@ -623,11 +635,12 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     if (botIds.length) notify?.({ all: false, topics: ['bots'], botIds, roomIds: [] })
   })
   const conversation = conversationAssembly ? { ...conversationAssembly.facade, assets: conversationAssembly.assets }
-    : createConversationServices({ root, bots, transport, notifications, aiControl, settings, seatRuntime, seatObservation: !execution,
+    : createConversationServices({ root, bots, transport, notifications, aiControl, settings, seatRuntime, seatObservation: !execution, routing: conversationRouting,
       onLogCorruption: report => diagnostics.record({ code: report.code, module: 'conversation', diagnostic_log: JSON.stringify(report) }) })
   const { store } = conversation
   directMessages = createDirectReceiptAssembly({ root, bots, assets: conversationAssembly?.directAssets ?? conversation.assets,
     legacy: conversation.messenger, conversation: conversationAssembly, transport, aiControl, exchangeMutex, environmentReady: botEnvironments?.ready,
+    routing: conversationRouting, seatClones: () => seatClones,
     // forward.md: a forward's original is read from the direct log or the room's saved messages (rooms is assigned below).
     forwardSource: async ({ kind, id, messageId }) => kind === 'bot' ? directMessages.receipts.store.forwardSource(id, messageId)
       : store.messagePage ? (await store.messagePage({ kind: 'room-source', id, query: { id: messageId }, cards: [] })).items[0]?.item ?? null : rooms.forwardSource(id, messageId),
@@ -857,7 +870,9 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     const activeCounts = createActiveCounts({ report: reportCloneError })
     const effects = createSeatClonesEffects({ bots, transport, lattice: () => lattice, processWaits: () => processWaits, activeCounts,
       conversation: { recordCloneTurn: (botId, input) => asScheduler(() => directMessages.recordCloneTurn(botId, input)),
-        releaseCloneDeliveries: (botId, cloneId) => directMessages.releaseCloneDeliveries(botId, cloneId) },
+        releaseCloneDeliveries: (botId, cloneId) => directMessages.releaseCloneDeliveries(botId, cloneId),
+        deliverCloneReport: input => asScheduler(() => directMessages.receipts.deliverCloneReport(input)),
+        returnOffloadedDm: input => asScheduler(() => directMessages.receipts.returnOffloadedDm(input)) },
       workspace: createCloneWorkspacePort({ bots, runnerFor: seatRuntime ? project => seatRunner(project, { environment: 'base' }) : null,
         connection: () => terminals?.connection ?? null, supportsRemoteClones }) })
     seatClonesModule = seatClonesFactory({ root, exchangeMutex, prepareRelease: prepareSeatClones, onEffect: effects,
@@ -882,7 +897,9 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     async release() { const jobId = this.jobId; this.jobId = null; try { if (jobId) await execution?.lifecycle?.releaseBrowser?.(jobId) } finally { await browserRuntime.endUpdate() } } }
   updateCenter = createUpdateCenter({ browserRuntime: createBrowserRuntimeUpdate({ monitor: browserRuntime, client: updateClients.container, hold: browserHold }), gateway, builtinSourceCommit, notifications, members, host: hostUpdate, moduleCatalog, moduleExecutor,
     onCatalogCheckError: error => { void Promise.resolve(diagnostics.record({ code: 'UPDATE_CATALOG_CHECK_FAILED', module: 'update', diagnostic_log: /^[A-Z][A-Z0-9_]{0,99}$/.test(error?.code ?? '') ? error.code : 'UNKNOWN' })).catch(() => {}) }, jobReader: createUpdateJobReader(updateClients), problemReader: async () => moduleRestartLimitProblems(await diagnostics.list('all', 1000)), memory: seatRuntime?.memoryModule, diagnostics: diagnosticsModule, workGraph: workGraphModule, lattice: latticeModule, approvals: approvalsModule, authMediation: authMediationModule, seatClones: seatClonesModule, usage: usageAssembly?.controller, conversation: conversationAssembly?.controller, execution: execution?.controller, captureRuntime })
-  Object.assign(usageServices, { bots, rooms, transport, messenger, notifications, settings, updateCenter, conversationAssembly, backgroundSummary, accounts, terminals, geminiWebReady: geminiWebReady({ bots, seat: geminiSeat, mounted: () => geminiWebMounted, harnesses: MEMBER_HARNESSES }) })
+  Object.assign(usageServices, { bots, rooms, transport, messenger, notifications, settings, updateCenter, conversationAssembly, backgroundSummary, accounts, terminals,
+    conversationUsageChanged: async state => conversationRouting.changed({ ...state, resetCooldown: true }),
+    geminiWebReady: geminiWebReady({ bots, seat: geminiSeat, mounted: () => geminiWebMounted, harnesses: MEMBER_HARNESSES }) })
   if (usageAssembly) await usageAssembly.initializeServices()
   // Missing or corrupt summary settings must not prevent the main application from starting.
   try { backgroundSummary.configure(await settings.backgroundAgentConfiguration()) } catch {}
@@ -913,7 +930,7 @@ export async function createApplicationServices({ root, moduleChildExitReporter 
     try { await diagnostics.record({ code: 'OLRW_MANAGEMENT_UNAVAILABLE', module: 'integration' }) } catch {}
   }
   return {
-    homeFront, aiControl, subscriptions, settings, onboarding, harnessAuth, updateCenter, containerMemoryControl, moduleChildExitReporter, membersAuthorization, members, usageAssembly, conversationAssembly, execution, modelHandoffGeneration, backgroundSummary, directMessages,
+    homeFront, aiControl, subscriptions, settings, onboarding, harnessAuth, updateCenter, containerMemoryControl, moduleChildExitReporter, membersAuthorization, members, usageAssembly, conversationAssembly, conversationRouting, execution, modelHandoffGeneration, backgroundSummary, directMessages,
     notifications, secretRequests, ownerQuestions, machineStream, bots, rooms,
     // limit-wait.md: a save that can end a member's wait (the OpenCode key or switch) asks the held messages again.
     releaseRateLimitWait: () => directMessages.receipts.releaseRateLimitWait(),

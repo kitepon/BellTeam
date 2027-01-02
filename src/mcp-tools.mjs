@@ -128,6 +128,21 @@ export const bellTeamTools = Object.freeze([
     description: '保存先へ移された自分の作業フォルダ work/<name> を戻す。移された跡には work/<name>.moved.md がある。同じ名前のフォルダがある時は上書きせず断る。',
     inputSchema: objectSchema({ name: { type: 'string', minLength: 1, description: 'work/ 直下のフォルダ名' } }, ['name']),
   },
+  {
+    name: 'spawn_clone',
+    description: 'メインの席から分身（clone）を起動し、自分のレーンの既存タスク（mode: "task"）または個人チャートの一時タスク（mode: "adhoc"）を委譲する。分身・forkからの再帰呼び出しとOwner席は拒否される。',
+    inputSchema: objectSchema({
+      mode: { type: 'string', enum: ['task', 'adhoc'], description: 'task: 既存タスク、adhoc: 一時タスク。' },
+      project: { type: 'string', minLength: 1, description: 'mode=task 時の project ID。' },
+      plan: { type: 'string', minLength: 1, description: 'mode=task 時の plan key。' },
+      task: { type: 'string', minLength: 1, description: 'mode=task 時の task ID。' },
+      note: { type: 'string', description: 'mode=task 時の引き継ぎメモ（任意）。' },
+      title: { type: 'string', minLength: 1, description: 'mode=adhoc 時のタスク題名。' },
+      prompt: { type: 'string', minLength: 1, description: 'mode=adhoc 時の依頼内容。' },
+      reportBack: { type: 'boolean', description: 'mode=adhoc 時に結果を本体へ報告するか（既定 true）。' },
+      requestId: { type: 'string', minLength: 1, description: 'mode=adhoc 時の冪等リクエストID（省略時は自動生成）。' },
+    }, ['mode']),
+  },
   ...authMediationTools(objectSchema),
   ...browserTools,
   ...showImageTools,
@@ -226,6 +241,32 @@ async function runBellTeamTool(context) {
     // A fork is a read-only inquiry; the name is checked again where it becomes a path.
     if (context.fork) throw Object.assign(new Error('RETENTION_RESTORE_NOT_ALLOWED'), { code: 'RETENTION_RESTORE_NOT_ALLOWED', status: 403 })
     return context.retention.restoreWorkFolder(from, args.name)
+  }
+  if (name === 'spawn_clone') {
+    const callerSession = context.callerSession ?? from
+    if (clone || context.fork || /-clone-[0-9a-f]{12}$/u.test(callerSession) || String(callerSession).includes('-fork-')) {
+      throw Object.assign(new Error('CLONE_RECURSION_REFUSED'), { code: 'CLONE_RECURSION_REFUSED', status: 403, effect: 'not_started' })
+    }
+    const clones = typeof context.seatClones === 'function' ? context.seatClones() : context.seatClones
+    if (!clones || typeof clones.launch !== 'function') {
+      throw Object.assign(new Error('SEAT_CLONES_UNAVAILABLE'), { code: 'SEAT_CLONES_UNAVAILABLE', status: 503, effect: 'not_started' })
+    }
+    if (args.mode === 'task') {
+      if (!args.project || !args.plan || !args.task) throw Object.assign(new Error('CLONE_LAUNCH_INVALID'), { code: 'CLONE_LAUNCH_INVALID', status: 400, effect: 'not_started' })
+      if (args.title !== undefined || args.prompt !== undefined || args.requestId !== undefined) throw Object.assign(new Error('CLONE_LAUNCH_INVALID'), { code: 'CLONE_LAUNCH_INVALID', status: 400, effect: 'not_started' })
+      return clones.launch({
+        botId: from, callerSession, origin: 'manual', mode: 'task',
+        task: { project: args.project, plan: args.plan, task: args.task, ...(args.note !== undefined ? { note: args.note } : {}) },
+        ...(args.reportBack !== undefined ? { reportBack: args.reportBack } : {}),
+      })
+    }
+    if (!args.title || !args.prompt) throw Object.assign(new Error('CLONE_LAUNCH_INVALID'), { code: 'CLONE_LAUNCH_INVALID', status: 400, effect: 'not_started' })
+    if (args.project !== undefined || args.plan !== undefined || args.task !== undefined || args.note !== undefined) throw Object.assign(new Error('CLONE_LAUNCH_INVALID'), { code: 'CLONE_LAUNCH_INVALID', status: 400, effect: 'not_started' })
+    return clones.launch({
+      botId: from, callerSession, origin: 'manual', mode: 'adhoc',
+      adhoc: { title: args.title, prompt: args.prompt, ...(args.requestId !== undefined ? { requestId: args.requestId } : {}) },
+      reportBack: args.reportBack ?? true,
+    })
   }
   if (runningExclusionTools.some(tool => tool.name === name)) return callRunningExclusionTool({ name, args, from, registry, runningExclusions: context.runningExclusions?.() })
   // The tray sends with the main seat's turn; a clone's images go back to the clone at once.
