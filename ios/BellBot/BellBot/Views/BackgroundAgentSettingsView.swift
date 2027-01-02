@@ -139,7 +139,7 @@ struct BackgroundAgentEditor: View {
                     Button("再読み込み") { Task { await load() } }.disabled(loading)
                 }
             }
-            RelocatedFeatureFormSection(header: String(localized: "応答の振り分け"), featureID: "routing")
+            RelocatedFeatureFormSection(header: String(localized: "振り分け専用 AI"), featureID: "routing")
         }
         .navigationTitle("チーム補助AI")
         .settingsSubPage()

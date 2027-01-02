@@ -58,4 +58,86 @@ final class BackgroundAgentSettingsTests: XCTestCase {
         XCTAssertEqual(check("grok", "any", ""), "モデル一覧を取得できません。")
         XCTAssertNotNil(check("claude", "any", ""), "候補を読めないharnessは保存しない")
     }
+
+    func testRoutingSettingsDecodeAndStatusAndBanner() throws {
+        let json = #"""
+        {"routing":{
+          "schema":"bellteam.routing-settings.v1",
+          "revision":"22222222-2222-4222-8222-222222222222",
+          "providers":{"typesafe":{"configured":true},"gemini":{"configured":false}},
+          "priority":"typesafe",
+          "features":{"roomRouting":true,"cloneOffload":false},
+          "runtime":{"state":"fallback","activeProvider":"gemini","fallbackFrom":"typesafe","fallbackReason":"rate_limit","cooldownUntil":"2027-01-02T07:00:00Z","message":"TypeSafeが上限に達したため切り替え中です。"},
+          "error":null
+        }}
+        """#
+        let routing = try JSONDecoder().decode(RoutingSettingsResponse.self, from: Data(json.utf8)).routing
+        XCTAssertEqual(routing.schema, RoutingSettings.schemaName)
+        XCTAssertEqual(routing.status, "enabled")
+        XCTAssertEqual(routing.badge.text, "有効")
+        XCTAssertTrue(routing.runtime.showsFallbackNotice)
+        XCTAssertNotNil(RoutingSettings.formatCooldown(routing.runtime.cooldownUntil))
+        XCTAssertNil(RoutingSettings.formatCooldown(nil))
+        XCTAssertNil(RoutingSettings.formatCooldown("not-a-date"))
+
+        let normal = RoutingSettings.Runtime(state: "normal", activeProvider: "typesafe", fallbackFrom: nil, fallbackReason: nil, cooldownUntil: nil, message: nil)
+        XCTAssertFalse(normal.showsFallbackNotice)
+        let unavailable = RoutingSettings.Runtime(state: "unavailable", activeProvider: nil, fallbackFrom: "typesafe", fallbackReason: "quota", cooldownUntil: nil, message: "利用できません")
+        XCTAssertTrue(unavailable.showsFallbackNotice)
+    }
+
+    func testRoutingSettingsUpdateEncodingOmitsUnchangedAndClearsExplicitly() throws {
+        let body = RoutingSettingsUpdate(
+            revision: "rev-1",
+            typesafeApiKey: nil,
+            geminiApiKey: "",
+            priority: "gemini",
+            features: .init(roomRouting: true, cloneOffload: true)
+        )
+        let obj = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(body)) as? [String: Any])
+        XCTAssertEqual(Set(obj.keys), ["revision", "geminiApiKey", "priority", "features"])
+        XCTAssertNil(obj["typesafeApiKey"])
+        XCTAssertEqual(obj["geminiApiKey"] as? String, "")
+        XCTAssertEqual(obj["priority"] as? String, "gemini")
+        XCTAssertNil(obj["enabled"])
+        XCTAssertNil(obj["values"])
+    }
+
+    func testRoutingSettingsSymmetricKeyValidationAndDraftGuard() {
+        XCTAssertTrue(RoutingSettings.isValidAPIKey("AIzaSy-test_1234567890!"))
+        XCTAssertFalse(RoutingSettings.isValidAPIKey(""))
+        XCTAssertFalse(RoutingSettings.isValidAPIKey("has space"))
+        XCTAssertFalse(RoutingSettings.isValidAPIKey("日本語キー"))
+        XCTAssertFalse(RoutingSettings.isValidAPIKey(String(repeating: "a", count: 513)))
+
+        // Symmetric C6 validation on both keys
+        XCTAssertNotNil(RoutingSettings.draftProblem(
+            typesafeConfigured: true, typesafeDraft: "bad key", typesafeClear: false,
+            geminiConfigured: false, geminiDraft: "", geminiClear: false,
+            roomRouting: true, cloneOffload: false
+        ))
+        XCTAssertNotNil(RoutingSettings.draftProblem(
+            typesafeConfigured: true, typesafeDraft: "", typesafeClear: false,
+            geminiConfigured: false, geminiDraft: "bad key", geminiClear: false,
+            roomRouting: true, cloneOffload: false
+        ))
+        // Clearing last configured key while a toggle is on is blocked
+        XCTAssertNotNil(RoutingSettings.draftProblem(
+            typesafeConfigured: true, typesafeDraft: "", typesafeClear: true,
+            geminiConfigured: false, geminiDraft: "", geminiClear: false,
+            roomRouting: true, cloneOffload: false
+        ))
+        // Clearing last configured key while both toggles are off is allowed
+        XCTAssertNil(RoutingSettings.draftProblem(
+            typesafeConfigured: true, typesafeDraft: "", typesafeClear: true,
+            geminiConfigured: false, geminiDraft: "", geminiClear: false,
+            roomRouting: false, cloneOffload: false
+        ))
+        // Clearing TypeSafe while supplying a valid Gemini key is allowed
+        XCTAssertNil(RoutingSettings.draftProblem(
+            typesafeConfigured: true, typesafeDraft: "", typesafeClear: true,
+            geminiConfigured: false, geminiDraft: "AIzaSy-valid", geminiClear: false,
+            roomRouting: true, cloneOffload: true
+        ))
+    }
 }
