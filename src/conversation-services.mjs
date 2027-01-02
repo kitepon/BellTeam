@@ -9,6 +9,7 @@ import { seatImageReader } from './bot-image-path.mjs'
 import { SelfTurns, readObserverTurns, resyncLogAppender } from './self-turns.mjs'
 import { checkObserverProjects } from './observer-check.mjs'
 import { chooseRoomMember } from './room-routing.mjs'
+import { ConversationRouting } from './conversation/routing.mjs'
 
 // 最初に直接会話を接続し、初期案内の初期化後に観測と部屋を初期化する。
 export function createConversationServices({ root, bots, transport, notifications, aiControl, settings, seatRuntime = null, seatObservation = true, onLogCorruption,
@@ -46,14 +47,20 @@ export function createConversationServices({ root, bots, transport, notification
     const rooms = new RoomRegistry({ roomsRoot: join(root, 'rooms'), bots, onCorruption: onLogCorruption })
     await rooms.initialize()
     sourceRooms = rooms
+    const routing = new ConversationRouting({ read: () => {
+      const config = settings.configuration('routing')
+      if (config && Object.hasOwn(config, 'providers')) return config
+      const enabled = Boolean(config?.enabled)
+      return { enabled, epoch: Number.isSafeInteger(config?.epoch) ? config.epoch : 0, apiKey: enabled && config?.apiKey ? config.apiKey : null }
+    } })
     const roomMessenger = new RoomMessenger({
       rooms, bots,
       requireAccess: () => aiControl.assertEnabled(),
       send: ({ from, ...input }) => from === 'scheduler' ? messenger.sendmessage({ from, ...input }) : messenger.userTurn(input).accepted,
-      automaticRouting: () => settings.configuration('routing').enabled,
-      chooseMember: value => chooseRoomMember({ ...value, apiKey: settings.configuration('routing').apiKey }),
+      automaticRouting: () => routing.roomEnabled(null),
+      chooseMember: value => chooseRoomMember({ ...value, decide: request => routing.decide(null, request) }),
     })
-    return { selfTurns, seatTurns, rooms, roomMessenger }
+    return { selfTurns, seatTurns, rooms, roomMessenger, routing }
   }
   return { store, assets, messenger, initialize }
 }

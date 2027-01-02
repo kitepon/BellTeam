@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { isRemoteBot } from './remote-seats.mjs'
+import { chooseRoomMember } from './room-routing.mjs'
 import { seatImageReader } from './bot-image-path.mjs'
 import { MAX_IMAGE_BYTES } from './message-assets.mjs'
 import { validateConversationEffect, validateConversationEffectResult } from './conversation/effects.mjs'
@@ -60,6 +61,14 @@ export function createConversationParentEffects({ getServices, observerEffects, 
       case 'usage.routing.read': case 'usage.notify.direct': case 'usage.notify.room':
         if (typeof services.conversationUsage?.dispatch !== 'function') unavailable()
         result = await services.conversationUsage.dispatch(method, params, context)
+        break
+      case 'routing.roomEnabled':
+        result = { enabled: services.conversationRouting ? await services.conversationRouting.roomEnabled(context) : false }
+        break
+      case 'routing.chooseRoomMember':
+        result = services.conversationRouting
+          ? await chooseRoomMember({ ...params, decide: request => services.conversationRouting.decide(context, request) })
+          : { botId: params.defaultBotId, routedBy: 'jev-fallback' }
         break
       case 'assets.beginSave': {
         const gate = services.conversationAssetGate

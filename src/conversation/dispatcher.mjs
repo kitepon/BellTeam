@@ -9,11 +9,9 @@ import { RoomRegistry } from '../room-registry.mjs'
 import { RoomMessenger } from '../room-messenger.mjs'
 import { requireRoomMember } from '../room-access.mjs'
 import { SelfTurns, resyncLogAppender } from '../self-turns.mjs'
-import { chooseRoomMember } from '../room-routing.mjs'
 import { RoomFanIn } from '../room-fan-in.mjs'
 import { ConversationNative } from './native.mjs'
 import { ConversationBackground } from './background.mjs'
-import { ConversationRouting } from './routing.mjs'
 import { conversationHistoryPage, rowsByIds, newestPage, roomRowPeer, recentTimeline, roomPreviewRow } from '../timeline-index.mjs'
 import { readSelfTurnsState } from './restore.mjs'
 import { CONVERSATION_STATE_COMPATIBILITY } from './state-compatibility.mjs'
@@ -75,7 +73,6 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
   }
   bots.refresh = async () => replaceBots((await invoke('members.profiles.read', {})).bots)
   const background = new ConversationBackground({ effect: invoke, trackBackground })
-  const routing = new ConversationRouting({ read: context => invoke('usage.routing.read', {}, context), fetcher })
   const native = new ConversationNative({ invoke, current, run: (state, operation) => contexts.run(state, operation),
     awaitStarted: context => background.awaitStarted(context) })
   const logPath = join(root, 'logs/direct-messages.jsonl'), store = new ConversationStore({ logPath, onCorruption: report => diagnostic(report),
@@ -117,10 +114,16 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
     messenger[method] = (...args) => write(current().context, () => operation(...args))
   }
   // An Owner post is a direct turn to each recipient; a scheduler post is a direct message (see userPost below).
+  // C1: room routing runs in the Body parent (single ConversationRouting owner); no raw API keys enter the child.
   const roomMessenger = new RoomMessenger({ rooms, bots, requireAccess: access,
     send: ({ from, ...input }) => from === 'scheduler' ? messenger.sendmessage({ from, ...input }) : userPost('user.post', input, 'saved'),
-    automaticRouting: () => routing.withRouting(current().context, value => value.enabled),
-    chooseMember: value => routing.withRouting(current().context, config => chooseRoomMember({ ...value, apiKey: config.apiKey, fetcher: config.fetcher })) })
+    automaticRouting: async () => (await invoke('routing.roomEnabled', {})).enabled,
+    chooseMember: value => invoke('routing.chooseRoomMember', {
+      room: { name: value.room.name, purpose: value.room.purpose },
+      message: value.message,
+      members: value.members,
+      defaultBotId: value.defaultBotId,
+    }) })
   const selfTurns = new SelfTurns({ bots, statePath: join(root, 'logs/self-turns.json'), log: resyncLogAppender(join(root, 'logs/self-turns-resync.jsonl')),
     observer: {
       snapshot: async () => (await invoke('runtime.observer.snapshot', {})).projects.map(({ botId, scope, projectBytes }) => ({ id: botId, project: scope, projectBytes })),
@@ -329,7 +332,7 @@ export function createConversationDispatcher({ root, effect, event, trackBackgro
       } else if (method === 'exitWriter') {
         if (!writerSealed || !writerQuiesced || writerPending.size) throw failure('CONVERSATION_WRITER_NOT_QUIESCED')
         exiting = true; value = { writerClosed: true }
-      } else if (method === 'routing.changed') value = routing.changed(params)
+      } else if (method === 'routing.changed') value = { applied: true, epoch: params.epoch }
       else if (method === 'resume') { epoch++; accepting = true; quiesced = false; value = { resumed: true } }
       else if (method === 'quiesce') {
         accepting = false

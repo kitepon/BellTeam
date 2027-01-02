@@ -160,7 +160,7 @@ export function validateConversationControl(method, params, context) {
       fields(params, { generation: identity, mode: oneOf('bootstrap', 'restore'), bots: validateConversationBotSnapshot })
       if (params.generation !== context.generation) invalid()
       return true
-    case 'routing.changed': return fields(params, { enabled: bool, epoch: integer })
+    case 'routing.changed': return fields(params, { enabled: bool, epoch: integer }, { resetCooldown: bool })
     case 'quiesce': case 'resume': case 'exit': case 'quiesceWriter': case 'exitWriter': return fields(params, {})
     default: invalid()
   }
