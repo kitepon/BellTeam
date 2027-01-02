@@ -172,6 +172,9 @@ model {
   runtime.cli -[wire]-> ratchet.p_bellteam_harness_entries_v1_ratchet 'harness-entries.json' {
     metadata { caller 'src/harness-entries.mjs#configureHarnessEntries' callee 'integrations/ratchet/harness-entries.json' }
   }
+  runtime.cli -[wire]-> mcp-lazy.p_codemode 'registers the gateway (design, not built)' {
+    metadata { caller 'src/harness-entries.mjs#configureHarnessEntries' }
+  }
   runtime.cli -[wire]-> mcp-lazy.p_relay 'wrap-entry' {
     metadata { caller 'src/harness-entries.mjs#wrapEntry' }
   }
@@ -900,6 +903,12 @@ views {
     runtime.resume -> system.p_programs 'when the plan or volume check fails before the stop: reset path with a new volume (aiterm=reset is printed)'
     runtime.state -> runtime.resume 'resume_initialize after the old container stopped and the writer check'
     runtime.resume -> runtime.resumeData 'preserve: the volume must be unchanged (else RESUME_PRESERVE_UNCONFIRMED), selected stores are moved into .bellteam-reset and the result is logged; a failed apply prints aiterm-state-apply=failed and the install goes on'
+  }
+
+  dynamic view runtime_codemode_registration {
+    title 'Code Mode registration for a harness without its own (design, not built)'
+    runtime.cli -> system.p_programs 'write the harness manifest (mode 0600, token references only)'
+    runtime.cli -> mcp-lazy.p_codemode 'register one stdio entry with that manifest, then remove the direct entries that moved; on a failure they stay'
   }
 
   dynamic view runtime_retention_run {
