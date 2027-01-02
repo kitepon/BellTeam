@@ -158,7 +158,7 @@ Release order: the parent validates members results with its own `members/protoc
 
 Owner go 2026-11-15 (via Trony, task a164; design: Flora `bot-7e777fe5/docs/a164-schedule-connect-design.md`). A command schedule can be the condition of a Lattice 他条件に接続; it is one one-shot check. The scheduler (body, #1604/#1605) reads `schedule.connect`: exit 0 → `todo connect condition resolve`, then disable; 75 → nothing (a `once` schedule is disabled at claim, so 75 there is a failure); any other exit, signal or a failed resolve → ONE notice to the lane Bot (fallback: owner Bot, never the Owner), schedule disabled, 接続 left open.
 
-The signed Members child owns definition, storage and removal reports. The Members scheduler runs in the parent. Its three-argument `runLattice(from, projectId, args)` selects the wait option only for `todo connect condition add` and returns the [L21 outcomes](../lattice/README.md#l21-completion) to assembly. Assembly owns rollback. Updates stay stored on refusal. Reads, resolve and remove use the ordinary facade call.
+The signed Members child owns definition, storage and removal reports. The Members scheduler runs in the parent. Its three-argument `runLattice(from, projectId, args)` selects the wait option only for `todo connect condition add` and returns the [L21 outcomes](../lattice/README.md#l21-completion) to assembly; a refused add also carries Lattice's answer in `value` (its `next_action`). Assembly owns rollback. Updates stay stored on refusal. Reads, resolve and remove use the ordinary facade call.
 
 | Rule | Detail |
 | --- | --- |
