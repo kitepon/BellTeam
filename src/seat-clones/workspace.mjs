@@ -267,7 +267,8 @@ export async function capture(cloneDir, { commitDirty = true } = {}) {
     if (entry.isSymbolicLink()) files.push({ relativePath, link: await readlink(path) })
     else if (entry.isFile()) files.push({ relativePath, bytes: (await lstat(path)).size, sha256: await sha256(path) })
   })
-  return { worktrees, repositories, files, skipped }
+  const outFiles = await orAbsent(readdir(join(dirname(dirname(root)), 'clone-out', basename(cloneDir))), [])
+  return { worktrees, repositories, files, skipped, ...(outFiles.length && { outFiles }) }
 }
 
 export const captureReadOnly = cloneDir => capture(cloneDir, { commitDirty: false })

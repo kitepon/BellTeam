@@ -1,8 +1,8 @@
 import { SEAT_CLONES_STATE_COMPATIBILITY, seatClonesError } from './seat-clones-protocol.mjs'
 
-const STATUS = { CLONE_NOT_FOUND: 404, CLONE_NOT_OWNED: 403, CLONE_ACK_STATE_INVALID: 409, TASK_LEASED_TO_CLONE: 409, CLONE_NOT_RUNNING: 409 }
+const STATUS = { CLONE_NOT_FOUND: 404, CLONE_NOT_OWNED: 403, CLONE_ACK_STATE_INVALID: 409, TASK_LEASED_TO_CLONE: 409, CLONE_NOT_RUNNING: 409, CLONE_RECURSION_REFUSED: 403, CLONE_LAUNCH_INVALID: 400, BOT_NOT_FOUND: 404, TASK_NOT_STARTABLE: 409 }
 const CALLS = {
-  held: (m, p) => m.held(p), dispatch: (m, p) => m.dispatch(p), leaseOf: (m, p) => m.leaseOf(p), bind: (m, p) => m.bind(p),
+  held: (m, p) => m.held(p), dispatch: (m, p) => m.dispatch(p), launch: (m, p) => m.launch(p), leaseOf: (m, p) => m.leaseOf(p), bind: (m, p) => m.bind(p),
   confirm: (m, p) => m.confirm(p), unbind: (m, p) => m.unbind(p), tick: m => m.tick(), onCloneTurn: (m, p) => m.onCloneTurn(p), onCloneWords: (m, p) => m.onCloneWords(p),
   stopAll: m => m.stopAll(), resumeAll: m => m.resumeAll(),
   stopBot: (m, p) => m.stopBot(p.botId, { forRemoval: p.forRemoval === true }), releaseBot: (m, p) => m.releaseBot(p.botId),

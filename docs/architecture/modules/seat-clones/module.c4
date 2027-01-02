@@ -7,6 +7,7 @@ model {
     p_clone_dispatch = port 'clone-dispatch' { metadata { entry 'src/seat-clones-parent.mjs#createSeatClonesFacade' } }
     p_clone_lease = port 'clone-lease' { metadata { entry 'src/seat-clones-parent.mjs#createSeatClonesFacade' } }
     p_clone_route = port 'clone-route' { metadata { entry 'src/seat-clones-parent.mjs#createSeatClonesFacade' } }
+    p_clone_launch = port 'clone-launch' { metadata { entry 'src/seat-clones-parent.mjs#createSeatClonesFacade' } }
 
     body = part 'Body side' {
       description 'Facade, effects and child process in the Body'
@@ -170,5 +171,22 @@ views {
     seat-clones.manager -> seat-clones.state 'answer kept until recorded'
     seat-clones.child -> seat-clones.body 'record'
     seat-clones.body -> conversation.p_clone_delivery 'interim and answer rows'
+  }
+
+  dynamic view seat_clones_launch {
+    title 'On-demand launch from spawn_clone or busy-seat DM offload'
+    seat-clones.body -> seat-clones.child 'launch(mode: task | adhoc)'
+    seat-clones.child -> seat-clones.manager 'recursion guard, stop/removal check, standby reuse'
+    seat-clones.manager -> seat-clones.state 'clone saved as reserving (with reportBack / dmOffload metadata)'
+    seat-clones.child -> seat-clones.body 'create personal-chart plan (adhoc) and start task'
+    seat-clones.body -> lattice.p_lattice_clone_tasks 'tasks.createAdhoc (adhoc) or tasks.start (task)'
+    seat-clones.body <- lattice.p_lattice_clone_tasks 'started, refused or unknown'
+    seat-clones.child -> seat-clones.body 'create folder or reuse, launch or send'
+    seat-clones.body -> seat-clones.workspace 'CLONE_TASK.md'
+    seat-clones.body -> execution.p_clone_seats 'runClone or sendClone'
+    seat-clones.body <- execution.p_clone_seats 'accepted, held or refused'
+    seat-clones.child -> seat-clones.body 'on settle/fold: archive adhoc plan, reportBack or returnOffloadedDm'
+    seat-clones.body -> lattice.p_lattice_clone_tasks 'tasks.archiveAdhoc (adhoc only)'
+    seat-clones.body -> conversation.p_clone_delivery 'deliverCloneReport / returnOffloadedDm'
   }
 }
