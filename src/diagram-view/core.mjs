@@ -2,21 +2,15 @@
 // docs/architecture/modules/diagram-view/app-contract.md; differences between two renders are the handler's.
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
-import { labelBox, labelWidth, layered, route, sequence } from './layout.mjs'
+import { grid, labelBox, sequence } from './layout.mjs'
 import { indexModel, marksOf, targetsOf, union } from './marks.mjs'
 
 const SNAPSHOT_LIMIT = 16 * 1024 * 1024, CHARTS_KEPT = 8, TOP = 'index'
 const NODE_KINDS = new Set(['module', 'part', 'port', 'store', 'external'])
-// Places kept by an older layout are too close for the labels: they are laid out anew.
-const LAYOUT = 2
-// Between columns of states the longest label fits with its arrow head; between rows of parts labels get two rows.
-function spacing(edges, machine) {
-  const widths = edges.filter(edge => edge.from !== edge.to && edge.label).map(edge => labelWidth(edge.label))
-  if (!widths.length) return undefined
-  return machine ? Math.min(360, Math.max(48, Math.round(Math.max(...widths)) + 32)) : 96
-}
+// Places kept by an older layout mean something else: they are laid out anew.
+const LAYOUT = 3
 
-// Loops and labels may leave the boxes' area: everything moves and the diagram grows so that nothing is cut off.
+// Labels may leave the boxes' area: everything moves and the diagram grows so that nothing is cut off.
 function fit(area, paths, labels) {
   const points = paths.flat()
   const rects = [...area.boxes.values(), ...labels, ...points.map(([x, y]) => ({ x, y, w: 0, h: 0 }))]
@@ -96,11 +90,11 @@ function draw({ model, id, view, gone, tasks, targets, marked, focus, places }) 
   if (!flow) edges.sort((a, b) => `${a.from}>${a.to}>${a.label}` < `${b.from}>${b.to}>${b.label}` ? -1 : 1)
   raw.sort(byIdOrder)
   const grouped = new Set(raw.map(node => node.parent).filter(Boolean))
-  const boxes = flow ? sequence(raw, edges) : layered(raw, edges, { horizontal: machine, previous: new Map(Object.entries(places[id] ?? {})), between: spacing(edges, machine) })
-  if (!flow) places[id] = Object.fromEntries(boxes.places)
   const labels = edges.map((edge, k) => flow ? `${k + 1} ${edge.label}`.trim() : edge.label || null)
-  const paths = flow ? boxes.steps : route(edges.map((edge, k) => ({ from: edge.from, to: edge.to, label: labels[k] })), boxes.boxes,
-    raw.filter(node => !grouped.has(node.id)).map(node => boxes.boxes.get(node.id)))
+  const boxes = flow ? sequence(raw, edges)
+    : grid(raw, edges.map((edge, k) => ({ from: edge.from, to: edge.to, label: labels[k] })), { machine, previous: places[id] })
+  if (!flow) places[id] = boxes.places
+  const paths = flow ? boxes.steps : boxes.paths
   // The apps may put a label just above a level line, so its room reaches a little higher.
   const drawn = paths.flatMap((points, k) => {
     if (!labels[k]) return []
