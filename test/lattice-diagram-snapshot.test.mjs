@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
-import { chmod, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, readdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { createCodeCharts } from '../src/lattice/code-chart.mjs'
 import { createLatticeCore } from '../src/lattice/core.mjs'
 import { latticeRunReads, validateLatticeResult } from '../src/lattice-protocol.mjs'
-import { createDiagramSnapshots, readSnapshot } from '../src/lattice/diagram-snapshot.mjs'
+import { createDiagramSnapshots, readSnapshot, sweepBundles } from '../src/lattice/diagram-snapshot.mjs'
 
 const snapshot = (repo, commit, news = [0]) => JSON.stringify({ schema: 'diagrams.snapshot.v1', repository: repo, commit: commit.repeat(40),
   modules: [{ id: 'a', botId: 'bot-aaaaaaaa' }, { id: 'b', botId: 'bot-bbbbbbbb' }, { id: 'apple', botId: '' }],
@@ -382,4 +382,15 @@ test('diagrams.feed and diagrams.build: declared files, deletes and recorded dia
   validateLatticeResult('chart', chart)
   assert.deepEqual(chart.cards.map(card => card.diagram === true), [true, false])
   assert.deepEqual((await core['diagrams.feed']({ projectId: 'unbound' }, effect)).repository, null)
+})
+
+test('sweepBundles removes only old bundle leftovers', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'bundle-sweep-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  await mkdir(join(dir, 'a.1.2.bundle.tmp.shallow'))
+  for (const name of ['a.1.2.bundle.tmp', 'a.bundle', 'keep.txt']) await writeFile(join(dir, name), '')
+  await sweepBundles(dir)
+  assert.equal(existsSync(join(dir, 'a.bundle')), true, 'a live bundle stays')
+  await sweepBundles(dir, { now: Date.now() + 7200000 })
+  assert.deepEqual(await readdir(dir), ['keep.txt'])
 })

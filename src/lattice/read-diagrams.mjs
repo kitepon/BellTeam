@@ -8,7 +8,7 @@ import { chmod, mkdir, rename, rm, rmdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { READ_DIAGRAMS_SCHEMA, validDiagramRepo } from '../lattice-protocol.mjs'
 import { ownerOfRepo } from './code-chart.mjs'
-import { DIAGRAMS_BIN, createBundle, readSnapshot } from './diagram-snapshot.mjs'
+import { DIAGRAMS_BIN, createBundle, readSnapshot, sweepBundles } from './diagram-snapshot.mjs'
 
 const SEAT_EXEC = '/usr/local/libexec/bellteam-seat-exec'
 const RUN_MS = 180_000
@@ -340,6 +340,7 @@ export function createReadDiagrams({ cli, codeCharts, diagramGate, root = proces
           const storePath = diagramGate?.store ? diagramGate.store(repo) : join(storesDir, `${repo.toLowerCase()}.git`)
           await mkdir(bundlesDir, { recursive: true, mode: 0o711 })
           await chmod(bundlesDir, 0o711)
+          await sweepBundles(bundlesDir)
           await rmdir(join(stateDir, 'diagram-bundles')).catch(() => {})
           // C2: unique per-call bundle filename so concurrent reads of different refs never collide.
           const nonce = randomBytes(6).toString('hex')
