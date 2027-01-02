@@ -17,6 +17,35 @@ final class LayoutWatchTests: XCTestCase {
         try? FileManager.default.removeItem(atPath: path + ".pending")
     }
 
+    /// A main thread that stops answering leaves its memory and stack; one that answers leaves nothing.
+    @MainActor
+    func testSilentMainThreadLeavesItsStackAndMemory() throws {
+        func run(blocked: Bool) throws -> String? {
+            try? FileManager.default.removeItem(atPath: path)
+            let watch = try XCTUnwrap(LayoutWatch(path: path, startsWatcher: false))
+            let done = expectation(description: "two wakes")
+            DispatchQueue.global().async {
+                watch.watch()
+                Thread.sleep(forTimeInterval: 2.2)
+                watch.watch()
+                done.fulfill()
+            }
+            if blocked { Thread.sleep(forTimeInterval: 2.6) }
+            wait(for: [done], timeout: 5)
+            return try XCTUnwrap(LayoutWatch(path: path, startsWatcher: false)).recoveredLog
+        }
+        let log = try XCTUnwrap(run(blocked: true))
+        XCTAssertTrue(log.contains("shape=main_stall"), log)
+        XCTAssertTrue(log.contains("stall_footprint_kb="), log)
+        XCTAssertTrue(log.contains("stall_compressed_kb="), log)
+        #if arch(arm64)
+        XCTAssertTrue(log.contains("main_stack="), log)
+        XCTAssertTrue(log.contains("BellBot") || log.contains("BellTeam"), "a frame of this app: \(log)")
+        #endif
+        try? FileManager.default.removeItem(atPath: path + ".pending")
+        XCTAssertNil(try run(blocked: false))
+    }
+
     private func launch() throws -> LayoutWatch {
         try XCTUnwrap(LayoutWatch(path: path, startsWatcher: false, now: { [unowned self] in tick }))
     }

@@ -83,6 +83,12 @@ struct LayoutRecord {
     var windowWidth: Int64 = 0
     var windowHeight: Int64 = 0
     var inTransition: UInt64 = 0
+    /// Taken while the main thread is silent: when, and the memory then, in KB. The stack's text is in the second half of the page.
+    var stallTick: UInt64 = 0
+    var footprintKB: UInt64 = 0
+    var residentKB: UInt64 = 0
+    var compressedKB: UInt64 = 0
+    var stackBytes: UInt64 = 0
 }
 
 final class LayoutWatch: @unchecked Sendable {
@@ -90,9 +96,11 @@ final class LayoutWatch: @unchecked Sendable {
     enum Phase: UInt64 { case active = 0, inactive, background }
 
     /// The record layout changed: a file written by an earlier build is ignored.
-    static let magic: UInt64 = 0x4C41_594F_5554_3034
+    static let magic: UInt64 = 0x4C41_594F_5554_3035
     static let burstGapNs: UInt64 = 250_000_000
     static let stallNs: UInt64 = 1_000_000_000
+    /// A probe this old is not merely late (the watcher's leeway is 0.5 s).
+    static let silentNs: UInt64 = 400_000_000
     /// Two missed one-second probes: a process suspended between a wake and its probe loses at most one.
     static let mainStallNs: UInt64 = 2_000_000_000
 
@@ -107,6 +115,12 @@ final class LayoutWatch: @unchecked Sendable {
     private let pendingPath: String
     private var timer: DispatchSourceTimer?
     private var activeTransitions = 0
+    private static let stackOffset = 2048, stackCapacity = 2048
+    private let stackText: UnsafeMutablePointer<UInt8>
+    private let frames = MainStack()
+    private var mainThread: mach_port_t = Thread.isMainThread ? pthread_mach_thread_np(pthread_self()) : 0
+    /// When the probe still unanswered was sent; 0 once the main queue answered.
+    private var probeSent: UInt64 = 0
     var now: () -> UInt64 = { clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) }
 
     init?(path: String, startsWatcher: Bool = true, now: (() -> UInt64)? = nil) {
@@ -121,7 +135,9 @@ final class LayoutWatch: @unchecked Sendable {
         }
         pendingPath = path + ".pending"
         record = map.bindMemory(to: LayoutRecord.self, capacity: 1)
+        stackText = map.advanced(by: Self.stackOffset).bindMemory(to: UInt8.self, capacity: Self.stackCapacity)
         previous = record.pointee.magic == Self.magic ? record.pointee : LayoutRecord()
+        let previousStack = String(decoding: UnsafeBufferPointer(start: stackText, count: Int(min(previous.stackBytes, UInt64(Self.stackCapacity)))), as: UTF8.self)
         record.pointee = LayoutRecord(magic: Self.magic, build: UInt64(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "") ?? 0)
         let start = self.now()
         record.pointee.mainAliveTick = start
@@ -129,7 +145,7 @@ final class LayoutWatch: @unchecked Sendable {
         record.pointee.phaseTick = start
         // The previous run's figures go to a file of their own so a relaunch before the server is configured (or a second one) cannot overwrite them.
         // shortcut: one slot, a newer incident replaces an unsent older one; upgrade if two unsent incidents ever matter.
-        if let log = Self.report(previous) { try? log.write(toFile: pendingPath, atomically: true, encoding: .utf8) }
+        if let log = Self.report(previous, stack: previousStack) { try? log.write(toFile: pendingPath, atomically: true, encoding: .utf8) }
         if startsWatcher { startWatcher(); observePhases() }
     }
 
@@ -145,6 +161,9 @@ final class LayoutWatch: @unchecked Sendable {
     func watch() {
         let t = now()
         record.pointee.watcherTick = t
+        // The last probe is still unanswered a whole wake later: the main thread is silent. Taken this early because a quit leaves 5 s in all.
+        if probeSent != 0, t &- probeSent >= Self.silentNs { recordStall(t) }
+        if probeSent == 0 { probeSent = t }
         DispatchQueue.main.async { [self] in probed() }
         guard record.pointee.inLayout == 1 else { return }
         if t &- record.pointee.enterTick >= Self.stallNs { record.pointee.heartbeatTick = t }
@@ -152,10 +171,31 @@ final class LayoutWatch: @unchecked Sendable {
 
     /// The main queue answered the probe (main thread).
     func probed() {
+        if mainThread == 0 { mainThread = pthread_mach_thread_np(pthread_self()) }
+        probeSent = 0
         record.pointee.mainAliveTick = now()
         record.pointee.passesAtMainAlive = record.pointee.passes
         record.pointee.hostPassesAtMainAlive = record.pointee.hostPasses
         record.pointee.offsetSetsAtMainAlive = record.pointee.offsetSets
+    }
+
+    /// Memory first (no lock can hold it back), then the main thread's stack; both are refreshed while the silence goes on.
+    private func recordStall(_ t: UInt64) {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let result = withUnsafeMutablePointer(to: &info) { pointer in
+            pointer.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) }
+        }
+        guard result == KERN_SUCCESS else { return }
+        record.pointee.footprintKB = info.phys_footprint / 1024
+        record.pointee.residentKB = UInt64(info.resident_size) / 1024
+        record.pointee.compressedKB = UInt64(info.compressed) / 1024
+        record.pointee.stallTick = t
+        guard mainThread != 0, mainThread != pthread_mach_thread_np(pthread_self()) else { return }
+        let text = Array(frames.capture(mainThread).utf8.prefix(Self.stackCapacity))
+        record.pointee.stackBytes = 0
+        text.withUnsafeBufferPointer { if let base = $0.baseAddress { stackText.update(from: base, count: $0.count) } }
+        record.pointee.stackBytes = UInt64(text.count)
     }
 
     /// Hundredths of a point; a non-finite value would trap the integer conversion.
@@ -325,14 +365,14 @@ final class LayoutWatch: @unchecked Sendable {
 
     /// The previous launch's figures as diagnostic lines, only when it ended in a pass that never returned (seen running for a second or more),
     /// ran as many back-to-back passes as to cost a second, had a pass of a second or more, or applied attributes to hundreds of cells in one pass.
-    static func report(_ r: LayoutRecord) -> String? {
+    static func report(_ r: LayoutRecord, stack: String = "") -> String? {
         let ms: (UInt64) -> UInt64 = { $0 / 1_000_000 }
-        guard r.passes > 0 else { return mainStall(r) }
+        guard r.passes > 0 else { return mainStall(r, stack: stack) }
         let unfinished = r.inLayout == 1 && r.heartbeatTick > r.enterTick
         let sequential = r.burstPasses >= 20 && r.burstNs >= stallNs
         let oversized = r.maxApplied >= 300 || (unfinished && r.applied >= 300)
         let slow = r.maxPassNs >= stallNs
-        guard unfinished || sequential || oversized || slow else { return mainStall(r) }
+        guard unfinished || sequential || oversized || slow else { return mainStall(r, stack: stack) }
         let shape = unfinished ? "unfinished_layout" : sequential ? "sequential_layouts" : oversized ? "oversized_pass" : "slow_pass"
         return ([
             "source=layout_watch", "shape=\(shape)", "app_build=\(r.build)",
@@ -343,10 +383,16 @@ final class LayoutWatch: @unchecked Sendable {
     }
 
     /// A main queue silent for two seconds or more at the end, in any phase; layout shapes take precedence because they say more.
-    private static func mainStall(_ r: LayoutRecord) -> String? {
+    private static func mainStall(_ r: LayoutRecord, stack: String) -> String? {
         guard r.watcherTick >= r.mainAliveTick, r.watcherTick - r.mainAliveTick >= mainStallNs else { return nil }
-        return (["source=layout_watch", "shape=main_stall", "app_build=\(r.build)", "layout_in_progress=\(r.inLayout)"] + figures(r))
-            .joined(separator: "\n") + "\n" + context(r)
+        var lines = ["source=layout_watch", "shape=main_stall", "app_build=\(r.build)", "layout_in_progress=\(r.inLayout)"] + figures(r)
+        // Only figures taken during this silence.
+        if r.stallTick > r.mainAliveTick {
+            lines += ["stall_taken_after_ms=\((r.stallTick - r.mainAliveTick) / 1_000_000)", "stall_footprint_kb=\(r.footprintKB)",
+                      "stall_resident_kb=\(r.residentKB)", "stall_compressed_kb=\(r.compressedKB)"]
+            if !stack.isEmpty { lines.append("main_stack=\(stack)") }
+        }
+        return lines.joined(separator: "\n") + "\n" + context(r)
     }
 
     /// The stall, burst, size and position figures every shape carries.
@@ -391,6 +437,63 @@ final class LayoutWatch: @unchecked Sendable {
 
     /// Called once the figures were handed to the report path.
     func clearRecovered() { try? FileManager.default.removeItem(atPath: pendingPath) }
+}
+
+/// The main thread's return addresses as "image+0xoffset", which the build's dSYM resolves. arm64 only.
+private final class MainStack {
+    private static let limit = 48
+    private let addresses = UnsafeMutablePointer<UInt64>.allocate(capacity: limit)
+    private let state = UnsafeMutablePointer<UInt64>.allocate(capacity: 34)
+    private let pair = UnsafeMutablePointer<UInt64>.allocate(capacity: 2)
+
+    func capture(_ thread: mach_port_t) -> String {
+        let count = walk(thread)
+        // shortcut: dladdr takes dyld's lock after the thread runs again; a main thread stuck inside dyld would stop the watcher here.
+        return (0..<count).compactMap { index -> String? in
+            // A return address points after its call; one byte back names the calling line.
+            let address = addresses[index] - (index == 0 ? 0 : 1)
+            var info = Dl_info()
+            guard let pointer = UnsafeRawPointer(bitPattern: UInt(address)), dladdr(pointer, &info) != 0,
+                  let base = info.dli_fbase, let name = info.dli_fname else { return nil }
+            let image = String(cString: name).split(separator: "/").last.map(String.init) ?? "?"
+            return "\(image)+0x\(String(UInt(address) - UInt(bitPattern: base), radix: 16))"
+        }.joined(separator: " ")
+    }
+
+    /// Between suspend and resume the main thread may hold any lock: only Mach calls and the buffers made beforehand, no allocation.
+    private func walk(_ thread: mach_port_t) -> Int {
+        #if arch(arm64)
+        #if targetEnvironment(macCatalyst)
+        let mask: UInt64 = 0x0000_7FFF_FFFF_FFFF // drops pointer signatures
+        #else
+        let mask: UInt64 = 0x0000_000F_FFFF_FFFF
+        #endif
+        var size = mach_msg_type_number_t(68) // ARM_THREAD_STATE64_COUNT: x0-x28, fp, lr, sp, pc, cpsr
+        guard thread_suspend(thread) == KERN_SUCCESS else { return 0 }
+        defer { thread_resume(thread) }
+        let read = state.withMemoryRebound(to: natural_t.self, capacity: 68) { thread_get_state(thread, thread_state_flavor_t(6), $0, &size) }
+        guard read == KERN_SUCCESS else { return 0 }
+        addresses[0] = state[32] & mask
+        var count = 1
+        let link = state[30] & mask
+        var frame = state[29]
+        // The link register is the caller only when the top function has not pushed its own frame yet.
+        if link != 0 { addresses[count] = link; count += 1 }
+        var first = true
+        while count < Self.limit, frame != 0, frame & 7 == 0 {
+            var got = vm_size_t(0)
+            guard vm_read_overwrite(mach_task_self_, vm_address_t(frame), 16, vm_address_t(UInt(bitPattern: pair)), &got) == KERN_SUCCESS, got == 16 else { break }
+            let back = pair[1] & mask
+            if back != 0, !(first && back == link) { addresses[count] = back; count += 1 }
+            first = false
+            guard pair[0] > frame else { break }
+            frame = pair[0]
+        }
+        return count
+        #else
+        return 0
+        #endif
+    }
 }
 
 /// Open screen, last action and last form change of each run, for the next crash report (diagnostic-routes.md "Crash context").
