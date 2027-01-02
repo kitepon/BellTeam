@@ -125,4 +125,21 @@ public sealed class RoutingSettingsTests
         Assert.Equal(code, ex.Code);
         Assert.DoesNotContain("leaked-secret-value", ex.Message);
     }
+
+    [Fact]
+    public void GuardBlocksClearingLastKeyWhileAnyFeatureEnabled()
+    {
+        var snapshot = new RoutingSettings(
+            RoutingSettings.SchemaId, "rev-1",
+            new(new(true), new(false)),
+            RoutingSettings.PriorityTypeSafe,
+            new(true, false),
+            new("normal", "typesafe", null, null, null, null),
+            null);
+        Assert.NotNull(BellTeam.App.RoutingSettingsView.GuardProblem(snapshot, new("rev-1", TypeSafeApiKey: "", Features: new(true, false))));
+        Assert.NotNull(BellTeam.App.RoutingSettingsView.GuardProblem(snapshot, new("rev-1", TypeSafeApiKey: "", Features: new(false, true))));
+        Assert.Null(BellTeam.App.RoutingSettingsView.GuardProblem(snapshot, new("rev-1", TypeSafeApiKey: "", Features: new(false, false))));
+        Assert.Null(BellTeam.App.RoutingSettingsView.GuardProblem(snapshot, new("rev-1", TypeSafeApiKey: "", GeminiApiKey: "AIza-new", Features: new(true, false))));
+        Assert.NotNull(BellTeam.App.RoutingSettingsView.GuardProblem(snapshot, new("rev-1", GeminiApiKey: "has space", Features: new(true, false))));
+    }
 }
