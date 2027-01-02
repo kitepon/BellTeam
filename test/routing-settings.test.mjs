@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
@@ -48,7 +48,7 @@ test('migrates legacy routing state and memoizes initial revision (C6)', async t
   assert.equal(first.revision, second.revision)
   assert.deepEqual(first.providers, { typesafe: { configured: true }, gemini: { configured: false } })
   assert.equal(first.priority, 'typesafe')
-  assert.deepEqual(first.features, { roomRouting: true, cloneOffload: false })
+  assert.deepEqual(first.features, { roomRouting: true, cloneOffload: false, connectionCheck: true })
   const summary = settings.list().find(item => item.id === 'routing')
   assert.equal(summary.title, '振り分け専用 AI')
   assert.equal(summary.enabled, true)
@@ -173,4 +173,48 @@ test('IPC schema and channel-protocol authorize C1 methods cleanly', () => {
   const ctx = { generation: 'g1', rootId: '1', kind: 'root', method: 'settings.updateRouting', mode: null, actor: { kind: 'owner', botId: null }, continuation: false }
   assert.equal(usageEffectValid('settings.changed', { id: 'routing', configuration: {}, epoch: 1 }, ctx, {}), true)
   assert.equal(usageEffectValid('settings.changed', { id: 'cloudflare', configuration: {}, epoch: 1 }, ctx, {}), false)
+})
+
+test('connectionCheck follows the visible switches unless given, and stays out of the older disk shapes', async t => {
+  const { root, settings } = await tempSettings(t)
+  const dir = join(root, 'shared/tools/bellteam-settings')
+  const disk = async name => JSON.parse(await readFile(join(dir, name), 'utf8'))
+  const save = async (input, features) => (await settings.updateRouting({
+    revision: settings.routingPublic().revision, priority: 'typesafe', ...input, features,
+  })).routing.features.connectionCheck
+  const off = { roomRouting: false, cloneOffload: false }
+  const room = { roomRouting: true, cloneOffload: false }
+
+  assert.equal(settings.routingPublic().features.connectionCheck, false)
+  assert.equal(await save({ typesafeApiKey: 'ts-key' }, room), true, 'first key with room routing')
+  assert.equal(await save({}, { ...room, connectionCheck: false }), false)
+  assert.equal(await save({}, room), false, 'omitted keeps the saved value')
+  assert.equal(await save({}, { ...off, connectionCheck: true }), true, 'works on its own')
+  assert.equal(settings.routingState().enabled, true)
+  assert.equal(settings.configuration('routing').enabled, true)
+  assert.equal((await disk('settings.json')).routing.enabled, false)
+  const saved = await disk('routing-config.json')
+  assert.deepEqual(saved.features, off)
+  assert.equal(saved.connectionCheck, true)
+
+  const reloaded = new FeatureSettings({ root, environment: {} })
+  await reloaded.initialize()
+  assert.equal(reloaded.routingState().enabled, true)
+  assert.equal(reloaded.routingRuntimeConfig().providers.typesafe.apiKey, 'ts-key')
+
+  assert.equal(await save({}, off), false, 'omitted with both visible switches off')
+  await settings.updateRouting({ enabled: true })
+  assert.equal(settings.routingPublic().features.connectionCheck, true, 'old on/off restores it')
+  await settings.updateRouting({ enabled: false })
+  assert.equal(settings.routingPublic().features.connectionCheck, false)
+  assert.equal(await save({ typesafeApiKey: '' }, { ...off, connectionCheck: true }), true, 'the last key can still be removed')
+
+  const { connectionCheck, ...older } = await disk('routing-config.json')
+  for (const features of [off, room]) {
+    await writeFile(join(dir, 'routing-config.json'), JSON.stringify({ ...older, features }))
+    const upgraded = new FeatureSettings({ root, environment: {} })
+    await upgraded.initialize()
+    assert.equal(upgraded.routingPublic().features.connectionCheck, features.roomRouting)
+    assert.equal(upgraded.routingPublic().error, null)
+  }
 })
