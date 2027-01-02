@@ -492,6 +492,9 @@ model {
   conversation.decision -[injected]-> usage.p_routing_config {
     metadata { caller 'src/conversation/routing.mjs#ConversationRouting.withRouting' callee 'src/feature-settings.mjs' }
   }
+  conversation.decision -[injected]-> auth-mediation.p_http_the_module_makes_the_request_with_the_crede 'caveatIntervention: op http on the Body caller socket' {
+    metadata { caller 'src/conversation/routing.mjs#ConversationRouting.decide' callee 'src/auth-mediation/core.mjs#http' }
+  }
   conversation.decision -[wire]-> system.p_internet 'Decision AI request (TypeSafe or Gemini)' {
     metadata { caller 'src/conversation/routing.mjs#ConversationRouting.decide' }
   }
@@ -1093,6 +1096,15 @@ dynamic view conversation_c_image_original {
     conversation.decision -> diagrams.p_runner 'same per-provider cooldown machines as roomRouting and cloneOffload'
     conversation.decision -> system.p_internet 'state + noul/choice questions to the first provider not cooling down'
     conversation.decision <- system.p_internet 'answers, or 402/429/auth (cooldown) / timeout / 5xx: try the other provider'
+  }
+
+  dynamic view conversation_e_decision_brokered {
+    title 'Decision port for caveatIntervention: 1Password key through auth-mediation, Settings key as the fallback'
+    conversation.decision -> usage.p_routing_config 'read per call: features.caveatIntervention, priority, Settings keys (none when not entered)'
+    conversation.decision -> auth-mediation.p_http_the_module_makes_the_request_with_the_crede 'per provider, first: item name, POST path, body. No key in the Body'
+    conversation.decision <- auth-mediation.p_http_the_module_makes_the_request_with_the_crede 'provider status and body, or not granted / not registered / error'
+    conversation.decision -> system.p_internet 'only when auth-mediation gave no provider response: the same provider with the Settings key'
+    conversation.decision -> diagrams.p_runner 'cooldown per provider and per credential route'
   }
 
   dynamic view conversation_e_dm_offload {

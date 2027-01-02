@@ -173,3 +173,26 @@ Design for `feat-lattice-connection-ai-check-20270102/d2-n102-conversation-desig
 
 1. A success that arrives while the provider is `coolingDown` (a request sent before another call got `429`/`402`/auth) leaves the cooldown as it is, as the machine draws it.
 2. A call whose feature is off while routing is enabled returns `unavailable` without overwriting the runtime status, which belongs to the features in use.
+
+## 7. `caveatIntervention` and the auth-mediation route
+
+Design for `feat-caveat-standard-tool-20270103/d2-n102-conversation-design`. Flow: [module.c4](module.c4) view `conversation_e_decision_brokered`. Questions, thresholds and the notice belong to Caveat; the trigger belongs to `execution`; the wiring belongs to `integration`. Everything of section 6 (input, output, fail-open) holds.
+
+**Feature.** `feature: 'caveatIntervention'`. `normalizeRead` accepts `features.caveatIntervention` as an optional boolean, omitted = `true`, like `connectionCheck`; `usage` owns the saved value. The Caveat questions are `noul` only, so both provider adapters serve them unchanged.
+
+**Two credential routes, only for this feature.** Per provider in priority order:
+
+1. **auth-mediation** (F14 `http`, the Body's own caller socket). Items `http bellteam-decision-typesafe` (`http_auth=bearer`) and `http bellteam-decision-gemini` (`http_auth=header:x-goog-api-key`), `http_methods=POST`, `http_base` = the provider origin. The item fixes the destination; conversation sends only the path of the allowlisted endpoint. The key never enters the Body's settings read or this module.
+2. **Settings key** of the same provider, when route 1 gave no provider response (no item, no grant, stopped, module down or error, deadline). A decision request changes nothing at the provider, so asking again is safe. This is the whole path of an install without 1Password.
+
+A provider response from route 1 (any HTTP status) is that provider's answer: it is classified as today and the Settings key of the same provider is not tried. Then the next provider, then `unavailable`. A route-1 refusal starts no cooldown.
+
+**Gate.** Route 2 keeps today's rule (`enabled` and a key). Route 1 needs no Settings key, so for this feature only the gate is `features.caveatIntervention`: `enabled: false` that only means "no Settings key" does not stop it. Switching the feature off stops both routes. `roomRouting`, `cloneOffload` and `connectionCheck` use Settings keys only, as before.
+
+**Cooldown and status.** The two routes hold different credentials, so each (provider, route) runs its own `routing-provider.machine.json`: a bad or exhausted 1Password key never cools down room routing. `readRoutingRuntime()` reports the Settings keys only; route-1 results do not write it.
+
+**Injected transport.** `createConversationRouting({ read, authHttp })`. `integration` provides `authHttp({ name, method, path, headers, body, timeoutMs }) -> { outcome, status, headers, body }` over the Body caller socket (op `http`, `body` base64, as the socket protocol has it) and ends the wait at `timeoutMs`. Without `authHttp`, route 1 does not exist. No new auth-mediation port is needed.
+
+**Time.** `timeoutMs` is per attempt; four attempts are possible. A cold 1Password read takes longer than 1500 ms, and this call runs after a turn has ended, so the caller passes a longer deadline (suggested 5000 ms) and the items set `cache_seconds`.
+
+**Focused tests for the implementation:** route 1 granted; each non-granted outcome falls back to the Settings key; no Settings key at all; route-1 `429` does not cool the Settings route; feature off; other features never call `authHttp`.
